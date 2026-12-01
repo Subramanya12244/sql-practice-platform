@@ -1,0 +1,85 @@
+# Checks for pull requests and for branches other than main. It never deploys and uses no secrets: the steps mirror
+# deploy.yml (same Node and Python versions, same action versions, same commands) and add a short Chromium browser smoke
+# run against the built site. Make "Checks" a required status check on main (docs/roadmap/PHASE1_CI_BRANCH_PROTECTION.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+# Least privilege: the job only reads the repository.
+permissions:
+  contents: read
+
+# One run per branch or pull request: a new push cancels the one still running.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      # Same canonical origin as the deploy build. No Supabase, analytics or Cloudflare values: the build has accounts off.
+      VITE_SITE_URL: https://dataforge.dataforge-learn.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: TypeScript type check
+        run: npx tsc -b
+      - name: Lint (hooks rules)
+        run: npm run lint
+      # The Daily Learning lesson tests run each lesson's Python and shell examples with the packages in
+      # frontend/src/site/content/daily/requirements.txt (the interpreter is found at .venv-daily).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python environment for the Daily Learning lesson tests
+        working-directory: .
+        run: python -m venv .venv-daily && .venv-daily/bin/pip install --quiet -r frontend/src/site/content/daily/requirements.txt
+      - name: Frontend unit & integration tests
+        env:
+          DAILY_PYTHON: ${{ github.workspace }}/.venv-daily/bin/python
+        run: npx vitest run
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Backend tests
+        working-directory: .
+        run: pip install --quiet -r backend/requirements.txt && pytest backend/tests
+      - name: Check Python examples and tasks
+        working-directory: .
+        run: python scripts/check_python_blocks.py
+      - name: Prerender production site
+        run: npm run build:site
+      - name: Check prerendered pages for failed Suspense boundaries
+        run: npm run check:prerender
+      - name: Install Chromium for the browser tests
+        run: npx playwright install --with-deps chromium
+      # A small, fast subset of frontend/e2e on desktop Chromium, against the built site served like Cloudflare serves it
+      # (scripts/serve-dist.mjs: /path resolves to /path/index.html, unknown paths are 404; `vite preview` would answer the home
+      # page for every route). Not run here: sign-in (needs the Supabase variables) and the two Daily lessons that run Python
+      # (large downloads); the full suite stays a manual run.
+      - name: Browser smoke tests (Chromium)
+        env:
+          E2E_CHANNEL: chromium
+          E2E_BASE_URL: http://127.0.0.1:4174
+        run: |
+          node scripts/serve-dist.mjs dist-site --port 4174 &
+          for i in $(seq 1 30); do curl -fs -o /dev/null "$E2E_BASE_URL/" && break; sleep 1; done
+          curl -fs -o /dev/null "$E2E_BASE_URL/" || { echo "static server did not start"; exit 1; }
+          npx playwright test e2e/smoke.spec.ts e2e/prod-smoke.spec.ts e2e/a11y-basics.spec.ts e2e/projects-lab.spec.ts e2e/brand.spec.ts \
+            --project=desktop --grep-invert "login shows the sign-in form|Daily Learning lesson runs"

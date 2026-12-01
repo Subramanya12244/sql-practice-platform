@@ -6,6 +6,7 @@ import { BrandLogo } from "../../components/BrandMark";
 import { BRAND } from "../../brand";
 import { Seo } from "../lib/seo";
 import { useAuth } from "../lib/auth";
+import { SyncStatusTile } from "../components/SyncNotices";
 import { USERNAME_RE } from "../lib/account";
 import { setPublicProfile } from "../lib/community";
 import { useProgress } from "../lib/progress";
@@ -166,6 +167,7 @@ export function LoginPage() {
             <label className="block text-sm font-medium text-ink">
               Username or email
               <input className={input} value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" autoFocus required />
+              <span className="mt-1 block text-xs font-normal text-ink-faint">If you added an email when you signed up, sign in with that email. Username sign-in is for accounts created without one.</span>
             </label>
             <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" invalid={Boolean(err)} />
             <div className="flex justify-end text-sm"><Link to="/reset-password" className="text-accent hover:underline">Forgot password?</Link></div>
@@ -225,7 +227,7 @@ export function SignupPage() {
             <label className="block text-sm font-medium text-ink">
               Email <span className="font-normal text-ink-faint">(optional)</span>
               <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-              <span className="mt-1 block text-xs font-normal text-ink-faint">Needed only to reset a forgotten password. Never shown to others.</span>
+              <span className="mt-1 block text-xs font-normal text-ink-faint">Needed only to reset a forgotten password. Never shown to others. If you add one, sign in with it (not your username).</span>
             </label>
             <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="new-password" hint={<StrengthMeter pw={password} />} />
             <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" invalid={mismatch}
@@ -405,7 +407,7 @@ export function AccountPage() {
               <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Solved</dt><dd className="font-display text-xl font-bold text-ink">{solved}</dd></div>
                 <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Active days</dt><dd className="font-display text-xl font-bold text-ink">{progress.activeDays.length}</dd></div>
-                <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Sync</dt><dd className="mt-1 flex items-center justify-center gap-1 text-sm font-semibold text-success"><Cloud className="h-4 w-4" aria-hidden /> On</dd></div>
+                <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Sync</dt><SyncStatusTile /></div>
               </dl>
               <div className="mt-4 flex flex-wrap gap-3 text-sm">
                 <Link to="/progress" className="text-accent hover:underline">Progress</Link>
@@ -434,7 +436,7 @@ export function AccountPage() {
             <Card as="section" aria-labelledby="acc-session">
               <h2 id="acc-session" className="flex items-center gap-2 font-display text-lg font-bold text-ink"><LogOut className="h-4 w-4 text-accent" aria-hidden /> Sign out</h2>
               <p className="mt-1 text-sm text-ink-muted">Signing out removes your synced data from this browser. It stays safe in your account.</p>
-              <Button variant="secondary" onClick={() => { signingOut.current = true; void signOut().then(() => navigate("/")); }} className="mt-3">
+              <Button variant="secondary" onClick={() => { signingOut.current = true; void signOut().then((r) => { if (r.signedOut) navigate("/"); else signingOut.current = false; }); }} className="mt-3">
                 Sign out
               </Button>
             </Card>

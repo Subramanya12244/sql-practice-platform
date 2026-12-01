@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { validateWorkspaceFiles, VirtualFsError } from "./virtualFs";
 import { friendlyPyError } from "./pyErrors";
+import { withTimeout } from "./withTimeout";
 
 /**
  * Python sandbox: Pyodide (CPython compiled to WebAssembly) in its own worker.
@@ -20,6 +21,12 @@ interface Pyodide {
 }
 
 let py: Promise<Pyodide> | null = null;
+
+/**
+ * Starting Pyodide (and downloading numpy/pandas) needs the CDN. A request that hangs must end as a "could not start" failure well
+ * inside the page's 90 s run limit (which would otherwise report it as a runaway loop). The failed promise is dropped so a retry starts over.
+ */
+const START_LIMIT_MS = 60_000;
 
 /** Same value as TRACE_MARK in lib/visual/pyTrace.ts (a worker cannot import that module without pulling in UI code). */
 const TRACE_MARK = "\u001eDFTRACE\u001e";
@@ -131,7 +138,7 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
   let p: Pyodide;
   try {
     py ??= boot();
-    p = await py;
+    p = await withTimeout(py, START_LIMIT_MS, `Starting Python took longer than ${START_LIMIT_MS / 1000}s`);
   } catch (err) {
     py = null; // allow retry on next attempt if initialization failed
     self.postMessage({
@@ -150,7 +157,7 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
   // Packages (pandas, numpy…) are fetched from Pyodide's own CDN before the guard applies.
   const allCode = [code, tests ?? "", ...(files ? Object.values(files) : [])].join("\n");
   try {
-    await p.loadPackagesFromImports(allCode);
+    await withTimeout(p.loadPackagesFromImports(allCode), START_LIMIT_MS, `Downloading Python packages took longer than ${START_LIMIT_MS / 1000}s`);
   } catch (err) {
     self.postMessage({
       id,

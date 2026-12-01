@@ -38,6 +38,9 @@ const has = (a: ExecutionAdapter | null, c: Capability) => !!a && a.capabilities
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Text the progress port classifies a failure from: the first thing the learner would read. */
+/** The engine itself did not start (for example Python's CDN is unreachable). That is not the learner's work: never a run, attempt or mistake. */
+export const isStartFailure = (o: RunOutcome | null): boolean => o?.error?.type === "LoadError";
+
 export function failureText(outcome: RunOutcome | null, validation: ValidationOutcome | null, feedback: FeedbackItem[]): string {
   const failedTest = validation?.tests.find((t) => !t.passed && !t.hidden);
   return [outcome?.error ? `${outcome.error.type ?? ""}${outcome.error.type ? ": " : ""}${outcome.error.message}` : "", feedback[0]?.message, failedTest?.detail, outcome?.stderr]
@@ -129,7 +132,7 @@ export function useExerciseSession({ exercise, adapter, progress = null, initial
     const out = await runInternal(src, g);
     if (!out || !g.live()) return;
     if (out.status !== "ok") setFeedback(a.explainFailure?.(src, out, null, { exercise: ex }) ?? []);
-    port?.recordRun?.(ex, out.status === "ok", out.status === "ok" ? undefined : failureText(out, null, []));
+    if (!isStartFailure(out)) port?.recordRun?.(ex, out.status === "ok", out.status === "ok" ? undefined : failureText(out, null, []));
     setPhase("idle");
   }, [begin, runInternal]);
 
@@ -143,6 +146,12 @@ export function useExerciseSession({ exercise, adapter, progress = null, initial
     let out = prev.ranCode === src && prev.outcome && prev.outcome.status !== "stopped" ? prev.outcome : null;
     if (!out) out = await runInternal(src, g);
     if (!out || !g.live()) return;
+    if (isStartFailure(out)) {
+      // The engine did not start: say so, count nothing (no attempt, no mistake), and let the learner simply try again.
+      setInternalError(out.stderr || out.error?.message || "The engine did not start.");
+      setPhase("idle");
+      return;
+    }
     let v: ValidationOutcome;
     try {
       v = await a.validate(src, out, { exercise: ex, signal: g.signal });
@@ -153,6 +162,11 @@ export function useExerciseSession({ exercise, adapter, progress = null, initial
     }
     if (!g.live()) return;
     const fb = v.passed ? v.feedback ?? [] : v.feedback?.length ? v.feedback : a.explainFailure?.(src, out, v, { exercise: ex }) ?? [];
+    if (v.notCounted) {
+      setInternalError(v.tests.find((t) => t.detail)?.detail ?? "The engine did not start, so this check did not count. Try again.");
+      setPhase("idle");
+      return;
+    }
     setValidation(v);
     setFeedback(fb);
     setAttempts((n) => n + 1);

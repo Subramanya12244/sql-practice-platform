@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "../../components/ThemeToggle";
 import { Button, Card, Container, PageHeader, SectionHeader, SwitchRow } from "../components/ui";
 import { Seo } from "../lib/seo";
 import { useAuth } from "../lib/auth";
-import { exportProgress, importProgress, resetProgress, setDailyGoal, setTutorSettings, useProgress } from "../lib/progress";
+import { exportProgress, setDailyGoal, setTutorSettings, useProgress } from "../lib/progress";
+import { ImportProgress, ResetProgress } from "../components/ProgressDataControls";
 import { download, loadCustomDatasets, deleteCustomDataset } from "../lib/datasets";
 import { BRAND } from "../../brand";
 import { HelpSettings } from "../help/HelpSettings";
@@ -25,8 +26,6 @@ function Row({ children }: { children: React.ReactNode }) {
 export function SettingsPage() {
   const progress = useProgress();
   const { enabled, session, profile } = useAuth();
-  const file = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState<string | null>(null);
   const [customs, setCustoms] = useState(0);
   useEffect(() => setCustoms(loadCustomDatasets().length), []);
   const tutor = progress.tutor ?? { maxLevel: 5, confirmSolution: true };
@@ -75,13 +74,8 @@ export function SettingsPage() {
           <Row>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={() => download("dataforge-progress.json", exportProgress(), "application/json")}>Export progress</Button>
-            <Button variant="secondary" size="sm" onClick={() => file.current?.click()}>Import progress</Button>
-            <input ref={file} type="file" accept="application/json" className="hidden" onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) setMsg(importProgress(await f.text()) ? "Progress imported." : "That file isn't a valid progress export.");
-            }} />
+            <ImportProgress size="sm">Import progress</ImportProgress>
           </div>
-          {msg && <p role="status" className="mt-2 text-ink-muted">{msg}</p>}
           </Row>
           <Row><p className="text-ink-muted">
             Generated datasets stored in this browser: {customs}.{" "}
@@ -93,9 +87,7 @@ export function SettingsPage() {
               }}>Delete them</button>
             )}
           </p></Row>
-          <Row><button type="button" className="text-danger underline" onClick={() => {
-            if (confirm("Reset all progress in this browser? Export it first if you want a backup. This can't be undone.")) resetProgress();
-          }}>Reset progress in this browser</button></Row>
+          <Row><ResetProgress>Reset progress in this browser</ResetProgress></Row>
         </Section>
       </div>
     </Container>

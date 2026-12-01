@@ -10,6 +10,8 @@ import { SearchDialog } from "./SearchDialog";
 import { useTheme } from "../../contexts/ThemeContext";
 import { SITE_NAME } from "../lib/seo";
 import { useMyReviews } from "../lib/reviews";
+import { SyncNotices, SyncStatusLine } from "./SyncNotices";
+import { useSyncStatus } from "../lib/syncQueue";
 import { Breadcrumbs, Container } from "./ui";
 import { useAuth } from "../lib/auth";
 import { EASE, MOTION } from "../lib/motion";
@@ -77,6 +79,7 @@ function ThemeButton() {
 function AccountMenu({ unseen }: { unseen: number }) {
   const { profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const sync = useSyncStatus();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -86,22 +89,24 @@ function AccountMenu({ unseen }: { unseen: number }) {
   const item = "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-hover/5";
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="true" aria-label={`Account menu for ${name}`}
-        className="inline-flex items-center gap-2 rounded-full border border-surface-border py-1 pl-1 pr-2.5 text-sm font-medium text-ink hover:border-accent/40">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="true" aria-label={`Account menu for ${name}${sync.state === "failed" ? ", not syncing" : ""}`}
+        className="relative inline-flex items-center gap-2 rounded-full border border-surface-border py-1 pl-1 pr-2.5 text-sm font-medium text-ink hover:border-accent/40">
+        {sync.state === "failed" && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-warn" aria-hidden />}
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-accent to-secondary text-xs font-bold text-on-accent" aria-hidden>{name.slice(0, 1).toUpperCase()}</span>
         <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
         <ChevronDown className="h-3.5 w-3.5 text-ink-faint" aria-hidden />
       </button>
       {open && (
-        <div role="menu" aria-label="Account" className="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right animate-scale-in rounded-card border border-surface-border bg-surface-raised p-1.5 shadow-soft">
+        <div role="menu" aria-label="Account" className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right animate-scale-in rounded-card border border-surface-border bg-surface-raised p-1.5 shadow-soft">
           <p className="truncate px-3 py-2 text-xs text-ink-faint">Signed in as <span className="font-semibold text-ink">{name}</span></p>
+          <SyncStatusLine className="px-3 pb-2" />
           <Link role="menuitem" to="/account" className={item}><UserRound className="h-4 w-4 text-ink-faint" aria-hidden /> Account{unseen > 0 && <span className="ml-auto rounded-full bg-accent px-1.5 text-[10px] font-bold text-on-accent">{unseen}</span>}</Link>
           <Link role="menuitem" to="/progress" className={item}>Progress</Link>
           <Link role="menuitem" to="/portfolio" className={item}>Portfolio</Link>
           {profile?.role === "admin" && <Link role="menuitem" to="/admin" className={item}><Shield className="h-4 w-4 text-ink-faint" aria-hidden /> Admin</Link>}
           <Link role="menuitem" to="/settings" className={item}><Settings className="h-4 w-4 text-ink-faint" aria-hidden /> Settings</Link>
           <div className="my-1 h-px bg-surface-border" />
-          <button role="menuitem" type="button" className={`${item} w-full`} onClick={() => void signOut().then(() => navigate("/"))}><LogOut className="h-4 w-4 text-ink-faint" aria-hidden /> Sign out</button>
+          <button role="menuitem" type="button" className={`${item} w-full`} onClick={() => void signOut().then((r) => { if (r.signedOut) navigate("/"); })}><LogOut className="h-4 w-4 text-ink-faint" aria-hidden /> Sign out</button>
         </div>
       )}
     </div>
@@ -242,6 +247,7 @@ export function SiteLayout({ children, loading, error }: { children: ReactNode; 
       </header>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SyncNotices />
       <div className="flex flex-1">
       {showSidebar && <AppSidebar pathname={location.pathname} />}
       <div className="flex min-w-0 flex-1 flex-col">

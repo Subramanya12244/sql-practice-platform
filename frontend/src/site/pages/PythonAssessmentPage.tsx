@@ -157,6 +157,12 @@ function Running({ active, left, onUpdate, onFinish }: { active: Active; left: n
     if (!ex?.task) return;
     setBusy(true);
     const r = await runPythonTask(ex.task, code, (c, t) => runPython(c, t), { count: true });
+    if (r.phase) {
+      // Python did not start (or the check was stopped): the check did not count, so nothing is recorded or counted.
+      setMsg({ ok: false, text: "The Python runtime did not start, so this check did not count. Check your connection and try again.", kind: "error" });
+      setBusy(false);
+      return;
+    }
     const v = r.counts?.visible, h = r.counts?.hidden;
     const outcome = describeCheck(r.message, r.ok);
     const entry: CheckLog = { at: Math.round((Date.now() - active.startedAt) / 1000), ok: r.ok, kind: outcome.kind, ...(v ? { visible: [v.passed, v.total] as [number, number] } : {}), ...(h ? { hidden: [h.passed, h.total] as [number, number] } : {}) };

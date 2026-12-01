@@ -1,11 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { classifyError } from "./diagnostics";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { accountsEnabled, getSupabase, send } from "./supabase";
 import { clearLocalData, setDataSink, startDataSync } from "./dataSync";
 import { clearActivity, flush as flushActivity, setActivitySink, track, type ActivitySink } from "./activity";
-import { looksLikeEmail, mergeProgress, progressToRows, usernameToEmail, type MockRow, type ProgressRow, type RemoteState } from "./account";
-import { getProgress, replaceProgress, resetProgress, setProgressSink, type Progress } from "./progress";
+import { looksLikeEmail, usernameToEmail } from "./account";
+import { getProgress, replaceProgress, resetProgress, setProgressSink } from "./progress";
+import { createProgressSync, getActiveSync, setActiveSync } from "./progressSync";
+import { syncQueue } from "./syncQueue";
+import { clearUnsyncedSignOut, raiseUnsyncedSignOut } from "./syncNotices";
 
 export interface Profile {
   id: string;
@@ -27,7 +30,11 @@ interface AuthState {
   signUp(username: string, password: string, email?: string): Promise<{ needsConfirm: boolean }>;
   /** Emails a reset link; only works for accounts that signed up with a real email. */
   resetPassword(email: string): Promise<void>;
-  signOut(): Promise<void>;
+  /**
+   * Signs out. If the latest progress did not reach the account, nothing is erased and `signedOut` is false: a notice
+   * explains and offers a backup. `{ force: true }` (the learner chose "sign out anyway") signs out and clears this browser.
+   */
+  signOut(opts?: { force?: boolean }): Promise<{ signedOut: boolean }>;
   changePassword(password: string): Promise<void>;
   audit(action: string, detail?: Record<string, unknown>): void;
   /** Re-read the profile row after the user changes it (e.g. public profile). */
@@ -35,15 +42,36 @@ interface AuthState {
 }
 
 /** Supabase Auth messages, reworded for people. Unknown messages pass through unchanged. */
-export function friendlyAuthError(msg: string): string {
+export function friendlyAuthError(msg: string, signedInWithUsername = false): string {
   const m = msg.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Wrong username or password.";
+  if (m.includes("invalid login credentials")) {
+    // Accounts created with a real email sign in with that email: the server never turns a username into an email.
+    return signedInWithUsername
+      ? "Wrong username or password. If you added an email to your account, sign in with that email instead."
+      : "Wrong username or password.";
+  }
   if (m.includes("user already registered") || m.includes("already been registered")) return "That username or email is already taken.";
   if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Wait a minute and try again.";
   if (m.includes("should be different")) return "Choose a password different from your current one.";
   if (m.includes("password should be at least")) return "Use at least 8 characters.";
   if (m.includes("failed to fetch") || m.includes("network")) return "Can't reach the server. Check your connection and try again.";
   return msg;
+}
+
+/**
+ * Sign-in address for a username (ARC-001). The server function `login_address_for_username` returns only a
+ * synthetic `@users.sqlpractice.local` address (never a real email); anything else it returns, and any error
+ * (function missing, old project), falls back to the address derived from the username.
+ */
+export async function resolveLoginAddress(sb: Pick<SupabaseClient, "rpc">, username: string): Promise<string> {
+  const derived = usernameToEmail(username);
+  const synthetic = derived.slice(derived.indexOf("@")); // "@users.sqlpractice.local"
+  try {
+    const { data } = await sb.rpc("login_address_for_username", { u: username.trim() });
+    return typeof data === "string" && data.toLowerCase().endsWith(synthetic) ? data.toLowerCase() : derived;
+  } catch {
+    return derived;
+  }
 }
 
 /** Delivers queued activity to the account. Duplicate ids and minutes are ignored by the database. */
@@ -69,79 +97,11 @@ export function useAuth(): AuthState {
   return ctx;
 }
 
-const remoteState = (p: Progress): RemoteState => ({
-  activeDays: p.activeDays, cards: p.cards, lessons: p.lessons,
-  bookmarks: p.bookmarks, read: p.read, dailyGoal: p.dailyGoal, dayCounts: p.dayCounts,
-  plan: p.plan, answers: p.answers, portfolio: p.portfolio, reviews: p.reviews, revision: p.revision, revisionMarks: p.revisionMarks, sessions: p.sessions, mistakes: p.mistakes, daily: p.daily,
-  qmeta: Object.fromEntries(
-    Object.entries(p.questions)
-      .filter(([, q]) => q.practiced || q.imported || q.hintLevel || q.errorKinds || q.lastSql)
-      .map(([k, q]) => [k, { practiced: q.practiced, imported: q.imported, hintLevel: q.hintLevel, assisted: q.assisted, startedAt: q.startedAt, solveSec: q.solveSec, errorKinds: q.errorKinds,
-        // The saved query, so it survives sign-out and appears on other devices (capped for the profile row size).
-        lastSql: q.lastSql ? q.lastSql.slice(0, 8000) : undefined }]),
-  ),
-});
-
-/** Pull account progress, merge with this browser, push the union back, then mirror changes live. */
-async function startSync(sb: SupabaseClient, userId: string) {
-  const [rows, prof, mocks] = await Promise.all([
-    sb.from("progress").select("question_number, attempts, solved_at, revealed, review_box, review_due").eq("user_id", userId),
-    sb.from("profiles").select("state").eq("id", userId).single(),
-    sb.from("mock_sessions").select("created_at, solved, total, used_sec, duration_min").eq("user_id", userId),
-  ]);
-  // If any read failed, merging with "nothing" and then pushing would overwrite the account with this device's state and lose
-  // what only the account holds. Stop instead: progress stays local and sync is retried on the next sign-in.
-  // (PGRST116 = the profile row does not exist yet, which is an empty account, not a failure.)
-  const failed = rows.error ?? mocks.error ?? (prof.error && prof.error.code !== "PGRST116" ? prof.error : null);
-  if (failed) throw new Error(`Could not read the account, not syncing: ${failed.message}`);
-  const merged = mergeProgress(
-    getProgress(),
-    (rows.data ?? []) as ProgressRow[],
-    (prof.data?.state ?? {}) as RemoteState,
-    (mocks.data ?? []) as MockRow[],
-  );
-  replaceProgress(merged);
-
-  const remoteMockDates = new Set((mocks.data ?? []).map((m) => (m as MockRow).created_at.slice(0, 16)));
-  const newMocks = (merged.mocks ?? []).filter((m) => !remoteMockDates.has(m.date.slice(0, 16)));
-  await Promise.all([
-    sb.from("progress").upsert(progressToRows(merged).map((r) => ({ ...r, user_id: userId, updated_at: new Date().toISOString() }))),
-    sb.from("profiles").update({ state: remoteState(merged) }).eq("id", userId),
-    newMocks.length
-      ? sb.from("mock_sessions").insert(newMocks.map((m) => ({
-          user_id: userId, solved: m.solved, total: m.total, used_sec: m.usedSec, duration_min: m.durationMin, created_at: m.date,
-        })))
-      : null,
-    sb.rpc("touch_last_seen"),
-  ]);
-
-  const log = (action: string, detail: Record<string, unknown>) =>
-    send(sb.from("audit_log").insert({ user_id: userId, action, detail }));
-  setProgressSink({
-    question(num, q, solvedNow) {
-      send(sb.from("progress").upsert({
-        user_id: userId, question_number: num, attempts: q.attempts,
-        solved_at: q.solvedAt ?? null, revealed: Boolean(q.revealed), updated_at: new Date().toISOString(),
-        review_box: q.reviewBox ?? null, review_due: q.reviewDue ?? null,
-      }));
-      log(solvedNow ? "solve" : "submit", { question: num, attempts: q.attempts });
-    },
-    mock(m) {
-      send(sb.from("mock_sessions").insert({
-        user_id: userId, solved: m.solved, total: m.total, used_sec: m.usedSec, duration_min: m.durationMin, created_at: m.date,
-      }));
-      log("mock_finish", { solved: m.solved, total: m.total });
-    },
-    state(p) {
-      send(sb.from("profiles").update({ state: remoteState(p) }).eq("id", userId));
-    },
-  });
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!accountsEnabled);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const stopSyncRef = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     if (!accountsEnabled) return;
@@ -153,17 +113,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const uid = s?.user.id ?? null;
         if (uid === activeUser) return;
         activeUser = uid;
+        stopSyncRef.current?.();
+        stopSyncRef.current = undefined;
         if (!uid) {
           setProfile(null);
           setProgressSink(null);
+          setActiveSync(null);
           setDataSink(null);
           setActivitySink(null);
           return;
         }
         const { data } = await sb.from("profiles").select("*").eq("id", uid).single();
         setProfile((data as Profile) ?? null);
-        await startSync(sb, uid).catch(() => undefined);
-        await startDataSync(sb, uid).catch(() => undefined);
+        // The sink is installed before the first sync, so work done while the account is unreachable is queued, not lost.
+        // A failed first sync does not stop sign-in: it shows as "not syncing" and is retried (syncQueue.ts).
+        const sync = createProgressSync({ sb, userId: uid, local: { get: getProgress, replace: replaceProgress }, queue: syncQueue });
+        setActiveSync(sync);
+        setProgressSink(sync.sink);
+        const detach = [sync.attachBrowserTriggers(), syncQueue.attach()];
+        stopSyncRef.current = () => { detach.forEach((d) => d()); sync.stop(); };
+        await sync.start();
+        syncQueue.enqueue("data-init", () => startDataSync(sb, uid));
+        await syncQueue.flush();
         setActivitySink(activitySink(sb, uid));
       };
       const { data } = await sb.auth.getSession();
@@ -178,18 +149,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       unsub = () => sub.data.subscription.unsubscribe();
     }).catch(() => setReady(true));
-    return () => unsub?.();
+    return () => { unsub?.(); stopSyncRef.current?.(); };
   }, []);
 
   const signIn = useCallback(async (login: string, password: string) => {
     const sb = await getSupabase();
-    let email = login.trim();
-    if (!looksLikeEmail(email)) {
-      const { data } = await sb.rpc("email_for_username", { u: email });
-      email = (data as string | null) ?? usernameToEmail(email);
-    }
+    const typed = login.trim();
+    const byUsername = !looksLikeEmail(typed);
+    const email = byUsername ? await resolveLoginAddress(sb, typed) : typed;
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { classifyError(new Error(error.message), "AUTHENTICATION_ERROR", "account_sync", { code: "AUTH_FAILED" }); throw new Error(friendlyAuthError(error.message)); }
+    if (error) { classifyError(new Error(error.message), "AUTHENTICATION_ERROR", "account_sync", { code: "AUTH_FAILED" }); throw new Error(friendlyAuthError(error.message, byUsername)); }
   }, []);
 
   const signUp = useCallback(async (username: string, password: string, email?: string) => {
@@ -209,18 +178,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(friendlyAuthError(error.message));
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (opts?: { force?: boolean }) => {
     const sb = await getSupabase();
-    if (session) await sb.from("audit_log").insert({ user_id: session.user.id, action: "logout", detail: {} });
+    const sync = getActiveSync();
+    if (!opts?.force && sync) {
+      // Push once and look at the result. If the account does not have everything, do not erase anything here.
+      const synced = await sync.finalFlush();
+      if (!synced) {
+        raiseUnsyncedSignOut();
+        return { signedOut: false };
+      }
+    }
+    clearUnsyncedSignOut();
+    if (session) await Promise.resolve(sb.from("audit_log").insert({ user_id: session.user.id, action: "logout", detail: {} })).catch(() => undefined);
     setProgressSink(null);
+    setActiveSync(null);
+    stopSyncRef.current?.();
     setDataSink(null);
     await flushActivity();
     setActivitySink(null);
     await sb.auth.signOut();
-    // Account progress lives on the server; don't leave it in a shared browser.
+    // Account progress lives on the server (it was confirmed above, or the learner chose to sign out anyway):
+    // don't leave it in a shared browser.
     resetProgress();
     clearLocalData();
     clearActivity();
+    return { signedOut: true };
   }, [session]);
 
   const changePassword = useCallback(async (password: string) => {

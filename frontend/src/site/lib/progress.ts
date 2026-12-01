@@ -4,6 +4,9 @@ import { RULES, nextRevision, type Outcome } from "./revision";
 import { activeTiming, mergeSessions, noteHint, type SolveSession } from "./solveSessions";
 import { mergeStudy } from "./dailyStudy";
 import { applyMistake, applySolved, applyUnderstood, type MistakeInput } from "./mistakes";
+import { mergeProgress, mockToRow, progressToRows, progressToState } from "./account";
+import { summarizeProgress, validateProgress, type ProgressSummary } from "./progressValidate";
+import { noteNewerVersion, noteStorageFailure, noteStorageRecovered, noteUnreadable } from "./syncNotices";
 
 /** Per-visitor progress, kept in localStorage. Every access is guarded: storage may be unavailable. */
 
@@ -80,6 +83,10 @@ export interface ProgressSink {
   question(num: number, q: QuestionProgress, solvedNow: boolean): void;
   mock(entry: NonNullable<Progress["mocks"]>[number]): void;
   state(p: Progress): void;
+  /** Everything changed at once (an import): push all rows and the state. */
+  bulk?(): void;
+  /** This browser's progress was reset: forget what was last synced so the reset is never pushed as deletions. */
+  reset?(): void;
 }
 let sink: ProgressSink | null = null;
 export function setProgressSink(next: ProgressSink | null) {
@@ -107,27 +114,75 @@ const listeners = new Set<() => void>();
 let current: Progress = EMPTY;
 let loaded = false;
 
+/** Raw copies of progress that could not be used are kept here (newest 3), never deleted by the app otherwise. */
+const BACKUP_PREFIX = `${KEY}.bak.`;
+/** True when the stored record is from a newer app version (or unknown): it is left exactly as it is on disk. */
+let writeBlocked = false;
+
+function keepBackup(raw: string): string | null {
+  try {
+    const key = `${BACKUP_PREFIX}${Date.now()}`;
+    localStorage.setItem(key, raw);
+    const all = Object.keys(localStorage).filter((k) => k.startsWith(BACKUP_PREFIX)).sort();
+    for (const old of all.slice(0, Math.max(0, all.length - 3))) localStorage.removeItem(old);
+    return key;
+  } catch {
+    return null;
+  }
+}
+
+/** Keys of the saved backup copies, newest last. */
+export function listProgressBackups(): string[] {
+  try { return Object.keys(localStorage).filter((k) => k.startsWith(BACKUP_PREFIX)).sort(); } catch { return []; }
+}
+
 function read(): Progress {
   if (loaded) return current;
   loaded = true;
+  let raw: string | null = null;
   try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
-    if (raw) {
-      const parsed = JSON.parse(raw) as Progress;
-      if (parsed && parsed.version === 1) current = migrateProgress({ ...EMPTY, ...parsed, migrations: parsed.migrations ?? [] });
-    }
+    raw = typeof localStorage !== "undefined" ? localStorage.getItem(KEY) : null;
   } catch {
-    /* storage unavailable or corrupt — start fresh */
+    return current; // storage blocked: work in memory (the first write raises the notice)
   }
+  if (!raw) return current;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Corrupt text: keep it before the next write replaces it. If it cannot be kept, do not replace it.
+    const key = keepBackup(raw);
+    if (!key) writeBlocked = true;
+    noteUnreadable(key);
+    return current;
+  }
+  const version = (parsed as { version?: unknown } | null)?.version;
+  if (version === 1) {
+    if (validateProgress(parsed) === null) {
+      const p = parsed as Progress;
+      current = migrateProgress({ ...EMPTY, ...p, migrations: p.migrations ?? [] });
+    } else {
+      const key = keepBackup(raw);
+      if (!key) writeBlocked = true;
+      noteUnreadable(key);
+    }
+    return current;
+  }
+  // A newer (or unknown) schema: never overwrite it. Work in memory, keep a copy, tell the learner.
+  writeBlocked = true;
+  noteNewerVersion(keepBackup(raw));
   return current;
 }
 
 function write(next: Progress) {
   current = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
+  if (!writeBlocked) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+      noteStorageRecovered();
+    } catch (err) {
+      noteStorageFailure(err);
+    }
   }
   listeners.forEach((l) => l());
 }
@@ -378,19 +433,46 @@ export function exportProgress(): string {
   return JSON.stringify(read(), null, 2);
 }
 
-export function importProgress(json: string): boolean {
-  try {
-    const parsed = JSON.parse(json) as Progress;
-    if (parsed?.version !== 1 || typeof parsed.questions !== "object") return false;
-    write(migrateProgress({ ...EMPTY, migrations: [], ...parsed }));
-    return true;
-  } catch {
-    return false;
-  }
+export type ImportMode = "merge" | "replace";
+export type ImportInspection = { ok: true; progress: Progress; summary: ProgressSummary } | { ok: false; error: string };
+export type ImportResult = { ok: true; mode: ImportMode; summary: ProgressSummary } | { ok: false; error: string };
+
+const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
+
+/** Parse and validate a progress file without applying it. */
+export function inspectImport(json: string): ImportInspection {
+  if (json.length > MAX_IMPORT_BYTES) return { ok: false, error: "That file is too large to be a progress export." };
+  let parsed: unknown;
+  try { parsed = JSON.parse(json); } catch { return { ok: false, error: "That file is not valid JSON, so it is not a progress export." }; }
+  const problem = validateProgress(parsed);
+  if (problem) return { ok: false, error: `${problem} Nothing was imported.` };
+  const progress = migrateProgress({ ...EMPTY, migrations: [], ...(parsed as Progress) });
+  return { ok: true, progress, summary: summarizeProgress(progress) };
 }
 
+/**
+ * Import a progress file. "merge" (the default) combines it with what is in this browser using the same rules as signing
+ * in (more attempts, earliest solve, union of days and lessons), so an old backup cannot remove newer work. "replace"
+ * swaps everything. A file that fails validation is rejected whole.
+ */
+export function importProgress(json: string, mode: ImportMode = "merge"): ImportResult {
+  const file = inspectImport(json);
+  if (!file.ok) return file;
+  if (writeBlocked) return { ok: false, error: "Your saved progress was made by a newer version of DataForge and is protected, so nothing can be imported here." };
+  const f = file.progress;
+  if (mode === "replace") {
+    write(f);
+  } else {
+    write(mergeProgress(read(), progressToRows(f), progressToState(f), (f.mocks ?? []).map(mockToRow)));
+  }
+  sink?.bulk?.();
+  return { ok: true, mode, summary: summarizeProgress(current) };
+}
+
+/** Clear this browser's progress. A signed-in account keeps its own copy: nothing is deleted there. */
 export function resetProgress() {
   write(EMPTY);
+  sink?.reset?.();
 }
 
 export function getProgress(): Progress {

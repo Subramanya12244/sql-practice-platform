@@ -158,13 +158,15 @@ describe.skipIf(!configured || unsafe)("LIVE Supabase sync (staging)", () => {
 });
 
 describe("live-test hygiene (always runs)", () => {
-  it("this file's list of pushed state keys matches remoteState() in lib/auth.tsx", () => {
-    const src = readFileSync(path.resolve(__dirname, "../site/lib/auth.tsx"), "utf8");
-    const body = src.slice(src.indexOf("const remoteState"), src.indexOf("/** Pull account progress"));
-    for (const k of REMOTE_KEYS) expect(body, `auth.tsx remoteState has ${k}`).toMatch(new RegExp(`\\b${k}\\b`));
+  // remoteState() moved from lib/auth.tsx to progressToState() in lib/account.ts (Phase 1 sync safety), so it is shared with Import.
+  it("this file's list of pushed state keys matches progressToState() in lib/account.ts", () => {
+    const src = readFileSync(path.resolve(__dirname, "../site/lib/account.ts"), "utf8");
+    const body = src.slice(src.indexOf("export const progressToState"), src.indexOf("export const mockToRow"));
+    expect(body.length).toBeGreaterThan(100);
+    for (const k of REMOTE_KEYS) expect(body, `progressToState has ${k}`).toMatch(new RegExp(`\\b${k}\\b`));
     const listed = new Set<string>(REMOTE_KEYS);
     const pushed = [...body.matchAll(/\b(\w+): p\.\1\b/g)].map((m) => m[1]);
-    for (const k of pushed) expect(listed.has(k), `auth.tsx pushes "${k}" but the live test's key list lacks it`).toBe(true);
+    for (const k of pushed) expect(listed.has(k), `progressToState pushes "${k}" but the live test's key list lacks it`).toBe(true);
   });
   it("refuses a service-role key and the production project", () => {
     const role = (r: string) => jwtRole(`x.${Buffer.from(JSON.stringify({ role: r })).toString("base64url")}.y`);

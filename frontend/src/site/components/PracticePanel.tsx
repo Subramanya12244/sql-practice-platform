@@ -60,6 +60,7 @@ export default function PracticePanel({
   // so reading a question page doesn't download it.
   const [wantDb, setWantDb] = useState(false);
   const [ready, setReady] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [dbRound, setDbRound] = useState(0); // Retry after the database failed to start
   const [schemas, setSchemas] = useState<TableSchema[]>([]);
   const [tabs, setTabs] = useState<ResultTab[]>([]);
   const [activeTab, setActiveTab] = useState<string | null>(null);
@@ -131,7 +132,7 @@ export default function PracticePanel({
     return () => {
       alive = false;
     };
-  }, [wantDb, dataset]);
+  }, [wantDb, dataset, dbRound]);
 
   const onChange = useCallback(
     (next: string) => {
@@ -238,7 +239,7 @@ export default function PracticePanel({
       onFocusCapture={() => setWantDb(true)}
     >
       <Toolbar label="Query workspace" className="gap-2 px-3 text-xs text-ink-muted">
-        <StatusPill ready={ready} datasetLabel={datasetLabel} />
+        <StatusPill ready={ready} datasetLabel={datasetLabel} onRetry={() => setDbRound((n) => n + 1)} />
         <LastRun result={running ? null : activeResult?.result ?? null} running={running} />
         {(saved?.solvedAt || exerciseDone) && (
           <Badge tone="success"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Solved</Badge>
@@ -350,12 +351,12 @@ const toolBtn = (on: boolean) =>
   `inline-flex min-h-[40px] items-center gap-1.5 rounded-control px-2.5 text-xs font-medium transition-colors duration-fast ${on ? "bg-accent-dim text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"}`;
 
 /** Database state as a compact pill; live region so screen readers hear "ready". */
-function StatusPill({ ready, datasetLabel }: { ready: "idle" | "loading" | "ready" | "error"; datasetLabel: string }) {
+function StatusPill({ ready, datasetLabel, onRetry }: { ready: "idle" | "loading" | "ready" | "error"; datasetLabel: string; onRetry: () => void }) {
   const body = {
     idle: <><span className="h-2 w-2 rounded-full bg-ink-faint" aria-hidden /> PostgreSQL idle<span className="hidden 2xl:inline">: starts when you click into the editor</span></>,
     loading: <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Starting PostgreSQL…</>,
     ready: <><span className="relative flex h-2 w-2" aria-hidden><span className="absolute inset-0 animate-status-ping rounded-full bg-success" /><span className="relative h-2 w-2 rounded-full bg-success" /></span> Ready · {datasetLabel}</>,
-    error: <span className="text-danger">Could not start the database. Reload the page to try again.</span>,
+    error: <><span className="text-danger">The practice database could not start. Your query is kept.</span> <button type="button" onClick={onRetry} className="font-semibold text-accent underline">Retry</button></>,
   }[ready];
   return <span role="status" className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-full border border-surface-border bg-surface px-2.5 py-1">{body}</span>;
 }

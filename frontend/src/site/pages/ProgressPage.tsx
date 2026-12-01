@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, CalendarDays, Download, FileText, Flame, Trophy, Upload } from "lucide-react";
 import { usePage } from "../SiteApp";
@@ -6,7 +6,8 @@ import { Button, Card, Container, PageHeader, SectionHeader, StatCard } from "..
 import { ShareButton } from "../components/ShareButton";
 import { PracticeNext } from "./ReviewPage";
 import { Seo } from "../lib/seo";
-import { exportProgress, importProgress, resetProgress, streak, useProgress } from "../lib/progress";
+import { exportProgress, streak, useProgress } from "../lib/progress";
+import { ImportProgress, ResetProgress } from "../components/ProgressDataControls";
 import { personalReportHtml, pyMastery, sqlMastery, sqlRevision } from "../lib/extras";
 import { MASTERY_LABEL, type MasteryLevel, type TopicRow } from "../lib/solveAnalytics";
 import { accuracy, overview, readStats, type PyStat } from "../lib/pyPractice";
@@ -45,8 +46,6 @@ function MasteryList({ title, rows, link }: { title: string; rows: TopicRow[]; l
 export function ProgressPage() {
   const { data } = usePage();
   const progress = useProgress();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState<string | null>(null);
 
   const solvedNums = new Set(
     Object.entries(progress.questions).filter(([, q]) => q.solvedAt).map(([n]) => Number(n)),
@@ -90,10 +89,6 @@ export function ProgressPage() {
     a.download = `dataforge-report-${today}.html`;
     a.click();
     URL.revokeObjectURL(a.href);
-  }
-
-  async function upload(file: File) {
-    setMsg(importProgress(await file.text()) ? "Progress imported." : "That file is not a valid progress export.");
   }
 
   const stats = [
@@ -156,21 +151,11 @@ export function ProgressPage() {
         <Button variant="secondary" onClick={download}>
           <Download className="h-4 w-4" aria-hidden /> Export
         </Button>
-        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+        <ImportProgress>
           <Upload className="h-4 w-4" aria-hidden /> Import
-        </Button>
-        <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
-        <Button
-          variant="ghost"
-          onClick={() => {
-            if (window.confirm("Delete all progress saved in this browser? This cannot be undone.")) resetProgress();
-          }}
-          className="text-danger hover:bg-danger-dim hover:text-danger"
-        >
-          Reset
-        </Button>
+        </ImportProgress>
+        <ResetProgress className="rounded-lg px-3 py-2 text-sm font-semibold text-danger hover:bg-danger-dim">Reset</ResetProgress>
       </div>
-      {msg && <p className="mt-3 text-sm text-ink-muted" role="status">{msg}</p>}
       </section>
     </Container>
   );

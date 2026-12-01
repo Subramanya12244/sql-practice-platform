@@ -5,10 +5,14 @@ import { SiteApp, type InitialPage } from "./SiteApp";
 import { Providers } from "./Providers";
 import { loadPage } from "./routes";
 import { loadIndex, loadTopics } from "./lib/data";
+import { installChunkRecovery } from "./lib/chunkRecovery";
 import "../index.css";
 import "./site.css";
 import "./classic-ui.css";
 import "./classic-motion.css";
+
+// A tab left open across a deploy asks for chunks that no longer exist: reload once instead of leaving a feature "not available".
+installChunkRecovery(window, { reload: () => window.location.reload(), storage: (() => { try { return window.sessionStorage; } catch { return null; } })() });
 
 const root = document.getElementById("root")!;
 

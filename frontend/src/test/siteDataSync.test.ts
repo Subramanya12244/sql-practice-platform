@@ -123,12 +123,14 @@ describe("submission review on the learner side", () => {
     expect(projectStatus({ tasks }, m)).toBe("In progress");
   });
 
-  it("only a reviewer decision completes a project with manual steps", () => {
-    const sub = (status?: "Submitted" | "Completed" | "Changes requested" | "Rejected", comment?: string) =>
-      mergeProject({ tasks: passedAll, checklist: { review: [true] } }, [], [
+  // PY-004: ticking every checklist box now completes a project (self-attested); a reviewer's Changes requested / Rejected still wins.
+  it("a reviewer decision overrides, and unticked boxes keep a submission Under evaluation", () => {
+    const sub = (status?: "Submitted" | "Completed" | "Changes requested" | "Rejected", comment?: string, ticked = true) =>
+      mergeProject({ tasks: passedAll, checklist: { review: [ticked] } }, [], [
         { project_slug: "p", repo_url: null, notes: null, checklist: {}, created_at: "2026-02-01T10:00:00.000+00:00", status, review_comment: comment ?? null, reviewed_at: null },
       ]);
-    expect(projectStatus({ tasks }, sub("Submitted"))).toBe("Under evaluation");
+    expect(projectStatus({ tasks }, sub("Submitted", undefined, false))).toBe("Under evaluation");
+    expect(projectStatus({ tasks }, sub("Submitted"))).toBe("Completed");
     expect(projectStatus({ tasks }, sub("Changes requested", "Add tests"))).toBe("Changes requested");
     expect(sub("Changes requested", "Add tests").submission?.review?.comment).toBe("Add tests");
     expect(projectStatus({ tasks }, sub("Rejected"))).toBe("Rejected");

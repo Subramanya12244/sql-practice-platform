@@ -27,7 +27,14 @@ objects only; none drops tables or deletes rows.
 5. `supabase/migrations/005_public_portfolio.sql`: public profiles also list reviewer-approved projects and the portfolio name and headline. It replaces one function and changes no tables.
 6. `supabase/migrations/006_gamification.sql`: XP ledger, achievements, missions, streak bonus and the XP leaderboard (see "Gamification" below).
 
+7. `supabase/migrations/013_username_login_privacy.sql`: username sign-in no longer exposes email addresses (see "Username sign-in and email privacy" below). Apply after 012.
+8. `supabase/migrations/014_xp_catalog_guard.sql`: XP, achievements and leaderboards only count real exercises (see "Gamification" below). Apply after 013.
+
+(007 to 012 are applied in order between 006 and 013; this list is not yet complete for them.)
+
 Re-running 002 after 004 resets the audit-action list to 002's list. If you do, run 004 again.
+Re-running 001 re-creates `email_for_username` and grants it to `anon` again: run 013 again afterwards.
+Re-running 002 or 006 restores the old `leaderboard`, `gm_state`, `gm_sql` and `gm_on_mock`: run 014 again afterwards.
 
 Migration 004 was needed because 003 had no column for reviewer comments, no review history, and
 no "Rejected" status. It:
@@ -94,6 +101,8 @@ or page load.
 - dedupe across timestamp formats
 - the admin search helpers
 
+`frontend/src/test/siteSecurityMigrations.test.ts` applies 001 to 014 on PGlite and proves migrations 013 and 014: `anon` cannot execute `email_for_username`, `login_address_for_username` never returns a real email (including renamed usernames and unknown names), invented keys in `profiles.state` earn no XP, real exercises still pay the same amounts, back-dated dates cannot fake a streak, mocks and the leaderboard are guarded, and both migrations are re-runnable. `siteSecurityMigrationsStatic.test.ts` checks the SQL text (grants, no drops or ledger deletes), `siteSecurityXpCatalog.test.ts` keeps the XP catalogue equal to the content, and `siteSecurityLogin.test.tsx` covers the client sign-in against a fake Supabase client. `SECURITY_SKIP_FIX=1` runs the PGlite test without 013 and 014 (it must fail).
+
 Run with `cd frontend && npx vitest run`.
 
 These tests stub Supabase Auth and PostgREST. They don't replace the live check below.
@@ -150,7 +159,51 @@ Security:
 - `xp_events` and `user_achievements` have SELECT policies only (own rows; admins all). Clients can't insert, edit or delete XP.
 - `award_xp` and the `gm_*` helpers are revoked from `public`, `anon` and `authenticated`.
 - `xp_leaderboard(period)` returns usernames and XP of public profiles only. `my_xp()` returns the caller's totals and, if public, their weekly rank.
-- Limit: grading runs in the browser, so the source rows are learner-written; XP can't be written directly, but a determined user could forge a solved row. Admin-approved projects are the trustworthy signal.
+- Limit: grading runs in the browser, so the source rows are learner-written; XP can't be written directly, but a determined user could claim a real exercise as done without doing it. Admin-approved projects are the trustworthy signal.
+
+### What migration 014 guards (DL-016)
+
+Before 014 a learner could write any JSON into `profiles.state` (the account copy of their progress) and `gm_state` paid XP for every new key in it: any `py:*`, `scenario:*` or `...#...` lesson key (15, 15, 10 XP), any note slug (5), any flashcard day and card ids (2 each, 20 a day), and any question number with a `practiced` flag plus a `progress` row (20). Mocks could be inserted without limit (10 or 30 XP). Achievements, missions and streaks are computed from the ledger, so they followed, and back-dated dates could fake a 7 or 30 day streak. `leaderboard()` counted `progress` rows with any question number.
+
+014 adds, without dropping or rewriting anything:
+- `xp_catalog(kind, key)`: the exercises that can earn XP, generated from the content (question numbers, Python slugs, scenario slugs, course and daily exercise keys, note slugs). Clients can read it and nothing else.
+- `gm_state` and `gm_sql` ignore keys that are not in the catalogue, malformed keys, review days in the future or more than 35 days old, and card ids that are not a catalogue question or `n:<note slug>#<index>`.
+- Client dates count at most 2 days before the moment the server receives them (progress syncs on every save, so honest learners are unaffected; a streak needs real days to pass).
+- Mocks with impossible results (`solved > total`, `total` outside 1 to 60) earn nothing, and at most 5 mocks per UTC day are paid.
+- `leaderboard()` counts only catalogue questions and ignores future-dated solves.
+- A catch-up pass at the end awards catalogue keys the ledger does not have yet. It is idempotent.
+
+What is still self-reported: a learner can mark a real exercise as done without doing it, once per exercise. XP can no longer exceed what finishing every real exercise earns. Closing that needs server-side grading or admin review.
+
+Existing ledger rows are never changed. XP already paid for keys outside the catalogue stays until the owner removes it: the query in the header comment of `014_xp_catalog_guard.sql` lists those rows (run it in the SQL editor, check the list, then delete the ones you decide are forged with the service role; achievements already unlocked are not recomputed).
+
+### Regenerating the catalogue
+
+After adding or removing a SQL question, Python problem, scenario, lesson exercise, daily exercise or note:
+
+```
+cd frontend && XP_CATALOG_WRITE=1 npx vitest run src/test/siteSecurityXpCatalog.test.ts
+```
+
+This rewrites the generated block of `014_xp_catalog_guard.sql`. Without `XP_CATALOG_WRITE`, the same test fails when the migration and the content disagree. Then run the updated 014 in the SQL editor (it is safe to re-run). Until you do, a new exercise earns no server XP; the catch-up pass at the end of 014 pays people who finished it in the meantime.
+
+## Username sign-in and email privacy (migration 013)
+
+How accounts sign in:
+- Sign-up without an email creates a synthetic Auth address `<username>@users.sqlpractice.local` (it cannot receive mail). The learner signs in with their username.
+- Sign-up with an email uses that real address. The learner signs in with that email. Password reset needs this too.
+
+Before 013, `email_for_username(u)` returned the real email behind any username to anyone (it was granted to `anon`), which broke the promise "Never shown to others". 013:
+- adds `login_address_for_username(u)`, which returns only a `@users.sqlpractice.local` address: the stored one for a synthetic account (including an account renamed on a username collision, `bob` to `bob1`), otherwise the address derived from the text typed, whether or not the username exists. It never returns a real email, and the answer has the same shape for real-email accounts and unknown names, so it is not an email oracle.
+- makes `email_for_username` return `null` and revokes it from `public`, `anon` and `authenticated`.
+
+Behaviour change: an account created with a real email no longer signs in by username (it did before, through the leak). It signs in with the email. The sign-in and sign-up forms say so, and a failed username sign-in suggests it. Username-only accounts, including the seeded owner and admin accounts, are unaffected. Password reset (`resetPasswordForEmail`) never used the function and is unchanged.
+
+Rate limiting: not added. The new function returns nothing that is not already derivable from the username. Password guessing is limited by Supabase Auth (per-IP sign-in limits); turn on the dashboard CAPTCHA if you see abuse.
+
+The client (`lib/auth.tsx`, `signIn`) calls only `login_address_for_username` and uses its answer only when it ends with `@users.sqlpractice.local`; any other answer, or an error, falls back to the derived address. A project where 013 has not been applied therefore still works for username-only accounts.
+
+Staging check (needs a real Supabase project): see `docs/roadmap/PHASE1_SECURITY_STAGING_CHECKLIST.md`.
 
 Anonymous visitors get the same rules computed in the browser from local progress.
 

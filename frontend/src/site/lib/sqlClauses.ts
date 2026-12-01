@@ -71,8 +71,43 @@ function scanTopLevel(sql: string, test: (rest: string) => RegExpMatchArray | nu
   return out;
 }
 
+/**
+ * Same text with every comment (`-- line` and block) replaced by spaces; newlines inside a block comment are kept.
+ * Strings, quoted identifiers and dollar quotes are left as they are, so `'--'` or `$$ /* $$` are not comments.
+ * The length never changes, so an offset found in the masked text is the same offset in the original text.
+ */
+export function maskComments(sql: string): string {
+  let out = "";
+  let i = 0;
+  while (i < sql.length) {
+    const end = opaqueEnd(sql, i);
+    if (end < 0) {
+      out += sql[i++];
+      continue;
+    }
+    const chunk = sql.slice(i, end);
+    out += sql.startsWith("--", i) || sql.startsWith("/*", i) ? chunk.replace(/[^\n]/g, " ") : chunk;
+    i = end;
+  }
+  return out;
+}
+
+/**
+ * The statement without its trailing semicolons, trailing comments and trailing whitespace, comments blanked (see
+ * maskComments). It is a prefix-length copy of the input, so offsets in it are offsets in the input.
+ */
 function stripTrailing(sql: string): string {
-  return sql.replace(/;\s*$/, "").trimEnd();
+  return maskComments(sql).replace(/(?:;\s*)+$/, "").trimEnd();
+}
+
+/** True when a `;` occurs outside strings, quoted identifiers, dollar quotes and comments (input already comment-masked). */
+function hasStatementSeparator(masked: string): boolean {
+  for (let i = 0; i < masked.length; ) {
+    const end = opaqueEnd(masked, i);
+    if (end >= 0) i = end;
+    else if (masked[i++] === ";") return true;
+  }
+  return false;
 }
 
 /** Split the WITH prefix off a statement: returns [withPrefix, mainSelect, offset of main]. */
@@ -81,14 +116,16 @@ function splitWith(sql: string): [string, string, number] {
   const selects = scanTopLevel(sql, (r) => r.match(/^select\b/i));
   if (!selects.length) return ["", sql, 0];
   const at = selects[0].index;
-  return [sql.slice(0, at).trimEnd(), sql.slice(at), at];
+  return [sql.slice(0, at).trim(), sql.slice(at), at];
 }
 
 export function parseSelect(input: string): ParsedQuery {
   const sql = stripTrailing(input);
   const empty: ParsedQuery = { with: "", clauses: {}, ranges: {}, distinct: false, joins: [], windows: [] };
-  const bare = sql.replace(/--.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/'(?:[^']|'')*'/g, "''");
-  if (bare.includes(";")) {
+  // `sql` is the comment-blanked, same-length copy of the input: comments never take part in classifying the statement,
+  // finding its first keyword or counting statements, and every offset below is also an offset in the original text.
+  if (!sql.trim()) return { ...empty, unsupported: "The query is empty: it has only comments. Write a SELECT query." };
+  if (hasStatementSeparator(sql)) {
     return { ...empty, unsupported: "Visualize one statement at a time." };
   }
   const [withPrefix, main, offset] = splitWith(sql);
@@ -101,7 +138,10 @@ export function parseSelect(input: string): ParsedQuery {
 
   const clauses: ParsedQuery["clauses"] = {};
   const ranges: ParsedQuery["ranges"] = {};
-  if (withPrefix) ranges.with = [0, withPrefix.length];
+  if (withPrefix) {
+    const start = sql.length - sql.trimStart().length;
+    ranges.with = [start, start + withPrefix.length];
+  }
   marks.forEach((m, k) => {
     const name = m.match.toLowerCase().replace(/\s+/g, " ") as Exclude<ClauseName, "with">;
     const end = k + 1 < marks.length ? marks[k + 1].index : main.length;
@@ -469,8 +509,8 @@ function readStatement(sql: string, s: number, e: number, nested: boolean): Read
  */
 export function parseSetOperation(input: string): SetParse {
   const sql = stripTrailing(input);
-  const bare = sql.replace(/--.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/'(?:[^']|'')*'/g, "''").replace(/"(?:[^"]|"")*"/g, '""');
-  if (bare.includes(";")) return { kind: "none" };
+  if (hasStatementSeparator(sql)) return { kind: "none" };
+  const bare = sql.replace(/'(?:[^']|'')*'/g, "''").replace(/"(?:[^"]|"")*"/g, '""');
   // Cheap pre-check so ordinary queries never reach the parser.
   if (!/\b(union|intersect|except)\b/i.test(bare)) return { kind: "none" };
   const r = readStatement(sql, 0, sql.length, false);

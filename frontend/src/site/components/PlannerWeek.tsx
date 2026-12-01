@@ -6,7 +6,7 @@ import { today, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { topicRows } from "../lib/solveAnalytics";
 import { revisionQueue, splitQueue } from "../lib/revision";
-import { getProjectProgress, loadAllProjects, type Project } from "../lib/projects";
+import { getProjectProgress, loadAllProjects, projectState, type Project } from "../lib/projects";
 import { DEFAULT_REMINDERS, focusSchedule, projectMilestones, readReminders, reminderDue, reminderText, saveReminders, weekProgress, type ReminderSettings } from "../lib/plannerWeek";
 import type { PlanSettings } from "../lib/career";
 import type { ProjectState } from "../lib/learningInsights";
@@ -42,9 +42,7 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
     const m: Record<string, ProjectState> = {};
     for (const p of projects) {
       const pr = getProjectProgress(p.slug);
-      const auto = p.tasks.filter((t) => t.type !== "checklist");
-      const passed = auto.filter((t) => pr.tasks[t.id]?.passed).length;
-      m[p.slug] = auto.length && passed === auto.length ? "Completed" : passed > 0 || Object.keys(pr.checklist).length ? "In progress" : "Not started";
+      m[p.slug] = projectState(p, pr);
     }
     return m;
   }, [projects]);

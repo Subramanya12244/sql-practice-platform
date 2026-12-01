@@ -50,7 +50,7 @@ describe("task state comes only from stored check results", () => {
     expect(taskState(manual, { tasks: {}, checklist: { m1: [true, true] } })).toBe("done");
   });
 
-  it("a project is only Completed when its checks pass (the existing rule is untouched)", () => {
+  it("a project is only Completed when its checks pass and, with a checklist, its boxes are ticked (PY-004)", () => {
     for (const l of lists) {
       const auto = l.tasks.filter((t) => t.type !== "checklist");
       const hasManual = l.tasks.some((t) => t.type === "checklist");

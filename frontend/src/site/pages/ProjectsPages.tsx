@@ -14,7 +14,7 @@ import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { registerDataset, runQuery } from "../lib/browserDb";
 import { runPython } from "../lib/pyRunner";
 import { runPythonTask, runSqlTask, type Task, type TaskResult, type PythonTask } from "../lib/tasks";
-import { getProjectProgress, isRepoUrl, projectStatus, saveProjectProgress, type Project, type ProjectProgress } from "../lib/projects";
+import { COMPLETION_RULE, getProjectProgress, isRepoUrl, isSelfChecked, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
 import type { ExecuteResult } from "../../types";
 import { track } from "../lib/activity";
 import { ProjectCelebration } from "../components/ProjectCelebration";
@@ -117,9 +117,10 @@ function TaskPanel({ task, project, progress, onChange, mounted, next }: {
   const [fresh, setFresh] = useState(false);
 
   const record = (r: TaskResult) => {
+    if (r.phase) return; // Python did not start, or was stopped: not an attempt (see withTaskResult)
     setFresh(true);
     setResult(r);
-    onChange({ ...progress, tasks: { ...progress.tasks, [task.id]: { passed: r.ok, code, at: new Date().toISOString(), message: r.message } } });
+    onChange(withTaskResult(progress, task.id, r, code, new Date().toISOString()));
   };
 
   async function check() {
@@ -128,6 +129,7 @@ function TaskPanel({ task, project, progress, onChange, mounted, next }: {
       if (task.type === "sql") record(await runSqlTask(task, code, (sql) => runQuery(sql, project.dataset)));
       else if (task.type === "python") {
         const r = await runPythonTask(task, code, runPython);
+        if (r.phase) { setOutput(r.output ?? r.message); return; } // a start failure or Stop is never recorded as an attempt
         setOutput(r.output ?? null);
         record(r);
       }
@@ -175,7 +177,7 @@ function TaskPanel({ task, project, progress, onChange, mounted, next }: {
               </label>
             </li>
           ))}
-          <li className="text-xs text-ink-faint">Manual steps can't be verified in the browser; they're reviewed when you submit.</li>
+          <li className="text-xs text-ink-faint">Manual steps can't be verified in the browser. Tick every box to count them as done; a reviewer can still ask for changes.</li>
         </ul>
       ) : task.type === "python" ? (
         <div className="mt-3">
@@ -349,7 +351,7 @@ export function ProjectPage() {
         <ProjectCelebration
           projectSlug={project.slug}
           projectTitle={project.title}
-          completed={status === "Completed" || (automated.length > 0 && passed === automated.length)}
+          completed={status === "Completed"}
           passedCount={passed}
           totalCount={automated.length}
         />
@@ -372,9 +374,12 @@ export function ProjectPage() {
       <section data-help="project-submit" className="mt-10 max-w-4xl rounded-card border border-surface-border bg-surface-raised p-5" aria-labelledby="submit">
         <h2 id="submit" className="font-display text-lg font-bold text-ink">Submit your project</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          {status === "Completed"
-            ? "Every automated check passes — this project is complete."
-            : "Submitting records your work. A project becomes Completed only when its automated checks pass; manual steps stay Under evaluation until reviewed."}
+          {isSelfChecked(project, progress)
+            ? "Every automated check passes and every checklist box is ticked, so this project is complete (self-checked)."
+            : status === "Completed"
+              ? "This project is complete."
+              : "Submitting records your work."}{" "}
+          {COMPLETION_RULE}
         </p>
         <label className="mt-3 block text-sm text-ink">
           Repository link (optional)

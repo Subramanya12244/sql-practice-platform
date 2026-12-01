@@ -12,7 +12,9 @@ select admin_stats(); -- expect forbidden
 insert into audit_log(user_id,action) values (auth.uid(),'login');
 insert into audit_log(user_id,action) values (auth.uid(),'role_change'); -- expect RLS error
 delete from audit_log; select count(*) audit_rows_after_delete from audit_log;
-select email_for_username('subramanya.a');
+-- After 013_username_login_privacy.sql: the old function is revoked, the new one returns a synthetic address only.
+select email_for_username('subramanya.a'); -- expect permission denied (013)
+select login_address_for_username('subramanya.a'); -- expect subramanya.a@users.sqlpractice.local, never subramanya.a@gmail.com
 set request.jwt.sub='00000000-0000-0000-0000-000000000002';
 select admin_stats()->>'users' users, admin_stats()->>'solves' solves;
 select username, solved from admin_users();

@@ -15,6 +15,8 @@ import {
 import { useToast } from "./Toast";
 import { useTheme } from "../contexts/ThemeContext";
 import type { ResultTarget, RunScope, TableSchema } from "../types";
+import { useMonacoLoad } from "../site/lib/monacoLoad";
+import { EditorFallback, EditorLoading } from "../site/components/EditorFallback";
 
 const SQL_KEYWORDS = [
   "SELECT",
@@ -138,6 +140,9 @@ export function SqlEditor({
   valueRef.current = value;
   const [hasSelection, setHasSelection] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Monaco comes from a CDN: wait for it with a time limit and fall back to a plain textarea (SQL still runs: the engine is bundled).
+  const monacoLoad = useMonacoLoad();
+  const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
 
   const themeName = theme === "dark" ? themes?.dark ?? "vs-dark" : themes?.light ?? "vs";
   useEffect(() => {
@@ -145,6 +150,8 @@ export function SqlEditor({
   }, [themeName]);
 
   const getSelectionSql = useCallback(() => {
+    const box = fallbackRef.current;
+    if (box) return box.value.slice(box.selectionStart, box.selectionEnd);
     const editor = editorRef.current;
     if (!editor) return "";
     const model = editor.getModel();
@@ -431,6 +438,17 @@ export function SqlEditor({
         </div>
       </div>
       <div className="min-h-0 flex-1">
+        {monacoLoad.status === "loading" ? <EditorLoading /> : monacoLoad.status === "failed" ? (
+          <EditorFallback
+            ref={fallbackRef}
+            value={value}
+            onChange={onChange}
+            onRetry={monacoLoad.retry}
+            label="SQL editor"
+            onSelect={(e) => setHasSelection(e.currentTarget.selectionStart !== e.currentTarget.selectionEnd)}
+            note="You can still type SQL here and run it (Ctrl or Cmd + Enter, or Run All)."
+          />
+        ) : (
         <Editor
           height="100%"
           defaultLanguage="sql"
@@ -471,6 +489,7 @@ export function SqlEditor({
             parameterHints: { enabled: false },
           }}
         />
+        )}
       </div>
     </div>
   );

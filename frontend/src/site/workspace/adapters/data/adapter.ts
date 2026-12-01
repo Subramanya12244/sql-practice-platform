@@ -61,7 +61,7 @@ function fromPyResult(r: PyResult): RunOutcome {
   if (r.phase === "timeout") return { status: "timeout", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: "TimeoutError", message: text }, raw: r };
   if (r.phase === "stopped") return { status: "stopped", durationMs: r.ms, stdout: r.stdout, stderr: text, raw: r };
   const m = /^(\w+(?:Error|Exception)):\s*(.*)$/m.exec(text);
-  return { status: "error", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: m?.[1] ?? (r.phase === "load" ? "LoadError" : undefined), message: m ? `${m[1]}: ${m[2]}` : firstLine(text), line: r.errorLine }, raw: r };
+  return { status: "error", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: r.phase === "load" ? "LoadError" : m?.[1], message: m ? `${m[1]}: ${m[2]}` : firstLine(text), line: r.errorLine }, raw: r };
 }
 
 function tableOf(p: DataProbeResult): RunOutcome["table"] {
@@ -152,6 +152,7 @@ export function createDataAdapter(domain: DataDomain, opts: DataAdapterOptions =
       if (hid) tests.push({ name: "Hidden edge-case tests", passed: hid.passed === hid.total, hidden: true, detail: `${hid.passed} of ${hid.total} passed (the tests are not shown)` });
       if (!tests.length) tests.push({ name: res.ok ? "All tests" : phase === "code" ? "Your code runs" : "Tests", passed: res.ok, detail: res.ok ? undefined : res.message });
       if (res.ok) return { passed: true, tests, feedback: [] };
+      if (res.phase) return { passed: false, tests, notCounted: true }; // Python did not start / was stopped: not an attempt
       const result: ValidationOutcome = { passed: false, tests };
       result.feedback = fail(result);
       return result;

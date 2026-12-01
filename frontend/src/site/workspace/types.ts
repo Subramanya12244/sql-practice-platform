@@ -141,7 +141,13 @@ export interface RunOutcome {
 }
 
 export interface TestResult { name: string; passed: boolean; detail?: string; hidden?: boolean }
-export interface ValidationOutcome { passed: boolean; tests: TestResult[]; feedback?: FeedbackItem[] }
+export interface ValidationOutcome {
+  passed: boolean;
+  tests: TestResult[];
+  feedback?: FeedbackItem[];
+  /** The engine did not run the learner's code (Python could not start, or the learner stopped it). Shown, but never recorded as an attempt. */
+  notCounted?: boolean;
+}
 
 /** Why an answer is wrong, by category (SQL: syntax, join logic, filtering, aggregation, grouping, window, null, performance;
  *  Python: syntax, types, control flow, functions, collections, algorithm, runtime, output). */

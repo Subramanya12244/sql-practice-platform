@@ -115,6 +115,7 @@ export function createPythonAdapter(opts: PythonAdapterOptions = {}): PythonAdap
       if (hid) tests.push({ name: "Hidden edge-case tests", passed: hid.passed === hid.total, hidden: true, detail: `${hid.passed} of ${hid.total} passed (the tests are not shown)` });
       if (!tests.length) tests.push({ name: res.ok ? "All tests" : phase === "code" ? "Your code runs" : "Tests", passed: res.ok, detail: res.ok ? undefined : res.message });
       if (res.ok) return { passed: true, tests, feedback: [] };
+      if (res.phase) return { passed: false, tests, notCounted: true }; // Python did not start / was stopped: not an attempt
       const feedback = taskFailureFeedback({ code, tests: v.tests, message: res.message, output: res.output, phase });
       return { passed: false, tests, feedback };
     },

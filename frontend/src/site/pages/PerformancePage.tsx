@@ -10,7 +10,7 @@ import { dueQuestions } from "../lib/insights";
 import { formatDuration } from "../lib/solveSessions";
 import { groupMastery, heatmap, overall, streaks, topicRows, weeklySeconds, type MasteryLevel, type TopicRow } from "../lib/solveAnalytics";
 import { generateInsights, recommendations, type ProjectState } from "../lib/learningInsights";
-import { getProjectProgress } from "../lib/projects";
+import { getProjectProgress, projectState as projectStateOf } from "../lib/projects";
 import { HelpTooltip } from "../help/HelpTooltip";
 
 const LEVEL: Record<MasteryLevel, { label: string; tone: "success" | "accent" | "warn" | "neutral" }> = {
@@ -117,9 +117,7 @@ export function PerformancePage() {
     const projectState: Record<string, ProjectState> = {};
     for (const p of data.projects ?? []) {
       const prog = getProjectProgress(p.slug);
-      const auto = (data.projectTasks?.find((x) => x.slug === p.slug)?.tasks ?? []).filter((t) => t.type !== "checklist");
-      const passed = auto.filter((t) => prog.tasks[t.id]?.passed).length;
-      projectState[p.slug] = auto.length && passed === auto.length ? "Completed" : passed > 0 || Object.keys(prog.checklist).length ? "In progress" : "Not started";
+      projectState[p.slug] = projectStateOf({ tasks: data.projectTasks?.find((x) => x.slug === p.slug)?.tasks ?? [] }, prog);
     }
     return {
       o: overall(sessions), rows, groups: groupMastery(rows),

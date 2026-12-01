@@ -171,3 +171,21 @@ export function progressToRows(p: Progress): ProgressRow[] {
       review_due: q.reviewDue ?? null,
     }));
 }
+
+/** The part of progress the account keeps in `profiles.state` (the per-question rows travel separately). */
+export const progressToState = (p: Progress): RemoteState => ({
+  activeDays: p.activeDays, cards: p.cards, lessons: p.lessons,
+  bookmarks: p.bookmarks, read: p.read, dailyGoal: p.dailyGoal, dayCounts: p.dayCounts,
+  plan: p.plan, answers: p.answers, portfolio: p.portfolio, reviews: p.reviews, revision: p.revision, revisionMarks: p.revisionMarks, sessions: p.sessions, mistakes: p.mistakes, daily: p.daily,
+  qmeta: Object.fromEntries(
+    Object.entries(p.questions)
+      .filter(([, q]) => q.practiced || q.imported || q.hintLevel || q.errorKinds || q.lastSql)
+      .map(([k, q]) => [k, { practiced: q.practiced, imported: q.imported, hintLevel: q.hintLevel, assisted: q.assisted, startedAt: q.startedAt, solveSec: q.solveSec, errorKinds: q.errorKinds,
+        // The saved query, so it survives sign-out and appears on other devices (capped for the profile row size).
+        lastSql: q.lastSql ? q.lastSql.slice(0, 8000) : undefined }]),
+  ),
+});
+
+export const mockToRow = (m: NonNullable<Progress["mocks"]>[number]): MockRow => ({
+  created_at: m.date, solved: m.solved, total: m.total, used_sec: m.usedSec, duration_min: m.durationMin,
+});

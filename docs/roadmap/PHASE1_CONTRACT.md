@@ -1,0 +1,41 @@
+# Phase 1 (critical fixes): shared contract
+
+Coordinator document for five implementation agents working at the same time in this one worktree.
+
+- Worktree: `/Users/subramanyaacharya/Downloads/project/sql-practice-platform-phase1`, branch `phase1/critical-fixes`, base `origin/main` `ee4b5fb`. Frontend in `frontend/` (`npm ci` is done; `node_modules` is real, not a symlink).
+- Source of truth for what to fix: the audit. Each finding, with evidence, expected behaviour and recommended solution, is in `/Users/subramanyaacharya/Downloads/project/sql-practice-platform-sqlviz/docs/audit/parts/agent-N-*.md` (SQL = agent-1, PY = agent-2, DL = agent-3, UX = agent-4, ARC = agent-5), and restated with acceptance criteria in `.../docs/audit/DATAFORGE_IMPROVEMENT_BACKLOG.md`. Read your findings first. The roadmap is `.../docs/audit/DATAFORGE_FINAL_ROADMAP.md`. Do not edit anything under the `sql-practice-platform-sqlviz` worktree.
+- Already applied in this tree (do not redo): the chunk-load recovery (`frontend/src/site/lib/chunkRecovery.ts`, 4 lines in `entry-client.tsx`, `siteChunkRecovery.test.ts`).
+
+## Rules
+
+1. Implement ONLY your finding IDs, with the smallest change that meets the acceptance criteria. No refactors, no new features, no redesign. No new dependencies.
+2. Preserve: question IDs and slugs, learner progress and its storage format (unless your finding says otherwise: then migrate, never drop), the original SQL Practice visualizer (`VizViewClassic`), existing tests (do not edit an existing test to make it pass; if a fix intentionally changes behaviour, update that test and say so in your report).
+3. TDD where practical: write the regression test first, run it and see it FAIL for the right reason, then fix, then see it pass. Record both results in your report. A test that cannot fail before the fix does not count.
+4. No git write commands (no add, commit, push, merge, rebase, reset, checkout, switch, stash, clean, worktree, branch). No deploy. No writes to production and no Supabase calls (there is no staging project): Supabase behaviour is tested with an in-memory fake client; migrations are files only (additive, idempotent, `if not exists` / `drop ... if exists` patterns as in the existing ones); the owner applies them.
+5. Never open `.env` or credential files and never print a secret. Do not read other agents' in-progress files beyond what you need; if you must change a file you do not own, stop and report it to the coordinator.
+6. Machine load: other agents run tests too. Run only targeted test files: `cd frontend && TZ=UTC DAILY_PYTHON=/private/tmp/claude-501/-Users-subramanyaacharya-Downloads-project/3109189c-b904-4242-abf6-68f480d34a1b/scratchpad/venv313/bin/python npx vitest run <files>`. Never the whole suite (the coordinator runs it at the end). Type check: `npx tsc --noEmit -p tsconfig.json`; lint: `npx eslint <your files>`. A timeout under load is not a failure until it fails alone. Playwright: always `--output=<your own private dir under the scratchpad>`; use the system Chrome (`channel: "chrome"`); dev servers only on your port: `cd frontend && npx vite --config vite.site.config.ts --port <port> --strictPort`; stop them at the end.
+7. Write your files early and often (an interruption by a rate limit must not lose work). Your final message: files changed (one line each), per finding what you changed and why, the red-then-green test evidence, anything you could not verify and why, anything another agent must know. Be factual.
+
+## Ownership
+
+| Agent | Findings | Files (create or edit) |
+| --- | --- | --- |
+| A: sync and data safety | DL-001, ARC-003 (same bug), ARC-002, DL-002, DL-011, ARC-010, DL-013, DL-014, ARC-021 (fake-client tests only) | `frontend/src/site/lib/auth.tsx` EXCEPT the `signIn` and `friendlyAuthError` region, `lib/progress.ts`, `lib/dataSync.ts`, `lib/supabase.ts`, other sync/persistence modules under `lib/`, the account menu and any new sync-status UI, the Reset/Import UI, tests `frontend/src/test/siteSyncSafety*.test.ts(x)` |
+| B: security (SQL and sign-in) | ARC-001, DL-016 | `supabase/migrations/013_*.sql` and `014_*.sql` (new), the `signIn` and `friendlyAuthError` region of `lib/auth.tsx` only (Agent A owns the rest of the file: re-read the file before every edit and change only your region), `pages/AuthPages.tsx` copy, `docs/SUPABASE.md`, `supabase/tests/`, tests `siteSecurity*.test.ts` |
+| C: SQL learning | SQL-007, SQL-002, SQL-001 | `lib/sqlClauses.ts` (comment handling in `parseSelect`/`parseSetOperation`/trailing-statement logic only), the question source for Q5 and Q10 and the generated question data, the build script(s) that produce the 'Expected output' samples (`scripts/build_public_data.py` or a node script you add under `frontend/scripts/`), `frontend/public/data/q/*.json` (generated, only if the fix regenerates them), tests `siteSqlFix*.test.ts` |
+| D: runtime resilience | UX-003, PY-010, PY-011 (message, timeout, retry, no false failed attempt; NOT self-hosting) | the Monaco loader and `components/CodeEditor.tsx`, the Python runner and its load path, the workspace and Python-practice error states, the SQL engine load error state in `PracticePanel` (error display only), tests `siteRuntimeResilience*.test.ts(x)` |
+| E: projects and CI | PY-004, ARC-005 (workflow file only) | `lib/projects.ts` and the project pages/status badges that read `projectStatus`, `.github/workflows/ci.yml` (new, pull-request checks), tests `siteProjectStatus*.test.ts` |
+
+## Decisions already made (apply them; flag them in your report)
+
+- **SQL-001:** the 'Expected output' sample on a question page must equal what the browser database returns for the reference query. Compute it from the reduced PGlite dataset at build time (same data the learner runs on); keep the question's other fields unchanged; sample size and format unchanged.
+- **SQL-002:** keep grading semantics. Make Q5 and Q10 deterministic by adding an explicit tie-breaker to the question statement and the reference query (and the hidden tests if needed), and add a test that a correct answer with the stated tie-breaker passes and the previous ambiguous reading is explained. Keep slugs and numbers.
+- **Sign-out and sync (A):** do not block sign-out. If anything is unsynced, push once with a visible result; if that fails, warn and offer a backup download (`exportProgress()` exists) before clearing. Show a sync status (synced / syncing / not syncing with retry) in the account menu. Sync must merge, not overwrite: re-merge with the server state before every whole-state write (the pure merge functions are law-tested).
+- **PY-004 (E):** a project whose automated tasks all pass and whose checklist items are all ticked is 'Completed' by self-attestation; an admin review may still set 'Changes requested' or 'Rejected' and is then shown; 'Under evaluation' remains for submissions awaiting review. Document the rule in the code comment and the project page.
+- **ARC-001 (B):** an anonymous caller must never receive an email address from a username. Preferred fix: username sign-in resolves server-side without returning the address (for example a function that performs the password check path through a synthetic-address mapping), or the function returns the email only for the caller's own session. Choose the approach the existing sign-up design allows with the least breakage, explain it, and keep username login working for accounts that use a synthetic address.
+- **DL-016 (B):** XP, achievements and leaderboard must not be forgeable by editing `profiles.state`; the server ledger tables (`006_gamification.sql`) are the source: add the missing guard (trigger or column-level restriction) as an additive migration.
+- **CDN (D):** no self-hosting in this phase. Add a bounded timeout, a clear message, a Retry button, and make sure a failed engine start is not recorded as a failed attempt in statistics, solve sessions or history. The chunk-load recovery already exists.
+
+## Definition of done per finding
+
+The acceptance criteria in the backlog item are met, a regression test exists and was seen failing before the fix, type check and lint are clean for your files, and your targeted tests pass. State plainly what could not be verified (for example anything that needs real Supabase).

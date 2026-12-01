@@ -3,6 +3,8 @@ import Editor from "@monaco-editor/react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { FORGE_THEMES, defineForgeThemes } from "../lib/monacoTheme";
 import { PY_BUILTINS, PY_KEYWORDS, PY_MODULES, pyLocalNames } from "../lib/workspace";
+import { useMonacoLoad } from "../lib/monacoLoad";
+import { EditorFallback, EditorLoading } from "./EditorFallback";
 
 type Monaco = Parameters<NonNullable<Parameters<typeof Editor>[0]["beforeMount"]>>[0];
 let pyCompletions = false;
@@ -49,6 +51,8 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
   errorMessage?: string;
 }) {
   const { resolved } = useTheme();
+  // Monaco comes from a CDN: wait for it with a time limit, then offer a plain textarea and a Retry instead of "Loading..." forever.
+  const monacoLoad = useMonacoLoad();
   // Monaco keeps the command from mount time; read the latest handler through a ref.
   const runRef = useRef(onRun);
   runRef.current = onRun;
@@ -61,6 +65,15 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
       ? [{ severity: m.monaco.MarkerSeverity.Error, message: errorMessage ?? "Error", startLineNumber: errorLine, startColumn: model.getLineFirstNonWhitespaceColumn(errorLine) || 1, endLineNumber: errorLine, endColumn: model.getLineMaxColumn(errorLine) }]
       : []);
   }, [errorLine, errorMessage]);
+  if (monacoLoad.status !== "ready") {
+    return (
+      <div className="overflow-hidden rounded-lg border border-surface-border">
+        {monacoLoad.status === "loading"
+          ? <EditorLoading height={height} />
+          : <EditorFallback value={value} onChange={onChange} onRun={onRun} onRetry={monacoLoad.retry} label={label} height={height} />}
+      </div>
+    );
+  }
   return (
     <div className="overflow-hidden rounded-lg border border-surface-border" aria-label={label}>
       <Editor

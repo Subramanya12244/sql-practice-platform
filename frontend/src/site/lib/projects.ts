@@ -83,24 +83,65 @@ export function saveProjectProgress(slug: string, p: ProjectProgress, submitted 
   dataSink()?.project(slug, p, submitted);
 }
 
+/** One plain sentence for learners: what makes a project Completed. Shown on the project page. */
+export const COMPLETION_RULE =
+  "A project is Completed when every automated check passes and every checklist box is ticked. A reviewer can still ask for changes or reject a submission, and then that decision is shown.";
+
 /**
- * Status is derived, never stored, so it can't drift from the evidence:
- * - Completed: every automated task passes AND the project has no manual (checklist) tasks.
- * - Under evaluation: submitted, all automated tasks pass, but manual steps need a reviewer.
+ * Whether every box of one checklist task is ticked. With the full task definition every item must be ticked. The task lists
+ * the dashboards use carry only `{ id, type }` (no `items`); the page always saves a full-length tick array, so there the
+ * saved array must be non-empty and all true (the same test as `taskState` in projectsLab). A checklist without items attests nothing.
+ */
+function checklistTicked(task: Project["tasks"][number], ticks: boolean[] | undefined): boolean {
+  const items = (task as { items?: unknown[] }).items;
+  if (Array.isArray(items)) return items.length > 0 && items.every((_, i) => ticks?.[i] === true);
+  return (ticks?.length ?? 0) > 0 && (ticks ?? []).every(Boolean);
+}
+
+/**
+ * Status is derived, never stored, so it can't drift from the evidence. The completion rule (PY-004):
+ * - Completed: every automated task passes AND every checklist box is ticked (self-attested; a project without a checklist
+ *   needs only the automated tasks). A project with no automated task at all (a checklist-only design project) is never
+ *   completed by ticking alone: there is no automated evidence, so it waits for a reviewer.
+ * - Under evaluation: submitted, all automated tasks pass, but some checklist box is still unticked.
  * - Submitted: the learner submitted before every automated task passed.
  * - In progress: anything attempted. Opening a project changes nothing.
- * A reviewer's decision on the latest submission (Completed / Changes requested / Rejected) takes precedence.
+ * A reviewer's decision on the latest submission (Completed / Changes requested / Rejected) takes precedence over everything,
+ * including self-attestation. A reviewer's "Submitted" or "Under evaluation" mark does not undo a fully attested project.
+ * Keep COMPLETION_RULE, the project page and the help text in step with this.
  */
 export function projectStatus(project: Pick<Project, "tasks">, p: ProjectProgress): ProjectStatus {
   const automated = project.tasks.filter((t) => t.type !== "checklist");
   const manual = project.tasks.filter((t) => t.type === "checklist");
   const allPassed = automated.length > 0 && automated.every((t) => p.tasks[t.id]?.passed);
+  const attested = manual.every((t) => checklistTicked(t, p.checklist[t.id]));
   const reviewed = p.submission?.review?.status;
   if (reviewed === "Completed" || reviewed === "Changes requested" || reviewed === "Rejected") return reviewed;
-  if (allPassed && manual.length === 0) return "Completed";
+  if (allPassed && attested) return "Completed";
   if (p.submission) return allPassed ? "Under evaluation" : "Submitted";
   const touched = Object.keys(p.tasks).length > 0 || Object.values(p.checklist).some((c) => c.some(Boolean));
   return touched ? "In progress" : "Not started";
+}
+
+/**
+ * The progress after a task check. A result with a `phase` ("load": Python could not start, "stopped": the learner pressed Stop)
+ * is not an attempt, so it changes nothing; a start failure must never show a task as failed or move the project's status.
+ */
+export function withTaskResult(p: ProjectProgress, taskId: string, r: { ok: boolean; message: string; phase?: string }, code: string, at: string): ProjectProgress {
+  if (r.phase) return p;
+  return { ...p, tasks: { ...p.tasks, [taskId]: { passed: r.ok, code, at, message: r.message } } };
+}
+
+/** True when the project is Completed only by the learner's own ticks, not by an admin's approval. */
+export function isSelfChecked(project: Pick<Project, "tasks">, p: ProjectProgress): boolean {
+  return projectStatus(project, p) === "Completed" && p.submission?.review?.status !== "Completed" && project.tasks.some((t) => t.type === "checklist");
+}
+
+/** The three-state view used by the planner and the recommendations: Completed follows `projectStatus`. */
+export function projectState(project: Pick<Project, "tasks">, p: ProjectProgress): "Completed" | "In progress" | "Not started" {
+  if (projectStatus(project, p) === "Completed") return "Completed";
+  const passed = project.tasks.some((t) => t.type !== "checklist" && p.tasks[t.id]?.passed);
+  return passed || Object.keys(p.checklist).length ? "In progress" : "Not started";
 }
 
 export function isRepoUrl(url: string): boolean {

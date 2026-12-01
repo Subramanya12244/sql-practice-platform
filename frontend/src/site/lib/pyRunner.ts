@@ -1,4 +1,5 @@
 import { classifyError } from "./diagnostics";
+import { PY_START_MESSAGE } from "./pyStart";
 
 /** Runs Python in the Pyodide worker with a wall-clock limit. Browser only. */
 export interface PyResult {
@@ -86,7 +87,9 @@ function handleWorkerMessage(e: MessageEvent<{ id: number } & Omit<PyResult, "ms
 
   if (!res.ok && res.error) {
     if (res.phase === "load") {
+      // The raw loader text ("Failed to fetch dynamically imported module: https://...") goes to the diagnostics log only.
       classifyError(res.error, "PYTHON_RUNTIME_ERROR", "python_workspace");
+      res.error = PY_START_MESSAGE;
     } else if (res.phase === "tests") {
       classifyError(res.error, "ASSESSMENT_ERROR", "python_practice");
     } else {
@@ -94,6 +97,8 @@ function handleWorkerMessage(e: MessageEvent<{ id: number } & Omit<PyResult, "ms
     }
   }
 
+  // A failed start leaves a worker whose module loader may remember the failed import: the next run gets a fresh worker.
+  if (res.phase === "load") terminateWorker();
   current.req.resolve(res);
   pumpQueue();
 }
@@ -113,7 +118,7 @@ function handleWorkerError(e: ErrorEvent | Error | unknown) {
     ok: false,
     phase: "load",
     stdout: "",
-    error: `Worker crashed: ${errMsg}`,
+    error: PY_START_MESSAGE,
     ms: Math.round(performance.now() - current.started),
   });
 }
@@ -179,11 +184,12 @@ function pumpQueue() {
     w = getWorker();
   } catch (err) {
     // If worker creation failed synchronously
+    classifyError(err, "WORKER_ERROR", "python_workspace", { code: "PY_WORKER_CREATE" });
     nextReq.resolve({
       ok: false,
       phase: "load",
       stdout: "",
-      error: `Failed to create worker: ${(err as Error).message ?? err}`,
+      error: PY_START_MESSAGE,
       ms: 0,
     });
     pumpQueue();
@@ -224,11 +230,12 @@ function pumpQueue() {
   } catch (postErr) {
     clearTimeout(timer);
     activeRun = null;
+    classifyError(postErr, "WORKER_ERROR", "python_workspace", { code: "PY_WORKER_POST" });
     nextReq.resolve({
       ok: false,
       phase: "load",
       stdout: "",
-      error: `Failed to post message to worker: ${(postErr as Error).message ?? postErr}`,
+      error: PY_START_MESSAGE,
       ms: 0,
     });
     pumpQueue();

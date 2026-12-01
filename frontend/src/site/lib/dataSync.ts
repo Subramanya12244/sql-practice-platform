@@ -5,7 +5,7 @@
  * each new write. Signed-out visitors never load this path.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { send } from "./supabase";
+import { assertOk, syncQueue } from "./syncQueue";
 import type { VizSession } from "./vizHistory";
 import type { ProjectProgress, ReviewStatus } from "./projects";
 import type { QualityRun, Rule } from "./dataQuality";
@@ -190,20 +190,24 @@ export async function startDataSync(sb: SupabaseClient, userId: string) {
 
   await Promise.all(pushes);
 
+  // Each mirrored write goes through the retry queue: a failed write is kept, shown as "not syncing", and retried.
   setDataSink({
     viz(key, s) {
-      send(sb.from("query_visualization_sessions").insert({ ...vizToRow(key, s), user_id: userId }));
+      syncQueue.enqueue(`viz:${s.id}`, () => sb.from("query_visualization_sessions").insert({ ...vizToRow(key, s), user_id: userId }));
     },
     project(slug, p, submitted) {
       const out = projectToRows(slug, p);
-      if (out.length) send(sb.from("project_progress").upsert(out.map((r) => ({ ...r, user_id: userId }))));
-      if (submitted && p.submission) send(insertSubmission(sb, userId, slug, p, p.submission.at));
+      if (out.length) syncQueue.enqueue(`project:${slug}`, () => sb.from("project_progress").upsert(out.map((r) => ({ ...r, user_id: userId }))));
+      if (submitted && p.submission) {
+        const at = p.submission.at;
+        syncQueue.enqueue(`submission:${slug}:${at}`, () => insertSubmission(sb, userId, slug, p, at));
+      }
     },
     rules(d, list) {
-      send(replaceRules(sb, userId, d, list));
+      syncQueue.enqueue(`rules:${d}`, () => replaceRules(sb, userId, d, list));
     },
     run(_d, run) {
-      send(sb.from("data_quality_runs").insert({ ...runToRow(run), user_id: userId }));
+      syncQueue.enqueue(`run:${run.id}`, () => sb.from("data_quality_runs").insert({ ...runToRow(run), user_id: userId }));
     },
   });
 }
@@ -226,9 +230,9 @@ const insertSubmission = (sb: SupabaseClient, userId: string, slug: string, p: P
   });
 
 async function replaceRules(sb: SupabaseClient, userId: string, d: string, list: Rule[]) {
-  await sb.from("data_quality_rules").delete().eq("user_id", userId).eq("dataset", d);
+  assertOk(await sb.from("data_quality_rules").delete().eq("user_id", userId).eq("dataset", d));
   if (list.length) {
     const at = new Date().toISOString();
-    await sb.from("data_quality_rules").insert(list.map((rule) => ({ user_id: userId, dataset: d, rule, created_at: at })));
+    assertOk(await sb.from("data_quality_rules").insert(list.map((rule) => ({ user_id: userId, dataset: d, rule, created_at: at }))));
   }
 }

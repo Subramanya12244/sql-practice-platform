@@ -35,6 +35,7 @@ import { HelpTooltip } from "../help/HelpTooltip";
 import { useHelpExample } from "../help/exampleBridge";
 import { explainPythonFailure, taskFailureFeedback } from "../workspace/adapters/python/failure";
 import type { FeedbackItem } from "../workspace/types";
+import { PY_START_MESSAGE, notAnAttemptPhase } from "../lib/pyStart";
 import type { HelpExample } from "../help/types";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
@@ -139,6 +140,8 @@ export function PythonWorkspace({
   const [runtimeStatus, setRuntimeStatus] = useState<"uninitialized" | "ready" | "running" | "failed" | "restarting">(() =>
     isPythonWarmed() ? "ready" : "uninitialized"
   );
+  // What Retry repeats after Python failed to start.
+  const lastAction = useRef<"run" | "check">("run");
   const [stdin, setStdin] = useState("");
   const [activeBottomTab, setActiveBottomTab] = useState<"output" | "tests" | "stdin">("output");
   const [terminalOutput, setTerminalOutput] = useState<string>("");
@@ -334,6 +337,7 @@ export function PythonWorkspace({
 
   // Execution: Script Mode (runs active file or main.py directly)
   const runScript = async () => {
+    lastAction.current = "run";
     setBusy("run");
     setRuntimeStatus("running");
     setActiveBottomTab("output");
@@ -354,13 +358,15 @@ export function PythonWorkspace({
       setFailureHelp(explainPythonFailure({ code: activeCode, errorText: r.error, line: r.errorLine }));
     }
     setRuntimeStatus(r.phase === "load" ? "failed" : "ready");
-    onRunResult?.(r, activeCode);
+    // Python not starting (or the learner pressing Stop) is not a run of this code: nothing is recorded.
+    if (!notAnAttemptPhase(r.phase)) onRunResult?.(r, activeCode);
     setBusy(null);
   };
 
   // Execution: Function Challenge Mode (grades solution.py through test harness)
   const checkTests = async () => {
     if (!task) return;
+    lastAction.current = "check";
     setBusy("check");
     setRuntimeStatus("running");
     setActiveBottomTab("tests");
@@ -396,7 +402,8 @@ export function PythonWorkspace({
       { count: true }
     );
 
-    setTestResult(res);
+    // A start failure has no verdict: the banner explains it, and "Tests Incomplete" would blame the learner's code.
+    setTestResult(notAnAttemptPhase(res.phase) ? null : res);
     setLastMs(res.ms ?? null);
     if (reportedLine) setErrorLine(reportedLine);
     if (!res.ok && phase !== "load" && phase !== "timeout" && phase !== "stopped") {
@@ -405,8 +412,9 @@ export function PythonWorkspace({
       // A runtime error inside the learner's own function while the tests ran: mark that line (never a line of the tests).
       if (!reportedLine) { const l = help.find((f) => f.line)?.line; if (l) setErrorLine(l); }
     }
-    setRuntimeStatus(res.ok || (res as { phase?: string }).phase !== "load" ? "ready" : "failed");
-    onCheckResult?.(res, solutionCode);
+    setRuntimeStatus(res.phase === "load" ? "failed" : "ready");
+    // A start failure or a Stop is not an attempt: no statistics, history, mistake or revision entry.
+    if (!notAnAttemptPhase(res.phase)) onCheckResult?.(res, solutionCode);
     if (res.ok) {
       onSolved?.();
     }
@@ -467,12 +475,12 @@ export function PythonWorkspace({
           {busy ? (
             <Badge tone="accent" className="flex items-center gap-1">
               <Loader2 className="h-3 w-3 animate-spin" />
-              <span>Running</span>
+              <span>{isPythonWarmed() ? "Running" : "Starting Python"}</span>
             </Badge>
           ) : runtimeStatus === "ready" ? (
             <Badge tone="success">Ready</Badge>
           ) : runtimeStatus === "failed" ? (
-            <Badge tone="danger">Runtime Error</Badge>
+            <Badge tone="danger">Python did not start</Badge>
           ) : runtimeStatus === "restarting" ? (
             <Badge tone="accent">Restarting</Badge>
           ) : (
@@ -763,6 +771,12 @@ export function PythonWorkspace({
 
             {/* Output Panel Content */}
             <div className="flex-1 overflow-auto p-3 font-mono text-xs text-ink" role="region" aria-label="Console Output" data-help="py-console">
+              {runtimeStatus === "failed" && !busy && (
+                <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-lg bg-danger-dim px-3 py-2 font-sans text-xs text-danger">
+                  <span className="min-w-0 flex-1">{PY_START_MESSAGE}</span>
+                  <button type="button" onClick={() => void (lastAction.current === "check" && task ? checkTests() : runScript())} className="btn-secondary shrink-0">Retry</button>
+                </div>
+              )}
               {activeBottomTab === "output" && (
                 <pre className="whitespace-pre-wrap font-mono leading-relaxed">
                   {terminalOutput || <span className="text-ink-faint">Press &ldquo;Run Script&rdquo; to execute the active file.</span>}

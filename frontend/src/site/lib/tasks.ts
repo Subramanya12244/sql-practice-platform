@@ -6,6 +6,7 @@
  * - decision: a pipeline-design choice with one correct option, graded in the browser.
  */
 import type { ExecuteResult } from "../../types";
+import { PY_START_MESSAGE, notAnAttemptPhase } from "./pyStart";
 
 export interface SqlTask { id: string; title: string; type: "sql"; instructions: string; starter: string; solution: string; check: string }
 export interface PythonTask {
@@ -28,6 +29,8 @@ export type Task = SqlTask | PythonTask | ChecklistTask | DecisionTask;
 export interface TaskResult {
   ok: boolean;
   message: string;
+  /** Set only when the engine did not run the learner's code ("load": Python could not start, "stopped": the learner pressed Stop). Such a result is not an attempt. */
+  phase?: "load" | "stopped";
   output?: string;
   ms?: number;
 }
@@ -129,10 +132,12 @@ export async function runPythonTask(task: PythonTask, code: string, run: RunPy, 
   if (!code.trim()) return { ok: false, message: "Write some code first." };
   const wrap = (groups: { name: "visible" | "hidden"; src: string }[]) => (opts.count ? countingHarness(groups) : groups.map((g) => g.src).join("\n"));
   const raw = await run(code, wrap([{ name: "visible", src: task.tests }]));
+  if (notAnAttemptPhase(raw.phase)) return { ok: false, message: raw.error ?? PY_START_MESSAGE, ms: raw.ms, phase: raw.phase as "load" | "stopped" };
   const { stdout, counts } = readCounts(raw.stdout ?? "");
   const r = { ...raw, stdout };
   if (r.ok && task.hidden) {
     const hr = await run(code, wrap([{ name: "visible", src: task.tests }, { name: "hidden", src: task.hidden }]));
+    if (notAnAttemptPhase(hr.phase)) return { ok: false, message: hr.error ?? PY_START_MESSAGE, ms: hr.ms, phase: hr.phase as "load" | "stopped" };
     const hc = readCounts(hr.stdout ?? "");
     const h = { ...hr, stdout: hc.stdout };
     const all = hc.counts ?? counts;

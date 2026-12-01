@@ -6,6 +6,11 @@ frontend/public/data/, so the public build needs no server.
 
 Usage (from sql-practice-platform/):
     backend/.venv/bin/python scripts/build_public_data.py [--repo ../northwind-sql-practice]
+
+The "Expected output" sample tables that come out of the question repo are from the full public Northwind, but the
+browser database is a reduced copy. After this script, always run from frontend/:
+    npx vite-node scripts/build-expected-output.ts
+which rewrites each sample from the reduced database (the test siteSqlFixExpectedOutput fails if that step was skipped).
 """
 
 from __future__ import annotations
@@ -121,6 +126,42 @@ def section(text: str, heading: str) -> str | None:
     return m.group(1).strip() if m else None
 
 
+# Questions whose reference query cut its result inside a tie at LIMIT, so "the top N" was not defined and a correct answer
+# with another valid tie-break was graded wrong (audit SQL-002). Each gets an explicit tie-break in the task text, the
+# approach and every copy of the query. Slugs and numbers are unchanged. The question repo should get the same edit.
+TIE_BREAKS: dict[int, dict[str, list[tuple[str, str]]]] = {
+    5: {
+        "objective": [("distinct orders.", "distinct orders. Several customers can share the same count, so break ties by `customer_id` (ascending): that makes the top 5 well defined.")],
+        "approach": [("4. Sort by order count descending.", "4. Sort by order count descending, then by `customer_id` ascending to break ties.")],
+        "query": [("ORDER BY order_count DESC\nLIMIT 5;", "ORDER BY order_count DESC, cu.customer_id\nLIMIT 5;")],
+    },
+    10: {
+        "objective": [("distinct product categories.", "distinct product categories. Several customers can share the same count, so break ties by `customer_id` (ascending): that makes the top 10 well defined.")],
+        "approach": [("4. Sort by category count descending and limit to the top 10.", "4. Sort by category count descending, then by `customer_id` ascending to break ties, and limit to the top 10.")],
+        "query": [("ORDER BY category_count DESC\nLIMIT 10;", "ORDER BY category_count DESC, cu.customer_id\nLIMIT 10;")],
+    },
+}
+
+
+def apply_tie_break(q: dict) -> dict:
+    """Apply TIE_BREAKS to a built question (text edits only; a missing anchor is an error, never silently skipped)."""
+    fix = TIE_BREAKS.get(q["number"])
+    if not fix:
+        return q
+    for field, edits in fix.items():
+        targets = ("solution", "referenceQuery", "mySolution") if field == "query" else (field,)
+        for target in targets:
+            for old, new in edits:
+                if new in q[target]:
+                    continue  # already applied
+                if old not in q[target]:
+                    raise ValueError(f"Q{q['number']}: expected text not found in {target}: {old!r}")
+                q[target] = q[target].replace(old, new)
+    has_order, order_keys = outer_order_by(q["solution"])
+    q["sortRequired"], q["orderBy"] = has_order, order_keys
+    return q
+
+
 def build_question(md: Path) -> dict | None:
     if md.parent.name not in FOLDERS:
         return None
@@ -132,7 +173,7 @@ def build_question(md: Path) -> dict | None:
     topic_slug, topic_label = FOLDERS[md.parent.name]
     my_solution = sql_block(section(md_text, "3. My Solution (as submitted)")) or solution
     has_order, order_keys = outer_order_by(solution)
-    return {
+    return apply_tie_break({
         "number": number,
         "slug": f"q{number:02d}-{slugify(meta['title'])}",
         "title": meta["title"],
@@ -162,7 +203,7 @@ def build_question(md: Path) -> dict | None:
         "followups": meta["interview_followups"],
         "takeaway": meta["key_takeaway"],
         "related": [n for n in meta["related_question_numbers"] if n != number],
-    }
+    })
 
 
 def parse_schema(sql: str) -> list[dict]:
