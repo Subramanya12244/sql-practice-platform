@@ -119,12 +119,12 @@
       "id": "c1",
       "question": "What does `json.loads('{\"a\": null, \"b\": [1, 2]}')` return?",
       "options": [
-        "`{'a': 'null', 'b': (1, 2)}`",
-        "`{'a': None, 'b': [1, 2]}`",
         "`{\"a\": None, \"b\": [1, 2]}` as a string",
-        "It raises an error because `null` is not valid"
+        "It raises an error because `null` is not valid",
+        "`{'a': None, 'b': [1, 2]}`",
+        "`{'a': 'null', 'b': (1, 2)}`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`null` becomes `None` and arrays become lists. The result is a Python dictionary, not text. Tuples do not exist in JSON."
     },
     {
@@ -132,21 +132,21 @@
       "question": "Why is it called stateless when an API client asks for page 2 of orders?",
       "options": [
         "The server forgets the data after sending it",
-        "The request itself must carry the page number and credentials because the server keeps no memory of earlier requests",
+        "The client must close the connection",
         "Pages are not stored in the database",
-        "The client must close the connection"
+        "The request itself must carry the page number and credentials because the server keeps no memory of earlier requests"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Stateless refers to the conversation: each request is complete on its own. The server still stores data, but it does not remember that you were on page 1. That is why the page parameter and the key go on every request."
     },
     {
       "id": "c3",
       "question": "A response has status 404 and a JSON body `{\"error\": \"order not found\"}`. What does `response.json()['order_id']` do?",
       "options": [
-        "Returns `None`",
+        "Returns 404",
         "Raises `KeyError`",
         "Returns `'order not found'`",
-        "Returns 404"
+        "Returns `None`"
       ],
       "answer": 1,
       "explanation": "The error body does not have an `order_id` key, so the lookup raises `KeyError`. Check the status code before reading fields."
@@ -155,24 +155,24 @@
       "id": "c4",
       "question": "In `https://api.shop.example/orders?page=2&page_size=50`, which part is the query string?",
       "options": [
-        "`api.shop.example`",
-        "`/orders`",
         "`page=2&page_size=50`",
-        "`https`"
+        "`/orders`",
+        "`https`",
+        "`api.shop.example/orders`"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "The query string follows the `?`. The host names the server, the path names the resource and the scheme names the protocol."
     },
     {
       "id": "c5",
       "question": "Why does the Orders API send `amount_cents: 1990` and not `amount: 19.90`?",
       "options": [
+        "The API follows the REST standard",
         "JSON cannot hold decimals",
-        "A float cannot represent most decimals exactly, while an integer count of cents is exact",
         "Integers are shorter text",
-        "The API follows the REST standard"
+        "A float cannot represent most decimals exactly, while an integer count of cents is exact"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "JSON can hold decimals, but they become floats in most languages and money arithmetic on floats drifts. Integer cents avoid that."
     }
   ],

@@ -134,10 +134,10 @@
       "id": "c1",
       "question": "A customer id in Sales is missing from the Customers table. What happens in a visual by customer name?",
       "options": [
-        "Power BI stops with an error",
+        "Nothing changes",
         "The revenue shows against a blank customer, and the total is still right",
-        "The row is deleted from Sales",
-        "Nothing changes"
+        "Power BI stops with an error",
+        "The row is deleted from Sales"
       ],
       "answer": 1,
       "explanation": "Power BI keeps the fact row and assigns it to a blank member of the dimension. Totals are unchanged, so the problem is easy to miss without a key check."
@@ -146,24 +146,24 @@
       "id": "c2",
       "question": "Why compute each measure's expected value in pandas?",
       "options": [
+        "To speed up the report",
         "Because DAX cannot sum",
         "To have an independent check of the measure's filter logic",
-        "To speed up the report",
-        "Because pandas is part of Power BI"
+        "Because pandas is built into Power BI and supplies the measure's numbers"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "An independent calculation catches wrong filters or relationships; copying the measure's own result into a test would prove nothing."
     },
     {
       "id": "c3",
       "question": "The four country views of a RLS role add up to 66,000 while the total is 67,132.50. What does that mean?",
       "options": [
-        "The role works",
         "Some rows are not covered by any role filter, for example a country missing or a customer without a country",
+        "Totals are rounded",
         "The refresh failed",
-        "Totals are rounded"
+        "The role works"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Restricted views should partition the data. A gap means rows that nobody sees, such as customers with blank or unexpected values in the filter column."
     },
     {
@@ -172,22 +172,22 @@
       "options": [
         "Not on grid",
         "Off canvas",
-        "Overlap",
-        "Wrong type"
+        "Wrong type",
+        "Overlap"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "The two rectangles share the x range 760 to 800 and the same y range, so they overlap. Moving the bar to x = 800 or less width fixes it."
     },
     {
       "id": "c5",
       "question": "Which item of the final checklist can only be done in the Service?",
       "options": [
-        "Measure tests against pandas",
         "Layout check",
         "Assigning RLS role members",
+        "Measure tests against pandas",
         "Model key validation"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Role members and refresh schedules are set in the Service. The other items can be verified before publishing."
     }
   ],

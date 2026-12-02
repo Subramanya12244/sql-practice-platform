@@ -114,10 +114,10 @@
       "id": "c1",
       "question": "A null check reports 30 null amounts on Monday (500 rows) and 30 on Tuesday (50,000 rows). Which statement is right?",
       "options": [
-        "Both days have the same quality",
+        "Tuesday is worse because the load is larger and the same count is spread thinly",
         "Monday is far worse: the null rate is 6 percent against 0.06 percent",
-        "Tuesday is worse because the load is larger",
-        "Counts cannot be compared at all"
+        "Counts cannot be compared at all",
+        "Both days have the same quality"
       ],
       "answer": 1,
       "explanation": "Rates compare days of different sizes: 30/500 is 6 percent and 30/50,000 is 0.06 percent. The same count is a far bigger problem on the small day."
@@ -126,48 +126,48 @@
       "id": "c2",
       "question": "Why is `notify(severity, text)` kept as a separate function from the check logic?",
       "options": [
-        "Python requires it",
-        "The logic can be tested without a network by swapping the delivery function",
         "It makes alerts faster",
-        "It stops alerts from being sent"
+        "It stops alerts from being sent",
+        "The logic can be tested without a network by swapping the delivery function",
+        "Python requires it"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Separating decision from delivery lets tests record messages in a list and lets you change from chat to email without touching the checks. It does not change speed, and it does not suppress alerts."
     },
     {
       "id": "c3",
       "question": "A metric stays in WARN for five days. With alerts on state changes only, how many warning alerts are sent for it?",
       "options": [
-        "Five",
-        "One, when it changed from OK to WARN",
+        "Five, plus one more alert when it recovers to OK",
         "None",
-        "Five, plus one when it recovers"
+        "Five",
+        "One, when it changed from OK to WARN"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A state-change alert fires when the status changes. The first day produces one alert, the next four days no new alert, and a separate message is sent only on escalation or recovery. The standing problem remains visible in the daily report."
     },
     {
       "id": "c4",
       "question": "What does `f\"{0.062:.1%}\"` return?",
       "options": [
-        "'0.1%'",
         "'6.2%'",
+        "'62.0%'",
         "'0.062%'",
-        "'62.0%'"
+        "'0.1%'"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The `%` format multiplies by 100 and appends a percent sign: 0.062 becomes 6.2%. `.1` is one decimal place."
     },
     {
       "id": "c5",
       "question": "For a row-volume check, zero rows loaded should be critical. Which threshold direction does the check need?",
       "options": [
-        "Bad when the value is high",
         "Bad when the value is low",
-        "Equality with the previous run",
-        "No direction is needed"
+        "Bad when the value is high",
+        "No direction is needed",
+        "Equality with the previous run"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Volume is bad when it is too low, so the comparison is reversed relative to null rate. Storing the direction beside the limits lets one table hold both kinds of metric."
     }
   ],

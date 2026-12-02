@@ -120,24 +120,24 @@
       "id": "c1",
       "question": "A transfer debits account A, then the system crashes before crediting B, and the two steps were in one transaction. What is the state after recovery?",
       "options": [
-        "A is debited and B is not",
         "Neither account has changed",
-        "B is credited and A is not",
-        "The state is undefined"
+        "The state is undefined until it is repaired by hand",
+        "A is debited and B is not",
+        "B is credited and A is not"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Atomicity means all or nothing: a transaction that did not commit is undone. Only with separate, uncommitted-together statements could A be debited alone."
     },
     {
       "id": "c2",
       "question": "What is the difference between a view and a materialised view?",
       "options": [
+        "They are the same in PostgreSQL",
         "A view stores its result; a materialised view stores only the query",
         "A view runs its query each time and stores no data; a materialised view stores the result and must be refreshed",
-        "They are the same in PostgreSQL",
         "A materialised view is always current"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A plain view is a saved query evaluated on every read. A materialised view keeps a stored copy that goes stale until REFRESH MATERIALIZED VIEW."
     },
     {
@@ -145,35 +145,35 @@
       "question": "Inside an explicit PostgreSQL transaction, one statement fails. What happens to the next statement?",
       "options": [
         "It runs normally",
-        "It is refused with 'current transaction is aborted' until you ROLLBACK",
         "It commits the earlier work",
-        "It retries the failed statement"
+        "It retries the failed statement",
+        "It is refused with 'current transaction is aborted' until you ROLLBACK"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "PostgreSQL marks the transaction as aborted after an error and ignores further commands until ROLLBACK (or ROLLBACK TO a savepoint). It never commits automatically."
     },
     {
       "id": "c4",
       "question": "What does this print? `conn.execute('UPDATE t SET n = n - 1')` then an exception inside a `with conn:` block, then `SELECT n`.",
       "options": [
-        "The decreased value",
-        "The value before the update, because the block rolled back",
+        "None; it prints nothing",
         "An error about the connection",
-        "None; it prints nothing"
+        "The value before the update, because the block rolled back",
+        "The decreased value"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Leaving the with-block by an exception rolls the transaction back, so the update is undone and the original value is read. On normal exit it would commit."
     },
     {
       "id": "c5",
       "question": "Which ACID property makes a committed change survive a power failure?",
       "options": [
-        "Atomicity",
-        "Consistency",
+        "Durability",
         "Isolation",
-        "Durability"
+        "Atomicity",
+        "Consistency"
       ],
-      "answer": 3,
+      "answer": 0,
       "explanation": "Durability: once COMMIT returns, the change has been written to the write-ahead log on disk. Atomicity is all-or-nothing, consistency is about valid states and isolation about concurrent sessions."
     }
   ]

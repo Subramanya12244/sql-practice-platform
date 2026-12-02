@@ -69,3 +69,9 @@ export function learningAnalytics(index: QuestionSummary[], exercises: PyExercis
 }
 export type LearningAnalytics = ReturnType<typeof learningAnalytics>;
 export const change = (now: number, before: number) => (before === 0 ? (now ? "new" : "—") : `${now >= before ? "+" : ""}${Math.round(((now - before) / before) * 100)}%`);
+
+/**
+ * The analytics "SQL solved" tile. It counts questions solved in the editor here; solves imported from the GitHub repo have no
+ * practice evidence and are not counted, unlike the header "Solved" on /progress and the dashboard card, which include them.
+ */
+export const solvedLabel = (solved: number, total: number) => ({ value: `${solved}/${total}`, hint: "practised here; solves imported from your repo are not counted" });

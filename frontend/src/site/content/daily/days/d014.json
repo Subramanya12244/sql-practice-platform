@@ -117,10 +117,10 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\ndef f(x):\n    x * 2\n\nprint(f(4))\n```",
       "options": [
-        "`8`",
+        "An error",
         "`None`",
         "`4`",
-        "An error"
+        "`8`"
       ],
       "answer": 1,
       "explanation": "The function computes `x * 2` but never returns it, so it returns `None`, which is what `print` shows. Add `return`."
@@ -129,36 +129,36 @@
       "id": "c2",
       "question": "What does this print?\n\n```python\ndef f():\n    return 1\n    print(\"after\")\n\nprint(f())\n```",
       "options": [
-        "`1` then `after`",
-        "`after` then `1`",
         "`1`",
-        "`None`"
+        "`after` then `1`",
+        "`None`",
+        "`1` then `after`"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "`return` ends the function at once, so the `print(\"after\")` line never runs. Only the value 1 is printed by the call."
     },
     {
       "id": "c3",
       "question": "In `def add(a, b): ...` and the call `add(3, 4)`, what are `3` and `4`?",
       "options": [
+        "Return values",
         "Parameters",
         "Arguments",
-        "Docstrings",
-        "Return values"
+        "Docstrings"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The values in the call are arguments; the names in the definition are parameters. Arguments are matched to parameters by position."
     },
     {
       "id": "c4",
       "question": "What does `len(min_max([4, 1, 7]))` return, if `min_max` returns `min(v), max(v)`?",
       "options": [
+        "`7`",
         "`1`",
-        "`2`",
         "`3`",
-        "`7`"
+        "`2`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The function returns one tuple holding two values, `(1, 7)`, so its length is 2."
     },
     {
@@ -166,11 +166,11 @@
       "question": "A function has no `return` statement. What does calling it give?",
       "options": [
         "An error when it runs",
-        "`0`",
         "`None`",
+        "`0`",
         "An empty string"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "A function that ends without `return` gives back `None`. It does not raise an error or return 0 or an empty string."
     }
   ]

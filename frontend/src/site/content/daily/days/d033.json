@@ -101,43 +101,43 @@
     {
       "id": "c1",
       "question": "In `employees`, 4 people work in the UK and 5 in the USA; of the 5 Americans only one was hired after 1993-12-31. How many rows does `WHERE country = 'UK' OR country = 'USA' AND hire_date > '1993-12-31'` return?",
-      "options": ["3", "4", "5", "9"],
-      "answer": 2,
+      "options": ["5", "3", "9", "4"],
+      "answer": 0,
       "explanation": "AND is evaluated before OR, so the condition means: country is UK, or (country is USA and hired after 1993-12-31). That keeps 4 UK employees plus 1 American hired after 1993, which is 5 rows. Writing parentheses around the two countries would give 3 rows, which is the answer people expect and the reason to always use parentheses."
     },
     {
       "id": "c2",
       "question": "Four products cost 10.00, 10.00, 10.00 and 12.00; no other product costs between 10 and 12. How many rows does `WHERE unit_price BETWEEN 10 AND 12` return?",
-      "options": ["0, because BETWEEN excludes both ends", "1, because only the 12.00 product is strictly inside the range", "4, because BETWEEN includes both ends", "It depends on the sort order"],
-      "answer": 2,
+      "options": ["0, because BETWEEN excludes both ends", "It depends on the sort order", "1, because only the 12.00 product is strictly inside the range", "4, because BETWEEN includes both ends"],
+      "answer": 3,
       "explanation": "BETWEEN a AND b is the same as >= a AND <= b, so both limits count. All four products match. Row order never changes how many rows pass a filter."
     },
     {
       "id": "c3",
       "question": "The company names 'Bottom-Dollar Markets' and 'White Clover Markets' exist. What does `WHERE company_name LIKE '%market%'` return for them?",
-      "options": ["Both rows", "Neither row, because LIKE is case sensitive and the names contain 'Markets' with a capital M", "Only the first row, because the wildcard stops at the hyphen", "An error, because % must come at the end"],
-      "answer": 1,
+      "options": ["An error, because % must come at the end", "Only the first row, because the wildcard stops at the hyphen", "Neither row, because LIKE is case sensitive and the names contain 'Markets' with a capital M", "Both rows"],
+      "answer": 2,
       "explanation": "LIKE compares characters exactly, so 'market' does not match 'Markets'. ILIKE would match both. A % wildcard can appear at the start, the end or both, and it matches any characters, hyphens included."
     },
     {
       "id": "c4",
       "question": "All 91 customers have a NULL `region`. How many rows does `SELECT * FROM customers WHERE region <> 'WA';` return?",
-      "options": ["91, because no region equals 'WA'", "0, because comparing NULL with anything is unknown, not true", "1", "It raises an error because region is NULL"],
+      "options": ["It raises an error because region is NULL", "0, because comparing NULL with anything is unknown, not true", "1", "91, because no region equals 'WA'"],
       "answer": 1,
       "explanation": "NULL <> 'WA' evaluates to unknown, not true, and WHERE keeps only rows where the condition is true. So no row passes, even though no region is 'WA'. People often expect 91; that would be true only if NULL counted as 'not WA'. The statement is valid, so it does not raise an error."
     },
     {
       "id": "c5",
       "question": "What does `SELECT customer_id FROM customers WHERE country = 'Germany' OR 'France';` do?",
-      "options": ["Returns customers in Germany or France", "Returns only German customers", "Fails, because 'France' on its own is not a true/false condition", "Returns all customers"],
-      "answer": 2,
+      "options": ["Fails, because 'France' on its own is not a true/false condition", "Returns only German customers", "Returns all customers", "Returns customers in Germany or France"],
+      "answer": 0,
       "explanation": "Each side of OR must be a complete condition. PostgreSQL tries to read 'France' as a boolean value and fails with an invalid boolean input error. The correct forms are country = 'Germany' OR country = 'France', or country IN ('Germany', 'France')."
     },
     {
       "id": "c6",
       "question": "Which customer_id values match `customer_id LIKE 'B____'` (B followed by four underscores)?",
-      "options": ["B", "BERGS", "BLAUSEE", "bergs"],
-      "answer": 1,
+      "options": ["BERGS", "BLAUSEE", "bergs", "B"],
+      "answer": 0,
       "explanation": "Each underscore stands for exactly one character, so the pattern needs a capital B followed by exactly four more characters, five in all: BERGS fits. 'B' is too short, 'BLAUSEE' is too long, and lower-case 'bergs' fails because LIKE is case sensitive."
     }
   ]

@@ -128,8 +128,8 @@
       "options": [
         "5/36",
         "1/6",
-        "1/9",
-        "6/36 because 8 is common"
+        "6/36 because 8 is common",
+        "1/9"
       ],
       "answer": 0,
       "explanation": "Five of the 36 equally likely pairs sum to 8: (2,6), (3,5), (4,4), (5,3), (6,2)."
@@ -138,24 +138,24 @@
       "id": "c2",
       "question": "A disease affects 1% of people. A test finds 90% of ill people and gives 5% false positives. Most positive results are:",
       "options": [
+        "Exactly half and half",
         "False positives",
         "True positives",
-        "Exactly half and half",
         "Impossible to know"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Of 10,000 people, 90 ill test positive and about 495 healthy people also do, so about 15% of positives are real."
     },
     {
       "id": "c3",
       "question": "What is a p-value?",
       "options": [
-        "The probability of data this extreme if the null hypothesis were true",
-        "The probability the null hypothesis is true",
         "The size of the effect",
+        "The probability the null hypothesis is true",
+        "The probability of data this extreme if the null hypothesis were true",
         "The sample size needed"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "It conditions on the null. It is not the probability that a hypothesis is true and tells you nothing about importance."
     },
     {
@@ -174,12 +174,12 @@
       "id": "c5",
       "question": "Revenue = visitors x conversion x order value. Visitors rose 4%, conversion fell 13% and order value rose 2%. Which factor drove the fall?",
       "options": [
-        "Conversion",
-        "Visitors",
         "Order value",
-        "None, revenue cannot fall"
+        "Visitors",
+        "None, revenue cannot fall",
+        "Conversion"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The conversion drop outweighs the small rises in the other two factors, so decompose before looking for causes."
     }
   ]

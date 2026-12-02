@@ -129,12 +129,12 @@
       "id": "c1",
       "question": "What does a plain (non-materialised) view do?",
       "options": [
-        "Stores a copy of the result and is faster",
-        "Saves a query that runs each time the view is read, so it is always current",
+        "Updates the fact table",
         "Locks the tables",
-        "Updates the fact table"
+        "Saves a query that runs each time the view is read, so it is always current",
+        "Stores a copy of the result and is faster"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A view is a saved query, not stored data. It gives consistency and readability; speed would need an index or a materialised summary."
     },
     {
@@ -143,46 +143,46 @@
       "options": [
         "0",
         "The revenue itself",
-        "NULL",
-        "An error"
+        "An error",
+        "NULL"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "There is no previous row, so LAG returns NULL and the subtraction is NULL. Turning it into 0 would claim a change that did not happen."
     },
     {
       "id": "c3",
       "question": "Monthly revenue slices add up to 523500 but the country slices add up to 530000. What is the most likely cause?",
       "options": [
-        "Rounding of euros",
-        "A join in the country query multiplied some rows",
         "The view is stale",
-        "LAG was used"
+        "LAG was used",
+        "A join in the country query multiplied some rows",
+        "Rounding of euros applied to each of the monthly slices"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Slices of one metric must add to the same total. A larger total means rows were duplicated by a join (for example to a dimension with two matching rows), not a rounding effect, which would be tiny."
     },
     {
       "id": "c4",
       "question": "Why is `ROW_NUMBER() OVER (PARTITION BY country ORDER BY revenue DESC)` given a second sort column like `customer_id`?",
       "options": [
-        "To make it faster",
         "So ties are broken the same way on every run",
-        "PostgreSQL requires two columns",
+        "To make it faster",
+        "PostgreSQL requires two columns in every window ORDER BY clause",
         "To reset the numbering"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "With equal revenues the order is otherwise unspecified and rank 1 can change between runs. A unique tie-breaker makes the result stable."
     },
     {
       "id": "c5",
       "question": "Why are amounts kept as integer cents until display?",
       "options": [
-        "Integers are shorter to type",
-        "Sums of integers are exact, so slices and totals agree; rounding happens once at the end",
         "SQL cannot store euros",
-        "Cents are required by the star schema"
+        "Cents are required by the star schema",
+        "Integers are shorter to type",
+        "Sums of integers are exact, so slices and totals agree; rounding happens once at the end"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Rounding euros per row before summing makes slices drift from the total. Integer cents add exactly."
     }
   ]

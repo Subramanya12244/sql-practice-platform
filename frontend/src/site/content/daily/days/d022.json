@@ -125,36 +125,36 @@
       "id": "c1",
       "question": "A file you wrote is named `json.py` and you run `import json; json.loads('1')`. What is the most likely result?",
       "options": [
-        "It works as normal",
         "It imports your own file, and fails with an AttributeError because it has no `loads`",
-        "It imports the standard library anyway",
-        "It prints 1"
+        "It works as normal",
+        "It prints 1",
+        "It imports the standard library anyway"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Your own file is found before the standard library, so `import json` loads it instead. Your file has no `loads`, so you see `AttributeError`. Never name a file after a standard module."
     },
     {
       "id": "c2",
       "question": "What does `if __name__ == \"__main__\":` do?",
       "options": [
+        "Prevents the file from being imported",
         "Runs the block only when the file is started directly, not when imported",
         "Runs the block every time the file is imported",
-        "Marks the file as a package",
-        "Prevents the file from being imported"
+        "Marks the file as a package"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "`__name__` is `\"__main__\"` for the script that was started and the module name when imported, so the guard separates script behaviour from reusable functions."
     },
     {
       "id": "c3",
       "question": "What is a virtual environment?",
       "options": [
-        "A folder with its own interpreter link and installed packages for one project",
-        "A copy of your project's source code",
+        "A cloud server",
         "A faster version of Python",
-        "A cloud server"
+        "A folder with its own interpreter link and installed packages for one project",
+        "A copy of your project's source code"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "It holds an isolated set of installed packages so projects do not conflict. It contains no project code, and it is not faster, just separate."
     },
     {
@@ -163,8 +163,8 @@
       "options": [
         "pip freeze requirements.txt",
         "pip install -r requirements.txt",
-        "pip list > requirements.txt",
-        "python -m venv requirements.txt"
+        "python -m venv requirements.txt",
+        "pip list > requirements.txt"
       ],
       "answer": 1,
       "explanation": "`pip install -r FILE` installs every requirement in the file. `freeze` with a redirect writes such a file, but it does not install, and `venv` creates folders, not installs."
@@ -174,8 +174,8 @@
       "question": "What does this print?\n\n```python\nimport statistics\nprint(statistics.mean([2, 4, 9]))\n```",
       "options": [
         "5",
-        "5.0",
         "4",
+        "5.0",
         "15"
       ],
       "answer": 0,
@@ -185,12 +185,12 @@
       "id": "c6",
       "question": "Why should `.venv` not be committed to Git?",
       "options": [
-        "It is large and machine-specific, and can be rebuilt from requirements.txt",
-        "Git cannot store folders",
+        "It is read-only",
         "It contains passwords",
-        "It is read-only"
+        "It is large and machine-specific, and can be rebuilt from requirements.txt",
+        "Git cannot store folders"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The environment is easy to rebuild and differs by operating system and Python version. The requirements file is the small portable record you commit."
     }
   ]

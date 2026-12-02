@@ -135,9 +135,9 @@
       "question": "What does `fig.update_layout(hovermode='x unified')` do?",
       "options": [
         "Shows one hover box listing every series at the pointer's x position",
-        "Unifies all traces into one",
+        "Sorts the x axis",
         "Disables hover",
-        "Sorts the x axis"
+        "Unifies all traces into one"
       ],
       "answer": 0,
       "explanation": "Unified hover compares all series at the same x, ideal for time series. It does not merge traces."
@@ -146,48 +146,48 @@
       "id": "c2",
       "question": "A figure has 4 traces and a button has `args=[{'visible': [True, False]}]`. What goes wrong?",
       "options": [
-        "The list length does not match the number of traces",
         "Nothing, Plotly pads it",
-        "All traces are hidden",
-        "The button is ignored silently and the chart is blank"
+        "The button is ignored silently and the chart is blank",
+        "The list length does not match the number of traces",
+        "All traces are hidden"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The visible list needs one entry per trace in order. A short list gives unexpected visibility; build it from the trace names."
     },
     {
       "id": "c3",
       "question": "What is `fig.to_json()` for?",
       "options": [
+        "Reducing file size of write_html",
         "Storing or sending the figure as a data and layout string",
         "Drawing a PNG",
-        "Making the chart interactive",
-        "Reducing file size of write_html"
+        "Making the chart interactive"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "It serialises the figure to JSON with the keys data and layout. Images and HTML are other exports."
     },
     {
       "id": "c4",
       "question": "Why does `write_html(..., include_plotlyjs='cdn')` produce a smaller file?",
       "options": [
-        "The library is linked from the internet instead of embedded",
+        "It exports only the layout",
         "It compresses the data",
-        "It removes hover",
-        "It exports only the layout"
+        "The library is linked from the internet instead of embedded",
+        "It removes hover"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The default embeds the Plotly library in the page. With cdn the page loads it when opened, so it needs a connection."
     },
     {
       "id": "c5",
       "question": "A dropdown button changes the visible series. Where does the data for the hidden series live?",
       "options": [
-        "Inside the figure; all traces are stored and only shown or hidden",
         "On a server queried by the button",
         "Nowhere, they are recomputed",
-        "In the HTML title"
+        "In the HTML title",
+        "Inside the figure; all traces are stored and only shown or hidden"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Buttons with method update only change properties of traces that already exist, so all the data travels with the figure."
     }
   ]

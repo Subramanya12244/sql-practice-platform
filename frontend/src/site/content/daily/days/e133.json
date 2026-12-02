@@ -124,18 +124,18 @@
       "question": "For a missing amount, what does `df[\"amount\"] >= 0` give?",
       "options": [
         "True",
-        "False, with no error",
-        "An error",
-        "NaN"
+        "NaN",
+        "An error, because NaN cannot be compared",
+        "False, with no error"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Comparisons with NaN are False and raise nothing. So a range rule fails missing values unless it lets them pass with `isna() |`."
     },
     {
       "id": "c2",
       "question": "Which expectation needs a dataset-level rule?",
       "options": [
-        "Every status is in the allowed set",
+        "Every status is in the allowed set of values defined for the column",
         "The total amount is within 1 percent of the control total",
         "Every id matches a pattern",
         "No amount is negative"
@@ -147,22 +147,22 @@
       "id": "c3",
       "question": "A table is empty. Which kind of rule set still passes completely?",
       "options": [
-        "Dataset rules only",
         "Row rules only, because there are no rows to fail",
+        "Dataset rules only, because they check the table as a whole",
         "Both",
         "Neither"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "An empty frame produces no failing rows, so every row rule passes. A row-count dataset rule is needed to catch it."
     },
     {
       "id": "c4",
       "question": "What should `enforce` do when a warning-severity rule fails?",
       "options": [
-        "Raise an error",
-        "Report or log it and let the run continue",
         "Delete the table",
-        "Ignore it silently"
+        "Report or log it and let the run continue",
+        "Ignore it silently and do not record it anywhere",
+        "Raise an error"
       ],
       "answer": 1,
       "explanation": "Warnings are tracked but do not justify stopping the load. Critical failures stop the run."
@@ -171,12 +171,12 @@
       "id": "c5",
       "question": "Why test the rules with a two-row frame (one pass, one fail)?",
       "options": [
-        "It is faster than real data",
-        "A rule that cannot fail, or fails on the wrong rows, gives false trust; the test proves each verdict",
         "pandas requires it",
-        "It lowers the failure rate"
+        "It lowers the failure rate",
+        "It is faster than real data",
+        "A rule that cannot fail, or fails on the wrong rows, gives false trust; the test proves each verdict"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Tests on known rows show that the rule detects what it should and not more. Untested rules can hide defects."
     }
   ],

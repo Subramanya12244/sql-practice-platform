@@ -119,8 +119,8 @@
       "question": "What does `@shout` above `def greet():` do?",
       "options": [
         "It is the same as greet = shout(greet)",
-        "It calls shout once with no arguments",
         "It copies greet into shout",
+        "It calls shout once with no arguments, then discards the result",
         "It runs greet immediately"
       ],
       "answer": 0,
@@ -131,23 +131,23 @@
       "question": "What does this print?\n\n```python\ndef d(f):\n    def w(*a):\n        f(*a)\n    return w\n@d\ndef add(x, y):\n    return x + y\nprint(add(1, 2))\n```",
       "options": [
         "3",
-        "None",
         "w",
+        "None",
         "It raises TypeError"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The wrapper calls `f` but does not `return` its result, so it returns `None`. Always return the original's result inside the wrapper."
     },
     {
       "id": "c3",
       "question": "What is the purpose of `functools.wraps(func)`?",
       "options": [
-        "It copies the name and docstring of func to the wrapper",
-        "It makes the function faster",
+        "It calls func twice",
         "It prevents errors from propagating",
-        "It calls func twice"
+        "It makes the function faster",
+        "It copies the name and docstring of func to the wrapper"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Without it the decorated function reports its name as `wrapper` and loses its docstring, which confuses debugging and help text."
     },
     {
@@ -155,7 +155,7 @@
       "question": "What does this print?\n\n```python\nclass C:\n    def __enter__(self):\n        print(\"in\")\n    def __exit__(self, *args):\n        print(\"out\")\nwith C():\n    print(\"body\")\n    1 / 0\n```",
       "options": [
         "in, body, out, then a ZeroDivisionError traceback",
-        "in, body, then a ZeroDivisionError and no out",
+        "in, body, then a ZeroDivisionError and no out printed",
         "in, out",
         "body, ZeroDivisionError"
       ],
@@ -166,24 +166,24 @@
       "id": "c5",
       "question": "For `@repeat(3)` to work, what must `repeat(3)` return?",
       "options": [
+        "The decorated function's result",
         "A decorator, which takes the function and returns the wrapper",
-        "The wrapper function",
         "The number 3",
-        "The decorated function's result"
+        "The wrapper function"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "`repeat(3)` is evaluated first; its result is then applied to the function, so it must be a decorator that takes a function."
     },
     {
       "id": "c6",
       "question": "In a `@contextmanager` function, why use `try ... finally` around `yield`?",
       "options": [
-        "So the clean-up code still runs when the with-block raises an error",
         "So the generator can yield twice",
+        "To hide the exception",
         "To make the function run faster",
-        "To hide the exception"
+        "So the clean-up code still runs when the with-block raises an error"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "If the body raises, the exception is thrown into the generator at the `yield`. Without `finally`, the code after `yield` is skipped, so the clean-up would not happen."
     }
   ]

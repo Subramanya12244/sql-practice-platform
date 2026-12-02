@@ -123,24 +123,24 @@
       "id": "c1",
       "question": "A query joins orders to order_details and uses COUNT(*) as the number of orders. What does it count?",
       "options": [
-        "Order lines",
+        "Customers placing orders",
         "Orders",
-        "Customers",
+        "Order lines",
         "Products"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "After the join each order appears once per line, so COUNT(*) counts lines. COUNT(DISTINCT order_id) counts orders."
     },
     {
       "id": "c2",
       "question": "Revenue rose 20% while the number of orders stayed the same. Which statement must be true?",
       "options": [
-        "Average order value rose 20%",
-        "Customers are more loyal",
+        "Customers are more loyal and place more repeat orders",
+        "Units per order rose 20%",
         "Prices rose 20%",
-        "Units per order rose 20%"
+        "Average order value rose 20%"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Revenue = orders x AOV, so with equal orders the AOV rose 20%. Price or units per order could each explain it, and loyalty is not shown by these numbers."
     },
     {
@@ -148,9 +148,9 @@
       "question": "Why is year-over-year growth preferred to quarter-over-quarter growth for a seasonal business?",
       "options": [
         "It compares the same season, so the seasonal pattern cancels",
-        "It always gives smaller numbers",
+        "It ignores price changes",
         "It needs fewer rows",
-        "It ignores price changes"
+        "It always gives smaller numbers"
       ],
       "answer": 0,
       "explanation": "Both periods share the same season, so the seasonal peak or dip is not read as growth or decline. It does not give smaller numbers, and price changes are still inside revenue."
@@ -159,24 +159,24 @@
       "id": "c4",
       "question": "Units sold stay at 100 and the price of every product rises 10%, with no change in the product proportions. Which effect is non-zero?",
       "options": [
-        "Price effect only",
+        "All three effects",
         "Volume effect only",
         "Mix effect only",
-        "All three"
+        "Price effect only"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The units and their proportions are unchanged, so volume and mix are zero and the whole change is price."
     },
     {
       "id": "c5",
       "question": "A quarterly series is missing one quarter because there were no sales. What goes wrong with LAG(revenue, 4)?",
       "options": [
+        "Nothing, LAG fills the gap",
         "It points at the wrong quarter for later rows",
         "It returns an error",
-        "It returns zero for every row",
-        "Nothing, LAG fills the gap"
+        "It returns zero for every row after the gap, because the missing quarter counts as nil"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "LAG counts rows, not calendar quarters. With a row missing, four rows back is five quarters back, so growth compares different seasons."
     }
   ]

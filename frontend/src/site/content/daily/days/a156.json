@@ -127,12 +127,12 @@
       "id": "c1",
       "question": "Which item belongs at the very top of a one-page business case?",
       "options": [
-        "The recommendation as a headline",
+        "A list of all tables and columns used in the analysis",
         "The SQL queries",
-        "A list of all tables",
+        "The recommendation as a headline",
         "The assumptions"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The reader scans from the top; a headline that states the recommendation lets a busy manager reach the right decision even if they read nothing else."
     },
     {
@@ -140,9 +140,9 @@
       "question": "Cost per contact is 25, order value 1,000 and margin 25%. What is the break-even response rate?",
       "options": [
         "10%",
-        "2.5%",
         "25%",
-        "4%"
+        "4%",
+        "2.5%"
       ],
       "answer": 0,
       "explanation": "Break-even response = cost / (value x margin) = 25 / 250 = 10%. The other options divide by the wrong base."
@@ -151,24 +151,24 @@
       "id": "c3",
       "question": "The model assumes a response rate of 10%, which was not measured. How should the case present it?",
       "options": [
-        "As an assumption, with a range and the break-even rate",
-        "As a fact",
         "It should be left out",
-        "As the average of the previous campaigns without saying so"
+        "As the average of the previous campaigns without saying so",
+        "As an assumption, with a range and the break-even rate",
+        "As a fact"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "An unmeasured number is an assumption. Showing a range and the break-even response lets the reader see how the decision depends on it."
     },
     {
       "id": "c4",
       "question": "Why generate the text of the case from the same variables as the model?",
       "options": [
-        "So the text cannot disagree with the numbers after an update",
-        "To make the code shorter",
         "Because text cannot be typed",
-        "To hide the assumptions"
+        "To hide the assumptions",
+        "To make the code shorter",
+        "So the text cannot disagree with the numbers after an update"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A number copied by hand can go out of date when an assumption changes. A text built from the variables always reflects the current model."
     },
     {
@@ -177,8 +177,8 @@
       "options": [
         "Run a small pilot to measure the real response rate",
         "Run the full campaign",
-        "Cancel the campaign",
-        "Assume the 10% scenario is true"
+        "Assume the 10% base scenario is true and run the full campaign now",
+        "Cancel the campaign"
       ],
       "answer": 0,
       "explanation": "The break-even point lies between the low and base scenarios, so the decision depends on an unknown number. A cheap pilot measures it before the full cost is committed."

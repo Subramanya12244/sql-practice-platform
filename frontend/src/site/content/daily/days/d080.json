@@ -116,8 +116,8 @@
       "options": [
         "8",
         "100",
-        "1",
-        "It depends on the largest group"
+        "It depends on the largest group",
+        "1"
       ],
       "answer": 1,
       "explanation": "`transform` returns one value per original row, repeating the group result, so the length is 100. An `agg` would return 8. The result is not reduced to a single value."
@@ -126,22 +126,22 @@
       "id": "c2",
       "question": "Amounts for rep Ana are 100, 60 and 20. What does `rank(ascending=False, method='first')` give them, in that order?",
       "options": [
-        "1, 2, 3",
-        "3, 2, 1",
+        "0, 1, 2",
         "1, 1, 1",
-        "0, 1, 2"
+        "3, 2, 1",
+        "1, 2, 3"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "With `ascending=False` the largest value gets rank 1, so 100 is 1, 60 is 2 and 20 is 3. Ranks start at 1, not 0 (that would be `cumcount`), and are reset for each group."
     },
     {
       "id": "c3",
       "question": "What does `g.filter(lambda grp: len(grp) >= 2)` return?",
       "options": [
-        "One row per group with at least 2 rows",
-        "All original rows of groups with at least 2 rows",
         "The groups' row counts",
-        "All groups, with a True/False column"
+        "All original rows of groups with at least 2 rows",
+        "All groups, with a True/False column",
+        "One row per group with at least 2 rows"
       ],
       "answer": 1,
       "explanation": "`filter` keeps or drops whole groups and returns the original rows of the groups kept. SQL `HAVING` would give one row per group. It does not add a flag column."
@@ -150,24 +150,24 @@
       "id": "c4",
       "question": "Why does `sales['amount'] / sales.groupby('rep')['amount'].sum()` give mostly NaN?",
       "options": [
-        "Division by a series is not allowed",
         "The group result is indexed by rep, which does not align with the row index",
-        "sum returns strings",
-        "groupby sorts the rows"
+        "groupby sorts the rows",
+        "Division by a series is not allowed",
+        "sum returns strings"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Pandas aligns on index labels. The grouped sum is indexed by rep names, the table by row numbers, so nothing matches. `transform(\"sum\")` returns the result with the original index and divides correctly."
     },
     {
       "id": "c5",
       "question": "A team has scores 10, NaN, 30. What does `s.fillna(s.groupby(team).transform('mean'))` put in place of NaN when the whole table's mean is 25 and the team's own mean is 20?",
       "options": [
-        "25",
-        "20",
+        "NaN stays",
         "0",
-        "NaN stays"
+        "20",
+        "25"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The `transform` mean is computed per team ignoring NaN, so the team's own mean of 20 is used. The table-wide mean of 25 would only be used by `fillna(s.mean())`."
     }
   ],

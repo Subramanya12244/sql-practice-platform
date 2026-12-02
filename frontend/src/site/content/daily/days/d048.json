@@ -118,34 +118,34 @@
       "id": "c1",
       "question": "One order (10347) in `orders` has a NULL `employee_id`. What does `SELECT ... FROM employees WHERE employee_id NOT IN (SELECT employee_id FROM orders)` return when employee 5 has no orders?",
       "options": [
-        "Employee 5 only",
         "All employees except those with orders, which includes employee 5",
         "No rows, because the NULL in the list makes NOT IN never true",
-        "An error because of the NULL"
+        "An error because of the NULL",
+        "Employee 5 only"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "x NOT IN (..., NULL) expands to x <> a AND x <> b AND ... AND x <> NULL. The last comparison is unknown, so the whole condition is never true and WHERE keeps nothing. NOT EXISTS has no such problem and returns employee 5."
     },
     {
       "id": "c2",
       "question": "What does `SELECT customer_id FROM customers c WHERE EXISTS (SELECT 1 FROM orders)` (without a correlation) return?",
       "options": [
-        "Customers with orders",
-        "Every customer, because the subquery returns rows regardless of the customer",
+        "An error, since the subquery is not correlated",
         "No customers",
-        "An error, since the subquery is not correlated"
+        "Customers with orders",
+        "Every customer, because the subquery returns rows regardless of the customer"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without the correlation o.customer_id = c.customer_id, the subquery returns rows for every outer row, so EXISTS is true for all of them. The query is valid but not what you meant."
     },
     {
       "id": "c3",
       "question": "Customer BONAP has two orders dated 1998. How many times does BONAP appear in `customers c JOIN orders o ON ... WHERE o.order_date >= '1998-01-01'`, and how many in the `EXISTS` version?",
       "options": [
+        "Once and twice",
         "Twice and twice",
-        "Once and once",
         "Twice and once",
-        "Once and twice"
+        "Once and once"
       ],
       "answer": 2,
       "explanation": "A join returns one row per matching order, so BONAP appears twice. EXISTS tests the customer row and returns it once. That is why a semi-join is safer when you count customers."
@@ -154,12 +154,12 @@
       "id": "c4",
       "question": "What does the select list of the subquery in `EXISTS (SELECT 1 FROM orders o WHERE ...)` do?",
       "options": [
-        "It decides which column is compared",
         "Nothing important: EXISTS only checks whether any row is returned",
         "It must match a column of the outer query",
-        "It is returned to the outer query"
+        "It is returned to the outer query",
+        "It decides which column is compared"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "EXISTS tests for the presence of a row. SELECT 1, SELECT * or SELECT NULL all behave the same. By convention SELECT 1 shows that the values do not matter."
     },
     {
@@ -167,11 +167,11 @@
       "question": "Which of these is a NULL-safe way to list customers without any order?",
       "options": [
         "WHERE customer_id NOT IN (SELECT customer_id FROM orders)",
-        "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)",
         "WHERE customer_id <> ALL (SELECT customer_id FROM orders)",
-        "WHERE customer_id <> (SELECT customer_id FROM orders)"
+        "WHERE customer_id <> (SELECT customer_id FROM orders)",
+        "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "NOT EXISTS ignores NULL values in the other table. NOT IN and <> ALL have the same NULL trap, and the last form fails when the subquery returns more than one row."
     },
     {
@@ -179,12 +179,12 @@
       "question": "Which expression combines two existence questions: customers with an order in 1998 and no order in 1996?",
       "options": [
         "EXISTS (...1998...) OR NOT EXISTS (...1996...)",
-        "EXISTS (...1998...) AND NOT EXISTS (...1996...)",
         "EXISTS (...1998... AND ...1996...)",
+        "EXISTS (...1998...) AND NOT EXISTS (...1996...)",
         "NOT EXISTS (...1998...) AND EXISTS (...1996...)"
       ],
-      "answer": 1,
-      "explanation": "Both conditions must hold, so they are joined with AND: one EXISTS for 1998 and one NOT EXISTS for 1996. OR would accept customers satisfying either condition, and the last option is the reverse question."
+      "answer": 2,
+      "explanation": "Both conditions must hold, so they are joined with AND: one EXISTS for 1998 and one NOT EXISTS for 1996. OR would accept customers satisfying either condition, and `NOT EXISTS (...1998...) AND EXISTS (...1996...)` is the reverse question."
     }
   ]
 }

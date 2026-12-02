@@ -120,45 +120,45 @@
       "id": "c1",
       "question": "What does `conn.execute(\"SELECT * FROM t WHERE name = ?\", (\"x' OR '1'='1\",)).fetchall()` return if no row has that exact name?",
       "options": [
-        "Every row",
         "An empty list",
-        "A syntax error",
-        "Only the first row"
+        "Only the first row",
+        "Every row",
+        "A syntax error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The placeholder treats the whole text as one literal value, so it is compared as a name and matches nothing. String building would have turned the quote into SQL and returned every row."
     },
     {
       "id": "c2",
       "question": "Which statement can NOT be made safe by placeholders alone?",
       "options": [
-        "`WHERE status = <user value>`",
         "`LIMIT <user number>`",
-        "`ORDER BY <user column>`",
-        "`VALUES (<user text>, <user text>)`"
+        "`WHERE status = <user value>`",
+        "`VALUES (<user text>, <user text>)`",
+        "`ORDER BY <user column>`"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Placeholders carry values. A column name is part of the query structure, so it needs an allowlist check before being formatted into the text."
     },
     {
       "id": "c3",
       "question": "`conn.execute(sql, (\"paid\"))` fails with a wrong number of bindings. Why?",
       "options": [
-        "The driver needs named markers",
-        "`(\"paid\")` is a string, not a one-item tuple, so it is read as four characters",
         "The status is reserved",
-        "The table is empty"
+        "The table is empty",
+        "`(\"paid\")` is a string, not a one-item tuple, so it is read as four characters",
+        "The driver needs named markers"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A tuple with one item needs a trailing comma: `(\"paid\",)`. Without it the string itself is the parameter sequence and its characters are counted as bindings."
     },
     {
       "id": "c4",
       "question": "After `pd.read_sql` on SQLite, a text column of ISO dates and a nullable integer column have these dtypes by default:",
       "options": [
-        "datetime64 and Int64",
-        "object and float64",
         "object and int64",
+        "object and float64",
+        "datetime64 and Int64",
         "string and Int64"
       ],
       "answer": 1,
@@ -168,12 +168,12 @@
       "id": "c5",
       "question": "Why is replacing `'` with `''` by hand not recommended as the defence?",
       "options": [
-        "It is slower",
         "It is easy to miss in one place and has driver-specific edge cases; placeholders do it for every value",
-        "It changes the data permanently",
-        "SQL does not allow it"
+        "It is slower",
+        "SQL does not allow it",
+        "It changes the data permanently"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Manual escaping depends on every call site remembering it and on rules that vary by database and encoding. Placeholders make the separation of code and data the default."
     }
   ],

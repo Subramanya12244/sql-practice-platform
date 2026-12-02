@@ -116,8 +116,8 @@
       "options": [
         "`nan` cannot be assigned to the original",
         "So that the raw data stays available and unchanged",
-        "Copies run faster",
-        "Masks only work on copies"
+        "Masks only work on copies",
+        "Copies run faster"
       ],
       "answer": 1,
       "explanation": "Assignment through a mask changes an array in place. Cleaning a copy keeps the raw data for audit and for re-running with a different rule. Masks work on any array, and copying is not about speed."
@@ -126,12 +126,12 @@
       "id": "c2",
       "question": "What does `np.nanmean(np.array([2.0, np.nan, 4.0]))` return?",
       "options": [
+        "6.0",
         "nan",
         "3.0",
-        "2.0",
-        "6.0"
+        "2.0"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`nanmean` skips the missing value and averages 2.0 and 4.0, which gives 3.0. The ordinary mean would return `nan`; 6.0 is the sum of the existing values."
     },
     {
@@ -139,32 +139,32 @@
       "question": "For a table of shape (48, 4), what is the shape of `np.nanmean(clean, axis=0)`?",
       "options": [
         "(48,)",
-        "(4,)",
         "(48, 4)",
-        "(1,)"
+        "(1,)",
+        "(4,)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`axis=0` removes the length-48 axis, leaving one average per column, shape `(4,)`. `(48,)` is what `axis=1` would give, one per row."
     },
     {
       "id": "c4",
       "question": "After z-score standardisation of a column, what should its mean and standard deviation be?",
       "options": [
-        "Mean 1 and standard deviation 0",
         "Mean 0 and standard deviation 1",
+        "Mean 1 and standard deviation 0",
         "Mean 0.5 and standard deviation 0.5",
         "They keep their original values"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A z-score subtracts the mean and divides by the standard deviation, so the new column is centred on 0 with spread 1 (to within rounding). Min-max scaling, not z-scoring, is the method that targets the range 0 to 1."
     },
     {
       "id": "c5",
       "question": "Why does `clean == np.nan` fail to find the missing values?",
       "options": [
-        "`nan` is always equal to itself",
-        "`nan` is never equal to anything, even itself, so the comparison is always False",
         "`==` is not allowed on floats",
+        "`nan` is never equal to anything, even itself, so the comparison is always False",
+        "`nan` is always equal to itself",
         "It works only on integer arrays"
       ],
       "answer": 1,

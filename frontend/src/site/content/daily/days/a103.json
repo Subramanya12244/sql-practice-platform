@@ -120,10 +120,10 @@
       "id": "c1",
       "question": "A two-sided test gives p = 0.03. Which statement is correct?",
       "options": [
-        "There is a 3% chance that the null hypothesis is true",
+        "The result occurred by chance with probability 3%",
         "If the null were true, data this extreme would occur about 3% of the time",
-        "The effect is large",
-        "The result occurred by chance with probability 3%"
+        "There is a 3% chance that the null hypothesis is true, given the data we collected",
+        "The effect is large"
       ],
       "answer": 1,
       "explanation": "A p-value is calculated assuming the null is true. It is not the probability of the null, not the probability of chance, and says nothing about effect size."
@@ -132,48 +132,48 @@
       "id": "c2",
       "question": "The same 30 customers are measured before and after a change. Which test is right?",
       "options": [
-        "Independent two-sample t-test",
-        "Paired t-test",
+        "Pooled Student test",
         "One-sample test against the before mean",
-        "Pooled Student test"
+        "Independent two-sample t-test",
+        "Paired t-test"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The measurements are matched, so the analysis uses the differences within each customer. An independent test ignores the pairing and loses sensitivity."
     },
     {
       "id": "c3",
       "question": "With 5,000 rows per group, p = 0.018 and Cohen's d = 0.05. What is the best conclusion?",
       "options": [
-        "A large, important effect",
-        "A statistically detectable but very small effect",
         "No effect",
-        "The test is invalid"
+        "The test is invalid",
+        "A statistically detectable but very small effect",
+        "A large, important effect, because p is below 0.05 with 5,000 rows"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A large sample makes tiny differences significant. A d of 0.05 is far below even a small effect (0.2), so the practical importance must be judged separately."
     },
     {
       "id": "c4",
       "question": "The two groups have standard deviations of 8 and 19. Which version of the two-sample test is safer?",
       "options": [
-        "Pooled Student",
         "Welch",
+        "One-sample",
         "Paired",
-        "One-sample"
+        "Pooled Student"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Welch's test does not assume equal variances. The pooled test assumes them and can give misleading p-values when the spreads differ."
     },
     {
       "id": "c5",
       "question": "In a paired t-test, what is the equivalent calculation?",
       "options": [
-        "A one-sample t-test of the differences against 0",
-        "A Welch test on the two columns",
         "A correlation test",
+        "A Welch test on the two columns, treating them as independent groups",
+        "A one-sample t-test of the differences against 0",
         "A chi-square test"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The paired test computes the difference for each pair and tests whether the mean difference is zero, which is exactly a one-sample test of those differences."
     }
   ]

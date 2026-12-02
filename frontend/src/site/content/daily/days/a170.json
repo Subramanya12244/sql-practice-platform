@@ -135,24 +135,24 @@
       "id": "c1",
       "question": "Which order of cleaning steps is safest?",
       "options": [
-        "Drop exact duplicates, normalise text, convert types, parse dates with a format",
+        "Convert types, then never check missing values",
         "Parse dates first without a format",
         "Group first, clean later",
-        "Convert types, then never check missing values"
+        "Drop exact duplicates, normalise text, convert types, parse dates with a format"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Duplicates inflate counts; text must be normalised before comparing; types and explicit date formats avoid silent errors."
     },
     {
       "id": "c2",
       "question": "What does `df.groupby('customer')['amount'].transform('sum')` return?",
       "options": [
+        "The grand total only",
         "A Series with the group total repeated on every row",
-        "One row per customer",
         "A DataFrame of totals",
-        "The grand total only"
+        "One row per customer"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "transform keeps the original number of rows, which is what you need for a share of the group."
     },
     {
@@ -162,7 +162,7 @@
         "Duplicate keys in the right table",
         "A missing index",
         "Too few columns",
-        "The left table was sorted"
+        "The left table was sorted before the merge was called"
       ],
       "answer": 0,
       "explanation": "Each left row matches every right row with the same key. validate='m:1' raises an error in that case."
@@ -171,24 +171,24 @@
       "id": "c4",
       "question": "What does `print(add(1), add(2))` show for `def add(x, items=[]): items.append(x); return items`?",
       "options": [
-        "[1, 2] [1, 2]",
-        "[1] [2]",
+        "[1] [2], as each call gets its own list",
         "[1] [1, 2]",
+        "[1, 2] [1, 2]",
         "An error"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Both calls return the same shared list object, which holds both values by the time print runs."
     },
     {
       "id": "c5",
       "question": "`df.sort_values('x')` is called on its own line. What happens to df?",
       "options": [
-        "Nothing, it returns a new object that was discarded",
         "It is sorted in place",
         "It raises an error",
+        "Nothing, it returns a new object that was discarded",
         "It is copied to disk"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Most pandas methods return a new object; assign it back (or use inplace, which is discouraged)."
     }
   ]

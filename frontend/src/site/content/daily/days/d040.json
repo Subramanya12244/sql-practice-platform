@@ -115,10 +115,10 @@
       "id": "c1",
       "question": "`orders` has 100 rows and `order_details` has 250 rows, with every order having at least one line. How many rows does `SELECT * FROM orders o JOIN order_details od ON od.order_id = o.order_id` return?",
       "options": [
-        "100",
+        "350",
         "250",
-        "25000",
-        "350"
+        "100",
+        "25000"
       ],
       "answer": 1,
       "explanation": "A one-to-many join returns one row per matched row on the many side: one per order line, so 250. It is not 100 because each order appears once for each of its lines. 25000 would be every combination of the two tables, which an ON condition prevents."
@@ -127,22 +127,22 @@
       "id": "c2",
       "question": "The order with id 10347 has a NULL `employee_id`. What happens to it in `orders o JOIN employees e ON o.employee_id = e.employee_id`?",
       "options": [
+        "The query fails with an error",
         "It appears once, with NULL employee columns",
         "It appears once for every employee",
-        "It is left out of the result",
-        "The query fails with an error"
+        "It is left out of the result"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "NULL never equals anything, so the ON condition is not true for this order and an inner join drops it, giving 99 rows. Keeping it with NULL employee columns is what a LEFT JOIN does (day 41). There is no error."
     },
     {
       "id": "c3",
       "question": "Both `orders` and `customers` have a column `customer_id`. What does `SELECT customer_id FROM orders o JOIN customers c ON o.customer_id = c.customer_id` do?",
       "options": [
+        "Returns both columns side by side",
         "Returns the column from orders, because it comes first",
-        "Returns the column from customers, because it is the key",
         "Fails with 'column reference customer_id is ambiguous'",
-        "Returns both columns side by side"
+        "Returns the column from customers, because it is the key"
       ],
       "answer": 2,
       "explanation": "PostgreSQL does not guess which table you mean. You must write o.customer_id or c.customer_id. Both would give the same values here, but the rule is the same for any shared column name."
@@ -152,35 +152,35 @@
       "question": "After joining `orders o` to `order_details od`, a learner runs `SELECT SUM(o.freight)` and gets 23554.40, while `SELECT SUM(freight) FROM orders` gives 9851.61. What explains the difference?",
       "options": [
         "The join rounds numbers up",
-        "Each order's freight is repeated once per order line before it is added",
         "order_details has its own freight column",
+        "Each order's freight is repeated once per order line before it is added",
         "SUM adds NULLs as 0 only after a join"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The join returns 250 rows, and an order's freight appears on every one of its lines, so it is summed several times. Aggregate order-level columns on orders alone, or on a result with one row per order."
     },
     {
       "id": "c5",
       "question": "After `FROM orders o JOIN customers c ON ...` the learner writes `FROM orders o` in the select list as `SELECT orders.order_id`. What happens?",
       "options": [
-        "It works, the alias is optional",
         "It fails: once a table has an alias, the alias must be used",
+        "It works, the alias is optional",
         "It returns the order_id twice",
         "It works only in the WHERE clause"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "With an alias, the original table name is hidden for that query and PostgreSQL reports an invalid reference to the FROM-clause entry. Use o.order_id."
     },
     {
       "id": "c6",
       "question": "Customers FISSA and PARIS have no orders. Are they in the result of `customers c JOIN orders o ON o.customer_id = c.customer_id`?",
       "options": [
-        "Yes, with NULL order columns",
-        "Yes, but only once each",
+        "Only if the query has DISTINCT",
         "No, an inner join keeps only customers with at least one matching order",
-        "Only if the query has DISTINCT"
+        "Yes, with NULL order columns",
+        "Yes, but only once each"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "An inner join keeps only matched pairs, so customers without orders vanish. To list them you need a LEFT JOIN (day 41). DISTINCT only removes duplicate rows and cannot create missing ones."
     }
   ]

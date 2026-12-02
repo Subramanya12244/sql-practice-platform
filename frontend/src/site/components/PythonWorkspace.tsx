@@ -29,7 +29,8 @@ import { runPython, stopPython, resetPython, isPythonWarmed, PY_TIMEOUT_MS } fro
 import { Icon } from "./Icon";
 import { runPythonTask, type TaskResult, type TestCounts } from "../lib/tasks";
 import type { PythonTask } from "../lib/tasks";
-import { validateVirtualPath, VFS_LIMITS } from "../lib/virtualFs";
+import { persistableFiles, validateVirtualPath, validateWorkspaceFiles, VFS_LIMITS } from "../lib/virtualFs";
+import { PyDatasetPicker } from "./PyDatasetPicker";
 import { Badge, IconButton, Skeleton } from "./ui";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { useHelpExample } from "../help/exampleBridge";
@@ -161,7 +162,7 @@ export function PythonWorkspace({
       clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         try {
-          localStorage.setItem(storageKey, JSON.stringify(next));
+          localStorage.setItem(storageKey, JSON.stringify(persistableFiles(next)));
           if (name === "solution.py") {
             localStorage.setItem(draftKey, content);
           }
@@ -199,6 +200,18 @@ export function PythonWorkspace({
     }
   }, [externalCode]);
 
+  // PY-020: a dataset table becomes a data file; the workspace limits decide, and the reason is shown when they refuse.
+  const addDatasetFile = (name: string, csv: string): string | null => {
+    if (!(name in files) && Object.keys(files).length >= VFS_LIMITS.MAX_FILES) return `Cannot create more than ${VFS_LIMITS.MAX_FILES} files. Delete a file you no longer need.`;
+    try {
+      validateWorkspaceFiles({ ...files, [name]: csv });
+    } catch (err) {
+      return (err as Error).message;
+    }
+    updateFileContent(name, csv);
+    return null;
+  };
+
   const handleCreateFile = () => {
     const raw = newFileName.trim();
     if (!raw) {
@@ -232,7 +245,7 @@ export function PythonWorkspace({
       const next = { ...prev };
       delete next[fileName];
       try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
+        localStorage.setItem(storageKey, JSON.stringify(persistableFiles(next)));
       } catch {
         /* ignore */
       }
@@ -283,7 +296,7 @@ export function PythonWorkspace({
         delete next[oldName];
         next[nextName] = content;
         try {
-          localStorage.setItem(storageKey, JSON.stringify(next));
+          localStorage.setItem(storageKey, JSON.stringify(persistableFiles(next)));
         } catch {
           /* ignore */
         }
@@ -319,7 +332,7 @@ export function PythonWorkspace({
     resetPython();
     setRuntimeStatus("uninitialized");
     try {
-      localStorage.setItem(storageKey, JSON.stringify(initial));
+      localStorage.setItem(storageKey, JSON.stringify(persistableFiles(initial)));
       if (initial["solution.py"]) {
         localStorage.setItem(draftKey, initial["solution.py"]);
       }
@@ -531,8 +544,8 @@ export function PythonWorkspace({
             <button
               type="button"
               onClick={checkTests}
-              disabled={!!busy}
-              title="Grade solution.py with test harness"
+              disabled={!!busy || task.redacted}
+              title={task.redacted ? "Loading the checks for this problem…" : "Grade solution.py with test harness"}
               data-help="py-check"
               className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-semibold text-on-accent shadow-glow transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
             >
@@ -660,6 +673,7 @@ export function PythonWorkspace({
                 );
               })}
             </ul>
+            <PyDatasetPicker onAdd={addDatasetFile} />
           </aside>
         )}
 

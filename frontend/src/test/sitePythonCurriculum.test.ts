@@ -11,11 +11,11 @@ describe("Python Curriculum 14-Stage Pedagogical Progression", () => {
     });
   });
 
-  it("maps exactly 150 unique exercise IDs to stages 1 through 14", () => {
+  it("maps exactly 170 unique exercise IDs to stages 1 through 14", () => {
     const ids = Object.keys(PY_STAGE_MAP);
-    expect(ids).toHaveLength(150);
+    expect(ids).toHaveLength(170);
 
-    const expectedIds = Array.from({ length: 150 }, (_, i) => `PY-${String(i + 1).padStart(3, "0")}`);
+    const expectedIds = Array.from({ length: 170 }, (_, i) => `PY-${String(i + 1).padStart(3, "0")}`);
     expect([...ids].sort()).toEqual(expectedIds);
 
     ids.forEach((id) => {
@@ -25,7 +25,7 @@ describe("Python Curriculum 14-Stage Pedagogical Progression", () => {
     });
   });
 
-  it("reconciles stage counts to exactly 150 with zero discrepancy", () => {
+  it("reconciles stage counts to exactly 170 with zero discrepancy", () => {
     const stageCounts: Record<number, number> = {};
     for (let i = 1; i <= 14; i++) stageCounts[i] = 0;
 
@@ -34,30 +34,30 @@ describe("Python Curriculum 14-Stage Pedagogical Progression", () => {
     });
 
     const expectedCounts: Record<number, number> = {
-      1: 4,
+      1: 6,
       2: 6,
       3: 10,
       4: 13,
-      5: 3,
-      6: 4,
+      5: 5,
+      6: 6,
       7: 19,
       8: 7,
       9: 19,
-      10: 3,
+      10: 5,
       11: 9,
-      12: 19,
+      12: 29,
       13: 10,
-      14: 24,
+      14: 26,
     };
 
     expect(stageCounts).toEqual(expectedCounts);
     const total = Object.values(stageCounts).reduce((a, b) => a + b, 0);
-    expect(total).toBe(150);
+    expect(total).toBe(170);
   });
 
-  it("loads all 150 exercises and assigns correct primary stage", async () => {
+  it("loads all 170 exercises and assigns correct primary stage", async () => {
     const exercises = await loadAllExercises();
-    expect(exercises).toHaveLength(150);
+    expect(exercises).toHaveLength(170);
 
     exercises.forEach((ex) => {
       const stage = getExerciseStage(ex);

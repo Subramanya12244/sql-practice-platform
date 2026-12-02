@@ -120,9 +120,9 @@
       "id": "c1",
       "question": "What is the difference between `SUM(x) OVER ()` and `SUM(x) OVER (ORDER BY t)`?",
       "options": [
-        "No difference; ORDER BY only sorts",
-        "The first gives the grand total on every row; the second gives a running total",
         "The first gives a running total; the second the grand total",
+        "The first gives the grand total on every row; the second gives a running total",
+        "No difference; ORDER BY only sorts",
         "The second is invalid without PARTITION BY"
       ],
       "answer": 1,
@@ -132,12 +132,12 @@
       "id": "c2",
       "question": "Two rows share the same `order_date`. With `SUM(freight) OVER (ORDER BY order_date)`, what do the two rows show?",
       "options": [
-        "The same running total, which includes both rows",
-        "Different totals, depending on the row order",
         "NULL for the second row",
-        "An error about ties"
+        "An error about ties",
+        "Different totals, depending on the row order",
+        "The same running total, which includes both rows"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The default frame is RANGE, which treats rows with equal sort values as peers and includes all of them. To give each row its own total use ROWS with a unique ORDER BY."
     },
     {
@@ -145,11 +145,11 @@
       "question": "What is the frame `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` on the very first row?",
       "options": [
         "Empty, so the result is NULL",
+        "It raises an error",
         "Only the first row itself",
-        "Three rows, including two NULL rows",
-        "It raises an error"
+        "Three rows, including two NULL rows"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The frame is clipped at the start of the partition, so the first row sees only itself and the second sees two rows. That is why early moving averages are based on fewer values."
     },
     {
@@ -157,11 +157,11 @@
       "question": "A series has missing months. Is `AVG(x) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` a three-month average?",
       "options": [
         "Yes, always three calendar months",
-        "No, it averages three rows, which may span more than three months",
+        "Yes, because ROWS counts months",
         "No, it averages the whole partition",
-        "Yes, because ROWS counts months"
+        "No, it averages three rows, which may span more than three months"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "ROWS counts physical rows. If months are missing from the data, three rows cover a longer period. Fill the missing periods first if you need true calendar months."
     },
     {

@@ -131,45 +131,45 @@
       "id": "c2",
       "question": "Why is `BETWEEN '1997-01-01' AND '1997-12-31'` risky on a timestamp column?",
       "options": [
-        "BETWEEN is not allowed for dates",
-        "It excludes the timestamps after midnight on 1997-12-31",
+        "It cannot use indexes",
         "It includes 1998",
-        "It cannot use indexes"
+        "BETWEEN is not allowed for dates",
+        "It excludes the timestamps after midnight on 1997-12-31"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "'1997-12-31' means midnight at the start of that day, so rows later that day are lost. A half-open range with `< '1998-01-01'` covers the whole last day and is index-friendly."
     },
     {
       "id": "c3",
       "question": "`NOT IN (SELECT col FROM t)` returns no rows at all although the subquery has non-matching values. What is the likely cause?",
       "options": [
-        "The subquery returns at least one NULL",
-        "The tables are too small",
+        "NOT IN needs ORDER BY",
         "The column is indexed",
-        "NOT IN needs ORDER BY"
+        "The subquery returns at least one NULL",
+        "The tables are too small"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "x NOT IN (list containing NULL) is never true: it is false or unknown for every x. NOT EXISTS has no such trap."
     },
     {
       "id": "c4",
       "question": "Why can listing only the needed columns speed up a query?",
       "options": [
-        "It lets the index answer the query alone (index-only scan) and moves less data",
         "It makes SQL case-insensitive",
         "It removes duplicates",
-        "It forces a Hash Join"
+        "It forces a Hash Join",
+        "It lets the index answer the query alone (index-only scan) and moves less data"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "If an index holds all required columns the table need not be visited, and fewer columns also reduce memory in sorts and the data sent to the client. It does not change duplicates or join methods."
     },
     {
       "id": "c5",
       "question": "You rewrote a query and the new plan looks cheaper. What must you still do before using it?",
       "options": [
-        "Nothing; plans never lie",
-        "Verify that it returns the same result, for example with counts or a checksum",
         "Add SELECT *",
+        "Verify that it returns the same result, for example with counts or a checksum",
+        "Nothing; plans never lie",
         "Run ANALYZE on the result"
       ],
       "answer": 1,

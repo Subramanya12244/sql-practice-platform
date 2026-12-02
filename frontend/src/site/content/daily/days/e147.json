@@ -121,12 +121,12 @@
       "id": "c1",
       "question": "Why does a fact table usually get an index on each foreign key column?",
       "options": [
-        "PostgreSQL requires it",
         "PostgreSQL does not index referencing columns automatically, and joins and dimension deletes benefit from it",
-        "It makes inserts faster",
-        "It replaces the foreign key"
+        "PostgreSQL requires it",
+        "It replaces the foreign key",
+        "It makes inserts faster"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Only the referenced primary key is indexed automatically. An index on the referencing column helps joins and checks on the dimension side."
     },
     {
@@ -134,11 +134,11 @@
       "question": "What does `CREATE UNIQUE INDEX uq_customer_current ON dim_customer (customer_id) WHERE is_current` guarantee?",
       "options": [
         "`customer_id` is unique across all rows",
-        "At most one current row per `customer_id`, while closed versions can repeat",
         "`customer_id` is never NULL",
-        "History cannot be stored"
+        "History cannot be stored",
+        "At most one current row per `customer_id`, while closed versions can repeat"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The index covers only rows where `is_current` is true, so closed versions can share a business key while two current rows cannot."
     },
     {
@@ -146,21 +146,21 @@
       "question": "What happens when you insert a sale whose `customer_key` does not exist in `dim_customer`?",
       "options": [
         "It is stored with NULL",
+        "PostgreSQL creates the customer",
         "The foreign key rejects the insert",
-        "It is stored and ignored by joins",
-        "PostgreSQL creates the customer"
+        "It is stored and then ignored by all joins"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A foreign key violation (SQLSTATE 23503) is raised. That is why dimensions load first."
     },
     {
       "id": "c4",
       "question": "Why store `amount_cents integer` and not `amount double precision`?",
       "options": [
-        "Integers are shorter to type",
+        "Floats cannot be summed",
         "Integer sums are exact; floating point can drift",
-        "PostgreSQL has no decimals",
-        "Floats cannot be summed"
+        "Integers are shorter to type",
+        "PostgreSQL has no decimal type, so integers are the only option"
       ],
       "answer": 1,
       "explanation": "Binary floating point cannot represent most decimals exactly, so totals can differ in the last digits. Integer cents reconcile exactly."
@@ -169,12 +169,12 @@
       "id": "c5",
       "question": "Which catalog view or table lists primary key, foreign key and check constraints by type?",
       "options": [
-        "`pg_constraint` (`contype`)",
-        "`pg_indexes`",
         "`dim_date`",
-        "`information_schema.tables`"
+        "`pg_constraint` (`contype`)",
+        "`information_schema.tables`",
+        "`pg_indexes`"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "`pg_constraint` has one row per constraint with a `contype` code (p, f, u, c). `pg_indexes` lists indexes and `information_schema.tables` lists tables only."
     }
   ]

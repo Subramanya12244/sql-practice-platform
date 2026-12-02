@@ -123,10 +123,10 @@
       "id": "c1",
       "question": "How do you check that a star-join result is correct?",
       "options": [
-        "The query runs without error",
-        "The sum of the measure over all result groups equals the sum over the fact table for the same filters",
         "The result has few rows",
-        "The query uses an index"
+        "The sum of the measure over all result groups equals the sum over the fact table for the same filters",
+        "The query uses an index",
+        "The query runs without error"
       ],
       "answer": 1,
       "explanation": "A join that drops or multiplies rows changes the total. Comparing with the fact total detects both."
@@ -137,46 +137,46 @@
       "options": [
         "0",
         "The same month's value",
-        "NULL",
-        "The February value"
+        "The February value",
+        "NULL"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "There is no previous row in the partition, so `lag` returns NULL and so does any change computed from it."
     },
     {
       "id": "c3",
       "question": "Why use `NULLIF(previous, 0)` in `100.0 * change / NULLIF(previous, 0)`?",
       "options": [
-        "To round the result",
         "To return NULL instead of raising a division-by-zero error when `previous` is 0",
+        "To round the result",
         "To convert to numeric",
         "To sort the output"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`NULLIF(x, 0)` yields NULL when `x` is 0, and a division by NULL is NULL, so the query does not fail."
     },
     {
       "id": "c4",
       "question": "A report must show each sale under the country the customer lived in when the sale was made. Which join gives that?",
       "options": [
-        "Join the fact to `dim_customer` on `f.customer_key = c.customer_key`",
-        "Join on `customer_id` and `is_current`",
         "Join on the country",
+        "Join on `customer_id` and `is_current` to pick the customer's latest row",
+        "Join the fact to `dim_customer` on `f.customer_key = c.customer_key`",
         "Join the fact to `dim_date` only"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The fact stores the surrogate key of the version valid at the time, so joining on it gives the as-was country. The `is_current` join gives the as-is country."
     },
     {
       "id": "c5",
       "question": "Why create a reporting view for revenue by month and category?",
       "options": [
+        "Views store the data",
         "Views are always faster",
         "One agreed definition lives in one place and every dashboard uses it",
-        "Views store the data",
-        "Views are required by star schemas"
+        "Views are required by star schemas, otherwise the fact table cannot be joined to dimensions"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A view encodes joins and business rules once. It does not store data (a materialised view would) and is not required, but it keeps reports consistent."
     }
   ]

@@ -125,24 +125,24 @@
       "id": "c1",
       "question": "A CASE expression has rules 'frequency >= 2 THEN repeat' then 'recency <= 365 THEN recent'. A customer has 3 orders and last ordered 100 days ago. Which label do they get?",
       "options": [
+        "recent, because it is the more specific and narrower rule",
         "repeat, because the first matching branch wins",
-        "recent, because it is the more specific",
         "Both labels",
         "NULL"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "CASE evaluates branches in order and stops at the first one that is true. Order the rules so that each customer matches the intended branch and end with ELSE."
     },
     {
       "id": "c2",
       "question": "Segment counts add up to 95, but the customer table that was segmented has 89 customers with orders. What does this signal?",
       "options": [
+        "The as-of date is wrong",
         "Some customers are in more than one segment",
-        "The segmentation is exhaustive",
-        "Revenue is wrong",
-        "The as-of date is wrong"
+        "The segmentation is exhaustive and every customer is counted once",
+        "Revenue is wrong"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A correct segmentation puts each customer in exactly one segment, so the counts must add to the base. A larger total means overlapping rules or a join that repeats customers."
     },
     {
@@ -150,9 +150,9 @@
       "question": "Segments are computed at two dates and only 30% of customers stay in the same segment. What is the best interpretation?",
       "options": [
         "The segments are a snapshot and must be refreshed close to campaign time",
+        "The sample is too large",
         "The segments are wrong and unusable",
-        "Customers do not change",
-        "The sample is too large"
+        "Customers do not change"
       ],
       "answer": 0,
       "explanation": "Recency changes as time passes, so customers move between segments. This is expected, and it means that segments are time-dependent rather than fixed types."
@@ -161,24 +161,24 @@
       "id": "c4",
       "question": "A campaign has an assumed response rate of 5%. What should a recommendation do about this?",
       "options": [
-        "Show it as an assumption and propose a test that measures the real value",
-        "Treat it as a fact",
         "Hide it",
-        "Replace it with 100%"
+        "Replace it with 100%",
+        "Show it as an assumption and propose a test that measures the real value",
+        "Treat it as a fact"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The response rate is not known before the campaign runs. A holdout test measures it and prevents decisions based on a guess."
     },
     {
       "id": "c5",
       "question": "Why is a profile based only on the rule variables (recency and frequency) of limited use?",
       "options": [
-        "Those variables already define the segments, so they teach nothing new",
-        "They cannot be computed",
         "They are always equal",
+        "They cannot be computed",
+        "Those variables already define the segments, so they teach nothing new",
         "Profiles must use dates"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Segments differ on the variables used to define them by construction. A profile gains information from other measures such as order value, countries or categories."
     }
   ]

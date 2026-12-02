@@ -125,60 +125,60 @@
       "id": "c1",
       "question": "What does a seasonal naive forecast for next March use?",
       "options": [
-        "The value of last March",
         "The average of all months",
-        "The value of last February",
-        "The trend only"
+        "The trend only",
+        "The value of last March",
+        "The value of last February"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Seasonal naive repeats the value from the same period one season earlier. Last February would be the plain naive forecast with a one-month lag."
     },
     {
       "id": "c2",
       "question": "A method has a lower error on the training data than on the test data. What does it indicate?",
       "options": [
-        "Training error is optimistic, so judge only by the test error",
-        "The test data is wrong",
         "The method is perfect",
-        "MAE is invalid"
+        "The test data is wrong",
+        "MAE is invalid",
+        "Training error is optimistic, so judge only by the test error"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A method is always at least a little better on data it has seen. Only the error on held-out data estimates the real forecasting error."
     },
     {
       "id": "c3",
       "question": "Why can MAPE break down for a product with weekly sales that are often zero?",
       "options": [
-        "It divides the error by the actual value, which is zero",
         "It needs more than 10 values",
-        "It ignores sign",
-        "It cannot be computed in pandas"
+        "It divides the error by the actual value, which is zero",
+        "It cannot be computed in pandas, because pandas cannot divide one column by another",
+        "It ignores sign"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "MAPE divides each error by the actual, so zero actuals produce division by zero or enormous percentages. MAE is a safer measure for such series."
     },
     {
       "id": "c4",
       "question": "The 80% range of a forecast is built from past errors. Which statement is correct?",
       "options": [
-        "It assumes the future errors will be like past errors",
         "It is guaranteed to contain the actual",
-        "It covers any change in market conditions",
-        "It is the same as the MAE"
+        "It is the same as the MAE",
+        "It covers any change in market conditions, even ones never seen before",
+        "It assumes the future errors will be like past errors"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The range is estimated from past errors, so it holds only if conditions are similar. New conditions can produce errors outside it, and even then about one in five actuals should fall outside an 80% range."
     },
     {
       "id": "c5",
       "question": "A method has an MAE ratio to naive of 1.05. What does it mean?",
       "options": [
-        "It is slightly worse than the naive benchmark",
-        "It is 5% better than naive",
+        "It is the best method",
         "It has 5% error",
-        "It is the best method"
+        "It is slightly worse than the naive benchmark",
+        "It is 5% better than the naive benchmark forecast on average"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A ratio above 1 means a larger error than the naive benchmark. The method adds effort without adding accuracy."
     }
   ]

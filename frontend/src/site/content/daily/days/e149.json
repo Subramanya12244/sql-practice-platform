@@ -122,9 +122,9 @@
       "id": "c1",
       "question": "Which filter lets PostgreSQL prune partitions of a table partitioned by `date_key`?",
       "options": [
-        "`WHERE customer_key = 3`",
-        "`WHERE date_key >= 20260201 AND date_key < 20260301`",
         "`WHERE amount_cents > 100`",
+        "`WHERE date_key >= 20260201 AND date_key < 20260301`",
+        "`WHERE customer_key = 3`",
         "`WHERE to_char(date_key, 'FM99999999') = '20260201'`"
       ],
       "answer": 1,
@@ -135,47 +135,47 @@
       "question": "What are the bounds of `FOR VALUES FROM (20260201) TO (20260301)`?",
       "options": [
         "Both inclusive",
-        "Start inclusive, end exclusive",
         "Start exclusive, end inclusive",
-        "Both exclusive"
+        "Both exclusive",
+        "Start inclusive, end exclusive"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The partition holds 20260201 up to but not including 20260301, so monthly partitions chain without gaps or overlaps."
     },
     {
       "id": "c3",
       "question": "Why do analytical queries that read 40 percent of a table usually not use an index?",
       "options": [
-        "Indexes cannot be used on facts",
-        "A sequential scan is cheaper than jumping to 40 percent of the rows through the index",
+        "Partitioned tables cannot be indexed",
         "The index is always corrupt",
-        "Partitioned tables cannot be indexed"
+        "Indexes cannot be used on facts",
+        "A sequential scan is cheaper than jumping to 40 percent of the rows through the index"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Index lookups cost random access per row; once a large share of rows is needed, reading the table straight through is faster and the planner chooses it."
     },
     {
       "id": "c4",
       "question": "What is the advantage of `DETACH PARTITION` over `DELETE` for removing a month?",
       "options": [
-        "It keeps the rows",
-        "It removes the month at once without writing a version for every row or leaving bloat",
         "It updates the statistics",
-        "It is reversible only in SQLite"
+        "It is reversible only in SQLite",
+        "It removes the month at once without writing a version for every row or leaving bloat",
+        "It keeps the rows"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Detaching changes the table structure, not each row. A DELETE of millions of rows is slow and leaves dead rows to vacuum."
     },
     {
       "id": "c5",
       "question": "A table is partitioned by `date_key`. Which primary key is allowed?",
       "options": [
-        "`PRIMARY KEY (sale_id)`",
         "`PRIMARY KEY (sale_id, date_key)`",
-        "Any, constraints are ignored",
-        "`PRIMARY KEY (customer_key)`"
+        "Any, because constraints are ignored on partitioned tables",
+        "`PRIMARY KEY (customer_key)`",
+        "`PRIMARY KEY (sale_id)`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Uniqueness is enforced inside each partition, so the key must contain the partition key columns."
     }
   ]

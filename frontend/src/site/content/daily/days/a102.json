@@ -120,24 +120,24 @@
       "id": "c1",
       "question": "What does a least squares line minimise?",
       "options": [
-        "The sum of the residuals",
         "The sum of the squared residuals",
+        "The sum of the residuals",
         "The largest residual",
         "The number of points above the line"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Least squares minimises the sum of squared residuals. The plain sum of residuals is always 0 for a line with an intercept, so it cannot choose between lines."
     },
     {
       "id": "c2",
       "question": "R-squared is 0.80 for a line of y on x. What is true?",
       "options": [
-        "The model is correct",
+        "x causes 80% of y",
+        "A one-unit rise in x raises y by 0.8 on average across all the data",
         "80% of the variation in y is accounted for by the line",
-        "A one-unit rise in x raises y by 0.8",
-        "x causes 80% of y"
+        "The model is correct"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "R-squared is the share of variation accounted for by the model. It says nothing about correctness or causation and is not the slope."
     },
     {
@@ -146,8 +146,8 @@
       "options": [
         "The intercept is wrong",
         "It is extrapolation beyond the data",
-        "R-squared is too high",
-        "The residuals are positive"
+        "The residuals are all positive, so the fitted line is biased",
+        "R-squared is too high"
       ],
       "answer": 1,
       "explanation": "Outside the observed range there is no evidence that the relationship stays linear, so predictions can be impossible, such as negative units."
@@ -156,12 +156,12 @@
       "id": "c4",
       "question": "Residuals are positive at low and high fitted values and negative in the middle. What does this suggest?",
       "options": [
-        "A curved relationship",
         "Perfect fit",
         "Outliers only",
-        "Constant spread"
+        "Constant spread of the errors",
+        "A curved relationship"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A U-shaped residual pattern means the straight line is systematically too low at the ends and too high in the middle, so a curve is needed."
     },
     {
@@ -169,9 +169,9 @@
       "question": "Why can the slope for price change when advertising is added to the model?",
       "options": [
         "Advertising and price are related, so the first slope mixed both effects",
-        "Adding variables always shrinks coefficients",
         "statsmodels changes the data",
-        "R-squared must fall"
+        "R-squared must fall",
+        "Adding variables always shrinks coefficients"
       ],
       "answer": 0,
       "explanation": "If predictors are related, the simple slope absorbs part of the other variable's effect. With both in the model each slope is read holding the other constant."

@@ -61,7 +61,7 @@ Bottom-K and top-K reports are common, and a heap avoids sorting the whole datas
   "starter": "def lowest_stock(items, k):\n    raise NotImplementedError\n",
   "solution": "import heapq\n\ndef lowest_stock(items, k):\n    if k <= 0:\n        return []\n    return [i['sku'] for i in heapq.nsmallest(k, items, key=lambda i: (i['stock'], i['sku']))]\n",
   "tests": "assert lowest_stock([{'sku': 'a', 'stock': 5}, {'sku': 'b', 'stock': 1}, {'sku': 'c', 'stock': 3}], 2) == ['b', 'c']\n",
-  "hidden": "assert lowest_stock([], 3) == []\nassert lowest_stock([{'sku': 'a', 'stock': 1}], 0) == []\nassert lowest_stock([{'sku': 'z', 'stock': 2}, {'sku': 'y', 'stock': 2}], 5) == ['y', 'z']\nassert lowest_stock([{'sku': str(i), 'stock': i} for i in range(10000)], 3) == ['0', '1', '2']\n",
+  "hidden": "assert lowest_stock([], 3) == []\nassert lowest_stock([{'sku': 'a', 'stock': 1}], 0) == []\nassert lowest_stock([{'sku': 'z', 'stock': 2}, {'sku': 'y', 'stock': 2}], 5) == ['y', 'z']\nassert lowest_stock([{'sku': str(i), 'stock': i} for i in range(10000)], 3) == ['0', '1', '2']\nassert lowest_stock([{'sku': 'a', 'stock': 2}, {'sku': 'b', 'stock': 1}], 1) == ['b']\n",
   "explanation": "nsmallest keeps a heap of size k, so it is cheaper than a full sort when k is small. The tuple key makes ties deterministic by sku."
 }
 ```

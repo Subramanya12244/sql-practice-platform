@@ -124,8 +124,8 @@
       "options": [
         "int",
         "str",
-        "float",
-        "bool"
+        "bool",
+        "float"
       ],
       "answer": 1,
       "explanation": "Environment values are always text. The default is an int only when the variable is absent, so convert explicitly to get a consistent type."
@@ -134,10 +134,10 @@
       "id": "c2",
       "question": "A password was committed and the line was deleted in the next commit. What must you do?",
       "options": [
-        "Nothing; it is deleted",
-        "Revoke or rotate the password, because Git history still contains it",
         "Rename the file",
-        "Make the repository private only"
+        "Revoke or rotate the password, because Git history still contains it",
+        "Make the repository private only",
+        "Nothing; it is deleted"
       ],
       "answer": 1,
       "explanation": "Anyone with the history can read the old commit. Rotation is the only reliable fix."
@@ -147,33 +147,33 @@
       "question": "In `{**defaults, **prod}`, which value wins for a key present in both?",
       "options": [
         "The default",
-        "The one from prod",
+        "It raises an error",
         "The larger one",
-        "It raises an error"
+        "The one from prod"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "In a dictionary merge the later mapping overrides the earlier one, which is how environment settings override defaults."
     },
     {
       "id": "c4",
       "question": "Why validate the config at the start of the run?",
       "options": [
-        "It is faster",
         "A missing or wrong setting is reported at once with all problems, not hours in at the line that needs it",
+        "It is faster",
         "SQL needs it",
         "It encrypts secrets"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Failing early with a clear message saves a long run and an obscure KeyError."
     },
     {
       "id": "c5",
       "question": "Which setting belongs in a committed config file?",
       "options": [
-        "The database password",
+        "A private token",
         "The API key",
         "The batch size and table name",
-        "A private token"
+        "The database password, so every deployment can find it"
       ],
       "answer": 2,
       "explanation": "Batch size and table name are not sensitive. Passwords, keys and tokens belong in the environment or a secret manager."

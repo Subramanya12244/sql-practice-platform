@@ -132,9 +132,9 @@
       "question": "A column of identifiers such as `00123` is read with `pd.read_csv(...)` and no `dtype`. What is the most likely result?",
       "options": [
         "The identifiers become integers and lose their leading zeros",
+        "The identifiers become floats with a .0 suffix on every row of the column",
         "The identifiers stay as text exactly",
-        "pandas raises an error",
-        "The identifiers become floats with a .0"
+        "pandas raises an error"
       ],
       "answer": 0,
       "explanation": "pandas guesses a numeric type when every value looks like a number, so 00123 becomes 123. Reading with dtype=str keeps the text, and you convert deliberately where you want numbers."
@@ -143,24 +143,24 @@
       "id": "c2",
       "question": "What does `pd.to_numeric(pd.Series(['5', 'x']), errors='coerce').tolist()` return?",
       "options": [
-        "[5.0, nan]",
         "[5, 'x']",
-        "It raises ValueError",
-        "[5.0, 0.0]"
+        "[5.0, nan]",
+        "[5.0, 0.0]",
+        "It raises ValueError"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "errors='coerce' turns values that cannot be converted into NaN, and the column becomes float. Zero would hide the problem; the default errors='raise' would raise the error."
     },
     {
       "id": "c3",
       "question": "Why is `format='%Y-%m-%d'` given to `pd.to_datetime` for a column of dates from an export?",
       "options": [
-        "So that rows in another format become NaT and can be reported instead of being guessed",
-        "Because to_datetime cannot read dates without it",
         "To make the conversion faster only",
-        "To change the time zone"
+        "Because to_datetime cannot read dates without it",
+        "To change the time zone",
+        "So that rows in another format become NaT and can be reported instead of being guessed"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Without a stated format an ambiguous text such as 05/02/2025 can be read as 5 February or 2 May. With a format, rows that do not match become NaT, which you can count and send back to the file's owner."
     },
     {
@@ -168,8 +168,8 @@
       "question": "Merged cells in an Excel sheet read with pandas show up as:",
       "options": [
         "The value on the first row and missing values on the other rows of the group",
-        "The value repeated on every row",
         "An error when reading",
+        "The value repeated on every row",
         "A single combined row"
       ],
       "answer": 0,
@@ -179,12 +179,12 @@
       "id": "c5",
       "question": "Why use `numeric(12,2)` and not `float` for an amount column in the target table?",
       "options": [
-        "numeric stores decimal values exactly, float can show errors like 0.30000000000000004",
         "float cannot store negative numbers",
+        "numeric stores decimal values exactly, float can show errors like 0.30000000000000004",
         "numeric is always smaller on disk",
         "float is not a PostgreSQL type"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Floating point stores binary approximations of decimal fractions, so sums can differ from the exact decimal result in the last digits. numeric(12,2) is exact with two decimals, which is what money needs."
     }
   ]

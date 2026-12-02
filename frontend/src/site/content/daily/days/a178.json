@@ -106,8 +106,8 @@
       "id": "c1",
       "question": "Which is a complete finding?",
       "options": [
-        "Returns are high",
         "Home has a 14.5% return rate",
+        "Returns are high",
         "Home has the highest return rate: 14.5% (17 of 117 orders) against 8.7% for sports; counts are small",
         "We cleaned the data and ran queries"
       ],
@@ -118,22 +118,22 @@
       "id": "c2",
       "question": "Why generate the numbers in the narrative with code?",
       "options": [
-        "It is shorter",
-        "Typed numbers drift when the data or rules change, and code keeps text and analysis in step",
         "Markdown requires it",
-        "It hides caveats"
+        "It is shorter",
+        "It hides caveats",
+        "Typed numbers drift when the data or rules change, and code keeps text and analysis in step"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A regenerated dataset or a changed cleaning rule makes typed figures stale. Inserting numbers from variables keeps the narrative consistent."
     },
     {
       "id": "c3",
       "question": "A consistency check finds `14.9` in the text but the analysis says `14.5`. What do you do?",
       "options": [
-        "Ignore it, it is close",
+        "Delete the check",
         "Find out which is right, then fix the text or the analysis",
-        "Round the analysis to 14.9",
-        "Delete the check"
+        "Ignore it, it is close",
+        "Round the analysis to 14.9"
       ],
       "answer": 1,
       "explanation": "A mismatch means one is wrong. The check exists to force that decision before a reader finds it."
@@ -142,22 +142,22 @@
       "id": "c4",
       "question": "The channel ranking is the same on raw and cleaned data. What does that tell you?",
       "options": [
-        "Cleaning was unnecessary",
         "The finding does not depend on the cleaning decisions, which makes it sturdier",
-        "The data is perfect",
-        "Return on spend is always stable"
+        "Return on spend is always stable",
+        "Cleaning was unnecessary",
+        "The data is perfect"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Cleaning still matters for correctness and reconciliation. The same ranking only shows this finding is not an artefact of the cleaning."
     },
     {
       "id": "c5",
       "question": "Where should the main caveat of a finding go?",
       "options": [
-        "In the last paragraph of the document",
-        "Next to the claim it limits",
         "Nowhere, it weakens the message",
-        "In the file name"
+        "Next to the claim it limits",
+        "In the file name",
+        "In the last paragraph of the document"
       ],
       "answer": 1,
       "explanation": "Readers act on the claim they just read. A caveat placed far away is not seen when it matters."

@@ -112,24 +112,24 @@
       "id": "c1",
       "question": "`x = [1, 2, 3]`. What do `np.var(x)` and `pd.Series(x).var()` return?",
       "options": [
-        "0.667 and 1.0",
-        "1.0 and 0.667",
         "1.0 and 1.0",
-        "0.667 and 0.667"
+        "1.0 and 0.667",
+        "0.667 and 0.667",
+        "0.667 and 1.0"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "NumPy divides the sum of squared deviations (2) by n = 3 giving 0.667, pandas by n - 1 = 2 giving 1.0. Using `ddof=1` in NumPy would make them agree."
     },
     {
       "id": "c2",
       "question": "Two datasets both have mean 50. Dataset A has standard deviation 1, B has 30. What follows?",
       "options": [
-        "B's values are more spread out",
         "A has the larger median",
-        "B has more values",
-        "A has outliers"
+        "B's values are more spread out",
+        "A has outliers",
+        "B has more values"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The standard deviation measures spread, so B varies much more. It says nothing about the median, the number of values or the presence of outliers by itself."
     },
     {
@@ -137,9 +137,9 @@
       "question": "Q1 = 10 and Q3 = 20. Which value is above the upper IQR fence?",
       "options": [
         "34",
-        "30",
         "25",
-        "35 is the only one"
+        "35 is the only one",
+        "30"
       ],
       "answer": 0,
       "explanation": "IQR is 10, so the upper fence is 20 + 1.5 * 10 = 35. A value of 34 is within it. Only values above 35 are flagged, so none of 25, 30 and 34 is."
@@ -148,24 +148,24 @@
       "id": "c4",
       "question": "A dataset has positive skewness. What is most likely true?",
       "options": [
-        "Mean is above median",
-        "Median is above mean",
         "Mean equals median",
+        "Median is above mean",
+        "Mean is above median",
         "All values are positive"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Positive skew means a long right tail, which pulls the mean above the median. Negative values can still occur in a right-skewed set."
     },
     {
       "id": "c5",
       "question": "You draw a histogram with 3 bins and see one bar holding almost all data. What is the sensible next step?",
       "options": [
-        "Conclude the data has no shape",
-        "Try more bins before concluding",
+        "Conclude the data has no shape at all",
+        "Use only the mean",
         "Remove the largest value",
-        "Use only the mean"
+        "Try more bins before concluding"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Too few bins hide the shape. Trying other bin counts shows whether there is a peak and a tail. Removing values or ignoring the spread are not responses to a coarse histogram."
     }
   ],

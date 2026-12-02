@@ -116,9 +116,9 @@
       "id": "c1",
       "question": "The data starts on a Wednesday and weekly totals are grouped to end on Sunday. What is wrong with comparing the first weekly total with the second?",
       "options": [
-        "Nothing; all weeks are equal",
-        "The first week contains only five days, so it looks lower for a reason that is not business performance",
         "Sunday is not a valid week end",
+        "The first week contains only five days, so it looks lower for a reason that is not business performance",
+        "Nothing; all weeks are equal",
         "The first week has no data"
       ],
       "answer": 1,
@@ -129,59 +129,59 @@
       "question": "Weekly revenue is 3,000 and orders are 20 in week 1; revenue is 1,000 and orders are 5 in week 2. Which is the overall AOV for the two weeks?",
       "options": [
         "(150 + 200) / 2 = 175",
-        "4,000 / 25 = 160",
         "3,000 / 20 + 1,000 / 5 = 350",
+        "4,000 / 25 = 160",
         "1,000 / 5 = 200"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "AOV is total revenue divided by total orders: 4,000 / 25 = 160. Averaging the weekly AOVs gives 175 and weights the quiet week the same as the busy one."
     },
     {
       "id": "c3",
       "question": "What does `s.rolling(4).mean()` return for the first three positions?",
       "options": [
-        "The mean of the available values",
         "Missing values (NaN), because the window is not yet full",
-        "Zeros",
-        "An error"
+        "An error",
+        "The mean of the available values, computed over the shorter partial window",
+        "Zeros"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "By default a window must have 4 values to produce a result, so positions 0 to 2 are NaN. Use `min_periods` to change that."
     },
     {
       "id": "c4",
       "question": "A metric goes from 2 to 4 in a month. Which description is best?",
       "options": [
+        "Up 4%",
         "Up 100%, a dramatic rise",
         "Up 2 on a small base: +100%, but too few events to read much into it",
-        "Up 4%",
         "No change"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Both numbers matter. +100% is accurate arithmetic, but the base is tiny and noise can easily produce it. Report the counts beside the percentage."
     },
     {
       "id": "c5",
       "question": "A seasonal index of 1.20 for Saturday means:",
       "options": [
+        "Saturday is 1.2 standard deviations above the mean",
         "Saturday is 20% above the average level around it",
         "Saturday has 1.2 orders",
-        "Saturday is the 20th day",
-        "Saturday is 1.2 standard deviations above the mean"
+        "Saturday is the 20th day"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The index is the ratio of a day to its surrounding average, so 1.20 means 20% above it. It is a ratio, not a count or a z-score."
     },
     {
       "id": "c6",
       "question": "The fitted slope of weekly revenue is -49 per week, the standard deviation of weekly revenue is 794 and there are 25 weeks. What is the most defensible statement?",
       "options": [
-        "Revenue is collapsing",
         "The fitted change over the span (about 1,200) is above what a single week's noise would suggest, but still modest relative to the level of about 3,000, so describe it cautiously",
-        "Revenue is growing",
-        "The slope proves seasonality"
+        "Revenue is collapsing",
+        "The slope proves seasonality",
+        "Revenue is growing"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The total fitted change is -49 x 24, about -1,170, which is 1.5 standard deviations of a single week. That is not nothing, but it is not strong evidence either, so wording should be careful. The slope says nothing about seasonality."
     }
   ]

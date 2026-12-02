@@ -106,34 +106,34 @@
       "id": "c1",
       "question": "Which plan moves the fewest cells for 'total paid revenue per day' on a 10-million-row table?",
       "options": [
-        "`SELECT * FROM events`, then pandas groupby",
-        "`SELECT created_at, amount_cents ...` for paid rows, then pandas",
         "`SELECT created_at, SUM(amount_cents) ... GROUP BY created_at` for paid rows",
-        "They move the same amount"
+        "`SELECT * FROM events`, then pandas groupby",
+        "They move the same amount",
+        "`SELECT created_at, amount_cents ...` for paid rows, then pandas groups and sums the rows per day"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "The aggregate returns one row per day, a few dozen rows, while the other plans bring millions of rows into Python."
     },
     {
       "id": "c2",
       "question": "What does `pd.read_sql(sql, conn, chunksize=5000)` return?",
       "options": [
-        "A single DataFrame with 5,000 rows",
-        "An iterator of DataFrames with up to 5,000 rows each",
+        "A single DataFrame with the first 5,000 rows of the result",
+        "A SQL cursor",
         "A list of all rows",
-        "A SQL cursor"
+        "An iterator of DataFrames with up to 5,000 rows each"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "It returns an iterator, so each loop pass holds one chunk. A single DataFrame would not bound memory, which is the point of chunking."
     },
     {
       "id": "c3",
       "question": "A job collects every chunk into a list and concatenates them at the end. What has chunking achieved?",
       "options": [
-        "Bounded memory",
+        "Pushdown",
         "Nothing for memory: the whole result is rebuilt in RAM",
-        "Faster SQL",
-        "Pushdown"
+        "Bounded memory",
+        "Faster SQL"
       ],
       "answer": 1,
       "explanation": "Chunking only helps when each chunk is reduced to a running result and then released. Concatenating every chunk rebuilds the entire table in memory."
@@ -142,24 +142,24 @@
       "id": "c4",
       "question": "For an all-NULL group, `SUM(v)` in SQL and `groupby().sum()` in pandas give:",
       "options": [
-        "Both 0",
+        "Both NULL",
+        "0 in SQL, NaN in pandas by default",
         "NULL in SQL, 0 in pandas",
-        "0 in SQL, NaN in pandas",
-        "Both NULL"
+        "Both 0"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "SQL returns NULL when no non-NULL value exists, while pandas sums an empty set of values to 0 by default. This is why logic moved between the two places must be compared."
     },
     {
       "id": "c5",
       "question": "When is doing the work in pandas better than pushing it into SQL?",
       "options": [
-        "Whenever the table is large",
-        "When the logic needs a Python function or a small in-memory lookup and the data is already small",
+        "When you want an index to be used",
         "Never, SQL is always faster",
-        "When you want an index to be used"
+        "Whenever the table is large",
+        "When the logic needs a Python function or a small in-memory lookup and the data is already small"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Pandas wins for logic that is awkward in SQL, applied to a result already reduced by pushdown. Large tables call for pushdown first, and indexes are a database feature."
     }
   ],

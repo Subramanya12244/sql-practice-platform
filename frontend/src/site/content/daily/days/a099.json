@@ -133,12 +133,12 @@
       "id": "c1",
       "question": "Orders has 4 rows. Prices has the code P1 twice. Two orders use P1. After a Left Outer merge on Code, how many rows?",
       "options": [
+        "2",
         "4",
         "6",
-        "2",
         "8"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each order for P1 matches both price rows, so each is repeated: 2 orders x 2 prices + 2 other orders = 6. A merge is a join, not a first-match lookup."
     },
     {
@@ -146,23 +146,23 @@
       "question": "Which merge kind lists the orders whose product is missing from the price list?",
       "options": [
         "Inner",
-        "Full Outer",
         "Left Anti",
+        "Full Outer",
         "Right Outer"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Left Anti returns the rows of the first table that have no match in the second. Inner returns only matches, and the other two keep matched rows too."
     },
     {
       "id": "c3",
       "question": "One table has a column Qty and another has Quantity. What does Append Queries give?",
       "options": [
-        "One column named Qty",
         "Two columns, each partly null",
         "An error",
-        "One column named Quantity"
+        "One column named Qty",
+        "One column named Quantity, because the longer name wins"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Append matches columns by name. Different names create two columns, each null for the rows from the other table; rename first."
     },
     {
@@ -170,11 +170,11 @@
       "question": "Which M expression is valid for a custom column that tests Qty?",
       "options": [
         "IF([Qty]>=3,\"Big\",\"Small\")",
-        "if [Qty] >= 3 then \"Big\" else \"Small\"",
-        "=IF([Qty]>=3,\"Big\",\"Small\")",
-        "if([Qty]>=3,\"Big\",\"Small\")"
+        "=IF([Qty]>=3,\"Big\",IF([Qty]>=1,\"Mid\",\"Small\"))",
+        "if([Qty]>=3,\"Big\",\"Small\")",
+        "if [Qty] >= 3 then \"Big\" else \"Small\""
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "M uses lower-case keywords in the form if ... then ... else, and it is case-sensitive. The other options are worksheet formula syntax."
     },
     {
@@ -183,8 +183,8 @@
       "options": [
         "Multiplies the totals of two columns",
         "Computes the product for every row",
-        "Creates a Table",
-        "Joins two queries"
+        "Joins two queries",
+        "Creates a Table"
       ],
       "answer": 1,
       "explanation": "each makes a function applied to every row, and [Field] reads the field of the current row. The result is one product per row, not a total."

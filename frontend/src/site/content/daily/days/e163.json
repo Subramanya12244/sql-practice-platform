@@ -132,10 +132,10 @@
       "id": "c1",
       "question": "Which line of PySpark actually starts computation?",
       "options": [
-        "df.filter(F.col('a') > 1)",
         "df.withColumn('b', F.col('a') * 2)",
+        "df.select('a')",
         "df.count()",
-        "df.select('a')"
+        "df.filter(F.col('a') > 1)"
       ],
       "answer": 2,
       "explanation": "count() is an action. The others are transformations that only extend the plan."
@@ -144,48 +144,48 @@
       "id": "c2",
       "question": "A plan has one groupBy and one join (a shuffle join). How many stages does the job have?",
       "options": [
-        "1",
-        "2",
+        "4",
         "3",
-        "4"
+        "2",
+        "1"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Stages are shuffles plus one. Two shuffles give three stages (assuming neither join side is broadcast)."
     },
     {
       "id": "c3",
       "question": "Why can collect() be dangerous on a large DataFrame?",
       "options": [
-        "It runs slowly on executors",
-        "It brings all rows into the driver's memory",
+        "It forces a shuffle",
+        "It runs slowly on executors because it processes one row at a time",
         "It deletes the data",
-        "It forces a shuffle"
+        "It brings all rows into the driver's memory"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "collect() returns all rows to the driver process, which can run out of memory. Use take, limit or write instead."
     },
     {
       "id": "c4",
       "question": "df2 = df.filter(...) is executed. What is true of df?",
       "options": [
-        "It now contains only the filtered rows",
         "It is unchanged, because DataFrames are immutable",
         "It was deleted",
+        "It now contains only the filtered rows, because filter works in place",
         "It was cached"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Transformations return new DataFrames and leave the original unchanged. Nothing has even run yet."
     },
     {
       "id": "c5",
       "question": "What does a narrow transformation guarantee?",
       "options": [
-        "No data moves between partitions",
-        "The result is sorted",
+        "The result is sorted by the partition key",
         "It runs on the driver",
-        "It is cached"
+        "It is cached",
+        "No data moves between partitions"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Each output partition depends on one input partition, so no shuffle is needed. Sorting, grouping and joins are generally wide."
     }
   ],

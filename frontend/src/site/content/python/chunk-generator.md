@@ -65,7 +65,7 @@ Batching with bounded memory is how bulk inserts and API uploads scale, and a la
   "starter": "def chunked(iterable, size: int):\n    raise NotImplementedError\n",
   "solution": "from itertools import islice\n\ndef chunked(iterable, size: int):\n    if size < 1:\n        raise ValueError(\"size must be >= 1\")\n    it = iter(iterable)\n    while True:\n        batch = list(islice(it, size))\n        if not batch:\n            return\n        yield batch\n",
   "tests": "import itertools, types\nassert list(chunked([1, 2, 3, 4, 5], 2)) == [[1, 2], [3, 4], [5]]\nassert list(chunked([], 3)) == []\nassert list(chunked(range(4), 4)) == [[0, 1, 2, 3]]\n",
-  "hidden": "assert isinstance(chunked([1], 1), types.GeneratorType)\nassert next(chunked(itertools.count(), 3)) == [0, 1, 2]\ntry:\n    list(chunked([1], 0))\n    assert False, \"expected ValueError\"\nexcept ValueError:\n    pass\n",
+  "hidden": "assert isinstance(chunked([1], 1), types.GeneratorType)\nassert next(chunked(itertools.count(), 3)) == [0, 1, 2]\ntry:\n    list(chunked([1], 0))\n    assert False, \"expected ValueError\"\nexcept ValueError:\n    pass\nassert list(chunked([7], 1)) == [[7]]\nassert list(chunked([1, 2, 3], 1)) == [[1], [2], [3]]\n",
   "explanation": "`islice(it, size)` pulls the next `size` items from one shared iterator, so the generator never materialises the whole input and works on infinite streams. An empty batch means the input is exhausted."
 }
 ```

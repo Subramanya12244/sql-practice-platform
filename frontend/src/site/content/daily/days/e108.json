@@ -122,24 +122,24 @@
       "id": "c1",
       "question": "A response has status 200 but the body is an HTML maintenance page. Which layer failed and what does `response.json()` do?",
       "options": [
-        "The status layer; it returns an empty dict",
+        "The status layer; it returns an empty dict because the HTML cannot be read as JSON",
+        "None; the page is fine",
         "The body layer; it raises a decoding error (a `ValueError`)",
-        "The network layer; it times out",
-        "None; the page is fine"
+        "The network layer; it times out"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The status is a success code, but the body is not JSON, so parsing fails. This is why a status check alone is not enough and why the body step has its own handling."
     },
     {
       "id": "c2",
       "question": "Which is the most harmful pattern in an extract loop?",
       "options": [
-        "Retrying with backoff",
         "`except Exception: continue` with no logging",
+        "Retrying with backoff",
         "Logging a summary line",
-        "Writing failed pages to a list"
+        "Writing failed pages to a list for a later retry run"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Swallowing every error leaves a run that looks complete and is not. Failures must be recorded and the final status must reflect them."
     },
     {
@@ -148,7 +148,7 @@
       "options": [
         "Only the error message",
         "The raw payload as received, the error and the attempt count",
-        "A cleaned version of the record",
+        "A cleaned version of the record, ready to be reloaded into the target table",
         "The API key used"
       ],
       "answer": 1,
@@ -158,24 +158,24 @@
       "id": "c4",
       "question": "After processing 4 fetched records, 2 are loaded, 1 is an open dead letter and 1 was resolved by a redrive and loaded. What is the reconciliation?",
       "options": [
-        "Loaded 3, open dead letters 1, and 3 + 1 = 4 fetched",
-        "Loaded 2, open 1: one record is lost",
         "Loaded 4, open 1",
-        "It cannot be checked"
+        "Loaded 3, open dead letters 1, and 3 + 1 = 4 fetched",
+        "It cannot be checked",
+        "Loaded 2, open 1: one record is lost between fetch and load"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The resolved record is now loaded, so loaded plus open dead letters equals the number fetched. If it did not, a record would have disappeared."
     },
     {
       "id": "c5",
       "question": "Why log `page_failed page=17 status=503 attempts=5` instead of `something went wrong`?",
       "options": [
-        "It is shorter",
-        "The fields can be searched and counted, and they tell the reader what to refetch",
+        "It hides the secret key",
         "Python requires key=value",
-        "It hides the secret key"
+        "The fields can be searched and counted, and they tell the reader what to refetch",
+        "It is shorter"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Structured, specific messages let an on-call engineer find and quantify failures and know which page to rerun. A vague message gives no starting point."
     }
   ],

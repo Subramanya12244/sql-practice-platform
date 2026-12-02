@@ -115,23 +115,23 @@
       "question": "What does `print(df.info())` show?",
       "options": [
         "Only the summary table",
+        "The first five rows",
         "The summary table followed by the word None",
-        "An error",
-        "The first five rows"
+        "An error"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`info()` prints its summary itself and returns `None`, so wrapping it in `print` adds a line with `None`. Call `df.info()` alone."
     },
     {
       "id": "c2",
       "question": "In `info()` output a column that should hold prices has the dtype `object`. What is the most likely cause?",
       "options": [
-        "The column is empty",
         "At least one cell could not be read as a number",
-        "pandas always shows object for decimals",
-        "The index is wrong"
+        "The index is wrong",
+        "The column is empty",
+        "pandas always shows object for decimals"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "If any single value is text such as `n/a` or `ten`, pandas stores the whole column as text (`object`). Decimals normally show `float64`."
     },
     {
@@ -140,8 +140,8 @@
       "options": [
         "Real ages with extreme values",
         "Sentinel values that stand for unknown or error",
-        "The column is constant",
-        "A bug in describe"
+        "A bug in describe",
+        "The column is constant"
       ],
       "answer": 1,
       "explanation": "Negative ages and 999 are impossible, and are typical placeholder codes for missing or invalid data. They need handling before averages are calculated."
@@ -151,11 +151,11 @@
       "question": "A table has 100 rows but `df[\"id\"].nunique()` is 97. What does this suggest?",
       "options": [
         "Three ids are missing",
+        "Nothing",
         "Some ids appear more than once",
-        "The id column is numeric",
-        "Nothing"
+        "The id column is numeric"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If every id were unique, `nunique` would equal the number of rows (when there are no missing values). A smaller number means repeated identifiers."
     },
     {
@@ -163,12 +163,12 @@
       "question": "What does this print?\n\n```python\nimport pandas as pd\ns = pd.Series([\"a\", \"b\", \"a\", \"a\"])\nprint(s.value_counts().to_dict())\n```",
       "options": [
         "{'a': 3, 'b': 1}",
-        "{'a': 1, 'b': 1}",
+        "{'a': 0.75, 'b': 0.25}",
         "['a', 'b']",
-        "{'a': 0.75, 'b': 0.25}"
+        "{'a': 1, 'b': 1}"
       ],
       "answer": 0,
-      "explanation": "`value_counts` counts occurrences, most common first: three a's and one b. The shares in the last option need `normalize=True`, and the list of distinct values is `unique()`."
+      "explanation": "`value_counts` counts occurrences, most common first: three a's and one b. The shares `{'a': 0.75, 'b': 0.25}` need `normalize=True`, and the list of distinct values is `unique()`."
     }
   ]
 }

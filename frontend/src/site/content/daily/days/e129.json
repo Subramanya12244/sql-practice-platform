@@ -123,21 +123,21 @@
       "id": "c1",
       "question": "Which failure should NOT be retried?",
       "options": [
-        "A 503 from the API",
-        "A connection timeout",
         "A 401 caused by a wrong API key",
+        "A connection timeout",
+        "A 503 from the API while the server is overloaded",
         "A 429 with Retry-After"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "A wrong key will fail identically on every attempt, so retrying wastes time and may lock the account. The others may clear up."
     },
     {
       "id": "c2",
       "question": "`with_retries(fn, 5, waits.append)` is called with a function that always raises a transient error. What are `waits`?",
       "options": [
-        "Empty",
-        "[1, 2, 4, 8]",
         "[1, 2, 4, 8, 16]",
+        "[1, 2, 4, 8]",
+        "Empty",
         "[1, 1, 1, 1]"
       ],
       "answer": 1,
@@ -149,8 +149,8 @@
       "options": [
         "Files are not allowed",
         "The platform collects the stream, and an explicit stdout handler keeps the output on one stream, not in standard error",
-        "It is faster",
-        "JSON requires it"
+        "JSON requires it",
+        "It is faster"
       ],
       "answer": 1,
       "explanation": "With no handler Python's last-resort handler writes warnings to standard error. A configured stdout handler gives a predictable single stream for the collector."
@@ -159,24 +159,24 @@
       "id": "c4",
       "question": "A load that appends rows is wrapped in a retry. The first attempt succeeded but timed out before returning. What happens?",
       "options": [
-        "Nothing",
         "The retry appends the rows again, creating duplicates",
-        "The retry deletes them",
-        "The retry fails with a permanent error"
+        "The retry fails with a permanent error because the table is locked",
+        "Nothing",
+        "The retry deletes them"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Retries are only safe for idempotent operations. Replace the partition or upsert by key first."
     },
     {
       "id": "c5",
       "question": "Why fail the whole run when 40 percent of rows are quarantined?",
       "options": [
-        "Quarantine is full",
-        "So many bad rows means the source or the rule is broken, not a few bad records, and loading the rest would hide it",
         "It saves time",
-        "The log is too long"
+        "The log is too long",
+        "So many bad rows means the source or the rule is broken, not a few bad records, and loading the rest would hide it",
+        "Quarantine is full"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A small number of bad rows is normal. A large rate signals a systemic problem that must be seen and fixed."
     }
   ],

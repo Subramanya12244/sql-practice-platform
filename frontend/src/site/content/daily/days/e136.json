@@ -113,34 +113,34 @@
       "id": "c1",
       "question": "The source has 100 rows, the documented rule drops 6 failed rows, and the target has 94 rows. What does the count check conclude?",
       "options": [
-        "The load failed because 94 is not 100",
         "The count agrees with the expected 94 rows; sums and hashes are still needed",
-        "The load is correct and no further check is needed",
-        "The check is meaningless because rows were dropped"
+        "The load is correct and no further check is needed, because the counts match exactly",
+        "The check is meaningless because rows were dropped",
+        "The load failed because 94 is not 100"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The expectation is the source after the documented rules (94). The count matches it, but counts cannot detect changed values or one lost row offset by a duplicate, so sums and hashes still run."
     },
     {
       "id": "c2",
       "question": "Two hashes of the same row differ only because the source writes the amount as 12.5 and the target as 12.50. What is the cause?",
       "options": [
+        "Hash collisions are common for decimals",
         "SHA-256 is not deterministic",
         "The canonical text differs, so the hashes differ",
-        "The row has been corrupted in the target",
-        "Hash collisions are common for decimals"
+        "The row has been corrupted in the target during the copy"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A hash is deterministic, but it hashes text. Different formatting is different text. Normalise both sides to one canonical form before hashing; the data may be perfectly fine."
     },
     {
       "id": "c3",
       "question": "In SQL, `s.status <> t.status` is evaluated where s.status is 'refunded' and t.status is NULL. In a WHERE clause, what happens to that row?",
       "options": [
-        "It is kept because the values differ",
-        "It is dropped because the result is NULL",
         "It raises an error",
-        "It is kept because NULL equals NULL"
+        "It is dropped because the result is NULL",
+        "It is kept because NULL equals NULL",
+        "It is kept because the two values clearly differ"
       ],
       "answer": 1,
       "explanation": "Comparing with NULL yields NULL, which WHERE treats as not true, so the difference is silently missed. `s.status IS DISTINCT FROM t.status` returns true here."
@@ -150,23 +150,23 @@
       "question": "A load keeps the same row count and the same sum, yet one amount is 180 too high and another 180 too low. Which check finds it?",
       "options": [
         "Row count",
-        "Sum of amount_cents",
-        "Row hash or column-level diff by key",
-        "None can find it"
+        "Sum of amount_cents compared between source and target",
+        "None can find it",
+        "Row hash or column-level diff by key"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Offsetting errors leave counts and sums unchanged. Comparing content per key, through hashes and then a column diff, reveals both rows."
     },
     {
       "id": "c5",
       "question": "What does `df_a.merge(df_b, on='k', how='outer', indicator=True)['_merge']` hold for a key that only appears in `df_b`?",
       "options": [
-        "left_only",
+        "NaN",
+        "left_only, because the left frame is listed first",
         "right_only",
-        "both",
-        "NaN"
+        "both"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`_merge` is `left_only` for keys only in the left frame, `right_only` for keys only in the right frame and `both` for keys in both. A key only in `df_b` is `right_only`, an extra row if `df_b` is the target."
     }
   ],

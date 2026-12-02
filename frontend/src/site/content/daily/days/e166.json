@@ -132,32 +132,32 @@
       "question": "Which join strategy avoids shuffling the large table?",
       "options": [
         "Sort-merge join",
+        "Shuffled hash join",
         "Broadcast hash join of the small side",
-        "Cartesian product",
-        "Shuffled hash join"
+        "Cartesian product of both tables, then a filter"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A broadcast hash join copies the small table to every executor, so the large table stays where it is. The others shuffle one or both sides or are much slower."
     },
     {
       "id": "c2",
       "question": "Roughly what fraction of rows change partition in a hash shuffle into N partitions?",
       "options": [
-        "1/N",
         "(N - 1)/N",
-        "All of them",
-        "None"
+        "None",
+        "1/N",
+        "All of them"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A row stays only if its key's hash maps to its current partition, one chance in N, so about (N - 1)/N rows move."
     },
     {
       "id": "c3",
       "question": "What is the difference between repartition(n) and coalesce(n)?",
       "options": [
-        "No difference",
-        "repartition does a full shuffle and can increase partitions; coalesce only reduces by merging neighbours",
         "coalesce is a wide transformation",
+        "repartition does a full shuffle and can increase partitions; coalesce only reduces by merging neighbours",
+        "No difference",
         "repartition cannot be used with columns"
       ],
       "answer": 1,
@@ -167,12 +167,12 @@
       "id": "c4",
       "question": "One task of a join stage runs for hours while the rest finish in minutes. The most likely cause is:",
       "options": [
-        "Too many executors",
-        "Data skew on the join key",
+        "Lazy evaluation",
+        "Too many executors on the cluster",
         "A missing import",
-        "Lazy evaluation"
+        "Data skew on the join key"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "One hot key concentrates its rows in one partition, so one task has far more work. The job ends when the slowest task ends."
     },
     {
@@ -180,11 +180,11 @@
       "question": "What does salting a join key do?",
       "options": [
         "Encrypts the key",
-        "Spreads one hot key over several partitions at the cost of replicating the other side",
         "Removes null keys",
+        "Spreads one hot key over several partitions at the cost of replicating the other side",
         "Turns a join into a broadcast"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Random salt values split a hot key into K sub-keys; the other table is replicated K times so every salted key still finds its match."
     }
   ],

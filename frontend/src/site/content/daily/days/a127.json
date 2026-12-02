@@ -133,36 +133,36 @@
       "id": "c1",
       "question": "Which cardinality is the normal relationship from a dimension to a fact table?",
       "options": [
-        "One-to-many",
-        "Many-to-many",
         "One-to-one",
+        "Many-to-many",
+        "One-to-many",
         "Many-to-one only"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The dimension key is unique and repeats in the fact. Many-to-one is the same relationship viewed from the fact side."
     },
     {
       "id": "c2",
       "question": "With a single-direction relationship from Customers to Sales, what does filtering Sales to one product do to the Customers table?",
       "options": [
-        "Nothing, Customers keeps all its rows",
         "It keeps only customers who bought the product",
         "It deletes customers",
-        "It filters countries only"
+        "It filters countries only",
+        "Nothing, Customers keeps all its rows"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Single direction sends filters from Customers to Sales only. Both directions would filter Customers too."
     },
     {
       "id": "c3",
       "question": "Three sales rows have a customer_id that is not in Customers. What does a visual of revenue by country show?",
       "options": [
+        "An error",
         "A (Blank) country holding their revenue",
         "They are dropped from the total",
-        "An error",
         "They are assigned to the largest country"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Unmatched keys are grouped under a blank member, so the total is right but the label reveals the integrity problem."
     },
     {
@@ -171,8 +171,8 @@
       "options": [
         "To avoid ambiguity about which filter path to follow",
         "Power BI cannot store more",
-        "Dates cannot relate twice",
-        "Inactive relationships are errors"
+        "Inactive relationships are errors that stop the report refreshing",
+        "Dates cannot relate twice"
       ],
       "answer": 0,
       "explanation": "Two active routes would make the filter result depend on an arbitrary choice; extra relationships stay inactive until a calculation uses one."
@@ -181,12 +181,12 @@
       "id": "c5",
       "question": "A duplicated row in Customers for customer 1 changes revenue by country. How?",
       "options": [
+        "Only Blank changes",
+        "Customer 1 is removed from the report entirely",
         "Every order of customer 1 is counted twice",
-        "Nothing changes",
-        "Customer 1 is removed",
-        "Only Blank changes"
+        "Nothing changes"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Each sale matches both dimension rows, so its revenue is counted twice and the total inflates."
     }
   ]

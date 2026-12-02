@@ -4,7 +4,7 @@ import { usePage } from "../SiteApp";
 import { useProgress, today } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { activeMinutes, formatMinutes } from "../lib/activity";
-import { change, learningAnalytics } from "../lib/learningAnalytics";
+import { change, learningAnalytics, solvedLabel } from "../lib/learningAnalytics";
 import { revisionQueue, splitQueue } from "../lib/revision";
 import { getProjectProgress, loadAllProjects, projectStatus } from "../lib/projects";
 import { useAuth } from "../lib/auth";
@@ -46,7 +46,7 @@ export function LearningAnalytics() {
 
   const dir = (now: number, prev: number) => (now > prev ? "up" : now < prev ? "down" : "flat") as "up" | "down" | "flat";
   const tiles: [string, string, string, { direction: "up" | "down" | "flat"; label: string }?][] = [
-    ["SQL solved", `${a.sql.solved}/${a.sql.total}`, `${n(a.sql.accuracy, "%")} of ${a.sql.submits} submits correct`],
+    ["SQL solved", solvedLabel(a.sql.solved, a.sql.total).value, `${solvedLabel(a.sql.solved, a.sql.total).hint} · ${n(a.sql.accuracy, "%")} of ${a.sql.submits} submits correct`],
     ["Python solved", `${a.python.solved}/${a.python.total}`, `${n(a.python.accuracy, "%")} of ${a.python.checks} checks passed (this browser)`],
     ["First-attempt success", `${n(a.sql.firstTry.of ? Math.round((a.sql.firstTry.n / a.sql.firstTry.of) * 100) : null, "%")} SQL`, `${a.sql.firstTry.n} of ${a.sql.firstTry.of} solves with no wrong submit · Python ${n(a.python.firstTry.of ? Math.round((a.python.firstTry.n / a.python.firstTry.of) * 100) : null, "%")}`],
     ["Time to solve (SQL)", a.sql.avgSolveMin === null ? "—" : `${a.sql.avgSolveMin} min avg`, a.sql.medianSolveMin === null ? "from first look to first correct submit" : `median ${a.sql.medianSolveMin} min, from first look to first correct submit`],

@@ -121,36 +121,36 @@
       "id": "c1",
       "question": "The Orders API returns `total_pages: 3` on page 1. Which stopping rule is correct?",
       "options": [
-        "Stop when `data` is empty only",
+        "Stop after the first page",
+        "Stop after three seconds, whatever the number of pages left",
         "Stop after reading `page == total_pages`",
-        "Stop after three seconds",
-        "Stop after the first page"
+        "Stop when `data` is empty only"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The field tells you how many pages exist. An empty page is a useful extra guard but, used alone, it costs an extra request and never ends on a server that repeats the last page."
     },
     {
       "id": "c2",
       "question": "Records are listed newest first and two new records are inserted between your page 1 and page 2 (offset paging, 4 per page). What happens?",
       "options": [
-        "Nothing, offsets are stable",
         "Some records appear on both pages",
+        "Nothing, offsets are stable even when records are inserted",
         "Page 2 is empty",
         "The server returns 409"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Inserting at the head shifts every record down by two positions, so the last records of page 1 reappear at the start of page 2. A cursor is anchored on a record key and does not shift."
     },
     {
       "id": "c3",
       "question": "What is the safest way to build the next cursor value?",
       "options": [
-        "Increment the last cursor number",
-        "Use the `next_cursor` from the response unchanged",
         "Base64-encode the page number",
+        "Increment the last cursor number by the page size each time",
+        "Use the `next_cursor` from the response unchanged",
         "Use the last record's id"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Cursors are opaque and the provider may change their format. Only the provider's value is guaranteed to work."
     },
     {
@@ -170,11 +170,11 @@
       "question": "Why add a `max_pages` cap to a pagination loop?",
       "options": [
         "To make the job faster",
-        "To turn a server that never signals the end into a clear error instead of an endless run",
+        "Because pages are limited to 1000 by HTTP",
         "To avoid duplicates",
-        "Because pages are limited to 1000 by HTTP"
+        "To turn a server that never signals the end into a clear error instead of an endless run"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A bug or a server fault that repeats the last page or always returns another cursor would otherwise loop for ever. The cap makes it fail loudly and quickly."
     }
   ],

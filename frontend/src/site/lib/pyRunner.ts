@@ -1,5 +1,6 @@
 import { classifyError } from "./diagnostics";
 import { PY_START_MESSAGE } from "./pyStart";
+import { shouldRecycle } from "./pyHeap";
 
 /** Runs Python in the Pyodide worker with a wall-clock limit. Browser only. */
 export interface PyResult {
@@ -66,7 +67,7 @@ export function getQueueStatus() {
   };
 }
 
-function handleWorkerMessage(e: MessageEvent<{ id: number } & Omit<PyResult, "ms">>) {
+function handleWorkerMessage(e: MessageEvent<{ id: number; heapBytes?: number } & Omit<PyResult, "ms">>) {
   if (!activeRun || activeRun.req.id !== e.data.id) {
     // Ignore stale message or mismatch from previous/aborted runs
     return;
@@ -80,8 +81,9 @@ function handleWorkerMessage(e: MessageEvent<{ id: number } & Omit<PyResult, "ms
     warmed = true;
   }
 
+  const { heapBytes, ...data } = e.data;
   const res: PyResult = {
-    ...e.data,
+    ...data,
     ms: Math.round(performance.now() - current.started),
   };
 
@@ -99,6 +101,8 @@ function handleWorkerMessage(e: MessageEvent<{ id: number } & Omit<PyResult, "ms
 
   // A failed start leaves a worker whose module loader may remember the failed import: the next run gets a fresh worker.
   if (res.phase === "load") terminateWorker();
+  // WebAssembly memory never shrinks: after a run that grew the heap past the budget the next run starts a fresh interpreter (PY-017).
+  else if (shouldRecycle(heapBytes)) terminateWorker();
   current.req.resolve(res);
   pumpQueue();
 }

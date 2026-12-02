@@ -121,10 +121,10 @@
       "id": "c1",
       "question": "A call with a valid read-only token tries to delete an order and gets 403. What should the pipeline do?",
       "options": [
-        "Refresh the token and retry",
+        "Treat it as a server error and retry in a minute with a longer timeout",
         "Stop and report that the credential lacks permission",
-        "Retry with the key in the URL",
-        "Treat it as a server error and retry in a minute"
+        "Refresh the token and retry",
+        "Retry with the key in the URL"
       ],
       "answer": 1,
       "explanation": "403 means the server knows the caller and refuses the action. A new token with the same permissions gets the same answer. The permission must change, which needs a person."
@@ -133,22 +133,22 @@
       "id": "c2",
       "question": "Why avoid putting an API key in the query string?",
       "options": [
-        "Query strings are limited to 10 characters",
         "URLs are recorded in logs, histories and error messages",
-        "Servers ignore query parameters",
-        "It makes the request slower"
+        "It makes the request slower",
+        "Query strings are limited to 10 characters in every browser",
+        "Servers ignore query parameters"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A key in the URL ends up in server logs, proxy logs and exception messages. A header is not normally written to those places."
     },
     {
       "id": "c3",
       "question": "What does the client send to the token endpoint in the client-credentials grant?",
       "options": [
-        "The user's password",
+        "The previous access token only, sent in the Authorization header of the request",
         "`grant_type=client_credentials`, `client_id` and `client_secret`",
-        "The previous access token only",
-        "An API key in the URL"
+        "An API key in the URL",
+        "The user's password"
       ],
       "answer": 1,
       "explanation": "The client authenticates itself with its id and secret and names the grant. The reply carries `access_token` and `expires_in`. The authorization-code grant involves a person approving access in a browser."
@@ -157,24 +157,24 @@
       "id": "c4",
       "question": "A request returns 401 after the token provider refreshed once and retried. What is the right next step?",
       "options": [
-        "Refresh again, repeatedly, until it works",
         "Stop with a clear error: the credentials themselves are wrong or revoked",
+        "Refresh again, repeatedly, until it works, because a new token always fixes a 401 error",
         "Switch to a different endpoint",
         "Ignore the error and continue"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Repeated refreshing cannot fix wrong credentials and can lock the account. One retry covers expiry and revocation; the second 401 means a person has to look."
     },
     {
       "id": "c5",
       "question": "Where should a pipeline's API key live?",
       "options": [
+        "In the README",
         "In a constant at the top of the script",
-        "In the environment (or a secret store), read at start-up, with `.env` files kept out of the repository",
         "In a comment next to the call",
-        "In the README"
+        "In the environment (or a secret store), read at start-up, with `.env` files kept out of the repository"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Environment variables keep the value out of the code and of the repository history. Failing early with a message that names the missing variable avoids a confusing error later."
     }
   ],

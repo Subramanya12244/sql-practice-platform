@@ -133,22 +133,22 @@
       "id": "c1",
       "question": "What does `orders.filter(F.col('discount') == None)` return?",
       "options": [
-        "The rows with a missing discount",
+        "The rows with a missing discount, because None maps to null",
+        "An error at definition time",
         "No rows, because a comparison with null is null",
-        "All rows",
-        "An error at definition time"
+        "All rows"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A comparison with null yields null, and filter keeps only rows where the condition is true, so no rows are kept. Use isNull()."
     },
     {
       "id": "c2",
       "question": "Why must each comparison be in parentheses in `(F.col('a') > 1) & (F.col('b') == 2)`?",
       "options": [
-        "For readability only",
+        "Parentheses make the filter faster",
         "`&` binds tighter than the comparison operators in Python",
-        "Spark requires brackets for strings",
-        "Parentheses make the filter faster"
+        "Spark requires brackets for strings and any column name with spaces",
+        "For readability only"
       ],
       "answer": 1,
       "explanation": "Python evaluates & before > and ==, so without parentheses the expression is parsed in the wrong order and fails."
@@ -158,9 +158,9 @@
       "question": "A column has values 20, NULL, 10. What is F.avg of it, and F.count('*') of the DataFrame with these three rows?",
       "options": [
         "15 and 3",
-        "10 and 2",
         "15 and 2",
-        "30 and 3"
+        "30 and 3",
+        "10 and 2"
       ],
       "answer": 0,
       "explanation": "avg skips nulls: (20 + 10) / 2 = 15. count('*') counts all three rows; count of the column would be 2."
@@ -169,10 +169,10 @@
       "id": "c4",
       "question": "Which step needs a shuffle?",
       "options": [
-        "withColumn",
-        "filter",
+        "select",
+        "withColumn(\"total\", col(\"a\") * 2)",
         "groupBy(...).agg(...)",
-        "select"
+        "filter"
       ],
       "answer": 2,
       "explanation": "Aggregating by key needs all rows with the same key together, so data moves between partitions. The others are narrow."
@@ -181,12 +181,12 @@
       "id": "c5",
       "question": "Which is true of between(10, 50)?",
       "options": [
-        "Excludes both ends",
         "Includes both ends",
         "Includes only the lower end",
-        "Includes only the upper end"
+        "Includes only the upper end",
+        "Excludes both ends"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "between is inclusive on both ends, like SQL BETWEEN."
     }
   ],

@@ -132,34 +132,34 @@
       "id": "c2",
       "question": "Why does `query_orders(conn, ...)` take the connection as an argument?",
       "options": [
+        "Because read_sql cannot connect itself",
         "SQL needs it",
         "So tests can pass an in-memory database and production can pass the real one",
-        "To make it faster",
-        "Because read_sql cannot connect itself"
+        "To make it faster"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Passing the connection in makes the function independent of where the database is, which is what lets it run unchanged in a test."
     },
     {
       "id": "c3",
       "question": "What does `raw.pipe(add_amount).pipe(summarise)` compute?",
       "options": [
-        "`add_amount(summarise(raw))`",
         "`summarise(add_amount(raw))`",
-        "`raw + add_amount + summarise`",
-        "Nothing until executed twice"
+        "`add_amount(summarise(raw))`",
+        "Nothing until executed twice",
+        "`raw + add_amount + summarise`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`pipe` passes the frame to the function, left to right, so `add_amount` runs first and its result goes to `summarise`."
     },
     {
       "id": "c4",
       "question": "After `out = df.groupby(\"currency\").agg(n=(\"id\", \"count\"))`, where is the currency?",
       "options": [
-        "In a column named currency",
-        "In the index, because as_index defaults to True",
         "Dropped",
-        "In `out.columns.names`"
+        "In the index, because as_index defaults to True",
+        "In `out.columns.names`",
+        "In a column named currency, because groupby always keeps keys as columns"
       ],
       "answer": 1,
       "explanation": "By default the group keys become the index. Pass `as_index=False` (or `reset_index()`) to keep them as a normal column."
@@ -168,12 +168,12 @@
       "id": "c5",
       "question": "Which test of a summary function needs no database?",
       "options": [
-        "Calling it on a small hand-built DataFrame and asserting the totals",
+        "None",
         "Calling it on production data",
-        "Running `SELECT COUNT(*)`",
-        "None"
+        "Calling it on a small hand-built DataFrame and asserting the totals",
+        "Running `SELECT COUNT(*)`"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A summary takes a frame and returns a frame, so a small frame with hand-computed totals tests it completely."
     }
   ],

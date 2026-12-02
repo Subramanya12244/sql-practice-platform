@@ -82,6 +82,16 @@ export function revisionSummary(i: Pick<NextActionInput, "dueQuestions" | "dueCa
   };
 }
 
+/**
+ * The dashboard's "Due for review" card: the SAME total as the "Revise what is due" action (questions, flashcards and
+ * lesson revisions), with the breakdown beside it. One total, never two.
+ */
+export function dueStat(s: RevisionSummary): { value: number; hint: string } {
+  const p = s.pending;
+  const parts = [p.questions && plural(p.questions, "question"), p.cards && plural(p.cards, "flashcard"), p.lessons && plural(p.lessons, "lesson revision")].filter(Boolean);
+  return { value: p.total, hint: parts.join(" · ") || "Nothing due" };
+}
+
 // ── Projects ─────────────────────────────────────────────────────────────
 const LEVEL_RANK: Record<string, number> = { Beginner: 0, Intermediate: 1, Advanced: 2 };
 const CURRENT: ProjectStatus[] = ["In progress", "Submitted", "Under evaluation", "Changes requested"];

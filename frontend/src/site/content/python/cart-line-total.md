@@ -47,6 +47,7 @@ cart_total([{'price': 2.5, 'qty': 4}, {'price': 1.99, 'qty': 1}])  ->  11.99
 
 - Keep a running total in a loop.
 - Round once at the end, not per line.
+- Money: add and multiply with `Decimal(str(value))` and round once at the end with `quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`; float sums drift and `round(1.005, 2)` gives `1.0`.
 
 ## Why it matters
 
@@ -59,9 +60,9 @@ Recomputing totals from line items is how engineers verify that upstream systems
   "type": "python",
   "instructions": "Write `cart_total(items)` where each item is a dict with 'price' and 'qty'. Return the sum of price * qty rounded to 2 decimals. Skip items where qty is 0 or negative.",
   "starter": "def cart_total(items):\n    raise NotImplementedError\n",
-  "solution": "def cart_total(items):\n    total = 0.0\n    for it in items:\n        if it['qty'] > 0:\n            total += it['price'] * it['qty']\n    return round(total, 2)\n",
+  "solution": "from decimal import Decimal, ROUND_HALF_UP\n\ndef cart_total(items):\n    total = Decimal('0')\n    for it in items:\n        if it['qty'] > 0:\n            total += Decimal(str(it['price'])) * Decimal(str(it['qty']))\n    return float(total.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))\n",
   "tests": "assert cart_total([{'price': 2.5, 'qty': 4}, {'price': 1.99, 'qty': 1}]) == 11.99\nassert cart_total([{'price': 10, 'qty': 0}]) == 0.0\n",
   "hidden": "assert cart_total([]) == 0.0\nassert cart_total([{'price': 5, 'qty': -2}, {'price': 1, 'qty': 3}]) == 3.0\nassert cart_total([{'price': 0.1, 'qty': 3}]) == 0.3\nassert cart_total([{'price': 1, 'qty': 1}] * 1000) == 1000.0\n",
-  "explanation": "The loop adds price times quantity for valid lines only. Rounding at the end avoids accumulating rounding errors line by line."
+  "explanation": "The loop adds price times quantity for valid lines only. Rounding at the end avoids accumulating rounding errors line by line. The total is added as `Decimal`, so it is exact, and rounded half up once at the end (float arithmetic would turn `1.005` into `1.0`)."
 }
 ```

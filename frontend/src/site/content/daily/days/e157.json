@@ -132,36 +132,36 @@
       "id": "c1",
       "question": "What does 'acyclic' mean for a DAG?",
       "options": [
+        "Tasks cannot run in parallel",
+        "Every task has exactly one upstream task and exactly one downstream task",
         "Tasks must run on a fixed time",
-        "Following the dependency arrows never leads back to the starting task",
-        "Every task has exactly one upstream task",
-        "Tasks cannot run in parallel"
+        "Following the dependency arrows never leads back to the starting task"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A cycle would make tasks wait for each other forever. Parallel tasks and tasks with several upstreams are normal."
     },
     {
       "id": "c2",
       "question": "In the model, load and validate both depend only on transform. What does that allow?",
       "options": [
-        "They must run in alphabetical order",
         "They are in the same level and may run in parallel",
         "They are the same task",
-        "The DAG has a cycle"
+        "The DAG has a cycle",
+        "They must run in alphabetical order, one after the other, after transform"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Tasks with no dependency between them are ready at the same moment. The model sorts names only to make output stable."
     },
     {
       "id": "c3",
       "question": "Task B depends on A, C depends on B. A fails. What are the states of B and C?",
       "options": [
+        "B success, since B itself never raised an error, and C upstream_failed",
         "B failed, C failed",
         "B upstream_failed, C upstream_failed",
-        "B success, C upstream_failed",
         "Both skipped"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Only A raised an error. Tasks that cannot run because of an upstream failure get upstream_failed; they were not attempted."
     },
     {
@@ -170,22 +170,22 @@
       "options": [
         "0",
         "1",
-        "3",
-        "It depends on the task"
+        "It depends on the task",
+        "3"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Top-level code runs each time the file is parsed, here three times. Only task functions run once per task instance."
     },
     {
       "id": "c5",
       "question": "Where does Airflow keep the states of task instances?",
       "options": [
-        "In the memory of the scheduler",
         "In the metadata database",
+        "In the memory of the scheduler",
         "In the DAG file",
         "On the workers' disks"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "All components share the metadata database; that is why a restarted scheduler can continue and why the UI shows states from every worker."
     }
   ]

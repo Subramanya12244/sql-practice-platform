@@ -123,45 +123,45 @@
       "question": "What does this print?\n\n```python\nfrom datetime import date, timedelta\nprint(date(2026, 1, 31) + timedelta(days=30))\n```",
       "options": [
         "2026-02-28",
-        "2026-03-02",
         "2026-03-01",
-        "2026-02-30"
+        "2026-02-30",
+        "2026-03-02"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A `timedelta` adds exact days. 31 January plus 30 days passes the 28 days left in February (2026 is not a leap year) and lands on 2 March. There is no such thing as 30 February, and there is no 'one month' in `timedelta`."
     },
     {
       "id": "c2",
       "question": "What does this print?\n\n```python\nfrom datetime import timedelta\nprint(timedelta(hours=36).days)\n```",
       "options": [
-        "1",
-        "1.5",
+        "2",
         "36",
-        "2"
+        "1.5",
+        "1"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "`.days` is only the whole-days part of the duration: 36 hours is 1 day and 12 hours. Use `total_seconds() / 3600` for 36.0 hours."
     },
     {
       "id": "c3",
       "question": "Which format string correctly parses `\"2026-03-15 14:30\"`?",
       "options": [
-        "%Y-%m-%d %H:%M",
-        "%y-%M-%D %h:%m",
         "%d-%m-%Y %H:%M",
-        "%Y/%m/%d %H:%M"
+        "%Y/%m/%d %H:%M",
+        "%Y-%m-%d %H:%M",
+        "%y-%M-%D %h:%m"
       ],
-      "answer": 0,
-      "explanation": "Year first, then month, day, hour and minute, with the same hyphens, space and colon as the text. `%M` is minutes and `%m` is month, so swapping them (second option) is a classic mistake."
+      "answer": 2,
+      "explanation": "Year first, then month, day, hour and minute, with the same hyphens, space and colon as the text. `%M` is minutes and `%m` is month, so swapping them (as in `%y-%M-%D %h:%m`) is a classic mistake."
     },
     {
       "id": "c4",
       "question": "What happens here?\n\n```python\nfrom datetime import datetime, timezone\na = datetime(2026, 3, 15, 12, 0)\nb = datetime(2026, 3, 15, 12, 0, tzinfo=timezone.utc)\nprint(b - a)\n```",
       "options": [
-        "0:00:00",
-        "TypeError, because one value is naive and the other aware",
         "A timedelta of 12 hours",
-        "ValueError"
+        "TypeError, because one value is naive and the other aware",
+        "ValueError",
+        "0:00:00"
       ],
       "answer": 1,
       "explanation": "Python refuses to compare or subtract a naive and an aware datetime because the naive one does not say which moment it means. The fix is to give both a time zone."
@@ -170,24 +170,24 @@
       "id": "c5",
       "question": "`utc.astimezone(timezone(timedelta(hours=2)))` returns a value that prints `14:00+02:00` when `utc` is `12:00+00:00`. How does it compare with `utc`?",
       "options": [
-        "It is two hours later",
         "It is the same moment",
         "It is two hours earlier",
+        "It is two hours later",
         "They cannot be compared"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Only the displayed clock changes. Both values name the same instant, so they compare equal and subtracting them gives a zero timedelta."
     },
     {
       "id": "c6",
       "question": "What does `datetime(2026, 3, 16).weekday()` return? (16 March 2026 is a Monday.)",
       "options": [
+        "16",
         "1",
         "0",
-        "6",
-        "16"
+        "6"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`weekday()` counts from Monday as 0. `isoweekday()` is the version that starts at 1."
     }
   ]

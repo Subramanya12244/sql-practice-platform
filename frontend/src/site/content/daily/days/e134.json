@@ -126,12 +126,12 @@
       "id": "c1",
       "question": "Renaming a column `paid_at` to `settled_at` in a contract is:",
       "options": [
-        "Compatible, because the data is the same",
+        "Compatible if documented",
+        "Compatible, because the data is the same and only the label changes",
         "Breaking, because queries that read `paid_at` fail",
-        "A patch change with no effect",
-        "Compatible if documented"
+        "A patch change with no effect"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "To a consumer a rename is a removed column plus a new one. Any query using the old name breaks, so it needs a major version and a migration period."
     },
     {
@@ -139,23 +139,23 @@
       "question": "`pd.read_csv` returns the `amount` column with dtype `object` instead of float. What is the most likely cause?",
       "options": [
         "The file is too large",
-        "At least one value in the column is not numeric, such as `pending`",
+        "pandas version",
         "The column is nullable",
-        "pandas version"
+        "At least one value in the column is not numeric, such as `pending`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A single text value forces the whole column to text. A schema kind check reports it at once."
     },
     {
       "id": "c3",
       "question": "A nullable integer column contains a missing value and was read with default settings. Its dtype is:",
       "options": [
+        "bool",
         "int64",
         "float64, because pandas integers cannot hold NaN",
-        "object",
-        "bool"
+        "object"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Missing values force floats unless the nullable Int64 type is requested. A schema check must state which it accepts."
     },
     {
@@ -164,8 +164,8 @@
       "options": [
         "Removing the `note` column",
         "Adding a new nullable column `channel`",
-        "Changing `amount` from float to string",
-        "Making `customer_id` required"
+        "Making `customer_id` required",
+        "Changing `amount` from float to string"
       ],
       "answer": 1,
       "explanation": "An additional optional column breaks no existing query. The others remove, retype or tighten something consumers rely on."
@@ -174,12 +174,12 @@
       "id": "c5",
       "question": "In pydantic's default mode, validating `{\"order_id\": \"2\"}` for a field `order_id: int` gives:",
       "options": [
-        "An error because it is text",
         "The integer 2: numeric text is converted",
+        "An error because it is text and not already an integer",
         "None",
         "A warning only"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The default mode coerces compatible values. If conversion is not wanted, use strict mode; the hand-written version in the lesson converts the same way."
     }
   ],

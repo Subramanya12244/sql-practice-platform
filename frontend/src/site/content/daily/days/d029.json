@@ -130,9 +130,9 @@
       "id": "c1",
       "question": "After `echo a > f; echo b > f; echo c >> f`, what does `cat f` show?",
       "options": [
-        "a b c on three lines",
-        "b then c",
         "c",
+        "b then c",
+        "a b c on three lines",
         "a then c"
       ],
       "answer": 1,
@@ -142,60 +142,60 @@
       "id": "c2",
       "question": "What is the effect of `chmod 640 file`?",
       "options": [
+        "Owner execute only",
         "Owner read and write, group read, others nothing",
         "Owner read, write and execute, group read",
-        "Everyone can read and write",
-        "Owner execute only"
+        "Everyone can read and write"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "6 is 4+2 (read and write) for the owner, 4 is read for the group and 0 means no permissions for others, giving `rw-r-----`."
     },
     {
       "id": "c3",
       "question": "Why is `sort` needed before `uniq -c` in `cut -d, -f2 f | sort | uniq -c`?",
       "options": [
-        "uniq only merges adjacent duplicate lines",
-        "uniq cannot read piped input",
         "sort makes the counts faster",
-        "uniq sorts by length"
+        "uniq sorts by length",
+        "uniq cannot read piped input",
+        "uniq only merges adjacent duplicate lines"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "`uniq` compares each line only with the previous one. Without sorting, equal values that are not next to each other are counted as separate groups."
     },
     {
       "id": "c4",
       "question": "What does `grep -v '^#' file` print?",
       "options": [
-        "Lines that start with #",
         "Lines that do not start with #",
-        "Only the line numbers",
-        "Lines containing a hash anywhere"
+        "Lines containing a hash anywhere",
+        "Lines that start with #",
+        "Only the line numbers"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`-v` inverts the match and `^#` matches lines starting with `#`, so everything except comment lines is printed."
     },
     {
       "id": "c5",
       "question": "What does `cmd1 && cmd2 || cmd3` do when `cmd1` fails?",
       "options": [
-        "Runs cmd2 then cmd3",
-        "Skips cmd2 and runs cmd3",
+        "Runs only cmd1",
         "Runs nothing",
-        "Runs only cmd1"
+        "Skips cmd2 and runs cmd3",
+        "Runs cmd2 then cmd3"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`&&` runs `cmd2` only after success, so it is skipped, and `||` runs `cmd3` because the chain so far failed."
     },
     {
       "id": "c6",
       "question": "The current folder is `/home/ana/data`. What does `cd ../reports` do?",
       "options": [
+        "Moves to /reports",
         "Moves to /home/ana/reports",
         "Moves to /home/ana/data/reports",
-        "Moves to /reports",
         "Fails because .. is not allowed"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "`..` is the parent folder, `/home/ana`, so the relative path leads to `/home/ana/reports`. Without `..` it would be inside `data`."
     }
   ]

@@ -131,21 +131,21 @@
       "id": "c1",
       "question": "What does `extract >> [clean, enrich] >> load` declare?",
       "options": [
-        "clean and enrich run one after the other",
-        "clean and enrich both start after extract and load waits for both",
         "load runs before clean",
-        "extract runs twice"
+        "clean and enrich run one after the other, and load runs after enrich only",
+        "extract runs twice",
+        "clean and enrich both start after extract and load waits for both"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A list fans out from extract and fans in to load. The two list members have no dependency on each other, so they may run in parallel."
     },
     {
       "id": "c2",
       "question": "A task function returns 42 in a TaskFlow DAG. How does the next task get it?",
       "options": [
-        "Through a global variable",
-        "As an XCom stored under the key return_value",
         "It cannot",
+        "As an XCom stored under the key return_value",
+        "Through a global variable shared by all tasks in the DAG file",
         "Through the DAG file"
       ],
       "answer": 1,
@@ -155,22 +155,22 @@
       "id": "c3",
       "question": "In the model, a join after a branch uses the default rule and one branch was skipped. What state does the join get?",
       "options": [
-        "success",
         "skipped",
-        "failed",
-        "upstream_failed"
+        "upstream_failed",
+        "success",
+        "failed"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Under all_success a skipped upstream task makes the downstream task skipped, not failed. none_failed_min_one_success is the rule for joins after a branch."
     },
     {
       "id": "c4",
       "question": "What is the id of the task `strip` inside `TaskGroup(group_id=\"clean\")`?",
       "options": [
-        "strip",
         "clean_strip",
+        "strip.clean",
         "clean.strip",
-        "strip.clean"
+        "strip"
       ],
       "answer": 2,
       "explanation": "Airflow prefixes the group id and a dot, which keeps ids unique across groups."
@@ -179,12 +179,12 @@
       "id": "c5",
       "question": "Which value is appropriate for an XCom?",
       "options": [
+        "Every row of a table",
+        "A pandas DataFrame with millions of rows, serialised as JSON",
         "A 2 GB file",
-        "A pandas DataFrame with millions of rows",
-        "The path of the file just written and a row count",
-        "Every row of a table"
+        "The path of the file just written and a row count"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "XComs live in the shared metadata database and should hold small values. Data goes to storage and only its location travels."
     }
   ]

@@ -114,9 +114,9 @@
       "id": "c1",
       "question": "A DataFrame has `id` values `[1, 2, 2]` in rows 0 to 2 and different amounts. What does `df.duplicated(subset=[\"id\"]).tolist()` return?",
       "options": [
-        "[False, False, False]",
-        "[False, False, True]",
         "[False, True, True]",
+        "[False, False, True]",
+        "[False, False, False]",
         "[True, True, True]"
       ],
       "answer": 1,
@@ -126,12 +126,12 @@
       "id": "c2",
       "question": "What does `df.drop_duplicates(subset=[\"id\"], keep=\"last\")` keep?",
       "options": [
-        "The first row of each id",
         "The last row of each id",
         "Only ids that are unique",
+        "The first row of each id",
         "Nothing, it raises an error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`keep=\"last\"` keeps the final occurrence of each id and drops earlier ones. `keep=False` would drop every row of a repeated id."
     },
     {
@@ -139,11 +139,11 @@
       "question": "What does `pd.to_numeric(pd.Series([\"3\", \"x\"]), errors=\"coerce\").tolist()` return?",
       "options": [
         "[3, 'x']",
-        "[3.0, nan]",
         "[3, 0]",
+        "[3.0, nan]",
         "It raises a ValueError"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`coerce` replaces the unreadable `x` with `NaN`, so the result is a float column with 3.0 and nan. Without `coerce` the call would raise a ValueError."
     },
     {
@@ -151,21 +151,21 @@
       "question": "What does `pd.Series([2.9, 1.1]).astype(int).tolist()` return?",
       "options": [
         "[3, 1]",
-        "[2, 1]",
         "[2.9, 1.1]",
-        "[3, 2]"
+        "[3, 2]",
+        "[2, 1]"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Converting decimals to integers truncates towards zero, so 2.9 becomes 2, not 3. Use `round` first if you want rounding."
     },
     {
       "id": "c5",
       "question": "Which check works the same on every computer for the question \"is this column numeric?\"",
       "options": [
-        "str(s.dtype) == \"int64\"",
-        "pd.api.types.is_numeric_dtype(s)",
         "s.dtype == int",
-        "s.dtype.name == \"number\""
+        "pd.api.types.is_numeric_dtype(s)",
+        "s.dtype.name == \"number\"",
+        "str(s.dtype) == \"int64\""
       ],
       "answer": 1,
       "explanation": "The predicates in `pd.api.types` answer yes or no regardless of the platform's integer width or pandas naming, while comparing printed dtype names can fail on some systems."
@@ -175,8 +175,8 @@
       "question": "What is a benefit of an ordered categorical column with the categories low, mid, high?",
       "options": [
         "`max` and sorting follow low < mid < high instead of the alphabet",
-        "It converts the labels to numbers permanently",
         "It removes duplicates",
+        "It converts the labels to numbers permanently",
         "It allows any new label to be added automatically"
       ],
       "answer": 0,

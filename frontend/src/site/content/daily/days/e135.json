@@ -125,10 +125,10 @@
       "id": "c1",
       "question": "A column has `CHECK (amount >= 0)` and no `NOT NULL`. What happens when you insert a row with a NULL amount?",
       "options": [
-        "The row is rejected",
-        "The row is accepted, because the check expression is NULL, not false",
         "The statement errors on syntax",
-        "The amount becomes 0"
+        "The row is accepted, because the check expression is NULL, not false",
+        "The amount becomes 0",
+        "The row is rejected"
       ],
       "answer": 1,
       "explanation": "A CHECK rejects a row only when the expression is false. NULL means unknown and passes, so presence needs NOT NULL."
@@ -137,48 +137,48 @@
       "id": "c2",
       "question": "`SELECT * FROM orders WHERE customer_id NOT IN (SELECT customer_id FROM customers)` returns no rows even though orphans exist. A likely cause is:",
       "options": [
-        "The customers table is empty",
-        "The subquery returns a NULL, which makes NOT IN unknown for every row",
         "The join order",
-        "A missing index"
+        "The customers table is empty",
+        "A missing index",
+        "The subquery returns a NULL, which makes NOT IN unknown for every row"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "If the subquery contains any NULL, `x NOT IN (...)` is never true. `NOT EXISTS` avoids the trap."
     },
     {
       "id": "c3",
       "question": "Why clean the data before `ALTER TABLE ... ADD CONSTRAINT`?",
       "options": [
+        "The constraint deletes bad rows",
         "It is faster",
         "The statement validates all existing rows and fails if any violates the rule",
-        "The constraint deletes bad rows",
         "It changes the column type"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Adding a constraint checks the current rows first. Find and fix violations with a check query beforehand."
     },
     {
       "id": "c4",
       "question": "Which `ON DELETE` action keeps order rows when their customer is deleted?",
       "options": [
-        "CASCADE",
         "SET NULL (or RESTRICT, which blocks the delete)",
-        "None, rows always disappear",
-        "CHECK"
+        "CHECK",
+        "CASCADE",
+        "None, rows always disappear when the customer is deleted"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "SET NULL clears the reference and keeps the order; RESTRICT refuses the delete. CASCADE deletes the children."
     },
     {
       "id": "c5",
       "question": "Which rule cannot be expressed as a constraint on the target table?",
       "options": [
-        "The status is one of three values",
-        "The loaded total equals the source control total",
         "The id is unique",
-        "The amount is not null"
+        "The status is one of three values listed in the table definition",
+        "The amount is not null",
+        "The loaded total equals the source control total"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A constraint sees only the rows of the table being written. Comparing with an outside total needs a check query or reconciliation."
     }
   ],

@@ -120,46 +120,46 @@
       "id": "c1",
       "question": "What happens with `requests.get(url)` (no timeout) when the server accepts the connection but never answers?",
       "options": [
-        "It raises `Timeout` after 30 seconds",
         "It waits indefinitely",
+        "It returns `None`",
         "It returns status 408",
-        "It returns `None`"
+        "It raises `Timeout` after 30 seconds"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The default is no timeout at all. Setting `timeout` is the only protection, so every call needs one, or a session wrapper that sets it."
     },
     {
       "id": "c2",
       "question": "What does `timeout=10` limit?",
       "options": [
+        "The size of the response",
         "The total duration of the call",
         "The connection phase and then the wait between bytes of the response, each separately",
-        "Only the connection phase",
-        "The size of the response"
+        "Only the connection phase"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The single number is used for both the connect timeout and the read timeout. A server that keeps sending a byte now and then can exceed ten seconds in total without any timeout."
     },
     {
       "id": "c3",
       "question": "What does the client receive for a 404 from `session.get(url)`?",
       "options": [
-        "An `HTTPError` raised by `get`",
-        "A response object with `status_code` 404",
+        "An `HTTPError` raised by `get` straight away",
+        "A `ConnectionError`",
         "`None`",
-        "A `ConnectionError`"
+        "A response object with `status_code` 404"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`get` returns a response for any status. `raise_for_status()` turns 4xx and 5xx statuses into `HTTPError`, and it is the code's job to call it."
     },
     {
       "id": "c4",
       "question": "What does `requests.Request('GET', url, params={'status': ['paid', 'refunded'], 'currency': None}).prepare().url` end with?",
       "options": [
-        "`?status=%5B%27paid%27...`",
-        "`?status=paid&status=refunded`",
         "`?status=paid,refunded&currency=None`",
-        "`?currency=None`"
+        "`?status=paid&status=refunded`",
+        "`?currency=None`",
+        "`?status=%5B%27paid%27...`"
       ],
       "answer": 1,
       "explanation": "A list repeats the key and a `None` value is dropped. Special characters would be percent-encoded."
@@ -168,12 +168,12 @@
       "id": "c5",
       "question": "Why pass a session into a client class instead of calling `requests.get` inside it?",
       "options": [
-        "Sessions are faster than anything else",
         "A test can pass a stand-in session with canned responses, with no network",
         "`requests.get` cannot take a timeout",
-        "Sessions avoid status codes"
+        "Sessions avoid status codes",
+        "Sessions are faster than anything else"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Injecting the session lets the same logic run against a real session in production and a fake in tests. Connection reuse is a bonus, not the reason this design is used for testing."
     }
   ],

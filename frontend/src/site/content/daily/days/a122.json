@@ -134,24 +134,24 @@
       "id": "c1",
       "question": "Which palette type fits correlations that run from -1 to +1?",
       "options": [
-        "Diverging, centred on zero",
-        "Rainbow",
+        "Any sequential palette, because light to dark suits both signs",
         "Categorical",
-        "Any sequential palette"
+        "Rainbow",
+        "Diverging, centred on zero"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Correlation has a meaningful middle at zero, so two hues meeting at a neutral centre suit it; a rainbow adds uneven brightness."
     },
     {
       "id": "c2",
       "question": "Two colours have almost the same luminance. What happens in a greyscale print?",
       "options": [
-        "They look the same",
-        "They look very different",
         "One disappears",
-        "Nothing, luminance is irrelevant"
+        "They look the same",
+        "Nothing, luminance is irrelevant",
+        "They look very different"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Greyscale keeps only brightness, so similar luminance means similar grey; a second cue such as a marker is needed."
     },
     {
@@ -159,9 +159,9 @@
       "question": "What is the contrast ratio of black text on a white background?",
       "options": [
         "21 to 1",
+        "100 to 1",
         "1 to 1",
-        "4.5 to 1",
-        "100 to 1"
+        "4.5 to 1"
       ],
       "answer": 0,
       "explanation": "Luminance of black is 0 and white is 1, so (1 + 0.05) / (0 + 0.05) = 21."
@@ -170,24 +170,24 @@
       "id": "c4",
       "question": "What is the focus colour technique?",
       "options": [
-        "Grey for context and one strong colour for the element that matters",
-        "Using the brand colour for every series",
+        "Colouring by value",
         "Rotating colours each chart",
-        "Colouring by value"
+        "Grey for context and one strong colour for the element that matters",
+        "Using the brand colour for every series"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "It guides the eye to the message; spreading colour across everything removes the emphasis."
     },
     {
       "id": "c5",
       "question": "Which title is safest for a chart of sales before and after a redesign?",
       "options": [
+        "The redesign was a success",
         "Sales rose 12% after the redesign",
         "Sales rose because of the redesign",
-        "The redesign was a success",
         "Sales"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The first states what the data show (a change and its timing). The second claims a cause that the chart cannot establish."
     }
   ]

@@ -12,9 +12,10 @@ import { getProjectProgress, projectStatus } from "./projects";
 import { TRACKS } from "./tracks";
 import type { Task } from "./tasks";
 import {
-  ACHIEVEMENTS, computeLocal, currentStreak, earningDays, levelOf, longestStreak, missionProgress, weekStartOf, xpSince,
+  ACHIEVEMENTS, computeLocal, levelOf, missionProgress, weekStartOf, xpSince,
   type ProjectFacts, type XpEvent,
 } from "./gamification";
+import { STREAK_RULE, longestStreakOf, streakOf } from "./learnerDay";
 
 export const DE_TOPICS: Record<string, string[]> = Object.fromEntries(TRACKS.map((t) => [t.id, t.topics.map((x) => x.slug)]));
 
@@ -72,7 +73,8 @@ export function useGamification(projectTasks?: { slug: string; tasks: Task[] }[]
     const source: "account" | "browser" = remote ? "account" : "browser";
     const events = remote ? remote.events : local.events;
     const total = remote ? remote.total : local.xp;
-    const days = earningDays(events);
+    // One streak for every page: the one rule over `Progress.activeDays` (the server's own streak achievement differs, see gamification.ts).
+    const days = progress.activeDays;
     const achievements = remote
       ? ACHIEVEMENTS.map((a) => {
         const l = local.achievements.find((x) => x.id === a.id)!;
@@ -89,8 +91,8 @@ export function useGamification(projectTasks?: { slug: string; tasks: Task[] }[]
       monthXp: remote ? remote.month : xpSince(events, monthStart),
       weekRank: remote?.weekRank ?? null,
       isPublic: remote?.public ?? false,
-      streak: currentStreak(days, d),
-      longest: longestStreak(days),
+      streak: streakOf(days, d, STREAK_RULE),
+      longest: longestStreakOf(days, STREAK_RULE),
       days,
       activeToday: days.includes(d),
       missions: missionProgress(events, d),

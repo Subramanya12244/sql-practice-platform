@@ -135,8 +135,8 @@
       "options": [
         "4",
         "1",
-        "12",
-        "It depends on the number of rows only"
+        "It depends on the number of rows only",
+        "12"
       ],
       "answer": 0,
       "explanation": "Express creates one trace per distinct value of the colour column. One trace would need no colour mapping."
@@ -145,48 +145,48 @@
       "id": "c2",
       "question": "Where is the chart title stored in a Plotly figure?",
       "options": [
-        "`fig.layout.title.text`",
-        "`fig.data[0].title`",
         "`fig.frames`",
-        "`fig.hovertemplate`"
+        "`fig.hovertemplate`",
+        "`fig.data[0].layout.title`",
+        "`fig.layout.title.text`"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Titles, axes and colour scales are layout properties; data traces hold x, y and name."
     },
     {
       "id": "c3",
       "question": "What does `color='shipping_days'` do when shipping_days is numeric?",
       "options": [
-        "Applies a continuous colour scale with a colour bar",
-        "Creates one trace per value always",
         "Raises an error",
-        "Changes marker shape"
+        "Changes marker shape",
+        "Applies a continuous colour scale with a colour bar",
+        "Creates one separate trace for each distinct value in the column, always"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Numeric colour columns use a continuous scale; categorical columns use discrete colours and separate traces."
     },
     {
       "id": "c4",
       "question": "Why set `range_y` on an animated bar chart?",
       "options": [
-        "So the axis does not rescale between frames",
-        "To make the animation faster",
         "To hide the slider",
-        "To sort the bars"
+        "So the axis does not rescale between frames",
+        "To sort the bars",
+        "To make the animation play faster by drawing fewer bars per frame"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A free axis rescales for each frame, so bars of different months cannot be compared by height."
     },
     {
       "id": "c5",
       "question": "What does `hover_data={'revenue': ':,.0f'}` do?",
       "options": [
-        "Formats the revenue in hover with thousands separators and no decimals",
         "Rounds the stored data to integers",
+        "Puts revenue on the x axis",
         "Hides revenue",
-        "Puts revenue on the x axis"
+        "Formats the revenue in hover with thousands separators and no decimals"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "It changes only the hover text format. The trace data are unchanged."
     }
   ]

@@ -113,21 +113,21 @@
       "question": "A column of long text strings. `df.memory_usage()` shows a small number. What is wrong with trusting it?",
       "options": [
         "Nothing, it is exact",
-        "Without deep=True only pointer sizes are counted",
         "It only counts numeric columns",
-        "It reports bits not bytes"
+        "It reports bits not bytes",
+        "Without deep=True only pointer sizes are counted"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "For object columns the default counts the pointers, not the text. `memory_usage(deep=True)` includes the strings themselves. The other options are not how the function behaves."
     },
     {
       "id": "c2",
       "question": "A column has 1 million rows and every value is a distinct id string. What does converting it to `category` do?",
       "options": [
-        "Saves a lot of memory",
-        "Saves nothing and may cost more",
         "Raises an error",
-        "Sorts the values"
+        "Saves nothing and may cost more",
+        "Sorts the values",
+        "Saves a lot of memory"
       ],
       "answer": 1,
       "explanation": "A category stores each distinct value once plus a code per row. With all values distinct, you store every string and in addition a code for every row. It pays off when distinct values are few."
@@ -136,22 +136,22 @@
       "id": "c3",
       "question": "A table has 10 rows and `chunksize=4`. How many chunks does `read_csv` yield?",
       "options": [
-        "2",
         "3",
+        "10",
         "4",
-        "10"
+        "2"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Rows are split 4, 4 and 2, so three chunks. The last chunk is smaller; it is not dropped."
     },
     {
       "id": "c4",
       "question": "Chunk means are 10 (4 rows), 20 (4 rows) and 100 (2 rows). What is the correct overall mean?",
       "options": [
-        "43.33",
+        "50",
         "(40+80+200)/10 = 32",
-        "10",
-        "50"
+        "43.33",
+        "10"
       ],
       "answer": 1,
       "explanation": "Add each chunk's total (mean times rows) and divide by the total number of rows: 320 / 10 = 32. The plain mean of the chunk means (43.33) ignores that chunks have different sizes."
@@ -160,12 +160,12 @@
       "id": "c5",
       "question": "What is stored in `s.cat.codes` for a categorical column?",
       "options": [
-        "The distinct values",
-        "One small integer per row pointing into the categories",
         "The row numbers",
-        "The count of each value"
+        "The count of each value",
+        "One small integer per row pointing into the categories",
+        "The distinct values"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The codes are integers, one per row, that refer to positions in `s.cat.categories`. The distinct values are in the categories, and counts come from `value_counts`."
     }
   ],

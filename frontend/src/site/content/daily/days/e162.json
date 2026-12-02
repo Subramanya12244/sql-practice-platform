@@ -130,34 +130,34 @@
       "id": "c1",
       "question": "Why keep clean_amount, parse_ts and dedupe_latest as plain functions outside the DAG file?",
       "options": [
-        "Airflow requires it",
         "They can be unit tested without running Airflow",
-        "They run faster",
-        "They avoid XCom"
+        "They run faster because Airflow skips parsing them",
+        "They avoid XCom",
+        "Airflow requires it"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Pure functions are easy to test with pytest, and the DAG file only wires them together. Airflow does not require the separation."
     },
     {
       "id": "c2",
       "question": "Day 4's file is missing. What are the states and the watermark?",
       "options": [
-        "All tasks success, watermark moves",
+        "All tasks success because the file is optional, watermark moves to day 4",
+        "All tasks skipped, watermark moves",
         "extract failed, others upstream_failed, watermark unchanged",
-        "load failed only, watermark unchanged",
-        "All tasks skipped, watermark moves"
+        "load failed only, watermark unchanged"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "extract fails, so the later tasks are upstream_failed. The watermark is only set by a successful load."
     },
     {
       "id": "c3",
       "question": "The pipeline is run for the same three days twice. How many rows does orders_clean hold?",
       "options": [
-        "12",
+        "0",
         "6",
-        "3",
-        "0"
+        "12",
+        "3"
       ],
       "answer": 1,
       "explanation": "The load is an upsert on order_id, so repeated runs replace rows and the count stays at 6."
@@ -166,24 +166,24 @@
       "id": "c4",
       "question": "What does the DagBag import test catch?",
       "options": [
-        "Wrong totals in the table",
-        "Syntax or import errors that stop the scheduler from loading the DAG",
         "Slow queries",
-        "Missing alerts"
+        "Wrong totals in the table",
+        "Missing alerts",
+        "Syntax or import errors that stop the scheduler from loading the DAG"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "DagBag parses the DAG folder and records import_errors. Asserting that it is empty prevents deploying a file that cannot be loaded."
     },
     {
       "id": "c5",
       "question": "Why are rejected rows counted and listed instead of dropped silently?",
       "options": [
-        "To make the table larger",
         "So data problems are visible and can be fixed at the source",
-        "Because SQL requires it",
-        "To speed up the load"
+        "To make the table larger",
+        "To speed up the load",
+        "Because SQL requires it"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Silent drops hide data quality problems. Counting rejects makes the reject rate a metric that can raise an alert."
     }
   ],

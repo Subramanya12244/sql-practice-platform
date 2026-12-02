@@ -111,9 +111,9 @@
       "id": "c1",
       "question": "`jan` and `feb` each have 2 rows with labels 0 and 1. What are the labels of `pd.concat([jan, feb])`?",
       "options": [
-        "[0, 1, 2, 3]",
-        "[0, 1, 0, 1]",
         "[0, 1]",
+        "[0, 1, 0, 1]",
+        "[0, 1, 2, 3]",
         "[0, 0, 1, 1]"
       ],
       "answer": 1,
@@ -124,9 +124,9 @@
       "question": "A pivot table of amounts shows values that look too small. No `aggfunc` was given. What is the likely cause?",
       "options": [
         "The default aggregation is the mean, not the sum",
+        "fill_value must be set",
         "pivot_table drops half the rows",
-        "margins must be set",
-        "fill_value must be set"
+        "margins must be set"
       ],
       "answer": 0,
       "explanation": "The default `aggfunc` is `mean`, so each cell is an average of the rows for that pair. Pass `aggfunc=\"sum\"` for totals. The other options do not change how cells are computed."
@@ -136,8 +136,8 @@
       "question": "`wide` has 4 products and 3 month columns. How many rows does `pd.melt(wide, id_vars='product')` have?",
       "options": [
         "3",
+        "7, because 4 products plus 3 months",
         "4",
-        "7",
         "12"
       ],
       "answer": 3,
@@ -147,22 +147,22 @@
       "id": "c4",
       "question": "What does `pd.crosstab(a, b, normalize='index')` return in each row?",
       "options": [
+        "Shares of the grand total",
         "Counts",
         "Shares that add up to 1",
-        "Shares of the grand total",
         "Means"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`normalize=\"index\"` divides each cell by its row total, so each row sums to 1. Dividing by the grand total is `normalize=\"all\"`."
     },
     {
       "id": "c5",
       "question": "You stack the same monthly file twice with `concat`. What happens to duplicates?",
       "options": [
-        "They are dropped automatically",
+        "Only the index repeats",
         "Every row appears twice",
         "Pandas raises an error",
-        "Only the index repeats"
+        "They are dropped automatically"
       ],
       "answer": 1,
       "explanation": "`concat` never removes duplicates; it only stacks. Use `duplicated` or `drop_duplicates` (Day 75) to detect and remove them."

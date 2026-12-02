@@ -71,7 +71,8 @@ export function LearnHubPage() {
 function NextCard({ m }: { m: PathModel }) {
   const n = m.next;
   if (!n) return null;
-  const label = n.kind === "project" ? "Start the final project" : m.started ? "Continue" : "Start";
+  // The button follows the reason text: "You started this lesson..." means Continue, whatever else the learner has done.
+  const label = n.kind === "project" ? "Start the final project" : n.resume ? "Continue" : "Start";
   return (
     <Card aria-label="Recommended next lesson" pad="md" data-help="path-next">
       <p className="text-label uppercase text-accent">{n.kind === "project" ? "Next: final project" : "Recommended next lesson"}</p>

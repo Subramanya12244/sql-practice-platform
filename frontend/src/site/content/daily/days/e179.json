@@ -125,12 +125,12 @@
       "id": "c1",
       "question": "A key was committed in `.env` and then the file was deleted in the next commit. Is the key safe?",
       "options": [
-        "Yes, it is no longer in the repository",
         "No, it remains in the history and must be revoked and replaced",
         "Yes, if the repository is private",
+        "Yes, it is no longer in the repository, so nobody can read it anymore",
         "Only if the commit is squashed"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Anyone with the history can read the old commit. The only fix is to revoke the key and issue a new one; rewriting history is an extra step, not a substitute."
     },
     {
@@ -138,33 +138,33 @@
       "question": "You add `*.db` to `.gitignore` but `warehouse.db` was already committed. What happens?",
       "options": [
         "Git removes it from the repository",
-        "It stays tracked; you need `git rm --cached warehouse.db`",
+        "It is ignored from now on, because `.gitignore` also untracks it",
         "Git shows an error",
-        "It is ignored from now on"
+        "It stays tracked; you need `git rm --cached warehouse.db`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`.gitignore` affects untracked files only. A file that is already tracked keeps being tracked until you remove it from the index."
     },
     {
       "id": "c3",
       "question": "Why should README numbers match what the pipeline prints?",
       "options": [
-        "Because numbers look professional",
-        "So a reader can run the project and verify the claim, which builds trust",
         "Git requires it",
-        "To make the README longer"
+        "To make the README longer",
+        "So a reader can run the project and verify the claim, which builds trust",
+        "Because numbers look professional"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A claim that can be checked is evidence; a number nobody can reproduce is decoration."
     },
     {
       "id": "c4",
       "question": "What does `git log --format=%s` print?",
       "options": [
-        "Hashes only",
+        "The changed files, grouped by directory and by author, newest first",
         "The commit messages (subject lines), newest first",
-        "The changed files",
-        "The authors"
+        "The authors",
+        "Hashes only"
       ],
       "answer": 1,
       "explanation": "`%s` is the subject of each commit. Omitting hashes also makes the output stable across machines."
@@ -174,11 +174,11 @@
       "question": "What differs between pushing to a local bare repository and pushing to GitHub?",
       "options": [
         "The commands are different",
-        "Only the URL and the login",
+        "The history is rewritten",
         "GitHub needs a different branch name",
-        "The history is rewritten"
+        "Only the URL and the login"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Both are remotes. `git remote add origin <url>` and `git push -u origin main` are the same; GitHub adds authentication and a web interface."
     }
   ]

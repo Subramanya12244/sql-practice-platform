@@ -116,9 +116,9 @@
       "id": "c1",
       "question": "Two variables have a Pearson correlation of 0.00. What can you conclude?",
       "options": [
-        "They are unrelated",
-        "There is no straight-line relationship, but a curved one could still exist",
         "One must be constant",
+        "There is no straight-line relationship, but a curved one could still exist",
+        "They are unrelated",
         "The data has missing values"
       ],
       "answer": 1,
@@ -128,60 +128,60 @@
       "id": "c2",
       "question": "A cross-tab shows 60 returns in group X and 40 returns in group Y. Which is the right next step before concluding that X returns more?",
       "options": [
-        "Nothing; 60 is greater than 40",
         "Convert to row percentages using the group sizes",
+        "Nothing; 60 is greater than 40, so X clearly returns more often",
         "Take the log of the counts",
         "Sort by the column of returns"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Counts depend on group size. If X has 1,000 orders and Y has 200, Y has the higher return rate. Row percentages (`normalize=\"index\"`) compare rates."
     },
     {
       "id": "c3",
       "question": "Why can the strongest entry in a correlation matrix of `quantity`, `unit_price` and `order_total` be uninteresting?",
       "options": [
-        "Correlation cannot be computed for totals",
-        "`order_total` is computed from the other columns, so the relationship exists by construction",
+        "Correlations above 0.8 are invalid",
         "The matrix is always symmetric",
-        "Correlations above 0.8 are invalid"
+        "`order_total` is computed from the other columns, so the relationship exists by construction",
+        "Correlation cannot be computed for totals"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A total built from a price and a quantity must correlate with them. That is arithmetic, not a finding. Symmetry is a property of every correlation matrix and does not make entries invalid."
     },
     {
       "id": "c4",
       "question": "Electronics have a higher return rate and higher prices. A manager concludes that high prices cause returns. What is a sensible check?",
       "options": [
-        "Accept it, since both patterns are visible",
-        "Compare return rates for high and low prices within each category",
         "Delete the electronics rows",
-        "Use a bigger histogram"
+        "Use a bigger histogram",
+        "Accept it, since both patterns are clearly visible in the same charts and tables",
+        "Compare return rates for high and low prices within each category"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Category may be the confounder driving both price and returns. Splitting the comparison within categories shows whether price still matters once category is held fixed."
     },
     {
       "id": "c5",
       "question": "`orders['rating'].corr(orders['shipping_days'])` is computed while a quarter of the ratings are missing. Which statement is correct?",
       "options": [
-        "It raises an error",
         "It uses only rows where both values exist, so the number of rows used should be reported",
+        "It uses the mean to fill the gaps",
         "It treats missing ratings as 0",
-        "It uses the mean to fill the gaps"
+        "It raises an error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Pandas drops pairs with a missing value in the calculation. It does not fill them, so the result describes the rated orders only and the count should be stated."
     },
     {
       "id": "c6",
       "question": "`pd.crosstab(df['a'], df['b'], normalize='index')` returns a table in which each:",
       "options": [
+        "Cell is divided by the grand total",
         "Column sums to 1",
         "Row sums to 1",
-        "Cell is divided by the grand total",
         "Cell is a count"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`normalize=\"index\"` divides each row by its row total, so rows sum to 1. `normalize=\"columns\"` makes columns sum to 1 and `normalize=\"all\"` divides by the grand total."
     }
   ]

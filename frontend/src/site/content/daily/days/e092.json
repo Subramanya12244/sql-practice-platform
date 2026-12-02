@@ -116,24 +116,24 @@
       "id": "c1",
       "question": "A table has `amount numeric(10,2) CHECK (amount >= 0)` and no `NOT NULL`. What happens on `INSERT ... VALUES (NULL)` for amount?",
       "options": [
-        "It is rejected with SQLSTATE 23514",
         "It is accepted, because the CHECK condition is unknown and unknown passes",
-        "It is rejected with SQLSTATE 23502",
-        "It is stored as 0"
+        "It is rejected with SQLSTATE 23514",
+        "It is stored as 0",
+        "It is rejected with SQLSTATE 23502"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A CHECK fails only when its condition is false. `NULL >= 0` is NULL (unknown), so the row passes. Only `NOT NULL` (23502) rejects it."
     },
     {
       "id": "c2",
       "question": "Why does a staging table usually have all `text` columns?",
       "options": [
-        "Text is the fastest type in PostgreSQL",
-        "Any file content loads without a type error, so validation can be done and counted in SQL afterwards",
+        "PostgreSQL cannot store numbers read from CSV",
         "Text columns enforce uniqueness",
-        "PostgreSQL cannot store numbers read from CSV"
+        "Text is the fastest type in PostgreSQL",
+        "Any file content loads without a type error, so validation can be done and counted in SQL afterwards"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The point of staging is that landing cannot fail on dirty values. Typed columns would raise on the first bad value and roll back the whole statement."
     },
     {
@@ -142,8 +142,8 @@
       "options": [
         "The second load is rejected by the primary key",
         "Both rows are stored with different customer_id values, because nothing makes email unique",
-        "The second load updates the first row",
-        "PostgreSQL merges them"
+        "PostgreSQL merges them",
+        "The second load updates the first row"
       ],
       "answer": 1,
       "explanation": "The primary key is a generated number, so each insert gets a new one. Duplicates by business key are prevented only by `UNIQUE (email)`."
@@ -152,12 +152,12 @@
       "id": "c4",
       "question": "What does `SELECT sum(0.1::double precision) = 1 FROM generate_series(1, 10)` return?",
       "options": [
-        "`true`",
-        "`false`, because 0.1 has no exact binary form and the sum is slightly below 1",
+        "An error",
         "`NULL`",
-        "An error"
+        "`true`",
+        "`false`, because 0.1 has no exact binary form and the sum is slightly below 1"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Ten additions of the nearest double to 0.1 give 0.9999999999999999, not 1. With `numeric` the same query returns `true`."
     },
     {
@@ -165,9 +165,9 @@
       "question": "Which check on the text `2026-02-30` accepts it as a valid date?",
       "options": [
         "Casting it with `::date`",
-        "A regular expression for four digits, a dash, two digits, a dash and two digits",
+        "A regular expression for four digits, a dash, two digits, a dash and two digits, anchored at both ends of the text",
         "Neither: the cast raises `date/time field value out of range` and the pattern cannot know the calendar",
-        "Both accept it"
+        "The cast and the pattern both accept it"
       ],
       "answer": 2,
       "explanation": "The pattern only tests the shape, so it passes. The cast tests the calendar and raises an error that aborts the statement. Neither rejects the bad value cleanly, which is why dates are best checked row by row in Python."

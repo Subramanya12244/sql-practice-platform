@@ -8,8 +8,16 @@
  * - Anonymous visitors: `computeLocal` derives the same events from the browser's progress record.
  * Both are pure derivations of things the learner actually did; there are no seeded or sample values.
  * Keep the numbers here in step with 006_gamification.sql (a test checks they match).
+ *
+ * Days and streaks. The browser's numbers use the learner's local calendar day (lib/learnerDay.ts) and the one streak rule
+ * (`streakOf`: one missed day does not break a streak) over `Progress.activeDays`, so /achievements shows the same streak as
+ * the dashboard and the Daily page. The account's server side cannot follow yet: `gm_evaluate` (006_gamification.sql) awards the
+ * 7- and 30-day streak achievements from `xp_events` days in UTC with NO grace day, the daily XP bonus and the weekly leaderboard
+ * also use UTC days. For a signed-in learner an achievement can therefore unlock later than the streak shown here (a
+ * migration is needed to align it; none is made in this phase).
  */
 import type { Progress } from "./progress";
+import { STREAK_RULE, atLocalDay, dayKey, longestStreakOf, runsOf, shiftDay, streakOf } from "./learnerDay";
 
 export type EventKind = "sql" | "python" | "lesson" | "scenario" | "note" | "card" | "task" | "project" | "mock" | "track" | "day" | "achievement" | "mission";
 
@@ -75,8 +83,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: "python-explorer", name: "Python Explorer", description: "Pass your first Python exercise.", icon: "FileCode2", xp: 25, counter: "python", target: 1 },
   { id: "python-solver", name: "Python Problem Solver", description: "Pass 10 Python exercises.", icon: "Code2", xp: 100, counter: "python", target: 10 },
   { id: "first-project", name: "First Project Completed", description: "Complete a project in the Projects lab.", icon: "FolderCheck", xp: 100, counter: "project", target: 1 },
-  { id: "streak-7", name: "7-Day Streak", description: "Learn on 7 days in a row.", icon: "Flame", xp: 50, counter: "longestStreak", target: 7 },
-  { id: "streak-30", name: "30-Day Streak", description: "Learn on 30 days in a row.", icon: "Flame", xp: 200, counter: "longestStreak", target: 30 },
+  { id: "streak-7", name: "7-Day Streak", description: "Learn on 7 days in a row. One missed day does not break it.", icon: "Flame", xp: 50, counter: "longestStreak", target: 7 },
+  { id: "streak-30", name: "30-Day Streak", description: "Learn on 30 days in a row. One missed day does not break it.", icon: "Flame", xp: 200, counter: "longestStreak", target: 30 },
   { id: "de-explorer", name: "Data Engineering Explorer", description: "Read 10 data engineering topics.", icon: "Workflow", xp: 50, counter: "deNotes", target: 10 },
   { id: "mock-pass", name: "Interview Ready", description: "Pass a timed mock interview (60% or more solved).", icon: "Timer", xp: 50, counter: "mockPassed", target: 1 },
   { id: "track-done", name: "Track Finisher", description: "Read every topic in a data engineering track.", icon: "Medal", xp: 75, counter: "track", target: 1 },
@@ -97,33 +105,22 @@ export const MISSIONS: MissionDef[] = [
 
 export interface XpEvent { key: string; kind: EventKind; xp: number; at: string }
 
-/** Monday (UTC) of the week containing `day`. */
+/** Monday of the week containing the day key `day` (calendar arithmetic, no time zone). */
 export function weekStartOf(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   return d.toISOString().slice(0, 10);
 }
-const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const addDays = shiftDay;
 
-/** Longest run of consecutive days in a list of YYYY-MM-DD dates (duplicates ignored). */
+/** Longest streak in a list of YYYY-MM-DD dates: the one streak rule (see learnerDay.ts). */
 export function longestStreak(days: string[]): number {
-  const s = [...new Set(days)].sort();
-  let best = 0, run = 0, prev = "";
-  for (const d of s) {
-    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = d;
-  }
-  return best;
+  return longestStreakOf(days, STREAK_RULE);
 }
 
-/** Days ending on `today` (or yesterday, so a streak survives until tonight). */
+/** The current streak ending on `today`: the one streak rule (see learnerDay.ts). */
 export function currentStreak(days: string[], today: string): number {
-  const s = new Set(days);
-  let d = s.has(today) ? today : addDays(today, -1);
-  let n = 0;
-  while (s.has(d)) { n++; d = addDays(d, -1); }
-  return n;
+  return streakOf(days, today, STREAK_RULE);
 }
 
 export interface ProjectFacts { slug: string; completed: boolean; completedAt?: string; passedTasks: { id: string; at: string }[] }
@@ -147,7 +144,7 @@ export function computeLocal(p: Progress, opts: { projects?: ProjectFacts[]; deT
   }
   for (const [slug, at] of Object.entries(p.read ?? {})) add({ key: `note:${slug}`, kind: "note", xp: XP.note, at });
   for (const [day, keys] of Object.entries(p.reviews ?? {})) {
-    [...new Set(keys)].slice(0, XP.cardDailyCap).forEach((k) => add({ key: `card:${k}:${day}`, kind: "card", xp: XP.card, at: `${day}T12:00:00.000Z` }));
+    [...new Set(keys)].slice(0, XP.cardDailyCap).forEach((k) => add({ key: `card:${k}:${day}`, kind: "card", xp: XP.card, at: atLocalDay(day) }));
   }
   (p.mocks ?? []).forEach((m) => {
     const passed = m.total > 0 && m.solved / m.total >= XP.mockPassShare;
@@ -169,16 +166,16 @@ export function computeLocal(p: Progress, opts: { projects?: ProjectFacts[]; deT
   }
 
   const base = [...events.values()];
-  // One daily-activity bonus per day with at least one earning action.
-  const days = [...new Set(base.map((e) => e.at.slice(0, 10)).filter(Boolean))];
-  days.forEach((d) => add({ key: `day:${d}`, kind: "day", xp: XP.day, at: `${d}T00:00:00.000Z` }));
+  // One daily-activity bonus per day (the learner's local day) with at least one earning action.
+  const days = [...new Set(base.map((e) => dayKey(e.at)).filter(Boolean))];
+  days.forEach((d) => add({ key: `day:${d}`, kind: "day", xp: XP.day, at: atLocalDay(d, "00:00:00.000") }));
 
   const count = (k: EventKind) => base.filter((e) => e.kind === k).length;
   const counters: Counters = {
     sql: count("sql"), python: count("python"), lesson: count("lesson"), scenario: count("scenario"), note: count("note"),
     card: count("card"), task: count("task"), project: count("project"), mock: count("mock"),
     mockPassed: (p.mocks ?? []).filter((m) => m.total > 0 && m.solved / m.total >= XP.mockPassShare).length,
-    track: tracksDone, deNotes, longestStreak: longestStreak(days),
+    track: tracksDone, deNotes, longestStreak: longestStreakOf(p.activeDays, STREAK_RULE),
   };
 
   // Achievements: unlocked when the counter reaches the target; dated by the event that got it there.
@@ -195,9 +192,8 @@ export function computeLocal(p: Progress, opts: { projects?: ProjectFacts[]; deT
     let unlockedAt: string | null = null;
     if (unlocked) {
       if (a.counter === "longestStreak") {
-        const s = [...days].sort();
-        let run = 0, prev = "";
-        for (const d of s) { run = prev && addDays(prev, 1) === d ? run + 1 : 1; prev = d; if (run >= a.target) { unlockedAt = `${d}T23:59:59.000Z`; break; } }
+        const hit = runsOf(p.activeDays, STREAK_RULE).find((r) => r.run >= a.target);
+        unlockedAt = hit ? atLocalDay(hit.day, "23:59:59.000") : null;
       } else unlockedAt = datesFor(a.counter)[a.target - 1] ?? null;
     }
     return { ...a, value, unlocked, unlockedAt };
@@ -207,7 +203,7 @@ export function computeLocal(p: Progress, opts: { projects?: ProjectFacts[]; deT
   // Missions: rewarded once per period when the period's count reaches the target.
   for (const key of completedMissionKeys(base)) {
     const start = key.split(":")[2];
-    add({ key, kind: "mission", xp: MISSIONS.find((m) => m.id === key.split(":")[1])!.xp, at: `${start}T23:59:59.000Z` });
+    add({ key, kind: "mission", xp: MISSIONS.find((m) => m.id === key.split(":")[1])!.xp, at: atLocalDay(start, "23:59:59.000") });
   }
 
   const all = [...events.values()];
@@ -217,14 +213,14 @@ export function computeLocal(p: Progress, opts: { projects?: ProjectFacts[]; deT
 }
 
 /** XP gained since `since` (inclusive), for weekly/monthly views. */
-export const xpSince = (events: XpEvent[], since: string) => events.filter((e) => e.at.slice(0, 10) >= since).reduce((s, e) => s + e.xp, 0);
+export const xpSince = (events: XpEvent[], since: string) => events.filter((e) => dayKey(e.at) >= since).reduce((s, e) => s + e.xp, 0);
 
 const BASE_KINDS = (e: Pick<XpEvent, "kind">) => !["achievement", "mission", "day"].includes(e.kind);
 
 function dayCounts(events: Pick<XpEvent, "kind" | "at">[]) {
   const byDay = new Map<string, Record<string, number>>();
   for (const e of events.filter(BASE_KINDS)) {
-    const d = e.at.slice(0, 10);
+    const d = dayKey(e.at);
     const m = byDay.get(d) ?? {};
     m[e.kind] = (m[e.kind] ?? 0) + 1;
     byDay.set(d, m);
@@ -255,7 +251,7 @@ export function completedMissionKeys(events: Pick<XpEvent, "kind" | "at">[]): st
   return out.sort();
 }
 
-/** Today's and this week's missions with progress. Daily missions reset at 00:00 UTC, weekly on Monday. */
+/** Today's and this week's missions with progress. In the browser they reset at the learner's local midnight, weekly on Monday. */
 export function missionProgress(events: Pick<XpEvent, "kind" | "at">[], today: string) {
   const byDay = dayCounts(events);
   return MISSIONS.map((m) => {
@@ -265,5 +261,5 @@ export function missionProgress(events: Pick<XpEvent, "kind" | "at">[], today: s
   });
 }
 
-/** Distinct UTC days with at least one earning action. */
-export const earningDays = (events: Pick<XpEvent, "kind" | "at">[]) => [...new Set(events.filter(BASE_KINDS).map((e) => e.at.slice(0, 10)))].sort();
+/** Distinct days (the learner's local day) with at least one earning action. Not used for the streak: see `streakOf`. */
+export const earningDays = (events: Pick<XpEvent, "kind" | "at">[]) => [...new Set(events.filter(BASE_KINDS).map((e) => dayKey(e.at)))].sort();

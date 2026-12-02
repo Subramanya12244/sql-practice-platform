@@ -126,24 +126,24 @@
       "id": "c1",
       "question": "Which sentence is an insight, not only an observation?",
       "options": [
-        "Spain revenue was 16,642.50.",
         "Spain grew 62.6% against 68.1% for the UK.",
-        "Spain is a market.",
-        "Please see the chart."
+        "Spain revenue was 16,642.50 across all orders in the period.",
+        "Please see the chart.",
+        "Spain is a market."
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "An insight adds a comparison to a number. The first is an observation, and the last two have no number."
     },
     {
       "id": "c2",
       "question": "Why state the assumption next to a scenario figure?",
       "options": [
+        "To avoid a recommendation",
         "To make the slide longer",
         "So the reader can judge and challenge the estimate",
-        "Because scenarios are exact",
-        "To avoid a recommendation"
+        "Because scenarios are exact predictions of the outcome"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A scenario is an estimate under an assumption. Showing the assumption lets the reader decide whether it is reasonable and keeps the claim honest."
     },
     {
@@ -163,23 +163,23 @@
       "question": "Which caveat usually belongs next to the recommendation?",
       "options": [
         "Every limitation found",
-        "The one or two that could change the decision",
         "None",
-        "Only the ones about formatting"
+        "Only the ones about formatting and chart colours",
+        "The one or two that could change the decision"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Caveats that could change the reading go with the recommendation; the rest belong in an appendix. A long list on the first slide buries the message."
     },
     {
       "id": "c5",
       "question": "With 83 orders in the UK and a threshold of 100, what should the analyst do?",
       "options": [
-        "Remove the UK",
         "Flag the UK comparison as indicative",
-        "Double the UK revenue",
+        "Remove the UK",
+        "Double the UK revenue so that it matches the other countries",
         "Ignore it"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Small groups can change a lot from a few orders. State the limit and present the difference with caution; do not delete the data."
     }
   ],

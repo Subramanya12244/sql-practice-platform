@@ -129,24 +129,24 @@
       "id": "c1",
       "question": "What does `=IFS(B2>=80,\"B\", B2>=90,\"A\", TRUE,\"C\")` return when B2 is 95?",
       "options": [
-        "A",
         "B",
-        "C",
-        "#N/A"
+        "A",
+        "#N/A",
+        "C"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "IFS returns the value of the first true test, and B2>=80 is true for 95 and is listed first. Test order matters, so the highest threshold must come first. #N/A would appear only if no test were true."
     },
     {
       "id": "c2",
       "question": "What does `=ROUND(-2.5,0)` return in Excel?",
       "options": [
-        "-2",
-        "-3",
+        "0",
         "-2.5",
-        "0"
+        "-2",
+        "-3"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Excel rounds halves away from zero, so -2.5 becomes -3. Python's round(-2.5) returns -2, because Python rounds halves to the nearest even number; that is the common wrong answer."
     },
     {
@@ -155,8 +155,8 @@
       "options": [
         "=B4*F1",
         "=B4*F3",
-        "=B2*F3",
-        "=B4*$F$1"
+        "=B4*$F$1",
+        "=B2*F3"
       ],
       "answer": 1,
       "explanation": "Both references are relative, so both move down two rows: B2 becomes B4 and F1 becomes F3. Only a $ keeps a reference fixed."
@@ -165,24 +165,24 @@
       "id": "c4",
       "question": "Which formula correctly tests that Qty is at least 5 and Region is North?",
       "options": [
-        "=IF(C2>=5 AND A2=\"North\",1,0)",
+        "=IF(C2>=5 AND A2=\"North\",\"Yes\",\"No\")",
+        "=IF(C2>=5, A2=\"North\",1,0)",
         "=IF(AND(C2>=5, A2=\"North\"),1,0)",
-        "=IF(5<=C2=\"North\",1,0)",
-        "=IF(C2>=5, A2=\"North\",1,0)"
+        "=IF(5<=C2=\"North\",1,0)"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "AND takes each test as a separate argument. The first and third are not valid syntax, and the fourth treats the second test as the value for TRUE rather than combining the tests."
     },
     {
       "id": "c5",
       "question": "A cell contains `=SUMM(B2:B6)`. What does it show?",
       "options": [
-        "#NAME?",
         "#REF!",
+        "#NAME?",
         "#VALUE!",
         "0"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Excel does not recognise SUMM as a function, which gives #NAME?. #REF! is for deleted references and #VALUE! for wrong types; a typo never silently returns 0."
     }
   ]

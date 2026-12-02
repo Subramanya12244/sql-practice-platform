@@ -128,24 +128,24 @@
       "id": "c1",
       "question": "Two-sum is solved with a loop inside a loop in `O(n^2)`. Which change gives `O(n)`?",
       "options": [
-        "Store the values already seen in a dict or set and look up the complement",
-        "Sort the list first and use two loops",
+        "Use a list for membership tests",
         "Use recursion",
-        "Use a list for membership tests"
+        "Sort the list first and use two loops",
+        "Store the values already seen in a dict or set and look up the complement"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A dict or set lookup is constant on average, so one pass suffices. `x in list` is itself linear, so a list would not help."
     },
     {
       "id": "c2",
       "question": "What does `gen = (x * 2 for x in range(3)); list(gen); list(gen)` return for the second `list(gen)`?",
       "options": [
-        "[]",
+        "[0]",
         "[0, 2, 4]",
-        "An error",
-        "[0]"
+        "[]",
+        "An error"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A generator can be consumed only once. After the first list() it is exhausted, so the second call returns an empty list."
     },
     {
@@ -153,8 +153,8 @@
       "question": "Why is `def add(x, seen=[])` risky?",
       "options": [
         "The default list is created once and shared across calls",
-        "Lists cannot be default arguments",
         "It is slower",
+        "Lists cannot be default arguments, because they are mutable objects",
         "It raises a SyntaxError"
       ],
       "answer": 0,
@@ -164,24 +164,24 @@
       "id": "c4",
       "question": "A job must read a file larger than memory and count rows per country. Which approach is right?",
       "options": [
-        "Iterate the file line by line and update a dictionary of counts",
         "Call `f.read().split('\\n')`",
-        "Use `readlines()` and then count",
-        "Convert the file into a list of dicts first"
+        "Convert the file into a list of dicts first",
+        "Use `readlines()` and then count the entries per country in the list",
+        "Iterate the file line by line and update a dictionary of counts"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Iterating the file object is lazy and keeps one line in memory, and the counts dictionary is as large as the number of countries. The other options load the whole file."
     },
     {
       "id": "c5",
       "question": "In a retry helper, why catch `ConnectionError` rather than `Exception`?",
       "options": [
+        "Retrying is only valid for exceptions raised by the standard library itself",
         "Programming errors should surface immediately instead of being retried",
-        "Exception cannot be caught",
         "ConnectionError is faster",
-        "Retrying is only valid for exceptions"
+        "Exception cannot be caught"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Retrying a bug such as a KeyError wastes time and hides the problem. Retry only the failures that are plausibly temporary."
     }
   ]

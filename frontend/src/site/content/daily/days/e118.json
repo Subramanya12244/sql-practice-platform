@@ -128,8 +128,8 @@
       "options": [
         "It makes charts prettier",
         "It selects a backend that draws to files and needs no display",
-        "It enables saving to PNG only",
-        "It speeds up plotting"
+        "It speeds up plotting",
+        "It enables saving to PNG only, because other formats need a display"
       ],
       "answer": 1,
       "explanation": "A server has no display. The Agg backend renders into memory and files, so the job works headlessly. It does not change how the chart looks."
@@ -139,21 +139,21 @@
       "question": "`ax.bar(runs, loaded)` followed by `ax.bar(runs, rejected)` with no `bottom=`. What do you see?",
       "options": [
         "Stacked bars",
+        "Side by side bars",
         "The rejected bars drawn over the loaded bars from zero",
-        "An error",
-        "Side by side bars"
+        "An error"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Both series start at zero, so the second is drawn on top of the first and may hide it. Stacking needs `bottom=loaded`."
     },
     {
       "id": "c3",
       "question": "After drawing 10 runs as stacked loaded and rejected bars, what does `len(ax.patches)` return?",
       "options": [
-        "10",
+        "0",
         "20",
-        "2",
-        "0"
+        "10",
+        "2"
       ],
       "answer": 1,
       "explanation": "Each bar is one patch and there are two series of ten bars. It counts bars, which makes it useful for tests."
@@ -162,24 +162,24 @@
       "id": "c4",
       "question": "A job draws 500 charts in a loop and never calls `plt.close`. What is the problem?",
       "options": [
-        "Nothing, figures are freed automatically",
-        "Figures stay in memory until closed, so memory grows and Matplotlib warns",
+        "Nothing, figures are freed automatically as soon as the loop moves to the next chart",
+        "The files are empty",
         "The charts overwrite each other",
-        "The files are empty"
+        "Figures stay in memory until closed, so memory grows and Matplotlib warns"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Matplotlib keeps figures alive in a registry until you close them. Close each figure after saving."
     },
     {
       "id": "c5",
       "question": "What is the best way to test that a chart shows the right numbers?",
       "options": [
-        "Look at it",
         "Compute the data in a plain function and assert on it, then check the drawn artists' properties",
-        "Check the file size",
-        "Count the colours"
+        "Count the colours",
+        "Look at it",
+        "Check the file size"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The numbers are ordinary Python values and can be tested exactly. A chart can look fine while showing a wrongly filtered or sorted series."
     }
   ],

@@ -124,36 +124,36 @@
       "id": "c1",
       "question": "A table has 80 million rows and you need one total per month. Where should the grouping happen and why?",
       "options": [
+        "In pandas, because pandas is more flexible than SQL for any dataset size",
         "In SQL, because the result is tiny compared with the input",
-        "In pandas, because pandas is more flexible",
-        "It makes no difference",
-        "In pandas, because SQL cannot group by month"
+        "In pandas, because SQL cannot group by month",
+        "It makes no difference"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "An aggregation reduces data, so doing it near the data avoids moving 80 million rows. SQL can group by month, and pandas would need all the rows in memory."
     },
     {
       "id": "c2",
       "question": "Which operation is NOT correctly done by combining per-chunk results?",
       "options": [
-        "Median of the whole column",
-        "Sum",
+        "Maximum",
         "Count of rows",
-        "Maximum"
+        "Sum of the values in every chunk",
+        "Median of the whole column"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Sums, counts and extremes combine across chunks. The median of chunk medians is not the overall median, so a median needs all the data (or a database computation)."
     },
     {
       "id": "c3",
       "question": "`SELECT * FROM sales` followed by `df[df['amount'] > 60]` returns the same rows as `SELECT * FROM sales WHERE amount > 60`. Why prefer the second?",
       "options": [
-        "It moves fewer rows to Python, with the same result",
         "It returns more columns",
-        "It always runs faster than any pandas code",
+        "It always runs faster than any pandas code, whatever the data size",
+        "It moves fewer rows to Python, with the same result",
         "It avoids needing a connection"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The result is the same, but with the WHERE the database sends only the rows that are needed. 'Always faster' is a claim you should measure instead of assume."
     },
     {
@@ -161,9 +161,9 @@
       "question": "Which statement about pandas and large data is the most accurate?",
       "options": [
         "There is no universal row count; it depends on columns, operations and memory, so measure",
-        "pandas fails above one million rows",
         "pandas can always handle any file",
-        "Memory use equals the file size exactly"
+        "Memory use equals the file size exactly",
+        "pandas fails above one million rows"
       ],
       "answer": 0,
       "explanation": "Memory use depends on the number and types of columns and on intermediate copies. Test on a sample and reduce the data in the database when needed."
@@ -172,12 +172,12 @@
       "id": "c5",
       "question": "Window `SUM(x) OVER (PARTITION BY g)` and pandas `groupby('g')['x'].transform('sum')` both return a result with how many rows?",
       "options": [
-        "The same number as the input, one per row",
         "One per group",
-        "One row in total",
-        "Zero until you aggregate"
+        "The same number as the input, one per row",
+        "Zero until you aggregate the result with a second call",
+        "One row in total"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Both attach the group total to every input row, so they do not reduce data. For reducing, use GROUP BY or groupby.agg."
     }
   ]

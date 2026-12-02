@@ -122,34 +122,34 @@
       "id": "c1",
       "question": "Two visuals have x ranges 0 to 100 and 100 to 200 and the same y range. Do they overlap?",
       "options": [
+        "Yes, if heights are equal",
         "Yes, they share the x value 100",
         "No, they only touch at an edge",
-        "Yes, if heights are equal",
         "Only in the phone layout"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Rectangles overlap only if they share area on both axes. Touching edges have no area in common, so the strict inequality in the test returns False."
     },
     {
       "id": "c2",
       "question": "What contrast ratio does WCAG ask for as a minimum for normal text?",
       "options": [
-        "2.0",
-        "3.0",
         "4.5",
-        "21"
+        "3.0",
+        "21",
+        "2.0"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "4.5 is the minimum for normal text; 3.0 is used for large text and graphics. 21 is the maximum, black on white."
     },
     {
       "id": "c3",
       "question": "Which change gives a page a clearer visual hierarchy?",
       "options": [
-        "Make every visual the same size",
+        "Move the slicers to random corners",
         "Give the key trend the largest area and one accent colour",
-        "Use a different bright colour for each visual",
-        "Move the slicers to random corners"
+        "Use a different bright colour for each visual so that every one of them stands out",
+        "Make every visual the same size"
       ],
       "answer": 1,
       "explanation": "Hierarchy comes from size, position, colour contrast and grouping. Equal size and many colours remove the entry point."
@@ -158,24 +158,24 @@
       "id": "c4",
       "question": "A phone layout in Power BI Desktop:",
       "options": [
-        "Copies the visuals into a second report",
-        "Rearranges the same page's visuals for a narrow screen, sharing measures and filters",
         "Is created automatically for every page",
-        "Only supports cards"
+        "Only supports cards",
+        "Copies the visuals into a second report",
+        "Rearranges the same page's visuals for a narrow screen, sharing measures and filters"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The phone layout shows the same visuals, so data and filters are shared, but the author must place them. A page without one is shown as the scaled desktop page."
     },
     {
       "id": "c5",
       "question": "What is the problem with #F2C811 (yellow) on a white background?",
       "options": [
-        "Yellow is not allowed in themes",
-        "Its contrast with white is about 1.6, which is low even for marks and far too low for text",
         "It prints in grey",
-        "It cannot be exported"
+        "Yellow is not allowed in themes",
+        "It cannot be exported",
+        "Its contrast with white is about 1.6, which is low even for marks and far too low for text"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Marks should reach about 3.0 and small text 4.5; the yellow, at about 1.6 on white, misses both, so it needs a darker background or a darker colour."
     }
   ],

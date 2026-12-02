@@ -133,60 +133,60 @@
       "id": "c1",
       "question": "What does `plt.subplots(1, 3)` return as its second value?",
       "options": [
-        "A one-dimensional array of 3 axes",
+        "A list of 3 figures",
+        "A 3-by-1 two-dimensional array of axes",
         "A single axes",
-        "A 3-by-1 two-dimensional array",
-        "A list of 3 figures"
+        "A one-dimensional array of 3 axes"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A single row of three panels gives a 1-D array; use axes[i]. A 2-D index would fail with IndexError."
     },
     {
       "id": "c2",
       "question": "Why use `sharey=True` for small multiples?",
       "options": [
+        "To join the lines into one",
         "So panels share one scale and heights can be compared",
-        "To make plots render faster",
         "To hide the titles",
-        "To join the lines into one"
+        "To make plots render faster"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Shared scale makes heights comparable. Independent scales can make a small category look as big as a large one."
     },
     {
       "id": "c3",
       "question": "What is the effect of `plt.style.use('ggplot')` in a notebook?",
       "options": [
-        "It changes the defaults for every chart drawn afterwards",
-        "It changes only the next chart",
         "It changes only existing charts",
-        "Nothing until `plt.show()`"
+        "It changes only the next chart",
+        "Nothing until `plt.show()`",
+        "It changes the defaults for every chart drawn afterwards"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The style stays active until changed. A `with plt.style.context(...)` block limits it."
     },
     {
       "id": "c4",
       "question": "In `ax.annotate('Peak', xy=(7, 2500), xytext=(8, 2800), arrowprops={'arrowstyle': '->'})`, what does `xy` mean?",
       "options": [
+        "The arrow colour",
+        "Where the label text is placed in the figure",
         "The point the arrow points at",
-        "Where the text sits",
-        "The figure size",
-        "The arrow colour"
+        "The figure size"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "xy is the data point being described; xytext is where the text is placed."
     },
     {
       "id": "c5",
       "question": "A loop saves 200 charts with `fig.savefig` and never calls `plt.close(fig)`. What happens?",
       "options": [
-        "Matplotlib keeps every figure open, warns after 20 and uses more memory",
         "Each file is overwritten by the next",
-        "The files are saved empty",
-        "Nothing, matplotlib frees figures after savefig"
+        "Matplotlib keeps every figure open, warns after 20 and uses more memory",
+        "Nothing, because matplotlib frees each figure automatically right after savefig returns",
+        "The files are saved empty"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Figures stay registered with pyplot until closed. savefig does not release them, so call plt.close(fig)."
     }
   ]

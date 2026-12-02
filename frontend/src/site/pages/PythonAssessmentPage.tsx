@@ -219,7 +219,7 @@ function Running({ active, left, onUpdate, onFinish }: { active: Active; left: n
                 {(msg.visible || msg.hidden) && (
                   <ul className="mt-1 space-y-0.5 text-xs" aria-label="Test results">
                     {msg.visible && <li>Visible examples: {msg.visible[0]} of {msg.visible[1]} passed</li>}
-                    {msg.hidden && <li>Hidden edge cases: {msg.hidden[0]} of {msg.hidden[1]} passed (their inputs stay hidden until you finish)</li>}
+                    {msg.hidden && <li>Hidden edge cases: {msg.hidden[0]} of {msg.hidden[1]} passed (their inputs are not shown)</li>}
                   </ul>
                 )}
               </div>

@@ -137,12 +137,12 @@
       "id": "c2",
       "question": "Why is a hypothesis tree written before running queries?",
       "options": [
-        "So that all causes are tested, not just the first plausible one",
-        "Because SQL requires it",
         "To make the analysis longer",
-        "To avoid comparing periods"
+        "Because SQL requires it",
+        "To avoid comparing periods",
+        "So that all causes are tested, not just the first plausible one"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A tree that is mutually exclusive and collectively exhaustive prevents confirmation bias: every branch gets a test and a verdict."
     },
     {
@@ -151,8 +151,8 @@
       "options": [
         "COUNT(DISTINCT o.order_id)",
         "COUNT(*)",
-        "COUNT(od.product_id)",
-        "SUM(od.quantity)"
+        "SUM(od.quantity) per order line",
+        "COUNT(od.product_id)"
       ],
       "answer": 0,
       "explanation": "After the join there is one row per order line, so COUNT(*) and COUNT(od.product_id) count lines, and SUM(quantity) counts units."
@@ -161,24 +161,24 @@
       "id": "c4",
       "question": "A category lost most of the revenue, and the analysis shows nothing else. Which recommendation is best supported?",
       "options": [
-        "Investigate customers and orders behind that category before deciding on any action",
         "Cut prices on all products",
-        "Drop the category",
-        "No action, it is seasonal"
+        "No action, it is seasonal",
+        "Investigate customers and orders behind that category before deciding on any action",
+        "Drop the category"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The data shows where the money went, not why. Acting on prices or the category before the cause is known risks fixing the wrong thing."
     },
     {
       "id": "c5",
       "question": "Revenue changes by -500: the orders effect is -200 and the AOV effect is computed with the new order count. What is the AOV effect?",
       "options": [
-        "-300",
         "-700",
-        "300",
-        "-500"
+        "-300",
+        "-500",
+        "300"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The two effects must add up to the total change: -200 + x = -500, so x = -300. This is the check for a correct decomposition."
     }
   ]

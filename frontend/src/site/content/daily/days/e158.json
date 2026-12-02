@@ -130,10 +130,10 @@
       "id": "c1",
       "question": "A @daily DAG has start_date 1 January and is unpaused at 12:00 on 1 January. When does its first run start, and what is its logical date?",
       "options": [
-        "12:00 on 1 January, logical date 1 January",
+        "Never",
         "After midnight on 2 January, logical date 1 January",
         "After midnight on 2 January, logical date 2 January",
-        "Never"
+        "12:00 on 1 January, logical date 1 January"
       ],
       "answer": 1,
       "explanation": "The run for an interval starts after the interval ends, and its logical date is the interval's start. Midnight on 2 January closes the 1 January interval."
@@ -142,24 +142,24 @@
       "id": "c2",
       "question": "The DAG is switched on at 06:00 on 4 January with start_date 1 January, @daily and catchup=False. Which logical dates run?",
       "options": [
+        "None",
         "1, 2 and 3 January",
-        "Only 3 January",
         "Only 4 January",
-        "None"
+        "Only 3 January"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without catchup only the latest finished interval, 3 January, runs. 4 January is still open and 1 and 2 January are skipped."
     },
     {
       "id": "c3",
       "question": "Which start_date is a mistake?",
       "options": [
+        "A fixed date in the past",
         "datetime(2025, 1, 1)",
         "datetime.now()",
-        "datetime(2024, 12, 31)",
-        "A fixed date in the past"
+        "datetime(2024, 12, 31)"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A moving start date moves the first interval with it, so it never completes. Use a fixed date."
     },
     {
@@ -179,8 +179,8 @@
       "question": "The model says intervals(datetime(2025,1,1), '@weekly', datetime(2025,1,20)) starts on 5 and 12 January. Why not 1 January?",
       "options": [
         "Weeks start on Sunday boundaries, and the first boundary after the start date is 5 January",
-        "Weekly DAGs skip the first week",
         "1 January is a holiday",
+        "Weekly DAGs skip the first week",
         "The model is wrong"
       ],
       "answer": 0,

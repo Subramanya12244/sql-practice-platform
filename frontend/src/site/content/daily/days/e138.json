@@ -126,24 +126,24 @@
       "id": "c1",
       "question": "A file is named `checks.py` and contains `def test_amount():`. You run `python -m pytest -q`. What happens by default?",
       "options": [
+        "pytest raises an import error",
         "The test runs and passes",
         "No tests are collected because the file name does not match test_*.py",
-        "pytest raises an import error",
-        "pytest runs every file in the folder"
+        "pytest runs every file in the folder and reports the test in checks.py as passed"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "By default pytest only collects files named `test_*.py` or `*_test.py`. `checks.py` matches neither, so the function inside is never run and pytest reports that no tests ran, which looks like success to a careless reader."
     },
     {
       "id": "c2",
       "question": "Which test best checks that a transform does not silently turn bad input into zero?",
       "options": [
+        "assert isinstance(clean_amount('5'), int) and clean_amount('5') == 5",
         "assert clean_amount('0') == 0",
         "with pytest.raises(ValueError): clean_amount('abc')",
-        "assert clean_amount('abc') == 0",
-        "assert isinstance(clean_amount('5'), int)"
+        "assert clean_amount('abc') == 0"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The raises test passes only if bad input stops with an exception. Asserting that bad input gives 0 would lock in the silent coercion, and the other options never feed bad input."
     },
     {
@@ -151,20 +151,20 @@
       "question": "Why does an integration test of a pipeline use `tmp_path` or an in-memory database?",
       "options": [
         "It makes the test faster than unit tests",
-        "Each run starts from an empty, private database, so results do not depend on earlier data",
+        "It avoids writing assertions",
         "pytest requires it",
-        "It avoids writing assertions"
+        "Each run starts from an empty, private database, so results do not depend on earlier data"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A fresh private store makes the test repeatable and keeps it from touching real data. Speed is a side effect, and nothing requires it; assertions are still needed."
     },
     {
       "id": "c4",
       "question": "A parametrized test has 6 cases and the file has 2 other tests, all passing. What does `pytest -q` report?",
       "options": [
-        "3 passed",
-        "8 passed",
         "6 passed",
+        "8 passed",
+        "3 passed",
         "2 passed"
       ],
       "answer": 1,
@@ -174,12 +174,12 @@
       "id": "c5",
       "question": "In the browser harness, a test function contains `assert clean_amount('2.5') == 25`. The function correctly returns 250. What should you change?",
       "options": [
-        "The function, to return 25",
         "The test, because the expected value is wrong",
-        "The harness",
-        "Nothing; a failing test is fine"
+        "Nothing; a failing test is fine",
+        "The function, so that it returns 25 and the test passes again",
+        "The harness"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "2.5 is 250 cents, so the function is right and the test states the wrong specification. Change the test deliberately; changing the function to satisfy a wrong test introduces a bug."
     }
   ],

@@ -98,22 +98,22 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nimport numpy as np\na = np.array([1, 2, 3])\nb = np.array([10, 20, 30])\nprint((a * b).tolist())\n```",
       "options": [
-        "[10, 40, 90]",
         "[140]",
-        "[1, 2, 3, 10, 20, 30]",
-        "[11, 22, 33]"
+        "[11, 22, 33]",
+        "[10, 40, 90]",
+        "[1, 2, 3, 10, 20, 30]"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "`*` multiplies element by element: 1*10, 2*20, 3*30. `[140]` would be the dot product, and the joined list is what `+` does on plain lists, not arrays."
     },
     {
       "id": "c2",
       "question": "Which pair of shapes can be broadcast together?",
       "options": [
-        "(3, 4) and (3,)",
-        "(3, 4) and (4,)",
         "(2, 3) and (3, 2)",
-        "(5,) and (4,)"
+        "(3, 4) and (4,)",
+        "(5,) and (4,)",
+        "(3, 4) and (3,)"
       ],
       "answer": 1,
       "explanation": "Shapes are compared from the last dimension: 4 and 4 match, and the missing leading dimension is stretched. `(3, 4)` with `(3,)` compares 4 with 3, which is neither equal nor 1, so it fails, and so do the other two pairs."
@@ -122,34 +122,34 @@
       "id": "c3",
       "question": "What is the shape of the result of `np.array([1, 2, 3])[:, None] + np.array([10, 20])`?",
       "options": [
-        "(3,)",
-        "(2,)",
         "(3, 2)",
-        "(2, 3)"
+        "(2, 3)",
+        "(3,)",
+        "(2,)"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "The first operand becomes shape `(3, 1)` and the second is `(2,)`. Broadcasting stretches the 1 to 2 and the missing leading dimension to 3, giving a table of 3 rows and 2 columns."
     },
     {
       "id": "c4",
       "question": "What does this print?\n\n```python\nimport numpy as np\nprint(np.where(np.array([3, 8, 5]) > 4, 1, 0).tolist())\n```",
       "options": [
-        "[False, True, True]",
         "[0, 1, 1]",
-        "[8, 5]",
-        "[1, 2]"
+        "[1, 2]",
+        "[False, True, True]",
+        "[8, 5]"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`np.where` takes 1 where the condition is true and 0 where it is false. The condition alone would give the booleans, and `[8, 5]` is what mask indexing returns."
     },
     {
       "id": "c5",
       "question": "What does this print?\n\n```python\nimport numpy as np\nprint((np.array([4, 6]) / 2).tolist())\n```",
       "options": [
-        "[2, 3]",
+        "[8, 12]",
         "[2.0, 3.0]",
         "[2.0, 3]",
-        "[8, 12]"
+        "[2, 3], because the values divide evenly"
       ],
       "answer": 1,
       "explanation": "True division with `/` always produces floats, even when the result is a whole number, so the values print as `2.0` and `3.0`. Floor division `//` would keep integers."
@@ -158,12 +158,12 @@
       "id": "c6",
       "question": "A learner subtracts per-row averages `m` of shape `(3,)` from a table of shape `(3, 4)` using `t - m` and gets a ValueError. What is the correct fix?",
       "options": [
+        "Use `t - m.size`",
         "Transpose the table with `t.T - m`",
         "Use `t - m[:, None]`",
-        "Convert `m` to a list",
-        "Use `t - m.size`"
+        "Convert `m` to a list"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The per-row values must line up with axis 0, so they need shape `(3, 1)`; `m[:, None]` adds that axis. Transposing would work only by changing the result's shape, and a list or a single number would not give one value per row."
     }
   ]

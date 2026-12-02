@@ -129,60 +129,60 @@
       "id": "c2",
       "question": "Which is the correct way to define two CTEs?",
       "options": [
-        "WITH a AS (...) WITH b AS (...) SELECT ...",
         "WITH a AS (...), b AS (...) SELECT ...",
-        "WITH a AS (...); WITH b AS (...); SELECT ...",
-        "WITH a, b AS (...) SELECT ..."
+        "WITH a AS (...) WITH b AS (...) SELECT ...",
+        "WITH a, b AS (...) SELECT ...",
+        "WITH a AS (...); WITH b AS (...); SELECT ..."
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "WITH is written once, and the CTEs are separated by commas. A semicolon would end the statement, which would make the first CTE disappear."
     },
     {
       "id": "c3",
       "question": "A learner runs `WITH big AS (SELECT * FROM orders WHERE freight > 150) SELECT COUNT(*) FROM big;` and then, as a separate statement, `SELECT COUNT(*) FROM big;`. What happens with the second?",
       "options": [
+        "It returns 0",
         "It returns the same count",
         "It fails, because the CTE exists only for the statement it belongs to",
-        "It returns 0",
         "It returns the count of all orders"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A CTE is temporary and exists for one statement only. In the second statement `big` is not a table or view, so PostgreSQL reports that the relation does not exist."
     },
     {
       "id": "c4",
       "question": "In `WITH a AS (SELECT 1 AS x), b AS (SELECT x + 1 AS y FROM a) SELECT x, y FROM a, b`, what is the result?",
       "options": [
-        "x = 1, y = 2",
         "x = 2, y = 1",
-        "An error, because b uses a",
-        "Two rows"
+        "Two rows",
+        "x = 1, y = 2",
+        "An error, because b uses a"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A later CTE may use an earlier one, so b reads a and computes 1 + 1 = 2. The main query cross-joins two one-row results, so there is one row: x = 1, y = 2. The reverse order (a using b) would fail."
     },
     {
       "id": "c5",
       "question": "Which statement is the best description of a CTE in PostgreSQL 16?",
       "options": [
-        "A stored table that other sessions can read",
-        "A named temporary result for one statement, written mainly to make queries readable",
         "A faster kind of subquery that always runs once",
-        "A kind of index"
+        "A stored table that other sessions can read",
+        "A kind of index",
+        "A named temporary result for one statement, written mainly to make queries readable"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A CTE is a named, temporary result for one statement. Since PostgreSQL 12 a CTE used once is optimised like a subquery, so it is a readability tool, not a guaranteed speed-up, and it is not stored."
     },
     {
       "id": "c6",
       "question": "Why can a correlated condition such as `WHERE p2.category_id = p.category_id` not be moved into a CTE that is defined before the main query?",
       "options": [
-        "CTEs may not contain WHERE",
         "A CTE is evaluated on its own and cannot see columns of the main query",
-        "CTEs may only contain aggregates",
-        "CTEs cannot use aliases"
+        "CTEs cannot use aliases",
+        "CTEs may not contain WHERE",
+        "CTEs may only contain aggregates"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A CTE is a separate named query. It cannot refer to the alias p of the main query, so correlation must stay in a correlated subquery (or be rewritten as a join with an aggregated CTE, as in the stretch exercise)."
     }
   ]

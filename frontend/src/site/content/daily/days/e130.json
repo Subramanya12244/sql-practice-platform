@@ -122,22 +122,22 @@
       "id": "c1",
       "question": "The scheduler stopped and no run started for two days. Which check detects it?",
       "options": [
-        "The failed run counter",
-        "Freshness: now minus the newest loaded timestamp",
+        "Throughput",
+        "The failed run counter, because the scheduler logs each failure",
         "Quarantine rate",
-        "Throughput"
+        "Freshness: now minus the newest loaded timestamp"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Nothing ran, so no run failed and no run has a rate. Only freshness, measured from the data or the last successful run, grows and fires."
     },
     {
       "id": "c2",
       "question": "Why compare a run with the median of recent runs instead of using a fixed row threshold?",
       "options": [
-        "It is easier",
-        "The baseline follows normal level changes, and 60 rows can be a collapse on a day that normally has 1,000",
         "The median is always larger",
-        "It avoids a table"
+        "The baseline follows normal level changes, and 60 rows can be a collapse on a day that normally has 1,000",
+        "It avoids a table",
+        "It is easier"
       ],
       "answer": 1,
       "explanation": "A fixed threshold is wrong whenever the normal volume changes. A ratio to the median adapts and is not distorted by one bad run."
@@ -146,12 +146,12 @@
       "id": "c3",
       "question": "Why pass `now` into `freshness(newest, now, max_hours)` instead of calling the clock inside?",
       "options": [
-        "It is faster",
         "The check can be tested with a fixed time and gives reproducible results",
+        "The clock is unreliable",
         "datetime requires it",
-        "The clock is unreliable"
+        "It is faster"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A function that reads the clock cannot be tested for a specific moment. Injecting `now` is the same idea as the fake clock of Day 129."
     },
     {
@@ -159,23 +159,23 @@
       "question": "What is alert fatigue?",
       "options": [
         "A slow alerting system",
-        "Rules that fire too often get ignored, so real problems are missed",
         "A broken pager",
-        "Too few rules"
+        "Too few rules",
+        "Rules that fire too often get ignored, so real problems are missed"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "People mute noisy alerts. Fewer alerts with honest thresholds keep the important one visible."
     },
     {
       "id": "c5",
       "question": "A run reads 98 rows, loads 98 and finishes `ok`, but every amount is in cents where dollars were expected. What does monitoring show?",
       "options": [
-        "An alert",
-        "Nothing wrong: counts and status look normal, so a data quality check is needed",
+        "A volume drop",
         "A stale warning",
-        "A volume drop"
+        "Nothing wrong: counts and status look normal, so a data quality check is needed",
+        "An alert"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Monitoring measures behaviour, not value correctness. Validation rules and reconciliation catch wrong values."
     }
   ],

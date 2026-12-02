@@ -253,6 +253,15 @@ export async function loadDay(id: string): Promise<DayContent | null> {
   return parseDay(md, extras);
 }
 
+/**
+ * Only a lesson's exercises, knowledge check and time budget (the JSON half). Mastery and completion need nothing else, so
+ * they use this instead of `loadDay`, which also downloads and parses the lesson's markdown (about half the bytes).
+ */
+export async function loadDayExtras(id: string): Promise<DayExtras | null> {
+  const jsonKey = Object.keys(jsonFiles).find((p) => idOf(p) === id);
+  return jsonKey ? jsonFiles[jsonKey]() : null;
+}
+
 /** Learning-resource links for a day: its own, or the phase's when it has none. */
 export function linksFor(day: DayMeta, content?: Pick<DayExtras, "links"> | null): DayLinks {
   return content?.links ?? PHASE_BY_ID.get(day.phase)?.resources ?? {};

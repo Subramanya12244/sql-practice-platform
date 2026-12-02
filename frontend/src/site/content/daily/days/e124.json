@@ -107,21 +107,21 @@
       "question": "A loader runs `INSERT INTO orders_clean ...` for all rows on every run, with no delete and no primary key. After three runs on the same input, what is the table size relative to the source?",
       "options": [
         "Equal",
+        "Zero",
         "Three times",
-        "Twice",
-        "Zero"
+        "Twice the source size"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each run appends the same rows again, so the table holds three copies. Nothing fails, which is why the bug is found in reports."
     },
     {
       "id": "c2",
       "question": "Why must the delete and the inserts of a refresh share one transaction?",
       "options": [
-        "It is faster",
-        "If the insert fails, the delete is rolled back and readers still see the old data",
         "SQL requires it",
-        "It avoids duplicates in the source"
+        "If the insert fails, the delete is rolled back and readers still see the old data",
+        "It avoids duplicates in the source",
+        "It is faster"
       ],
       "answer": 1,
       "explanation": "Without one transaction a crash between the statements leaves an empty or half-loaded table."
@@ -130,22 +130,22 @@
       "id": "c3",
       "question": "What is the main advantage of build and swap over delete and insert?",
       "options": [
-        "It uses less disk",
         "Readers never see a half-built table",
         "It does not need a transaction",
-        "It works without permissions"
+        "It works without any extra permissions or disk space",
+        "It uses less disk"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The new table is built and checked on the side and renamed into place in one step. It needs extra permissions and space."
     },
     {
       "id": "c4",
       "question": "A table has a primary key and the loader inserts all rows each run. What happens on the second run?",
       "options": [
-        "It is silently idempotent",
+        "The table doubles",
         "It fails with a constraint violation, so the rerun is not safe either",
-        "It deduplicates the rows",
-        "The table doubles"
+        "It is silently idempotent",
+        "It deduplicates the rows"
       ],
       "answer": 1,
       "explanation": "A primary key turns silent duplication into an error, which is better, but a failed run is still not a safe rerun. The load must replace rows, not collide with them."
@@ -154,12 +154,12 @@
       "id": "c5",
       "question": "Which fact best justifies a full load?",
       "options": [
-        "The table has 50 million rows and the source is rate-limited",
         "The table has 300 rows and the source offers no change information",
+        "The target needs history",
         "The source never deletes rows",
-        "The target needs history"
+        "The table has 50 million rows and the source is rate-limited to a few requests a minute"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A small table with no change tracking is cheap to reread and a full refresh needs no state. The other cases argue for incremental loading or a history design."
     }
   ],

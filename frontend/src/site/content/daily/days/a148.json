@@ -125,8 +125,8 @@
       "question": "Which attribution rule gives all the credit to the channel that created the first contact?",
       "options": [
         "First-touch",
-        "Last-touch",
         "Linear",
+        "Last-touch model",
         "ROAS"
       ],
       "answer": 0,
@@ -136,48 +136,48 @@
       "id": "c2",
       "question": "A channel has a ROAS of 2 and the gross margin is 40%. What is its ROI on gross profit?",
       "options": [
-        "-0.2",
         "1.0",
-        "0.2",
-        "2.0"
+        "2.0",
+        "-0.2",
+        "0.2, a small profit"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Gross profit is 2 x 0.4 = 0.8 per unit spent, so ROI = (0.8 - 1) / 1 = -0.2. The channel loses money even though ROAS looks healthy; break-even ROAS is 1 / 0.4 = 2.5."
     },
     {
       "id": "c3",
       "question": "Why does a randomly assigned control group matter for measuring uplift?",
       "options": [
+        "It removes the need for a conversion rate",
         "It makes the two groups alike on average before the campaign, so the difference is due to the campaign",
         "It increases the number of sales",
-        "It removes the need for a conversion rate",
         "It guarantees a positive uplift"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Random assignment balances customer types between groups. Comparing clickers with non-clickers does not, because clickers differ before the campaign."
     },
     {
       "id": "c4",
       "question": "The uplift is 0.6 points with a 95% interval of -0.2 to 1.4 points. What is the honest conclusion?",
       "options": [
-        "The test cannot rule out zero effect, so the evidence is not enough",
         "The campaign has no effect",
+        "The interval is wrong",
         "The campaign works",
-        "The interval is wrong"
+        "The test cannot rule out zero effect, so the evidence is not enough"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The interval includes zero, so the data is compatible with no effect and with a useful effect. It is not proof of no effect, and not proof of an effect."
     },
     {
       "id": "c5",
       "question": "Treatment converts 5.0% and control 4.0%, with 10,000 customers treated. How many incremental conversions did the campaign cause?",
       "options": [
-        "About 100",
         "About 500",
         "About 400",
+        "About 100",
         "About 900"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Incremental conversions are the uplift (1 point) times the 10,000 treated customers: 100. The other 400 of the 500 treated buyers would have bought anyway."
     }
   ]

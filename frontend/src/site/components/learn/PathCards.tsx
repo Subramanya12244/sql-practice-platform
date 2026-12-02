@@ -8,9 +8,18 @@ import { SubjectIcon } from "./shared";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
-/** The progress sentence for a path: the lessons completed, or that nothing is started. Never a blended estimate. */
+/**
+ * The progress sentence for a path: the lessons completed, with the learner's graded practice beside it when there is some, or
+ * that nothing is started. Never a blended estimate.
+ */
 export function pathProgressLabel(m: PathModel): string {
-  return m.done > 0 ? `${m.done} of ${plural(m.lessons, "lesson")} completed` : m.started ? "Started, no lesson completed yet" : "Not started";
+  const practice = m.practice && m.practice.value > 0 ? `Practice: ${m.practice.value} ${m.practice.label.startsWith("question") ? "solved" : "passed"}` : "";
+  if (m.done > 0) return `${m.done} of ${plural(m.lessons, "lesson")} completed${practice ? ` · ${practice}` : ""}`;
+  if (!m.started) return "Not started";
+  // Started by practice alone, or by a lesson/note that is not complete yet.
+  const lessonsStarted = m.next?.resume && m.next.kind !== "project";
+  if (practice && !lessonsStarted) return `Lessons: not started. ${practice}.`;
+  return `Started, no lesson completed yet${practice ? ` · ${practice}` : ""}`;
 }
 
 export function PathCard({ m }: { m: PathModel }) {

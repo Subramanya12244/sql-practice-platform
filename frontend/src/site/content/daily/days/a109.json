@@ -118,8 +118,8 @@
       "options": [
         "A value that is certainly an error",
         "A value far from the rest, which may be an error, a rare real event or normal for its group",
-        "Any value above the mean",
-        "A missing value"
+        "A missing value",
+        "Any value above the mean"
       ],
       "answer": 1,
       "explanation": "An outlier is defined by position only. Its cause has to be investigated, because errors, rare events and group differences need different treatments. A value above the mean is not unusual by itself."
@@ -128,10 +128,10 @@
       "id": "c2",
       "question": "A right-skewed column has an IQR rule that flags 79 values and a |z| > 3 rule that flags 13. What is the most likely reason for the difference?",
       "options": [
-        "The z-score is always wrong",
+        "One of the rules has a coding error",
         "The long tail inflates the standard deviation, so z-scores are small, while the IQR fences sit close to the box",
         "The IQR rule counts missing values",
-        "One of the rules has a coding error"
+        "The z-score is always wrong"
       ],
       "answer": 1,
       "explanation": "For skewed data the standard deviation is large, masking moderate extremes, while quartile-based fences stay tight. Neither rule is wrong; they answer different questions, so inspect the flagged rows."
@@ -140,8 +140,8 @@
       "id": "c3",
       "question": "Customers who had a bad experience are less likely to leave a rating. Which mechanism is this?",
       "options": [
-        "MCAR",
         "MAR",
+        "MCAR",
         "MNAR",
         "None, because ratings are numbers"
       ],
@@ -152,24 +152,24 @@
       "id": "c4",
       "question": "After filling missing values with the mean of the column, what happens to the standard deviation?",
       "options": [
+        "It becomes missing",
         "It increases",
-        "It decreases",
         "It stays exactly the same",
-        "It becomes missing"
+        "It decreases"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The filled values sit exactly at the mean, adding no spread while adding to the count, so the standard deviation shrinks. The mean is unchanged, but correlations also weaken."
     },
     {
       "id": "c5",
       "question": "`s.clip(upper=s.quantile(0.99))` does which of the following?",
       "options": [
-        "Drops the top 1% of rows",
         "Replaces values above the 99th percentile with the 99th percentile value",
-        "Replaces values above the 99th percentile with missing values",
+        "Replaces values above the 99th percentile with missing values (NaN), leaving the rest unchanged",
+        "Drops the top 1% of rows",
         "Rounds the values to 99"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Clipping caps (winsorises) extreme values and keeps every row. Dropping rows would need a boolean filter, and clip does not create missing values."
     },
     {
@@ -177,11 +177,11 @@
       "question": "A toy listed at 90 looks ordinary in the whole table (where electronics cost hundreds) but the median toy price is 20. Which check finds this?",
       "options": [
         "The global z-score",
-        "The ratio of price to the median price of its category",
+        "The row count",
         "The overall mean",
-        "The row count"
+        "The ratio of price to the median price of its category"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A group-relative ratio (here 4.5) judges the value against the right comparison group. A global rule judges it against all categories mixed together and misses it."
     }
   ]

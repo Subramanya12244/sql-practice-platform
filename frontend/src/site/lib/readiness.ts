@@ -1,6 +1,7 @@
 import type { QuestionSummary, Topic } from "../types";
 import type { NoteMeta } from "./learning";
 import type { Progress } from "./progress";
+import { normalizeDifficulty } from "./data";
 
 /** Minimum number of questions practiced in a topic before it is scored at all. */
 export const MIN_EVIDENCE = 3;
@@ -88,7 +89,7 @@ export function assessReadiness(index: QuestionSummary[], topics: Topic[], notes
 
     const effParts = solvedP.map(({ q, s }) => {
       const byAttempts = 100 / Math.max(1, s!.attempts);
-      const target = TARGET_SEC[q.difficulty] ?? TARGET_SEC.Medium;
+      const target = TARGET_SEC[normalizeDifficulty(q.difficulty)] ?? TARGET_SEC.Medium;
       const byTime = s!.solveSec ? Math.min(100, (100 * target) / s!.solveSec) : null;
       return byTime === null ? byAttempts : (byAttempts + byTime) / 2;
     });
@@ -124,7 +125,7 @@ export function assessReadiness(index: QuestionSummary[], topics: Topic[], notes
       solvedIndependent: independent.length,
       solvedAssisted: solvedP.length - independent.length,
       importedSolved: imported,
-      hardSolved: solvedP.filter(({ q }) => q.difficulty === "Hard").length,
+      hardSolved: solvedP.filter(({ q }) => normalizeDifficulty(q.difficulty) === "Hard").length,
       dims: { knowledge, application, independence, efficiency, retention },
       score,
       level: levelFor(score),

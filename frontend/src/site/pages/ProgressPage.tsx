@@ -6,7 +6,7 @@ import { Button, Card, Container, PageHeader, SectionHeader, StatCard } from "..
 import { ShareButton } from "../components/ShareButton";
 import { PracticeNext } from "./ReviewPage";
 import { Seo } from "../lib/seo";
-import { exportProgress, streak, useProgress } from "../lib/progress";
+import { exportProgress, streak, today as todayKey, useProgress } from "../lib/progress";
 import { ImportProgress, ResetProgress } from "../components/ProgressDataControls";
 import { personalReportHtml, pyMastery, sqlMastery, sqlRevision } from "../lib/extras";
 import { MASTERY_LABEL, type MasteryLevel, type TopicRow } from "../lib/solveAnalytics";
@@ -72,7 +72,7 @@ export function ProgressPage() {
 
   /** Self-contained HTML file the learner can open, print or save as PDF. */
   function downloadReport() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayKey();
     const t = summarizeMinutes(activeMinutes(), today);
     const o = overview(exercises, progress.lessons, pyStats);
     const html = personalReportHtml({
@@ -92,8 +92,8 @@ export function ProgressPage() {
   }
 
   const stats = [
-    { label: "Solved", value: `${solvedNums.size} / ${data.index.length}`, icon: Trophy },
-    { label: "Day streak", value: String(days), icon: Flame },
+    { label: "Solved", value: `${solvedNums.size} / ${data.index.length}`, icon: Trophy, hint: "Includes solves imported from your repo" },
+    { label: "Day streak", value: String(days), icon: Flame, hint: "One missed day does not break it" },
     { label: "Attempts", value: String(attempts), icon: Activity },
     { label: "Active days", value: String(progress.activeDays.length), icon: CalendarDays },
   ];
@@ -105,7 +105,7 @@ export function ProgressPage() {
 
       <div data-help="progress-stats" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} />
+          <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} hint={s.hint} />
         ))}
       </div>
 
@@ -137,7 +137,7 @@ export function ProgressPage() {
 
       <section data-help="progress-mastery" className="mt-12" aria-labelledby="mastery">
         <SectionHeader id="mastery" title="Topic mastery"
-          description="Independent solves count fully; solves after hints or a revealed solution count half. Mastered needs 85% and a Hard solve."
+          description="The level comes from your solves: harder questions count more, and recent results, few attempts per solve and solves without hints count in your favour. Strong needs a score of 70 or more over at least 3 solves."
           action={<Button variant="secondary" onClick={downloadReport} disabled={!mounted}><FileText className="h-4 w-4" aria-hidden /> Download report</Button>} />
         <div className="grid gap-4 md:grid-cols-2">
           <Card><MasteryList title="SQL topics" rows={sqlRows} link={(t) => `/topics/${t}`} /></Card>

@@ -132,10 +132,10 @@
       "id": "c1",
       "question": "What does `=VLOOKUP(A2, Prices, 2)` do when the fourth argument is omitted?",
       "options": [
-        "Exact match",
+        "Returns the last match",
         "Approximate match on the sorted first column",
-        "Returns #N/A always",
-        "Returns the last match"
+        "Returns #N/A always, even when the lookup value is present in the table",
+        "Exact match"
       ],
       "answer": 1,
       "explanation": "Omitting the fourth argument means TRUE, an approximate match, which assumes the first column is sorted ascending and can return a wrong row without an error. Write FALSE for an exact match."
@@ -144,45 +144,45 @@
       "id": "c2",
       "question": "Prices has P2 twice (25, then 26). What does an exact lookup of P2 return in Excel and what does a left pandas merge do?",
       "options": [
-        "Excel 26, pandas 26",
-        "Excel 25, pandas two rows (25 and 26)",
+        "Excel 26 (the last match), pandas 26 (the last match)",
         "Excel #N/A, pandas two rows",
-        "Both return 25 in one row"
+        "Excel and pandas both return 25 in one row",
+        "Excel 25, pandas two rows (25 and 26)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Excel's lookup stops at the first match, 25. A merge returns one row for every match, so the order is duplicated. This is why row counts are checked after a merge."
     },
     {
       "id": "c3",
       "question": "`=MATCH(\"Grace\", B2:B4, 0)` where B2:B4 holds Ada, Grace, Alan returns:",
       "options": [
-        "1",
         "2",
-        "3",
-        "#N/A"
+        "1",
+        "#N/A",
+        "3"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "MATCH returns the position counted from 1, so Grace is second. Python's list.index would give 1 for the same item because it counts from 0."
     },
     {
       "id": "c4",
       "question": "A band table starts at 0, 1000, 5000. A VLOOKUP with TRUE looks up 1000. Which row applies?",
       "options": [
-        "The 0 row",
-        "The 1000 row",
+        "#N/A",
         "The 5000 row",
-        "#N/A"
+        "The 1000 row",
+        "The 0 row"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "An approximate match returns the largest key that is less than or equal to the value, and 1000 is equal to the key 1000. It would be #N/A only for a value below the first key."
     },
     {
       "id": "c5",
       "question": "The key in the order table is the text \"101\" and the price table holds the number 101. What does an Excel exact lookup return?",
       "options": [
-        "The price",
-        "#N/A",
         "#VALUE!",
+        "#N/A",
+        "The price",
         "0"
       ],
       "answer": 1,

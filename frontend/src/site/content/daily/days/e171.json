@@ -130,7 +130,7 @@
         "An idempotent write keyed by a unique id",
         "Reading faster",
         "Deleting the queue",
-        "Using larger batches"
+        "Using larger batches so that fewer messages are delivered twice"
       ],
       "answer": 0,
       "explanation": "Repeated deliveries are harmless when writing the same key twice has the same effect as writing it once. Speed and batch size do not change this."
@@ -139,36 +139,36 @@
       "id": "c2",
       "question": "5 million events a day at 400 bytes each is roughly how much storage per day (1 GB = 1e9 bytes)?",
       "options": [
-        "2 GB",
         "20 GB",
+        "0.2 GB",
         "200 MB",
-        "0.2 GB"
+        "2 GB"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "5,000,000 x 400 = 2,000,000,000 bytes, which is 2 GB. Sizing like this decides whether a single database is enough."
     },
     {
       "id": "c3",
       "question": "What does stating the grain of a fact table mean?",
       "options": [
-        "Saying what one row represents, such as one order line",
-        "Listing the column types",
+        "Choosing the partition size that each worker reads in one task",
         "Naming the database",
-        "Choosing the partition size"
+        "Saying what one row represents, such as one order line",
+        "Listing the column types"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The grain defines one row's meaning and drives the primary key and the valid measures. Mixing grains in one table creates double counting."
     },
     {
       "id": "c4",
       "question": "Why add a checkpoint to a multi-stage job?",
       "options": [
+        "It removes the need for idempotent writes",
         "A restart resumes after the last completed stage instead of repeating everything",
         "It makes each stage faster",
-        "It removes the need for idempotent writes",
         "It prevents all failures"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A checkpoint records progress, so a failure repeats only the failed work. The repeated stage still needs idempotent writes to be safe."
     },
     {
@@ -177,8 +177,8 @@
       "options": [
         "A daily batch pipeline",
         "A true streaming platform",
-        "A real-time stream with exactly-once guarantees",
-        "A cluster sized for peak seconds"
+        "A cluster sized for peak seconds",
+        "A real-time stream with exactly-once guarantees"
       ],
       "answer": 0,
       "explanation": "A daily freshness requirement is met by a simple batch job, which is cheaper and easier to repair. Streaming adds complexity that the requirement does not justify."

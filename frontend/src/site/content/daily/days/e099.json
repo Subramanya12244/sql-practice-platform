@@ -122,34 +122,34 @@
       "id": "c1",
       "question": "In `sqlite3`, you insert an order whose `customer_key` has no customer and no pragma was set. What happens?",
       "options": [
+        "The row is stored, but SQLite silently sets `customer_key` to NULL to keep the data consistent",
+        "The insert is ignored",
         "`IntegrityError: FOREIGN KEY constraint failed`",
-        "The row is stored: foreign keys are off until `PRAGMA foreign_keys = ON`",
-        "The row is stored with `customer_key` set to NULL",
-        "The insert is ignored"
+        "The row is stored: foreign keys are off until `PRAGMA foreign_keys = ON`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "SQLite does not enforce foreign keys by default and enforcement is set per connection. PostgreSQL always enforces them, so the stand-in differs here and the pragma must be part of the connection setup."
     },
     {
       "id": "c2",
       "question": "Which load order is valid for `order_line -> sales_order -> customer` (arrow means references)?",
       "options": [
-        "`order_line`, `sales_order`, `customer`",
         "`customer`, `sales_order`, `order_line`",
         "`sales_order`, `customer`, `order_line`",
-        "Any order, constraints are checked at the end"
+        "Any order, constraints are checked at the end",
+        "`order_line`, `sales_order`, `customer`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Parents must exist before children point at them, so customers first, then orders, then lines. Deleting reverses the order. PostgreSQL checks immediately after each statement unless a constraint is declared deferrable."
     },
     {
       "id": "c3",
       "question": "After a statement fails with a constraint violation inside a PostgreSQL transaction, what happens to the next statement in that transaction?",
       "options": [
-        "It runs normally",
-        "It fails with an aborted-transaction error until you roll back (or roll back to a savepoint)",
         "It is silently skipped",
-        "It retries the failed statement"
+        "It fails with an aborted-transaction error until you roll back (or roll back to a savepoint)",
+        "It retries the failed statement",
+        "It runs normally"
       ],
       "answer": 1,
       "explanation": "PostgreSQL marks the transaction as aborted after an error. That is why per-row error handling needs a savepoint per row, for example `with conn.transaction():` in psycopg. `sqlite3` does not abort the transaction, so the stand-in is more forgiving."
@@ -158,24 +158,24 @@
       "id": "c4",
       "question": "A load read 100 rows, loaded 90 and rejected 8. What should you do?",
       "options": [
-        "Nothing, 90 percent is good",
-        "Find the missing 2 rows: the counts must close (100 = loaded + rejected + skipped)",
+        "Rerun until it loads 100",
         "Delete the reject table",
-        "Rerun until it loads 100"
+        "Find the missing 2 rows: the counts must close (100 = loaded + rejected + skipped)",
+        "Nothing, 90 percent is good"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If read does not equal loaded plus rejected plus intentionally skipped duplicates, rows were lost or never classified. A reconciliation that does not close is a failure, not a rounding matter."
     },
     {
       "id": "c5",
       "question": "Which SQLSTATE does PostgreSQL report for a foreign key violation?",
       "options": [
-        "23505",
         "23503",
         "23502",
+        "23505",
         "42P01"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`23503` is `foreign_key_violation`; `23505` is a unique violation (including a primary key), `23502` is NOT NULL and `42P01` is an undefined table, a different class of error."
     }
   ]

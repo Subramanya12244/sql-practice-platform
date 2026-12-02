@@ -293,7 +293,12 @@ export const routes: SiteRoute[] = [
     load: async ({ slug }) => {
       const note = await loadNote(slug!);
       if (!note) return null;
-      return { ...(await base()), ...(await library()), guides: await guideLinks(), note, relatedMaps: await mapsLinking("note", note.slug) };
+      // PY-013: only the practice this note points to is added to the page data, not the whole project and problem libraries.
+      const [projects, exercises] = await Promise.all([loadProjectIndex(), loadExerciseIndex()]);
+      return {
+        ...(await base()), ...(await library()), guides: await guideLinks(), note, relatedMaps: await mapsLinking("note", note.slug),
+        projects: projects.filter((p) => note.projects.includes(p.slug)), exercises: exercises.filter((e) => e.topic === note.slug),
+      };
     },
     paths: async () => (await loadNoteIndex()).map((n) => `/notes/${n.slug}`),
   },

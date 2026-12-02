@@ -122,24 +122,24 @@
       "id": "c1",
       "question": "What does `INSERT ... ON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status` do for a row whose `order_id` already exists?",
       "options": [
-        "Raises a duplicate key error",
-        "Replaces the `status` of the existing row with the proposed one",
         "Skips the row",
-        "Inserts a second row"
+        "Raises a duplicate key error",
+        "Inserts a second row",
+        "Replaces the `status` of the existing row with the proposed one"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The conflict clause turns the insert into an update of the existing row, using `EXCLUDED` for the proposed values. `DO NOTHING` would skip it, and without a conflict clause a duplicate key error is raised."
     },
     {
       "id": "c2",
       "question": "Why add `WHERE orders.status IS DISTINCT FROM EXCLUDED.status` to the upsert?",
       "options": [
-        "It is required syntax",
-        "It skips rows that did not change, so they are not rewritten on every run",
         "It deletes unchanged rows",
-        "It makes the update faster than an insert"
+        "It is required syntax",
+        "It makes the update faster than an insert, because it avoids touching the primary key index",
+        "It skips rows that did not change, so they are not rewritten on every run"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without it every existing row is updated on every run, even when nothing changed, which writes new row versions for no reason. `IS DISTINCT FROM` also treats two NULLs as equal."
     },
     {
@@ -147,33 +147,33 @@
       "question": "The staging table contains `order_id` 7 twice and you run the PostgreSQL upsert from it. What happens?",
       "options": [
         "Both rows are merged",
-        "PostgreSQL raises an error: ON CONFLICT DO UPDATE cannot affect a row a second time",
         "The first row wins silently",
+        "PostgreSQL raises an error: ON CONFLICT DO UPDATE cannot affect a row a second time",
         "The second row is ignored"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "One statement may not propose the same key twice for update. This is why duplicates are removed (Day 109) before staging."
     },
     {
       "id": "c4",
       "question": "A load fails on a CHECK constraint half-way through. Where should the failure record be written?",
       "options": [
-        "Inside the same transaction as the load",
         "Outside it, in a separate committed statement",
+        "Into the target table",
         "Nowhere, the exception is enough",
-        "Into the target table"
+        "Inside the same transaction as the load, so both are saved together"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A rollback undoes everything in the transaction, including a log row inside it. The log update must be committed separately so that the failure is recorded."
     },
     {
       "id": "c5",
       "question": "After running the same extract twice, what should the second run's log row show?",
       "options": [
-        "`inserted` equal to the staged rows",
+        "`inserted` equal to the staged rows, because every row is written again",
         "`inserted` 0, `updated` 0, `unchanged` equal to the staged rows",
-        "`updated` equal to the staged rows",
-        "An error"
+        "An error",
+        "`updated` equal to the staged rows"
       ],
       "answer": 1,
       "explanation": "The data is identical, so nothing is new or changed. That is what an idempotent load looks like in the log."

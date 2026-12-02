@@ -122,12 +122,12 @@
       "id": "c2",
       "question": "Orders have 510 raw rows, 500 after duplicates, 495 after quantity. How many bad-quantity rows were removed?",
       "options": [
-        "5",
         "10",
         "15",
-        "495"
+        "495",
+        "5"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "500 minus 495 is 5. The 10 rows are the duplicates, a different step, and 495 is the remaining count."
     },
     {
@@ -135,35 +135,35 @@
       "question": "A label `\"us \"` should be...",
       "options": [
         "Removed, because it is invalid",
+        "Replaced by NULL",
         "Fixed with strip and upper, because the correct value is certain",
-        "Left as it is",
-        "Replaced by NULL"
+        "Left as it is"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "When the correct value is certain you fix it and keep the row. Removing would lose a valid customer."
     },
     {
       "id": "c4",
       "question": "Raw revenue minus removed revenue minus clean revenue is -0.14 when clean uses a per-row rounded column. Why?",
       "options": [
-        "A step is missing from the log",
         "Rounding each row to cents drifts from the unrounded total",
         "The duplicates were not removed",
+        "A step is missing from the log",
         "Revenue cannot be reconciled"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The drift is rounding, not a missing step. Compare unrounded values or accept a tolerance of cents."
     },
     {
       "id": "c5",
       "question": "What does validation add that the cleaning log does not?",
       "options": [
-        "Nothing",
-        "Independent evidence that the rules now hold, which catches a buggy cleaning step",
         "Faster cleaning",
-        "A backup of raw data"
+        "A backup of raw data",
+        "Nothing",
+        "Independent evidence that the rules now hold, which catches a buggy cleaning step"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The log says what the code did. Validation re-runs the rules on the result, so a filter written backwards is caught."
     }
   ]

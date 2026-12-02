@@ -123,21 +123,21 @@
       "id": "c1",
       "question": "Why can a watermark load on `updated_at` not see a hard delete?",
       "options": [
-        "Deleted rows have a wrong timestamp",
-        "A deleted row no longer exists, so there is nothing to read above the watermark",
+        "SQL cannot delete rows",
         "The watermark is too low",
-        "SQL cannot delete rows"
+        "Deleted rows have a wrong timestamp",
+        "A deleted row no longer exists, so there is nothing to read above the watermark"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The load only sees rows that are present. A delete needs a soft-delete flag, a snapshot comparison or a change feed."
     },
     {
       "id": "c2",
       "question": "Between two polls an order changes `created`, `paid`, `refunded`. What does query-based CDC see?",
       "options": [
-        "Three events",
-        "Only the final state, refunded",
         "The first state",
+        "Only the final state, refunded",
+        "Three events, one for each change",
         "Nothing"
       ],
       "answer": 1,
@@ -147,12 +147,12 @@
       "id": "c3",
       "question": "What does log-based CDC read?",
       "options": [
-        "The source tables on a schedule",
         "The database's transaction log of committed changes",
+        "A CSV export",
         "The application's code",
-        "A CSV export"
+        "The source tables on a schedule, comparing each row with the last copy"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The transaction log (in PostgreSQL the WAL, decoded by logical decoding) records every committed change in order, including intermediate ones."
     },
     {
@@ -160,11 +160,11 @@
       "question": "Events `D(7)` then `I(7)` are applied in the wrong order (insert first, then delete). What is the result for order 7?",
       "options": [
         "Present, as it should be",
-        "Absent, which is wrong: the order of events decides the final state",
         "An error",
+        "Absent, which is wrong: the order of events decides the final state",
         "Duplicated"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Applying events out of order changes the outcome. Always sort by the sequence number."
     },
     {
@@ -172,11 +172,11 @@
       "question": "Why store the highest applied `seq` in the same transaction as the applied changes?",
       "options": [
         "It is faster",
-        "A crash can then neither replay nor skip events: both the changes and the checkpoint happen or neither does",
         "SQL requires it",
-        "To compress the log"
+        "To compress the log",
+        "A crash can then neither replay nor skip events: both the changes and the checkpoint happen or neither does"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "If the checkpoint were saved separately, a crash between the two writes would leave the data and the checkpoint disagreeing."
     }
   ],

@@ -123,60 +123,60 @@
       "id": "c1",
       "question": "Why must dimensions be loaded before the fact table?",
       "options": [
-        "Dimensions are smaller",
         "Facts reference dimension keys, and the foreign keys and lookups need the dimension rows to exist",
         "Facts cannot be indexed first",
+        "Dimensions are smaller",
         "Alphabetical order"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A fact row needs surrogate keys that only exist after the dimension rows are loaded. Otherwise lookups fail or the foreign key rejects the row."
     },
     {
       "id": "c2",
       "question": "An inner-join fact load inserts 3 of 6 staged rows with no error. What does that mean?",
       "options": [
+        "The primary key rejected them",
         "The load worked",
         "Three rows failed a lookup and disappeared silently; they must be counted and listed",
-        "The database is full",
-        "The primary key rejected them"
+        "The database is full"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "An inner join is a filter. Failed lookups drop rows without error, so the equation staged = loaded + rejected must be checked."
     },
     {
       "id": "c3",
       "question": "A sale from 20 January arrives on 10 February, after the customer's type 2 change on 1 February. Which key does it get with a current-row lookup?",
       "options": [
-        "The old version's key",
-        "The new version's key, which is wrong for the sale",
         "Key 0",
-        "An error"
+        "The old version's key, which matches the date of the sale",
+        "An error",
+        "The new version's key, which is wrong for the sale"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The current row is the February version, so the January sale would be attributed to the new attributes. Use the version valid on the event date."
     },
     {
       "id": "c4",
       "question": "What is an inferred member?",
       "options": [
-        "A deleted dimension row",
         "A placeholder dimension row created for a business key not yet known, completed later in place",
+        "A deleted dimension row",
         "The first row of a dimension",
         "A computed column"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "It gives the fact a valid surrogate key now; when the real attributes arrive, the placeholder is updated and no fact row changes."
     },
     {
       "id": "c5",
       "question": "What makes the fact load safe to repeat?",
       "options": [
+        "Deleting the staging table",
         "A larger batch size",
         "A primary key on `sale_id` with `ON CONFLICT (sale_id) DO NOTHING`",
-        "Loading dimensions twice",
-        "Deleting the staging table"
+        "Loading dimensions twice"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Rows already loaded conflict on the key and are skipped, so a rerun or an overlapping extract changes nothing."
     }
   ]

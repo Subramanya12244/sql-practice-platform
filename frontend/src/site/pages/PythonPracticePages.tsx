@@ -11,7 +11,8 @@ import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { completeExercise, recordMistake, recordSession, toggleBookmark, useProgress } from "../lib/progress";
 import { classifyPyMistake } from "../lib/mistakes";
 import { PY_CATEGORIES, PY_SKILLS, accuracy, categoryLabel, filterExercises, overview, readStats, recordPyAttempt, splitHints, statusOf, subscribeStats, type PyFilter, type PyStat } from "../lib/pyPractice";
-import { getExerciseStage, PY_STAGES } from "../lib/pyExercises";
+import { exerciseNeighbours, getExerciseStage, loadExerciseTask, PY_STAGES } from "../lib/pyExercises";
+import type { PythonTask } from "../lib/tasks";
 import { track } from "../lib/activity";
 import { applyOverride, overrideKey, useContent } from "../lib/contentOverrides";
 import { PythonWorkspace } from "../components/PythonWorkspace";
@@ -53,8 +54,8 @@ export function PythonPracticeIndexPage() {
   return (
     <Container>
       <Seo
-        title="Python Practice for Data Engineers — 150 Problems Graded in Your Browser"
-        description="150 Python problems for data engineering: parsing CSV, JSON and logs, cleaning and validating records, deduplication, incremental loads, retries, checkpoints, generators and pipeline design. Runs and grades in your browser."
+        title="Python Practice for Data Engineers — 170 Problems Graded in Your Browser"
+        description="170 Python problems for data engineering: parsing CSV, JSON and logs, pandas and NumPy, cleaning and validating records, deduplication, incremental loads, retries, checkpoints, generators and pipeline design. Runs and grades in your browser."
         path="/practice/python"
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Python practice", path: "/practice/python" }])]}
       />
@@ -250,7 +251,19 @@ export function PythonPracticeIndexPage() {
 export function PythonExercisePage() {
   const { data } = usePage();
   const ex = data.exercise!;
-  const task = ex.task;
+  // A prerendered page carries the task without solution and hidden tests (PY-015); the browser fetches the full task from this
+  // exercise's own chunk. Until it arrives the task is flagged `redacted`: Check is off and `runPythonTask` refuses to grade it.
+  const [full, setFull] = useState<{ slug: string; task: PythonTask | null } | null>(null);
+  const [checksFailed, setChecksFailed] = useState(false);
+  const redacted = !!ex.task?.redacted;
+  useEffect(() => {
+    if (!redacted) return;
+    let live = true;
+    setChecksFailed(false);
+    loadExerciseTask(ex.slug).then((t) => { if (live) { if (t) setFull({ slug: ex.slug, task: t }); else setChecksFailed(true); } }).catch(() => { if (live) setChecksFailed(true); });
+    return () => { live = false; };
+  }, [ex.slug, redacted]);
+  const task = redacted && full?.slug === ex.slug && full.task ? full.task : ex.task;
   const pyOverride = useContent().overrides.get(overrideKey("python", ex.slug));
   const progress = useProgress();
   const path = `/practice/python/${ex.slug}`;
@@ -262,9 +275,8 @@ export function PythonExercisePage() {
   const [restoreCode, setRestoreCode] = useState<{ name: string; content: string; ts: number } | null>(null);
 
   const all = data.exercises ?? [];
-  const at = all.findIndex((e) => e.slug === ex.slug);
-  const prev = at > 0 ? all[at - 1] : undefined;
-  const next = all[at + 1];
+  // Prev/Next follow the 14-stage order (PY-019), not the difficulty-first order of the index list.
+  const { prev, next } = exerciseNeighbours(all, ex.slug);
   const { body, hints } = splitHints(ex.body);
   const bookmarked = Boolean(progress.bookmarks?.includes(key(ex.slug)));
   const { stats } = useStats();
@@ -350,13 +362,13 @@ export function PythonExercisePage() {
             <details className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
               <summary className="cursor-pointer font-medium text-ink">Show the tests</summary>
               <Markdown source={"```python-syntax\n" + task.tests + "\n```"} className="mt-2" />
-              {task.hidden && <p className="mt-2 text-xs text-ink-faint">Checking also runs hidden tests with extra edge cases. They aren't shown, so write a general solution rather than one fitted to these asserts.</p>}
+              {(task.hidden || task.redacted) && <p className="mt-2 text-xs text-ink-faint">Checking also runs hidden tests with extra edge cases. They aren't shown on this page, so write a general solution rather than one fitted to these asserts.</p>}
             </details>
           )}
           {task && (
             <div className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
-              {showSolution ? <Markdown source={"```python-syntax\n" + task.solution + "\n```"} /> : (
-                <button type="button" className="text-ink-muted underline" onClick={() => { if (confirm("Show the solution? Try the hints first.")) setShowSolution(true); }}>Show a solution</button>
+              {showSolution && !task.redacted ? <Markdown source={"```python-syntax\n" + task.solution + "\n```"} /> : (
+                <button type="button" className="text-ink-muted underline disabled:no-underline disabled:opacity-60" disabled={task.redacted} onClick={() => { if (confirm("Show the solution? Try the hints first.")) setShowSolution(true); }}>Show a solution</button>
               )}
             </div>
           )}
@@ -398,6 +410,7 @@ export function PythonExercisePage() {
         </article>
 
         <div id="workspace" className="min-w-0 scroll-mt-20 space-y-4 lg:sticky lg:top-20 lg:self-start">
+          {checksFailed && <p role="status" className="rounded-lg border border-warn/40 bg-warn-dim px-3 py-2 text-sm text-ink">The checks for this problem could not be loaded, so Check Tests is off. Reload the page to try again.</p>}
           <PythonWorkspace
             slug={ex.slug}
             title={ex.title}

@@ -112,48 +112,48 @@
       "id": "c1",
       "question": "`pd.Series([1, 2, 3, 4]).rolling(2).sum().tolist()` returns what?",
       "options": [
-        "[nan, 3.0, 5.0, 7.0]",
-        "[3.0, 5.0, 7.0]",
         "[1.0, 3.0, 5.0, 7.0]",
-        "[3.0, 5.0, 7.0, nan]"
+        "[3.0, 5.0, 7.0, nan]",
+        "[nan, 3.0, 5.0, 7.0]",
+        "[3.0, 5.0, 7.0]"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A window of 2 needs two values, so the first result is NaN; then 1+2, 2+3, 3+4. `min_periods=1` would give 1.0 first. A rolling window never looks ahead, so no NaN at the end."
     },
     {
       "id": "c2",
       "question": "Revenue goes from 80 to 100. What does `pct_change()` give for the second value?",
       "options": [
+        "0.25",
         "20",
         "0.2",
-        "0.25",
         "1.25"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "The change is 20 divided by the previous value 80, which is 0.25. Dividing by the new value would give 0.2, and 20 is the absolute difference from `diff()`."
     },
     {
       "id": "c3",
       "question": "Why is `df['amount'].shift(1)` wrong for each customer's previous order in a table with many customers?",
       "options": [
+        "It produces strings",
         "shift only works on one column",
-        "It crosses customer boundaries",
         "shift needs a datetime index",
-        "It produces strings"
+        "It crosses customer boundaries"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The first row of customer B would receive the last value of customer A. `groupby(\"customer\")[\"amount\"].shift(1)` restarts at each group and leaves NaN for each customer's first row."
     },
     {
       "id": "c4",
       "question": "Daily data has rows for 1, 2, 5 and 6 January. Which window sums the last 3 calendar days at 5 January?",
       "options": [
+        "shift(3)",
         "rolling(3)",
         "rolling(\"3D\") on a sorted datetime index",
-        "expanding()",
-        "shift(3)"
+        "expanding()"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A time window `\"3D\"` goes by dates, so it covers 3 to 5 January and includes only the 5th. `rolling(3)` counts rows and would reach back to 1 January."
     },
     {
@@ -161,9 +161,9 @@
       "question": "What does `pd.Series([4, 6, 5]).expanding().max().tolist()` print?",
       "options": [
         "[4.0, 6.0, 6.0]",
+        "[nan, 6.0, 6.0]",
         "[4.0, 6.0, 5.0]",
-        "[6.0, 6.0, 6.0]",
-        "[nan, 6.0, 6.0]"
+        "[6.0, 6.0, 6.0]"
       ],
       "answer": 0,
       "explanation": "Expanding takes the maximum from the first row to each row: 4, then max(4, 6) = 6, then max(4, 6, 5) = 6. `expanding` has no leading NaN with the default minimum of one value."

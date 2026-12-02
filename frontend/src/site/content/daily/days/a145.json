@@ -123,36 +123,36 @@
       "id": "c1",
       "question": "Customer X bought yesterday, ordered 2 times and spent 80. Customer Y bought 400 days ago, ordered 9 times and spent 900. Which recency score is higher for the standard RFM convention?",
       "options": [
-        "X, because a smaller recency is better",
+        "Y, because Y ordered more times and so is more active",
         "Y, because Y spent more",
-        "They are equal",
-        "Y, because Y ordered more"
+        "X, because a smaller recency is better",
+        "They are equal"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Recency is only about the time since the last order. X has the smaller recency, which is the better value. Spend and order count belong to the other two scores."
     },
     {
       "id": "c2",
       "question": "Why does `pd.qcut(frequency, 4)` often fail on order counts?",
       "options": [
-        "Many customers share the same value, so bin edges are not unique",
+        "qcut needs five groups",
         "qcut cannot take integers",
-        "Order counts must be floats",
-        "qcut needs five groups"
+        "Many customers share the same value, so bin edges are not unique",
+        "Order counts must be floats"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Many customers have exactly one order, so several quartile edges are equal. Ranking first with method='first' breaks the ties and gives edges that differ."
     },
     {
       "id": "c3",
       "question": "A query uses CURRENT_DATE to compute recency. What is the main problem?",
       "options": [
-        "The answer changes every day and cannot be reproduced",
-        "CURRENT_DATE is not valid in PostgreSQL",
+        "It slows down the join",
         "It makes recency negative",
-        "It slows down the join"
+        "CURRENT_DATE is not valid in PostgreSQL or most other databases",
+        "The answer changes every day and cannot be reproduced"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The result depends on the day the query runs, so a colleague or a later check gets different numbers. A fixed, reported as-of date solves it."
     },
     {
@@ -161,8 +161,8 @@
       "options": [
         "Revenue is concentrated in a small group of customers",
         "Those 12% will keep buying",
-        "The other 88% are unprofitable",
-        "Customer value is 80% of revenue"
+        "Customer value is 80% of revenue",
+        "The other 88% are unprofitable and should be dropped from the list"
       ],
       "answer": 0,
       "explanation": "It is a measurement of the past concentration. It does not predict future behaviour or show profit for the rest."
@@ -171,12 +171,12 @@
       "id": "c5",
       "question": "Which part of the simple customer value formula is observed rather than assumed?",
       "options": [
-        "Average order value",
         "Expected years of relationship",
+        "Average order value",
         "Margin percentage",
         "Future orders per year"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "AOV can be computed from past orders. Expected years, future order rate and (often) margin are assumptions, so the result must be reported with them."
     }
   ]

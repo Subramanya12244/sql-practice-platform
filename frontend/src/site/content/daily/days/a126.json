@@ -130,36 +130,36 @@
       "id": "c1",
       "question": "What is the grain of the `Sales` fact table in the sample model?",
       "options": [
-        "One row per order",
+        "One row per day",
         "One row per customer",
-        "One row per product per month",
-        "One row per day"
+        "One row per order",
+        "One row per product per month"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "order_id is unique, so each row is one order. Customers and products repeat across rows; the grain is the first thing to state."
     },
     {
       "id": "c2",
       "question": "Why does a flat table cause update anomalies?",
       "options": [
-        "Each customer's attributes are repeated on every order row, so one change must touch many rows",
         "It uses too many tables",
-        "Flat tables cannot be filtered",
-        "Dates cannot be stored"
+        "Each customer's attributes are repeated on every order row, so one change must touch many rows",
+        "Dates cannot be stored",
+        "Flat tables cannot be filtered"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Repeated attributes can disagree after a partial update; in a star the attribute lives once in the dimension."
     },
     {
       "id": "c3",
       "question": "A merge of a fact table with a dimension returns more rows than the fact table. What is the likely cause?",
       "options": [
-        "Duplicate keys in the dimension",
         "The fact table has no keys",
+        "An inner join always adds rows to the fact table",
         "The dimension is too wide",
-        "An inner join always adds rows"
+        "Duplicate keys in the dimension"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Each fact row matches every dimension row with its key, so duplicates multiply rows."
     },
     {
@@ -167,9 +167,9 @@
       "question": "How should the average unit price of a set of orders be computed?",
       "options": [
         "Total revenue divided by total quantity",
-        "The simple mean of unit_price",
         "The sum of unit_price",
-        "The maximum price"
+        "The maximum price",
+        "The simple mean of the unit_price column across all the orders"
       ],
       "answer": 0,
       "explanation": "A weighted average respects the quantities; a simple mean gives every order equal weight and a sum of prices is meaningless."
@@ -179,9 +179,9 @@
       "question": "In a star schema, which relationship type connects a dimension to the fact table?",
       "options": [
         "One-to-many",
-        "Many-to-many",
+        "None",
         "One-to-one",
-        "None"
+        "Many-to-many"
       ],
       "answer": 0,
       "explanation": "The dimension key is unique (one) and repeats in the fact table (many), so each relationship is one-to-many."

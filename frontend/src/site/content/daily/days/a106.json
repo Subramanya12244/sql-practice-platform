@@ -115,36 +115,36 @@
       "id": "c1",
       "question": "Why should EDA begin with written questions rather than with charts?",
       "options": [
-        "Charts are not allowed in EDA",
         "Without a question, you are likely to report chance patterns and miss what the decision needs",
-        "Questions make the code run faster",
-        "Questions replace the need to profile the data"
+        "Questions replace the need to profile the data",
+        "Charts are not allowed in EDA",
+        "Questions make the code run faster"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Unfocused exploration produces many comparisons, and some look interesting by chance. A written question defines the metric and the columns needed. Charts are used in EDA; profiling is still required."
     },
     {
       "id": "c2",
       "question": "A channel column prints as `paid`, `email`, `organic`. Yet `df['channel'].nunique()` returns 4 for three visible labels. What is the most likely cause?",
       "options": [
-        "A hidden variant, such as a label with a trailing space",
-        "A missing value counted as a label",
+        "A missing value that nunique counts as a fourth label by default",
         "A bug in nunique",
+        "A hidden variant, such as a label with a trailing space",
         "A numeric label"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Variants like `'paid '` print the same as `'paid'` but are different strings. `nunique()` ignores missing values by default, so a missing value would not add to the count. Compare `nunique()` after `str.strip().str.lower()`."
     },
     {
       "id": "c3",
       "question": "What does `orders.duplicated().sum()` return for a table where one row appears three times and nothing else repeats?",
       "options": [
-        "3",
-        "2",
+        "0",
         "1",
-        "0"
+        "3",
+        "2"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`duplicated()` marks the second and later copies as True and the first as False, so three copies yield two True values. Answering 3 counts the first copy as a duplicate, which it is not."
     },
     {
@@ -152,33 +152,33 @@
       "question": "A numeric column such as `order_total` has dtype `object` after loading. What does that usually indicate?",
       "options": [
         "The column is perfectly clean",
-        "Some entries are text, for example a currency symbol or a stray word",
         "The column has too many rows",
-        "It is an identifier"
+        "It is an identifier",
+        "Some entries are text, for example a currency symbol or a stray word"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Pandas stores a column as `object` when it cannot parse every value as a number. The usual cause is a non-numeric entry. A clean numeric column would be `int64` or `float64`."
     },
     {
       "id": "c5",
       "question": "Which entry belongs in an assumptions log?",
       "options": [
+        "The Python version",
         "The final chart colours",
         "'Rows with quantity -1 are entry errors; 3 rows excluded from revenue'",
-        "The Python version",
         "The names of the stakeholders"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A log records an issue, the evidence or assumption behind it, the rows affected and the treatment. That lets others judge and repeat the decision. The other options do not explain any change to the data."
     },
     {
       "id": "c6",
       "question": "Why should the cleaned table be a new variable rather than overwriting the raw table?",
       "options": [
-        "Pandas forbids overwriting",
+        "Overwriting would change column names",
         "So the original data can still be checked and the cleaning can be rerun and audited",
-        "It saves memory",
-        "Overwriting would change column names"
+        "Pandas forbids overwriting",
+        "It saves memory"
       ],
       "answer": 1,
       "explanation": "Keeping the raw table lets you verify what each cleaning step did and rerun the process. Pandas allows overwriting, and keeping a copy uses more, not less, memory."

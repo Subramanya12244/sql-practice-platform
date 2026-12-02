@@ -114,10 +114,10 @@
       "id": "c1",
       "question": "What does `s.str.strip()` do to the Series `s`?",
       "options": [
-        "Strips the spaces in place",
+        "Raises an error on a Series",
         "Returns a new Series; `s` is unchanged unless you store the result",
-        "Strips only the first value",
-        "Raises an error on a Series"
+        "Strips the spaces in place",
+        "Strips only the first value"
       ],
       "answer": 1,
       "explanation": "String methods in the accessor return a new Series. The result must be stored for the change to last."
@@ -126,24 +126,24 @@
       "id": "c2",
       "question": "What does `pd.Series([\"Ab\", None]).str.lower().tolist()` return?",
       "options": [
-        "['ab', None]",
+        "['ab']",
         "['ab', 'none']",
         "An AttributeError",
-        "['ab']"
+        "['ab', None]"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Missing values stay missing instead of raising an error or becoming the text none."
     },
     {
       "id": "c3",
       "question": "Why use `na=False` in `s.str.contains(\"x\", na=False)` before using it as a filter?",
       "options": [
+        "It ignores case",
         "It makes the search faster",
         "A mask with missing values cannot be used for filtering; `na=False` turns gaps into False",
-        "It ignores case",
         "It searches the index"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "For missing cells `contains` returns a missing value, and a mask with missing values raises an error. `na=False` makes those rows simply not match."
     },
     {
@@ -151,23 +151,23 @@
       "question": "What does `pd.Series([\"a b\", \"c d\"]).str.split(\" \").str[1].tolist()` return?",
       "options": [
         "['a', 'c']",
-        "['b', 'd']",
         "[['a', 'b'], ['c', 'd']]",
+        "['b', 'd']",
         "['b']"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`split` gives a list per row and `.str[1]` picks item 1 of each list, the second word."
     },
     {
       "id": "c5",
       "question": "What does `pd.Series([\"SKU-12\", \"x\"]).str.extract(r\"SKU-(\\d+)\")[0].tolist()` return?",
       "options": [
-        "['12', 'x']",
         "['12', nan]",
-        "[12, nan]",
-        "['SKU-12', nan]"
+        "['12', 'x']",
+        "['SKU-12', nan]",
+        "[12, nan]"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`extract` returns only the capture group, as text, and `NaN` for rows that do not match. The digits are still text until converted with `to_numeric`."
     },
     {

@@ -127,12 +127,12 @@
       "id": "c1",
       "question": "A test function has the parameter `cart`. How does pytest provide it?",
       "options": [
-        "It reads a global variable named cart",
         "It looks for a fixture named cart and passes its value",
+        "It creates an empty object",
         "It asks the user",
-        "It creates an empty object"
+        "It reads a global variable named cart"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "pytest matches parameter names to fixtures (in the file, in conftest.py or built in) and calls them. A missing fixture is an error: fixture 'cart' not found."
     },
     {
@@ -140,23 +140,23 @@
       "question": "What is the effect of `scope=\"module\"` on a fixture that returns a list the tests append to?",
       "options": [
         "Each test gets its own list",
-        "One list is shared by all tests of the file, so one test can change what the next sees",
+        "Nothing; scope only affects teardown",
         "The list is deleted before the first test",
-        "Nothing; scope only affects teardown"
+        "One list is shared by all tests of the file, so one test can change what the next sees"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A module-scoped fixture is created once per file. If tests modify a mutable value, they influence each other. Use the default function scope for mutable data."
     },
     {
       "id": "c3",
       "question": "What does this produce? `@pytest.mark.parametrize(\"x\", [1, 2, 3])` on `test_f(x)`",
       "options": [
+        "An error, because parametrize needs two arguments",
         "One test that loops over 1, 2, 3",
         "Three separate tests, each reported on its own",
-        "A fixture named x",
-        "An error, because parametrize needs two arguments"
+        "A fixture named x"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each value gives its own test case with its own pass or fail result, such as test_f[1], test_f[2] and test_f[3]. A failing case therefore names the exact input."
     },
     {
@@ -165,8 +165,8 @@
       "options": [
         "A pure function that adds two numbers",
         "The call to a remote web API",
-        "A list comprehension",
-        "The function you are testing"
+        "The function you are testing",
+        "A list comprehension"
       ],
       "answer": 1,
       "explanation": "Mocks belong at the boundaries you do not control or that are slow and change between runs: the network, the clock, randomness. Mocking pure logic or the function under test makes the test prove nothing."
@@ -175,10 +175,10 @@
       "id": "c5",
       "question": "Why compare `0.1 + 0.2` with `pytest.approx(0.3)` and not `== 0.3`?",
       "options": [
-        "approx is faster",
-        "Floating-point results carry tiny rounding errors, and approx allows a small tolerance",
         "== is not allowed in tests",
-        "approx converts the value to an integer"
+        "Floating-point results carry tiny rounding errors, and approx allows a small tolerance",
+        "approx converts the value to an integer",
+        "approx is faster"
       ],
       "answer": 1,
       "explanation": "0.1 + 0.2 is 0.30000000000000004, so the exact comparison fails. pytest.approx checks closeness within a relative tolerance."

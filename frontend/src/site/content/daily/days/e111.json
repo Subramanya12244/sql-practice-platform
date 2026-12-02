@@ -123,11 +123,11 @@
       "question": "Why is comparing the table's row count with `len(df)` of the DataFrame you loaded a weak validation?",
       "options": [
         "DataFrames cannot be counted",
-        "It proves the insert worked but not that the extract was complete",
+        "Row counts never match",
         "It is slower than SQL",
-        "Row counts never match"
+        "It proves the insert worked but not that the extract was complete"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The DataFrame already lost any rows the extract skipped. The expectation must come from the source's own total or from figures computed before cleaning."
     },
     {
@@ -148,8 +148,8 @@
       "options": [
         "About 8 percent",
         "About 50 percent",
-        "About 92 percent",
-        "100 percent"
+        "100 percent",
+        "About 92 percent"
       ],
       "answer": 0,
       "explanation": "A random sample of 10 of 120 contains a given row with probability 10/120, about 8 percent. A clean sample is therefore weak evidence of a rare problem; aggregates cover all rows."
@@ -158,10 +158,10 @@
       "id": "c4",
       "question": "Why seed the random generator that draws the sample?",
       "options": [
-        "Seeded samples are more random",
-        "The check can be repeated exactly and an engineer can look at the same orders",
         "It makes the sample larger",
-        "The database requires it"
+        "The check can be repeated exactly and an engineer can look at the same orders",
+        "The database requires it",
+        "Seeded samples are more random"
       ],
       "answer": 1,
       "explanation": "A fixed seed yields the same sample every time, so a failing check can be reproduced. The sample is no less random for the purposes of the check."
@@ -170,9 +170,9 @@
       "id": "c5",
       "question": "Which result should stop the pipeline?",
       "options": [
-        "A warning about data freshness being 2 hours late",
-        "Row count 118 against an expected 120",
         "A sample of 50 with 1 mismatch (2 percent) when the threshold is 5 percent",
+        "Row count 118 against an expected 120",
+        "A warning about data freshness being 2 hours late",
         "A dead-letter count of 3"
       ],
       "answer": 1,

@@ -114,10 +114,10 @@
       "id": "c1",
       "question": "What does `df.sort_values(\"price\")` do to `df`?",
       "options": [
-        "Sorts `df` in place",
+        "Raises an error unless inplace=True",
         "Returns a new sorted table and leaves `df` unchanged",
-        "Sorts only the price column",
-        "Raises an error unless inplace=True"
+        "Sorts `df` in place",
+        "Sorts only the price column"
       ],
       "answer": 1,
       "explanation": "`sort_values` returns a new DataFrame. Unless you store the result, `df` keeps its original order."
@@ -126,12 +126,12 @@
       "id": "c2",
       "question": "After `s = df.sort_values(\"price\")`, which expression is the row with the lowest price?",
       "options": [
-        "s.loc[0]",
         "s.iloc[0]",
-        "s[0]",
-        "s.loc[\"lowest\"]"
+        "s.loc[0]",
+        "s.loc[\"lowest\"]",
+        "s[0]"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The labels travel with the rows, so `loc[0]` is the row that was labelled 0 originally. `iloc[0]` is the first row of the sorted table. `s[0]` would look for a column named 0."
     },
     {
@@ -139,33 +139,33 @@
       "question": "Where do missing values go by default when sorting with `sort_values`?",
       "options": [
         "First",
-        "Last",
         "They are dropped",
+        "Last",
         "Sorted as zero"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Missing values are placed last by default, in ascending and descending order alike. `na_position=\"first\"` moves them to the top."
     },
     {
       "id": "c4",
       "question": "What is the difference between `df[\"t\"] = df[\"a\"] * 2` and `df.assign(t=df[\"a\"] * 2)`?",
       "options": [
-        "No difference",
-        "The first changes `df` in place; the second returns a new table",
         "The second changes `df`; the first returns a copy",
-        "The first only works for new names"
+        "No difference",
+        "The first only works for new names",
+        "The first changes `df` in place; the second returns a new table"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Assigning to a column modifies the table. `assign` returns a new DataFrame with the extra column and leaves the original as it was, which makes it suitable for chains."
     },
     {
       "id": "c5",
       "question": "What does `df.drop(\"note\")` do when `note` is a column?",
       "options": [
-        "Removes the column",
+        "Renames the column",
         "Raises a KeyError because the default is to look for a row label",
-        "Removes all rows",
-        "Renames the column"
+        "Removes the column",
+        "Removes all rows"
       ],
       "answer": 1,
       "explanation": "The first argument is interpreted as a row label by default. To remove a column write `df.drop(columns=[\"note\"])`."
@@ -174,12 +174,12 @@
       "id": "c6",
       "question": "What does `reset_index(drop=True)` do?",
       "options": [
-        "Replaces the index by 0, 1, 2, ... and discards the old labels",
-        "Keeps the old labels as a new column",
         "Sorts the table by index",
-        "Removes the first row"
+        "Keeps the old labels as a new column",
+        "Removes the first row",
+        "Replaces the index by 0, 1, 2, ... and discards the old labels"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "`drop=True` throws the old labels away. Without it, the old index would be kept as a new column called `index`."
     }
   ]

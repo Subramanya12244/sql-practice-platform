@@ -112,36 +112,36 @@
       "id": "c1",
       "question": "`pd.Series([\"a\", \"b\", \"z\"]).map({\"a\": 1, \"b\": 2}).tolist()` returns what?",
       "options": [
-        "[1, 2, 'z']",
-        "[1.0, 2.0, nan]",
         "[1, 2, 0]",
-        "KeyError: 'z'"
+        "[1, 2, 'z']",
+        "KeyError: 'z' is not a key",
+        "[1.0, 2.0, nan]"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`map` with a dictionary turns values that are not keys into NaN, and the presence of NaN makes the numbers floats. It does not keep the original value, does not use 0, and does not raise."
     },
     {
       "id": "c2",
       "question": "Which line computes revenue per row in the fastest and clearest way?",
       "options": [
-        "df.apply(lambda r: r['qty'] * r['price'], axis=1)",
         "df['qty'] * df['price']",
+        "df.apply(lambda r: r['qty'] * r['price'], axis=1)",
         "[q * p for q, p in zip(df['qty'], df['price'])]",
         "df.apply(lambda c: c['qty'] * c['price'])"
       ],
-      "answer": 1,
-      "explanation": "The column product is one vectorised operation. The `axis=1` apply and the list comprehension both run Python once per row, and the last option lacks `axis=1` so the function would receive columns and fail."
+      "answer": 0,
+      "explanation": "The column product is one vectorised operation. The `axis=1` apply and the list comprehension both run Python once per row, and the apply without `axis=1` so the function would receive columns and fail."
     },
     {
       "id": "c3",
       "question": "`amount = pd.Series([50, 100, 200])`. What does `np.where(amount >= 100, 'hi', 'lo').tolist()` print?",
       "options": [
+        "['lo', 'hi', 'lo']",
         "['lo', 'hi', 'hi']",
-        "['lo', 'lo', 'hi']",
         "['hi', 'hi', 'hi']",
-        "['lo', 'hi', 'lo']"
+        "['lo', 'lo', 'hi']"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "`>= 100` is true for 100 and 200, so the middle and last items are 'hi' and 50 is 'lo'. Choosing `['lo', 'lo', 'hi']` treats 100 as below the cut-off, which `>=` does not."
     },
     {
@@ -149,23 +149,23 @@
       "question": "What does `df.apply(func)` do when `axis` is not given?",
       "options": [
         "Calls func once per row",
+        "Calls func once for the whole frame",
         "Calls func once per column",
-        "Calls func once per cell",
-        "Calls func once for the whole frame"
+        "Calls func once per cell"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The default `axis=0` passes each column to the function. `axis=1` is needed for rows. Neither default applies per cell; that would be `map` on each column."
     },
     {
       "id": "c5",
       "question": "A 5-row series has 2 distinct values. `s.apply(f)` makes how many calls to `f`?",
       "options": [
-        "2",
         "5",
         "7",
-        "1"
+        "1",
+        "2"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`apply` calls the function once per element and does not remember values it saw before, so 5 calls. Only a lookup built from `s.unique()` needs 2 calls."
     }
   ],

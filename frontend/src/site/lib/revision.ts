@@ -5,6 +5,7 @@
  */
 import type { QuestionSummary } from "../types";
 import type { PyExerciseMeta } from "./pyExercises";
+import { dayKey } from "./learnerDay";
 
 /** Days until the next review, by stage. A clean review moves up one stage; trouble moves it back. */
 export const LADDER = [1, 3, 7, 14, 30] as const;
@@ -24,9 +25,11 @@ export const RULES = {
   /** Fast = done within this share of the goal time. A fast, clean answer after two clean ones skips a stage. */
   fastShare: 0.5,
   skipAfterClean: 2,
-  /** Correct this many times in a row: mastered (the 30 day gap). */
+  /**
+   * "Mastered" for a review item (see lib/mastery.ts): it has reached the top of the ladder (the 30 day gap) and the learner
+   * has answered this many times in a row correctly. Three clean answers alone only reach the 7 day gap.
+   */
   masteredAfter: 3,
-  masteredDays: 30,
 } as const;
 
 export interface RevOutcome {
@@ -64,7 +67,7 @@ export const neededHelp = (o: Outcome) => Boolean(o.slow || (o.hints ?? 0) >= RU
 
 /** The next schedule after an outcome (see RULES; every rule is also shown to the learner). */
 export function nextRevision(prev: RevItem | undefined, outcome: Outcome, now = new Date()): RevItem {
-  const day = now.toISOString().slice(0, 10);
+  const day = dayKey(now); // the learner's local day
   const before = stageOf(prev);
   const streak = outcome.correct ? (prev?.streak ?? 0) + 1 : 0;
   let stage: number;
@@ -77,7 +80,10 @@ export function nextRevision(prev: RevItem | undefined, outcome: Outcome, now = 
   return { due: addDays(day, interval), interval, streak, stage, last: now.toISOString(), history: [...(prev?.history ?? []), entry].slice(-20) };
 }
 
-export const stage = (r: RevItem) => (r.streak >= RULES.masteredAfter ? "Mastered" : r.streak === 0 ? "Relearning" : "Learning");
+/** Mastered: scheduled at the longest gap on the ladder and correct `masteredAfter` times in a row. */
+export const isMastered = (r: RevItem) => stageOf(r) >= LADDER.length - 1 && r.streak >= RULES.masteredAfter;
+
+export const stage = (r: RevItem) => (isMastered(r) ? "Mastered" : r.streak === 0 ? "Relearning" : "Learning");
 
 /** Improvement: the share of correct outcomes after the first miss, or null if never missed. */
 export function improvement(r: RevItem): { firstMiss: string; after: number; correctAfter: number } | null {
@@ -108,7 +114,7 @@ export function revisionQueue(index: QuestionSummary[], exercises: PyExerciseMet
     const s = p.questions[q.number];
     const manual = marked(q.concepts, q.topicLabel);
     if (!r && !s?.solvedAt && !manual) continue;
-    const due = r?.due ?? (s?.solvedAt ? s.reviewDue ?? addDays(s.solvedAt.slice(0, 10), 3) : today);
+    const due = r?.due ?? (s?.solvedAt ? s.reviewDue ?? addDays(dayKey(s.solvedAt), 3) : today);
     out.push({ key: `sql:${q.number}`, kind: "sql", title: `Q${q.number} ${q.title}`, path: `/questions/${q.slug}`, difficulty: q.difficulty, concepts: q.concepts, due: manual && due > today ? today : due, item: r, manual, ref: q });
   }
   for (const e of exercises) {
@@ -146,10 +152,11 @@ export function revisionStats(revision: Record<string, RevItem> | undefined, tod
   const out: RevisionStats = { week: { reviews: 0, correct: 0, onTime: 0 }, all: { reviews: 0, correct: 0, onTime: 0 }, byStage: LADDER.map(() => 0), mastered: 0 };
   for (const r of Object.values(revision ?? {})) {
     out.byStage[Math.min(LADDER.length - 1, stageOf(r))]++;
-    if (r.streak >= RULES.masteredAfter) out.mastered++;
+    if (isMastered(r)) out.mastered++;
     for (const h of r.history) {
       if (!h.rev) continue;
-      const bucket = h.at.slice(0, 10) >= from && h.at.slice(0, 10) <= today ? [out.week, out.all] : [out.all];
+      const hDay = dayKey(h.at);
+      const bucket = hDay >= from && hDay <= today ? [out.week, out.all] : [out.all];
       for (const b of bucket) { b.reviews++; if (h.ok) b.correct++; if (!h.late) b.onTime++; }
     }
   }

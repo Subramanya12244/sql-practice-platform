@@ -25,7 +25,7 @@ import { dailyResume } from "../lib/dailyResume";
 import { useDaily, useMasteredIds } from "../lib/useDaily";
 import { dueRevisions } from "../lib/dailyProgress";
 import { skillRows } from "../lib/skills";
-import { nextActions, projectActivity, revisionSummary } from "../lib/dashboardModel";
+import { dueStat, nextActions, projectActivity, revisionSummary } from "../lib/dashboardModel";
 import { buildNotebook } from "../lib/mistakes";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { getProjectProgress } from "../lib/projects";
@@ -232,7 +232,7 @@ function LearnDashboard() {
   const name = profile?.username;
   const [minutes, setMinutes] = useState<string[]>([]);
   useEffect(() => { setMinutes(activeMinutes()); return subscribeActivity(() => setMinutes(activeMinutes())); }, []);
-  const time = day ? summarizeMinutes(minutes, new Date().toISOString().slice(0, 10)) : null;
+  const time = day ? summarizeMinutes(minutes, day) : null;
 
   // The dashboard's answers: all derived from progress the app already keeps.
   const dailyView = useDaily();
@@ -242,6 +242,9 @@ function LearnDashboard() {
   useEffect(() => setPyStats(readStats()), []);
   const notebook = useMemo(() => (mounted && data.index.length ? buildNotebook({ index: data.index, exercises: data.exercises ?? [], progress, pyStats }) : []), [mounted, data.index, data.exercises, progress, pyStats]);
   const dueLessons = day ? dueRevisions(dailyView.state, dailyView.revisions, day) : [];
+  // One "due" total for the card, the action and the revision panel.
+  const revision = revisionSummary({ dueQuestions: due, dueCards, dueLessons, notebook });
+  const dueCard = dueStat(revision);
   const projects = useMemo(() => (mounted ? projectActivity(data.projects ?? [], data.projectTasks ?? [], getProjectProgress) : { current: [], completed: [], total: 0 }), [mounted, data.projects, data.projectTasks]);
   const skills = useMemo(() => skillRows(dailyView.state, masteredIds, {
     sql: { label: "questions solved", value: sqlSolved, max: data.index.length },
@@ -306,7 +309,7 @@ function LearnDashboard() {
       </div>
 
       <div data-help="learn-stats" className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard icon={Flame} label="Streak" value={mounted ? `${days} day${days === 1 ? "" : "s"}` : "—"} hint={mounted ? `Longest ${g.longest} · days with learning` : "Days in a row with activity"} />
+        <StatCard icon={Flame} label="Streak" value={mounted ? `${days} day${days === 1 ? "" : "s"}` : "—"} hint={mounted ? `Longest ${g.longest} · one missed day is forgiven` : "Days in a row with activity"} />
         <Link to="/achievements" className="block rounded-card focus-visible:outline-offset-4">
           <Card pad="sm" className="h-full transition duration-fast hover:border-accent/40">
             <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium uppercase tracking-wider text-ink-faint">{g.level.name}</p><span className="rounded-lg bg-accent-dim p-1.5 text-accent"><Sparkles className="h-4 w-4" aria-hidden /></span></div>
@@ -315,7 +318,7 @@ function LearnDashboard() {
             <p className="mt-1 text-xs text-ink-muted">{g.level.next ? `${mounted ? g.level.toNext : "—"} XP to ${g.level.next.name}` : "Top level"}</p>
           </Card>
         </Link>
-        <StatCard icon={Repeat} label="Due for review" value={mounted ? due + dueCards : "—"} hint={`${due} questions · ${dueCards} flashcards`} />
+        <StatCard icon={Repeat} label="Due for review" value={mounted ? dueCard.value : "—"} hint={mounted ? dueCard.hint : "Questions, flashcards and lessons"} />
         <StatCard icon={CheckCircle2} label="SQL solved" value={mounted ? `${sqlSolved}/${data.index.length}` : "—"} hint="Includes solves imported from your repo" />
       </div>
 
@@ -346,7 +349,7 @@ function LearnDashboard() {
             </ol>
           )}
         </Card>
-        <RevisionCard summary={revisionSummary({ dueQuestions: due, dueCards, dueLessons, notebook })} />
+        <RevisionCard summary={revision} />
       </div>
 
       <SkillMasteryCard rows={skills} />

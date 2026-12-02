@@ -9,10 +9,10 @@ import {
   type BranchId, type DayMeta, type PhaseMeta,
 } from "../../lib/daily";
 import {
-  STATUS_LABEL, activityDates, buildCalendar, currentDay, dayStatus, dueRevisions, hasActivity, isDone, learningStreak, programmeStats,
+  STATUS_LABEL, buildCalendar, currentDay, dayStatus, dueRevisions, hasActivity, isDone, programmeStats,
   type CalendarKind, type DayStatus,
 } from "../../lib/dailyProgress";
-import { setDailyPath } from "../../lib/progress";
+import { STREAK_RULE, setDailyPath, streakOf } from "../../lib/progress";
 import { useMasteredIds, useToday, type DailyView } from "../../lib/useDaily";
 import { HelpTooltip } from "../../help/HelpTooltip";
 
@@ -76,10 +76,10 @@ export function ProgrammeOverview({ view }: { view: DailyView }) {
   const masteredIds = useMasteredIds(state);
   const stats = useMemo(() => programmeStats(seq, state, masteredIds), [seq, state, masteredIds]);
   const today = useToday();
-  const streak = today ? learningStreak(activityDates(state), today) : 0;
+  // The same streak as /dashboard, /progress and /achievements: one rule over every counted learning action.
+  const streak = today ? streakOf(progress.activeDays, today, STREAK_RULE) : 0;
   const totalMin = seq.reduce((s, d) => s + d.minutes, 0);
   const authored = seq.filter((d) => isAuthored(d.id)).length;
-  void progress;
   return (
     <section data-help="daily-overview" aria-labelledby="overview" className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_1fr]">
       <Card className="flex items-center gap-5">
@@ -97,10 +97,10 @@ export function ProgrammeOverview({ view }: { view: DailyView }) {
       <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard icon={Target} label="Current day" value={stats.current ? `Day ${stats.current.day}` : "Done"} hint={stats.phase?.title ?? "Programme finished"} />
         <StatCard icon={CheckCircle2} label="Completed" value={<CountUp value={stats.completed} />} hint={`${stats.remaining} remaining`} />
-        <StatCard icon={Flame} label="Learning streak" value={<>{streak} {streak === 1 ? "day" : "days"}</>} hint={<>One day off never breaks it <HelpTooltip id="streak" label="What is the learning streak?" /></>} />
+        <StatCard icon={Flame} label="Learning streak" value={<>{streak} {streak === 1 ? "day" : "days"}</>} hint={<>One missed day does not break it <HelpTooltip id="streak" label="What is the learning streak?" /></>} />
         <StatCard icon={Clock} label="Study time left" value={hours(stats.remainingMinutes)} hint="At the planned pace" />
         <StatCard icon={Layers} label="Phase" value={<span className="text-base">{stats.phase?.title ?? "Finished"}</span>} hint={stats.phase ? `Days ${stats.phase.firstDay}–${stats.phase.lastDay}` : undefined} />
-        <StatCard icon={Sparkles} label="Mastered" value={<CountUp value={stats.mastered} />} hint="Completion and mastery are tracked separately" />
+        <StatCard icon={Sparkles} label="Mastered" value={<CountUp value={stats.mastered} />} hint="Check 80%+, required exercises passed, revision done" />
       </div>
     </section>
   );

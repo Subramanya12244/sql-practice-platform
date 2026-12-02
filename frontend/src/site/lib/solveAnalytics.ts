@@ -13,6 +13,7 @@
 import { PY_STAGES, getExerciseStage, type PyExerciseMeta } from "./pyExercises";
 import { PY_CATEGORIES, type PyStat } from "./pyPractice";
 import type { Progress } from "./progress";
+import { STREAK_RULE, dayKey, longestStreakOf, streakOf } from "./learnerDay";
 import type { SolveSession } from "./solveSessions";
 import type { QuestionSummary } from "../types";
 
@@ -194,10 +195,10 @@ export function groupMastery(rows: TopicRow[]) {
 // ── Heatmap and streaks ───────────────────────────────────────────────────
 export interface HeatDay { day: string; sec: number; level: 0 | 1 | 2 | 3 | 4 }
 
-/** Active seconds per UTC day, from the day each session ended (the same day basis as the existing streak). */
+/** Active seconds per day (the learner's local day, see lib/learnerDay.ts), from the day each session ended. */
 export function secondsPerDay(sessions: SolveSession[]): Map<string, number> {
   const m = new Map<string, number>();
-  for (const s of sessions) if (s.activeSec > 0) m.set(s.endedAt.slice(0, 10), (m.get(s.endedAt.slice(0, 10)) ?? 0) + s.activeSec);
+  for (const s of sessions) if (s.activeSec > 0) { const k = dayKey(s.endedAt); m.set(k, (m.get(k) ?? 0) + s.activeSec); }
   return m;
 }
 const heatLevel = (sec: number): HeatDay["level"] => (sec <= 0 ? 0 : sec < 10 * 60 ? 1 : sec < 30 * 60 ? 2 : sec < 60 * 60 ? 3 : 4);
@@ -226,23 +227,13 @@ export function heatmap(sessions: SolveSession[], today: string, weeks = 26): { 
 }
 
 /**
- * Current and longest run of consecutive practice days. A day with no practice only ends a run;
- * the current streak stays alive through today so a learner is never "behind" before they start.
+ * Current and longest run of practice days, by the one streak rule (`streakOf`: one missed day does not break it). The input
+ * here is timed solve sessions only, so this counts PRACTICE days. The streak cards on /analytics show the streak of every
+ * learning action (Progress.activeDays), the same number as everywhere else; only `activeDays` below is practice-specific.
  */
 export function streaks(sessions: SolveSession[], today: string): { current: number; longest: number; activeDays: number } {
   const days = [...secondsPerDay(sessions).keys()].sort();
-  const set = new Set(days);
-  let longest = 0, run = 0, prev = "";
-  for (const d of days) {
-    run = prev && Date.parse(`${d}T00:00:00Z`) - Date.parse(`${prev}T00:00:00Z`) === DAY ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    prev = d;
-  }
-  let cur = 0;
-  let t = Date.parse(`${today}T00:00:00Z`);
-  if (!set.has(today)) t -= DAY;
-  while (set.has(new Date(t).toISOString().slice(0, 10))) { cur++; t -= DAY; }
-  return { current: cur, longest, activeDays: days.length };
+  return { current: streakOf(days, today, STREAK_RULE), longest: longestStreakOf(days, STREAK_RULE), activeDays: days.length };
 }
 
 /** Practice seconds in each of the last `n` weeks (Monday start), oldest first. */

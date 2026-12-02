@@ -62,6 +62,7 @@ export function useLearnModel(): { hub: LearnHubData | undefined; ctx: PathConte
   const ctx = useMemo<PathContext | null>(() => hub ? {
     daily: view.state, masteredIds, progress: view.progress, topics: hub.topics, lessons: hub.lessons, projects: hub.projects, projectTasks: hub.projectTasks,
     projectProgress: mounted ? getProjectProgress : NO_PROJECT_PROGRESS,
-  } : null, [hub, view.state, view.progress, masteredIds, mounted]);
+    practiceTotals: { sql: data.index.length, python: hub.counts.exercises },
+  } : null, [hub, data.index.length, view.state, view.progress, masteredIds, mounted]);
   return { hub, ctx, view, mounted };
 }

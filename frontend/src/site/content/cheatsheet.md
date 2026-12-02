@@ -56,7 +56,7 @@ FROM products p
 JOIN order_details od ON od.product_id = p.product_id
 WHERE p.discontinued = false          -- row filter
 GROUP BY p.category_id
-HAVING SUM(od.quantity) > 1000        -- group filter
+HAVING SUM(od.quantity) > 700         -- group filter
 ORDER BY revenue DESC;
 ```
 

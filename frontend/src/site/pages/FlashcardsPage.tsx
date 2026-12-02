@@ -182,7 +182,7 @@ function QuestionFlashcards() {
     return () => window.removeEventListener("keydown", onKey);
   }, [flipped, answer]);
 
-  const mastered = Object.values(progress.cards).filter((c) => c.box >= 4).length;
+  const mastered = Object.values(progress.cards).filter((c) => c.box >= 5).length; // box 5 = mastered (see lib/mastery.ts)
 
   return (
     <Container>

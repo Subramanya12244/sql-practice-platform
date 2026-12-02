@@ -114,12 +114,12 @@
       "id": "c1",
       "question": "A run reads 8 rows, loads 4, rejects 2, excludes 1 failed order and removes 1 duplicate. What does the accounting check say?",
       "options": [
-        "8 = 4 + 2 + 1 + 1, so every row is accounted for",
-        "It fails because only 4 rows were loaded",
         "It cannot be checked without the source",
-        "It fails because rejects are not counted"
+        "It fails because rejects are not counted",
+        "It fails because only 4 of the 8 rows were loaded, so 4 are missing",
+        "8 = 4 + 2 + 1 + 1, so every row is accounted for"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Every source row must end as loaded, rejected, excluded or removed as a duplicate. Here 4 + 2 + 1 + 1 equals 8. Fewer rows loaded than read is normal when the rules remove rows."
     },
     {
@@ -127,21 +127,21 @@
       "question": "Why does the damaged run read the rows back from the database before validating?",
       "options": [
         "Reading is faster than keeping rows in memory",
+        "It avoids needing the expected rows",
         "The bug was introduced while loading, and only the table shows what was actually stored",
-        "SQLite requires a read after every write",
-        "It avoids needing the expected rows"
+        "SQLite requires a read after every write"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Validating the in-memory rows would compare the expectation with itself and pass. The table is the target; only reading it back reveals what the load actually wrote."
     },
     {
       "id": "c3",
       "question": "The clean run prints `reject_rate 25.0% WARN`. What is the right reaction?",
       "options": [
-        "Raise the threshold to hide the warning",
+        "Treat it as a pipeline bug",
         "Look at the reject list: the feed has unreadable rows, so the warning is correct and informative",
-        "Delete the rejected rows from the report",
-        "Treat it as a pipeline bug"
+        "Raise the threshold to hide the warning",
+        "Delete the rejected rows from the report"
       ],
       "answer": 1,
       "explanation": "The warning reflects real feed quality: two of eight rows were unreadable. Widening the threshold hides the information, and nothing is wrong with the pipeline; the right action is to review the rejects with the data owner."
@@ -150,24 +150,24 @@
       "id": "c4",
       "question": "In the SQL example, `currency IN ('USD', 'EUR', 'GBP')` is a CHECK constraint. What happens on `INSERT ... 'usd'`?",
       "options": [
-        "It is stored as USD",
         "The insert is refused with a constraint error",
-        "It is stored but flagged",
+        "It is stored as USD",
+        "It is stored but flagged for review later by the database",
         "The constraint is skipped for text"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A CHECK constraint that evaluates to false refuses the row, and PostgreSQL does not convert case. Normalising to upper case in the transform is what prevents the error."
     },
     {
       "id": "c5",
       "question": "Which test proves that your validation can actually fail?",
       "options": [
-        "Assert that a clean load gives an empty problem list",
-        "Load deliberately damaged data and assert that the problem list is not empty",
+        "Run the pipeline twice",
+        "Assert that a clean load gives an empty problem list and that the report prints PASS",
         "Assert that the report prints something",
-        "Run the pipeline twice"
+        "Load deliberately damaged data and assert that the problem list is not empty"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A validation that has never been seen to fail may be checking nothing. Damaging the target on purpose and asserting that problems are reported proves the check works; the clean-run assertion alone cannot."
     }
   ],

@@ -129,10 +129,10 @@
       "id": "c1",
       "question": "In the capstone DAG `load_fact` depends on `clean` and `load_dims`. If `clean` fails after all retries, what happens to `load_fact` and `analytics`?",
       "options": [
-        "They run on the previous data",
-        "Both are marked upstream_failed and do not run",
         "load_fact runs, analytics does not",
-        "They run once more"
+        "Both are marked upstream_failed and do not run",
+        "They run once more",
+        "They run on the previous data, with the failed task skipped over"
       ],
       "answer": 1,
       "explanation": "A task whose dependency is not successful is not run; analytics depends on load_fact, so it is also upstream_failed. Running them would load or report from missing data."
@@ -141,34 +141,34 @@
       "id": "c2",
       "question": "Why are retries safe for the load tasks of this project?",
       "options": [
-        "Retries are always safe",
         "The tasks are idempotent: batches are replaced and facts are upserted, so a second attempt gives the same result",
+        "Because the tasks run in parallel",
         "Because Airflow deduplicates rows",
-        "Because the tasks run in parallel"
+        "Retries are always safe"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Retrying a task that appends rows would duplicate data after a half-finished first attempt. Replace-and-upsert makes a repeat harmless."
     },
     {
       "id": "c3",
       "question": "Which dependency list gives a cycle?",
       "options": [
+        "a needs nothing, b needs a",
         "a needs b, b needs c",
         "a needs b, b needs a",
-        "a needs nothing, b needs a",
         "a and b both need c"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If a needs b and b needs a, neither can start first, so no run order exists. The orchestrator must reject the graph."
     },
     {
       "id": "c4",
       "question": "A test reads `assert first_problem(rec, set(), KNOWN) == \"bad amount\"` with a record of amount 0. The rule was changed to `< 0`. What happens?",
       "options": [
-        "The test passes silently",
-        "The test fails and shows the old behaviour has changed",
         "pytest skips it",
-        "The pipeline stops"
+        "The test fails and shows the old behaviour has changed",
+        "The pipeline stops",
+        "The test passes silently because the assertion is skipped for zero"
       ],
       "answer": 1,
       "explanation": "With `< 0` a zero amount is valid, so the function returns None and the assertion fails. That is the purpose of the test: it makes a behavioural change visible immediately."
@@ -177,12 +177,12 @@
       "id": "c5",
       "question": "Why does the alert use 'quarantined more than 5 percent of rows read' and not 'quarantined more than 10'?",
       "options": [
-        "Percentages are easier to compute",
-        "The meaning of a count depends on the volume; a rate stays meaningful when the source grows",
+        "Counts cannot be monitored",
         "Airflow only supports percentages",
-        "Counts cannot be monitored"
+        "Percentages are easier to compute",
+        "The meaning of a count depends on the volume; a rate stays meaningful when the source grows"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Ten bad rows out of a hundred is a problem and out of a million is noise. A rate scales with the volume."
     }
   ]

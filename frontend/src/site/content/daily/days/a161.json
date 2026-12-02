@@ -123,36 +123,36 @@
       "id": "c1",
       "question": "What does `df.to_sql('orders', conn, if_exists='replace')` do to an existing `orders` table that has a primary key and CHECK constraints?",
       "options": [
-        "Drops it and creates a new table without those constraints",
-        "Keeps the constraints and replaces the rows only",
         "Raises an error because the table exists",
+        "Keeps the constraints and replaces the rows only, without a warning",
+        "Drops it and creates a new table without those constraints",
         "Appends the rows and keeps the old ones"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "replace drops and recreates the table from the DataFrame, with generic types and no key or CHECK constraints. The rows load without error, and the safety rules are gone."
     },
     {
       "id": "c2",
       "question": "A load runs `INSERT ... ON CONFLICT (order_id) DO UPDATE ...` for a 100-row file, twice. How many rows does a table that started empty contain?",
       "options": [
+        "It fails on the second run",
         "100, because the second run updates the same keys",
         "200, because each run inserts 100",
-        "0, because the second run deletes the first",
-        "It fails on the second run"
+        "0, because the second run deletes the first batch of rows"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "On the second run every key already exists, so each row is updated, not inserted. That is what makes the load idempotent."
     },
     {
       "id": "c3",
       "question": "The January file no longer contains order 1002, which is in the table. After an upsert of the new file, is order 1002 still in the table?",
       "options": [
+        "No, the upsert also removes rows that are missing from the new file",
+        "Only if the file has fewer rows",
         "Yes, an upsert never deletes rows that are absent from the file",
-        "No, the upsert removes rows that are missing from the file",
-        "Only if the table has a primary key",
-        "Only if the file has fewer rows"
+        "Only if the table has a primary key"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "An upsert only inserts or updates the rows it receives. Removing rows that vanished from the source needs a delete, for example replacing the whole batch in one transaction."
     },
     {
@@ -161,8 +161,8 @@
       "options": [
         "Nothing, the transaction is rolled back",
         "The first two rows",
-        "The first two and the last two rows",
-        "All five rows"
+        "All five rows",
+        "The first two and the last two rows, because the error skips only one row"
       ],
       "answer": 0,
       "explanation": "The exception leaves the with block, which rolls back the whole transaction, so the two valid rows inserted before the error are removed as well."
@@ -171,12 +171,12 @@
       "id": "c5",
       "question": "After a load, the row count and the total both match the source. Which statement is true?",
       "options": [
-        "Rows could still differ, for example two rows swapped amounts, so keys should be compared too",
         "The tables are identical",
+        "Constraints are no longer needed",
         "The load must have been idempotent",
-        "Constraints are no longer needed"
+        "Rows could still differ, for example two rows swapped amounts, so keys should be compared too"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Count and total are necessary but not sufficient. A key comparison, and for important tables a comparison of the values by key, finds rows that are different but cancel out in the totals."
     }
   ]

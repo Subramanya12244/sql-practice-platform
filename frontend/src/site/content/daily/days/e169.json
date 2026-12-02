@@ -131,8 +131,8 @@
       "question": "`SELECT * FROM a WHERE id NOT IN (SELECT id FROM b)` returns no rows, although `b` does not contain some ids of `a`. What is the likely cause?",
       "options": [
         "`b.id` contains a NULL",
+        "NOT IN needs an index on both columns",
         "`a` is empty",
-        "NOT IN needs an index",
         "`b` is too large"
       ],
       "answer": 0,
@@ -142,36 +142,36 @@
       "id": "c2",
       "question": "Which function can return more than 3 rows for 'top 3 per category' when values tie?",
       "options": [
-        "RANK()",
         "ROW_NUMBER()",
+        "RANK()",
         "COUNT()",
         "LAG()"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "RANK gives tied rows the same rank, so filtering rank <= 3 can include more than 3 rows. ROW_NUMBER always gives distinct numbers, with the tie broken arbitrarily unless you add a tie-break."
     },
     {
       "id": "c3",
       "question": "Why is `WHERE order_date >= '1997-01-01' AND order_date < '1998-01-01'` preferred to `WHERE EXTRACT(year FROM order_date) = 1997`?",
       "options": [
-        "The bare column can use an index; a function on the column usually prevents it",
         "It returns different rows",
+        "The bare column can use an index; a function on the column usually prevents it",
         "EXTRACT is not allowed in WHERE",
         "It is shorter"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Both return the same rows, but wrapping the column in a function typically stops an index on that column from being used. Confirm with EXPLAIN."
     },
     {
       "id": "c4",
       "question": "You compute `LAG(revenue)` inside a CTE that already filters to 1998, then show 1998. What happens to the first quarter's change?",
       "options": [
-        "It is NULL, because the previous quarter was filtered out first",
-        "It compares with 1997 correctly",
         "It errors",
-        "It compares with itself"
+        "It compares with itself",
+        "It is NULL, because the previous quarter was filtered out first",
+        "It compares with 1997 correctly, because the window reads the source table"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Window functions only see rows that reach them. Filter after the window so the earlier period is still available."
     },
     {
@@ -179,9 +179,9 @@
       "question": "Joining orders to order lines and then `SUM(freight)` (an order-level column) gives a total that is too large. Why?",
       "options": [
         "Each order's freight is repeated once per line",
-        "Freight is NULL",
-        "SUM ignores joins",
-        "The join removed rows"
+        "The join removed rows",
+        "Freight is NULL for every order that has several lines",
+        "SUM ignores joins"
       ],
       "answer": 0,
       "explanation": "The join creates one row per order line, so the order-level value is repeated for each line and summed several times. Aggregate to the order grain first or sum a line-level column."

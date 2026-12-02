@@ -131,12 +131,12 @@
       "id": "c1",
       "question": "In `fig, ax = plt.subplots()`, what is `ax`?",
       "options": [
-        "One plot area that owns the axes, title and data marks",
+        "A list of figures",
         "The x axis only",
         "The whole canvas",
-        "A list of figures"
+        "One plot area that owns the axes, title and data marks"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "An axes is one plot; the figure is the whole canvas. The word is singular despite its look."
     },
     {
@@ -144,9 +144,9 @@
       "question": "What does `len(ax.patches)` return after `ax.bar(cats, heights)` with 5 categories?",
       "options": [
         "5",
-        "1",
         "0",
-        "The sum of the heights"
+        "The sum of the heights",
+        "1"
       ],
       "answer": 0,
       "explanation": "Each bar is a rectangle patch, so five bars give five patches. `ax.lines` would be empty."
@@ -155,24 +155,24 @@
       "id": "c3",
       "question": "Why does a line chart of unsorted dates zigzag?",
       "options": [
-        "`plot` joins points in the order given",
-        "Matplotlib sorts x values descending",
+        "Matplotlib sorts x values descending by default",
         "The y axis is inverted",
+        "`plot` joins points in the order given",
         "Dates cannot be plotted"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "ax.plot connects points in the sequence of the data and does not sort them. Sort by date first."
     },
     {
       "id": "c4",
       "question": "You call `ax.legend()` but the legend is empty. What is the likely cause?",
       "options": [
-        "No `label=` was passed when drawing",
         "The figure is too small",
         "The axes has no title",
-        "`Agg` backend drops legends"
+        "No `label=` was passed when drawing",
+        "`Agg` backend drops legends when saving to a file"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The legend is built from artists' labels. Without `label=` there is nothing to show."
     },
     {
@@ -180,9 +180,9 @@
       "question": "Which getter returns the numbers a line plotted?",
       "options": [
         "`ax.lines[0].get_ydata()`",
-        "`ax.get_ylim()`",
+        "`ax.patches[0].get_height()`",
         "`ax.get_title()`",
-        "`ax.patches[0].get_height()`"
+        "`ax.get_ylim()`"
       ],
       "answer": 0,
       "explanation": "get_ydata on the Line2D artist returns the data. get_ylim returns the axis range and patches hold bars."

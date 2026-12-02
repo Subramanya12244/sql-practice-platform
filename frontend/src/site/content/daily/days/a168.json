@@ -132,9 +132,9 @@
       "question": "`VLOOKUP(x, table, 2)` with the last argument omitted does what?",
       "options": [
         "An approximate match that needs a sorted first column",
+        "A sum",
         "An exact match",
-        "A lookup to the left",
-        "A sum"
+        "A lookup to the left"
       ],
       "answer": 0,
       "explanation": "Omitting the last argument is the same as TRUE, which is approximate match on sorted data. Use FALSE for exact."
@@ -143,48 +143,48 @@
       "id": "c2",
       "question": "What does `ALL(Customers)` do inside `CALCULATE` for a percent-of-total measure?",
       "options": [
-        "Removes filters from Customers so the denominator is the overall total",
-        "Adds all customers to the visual",
         "Deletes the table",
-        "Sorts customers"
+        "Adds all customers to the visual",
+        "Sorts customers",
+        "Removes filters from Customers so the denominator is the overall total"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The denominator must ignore the country on the rows, which ALL achieves; the numerator keeps the filter."
     },
     {
       "id": "c3",
       "question": "Why does a PivotTable show Count instead of Sum for a column?",
       "options": [
-        "The column contains text or blanks",
-        "The pivot is broken",
+        "The pivot is broken and needs to be rebuilt",
         "Sum is not available",
+        "The column contains text or blanks",
         "The column is a key"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Excel defaults to Count when a values field has non-numeric entries; clean the data or switch the aggregation."
     },
     {
       "id": "c4",
       "question": "A measure is different from a calculated column because:",
       "options": [
-        "It is computed at report time for the current filters",
         "It is stored for every row",
-        "It cannot use SUM",
-        "It only works in Excel"
+        "It is computed at report time for the current filters",
+        "It only works in Excel",
+        "It cannot use SUM"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Measures respond to filter context when the visual is drawn; calculated columns are fixed at refresh."
     },
     {
       "id": "c5",
       "question": "A rep has sales of 24,999 and tiers start at 0, 10,000, 25,000, 50,000. Which tier applies with approximate match?",
       "options": [
-        "The 10,000 tier",
-        "The 25,000 tier",
         "The 0 tier",
-        "The 50,000 tier"
+        "The 50,000 tier",
+        "The 25,000 tier",
+        "The 10,000 tier"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Approximate match returns the largest minimum not above the value: 10,000 is, 25,000 is not."
     }
   ]

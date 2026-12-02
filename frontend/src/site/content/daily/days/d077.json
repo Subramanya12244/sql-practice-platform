@@ -111,12 +111,12 @@
       "id": "c1",
       "question": "A column was read from a CSV and prints values like `2024-03-05`. `df[\"d\"].dt.year` raises `AttributeError`. What is the most likely cause?",
       "options": [
-        "The column has dtype object, so it is still text",
-        "The year cannot be extracted from ISO dates",
         "`.dt` only works on index labels",
-        "The column contains `NaT`"
+        "The column contains `NaT`",
+        "The year cannot be extracted from ISO dates",
+        "The column has dtype object, so it is still text"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Text that looks like a date is still text until `to_datetime` converts it, and `.dt` needs a datetime dtype. ISO dates have a year like any other, `.dt` works on columns, and `NaT` values are allowed in a datetime column."
     },
     {
@@ -136,9 +136,9 @@
       "question": "A delivery took 1 day and 12 hours. What do `gap.dt.days` and `gap.dt.total_seconds() / 86400` return?",
       "options": [
         "1 and 1.5",
-        "2 and 1.5",
+        "1.5 and 1.5",
         "1 and 1",
-        "1.5 and 1.5"
+        "2 and 1.5"
       ],
       "answer": 0,
       "explanation": "`.dt.days` is the whole-day component only, so 1. Total seconds divided by 86400 seconds per day keeps the half day, so 1.5. The days component is not rounded up to 2."
@@ -147,12 +147,12 @@
       "id": "c4",
       "question": "Daily sales exist only for January and March. What does `s.resample(\"MS\").sum()` return for February?",
       "options": [
-        "No February row",
-        "A February row with 0",
+        "An error about missing data",
         "A February row with NaT",
-        "An error about missing data"
+        "A February row with 0",
+        "No February row"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Resample creates every period between the first and last date, and an empty period sums to 0. A groupby on the month would have no February row. `NaT` is a missing date, not a sum, and no error is raised."
     },
     {
@@ -160,11 +160,11 @@
       "question": "What does `pd.to_datetime(pd.Series([\"2024-01-15\", \"oops\"]), errors=\"coerce\").isna().sum()` print?",
       "options": [
         "0",
-        "1",
         "2",
-        "It raises ValueError"
+        "It raises ValueError",
+        "1"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`oops` cannot be parsed, so coerce turns it into `NaT`, and `isna()` counts one. The valid date stays. With the default errors setting the call would raise, but coerce was given."
     }
   ],

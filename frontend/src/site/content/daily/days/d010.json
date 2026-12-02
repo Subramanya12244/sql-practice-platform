@@ -113,10 +113,10 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nd = {\"a\": 1}\nprint(d.get(\"b\", 0) + 1)\n```",
       "options": [
-        "A `KeyError`",
+        "`2`",
         "`1`",
-        "`None`",
-        "`2`"
+        "A `KeyError`",
+        "`None`"
       ],
       "answer": 1,
       "explanation": "`get` returns the default 0 for the missing key, so the sum is 1. Brackets would raise `KeyError`, but `get` does not."
@@ -125,48 +125,48 @@
       "id": "c2",
       "question": "What does `\"London\" in {\"city\": \"London\"}` return?",
       "options": [
-        "`True`",
         "`False`",
         "`\"city\"`",
+        "`True`",
         "An error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`in` tests the keys, and `\"London\"` is a value, not a key. Use `.values()` to search values."
     },
     {
       "id": "c3",
       "question": "What happens with `counts = {}` followed by `counts[\"x\"] += 1`?",
       "options": [
+        "Nothing; Python ignores it",
         "`counts` becomes `{\"x\": 1}`",
         "A `KeyError`",
-        "`counts` becomes `{\"x\": 0}`",
-        "Nothing; Python ignores it"
+        "`counts` becomes `{\"x\": 0}`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`+=` reads the current value first, and the key does not exist yet, so `KeyError` is raised. Use `counts.get(\"x\", 0) + 1`."
     },
     {
       "id": "c4",
       "question": "What is `d` after this code?\n\n```python\nd = {\"a\": 1, \"b\": 2}\nd.update({\"b\": 9, \"c\": 3})\n```",
       "options": [
-        "`{\"a\": 1, \"b\": 2, \"c\": 3}`",
         "`{\"a\": 1, \"b\": 9, \"c\": 3}`",
+        "`None`",
         "`{\"b\": 9, \"c\": 3}`",
-        "`None`"
+        "`{\"a\": 1, \"b\": 2, \"c\": 3}`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`update` adds new keys and overwrites existing ones with the new values. It changes `d` in place; it does not return a new dictionary."
     },
     {
       "id": "c5",
       "question": "What does `list({\"x\": 10, \"y\": 20}.items())[0]` return?",
       "options": [
-        "`\"x\"`",
+        "`[\"x\", 10]`",
         "`10`",
-        "`(\"x\", 10)`",
-        "`[\"x\", 10]`"
+        "`\"x\"`",
+        "`(\"x\", 10)`"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "`items()` gives `(key, value)` tuples, so the first element is the tuple `(\"x\", 10)`, not just the key or the value."
     }
   ]

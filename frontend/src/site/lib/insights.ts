@@ -1,5 +1,6 @@
 import type { QuestionSummary, Topic } from "../types";
 import type { Progress } from "./progress";
+import { dayKey } from "./learnerDay";
 
 export interface TopicScore {
   topic: string;
@@ -12,6 +13,9 @@ export interface TopicScore {
 }
 
 /**
+ * NOT a mastery level (that is `solveAnalytics.masteryFor`, see lib/mastery.ts): a weakness ranking that chooses what to
+ * practise next. Never shown to the learner as Strong/Developing/Needs practice.
+ *
  * Score each topic from this visitor's history: low coverage, many attempts per
  * solve, and revealed solutions all count as weakness. Untouched topics sit in
  * the middle so they still get recommended, after the ones you struggle with.
@@ -67,7 +71,7 @@ export function dueQuestions(index: QuestionSummary[], p: Progress, today: strin
       const r = p.revision?.[`sql:${q.number}`];
       if (r) return r.due <= today;
       if (!s?.solvedAt) return false;
-      const due = s.reviewDue ?? addDays(s.solvedAt.slice(0, 10), 3);
+      const due = s.reviewDue ?? addDays(dayKey(s.solvedAt), 3);
       return due <= today;
     })
     .sort((a, b) => {

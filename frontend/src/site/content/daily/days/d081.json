@@ -115,33 +115,33 @@
       "question": "`orders` has 5 rows; one has a customer id missing from `customers`. How many rows does `orders.merge(customers, on='customer_id')` return, assuming unique customer ids?",
       "options": [
         "5",
-        "4",
         "6",
-        "It raises an error"
+        "It raises an error",
+        "4"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The default is an inner join, so the unmatched order is dropped and 4 rows remain. `how=\"left\"` would keep all 5. No error is raised for missing matches."
     },
     {
       "id": "c2",
       "question": "The customers key is duplicated for one customer with 2 orders. After `orders.merge(customers, on='customer_id', how='left')`, what happens to that customer's orders?",
       "options": [
+        "They are merged into one row",
         "Nothing, left joins never add rows",
-        "They appear twice each",
         "They are dropped",
-        "They are merged into one row"
+        "They appear twice each"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Each order matches both duplicate customer rows, so it appears twice and revenue is inflated. A left join only guarantees no left row is lost; `validate=\"many_to_one\"` would raise an error."
     },
     {
       "id": "c3",
       "question": "Which `_merge` value marks a customer who exists only in the left table of an outer merge?",
       "options": [
-        "both",
-        "left_only",
         "right_only",
-        "unmatched"
+        "left_only",
+        "unmatched",
+        "both"
       ],
       "answer": 1,
       "explanation": "`left_only` means the key was present in the left table only. `right_only` is the reverse and `both` means both tables had the key. `unmatched` is not a value pandas uses."
@@ -150,24 +150,24 @@
       "id": "c4",
       "question": "`a` has keys [1, 2, 3] and `b` has keys [2, 3, 4, 5], all unique. What are the row counts for inner, left, right and outer?",
       "options": [
-        "2, 3, 4, 5",
-        "3, 3, 4, 5",
+        "3, 2, 4, 5",
         "2, 3, 4, 7",
-        "3, 2, 4, 5"
+        "2, 3, 4, 5",
+        "3, 3, 4, 5"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Inner keeps keys 2 and 3: 2 rows. Left keeps all 3 of `a`. Right keeps all 4 of `b`. Outer keeps the union {1,2,3,4,5}: 5 rows, not 7, because matching keys share one row."
     },
     {
       "id": "c5",
       "question": "Both tables have a non-key column `name`. What are the columns in the merged result when `suffixes` is not given?",
       "options": [
-        "name only, from the left table",
         "name_x and name_y",
-        "name and name_1",
-        "An error is raised"
+        "name only, from the left table",
+        "An error is raised",
+        "name and name_1"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Pandas keeps both columns and appends `_x` to the left and `_y` to the right. It never silently drops one. Pass `suffixes` to choose meaningful names."
     }
   ],

@@ -129,34 +129,34 @@
       "id": "c1",
       "question": "A demo says '114 clean and 8 quarantined from 120 raw'. What is wrong?",
       "options": [
-        "Nothing, quarantine counts vary",
         "114 + 8 = 122, so the numbers do not reconcile and the claim cannot be trusted",
+        "Nothing, quarantine counts vary",
         "Quarantined rows should be zero",
         "Raw should be smaller"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Every raw record is either clean or quarantined, so the two must add to 120. A claim that fails the identity shows a counting error."
     },
     {
       "id": "c2",
       "question": "Over three nightly runs the new rows are 40, 30 and 50. How many rows does a full reload process in total?",
       "options": [
-        "120",
-        "40 + 70 + 120 = 230",
+        "120, as each run loads only its own new rows",
         "50",
+        "40 + 70 + 120 = 230",
         "130"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A full load reprocesses everything seen so far: 40, then 70, then 120, which is 230 in total, against 120 for the incremental load."
     },
     {
       "id": "c3",
       "question": "Which statement shows the best judgment in a trade-off discussion?",
       "options": [
-        "We always use incremental loads",
-        "We chose incremental loading because the volume grows daily, and would use a full reload for a small, fast-changing dimension",
         "Full loads are bad",
-        "It does not matter"
+        "We chose incremental loading because the volume grows daily, and would use a full reload for a small, fast-changing dimension",
+        "It does not matter",
+        "We always use incremental loads"
       ],
       "answer": 1,
       "explanation": "Judgment is stating the reason for the choice and the case where the alternative wins. Absolute statements hide the trade-off."
@@ -165,24 +165,24 @@
       "id": "c4",
       "question": "At 1000 times the data, the stand-in ingestion takes more than an hour of rate-limit waiting. What is the most sensible change first?",
       "options": [
+        "Wait longer between calls",
         "Remove the retries",
         "Raise the page size and work within the limit, for example with date-range batches in parallel",
-        "Ignore 429 responses",
-        "Wait longer between calls"
+        "Ignore 429 responses"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Fewer, larger requests and parallel batches within the limit reduce the calls. Ignoring or removing retries loses data, and waiting longer makes the run slower."
     },
     {
       "id": "c5",
       "question": "Which item belongs in the Limitations part of the demo?",
       "options": [
-        "Nothing, limits hurt the project",
         "Late-arriving orders older than the watermark are skipped",
-        "The names of the tables",
-        "The number of commits"
+        "The number of commits",
+        "Nothing, limits hurt the project, so the demo should avoid mentioning them at all",
+        "The names of the tables"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Naming a real limit shows you understand your design. Hiding it invites the reviewer to find it."
     }
   ]

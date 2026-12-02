@@ -122,22 +122,22 @@
       "id": "c1",
       "question": "Why does a backfill rewrite a partition with delete plus insert instead of plain insert?",
       "options": [
-        "It is faster",
         "A plain insert would add the day's rows a second time, doubling data that was already loaded",
+        "It is faster",
         "SQL requires delete first",
         "It saves disk"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A rerun of a day must replace the day. Delete and insert in one transaction leaves the same rows however many times it runs."
     },
     {
       "id": "c2",
       "question": "A daily job computes 'yesterday' from the system clock. What is the backfill problem?",
       "options": [
-        "None",
-        "It cannot be pointed at an old date; the day must be a parameter",
         "The clock is slow",
-        "It loads too much"
+        "It cannot be pointed at an old date; the day must be a parameter",
+        "It loads too much",
+        "None"
       ],
       "answer": 1,
       "explanation": "A job that reads the clock cannot reprocess 2 March on 20 March. Parameterise the run by the partition."
@@ -146,12 +146,12 @@
       "id": "c3",
       "question": "An order for 2 March arrives on 5 March. Which policy loads it automatically?",
       "options": [
-        "A daily run that rebuilds only today's partition",
+        "A daily run that rebuilds only today's partition, then compacts files",
+        "A bigger batch size",
         "A daily run that also rebuilds the last three days",
-        "A weekly full backup",
-        "A bigger batch size"
+        "A weekly full backup"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A reprocessing window rereads and rebuilds recent partitions, so late rows within the window are picked up. A run for today alone never looks at 2 March."
     },
     {
@@ -159,23 +159,23 @@
       "question": "After a rule change, why rebuild from the raw layer?",
       "options": [
         "Raw is faster than any other source",
-        "The source may be rate-limited, changed or no longer hold the old days, while raw keeps what arrived",
         "Raw has cleaner data",
-        "It avoids a transaction"
+        "It avoids a transaction",
+        "The source may be rate-limited, changed or no longer hold the old days, while raw keeps what arrived"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Raw is the stable record of what was received. Re-extracting depends on a source that may not be able to answer."
     },
     {
       "id": "c5",
       "question": "What is the purpose of the `partition_log` table in a backfill?",
       "options": [
+        "To hold the watermark",
         "To store the data",
         "To record finished partitions so a rerun skips them and can resume after a failure",
-        "To speed up queries",
-        "To hold the watermark"
+        "To speed up queries"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The log makes the run resumable: after a crash the finished days are skipped and only the remainder is processed."
     }
   ],

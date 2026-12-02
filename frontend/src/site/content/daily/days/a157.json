@@ -132,48 +132,48 @@
       "id": "c1",
       "question": "A variable holds the text `x' OR '1'='1`. What does `conn.execute('SELECT * FROM t WHERE a = ?', (text,))` do with it?",
       "options": [
+        "Escapes quotes and then pastes it",
         "Binds it as data, so it cannot change the statement structure",
-        "Pastes it into the SQL text and then parses it",
-        "Rejects any value with quotes",
-        "Escapes quotes and then pastes it"
+        "Pastes it into the SQL text and then parses it as part of the statement",
+        "Rejects any value with quotes"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A parameter is sent separately from the statement and bound as a value after parsing. Quotes in it are just characters, not SQL syntax."
     },
     {
       "id": "c2",
       "question": "Which call has a bug?",
       "options": [
-        "conn.execute('SELECT * FROM t WHERE name = ?', ('ann'))",
+        "conn.execute('SELECT * FROM t WHERE name = :n', {'n': 'ann'})",
         "conn.execute('SELECT * FROM t WHERE name = ?', ('ann',))",
         "conn.execute('SELECT * FROM t WHERE name = ?', ['ann'])",
-        "conn.execute('SELECT * FROM t WHERE name = :n', {'n': 'ann'})"
+        "conn.execute('SELECT * FROM t WHERE name = ?', ('ann'))"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "('ann') is just the string 'ann', which sqlite3 treats as three parameters (one per character) and raises ProgrammingError about the number of bindings. A one-element tuple needs a trailing comma, or use a list."
     },
     {
       "id": "c3",
       "question": "A function takes a column name from a user and puts it in ORDER BY. Can a `?` parameter protect it?",
       "options": [
+        "No, and nothing can protect it",
         "No, parameters bind values only, so use a whitelist of allowed names",
-        "Yes, ? works for identifiers too",
         "Yes, if the name is quoted",
-        "No, and nothing can protect it"
+        "Yes, ? works for identifiers too"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Placeholders stand for values, not identifiers or keywords. Compare the input with a fixed set of allowed columns and insert only the matching item."
     },
     {
       "id": "c4",
       "question": "Which placeholder does psycopg use for a positional parameter?",
       "options": [
-        "%s",
-        "?",
         ":1",
-        "$name"
+        "$name",
+        "%s",
+        "?"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "psycopg uses %s (and %(name)s for named parameters). sqlite3 uses ? or :name, which is why code moved between them must change the marker."
     },
     {
@@ -181,8 +181,8 @@
       "question": "After `conn.execute(\"INSERT INTO t VALUES ('abc')\")` into an INTEGER column, SQLite stores the text without error. What would PostgreSQL do?",
       "options": [
         "Raise an error because the value is not an integer",
-        "Store the text as 0",
         "Store the text as it is",
+        "Store the text as 0",
         "Convert it to NULL"
       ],
       "answer": 0,

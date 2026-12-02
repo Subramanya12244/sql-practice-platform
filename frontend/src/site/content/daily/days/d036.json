@@ -116,23 +116,23 @@
       "question": "A column `x` holds the values 10, 20, NULL and 30. What does `SELECT AVG(x) FROM t` return?",
       "options": [
         "15, because NULL counts as 0 and 60 / 4 = 15",
-        "20, because NULL is skipped and 60 / 3 = 20",
+        "30, the largest value",
         "NULL, because one value is NULL",
-        "30, the largest value"
+        "20, because NULL is skipped and 60 / 3 = 20"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "AVG ignores NULL, so it is the sum of the non-NULL values (60) divided by how many there are (3), which is 20. Dividing by 4 would treat NULL as a zero, which only happens if you write AVG(COALESCE(x, 0)). The result is not NULL, because aggregates skip NULL inputs."
     },
     {
       "id": "c2",
       "question": "All 91 customers have a NULL `region`. What does `SELECT COUNT(*), COUNT(region) FROM customers` return?",
       "options": [
-        "91 and 91",
         "91 and 0",
+        "91 and 1",
         "0 and 0",
-        "91 and 1"
+        "91 and 91"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "COUNT(*) counts rows, so it is 91. COUNT(region) counts only non-NULL values and every region is NULL, so it is 0. Many learners expect both to be 91 because they think COUNT(column) counts rows."
     },
     {
@@ -140,23 +140,23 @@
       "question": "What does `SELECT SUM(freight) FROM orders WHERE order_date > '2000-01-01'` return, given that no order is that late?",
       "options": [
         "0",
-        "NULL",
         "An error, because no rows match",
+        "NULL",
         "1"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "With no rows to add, SUM returns NULL, not 0. Only COUNT returns 0 for an empty set. Wrap it in COALESCE(SUM(freight), 0) when a report must show 0. The query is valid, so there is no error."
     },
     {
       "id": "c4",
       "question": "The 100 orders belong to 89 different customers. Which query returns 89?",
       "options": [
-        "SELECT COUNT(*) FROM orders",
-        "SELECT COUNT(customer_id) FROM orders",
         "SELECT COUNT(DISTINCT customer_id) FROM orders",
+        "SELECT COUNT(customer_id) FROM orders",
+        "SELECT COUNT(*) FROM orders",
         "SELECT DISTINCT COUNT(customer_id) FROM orders"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "COUNT(DISTINCT customer_id) counts each customer once. COUNT(*) and COUNT(customer_id) both return 100, one per order (no order has a NULL customer). SELECT DISTINCT COUNT(customer_id) removes duplicate output rows after counting, and still returns 100."
     },
     {
@@ -164,23 +164,23 @@
       "question": "Why does `SELECT product_name, MAX(unit_price) FROM products` fail?",
       "options": [
         "MAX cannot be used on a numeric column",
-        "An aggregate returns one row but product_name has one value per product, and there is no GROUP BY",
+        "MAX needs DISTINCT",
         "product_name must be written in capital letters",
-        "MAX needs DISTINCT"
+        "An aggregate returns one row but product_name has one value per product, and there is no GROUP BY"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without GROUP BY the aggregate collapses all rows into one, so a plain column in the select list has no single value to show. PostgreSQL reports that the column must appear in the GROUP BY clause or be used in an aggregate function. Day 37 shows GROUP BY, the usual fix."
     },
     {
       "id": "c6",
       "question": "A learner wants the number of orders with a missing ship date and writes `SELECT COUNT(shipped_date) FROM orders WHERE shipped_date IS NULL`. What does it return?",
       "options": [
-        "15",
         "85",
         "0",
+        "15",
         "NULL"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "WHERE keeps only the 15 rows with a NULL shipped_date, and COUNT(shipped_date) then skips every one of them because it counts non-NULL values. The answer is 0. Use COUNT(*) to get 15."
     }
   ]

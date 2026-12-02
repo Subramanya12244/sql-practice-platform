@@ -130,8 +130,8 @@
       "question": "Why score a mock interview with a rubric and evidence per criterion?",
       "options": [
         "It ties a score to what happened and shows what to change",
-        "It makes the total higher",
         "It replaces practice",
+        "It makes the total higher",
         "It is required by interviewers"
       ],
       "answer": 0,
@@ -141,24 +141,24 @@
       "id": "c2",
       "question": "Criteria weights are 3, 2, 3 and 1. Which statement is true of a weighted score?",
       "options": [
-        "Improving a heavily weighted criterion changes the total more than the plain average suggests",
         "It equals the plain average",
         "Weights must sum to 100",
-        "Only the first criterion counts"
+        "Only the first criterion counts",
+        "Improving a heavily weighted criterion changes the total more than the plain average suggests"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The weighted sum multiplies each score by its weight, so heavy criteria move the total most."
     },
     {
       "id": "c3",
       "question": "Which item is most often missing from analyst portfolio projects?",
       "options": [
-        "Caveats and a reproducibility note",
-        "A title",
         "A chart",
-        "A dataset"
+        "Caveats and a reproducibility note",
+        "A dataset",
+        "A title"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Reviewers want to know what the data cannot show and whether they can rerun the work; both are easy to omit."
     },
     {
@@ -166,9 +166,9 @@
       "question": "The mock runs out of time halfway through a question. What is the best move?",
       "options": [
         "State what you would do next and why",
+        "Skip the explanation and rush through the remaining code silently",
         "Stop talking",
-        "Start over",
-        "Skip the explanation"
+        "Start over"
       ],
       "answer": 0,
       "explanation": "Showing the plan and the check you would run still demonstrates how you work; silence gives the interviewer nothing."
@@ -177,12 +177,12 @@
       "id": "c5",
       "question": "A skills self-assessment rates every area 4 or 5. What is the problem?",
       "options": [
-        "It gives no weak areas to improve and probably overrates",
-        "It is perfect",
         "It is too short",
-        "Ratings cannot be numbers"
+        "It gives no weak areas to improve and probably overrates",
+        "Ratings cannot be numbers",
+        "It is perfect"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A useful rating reflects what you could do on a blank page; uniform high ratings usually mean the check was not honest."
     }
   ]

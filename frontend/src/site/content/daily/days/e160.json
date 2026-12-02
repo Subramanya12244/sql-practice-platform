@@ -130,24 +130,24 @@
       "id": "c1",
       "question": "A task has retries=3. What is the maximum number of times it can run for one DAG run?",
       "options": [
-        "3",
         "4",
+        "6",
         "1",
-        "6"
+        "3"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The first attempt plus three retries is four attempts. Retries are extra attempts after the first failure."
     },
     {
       "id": "c2",
       "question": "A daily DAG run has logical date 2025-01-03. When does it normally start?",
       "options": [
+        "At the start of 2 January",
         "At 00:00 on 3 January",
         "Just after the data interval ends, at the start of 4 January",
-        "At the start of 2 January",
-        "Only when triggered manually"
+        "Only when triggered manually, never by the scheduler on its own"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A run is scheduled after its data interval (3 January 00:00 to 4 January 00:00) has ended, so it starts just after midnight on 4 January. The logical date marks the start of the interval."
     },
     {
@@ -156,8 +156,8 @@
       "options": [
         "Nothing, Airflow rolls back",
         "The half-loaded rows stay and the retry adds all rows again, so duplicates appear",
-        "The retry skips the inserted rows",
-        "The task is marked success"
+        "The task is marked success",
+        "The retry skips the inserted rows"
       ],
       "answer": 1,
       "explanation": "Airflow does not undo side effects. A non-idempotent append produces duplicates. Replacing the partition or using an upsert makes the retry safe."
@@ -166,24 +166,24 @@
       "id": "c4",
       "question": "What does the `upstream_failed` state mean?",
       "options": [
+        "The task was skipped on purpose by a branch or a condition",
         "The task itself failed",
         "A task upstream of it failed, so it did not run",
-        "The task was skipped on purpose",
         "The task timed out"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A task whose upstream task failed after its retries is not run and is marked upstream_failed. The task to investigate is the one marked failed."
     },
     {
       "id": "c5",
       "question": "Why use max_active_runs when backfilling 90 days?",
       "options": [
-        "To change the logical dates",
         "To limit how many runs execute at once so systems are not overloaded",
         "To skip weekends",
+        "To change the logical dates",
         "To disable retries"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Without a limit the scheduler may start many runs together. max_active_runs bounds the concurrency of DAG runs."
     }
   ],

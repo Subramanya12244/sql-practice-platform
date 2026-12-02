@@ -113,24 +113,24 @@
       "id": "c1",
       "question": "A reconciliation of order counts shows source 500 and target 499. Which tolerance is appropriate?",
       "options": [
-        "Relative tolerance of 1 percent",
         "Absolute tolerance of 1",
         "Zero tolerance: a count cannot be off by rounding",
-        "No check is needed for one row"
+        "No check is needed for one row",
+        "Relative tolerance of 1 percent, because small gaps are normal"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Counts are integers and rounding cannot change them, so a difference of one is a lost or extra row. A 1 percent tolerance would hide it."
     },
     {
       "id": "c2",
       "question": "A loop does `t = 0.0` then `t += 0.1` ten times. What does `t == 1.0` evaluate to?",
       "options": [
-        "True",
         "False",
         "It raises an error",
-        "None"
+        "None",
+        "True"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Binary floating point cannot store 0.1 exactly, and the ten additions in a loop accumulate to 0.9999999999999999. Use Decimal, integer cents or math.isclose."
     },
     {
@@ -138,35 +138,35 @@
       "question": "Per-day differences are +50, -50 and 0, so the grand total difference is 0. What should a reconciliation conclude?",
       "options": [
         "The systems agree",
-        "Two days disagree and the grand total hid it",
+        "Only the zero day needs checking, since the others cancel out",
         "The tolerance is too small",
-        "Only the zero day needs checking"
+        "Two days disagree and the grand total hid it"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Opposite errors cancel in a total. Reconciling by group exposes both days, so the verdict must come from the groups and not only the grand total."
     },
     {
       "id": "c4",
       "question": "A waterfall starts from a ledger total of 1000, removes failed orders 100 and late orders 50 and expects 850. The warehouse holds 830. What is the unexplained difference?",
       "options": [
-        "-20",
         "+20",
+        "-20",
         "-170",
         "0"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Unexplained is actual minus expected: 830 - 850 = -20. The 150 from failed and late orders is explained by rules and is not part of it."
     },
     {
       "id": "c5",
       "question": "`math.isclose(0.0, 1e-12, rel_tol=1e-9)` is evaluated. What is the result and why?",
       "options": [
-        "True, since 1e-12 is tiny",
         "False, because the relative tolerance is measured against the larger value and 0 versus 1e-12 is 100 percent apart",
         "It raises a ZeroDivisionError",
+        "True, since 1e-12 is tiny",
         "True, since the defaults include abs_tol"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "With only rel_tol, the allowed gap is rel_tol times the larger magnitude, which is 1e-21 here, smaller than the 1e-12 difference. The default abs_tol is 0, so add an abs_tol for totals near zero."
     }
   ],

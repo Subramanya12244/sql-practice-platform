@@ -134,24 +134,24 @@
       "id": "c1",
       "question": "Why generate chart titles and findings from the tables instead of typing them?",
       "options": [
-        "So they stay true when the data changes",
-        "Because typing is slow",
         "Because titles must be short",
-        "So they never contain numbers"
+        "Because typing is slow",
+        "So they never contain numbers, which would make them harder to read",
+        "So they stay true when the data changes"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A generated sentence uses the same numbers as the chart, so a data refresh cannot leave a stale claim."
     },
     {
       "id": "c2",
       "question": "What does the reconciliation step check?",
       "options": [
-        "That each chart table adds up to the source total or row count",
-        "That charts are pretty",
+        "That figures are saved",
         "That the colours are accessible",
-        "That figures are saved"
+        "That each chart table adds up to the source total or row count",
+        "That charts are pretty"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A table that does not sum to the source means rows were lost or double counted; stop before drawing."
     },
     {
@@ -159,9 +159,9 @@
       "question": "Which question family fits 'How large are orders in each category?'",
       "options": [
         "Distribution",
-        "Trend",
         "Composition",
-        "Relationship"
+        "Relationship",
+        "Trend"
       ],
       "answer": 0,
       "explanation": "The question is about the spread of order sizes by group, so box plots or histograms fit; trend would need time."
@@ -171,9 +171,9 @@
       "question": "Which statement belongs in the caveats paragraph?",
       "options": [
         "The data cover one year and show association only",
-        "Revenue peaked because of the summer sale",
         "The charts are interactive",
-        "The report is final"
+        "The report is final",
+        "Revenue peaked in summer because of the summer sale and the discounts"
       ],
       "answer": 0,
       "explanation": "Caveats state limits. A causal reason is a claim the data cannot support, and it belongs as a question for the business."
@@ -182,12 +182,12 @@
       "id": "c5",
       "question": "After `fig.savefig(path, dpi=150, bbox_inches='tight')` in a loop of many charts, what should you call?",
       "options": [
-        "`plt.close(fig)`",
         "`plt.show()`",
+        "`plt.close(fig)`",
         "`fig.clear_all()`",
         "Nothing"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Figures stay in memory until closed; closing them avoids warnings and memory growth."
     }
   ]

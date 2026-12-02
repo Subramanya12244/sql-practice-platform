@@ -123,8 +123,8 @@
       "options": [
         "One row per customer",
         "One row per order line",
-        "One row per day",
-        "One row per product category"
+        "One row per product category",
+        "One row per day"
       ],
       "answer": 1,
       "explanation": "Each row is one product bought by one customer on one date; that statement is the grain. The other options describe aggregates built from it."
@@ -133,12 +133,12 @@
       "id": "c2",
       "question": "Why is `sum(amount_cents) / sum(quantity)` a better average price than `avg(amount_cents / quantity)`?",
       "options": [
-        "It is faster",
-        "It weights each unit equally instead of each order line equally",
+        "They are always equal",
         "It avoids integers",
-        "They are always equal"
+        "It is faster",
+        "It weights each unit equally instead of each order line equally"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Averaging per-row prices treats a one-unit line like a fifty-unit line. The ratio of sums is the true average price per unit."
     },
     {
@@ -146,11 +146,11 @@
       "question": "A query joins `fact_sales` to a table with two rows for product 1. What happens to the sum for product 1?",
       "options": [
         "It stays the same",
-        "It doubles",
         "It halves",
+        "It doubles",
         "The query fails"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Every fact row for product 1 matches two rows, so it appears twice. The join changed the grain of the result."
     },
     {
@@ -158,9 +158,9 @@
       "question": "Which belongs in a dimension table?",
       "options": [
         "quantity",
-        "amount_cents",
+        "sale_id",
         "country",
-        "sale_id"
+        "amount_cents"
       ],
       "answer": 2,
       "explanation": "Country is a descriptive attribute used to group and filter. Quantity and amount are measures; the sale id identifies a fact row."
@@ -169,9 +169,9 @@
       "id": "c5",
       "question": "Why declare the grain before choosing columns?",
       "options": [
-        "Grain decides indexes only",
-        "It decides which dimensions and measures make sense and prevents mixing rows at different levels",
         "It is required by PostgreSQL",
+        "It decides which dimensions and measures make sense and prevents mixing rows at different levels",
+        "Grain decides indexes only",
         "It makes queries shorter"
       ],
       "answer": 1,

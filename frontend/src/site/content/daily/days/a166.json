@@ -135,24 +135,24 @@
       "id": "c1",
       "question": "Why keep the raw table unchanged and clean into a new table?",
       "options": [
+        "Because duplicates cannot be deleted",
+        "Because SQLite cannot update tables that were loaded from a file import",
         "So you can always return to the source and audit changes",
-        "Because SQLite cannot update tables",
-        "To make the query faster",
-        "Because duplicates cannot be deleted"
+        "To make the query faster"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A cleaned copy plus the untouched raw table lets you answer 'what did the source say?' and reproduce the cleaning."
     },
     {
       "id": "c2",
       "question": "Three orders have a customer id that is not in customers. Which approach keeps the totals right?",
       "options": [
-        "A left join with COALESCE(region, 'Unknown') and a count of orphans",
-        "An inner join",
         "Deleting the rows silently",
-        "Assigning them to the largest region"
+        "Assigning them to the largest region",
+        "An inner join",
+        "A left join with COALESCE(region, 'Unknown') and a count of orphans"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "An inner join drops their revenue from regional totals. A left join keeps it visible and the report states the count."
     },
     {
@@ -160,9 +160,9 @@
       "question": "What does SELECT DISTINCT remove in the cleaning step?",
       "options": [
         "Rows that are identical in every selected column",
-        "Rows with the same customer",
-        "Rows with refunded status",
-        "Rows with a null amount"
+        "Rows with a null amount",
+        "Rows with the same customer, keeping only their latest order",
+        "Rows with refunded status"
       ],
       "answer": 0,
       "explanation": "DISTINCT compares whole selected rows, so it removes exact duplicates but keeps two different orders by the same customer."
@@ -171,24 +171,24 @@
       "id": "c4",
       "question": "The last month of the extract is only half complete. What should the growth analysis do?",
       "options": [
-        "Exclude or flag it, because growth on a partial month is misleading",
         "Treat it like any other month",
+        "Exclude or flag it, because growth on a partial month is misleading",
         "Double its revenue",
         "Delete the whole dataset"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A partial month shows a spurious fall. Check the date range and flag or exclude the incomplete period."
     },
     {
       "id": "c5",
       "question": "Why compute a pivot total and compare it with the database total?",
       "options": [
+        "It is required by pandas",
         "It proves the reshaping did not lose or duplicate revenue",
-        "It makes the pivot faster",
         "It sorts the months",
-        "It is required by pandas"
+        "It makes the pivot faster"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Reconciling the output with the source is the check that catches lost rows in joins and groupings."
     }
   ]

@@ -28,9 +28,16 @@ export function getJSON<T>(path: string): Promise<T> {
   return hit as Promise<T>;
 }
 
-export const loadIndex = () => getJSON<QuestionSummary[]>("/data/index.json");
+/**
+ * The question bank has three labels: Easy, Medium, Hard. Three older questions were authored as "Advanced" and "Expert"
+ * (audit SQL-011); every consumer (filters, readiness, recommendations) counts them as Hard, so the loaders say so once.
+ * Any other label is returned unchanged.
+ */
+export const normalizeDifficulty = (d: string): string => (d === "Advanced" || d === "Expert" ? "Hard" : d);
+
+export const loadIndex = () => getJSON<QuestionSummary[]>("/data/index.json").then((qs) => qs.map((q) => ({ ...q, difficulty: normalizeDifficulty(q.difficulty) })));
 export const loadTopics = () => getJSON<Topic[]>("/data/topics.json");
-export const loadQuestion = (slug: string) => getJSON<Question>(`/data/q/${slug}.json`);
+export const loadQuestion = (slug: string) => getJSON<Question>(`/data/q/${slug}.json`).then((q) => ({ ...q, difficulty: normalizeDifficulty(q.difficulty) }));
 export const loadSchema = () => getJSON<SchemaTable[]>("/data/schema.json");
 
 /** Mermaid erDiagram source for the given tables (all tables when omitted). */

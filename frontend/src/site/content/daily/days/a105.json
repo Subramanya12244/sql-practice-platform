@@ -115,10 +115,10 @@
       "id": "c1",
       "question": "You want to detect an effect half as large as the one you planned for. Roughly how does the required sample size per group change?",
       "options": [
-        "It halves",
+        "It about doubles, because n scales with 1 / effect",
         "It stays the same",
         "It about quadruples",
-        "It about doubles"
+        "It halves"
       ],
       "answer": 2,
       "explanation": "The sample size depends on 1 / effect squared. Halving the effect makes the denominator four times smaller, so the requirement rises about four times. Doubling would be right only if n were proportional to 1 / effect."
@@ -127,10 +127,10 @@
       "id": "c2",
       "question": "Conversion goes from 8% to 9%. Which description is correct?",
       "options": [
-        "+1% lift",
+        "+9% relative",
         "+1 percentage point absolute, +12.5% relative",
-        "+12.5 percentage points",
-        "+9% relative"
+        "+12.5 percentage points absolute, +1% relative",
+        "+1% lift"
       ],
       "answer": 1,
       "explanation": "The absolute difference is 0.01, one percentage point. Relative lift divides it by the baseline 0.08, giving 12.5%. Writing '+1%' hides which kind of lift is meant."
@@ -139,36 +139,36 @@
       "id": "c3",
       "question": "A 50/50 test records 10,300 users in A and 9,700 in B, and an SRM test gives p far below 0.001. What should you do?",
       "options": [
-        "Report the conversion result anyway, the groups are close enough",
-        "Investigate the cause of the split before trusting any metric",
+        "Rerun the z-test with the pooled rate",
         "Drop users from A until the groups are equal",
-        "Rerun the z-test with the pooled rate"
+        "Report the conversion result anyway, the groups are close enough",
+        "Investigate the cause of the split before trusting any metric"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A sample ratio mismatch means assignment or logging is broken, so the groups may differ in more than the change. Trimming users or changing the test does not repair a biased assignment."
     },
     {
       "id": "c4",
       "question": "An analyst checks the p-value every day and ships the first day it is below 0.05. What is the problem?",
       "options": [
-        "There is no problem if alpha is 0.05",
         "The real false-positive rate is higher than 5%",
+        "There is no problem as long as alpha was set to 0.05 before starting",
         "The test has lost power",
         "The p-value becomes negative"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Each look is another chance for noise to cross 0.05, so stopping at the first crossing produces more false winners than alpha promises. Peeking does not reduce power; it inflates Type I errors."
     },
     {
       "id": "c5",
       "question": "The control converts at 0.10 and the variant at 0.12. What does `print(round((0.12 - 0.10) / 0.10, 2))` print?",
       "options": [
+        "2.0",
         "0.02",
         "0.2",
-        "2.0",
         "0.12"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "That expression is the relative lift: the absolute gap 0.02 divided by the baseline 0.10 is 0.2, a 20% improvement. 0.02 is the absolute lift, and mixing the two is the common reporting error."
     },
     {
@@ -177,8 +177,8 @@
       "options": [
         "Proof the variant has no effect",
         "Inconclusive: the data are compatible with a small loss and a sizeable gain",
-        "Proof that the variant is worse",
-        "A significant win"
+        "A significant win",
+        "Proof that the variant is worse"
       ],
       "answer": 1,
       "explanation": "The interval contains 0 and runs from a small negative to a clear positive effect, so the test could not separate them. It does not show no effect, and it is not a win."

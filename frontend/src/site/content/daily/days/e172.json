@@ -128,36 +128,36 @@
       "id": "c1",
       "question": "In a 60-minute mock the SQL part is planned for 15 minutes. At minute 22 you are still in it. What is the best response?",
       "options": [
-        "Simplify, finish a working version and say what you would improve",
-        "Keep polishing the query",
         "Skip the Python part",
-        "Stop talking to save time"
+        "Simplify, finish a working version and say what you would improve",
+        "Stop talking to save time",
+        "Keep polishing the query"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Time boxes protect the other parts. A working simple version with a stated improvement scores better than a perfect query that leaves no time for the rest."
     },
     {
       "id": "c2",
       "question": "Your mock shows high correctness but low communication scores. What is the right drill?",
       "options": [
-        "Solve questions while speaking the plan aloud before typing",
-        "Read more solutions silently",
         "Memorise more syntax",
-        "Avoid timed practice"
+        "Avoid timed practice",
+        "Read more solutions silently and then compare with the model answer",
+        "Solve questions while speaking the plan aloud before typing"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The weakness is how the answer is explained, so the drill must train speaking while solving. Reading or memorising does not address it."
     },
     {
       "id": "c3",
       "question": "Why should a mock interview use unseen questions?",
       "options": [
-        "It tests how you work on a new problem, not recall of an answer",
+        "Repeated questions are not allowed by the practice tools or the examiners",
         "Unseen questions are easier",
-        "It avoids the need for a timer",
-        "Repeated questions are not allowed"
+        "It tests how you work on a new problem, not recall of an answer",
+        "It avoids the need for a timer"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Solving a question you have seen mostly tests memory. Real interviews present new problems, so unseen ones are the realistic test."
     },
     {
@@ -165,9 +165,9 @@
       "question": "Which portfolio is stronger?",
       "options": [
         "Three finished projects with tests, results and READMEs",
-        "Ten projects with no README",
-        "One project without a way to run it",
-        "Projects with secrets in the code"
+        "One project without a way to run it and without tests or results",
+        "Projects with secrets in the code",
+        "Ten projects with no README"
       ],
       "answer": 0,
       "explanation": "A reader needs to understand, run and trust a project. Finished, documented, tested work shows that; unfinished or unexplained work does not."
@@ -176,12 +176,12 @@
       "id": "c5",
       "question": "What does a weighted mock score represent?",
       "options": [
-        "Your own progress against a fixed rubric, not a prediction of a real result",
-        "A guaranteed outcome",
         "The employer's formula",
+        "A guaranteed outcome",
+        "Your own progress against a fixed rubric, not a prediction of a real result",
         "The difficulty of the questions"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Employers weigh things differently. The score is useful for comparing your own mocks over time and for finding the weakest dimension."
     }
   ]

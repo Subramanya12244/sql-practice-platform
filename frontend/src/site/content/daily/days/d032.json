@@ -101,17 +101,17 @@
     {
       "id": "c1",
       "question": "What does `SELECT 9 / 2;` return in PostgreSQL?",
-      "options": ["4.5", "4", "5", "4.0"],
-      "answer": 1,
+      "options": ["4", "4.0", "5", "4.5"],
+      "answer": 0,
       "explanation": "Both operands are integers, so PostgreSQL performs integer division and discards the fraction: the result is 4. To get 4.5 at least one side must be numeric, for example 9 / 2.0. The result is never rounded up to 5 and never printed as 4.0."
     },
     {
       "id": "c2",
       "question": "A learner forgets a comma and runs `SELECT product_id product_name FROM products;`. What comes back?",
       "options": [
-        "Two columns named product_id and product_name",
-        "One column named product_name that contains the product IDs",
         "A syntax error",
+        "One column named product_name that contains the product IDs",
+        "Two columns named product_id and product_name",
         "One column named product_id that contains the product names"
       ],
       "answer": 1,
@@ -122,18 +122,18 @@
       "question": "Which of these queries fails with an error? (`order_details.unit_price` is numeric, `discount` is real, `quantity` is integer.)",
       "options": [
         "SELECT ROUND(unit_price * 1.2, 2) FROM products;",
-        "SELECT ROUND(quantity * unit_price * (1 - discount), 2) FROM order_details;",
         "SELECT ROUND(quantity * unit_price, 2) FROM order_details;",
-        "SELECT ROUND(CAST(discount AS numeric), 2) FROM order_details;"
+        "SELECT ROUND(CAST(discount AS numeric), 2) FROM order_details;",
+        "SELECT ROUND(quantity * unit_price * (1 - discount), 2) FROM order_details;"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Multiplying numeric by real is calculated in floating point (double precision), and PostgreSQL has no ROUND(double precision, integer). The other three expressions are numeric all the way through, or cast to numeric first, so ROUND works. Fix the failing query with CAST(discount AS numeric)."
     },
     {
       "id": "c4",
       "question": "What does `SELECT CAST(15.5 AS integer);` return?",
-      "options": ["15", "16", "15.5", "It raises an error because 15.5 is not an integer"],
-      "answer": 1,
+      "options": ["15.5", "15", "16", "It raises an error because 15.5 is not an integer"],
+      "answer": 2,
       "explanation": "Casting a numeric value to integer rounds to the nearest whole number, with halves rounded away from zero, so 15.5 becomes 16. It does not truncate to 15, and it does not raise an error; the conversion is allowed and just loses the fraction."
     },
     {
@@ -151,8 +151,8 @@
     {
       "id": "c6",
       "question": "What does `SELECT DATE '1998-05-06' - DATE '1998-05-01';` return?",
-      "options": ["5", "A date: 0000-00-05", "The text '5 days'", "An error, because dates cannot be subtracted"],
-      "answer": 0,
+      "options": ["A date: 0000-00-05", "The text '5 days'", "An error, because dates cannot be subtracted", "5"],
+      "answer": 3,
       "explanation": "In PostgreSQL, date minus date returns an integer number of days, here 5. Dates can certainly be subtracted. The result is a plain integer, not a date and not text (an interval only appears when you subtract timestamps)."
     }
   ]

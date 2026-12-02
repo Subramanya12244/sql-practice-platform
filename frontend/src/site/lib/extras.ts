@@ -18,7 +18,7 @@ export function hash(s: string) {
 }
 
 /**
- * Today's challenges (UTC day): one SQL question and one Python problem. The level rotates
+ * Today's challenges (a day key, the learner's local day): one SQL question and one Python problem. The level rotates
  * Easy, Medium, Hard over the week (Sunday and Saturday are Medium), so it is the same for everyone.
  */
 export function dailyChallenge(day: string, sql: QuestionSummary[], py: PyExerciseMeta[]) {

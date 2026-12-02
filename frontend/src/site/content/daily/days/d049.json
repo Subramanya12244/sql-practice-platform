@@ -118,8 +118,8 @@
       "options": [
         "4, one per group",
         "20, one per input row",
-        "1",
-        "It is an error because there is no GROUP BY"
+        "It is an error because there is no GROUP BY",
+        "1"
       ],
       "answer": 1,
       "explanation": "A window function never collapses rows, so the result has the same 20 rows, with each group's sum repeated on its rows. Only GROUP BY would give 4 rows. No GROUP BY is needed because the aggregate has OVER."
@@ -128,24 +128,24 @@
       "id": "c2",
       "question": "What is the meaning of `AVG(unit_price) OVER ()`?",
       "options": [
-        "The average of the current row only",
+        "The average per product, which is the same as unit_price",
         "A syntax error because the parentheses are empty",
-        "The average over all rows that reach the window, shown on every row",
-        "The average per product, which is the same as unit_price"
+        "The average of the current row only",
+        "The average over all rows that reach the window, shown on every row"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Empty parentheses mean a single window containing every row left after WHERE (and GROUP BY if present). The syntax is valid. The average is not per row."
     },
     {
       "id": "c3",
       "question": "You write `SELECT product_id FROM products WHERE unit_price > AVG(unit_price) OVER ()`. What happens?",
       "options": [
-        "It returns the products above the average price",
-        "It returns no rows",
         "PostgreSQL raises an error because window functions are not allowed in WHERE",
-        "It works only when you add PARTITION BY"
+        "It returns no rows",
+        "It works only when you add PARTITION BY",
+        "It returns the products above the average price"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "WHERE is evaluated before windows are computed, so the window result does not exist yet. Compute it in a subquery or CTE and filter in the outer query. Adding PARTITION BY does not change the order of evaluation."
     },
     {
@@ -154,8 +154,8 @@
       "options": [
         "The sum of prices of all 77 products",
         "The sum of prices of the category 1 products only",
-        "NULL",
-        "One value per category"
+        "One value per category",
+        "NULL"
       ],
       "answer": 1,
       "explanation": "WHERE filters first, so the window contains only category 1 rows. Believing the window sees the whole table is the common misconception."
@@ -165,11 +165,11 @@
       "question": "In `SELECT 100 * quantity / SUM(quantity) OVER (PARTITION BY order_id) FROM order_details`, quantity is an integer. Why do the percentages come out as whole numbers, truncated?",
       "options": [
         "PARTITION BY rounds results",
+        "OVER removes decimals",
         "Integer division truncates the fraction; use 100.0 to get decimals",
-        "SUM returns text",
-        "OVER removes decimals"
+        "SUM returns text"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Both operands are integers (SUM of integers is a bigint), so division discards the fraction. Multiplying by 100.0 makes the calculation numeric. PARTITION BY and OVER do not round anything."
     }
   ]

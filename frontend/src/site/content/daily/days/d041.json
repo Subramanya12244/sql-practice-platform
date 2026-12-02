@@ -118,48 +118,48 @@
       "id": "c1",
       "question": "There are 91 customers and 100 orders, and every order belongs to a customer. Two customers have no orders. How many rows does `customers c LEFT JOIN orders o ON o.customer_id = c.customer_id` return?",
       "options": [
-        "91",
         "100",
-        "102",
-        "98"
+        "91",
+        "98",
+        "102"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "The 100 orders each give a matched row, and the 2 customers without orders each appear once with NULL order columns: 100 + 2 = 102. A left join keeps every left row at least once, and a customer with several orders appears several times, so the answer is not 91."
     },
     {
       "id": "c2",
       "question": "After a left join, a customer has no orders. What do `COUNT(*)` and `COUNT(o.order_id)` return for that customer's group?",
       "options": [
-        "0 and 0",
-        "1 and 0",
         "1 and 1",
-        "0 and 1"
+        "0 and 1",
+        "1 and 0",
+        "0 and 0"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The unmatched customer is still one row, so COUNT(*) is 1. o.order_id is NULL for that row and COUNT(column) skips NULLs, so it is 0, the true number of orders. This is why you count the right table's key."
     },
     {
       "id": "c3",
       "question": "Which query lists customers who never placed an order?",
       "options": [
-        "SELECT c.customer_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL",
-        "SELECT c.customer_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL",
         "SELECT c.customer_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id = NULL",
-        "SELECT c.customer_id FROM customers c RIGHT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL"
+        "SELECT c.customer_id FROM customers c JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL",
+        "SELECT c.customer_id FROM customers c RIGHT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL",
+        "SELECT c.customer_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_id IS NULL"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The left join keeps customers with no match and fills o.order_id with NULL, which IS NULL then selects. The inner join cannot produce NULL order ids. `= NULL` is never true. The right join keeps every order, so its o.order_id is never NULL."
     },
     {
       "id": "c4",
       "question": "`SELECT ... FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE o.order_date >= '1998-01-01'` is run. What does it behave like?",
       "options": [
-        "A left join that keeps all customers",
         "An inner join, because unmatched customers have NULL order_date and fail the WHERE test",
+        "A left join that keeps all customers",
         "A full join",
         "A cross join"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "For an unmatched customer o.order_date is NULL, the comparison is unknown and WHERE drops the row. Only customers with at least one matching 1998 order remain, which is what an inner join would give. Move the date test into ON to keep every customer."
     },
     {
@@ -167,23 +167,23 @@
       "question": "Employees E1 to E9 exist and order 10347 has no employee. Employee 5 has no orders. How many rows have a NULL on at least one side in `employees e FULL JOIN orders o ON o.employee_id = e.employee_id`?",
       "options": [
         "0",
-        "1",
         "2",
+        "1",
         "100"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "The full join keeps both unmatched rows: order 10347 (employee columns NULL) and employee 5 (order columns NULL). Every other row is a matched pair."
     },
     {
       "id": "c6",
       "question": "What is the relationship between `A LEFT JOIN B ON ...` and `B RIGHT JOIN A ON ...`?",
       "options": [
+        "The RIGHT JOIN version needs the condition reversed",
         "They return different rows, because the left table is always bigger",
         "They return the same rows, only the written order of the tables changes",
-        "The RIGHT JOIN version returns fewer rows",
-        "The RIGHT JOIN version needs the condition reversed"
+        "The RIGHT JOIN version returns fewer rows"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Both keep every row of A and add matching rows of B. A RIGHT JOIN is a LEFT JOIN with the tables written in the other order, which is why many people only ever write LEFT JOIN. The ON condition is symmetric and need not be reversed."
     }
   ]

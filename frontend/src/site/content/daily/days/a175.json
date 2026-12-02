@@ -118,8 +118,8 @@
       "options": [
         "One row per customer",
         "One row per order",
-        "One row per product",
-        "One row per month"
+        "One row per month",
+        "One row per product"
       ],
       "answer": 1,
       "explanation": "A fact row is one order. Stating the grain stops you from mixing levels, for example summing a per-campaign number on order rows."
@@ -128,12 +128,12 @@
       "id": "c2",
       "question": "SQLite is run without `PRAGMA foreign_keys = ON`. An order for customer 999 is inserted. What happens?",
       "options": [
-        "It is rejected",
         "It is accepted, because foreign keys are not enforced",
-        "SQLite raises a syntax error",
-        "The customer is created"
+        "It is rejected",
+        "The customer is created",
+        "SQLite raises a syntax error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "SQLite only enforces foreign keys when the pragma is on for the connection. Without it the orphan row loads silently, which is why you also run `PRAGMA foreign_key_check`."
     },
     {
@@ -141,35 +141,35 @@
       "question": "Why load dimension tables before the fact table?",
       "options": [
         "Dimensions are bigger",
-        "Fact rows reference dimension keys that must already exist",
         "SQL requires alphabetical order",
+        "Fact rows reference dimension keys that must already exist",
         "Facts cannot be loaded at all"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A foreign key needs its parent row to exist when the child is inserted. Loading facts first would fail on the first reference."
     },
     {
       "id": "c4",
       "question": "Which statement about `CHECK (quantity > 0)` is right?",
       "options": [
-        "It cleans bad data automatically",
         "It rejects an insert with quantity 0, so a buggy load fails loudly",
-        "It only works in SQLite",
-        "It converts negatives to positives"
+        "It converts negatives to positives",
+        "It cleans bad data automatically",
+        "It only works in SQLite"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A check constraint rejects rows that break the rule. It does not repair data, and PostgreSQL supports it too."
     },
     {
       "id": "c5",
       "question": "In PostgreSQL DDL, which type is the better choice for money like 19.99?",
       "options": [
-        "real",
-        "numeric(10,2)",
         "text",
-        "boolean"
+        "real, a fast 4-byte float",
+        "boolean",
+        "numeric(10,2)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`numeric(10,2)` stores exact decimals. A floating type such as `real` can introduce rounding noise, and text cannot be summed."
     }
   ]

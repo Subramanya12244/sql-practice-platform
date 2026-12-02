@@ -106,36 +106,36 @@
       "id": "c1",
       "question": "Which slide title is best?",
       "options": [
-        "Channels",
         "Email returns 13.68 net revenue per unit of spend",
-        "Analysis of campaign data",
-        "Results"
+        "Results",
+        "Analysis of campaign data for the second quarter of the year",
+        "Channels"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A sentence title states the point and carries the number. The others only name a topic, so the audience must work out the message."
     },
     {
       "id": "c2",
       "question": "A ten-minute slot with questions should be planned as...",
       "options": [
-        "A ten-minute talk",
-        "About nine minutes of talk plus one for questions",
         "Twenty minutes",
-        "Whatever fits"
+        "Whatever fits",
+        "About nine minutes of talk plus one for questions",
+        "A ten-minute talk"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Questions need time. A talk planned to fill the whole slot overruns or squeezes out the recommendation."
     },
     {
       "id": "c3",
       "question": "Reviewers score caveats 3.33, evidence 3.67, clarity 4.67. Where should the next hour go?",
       "options": [
-        "Clarity, it is the most important",
-        "Caveats, the lowest score",
+        "Nowhere",
         "Evidence, because it is in the middle",
-        "Nowhere"
+        "Caveats, the lowest score",
+        "Clarity, it is the most important"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The lowest-scored criterion has the most to gain. Read the comments for the reason, since a low evidence score may be a missing base."
     },
     {
@@ -143,21 +143,21 @@
       "question": "Which retrospective statement is most useful?",
       "options": [
         "It went well",
-        "The cleaning log with row counts made reconciliation end at zero, so I will keep logging",
         "I learned a lot",
-        "The project was hard"
+        "The project was hard",
+        "The cleaning log with row counts made reconciliation end at zero, so I will keep logging"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A specific statement tied to evidence tells you what to repeat. The others cannot be acted on."
     },
     {
       "id": "c5",
       "question": "Why rate a skill with evidence such as 'needed the notes for every merge'?",
       "options": [
-        "It is required by the curriculum",
+        "Ratings must be averages",
         "A bare number is a feeling, while evidence tells you what to practise",
         "Evidence raises the rating",
-        "Ratings must be averages"
+        "It is required by the curriculum"
       ],
       "answer": 1,
       "explanation": "Evidence turns a rating into a plan: you know which operation to practise, not just that the area is weak."

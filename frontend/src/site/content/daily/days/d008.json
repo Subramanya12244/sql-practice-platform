@@ -112,10 +112,10 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nitems = [1, 2, 3]\nresult = items.append(4)\nprint(result)\n```",
       "options": [
-        "`[1, 2, 3, 4]`",
+        "An error",
         "`None`",
-        "`4`",
-        "An error"
+        "`[1, 2, 3, 4]`",
+        "`4`"
       ],
       "answer": 1,
       "explanation": "`append` changes the list in place and returns `None`, so `result` is `None`. The list `items` is the one that became `[1, 2, 3, 4]`."
@@ -125,23 +125,23 @@
       "question": "What does this print?\n\n```python\na = [1, 2]\nb = a\nb.append(3)\nprint(a)\n```",
       "options": [
         "`[1, 2]`",
-        "`[1, 2, 3]`",
         "`[3]`",
-        "An error"
+        "`[1, 2, 3]`",
+        "An error, because `b.append` cannot change `a`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`b = a` gives the same list a second name; it is not a copy. Appending through `b` changes the one list that both names refer to."
     },
     {
       "id": "c3",
       "question": "What does `[10, 20, 30, 40][1:3]` return?",
       "options": [
-        "`[10, 20, 30]`",
         "`[20, 30]`",
         "`[20, 30, 40]`",
+        "`[10, 20, 30]`",
         "`[10, 20]`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The start index 1 is included and the stop index 3 is not, so the items at indexes 1 and 2 are returned."
     },
     {
@@ -150,22 +150,22 @@
       "options": [
         "`scores.sort()`",
         "`scores = scores.sort()`",
-        "`sorted(scores)`",
-        "`scores.reverse()`"
+        "`scores.reverse()`",
+        "`sorted(scores)`"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "`sorted(scores)` returns a new list. `sort()` changes the list in place and returns `None`, so assigning its result loses the data."
     },
     {
       "id": "c5",
       "question": "What does this print?\n\n```python\nnums = [5, 6, 7, 8]\nnums.pop(1)\nprint(nums[1])\n```",
       "options": [
-        "`6`",
         "`7`",
         "`8`",
+        "`6`",
         "`5`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`pop(1)` removes the 6 and the later items shift left, so index 1 now holds 7. Index 1 does not still hold the removed item."
     }
   ]

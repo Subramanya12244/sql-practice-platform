@@ -135,9 +135,9 @@
       "question": "What do the bar heights of `sns.histplot(data=df, x='v', bins=10)` add up to?",
       "options": [
         "The number of rows",
-        "The sum of v",
+        "The number of bins",
         "1",
-        "The number of bins"
+        "The sum of v"
       ],
       "answer": 0,
       "explanation": "Each bar is a count of rows in a bin, so the heights add up to the row count. The sum of v is not shown."
@@ -146,12 +146,12 @@
       "id": "c2",
       "question": "What does `sns.barplot(data=df, x='category', y='revenue')` draw by default?",
       "options": [
-        "The mean revenue per category with an error bar",
-        "The total revenue per category",
+        "The total revenue per category, summed over all rows in the group",
         "The count of rows per category",
-        "The median per category"
+        "The median per category",
+        "The mean revenue per category with an error bar"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The default estimator is the mean. Use estimator='sum' for totals or countplot for counts."
     },
     {
@@ -159,9 +159,9 @@
       "question": "Two groups have the same mean but one varies far more. Which chart shows that?",
       "options": [
         "boxplot",
-        "barplot with errorbar=None",
         "countplot",
-        "a single number"
+        "a single number",
+        "barplot with errorbar=None"
       ],
       "answer": 0,
       "explanation": "A box plot draws quartiles and whiskers, so spread is visible. A bar of means hides it."
@@ -170,24 +170,24 @@
       "id": "c4",
       "question": "In what order does seaborn draw the categories when `order=` is not given?",
       "options": [
+        "Random",
         "The order they first appear in the data",
         "Alphabetical",
-        "By value descending",
-        "Random"
+        "By value descending, so the largest category comes first"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Seaborn follows first appearance in the data (or the categorical order). Pass order=[...] for a ranking."
     },
     {
       "id": "c5",
       "question": "What is the difference between `sns.set_theme(...)` and `with sns.axes_style(...)`?",
       "options": [
-        "set_theme changes defaults for the session; the context manager changes one block",
+        "set_theme only affects histograms",
         "They are identical",
-        "axes_style changes the data",
-        "set_theme only affects histograms"
+        "set_theme changes defaults for the session; the context manager changes one block",
+        "axes_style changes the data"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "set_theme is global like plt.style.use, so leaking is possible; the context manager restores the old style."
     }
   ]

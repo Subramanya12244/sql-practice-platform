@@ -116,24 +116,24 @@
       "id": "c1",
       "question": "Why standardise text (strip, case) before calling `drop_duplicates`?",
       "options": [
+        "It converts the types",
         "It makes the code shorter",
-        "Copies that differ only in spaces or capitals are not seen as duplicates",
         "drop_duplicates only works on lower case",
-        "It converts the types"
+        "Copies that differ only in spaces or capitals are not seen as duplicates"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`\"UK \"` and `\"uk\"` are different strings, so rows that are really copies survive until the text is standardised. `drop_duplicates` itself is case-sensitive but works on any text."
     },
     {
       "id": "c2",
       "question": "`pd.to_numeric(pd.Series(['5', 'abc']), errors='coerce').isna().sum()` prints what?",
       "options": [
+        "It raises ValueError",
         "0",
-        "1",
         "2",
-        "It raises ValueError"
+        "1"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`abc` cannot be converted and becomes NaN, which `isna` counts once; `5` converts. Without `errors=\"coerce\"` the call would raise an error."
     },
     {
@@ -141,9 +141,9 @@
       "question": "You read 100 rows, remove 5 duplicates and reject 8 rows. How many rows are kept?",
       "options": [
         "95",
-        "92",
+        "13",
         "87",
-        "13"
+        "92"
       ],
       "answer": 2,
       "explanation": "100 minus 5 minus 8 is 87. Reconciling read = kept + rejected + duplicates is a simple check that no rows were lost silently."
@@ -152,12 +152,12 @@
       "id": "c4",
       "question": "Order id 7 appears twice with different amounts and the later row is the correction. Which call keeps the correction?",
       "options": [
-        "drop_duplicates()",
         "drop_duplicates(subset='order_id', keep='last')",
+        "dropna()",
         "drop_duplicates(keep=False)",
-        "dropna()"
+        "drop_duplicates()"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The default compares whole rows, so both rows differing in amount survive. `subset` names the key and `keep=\"last\"` keeps the later row; `keep=False` would drop every row of the repeated key."
     },
     {

@@ -115,46 +115,46 @@
       "id": "c1",
       "question": "pytest reports `no tests ran`. What is the most likely cause?",
       "options": [
+        "Git is not installed",
         "Python is too old",
-        "The file or function names do not start with `test`",
         "The data is wrong",
-        "Git is not installed"
+        "The file or function names do not start with `test`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "pytest collects `test_*.py` files and `test_*` functions by default. Other names are silently ignored, which gives that message."
     },
     {
       "id": "c2",
       "question": "Why round before comparing net revenue to 52630.99 in a test?",
       "options": [
-        "Rounding is required by pytest",
-        "Floating-point sums can differ in the last digits across machines",
+        "The value is an integer",
         "Integers are faster",
-        "The value is an integer"
+        "Floating-point sums can differ in the last digits across machines",
+        "Rounding is required by pytest"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Summation order and library versions can change the last digits. A rounded comparison states the precision you care about."
     },
     {
       "id": "c3",
       "question": "What does `git log --format=%s` print?",
       "options": [
-        "Commit hashes",
         "One line per commit with the subject only",
-        "The changed files",
-        "The branch names"
+        "The branch names",
+        "The list of changed files for each commit, one per line",
+        "Commit hashes"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`%s` is the subject placeholder. It avoids hashes and dates, so the output is stable and reads as the story of the project."
     },
     {
       "id": "c4",
       "question": "Which README section proves reproducibility?",
       "options": [
-        "Results",
+        "The title",
         "How to run: exact commands in order from a clean clone",
-        "Data",
-        "The title"
+        "Results",
+        "Data"
       ],
       "answer": 1,
       "explanation": "A reader who follows the run commands and gets the same results has reproduced the work. The other sections do not let them check."
@@ -164,11 +164,11 @@
       "question": "You commit `data/orders.csv` and then add `data/` to `.gitignore`. Is the file still tracked?",
       "options": [
         "No, ignoring untracks it",
-        "Yes, ignore rules do not untrack files already committed",
+        "Only on GitHub",
         "It is deleted",
-        "Only on GitHub"
+        "Yes, ignore rules do not untrack files already committed"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Ignore rules apply only to untracked files. Use `git rm --cached` to untrack, and add the ignore before the first add next time."
     }
   ]

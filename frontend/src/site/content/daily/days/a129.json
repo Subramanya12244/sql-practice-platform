@@ -132,34 +132,34 @@
       "id": "c1",
       "question": "A column must show a percentage that responds to a slicer on country. What should you create?",
       "options": [
-        "A calculated column with DIVIDE",
         "A measure that divides two aggregations",
-        "An implicit measure on any column",
-        "A calculated table"
+        "An implicit measure on any column, using the Sum aggregation",
+        "A calculated table",
+        "A calculated column with DIVIDE"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A measure is evaluated in the filter context of each cell, so it reacts to slicers. A calculated column is stored per row at refresh and ignores slicers. Implicit measures cannot express a ratio."
     },
     {
       "id": "c2",
       "question": "In the sample model, what does `AVERAGE(Sales[unit_price])` return for Hardware: 51.31 or 51.05?",
       "options": [
-        "51.05, the price actually paid per unit",
         "51.31, the unweighted mean of the row prices",
+        "51.05, the price actually paid per unit",
         "Either, they are always equal",
-        "An error, because AVERAGE needs a measure"
+        "An error, because AVERAGE needs a measure, not a column"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "AVERAGE is the unweighted mean of the row prices, 51.31. The weighted price, revenue divided by units, is 51.05; they are equal only when every row has the same quantity."
     },
     {
       "id": "c3",
       "question": "What does `DIVIDE([Total Revenue], [Units])` return when a filter leaves no sales rows?",
       "options": [
-        "0",
+        "1",
         "An error",
         "Blank",
-        "1"
+        "0"
       ],
       "answer": 2,
       "explanation": "Both measures are blank, so the denominator is blank and DIVIDE returns blank (or the third argument when given). The plain operator / would give an error or infinity when the denominator is zero."
@@ -169,21 +169,21 @@
       "question": "Which statement about the measure `Total Revenue = SUM(Sales[Revenue])` is true?",
       "options": [
         "Its result is stored in every row of Sales",
-        "It returns one fixed number whatever the visual",
-        "It is recalculated for each cell using that cell's filters",
-        "It can be used as a slicer field"
+        "It returns one fixed number whatever the visual or filter applied",
+        "It can be used as a slicer field",
+        "It is recalculated for each cell using that cell's filters"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "A measure stores only its formula and evaluates for each cell's filter context. A stored per-row value describes a calculated column, and a measure cannot be placed in a slicer or on an axis."
     },
     {
       "id": "c5",
       "question": "Why is `FORMAT([Total Revenue], \"#,0.00\")` a poor choice inside a measure used on a chart axis or by other measures?",
       "options": [
-        "It changes the revenue stored in the model",
+        "It rounds to whole numbers",
         "It returns text, which cannot be summed or ordered as a number",
         "FORMAT only works in calculated columns",
-        "It rounds to whole numbers"
+        "It permanently changes the revenue values stored in the model, so every other report is affected"
       ],
       "answer": 1,
       "explanation": "FORMAT converts the value to text. The model value is unchanged, but the result can no longer be aggregated or sorted numerically. Use the format property of the measure for numbers."

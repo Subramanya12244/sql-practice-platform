@@ -25,7 +25,7 @@ import { CURRICULUM, dayHref, isAuthored } from "../lib/daily";
 import { useDaily } from "../lib/useDaily";
 import { DailyChallenge } from "../components/DailyChallenge";
 import { SITE_NAME, SITE_URL, Seo } from "../lib/seo";
-import { useProgress } from "../lib/progress";
+import { today, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { BRAND } from "../../brand";
 import {
@@ -50,7 +50,7 @@ export function HomePage() {
     setStats(readStats());
   }, []);
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = today();
   const pyCount = data.exercises?.length ?? 0;
   const projects = data.projects?.length ?? 0;
 

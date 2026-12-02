@@ -117,24 +117,24 @@
       "id": "c1",
       "question": "A test gives p = 0.03. Which statement is correct?",
       "options": [
+        "There is a 97% chance the alternative is true",
         "There is a 3% chance that H0 is true",
-        "If H0 were true, data this extreme would occur in about 3% of samples",
         "The effect is large",
-        "There is a 97% chance the alternative is true"
+        "If H0 were true, data this extreme would occur in about 3% of samples"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A p-value is calculated assuming H0 is true: it is the probability of results at least this extreme. It is not the probability of H0 and says nothing about effect size."
     },
     {
       "id": "c2",
       "question": "You run 20 independent tests where every null is true, at alpha 0.05. About how many will be significant?",
       "options": [
-        "0",
         "1",
+        "10",
         "5",
-        "10"
+        "0"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Each test has a 5% chance of a false alarm, so on average 20 times 0.05 = 1 test is significant by chance. This is why picking only the significant tests misleads."
     },
     {
@@ -142,11 +142,11 @@
       "question": "p = 0.20 with 5 observations per group. What can you conclude?",
       "options": [
         "The groups are equal",
+        "The alternative is false",
         "There is insufficient evidence of a difference; the test may lack power",
-        "H0 is true with 80% probability",
-        "The alternative is false"
+        "H0 is true with 80% probability"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Failing to reject is not proof of no effect. With so little data, a real difference could easily be missed (a Type II error). The p-value is not a probability for H0."
     },
     {

@@ -127,6 +127,10 @@ print(clean)
 - Comparing with `== None` instead of `is None`.
 - Parsing dates without an explicit format.
 
+### Money: Decimal or integer cents
+
+Never add or round money as a `float`: `0.1 + 0.2` is `0.30000000000000004` and `round(1.005, 2)` is `1.0`, so totals drift by a cent and reconciliations report false mismatches. Parse amounts with `Decimal(text)` (never `Decimal(0.1)`), round once at the end with `quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`, or store integer cents and split remainders explicitly. Practise it in [Exact Invoice Total with Decimal](/practice/python/invoice-total-decimal), [Split an Amount into Cents](/practice/python/split-cents-fairly) and [A Money Value Object](/practice/python/money-dataclass).
+
 ## Performance and best practices
 
 - Convert once, at the edge of the pipeline.

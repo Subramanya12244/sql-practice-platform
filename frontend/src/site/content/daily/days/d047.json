@@ -119,34 +119,34 @@
       "id": "c1",
       "question": "`customers` has 91 rows and `suppliers` has 29. How many rows does `SELECT country FROM customers UNION ALL SELECT country FROM suppliers` return?",
       "options": [
-        "25",
-        "29",
+        "25, the distinct countries",
+        "120",
         "91",
-        "120"
+        "29"
       ],
-      "answer": 3,
+      "answer": 1,
       "explanation": "UNION ALL keeps every row of both queries, so 91 + 29 = 120. Plain UNION would remove duplicates and return only the 25 different countries."
     },
     {
       "id": "c2",
       "question": "Which statement about `A EXCEPT B` and `B EXCEPT A` is true?",
       "options": [
-        "They always return the same rows",
-        "They can differ, because EXCEPT returns what is in the first query and not in the second",
         "Only one of them is allowed in PostgreSQL",
-        "Both return the rows common to A and B"
+        "Both return the rows common to A and B",
+        "They always return the same rows",
+        "They can differ, because EXCEPT returns what is in the first query and not in the second"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "EXCEPT is not symmetric. Customers' countries except suppliers' countries gives 9 rows, whereas suppliers' countries except customers' countries gives 4 rows."
     },
     {
       "id": "c3",
       "question": "What happens with `SELECT company_name FROM customers UNION SELECT 1`?",
       "options": [
-        "It returns the names and a row with 1",
+        "It returns only the row with 1",
         "It fails with 'UNION types character varying and integer cannot be matched'",
         "It converts all values to numbers",
-        "It returns only the row with 1"
+        "It returns the names and a row with 1"
       ],
       "answer": 1,
       "explanation": "Columns in the same position must have compatible types. Text and integer are not compatible without an explicit cast. SELECT 1::text, or selecting a text constant, would work."
@@ -156,35 +156,35 @@
       "question": "Both `customers.region` and `suppliers.region` are NULL in every row. How many rows does `SELECT region FROM customers UNION SELECT region FROM suppliers` return?",
       "options": [
         "0, because NULL never equals NULL",
-        "1, because set operators treat NULLs as equal",
         "120, because NULLs are never removed",
+        "1, because set operators treat NULLs as equal",
         "An error"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "For duplicate removal, set operators treat two NULLs as the same value, unlike an = comparison in WHERE. So all the NULL rows collapse into one."
     },
     {
       "id": "c5",
       "question": "Where does `ORDER BY` belong in `SELECT a FROM t1 UNION SELECT a FROM t2`?",
       "options": [
-        "After the first query, so that it sorts only t1",
         "After the last query, where it sorts the whole combined result",
+        "It cannot be used with UNION",
         "In both queries, otherwise it is ignored",
-        "It cannot be used with UNION"
+        "After the first query, so that it sorts only t1"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "ORDER BY (and LIMIT) apply to the combined result and are written once at the end. To sort only one part you must wrap that query in parentheses."
     },
     {
       "id": "c6",
       "question": "What does `SELECT x FROM a UNION SELECT y FROM b INTERSECT SELECT z FROM c` compute, without parentheses?",
       "options": [
-        "(a UNION b) INTERSECT c",
         "a UNION (b INTERSECT c)",
         "Left to right, one operator after another",
-        "An error"
+        "An error",
+        "(a UNION b) INTERSECT c"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "INTERSECT binds more tightly than UNION and EXCEPT, in the same way that AND binds before OR. Write parentheses to state your intention explicitly."
     }
   ]

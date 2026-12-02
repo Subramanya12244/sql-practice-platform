@@ -115,34 +115,34 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nclass A:\n    items = []\n    def add(self, x):\n        self.items.append(x)\na, b = A(), A()\na.add(1)\nprint(b.items)\n```",
       "options": [
-        "[]",
-        "[1]",
+        "It raises AttributeError",
         "None",
-        "It raises AttributeError"
+        "[]",
+        "[1]"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`items` is a class attribute, so both objects share one list and the append through `a` is visible through `b`. Create per-object lists in `__init__` with `self.items = []`."
     },
     {
       "id": "c2",
       "question": "A method is defined as `def pay(self, amount):`. How is it called on an object `ana`?",
       "options": [
-        "ana.pay(ana, 30)",
         "ana.pay(30)",
-        "pay(30)",
-        "ana.pay(self, 30)"
+        "ana.pay(self, 30)",
+        "ana.pay(ana, 30)",
+        "pay(30)"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Python passes the object as `self` automatically, so only the other arguments are written. Passing `ana` again would make three arguments and raise `TypeError`."
     },
     {
       "id": "c3",
       "question": "What does this print?\n\n```python\nclass P:\n    def __init__(self):\n        x = 5\np = P()\nprint(hasattr(p, \"x\"))\n```",
       "options": [
-        "True",
+        "It raises an error",
         "False",
         "5",
-        "It raises an error"
+        "True"
       ],
       "answer": 1,
       "explanation": "`x = 5` creates a local variable that disappears when `__init__` ends. An attribute needs `self.x = 5`. `hasattr` simply returns `False`."
@@ -151,12 +151,12 @@
       "id": "c4",
       "question": "What is the benefit of defining `__repr__`?",
       "options": [
-        "Objects print readably, which helps debugging",
         "It makes methods run faster",
         "It copies the object",
-        "It makes attributes private"
+        "It makes attributes private",
+        "Objects print readably, which helps debugging"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "`__repr__` supplies the text shown by `print` and in lists. It does not change speed or privacy; that is done with naming conventions and properties."
     },
     {
@@ -164,11 +164,11 @@
       "question": "What does this print?\n\n```python\nclass C:\n    n = 0\nc = C()\nc.n = 5\nprint(C.n, c.n)\n```",
       "options": [
         "5 5",
+        "5 0",
         "0 5",
-        "0 0",
-        "5 0"
+        "0 0"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Assigning through the object creates an instance attribute on `c` only. The class attribute stays 0, so `C.n` is 0 and `c.n` is 5."
     },
     {
@@ -176,8 +176,8 @@
       "question": "Why use a property setter that raises `ValueError` for invalid values?",
       "options": [
         "Bad values are rejected at assignment, so the object never holds invalid state",
-        "It makes the attribute faster to read",
         "It lets other classes inherit the value",
+        "It makes the attribute faster to read",
         "It converts the value to a string"
       ],
       "answer": 0,

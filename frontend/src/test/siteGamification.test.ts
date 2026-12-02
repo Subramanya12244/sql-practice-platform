@@ -19,10 +19,12 @@ describe("levels", () => {
 describe("streaks", () => {
   it("counts the current and longest runs, ignoring duplicates", () => {
     const days = ["2026-11-01", "2026-11-02", "2026-11-02", "2026-11-03", "2026-11-05"];
-    expect(longestStreak(days)).toBe(3);
-    expect(currentStreak(days, "2026-11-05")).toBe(1);
-    expect(currentStreak(days, "2026-11-06")).toBe(1); // yesterday still counts until tonight
-    expect(currentStreak(days, "2026-11-07")).toBe(0); // a missed day resets; no recovery
+    // Phase 3 (DL-005): one rule for every page. One missed day does not break a streak (the 4th is forgiven), two in a row do.
+    expect(longestStreak(days)).toBe(4);
+    expect(currentStreak(days, "2026-11-05")).toBe(4);
+    expect(currentStreak(days, "2026-11-06")).toBe(4); // yesterday still counts until tonight
+    expect(currentStreak(days, "2026-11-07")).toBe(4); // one day off so far: still alive
+    expect(currentStreak(days, "2026-11-08")).toBe(0); // two days off in a row resets
     expect(longestStreak([])).toBe(0);
   });
   it("finds Monday of the week", () => {
@@ -76,7 +78,9 @@ describe("XP from the browser record", () => {
 
   it("dates achievements by the event that reached the target", () => {
     const qs = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [i + 1, { attempts: 1, solvedAt: at(`2026-11-0${i + 1}`), practiced: true }]));
-    const r = computeLocal({ ...EMPTY, questions: qs });
+    // Phase 3 (DL-005): the streak reads Progress.activeDays, which the real store fills on every solve.
+    const activeDays = Array.from({ length: 6 }, (_, i) => `2026-11-0${i + 1}`);
+    const r = computeLocal({ ...EMPTY, questions: qs, activeDays });
     expect(r.achievements.find((a) => a.id === "first-query")).toMatchObject({ unlocked: true, unlockedAt: at("2026-11-01") });
     expect(r.achievements.find((a) => a.id === "sql-beginner")).toMatchObject({ unlocked: true, unlockedAt: at("2026-11-05") });
     expect(r.achievements.find((a) => a.id === "sql-10")).toMatchObject({ unlocked: false, value: 6, unlockedAt: null });

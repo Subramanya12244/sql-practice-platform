@@ -118,60 +118,60 @@
       "id": "c1",
       "question": "Why must a self join give each copy of the table an alias?",
       "options": [
+        "Aliases are required only for LEFT JOIN",
         "Aliases make the query faster",
-        "Without aliases the two copies cannot be told apart, so PostgreSQL reports that the table name is specified more than once",
         "Aliases are required for every join",
-        "Aliases are required only for LEFT JOIN"
+        "Without aliases the two copies cannot be told apart, so PostgreSQL reports that the table name is specified more than once"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Both copies have the same table name, so column references like employee_id would be ambiguous. Aliases such as e and m name the two roles. They are needed in any self join, not in every join."
     },
     {
       "id": "c2",
       "question": "There are 8 categories and 3 shippers. How many rows does `categories CROSS JOIN shippers` return?",
       "options": [
-        "3",
-        "8",
         "11",
-        "24"
+        "24",
+        "8",
+        "3"
       ],
-      "answer": 3,
+      "answer": 1,
       "explanation": "A cross join pairs every row of one table with every row of the other, so 8 x 3 = 24. Adding rows (11) is what a UNION would do, a different idea (day 47)."
     },
     {
       "id": "c3",
       "question": "Six customers live in London. How many rows come from `customers a JOIN customers b ON a.city = b.city AND a.customer_id < b.customer_id` for London?",
       "options": [
-        "36",
-        "30",
         "15",
-        "6"
+        "30",
+        "6",
+        "36"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "The `<` condition keeps each unordered pair once and excludes self pairs: 6 x 5 / 2 = 15. Without it you would get 36 rows (6 x 6), with the `<>` condition 30 (each pair twice)."
     },
     {
       "id": "c4",
       "question": "What does `employees e JOIN employees m ON e.reports_to = m.employee_id` do with Fuller, whose `reports_to` is NULL?",
       "options": [
-        "Keeps him with a NULL manager",
         "Drops him, because NULL matches nothing in an inner join",
-        "Pairs him with every manager",
-        "Raises an error"
+        "Raises an error",
+        "Keeps him with a NULL manager",
+        "Pairs him with every manager"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "NULL never equals anything, so Fuller has no partner and an inner join drops him. Use LEFT JOIN to keep him with a NULL manager name."
     },
     {
       "id": "c5",
       "question": "A query is `customers c LEFT JOIN orders o ON o.customer_id = c.customer_id JOIN order_details od ON od.order_id = o.order_id`. What happens to customers with no orders?",
       "options": [
+        "They are duplicated once per order line in the result",
+        "The query fails",
         "They stay, with NULLs",
-        "They are removed by the final inner join",
-        "They are duplicated once per order line",
-        "The query fails"
+        "They are removed by the final inner join"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "For an unmatched customer o.order_id is NULL, so the inner join condition is unknown and the row disappears. The result is 250 rows and 89 customers instead of 252 rows and 91 customers. Make the second join a LEFT JOIN too."
     },
     {
@@ -179,11 +179,11 @@
       "question": "You join five tables in a chain. How many join conditions are needed for the chain to avoid an accidental cross join?",
       "options": [
         "5",
+        "6",
         "4",
-        "1",
-        "6"
+        "1"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each new table needs a condition linking it to a table already in the chain, so N tables need N-1 conditions: 4 for five tables. A missing condition turns that step into a cross join and multiplies the rows."
     }
   ]

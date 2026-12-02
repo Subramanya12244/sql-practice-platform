@@ -118,7 +118,7 @@ describe("python exercises content", () => {
   it("each has one python task with starter, solution and tests, and a real topic", () => {
     const topics = new Set(registry.tracks.find((t) => t.id === "python")!.topics.map((t) => t.slug));
     const ex = exerciseFiles.map(([p, r]) => parseExercise(r, p.split("/").pop()!.replace(/\.md$/, "")));
-    expect(ex.length).toBe(150);
+    expect(ex.length).toBe(170); // 150 + PY-151..PY-170 (PY-012, PY-019)
     for (const e of ex) {
       expect(e.task, e.slug).not.toBeNull();
       expect(e.task!.tests.includes("assert"), e.slug).toBe(true);
@@ -129,16 +129,16 @@ describe("python exercises content", () => {
 
 import { PY_CATEGORIES, PY_SKILLS } from "../site/lib/pyPractice";
 describe("python practice library", () => {
-  it("has exactly 150 complete problems: 50 Easy, 60 Medium, 40 Hard, unique ids", async () => {
+  it("has exactly 170 complete problems: 58 Easy, 71 Medium, 41 Hard, unique ids", async () => {
     const { parseExercise } = await import("../site/lib/pyExercises");
     const files = Object.entries(import.meta.glob<string>("../site/content/python/*.md", { eager: true, query: "?raw", import: "default" }));
     const all = files.map(([p, raw]) => ({ raw, ex: parseExercise(raw, p.split("/").pop()!.replace(/\.md$/, "")) }));
-    expect(all.length).toBe(150);
+    expect(all.length).toBe(170);
     const count = (d: string) => all.filter((x) => x.ex.difficulty === d).length;
-    expect([count("Easy"), count("Medium"), count("Hard")]).toEqual([50, 60, 40]);
+    expect([count("Easy"), count("Medium"), count("Hard")]).toEqual([58, 71, 41]);
     const ids = all.map((x) => x.ex.code);
-    expect(new Set(ids).size).toBe(150);
-    expect([...ids].sort()).toEqual(Array.from({ length: 150 }, (_, i) => `PY-${String(i + 1).padStart(3, "0")}`));
+    expect(new Set(ids).size).toBe(170);
+    expect([...ids].sort()).toEqual(Array.from({ length: 170 }, (_, i) => `PY-${String(i + 1).padStart(3, "0")}`));
     const bad: string[] = [];
     for (const { raw, ex } of all) {
       for (const h of ["## Scenario", "## Problem", "## Objective", "## Input format", "## Output format", "## Constraints", "## Examples", "## Hints", "## Why it matters"]) if (!raw.includes(h)) bad.push(`${ex.slug}: no ${h}`);
@@ -154,8 +154,8 @@ describe("python practice library", () => {
     // Every category is represented, and no two problems share a title or statement.
     for (const c of PY_CATEGORIES) expect(all.filter((x) => x.ex.category === c.slug).length, c.slug).toBeGreaterThanOrEqual(15);
     const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
-    expect(new Set(all.map((x) => norm(x.ex.title))).size).toBe(150);
-    expect(new Set(all.map((x) => norm(x.ex.task!.instructions))).size).toBe(150);
+    expect(new Set(all.map((x) => norm(x.ex.title))).size).toBe(170);
+    expect(new Set(all.map((x) => norm(x.ex.task!.instructions))).size).toBe(170);
   });
 });
 

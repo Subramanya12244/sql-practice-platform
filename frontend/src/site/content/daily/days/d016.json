@@ -117,11 +117,11 @@
       "question": "What does this print?\n\n```python\nx = 5\ndef f():\n    x = 8\nf()\nprint(x)\n```",
       "options": [
         "`8`",
-        "`5`",
         "`None`",
-        "An error"
+        "An error",
+        "`5`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The assignment inside `f` creates a local `x` that disappears when `f` returns. The global `x` is unchanged, so 5 prints."
     },
     {
@@ -130,8 +130,8 @@
       "options": [
         "`[2]`",
         "`[1, 2]`",
-        "`[1]`",
-        "An error"
+        "An error",
+        "`[1]`"
       ],
       "answer": 1,
       "explanation": "The default list is created once, when the function is defined, and shared by every call that uses it. The second call appends to the same list, so it holds both items."
@@ -140,24 +140,24 @@
       "id": "c3",
       "question": "Inside `def f(*args):`, called as `f(1, 2, 3)`, what is `args`?",
       "options": [
-        "The list `[1, 2, 3]`",
-        "The tuple `(1, 2, 3)`",
+        "The number 3",
         "The set `{1, 2, 3}`",
-        "The number 3"
+        "The tuple `(1, 2, 3)`",
+        "The list `[1, 2, 3]` of extras"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`*args` collects the extra positional arguments into a tuple, which cannot be changed in place."
     },
     {
       "id": "c4",
       "question": "Which call is valid for `def f(a, b=2, c=3):`?",
       "options": [
-        "`f(b=5, 1)`",
         "`f(1, c=9)`",
         "`f(a=1, 2)`",
+        "`f(b=5, 1)`",
         "`f(1, b=2, b=3)`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Positional arguments must come before keyword arguments in a call, and a keyword can skip parameters that have defaults. The others put a positional argument after a keyword or repeat a keyword."
     },
     {
@@ -165,11 +165,11 @@
       "question": "What does `describe(**{\"a\": 1})` do for `def describe(**fields):`?",
       "options": [
         "Passes the dictionary as one positional argument",
-        "Passes the keyword argument `a=1`, so `fields` is `{\"a\": 1}`",
         "Raises an error because `**` is not allowed in a call",
+        "Passes the keyword argument `a=1`, so `fields` is `{\"a\": 1}`",
         "Passes the key `\"a\"` only"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "In a call, `**` spreads a dictionary into keyword arguments, so the call is the same as `describe(a=1)`."
     }
   ]

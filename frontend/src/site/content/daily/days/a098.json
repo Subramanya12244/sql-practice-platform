@@ -133,12 +133,12 @@
       "id": "c1",
       "question": "What happens to the source CSV file when you load a Power Query result?",
       "options": [
-        "It is modified with the cleaned data",
         "It is not changed; the query reads it and writes a separate Table",
         "It is deleted",
+        "It is modified with the cleaned data",
         "It is renamed"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Power Query only reads the source. The cleaned data is loaded into a Table or the Data Model, so the original stays as it was."
     },
     {
@@ -146,33 +146,33 @@
       "question": "Region values are ` north`, `North` and `NORTH `. Which step order leaves one row after Remove Duplicates?",
       "options": [
         "Remove Duplicates, then Trim and Capitalize",
-        "Trim and Capitalize, then Remove Duplicates",
+        "Unpivot, then Remove Duplicates",
         "Filter, then Remove Duplicates",
-        "Unpivot, then Remove Duplicates"
+        "Trim and Capitalize, then Remove Duplicates"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Remove Duplicates compares values exactly, case included. The values must first be trimmed and given the same case; otherwise all three rows survive."
     },
     {
       "id": "c3",
       "question": "A Qty column contains the text n/a. After Changed Type to whole number, what happens?",
       "options": [
-        "The query stops with a message",
-        "That cell shows Error and the query continues",
         "n/a becomes 0",
-        "The row is removed"
+        "The row is removed",
+        "That cell shows Error and the query continues",
+        "The query stops with a message and loads nothing"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Values that cannot be converted become Error cells. They are not removed or replaced with 0 automatically, so use Remove Errors or Replace Errors on purpose."
     },
     {
       "id": "c4",
       "question": "You filter Region to `north` in Power Query, but the data holds `North`. What is the result?",
       "options": [
-        "North rows are kept",
-        "No rows are kept",
         "An error",
-        "Both spellings are kept"
+        "No rows are kept",
+        "Both spellings are kept",
+        "North rows are kept"
       ],
       "answer": 1,
       "explanation": "Power Query text filters are case-sensitive, unlike worksheet SUMIFS. Fix the case with a transform step first."
@@ -181,12 +181,12 @@
       "id": "c5",
       "question": "Why is Unpivot Other Columns safer than unpivoting the selected month columns?",
       "options": [
-        "It is faster",
         "New month columns are unpivoted automatically on refresh",
-        "It removes duplicates",
-        "It changes the types"
+        "It is faster",
+        "It changes the types",
+        "It removes duplicates"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Unpivot Other Columns names the identifier columns and unpivots everything else, so a new column such as Apr is included next time. Unpivoting selected columns leaves new columns wide."
     }
   ]

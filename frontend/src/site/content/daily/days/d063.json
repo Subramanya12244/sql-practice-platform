@@ -114,48 +114,48 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nimport numpy as np\nprint(np.arange(2, 8, 2).tolist())\n```",
       "options": [
-        "[2, 4, 6]",
-        "[2, 4, 6, 8]",
+        "[4, 6, 8]",
         "[2, 3, 4, 5, 6, 7]",
-        "[4, 6, 8]"
+        "[2, 4, 6, 8]",
+        "[2, 4, 6]"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "`arange` includes the start and excludes the stop, moving in steps of 2: 2, 4, 6. Eight is the stop value, so it is not included. `[2, 4, 6, 8]` is the common mistake of treating stop as inclusive."
     },
     {
       "id": "c2",
       "question": "What is the shape of `np.zeros((3, 4))`?",
       "options": [
-        "(4, 3)",
         "(3, 4)",
         "(12,)",
-        "(3,)"
+        "(3,)",
+        "(4, 3)"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The tuple gives rows first and then columns, so 3 rows and 4 columns: shape `(3, 4)`. The size is 12 but the shape keeps the two dimensions. `(4, 3)` swaps rows and columns."
     },
     {
       "id": "c3",
       "question": "What does this print?\n\n```python\nimport numpy as np\nprint(np.array([1, 2.5, 3]).tolist())\n```",
       "options": [
+        "It raises an error",
         "[1, 2.5, 3]",
         "[1.0, 2.5, 3.0]",
-        "[1, 2, 3]",
-        "It raises an error"
+        "[1, 2, 3]"
       ],
-      "answer": 1,
-      "explanation": "An array has one dtype, so the integers are upcast to floats to match the decimal value and the list shows `1.0` and `3.0`. A list would keep `1` as an int, which is the misconception behind the first option."
+      "answer": 2,
+      "explanation": "An array has one dtype, so the integers are upcast to floats to match the decimal value and the list shows `1.0` and `3.0`. A list would keep `1` as an int, which is the misconception behind `[1, 2.5, 3]`."
     },
     {
       "id": "c4",
       "question": "What does this print?\n\n```python\nimport numpy as np\nprint(np.array([2.9, -2.9]).astype(int).tolist())\n```",
       "options": [
         "[3, -3]",
-        "[2, -2]",
+        "[2, -3]",
         "[3, -2]",
-        "[2, -3]"
+        "[2, -2]"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Converting float to int drops the decimals towards zero, so 2.9 becomes 2 and -2.9 becomes -2. It does not round (that would give 3 and -3) and it does not floor (that would give -3 for the negative value)."
     },
     {
@@ -163,21 +163,21 @@
       "question": "Which call raises an error?",
       "options": [
         "np.arange(6).reshape(2, 3)",
-        "np.arange(6).reshape(3, -1)",
         "np.arange(6).reshape(4, 2)",
-        "np.arange(6).reshape(6, 1)"
+        "np.arange(6).reshape(6, 1)",
+        "np.arange(6).reshape(3, -1)"
       ],
-      "answer": 2,
-      "explanation": "A reshape must keep the number of values. 4 times 2 is 8, not 6, so it raises a ValueError. The `-1` in the second option lets NumPy work out the missing length (2), so that call is valid."
+      "answer": 1,
+      "explanation": "A reshape must keep the number of values. 4 times 2 is 8, not 6, so it raises a ValueError. The `-1` in `reshape(3, -1)` lets NumPy work out the missing length (2), so that call is valid."
     },
     {
       "id": "c6",
       "question": "A learner writes `a.shape()` on an array and gets `TypeError: 'tuple' object is not callable`. What is the fix?",
       "options": [
         "Write `a.shape` without parentheses",
-        "Write `a.shape[]`",
         "Convert the array with `astype` first",
-        "Use `len(a.shape())`"
+        "Use `len(a.shape())`",
+        "Write `a.shape[]`"
       ],
       "answer": 0,
       "explanation": "`shape` is an attribute holding a tuple, not a method. Adding parentheses tries to call the tuple. The other options keep an invalid form or do not address the cause."

@@ -126,10 +126,10 @@
       "id": "c1",
       "question": "What does `EXCLUDED.status` refer to in `ON CONFLICT ... DO UPDATE SET status = EXCLUDED.status`?",
       "options": [
-        "The stored row's status",
+        "The previous status",
         "The status of the row that was proposed for insertion",
         "A deleted row",
-        "The previous status"
+        "The stored row's status, as it was before the update ran"
       ],
       "answer": 1,
       "explanation": "EXCLUDED names the incoming row. The stored row is referred to by the table name, which is how a guard compares both."
@@ -138,45 +138,45 @@
       "id": "c2",
       "question": "An old version of an order arrives after a newer one. Without a guard, a `DO UPDATE` upsert will:",
       "options": [
-        "Ignore the old version",
-        "Overwrite the newer row with the older values",
         "Raise an error",
-        "Delete the row"
+        "Delete the row",
+        "Ignore the old version, because the newer row is already stored there",
+        "Overwrite the newer row with the older values"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The update applies whenever there is a conflict, so the last write wins even when it is older. A `WHERE EXCLUDED.updated_at > table.updated_at` guard prevents it."
     },
     {
       "id": "c3",
       "question": "One PostgreSQL `INSERT ... ON CONFLICT DO UPDATE` contains two rows with the same key. What happens?",
       "options": [
-        "The last row wins quietly",
         "The statement fails with 'cannot affect row a second time'",
-        "Both rows are stored",
-        "The first row wins"
+        "The last row wins quietly, because later rows overwrite earlier ones",
+        "The first row wins",
+        "Both rows are stored"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The database refuses to update a row it already touched in the same statement. Deduplicate the batch first, keeping the newest version per key."
     },
     {
       "id": "c4",
       "question": "What is the difference between `DO NOTHING` and `DO UPDATE` on a duplicate key?",
       "options": [
-        "Only speed",
-        "`DO NOTHING` keeps the stored row and ignores the new values; `DO UPDATE` applies them",
         "`DO UPDATE` raises an error",
-        "None"
+        "None",
+        "`DO NOTHING` keeps the stored row and ignores the new values; `DO UPDATE` applies them",
+        "Only speed"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "They have different meanings: DO NOTHING means changes are never applied. Use it only for append-only data."
     },
     {
       "id": "c5",
       "question": "Why is a guarded upsert safe to run twice with the same rows?",
       "options": [
-        "The database remembers the rows",
-        "On the second run the incoming rows are no longer newer than the stored ones, so nothing changes",
         "It deletes duplicates",
+        "On the second run the incoming rows are no longer newer than the stored ones, so nothing changes",
+        "The database remembers the rows",
         "It locks the table"
       ],
       "answer": 1,

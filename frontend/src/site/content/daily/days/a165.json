@@ -133,9 +133,9 @@
       "question": "What does the cron expression `30 7 1 * *` mean?",
       "options": [
         "07:30 on the first day of every month",
-        "Every 30 minutes at 07:00 on Mondays",
-        "07:30 every day in January",
-        "At minute 1 of hour 7 on the 30th"
+        "Every 30 minutes at 07:00 on Mondays only",
+        "At minute 1 of hour 7 on the 30th",
+        "07:30 every day in January"
       ],
       "answer": 0,
       "explanation": "The fields are minute, hour, day of month, month, day of week. Minute 30, hour 7, day of month 1, and a star for month and weekday."
@@ -145,9 +145,9 @@
       "question": "A report job writes `revenue_2025-03.csv`. It is run twice for March. How many files exist afterwards?",
       "options": [
         "One, the second run overwrites the first",
+        "It raises an error on the second run because the file exists",
         "Two",
-        "Zero",
-        "It raises an error on the second run"
+        "Zero"
       ],
       "answer": 0,
       "explanation": "Naming the file by period and opening it for writing replaces the previous file, so reruns are idempotent."
@@ -156,36 +156,36 @@
       "id": "c3",
       "question": "You write `=SUM(C2:C4)` into a cell with openpyxl and read the file with `load_workbook(path, data_only=True)`. What does the cell return?",
       "options": [
-        "None, because no program has calculated and cached the result",
-        "The sum",
+        "The text '=SUM(C2:C4)'",
         "0",
-        "The text '=SUM(C2:C4)'"
+        "None, because no program has calculated and cached the result",
+        "The sum"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "openpyxl stores the formula but does not calculate. A cached result exists only after a spreadsheet program has opened and saved the file; data_only=True reads that cache."
     },
     {
       "id": "c4",
       "question": "Why should the column to aggregate in a report function come from a dict of allowed metrics?",
       "options": [
-        "A ? placeholder cannot stand for a column or function, and user text in the SQL would allow injection",
         "Dicts make SQL faster",
+        "pandas requires it",
         "Placeholders are not allowed in SELECT",
-        "pandas requires it"
+        "A ? placeholder cannot stand for a column or function, and user text in the SQL would allow injection"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Parameters bind values only. Choosing the SQL fragment from a fixed dict keeps outside text out of the statement (Day 157)."
     },
     {
       "id": "c5",
       "question": "A CSV is written by joining strings with commas and one customer is called `Ortega, Luis`. What happens?",
       "options": [
+        "The comma is escaped automatically by the string join operation",
         "The name splits into two columns and later columns shift",
-        "The comma is escaped automatically",
-        "pandas fixes it when reading",
-        "Nothing, commas are ignored"
+        "Nothing, commas are ignored",
+        "pandas fixes it when reading"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Without quoting, the reader sees an extra field. to_csv quotes such values automatically, which is why you should not build CSV by hand."
     }
   ]

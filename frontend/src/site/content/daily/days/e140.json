@@ -130,10 +130,10 @@
       "id": "c1",
       "question": "You commit on a local branch but have not pushed. Where does the commit exist?",
       "options": [
-        "On GitHub, because commits are shared immediately",
+        "Nowhere until the pull request is merged",
         "Only in your local repository until you push",
-        "In every collaborator's repository",
-        "Nowhere until the pull request is merged"
+        "On GitHub, because commits are shared immediately",
+        "In every collaborator's repository"
       ],
       "answer": 1,
       "explanation": "Git is local: a commit lives in your repository until you push it. GitHub only sees pushed commits, and a pull request needs a pushed branch."
@@ -142,34 +142,34 @@
       "id": "c2",
       "question": "A workflow runs `pip install -r requirements.txt` and `python -m pytest -q`. One test fails. What does GitHub show for the pull request check?",
       "options": [
-        "Green, because the install succeeded",
+        "Nothing; the run is ignored",
+        "Green, because the install succeeded and the tests are optional",
         "Red, because pytest exits non-zero and fails the job",
-        "Yellow, waiting for a reviewer",
-        "Nothing; the run is ignored"
+        "Yellow, waiting for a reviewer"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A step that exits with a non-zero status fails the job, and the failing job shows as a red check. The successful install does not change that."
     },
     {
       "id": "c3",
       "question": "Git reports `UU config.py` after a merge. What does it mean?",
       "options": [
-        "The file was deleted on both branches",
-        "Both branches modified the file and the conflict is unresolved",
+        "The merge finished successfully",
         "The file is untracked",
-        "The merge finished successfully"
+        "The file was deleted on both branches and the deletion is unresolved",
+        "Both branches modified the file and the conflict is unresolved"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`UU` marks a file with unmerged changes from both sides. You edit it to the correct content, `git add` it and commit, or abort the merge."
     },
     {
       "id": "c4",
       "question": "What does `blockers(pr)` from Example 3 report for a PR whose required `test` check never ran?",
       "options": [
-        "Nothing; a missing check is ignored",
-        "`check test: missing`, and the PR is blocked",
         "`check test: pass`",
-        "An exception"
+        "`check test: missing`, and the PR is blocked",
+        "An exception",
+        "Nothing; a missing check is ignored and the PR stays mergeable"
       ],
       "answer": 1,
       "explanation": "A required check that did not report is treated as not passed. This is why a required status check is stronger than a convention that someone runs the tests."
@@ -178,12 +178,12 @@
       "id": "c5",
       "question": "A 3,000-line pull request is approved within ten minutes. What is the most likely problem?",
       "options": [
-        "The reviewer is very fast",
         "The change is too large to review properly; split it into small focused PRs",
+        "The reviewer is very fast",
         "CI is configured wrongly",
         "Nothing; approvals prove correctness"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Large changes are approved without being read. Small PRs that do one thing are reviewable. Green checks and an approval do not prove correctness."
     }
   ],

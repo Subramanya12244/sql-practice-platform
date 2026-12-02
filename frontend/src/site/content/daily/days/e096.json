@@ -121,9 +121,9 @@
       "id": "c1",
       "question": "What does `load_workbook(path, data_only=True)` return for a formula cell in a file that a program wrote with `openpyxl` and that Excel has never opened?",
       "options": [
-        "The formula text, such as `=A2*B2`",
-        "`None`, because no cached value was stored",
         "The calculated number, because openpyxl evaluates formulas",
+        "`None`, because no cached value was stored",
+        "The formula text, such as `=A2*B2`",
         "An error value `#VALUE!`"
       ],
       "answer": 1,
@@ -133,34 +133,34 @@
       "id": "c2",
       "question": "A product code column holds `00417`, `00418` as numbers formatted with leading zeros. What does `pd.read_excel(path)` do with them by default?",
       "options": [
-        "Keeps `00417` as text",
-        "Returns the integers 417 and 418",
+        "Returns floats `417.0` and `418.0`",
         "Raises a `ValueError` because of the zeros",
-        "Returns floats `417.0` and `418.0`"
+        "Returns the integers 417 and 418",
+        "Keeps `00417` as text"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "pandas infers a numeric column and integers have no leading zeros. Reading the column with `dtype={'code': str}` keeps the text form where the cell holds text. It does not raise an error, which is why the loss is silent."
     },
     {
       "id": "c3",
       "question": "What does this print?\n\n`pd.to_datetime(pd.Series([46023]), unit=\"D\", origin=\"1899-12-30\").dt.strftime(\"%Y-%m-%d\").iloc[0]`",
       "options": [
-        "`1899-12-30`",
-        "`2026-01-01`",
+        "`2026-01-02`",
         "`1970-01-01`",
-        "`2026-01-02`"
+        "`1899-12-30`",
+        "`2026-01-01`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The serial number counts days from 1899-12-30, and 46023 days later is 1 January 2026. `1970-01-01` is the default origin of `to_datetime`, which is the wrong origin for Excel serials."
     },
     {
       "id": "c4",
       "question": "Which options read only the data rows of a sheet whose first line is a title, ignoring a final `Total` row, when the header is on line 2?",
       "options": [
-        "`header=0`",
+        "`dtype=str`",
         "`skiprows=1, nrows=N` where N is the number of data rows",
-        "`usecols=1`",
-        "`dtype=str`"
+        "`header=0`",
+        "`usecols=1`"
       ],
       "answer": 1,
       "explanation": "`skiprows=1` makes line 2 the header and `nrows` stops before the footer. `header=0` would take the title as header, `usecols` selects columns not rows and `dtype` only sets types."
@@ -169,12 +169,12 @@
       "id": "c5",
       "question": "Why does an integer column with one empty cell come back as `float64`?",
       "options": [
-        "Excel stores it as text",
         "`NaN` is a float, so pandas needs a float column to hold the missing value",
-        "pandas always converts integers to floats",
-        "openpyxl rounds integers"
+        "openpyxl rounds integers",
+        "Excel stores it as text",
+        "pandas always converts integers to floats when it reads a spreadsheet file, whatever the data"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The classic NumPy integer dtype cannot hold `NaN`. A column with a missing value becomes float unless you convert it to the nullable `Int64` type after cleaning."
     }
   ],

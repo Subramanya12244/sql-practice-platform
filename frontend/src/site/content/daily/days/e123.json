@@ -121,46 +121,46 @@
       "id": "c1",
       "question": "Loading 10,000 rows with `executemany` in batches of 1,000 makes how many round trips?",
       "options": [
-        "1",
-        "10",
+        "10,000",
         "1,000",
-        "10,000"
+        "10",
+        "1"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Ten batches means ten statements. A batch size of 1 would make 10,000, and one giant batch would make 1."
     },
     {
       "id": "c2",
       "question": "Why use `lo <= t < hi` and not `BETWEEN lo AND hi` for daily windows?",
       "options": [
-        "BETWEEN is slower",
         "A row at exactly the boundary would be counted in two windows",
-        "BETWEEN does not accept dates",
+        "BETWEEN is slower",
+        "BETWEEN does not accept dates or timestamps, only plain integers",
         "`<` is required by SQL"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "BETWEEN includes both ends, so a row stamped at midnight belongs to the window ending then and the one starting then. Half-open windows tile the period exactly."
     },
     {
       "id": "c3",
       "question": "Throughput stops improving at large batch sizes mainly because:",
       "options": [
-        "The database refuses",
-        "The fixed per-trip overhead is already a small share of the total time, so only per-row cost remains",
         "Python slows down",
-        "Rows get lost"
+        "Rows get lost",
+        "The database refuses",
+        "The fixed per-trip overhead is already a small share of the total time, so only per-row cost remains"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Once there are few round trips, the overhead per row is tiny and the per-row cost dominates. Memory use, however, keeps growing with batch size."
     },
     {
       "id": "c4",
       "question": "What does the cron expression `0 2 * * *` mean?",
       "options": [
-        "Every 2 minutes",
+        "At 2 a.m. on the 2nd of each month",
         "At 02:00 every day",
         "At 00:02 every day",
-        "At 2 a.m. on the 2nd of each month"
+        "Every 2 minutes"
       ],
       "answer": 1,
       "explanation": "The fields are minute, hour, day of month, month, day of week: minute 0, hour 2, every day."
@@ -169,12 +169,12 @@
       "id": "c5",
       "question": "A 90-minute job is scheduled hourly. What is the risk?",
       "options": [
+        "The schedule is invalid",
         "None",
-        "A second run starts while the first is still running, and the two may write the same rows",
         "The job runs faster",
-        "The schedule is invalid"
+        "A second run starts while the first is still running, and the two may write the same rows"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Runs overlap. Use a guard (lock or state row), a longer interval or a faster job."
     }
   ],

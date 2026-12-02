@@ -128,12 +128,12 @@
       "id": "c1",
       "question": "What does the pyramid principle put at the top of a story?",
       "options": [
-        "The data sources",
-        "The method",
+        "The appendix",
         "The conclusion or recommendation",
-        "The appendix"
+        "The data sources and where each of them was obtained from",
+        "The method"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "The answer comes first, with supporting points under it and data under those. A reader who stops early still has the recommendation."
     },
     {
@@ -141,47 +141,47 @@
       "question": "Which is an action title?",
       "options": [
         "Revenue by country",
+        "Overview",
         "Q3 results",
-        "Spain grew 62.6%, the slowest of four markets",
-        "Overview"
+        "Spain grew 62.6%, the slowest of four markets"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "An action title states the finding as a sentence with a number. The others only name a subject."
     },
     {
       "id": "c3",
       "question": "A slide proves two findings with two charts. What does the one-message rule say?",
       "options": [
+        "Remove both charts",
         "Keep it, readers can cope",
         "Split it into two slides",
-        "Remove both charts",
         "Add a third chart"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each slide should prove one claim with one chart. Two claims on one slide make it unclear which chart supports which."
     },
     {
       "id": "c4",
       "question": "Why build headlines from a computed fact dictionary?",
       "options": [
-        "It makes the slides look better",
         "Numbers stay traceable and update with the data",
-        "Dictionaries are faster than tables",
-        "It avoids the need for a recommendation"
+        "It avoids the need for a recommendation in the final deck",
+        "It makes the slides look better",
+        "Dictionaries are faster than tables"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A headline made from computed values cannot drift from the data and can be rerun by a reviewer. Hand-typed numbers become wrong after a refresh."
     },
     {
       "id": "c5",
       "question": "In SCR, which part is the 'complication'?",
       "options": [
-        "The background everyone agrees on",
-        "What changed or is wrong, with a number",
+        "The method",
         "The recommended action",
-        "The method"
+        "What changed or is wrong, with a number",
+        "The background everyone agrees on at the start"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The situation is the agreed background and the resolution is the action. The complication is the tension that makes the story necessary."
     }
   ],

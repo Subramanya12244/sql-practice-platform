@@ -111,24 +111,24 @@
       "id": "c1",
       "question": "Which question is strongest?",
       "options": [
-        "Analyse sales",
-        "Which channel returns the most net revenue per unit of spend, so budget can move?",
         "Show some charts of orders",
-        "What is in the orders table?"
+        "What is in the orders table?",
+        "Analyse sales",
+        "Which channel returns the most net revenue per unit of spend, so budget can move?"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A strong question names a metric, a comparison and a decision. The others name none of these, so you cannot tell when they are answered."
     },
     {
       "id": "c2",
       "question": "`orders` has 510 rows, `order_id` is not unique and 10 rows are exact repeats. What does `o.duplicated().sum()` return?",
       "options": [
-        "10",
         "500",
         "510",
+        "10",
         "0"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "`duplicated()` marks the later copies of repeated rows, so the count equals the number of extra rows, 10. 500 is the number of distinct orders and 0 would mean no repeats."
     },
     {
@@ -147,24 +147,24 @@
       "id": "c4",
       "question": "What is the purpose of success criteria on the first day?",
       "options": [
-        "To decorate the README",
         "To make 'finished' a set of checks that code can run",
-        "To replace the quality rules",
+        "To decorate the README",
+        "To replace the quality rules with a single pass or fail score",
         "To choose the chart colours"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Success criteria such as zero remaining violations and a reproducible report are testable. Without them the project ends when you run out of time."
     },
     {
       "id": "c5",
       "question": "Net revenue in this capstone is...",
       "options": [
-        "Line revenue of all raw rows",
-        "Line revenue of valid orders that were not returned",
+        "Quantity times unit price without discount, including returned orders",
         "Spend divided by revenue",
-        "Quantity times unit price without discount"
+        "Line revenue of all raw rows",
+        "Line revenue of valid orders that were not returned"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The definition excludes invalid rows (counted and reported) and returned orders, and it applies the discount. Raw revenue includes defects."
     }
   ]

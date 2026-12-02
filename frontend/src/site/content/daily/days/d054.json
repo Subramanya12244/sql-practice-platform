@@ -120,12 +120,12 @@
       "id": "c1",
       "question": "What happens with `WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t) SELECT * FROM t`?",
       "options": [
-        "It returns the single row 1",
-        "It returns 1 to 100 by default",
         "It never stops, because the recursive member has no stop condition",
-        "It raises a syntax error"
+        "It returns 1 to 100 by default",
+        "It raises a syntax error",
+        "It returns the single row 1"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "Every round produces one more row, so no round is empty and recursion never ends. A WHERE n < limit is needed. PostgreSQL has no default limit."
     },
     {
@@ -134,8 +134,8 @@
       "options": [
         "All rows found so far",
         "Only the rows produced in round 1",
-        "Only the anchor rows",
-        "The whole base table"
+        "The whole base table",
+        "Only the anchor rows"
       ],
       "answer": 1,
       "explanation": "Each round sees only the previous round's rows. That is why a tree is walked level by level. The anchor rows are used only in round 1."
@@ -144,24 +144,24 @@
       "id": "c3",
       "question": "You forgot the word RECURSIVE. What error do you get?",
       "options": [
-        "relation \"org\" does not exist, because an ordinary CTE cannot refer to itself",
-        "A division by zero error",
         "The query runs and returns only the anchor rows",
-        "A syntax error at UNION ALL"
+        "A syntax error at UNION ALL",
+        "A division by zero error",
+        "relation \"org\" does not exist, because an ordinary CTE cannot refer to itself"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Without RECURSIVE the name of the CTE is not visible inside its own definition, so the recursive member cannot find it. It does not silently return only the anchor."
     },
     {
       "id": "c4",
       "question": "A route graph contains a cycle A, B, C, A. How do you stop the recursion?",
       "options": [
+        "Add ORDER BY to the recursive member",
         "Use UNION instead of UNION ALL only",
         "Keep the visited path in a column and skip nodes already in it",
-        "Add ORDER BY to the recursive member",
         "Nothing is needed; PostgreSQL detects cycles"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Checking the path stops a walk from re-entering a node. PostgreSQL does not detect cycles on its own, and ORDER BY does not limit the recursion."
     },
     {
@@ -169,11 +169,11 @@
       "question": "A month list is left-joined to orders and you write COUNT(*) per month. What is wrong for a month without orders?",
       "options": [
         "The count is 0, which is correct",
+        "The month disappears",
         "The count is 1, because the unmatched month row itself is counted; use COUNT(o.order_id)",
-        "The query fails",
-        "The month disappears"
+        "The query fails"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A LEFT JOIN keeps the month row with NULL order columns, and COUNT(*) counts rows, so it returns 1. COUNT(o.order_id) ignores NULLs and gives 0."
     }
   ]

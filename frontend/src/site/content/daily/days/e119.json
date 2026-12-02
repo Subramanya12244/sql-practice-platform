@@ -115,10 +115,10 @@
       "id": "c1",
       "question": "An inner join between paid orders and customers returns fewer orders than `SELECT COUNT(*) FROM orders WHERE status = 'paid'`. What is the most likely cause?",
       "options": [
-        "Duplicate customer ids",
-        "Some orders refer to customers that are not in the customer table",
         "The status filter",
-        "Window functions"
+        "Some orders refer to customers that are not in the customer table",
+        "Window functions",
+        "Duplicate customer ids"
       ],
       "answer": 1,
       "explanation": "An inner join drops rows with no match. Duplicate customer ids would add rows, not remove them. This is why the reconciliation compares counts."
@@ -128,9 +128,9 @@
       "question": "What does `AVG(cents) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` return for the third day?",
       "options": [
         "The average of the first three days",
-        "The average of day three only",
+        "The average of seven days with zeros added",
         "NULL",
-        "The average of seven days with zeros added"
+        "The average of day three only"
       ],
       "answer": 0,
       "explanation": "The frame has up to seven rows but only three exist so far, so the average uses three. It does not pad with zeros."
@@ -140,35 +140,35 @@
       "question": "Why is the report sentence built with an f-string from variables?",
       "options": [
         "It is shorter",
-        "The text can then never disagree with the query result",
         "SQL requires it",
-        "It avoids rounding"
+        "It avoids rounding",
+        "The text can then never disagree with the query result"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Generated text always matches the data it comes from, and a rerun refreshes it. Typed numbers go stale."
     },
     {
       "id": "c4",
       "question": "What does `pivot_table(index=\"day\", columns=\"segment\", values=\"cents\", aggfunc=\"sum\", fill_value=0)` give?",
       "options": [
+        "Totals only",
         "One row per segment",
         "One row per day, one column per segment, with 0 where a segment had no sales",
-        "A long table of day and segment",
-        "Totals only"
+        "A long table of day and segment"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The segments become columns and each day is a row. `fill_value=0` replaces missing combinations, so days without sales for a segment show 0."
     },
     {
       "id": "c5",
       "question": "Why keep the drawing in its own thin function?",
       "options": [
-        "Matplotlib requires it",
         "The calculations can be tested without Matplotlib and the chart reuses the tested numbers",
+        "It hides the data",
         "It makes charts faster",
-        "It hides the data"
+        "Matplotlib requires it"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Separating the calculation from the drawing lets you test the numbers in plain Python and check the drawn object's properties separately."
     }
   ],

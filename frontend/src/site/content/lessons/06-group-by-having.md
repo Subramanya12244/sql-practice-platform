@@ -42,13 +42,13 @@ JOIN categories c ON c.category_id = p.category_id
 GROUP BY c.category_name;
 ```
 
-**HAVING: suppliers with at least 4 products:**
+**HAVING: suppliers with at least 3 products:**
 
 ```sql
 SELECT supplier_id, COUNT(*) AS products
 FROM products
 GROUP BY supplier_id
-HAVING COUNT(*) >= 4;
+HAVING COUNT(*) >= 3;
 ```
 
 ## Common mistakes

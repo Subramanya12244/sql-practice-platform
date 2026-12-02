@@ -133,8 +133,8 @@
       "options": [
         "Donut",
         "Bar chart",
-        "Line chart",
-        "Scatter plot"
+        "Scatter plot",
+        "Line chart"
       ],
       "answer": 1,
       "explanation": "More than five parts make a donut hard to read, so the rule falls back to a bar chart. A line implies time and a scatter plot is for the relationship of two measures."
@@ -143,12 +143,12 @@
       "id": "c2",
       "question": "A reader clicks a bar and a card showing the overall total should not change. What does the author use?",
       "options": [
+        "A bookmark",
         "A visual-level filter on the card",
         "Edit interactions: set the bar's effect on the card to none",
-        "A bookmark",
         "Drill-through"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Edit interactions controls, per pair of visuals, whether a click filters, highlights or does nothing. Bookmarks and drill-through do not govern cross-filtering."
     },
     {
@@ -156,33 +156,33 @@
       "question": "What is the difference between drill-down and drill-through?",
       "options": [
         "They are the same feature",
-        "Drill-down moves down a hierarchy in the same visual; drill-through opens a detail page filtered to the item",
+        "Drill-down is for tables only",
         "Drill-through moves down a hierarchy; drill-down opens a page",
-        "Drill-down is for tables only"
+        "Drill-down moves down a hierarchy in the same visual; drill-through opens a detail page filtered to the item"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Drill-down uses a hierarchy such as year, quarter, month inside one visual. Drill-through navigates to another page that receives the clicked item as a filter."
     },
     {
       "id": "c4",
       "question": "Why is a hidden filter not a security measure?",
       "options": [
-        "Hidden filters cannot be saved",
         "The reader can change filters in the Filters pane or with slicers, so data is still reachable",
+        "Hidden filters cannot be saved",
         "Filters are slow",
         "Filters only work in Desktop"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Filters shape what the report shows, but a reader can change them. Only row-level security restricts the data the reader's account can reach."
     },
     {
       "id": "c5",
       "question": "What does a bookmark save?",
       "options": [
-        "The data of the model",
-        "The state of a page: filters, slicer selections and visibility of visuals",
         "The DAX measures",
-        "The refresh schedule"
+        "The state of a page: filters, slicer selections and visibility of visuals",
+        "The refresh schedule",
+        "The data of the model"
       ],
       "answer": 1,
       "explanation": "A bookmark stores the report state, not data or formulas. Restoring it applies the saved selections again, which is why a stale selection can reappear."

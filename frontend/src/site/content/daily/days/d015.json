@@ -119,12 +119,12 @@
       "id": "c1",
       "question": "Why should `total_spent` return its result instead of printing it?",
       "options": [
-        "Because `print` cannot show numbers",
         "So the result can be tested, reused and printed by the part of the program that presents it",
         "Because functions are not allowed to print",
+        "Because `print` cannot show numbers",
         "To make the program faster"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A returned value can be checked with a known input and used by other code. Printing inside the function ties the calculation to one way of showing it."
     },
     {
@@ -132,47 +132,47 @@
       "question": "What goes wrong if `total = 0` is written inside the `for` loop of `total_spent`?",
       "options": [
         "Nothing, the result is the same",
-        "The function returns only the last amount",
+        "The function returns 0 always",
         "The function raises an error",
-        "The function returns 0 always"
+        "The function returns only the last amount"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The accumulator restarts on every pass, so after the last pass it holds only the last amount added. It must be initialised before the loop."
     },
     {
       "id": "c3",
       "question": "What does `largest([])` return in the project, and why?",
       "options": [
-        "`0`, because there is nothing",
         "`None`, because `best` never changes from its starting value",
         "An error, because the list is empty",
-        "An empty dictionary"
+        "An empty dictionary",
+        "`0`, because there is nothing"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The loop body never runs, so `best` keeps its starting value `None`, which signals that there is no largest expense."
     },
     {
       "id": "c4",
       "question": "What does this code print?\n\n```python\ntotals = {}\nfor c in [\"a\", \"b\", \"a\"]:\n    totals[c] = totals.get(c, 0) + 10\nprint(totals)\n```",
       "options": [
-        "`{'a': 20, 'b': 10}`",
-        "`{'a': 10, 'b': 10}`",
         "`{'a': 30}`",
+        "`{'a': 10, 'b': 10}`",
+        "`{'a': 20, 'b': 10}`",
         "A `KeyError`"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The first `a` gives 10, `b` gives 10, and the second `a` finds 10 and adds 10, so `a` is 20. `get` with a default avoids the `KeyError`."
     },
     {
       "id": "c5",
       "question": "A report line uses `{name:<10}{amount:>8.2f}`. What does it do?",
       "options": [
+        "Prints the name 10 times",
         "Left-aligns the name in 10 characters and right-aligns the amount in 8 characters with 2 decimals",
-        "Rounds the name to 10 characters",
         "Multiplies the amount by 8",
-        "Prints the name 10 times"
+        "Rounds the name to 10 characters"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "`<10` pads the text on the right to a width of 10 and `>8.2f` right-aligns a float of width 8 with two decimals, so columns line up."
     }
   ]

@@ -114,9 +114,9 @@
       "id": "c1",
       "question": "Which chart suits monthly net revenue over six months?",
       "options": [
-        "Pie chart",
+        "Bar chart starting at 8000, to show the small monthly differences",
         "Line chart, because the order of months matters",
-        "Bar chart starting at 8000",
+        "Pie chart",
         "Scatter of order id"
       ],
       "answer": 1,
@@ -126,45 +126,45 @@
       "id": "c2",
       "question": "Why must a bar chart's y axis start at zero?",
       "options": [
+        "Titles need it",
         "Matplotlib requires it",
-        "Bar length encodes the value, so a truncated axis exaggerates differences",
         "It makes the chart faster",
-        "Titles need it"
+        "Bar length encodes the value, so a truncated axis exaggerates differences"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Readers compare bar lengths. If the axis starts at 8, the 8.7 bar looks almost empty next to the 14.5 bar, although the real ratio is about 0.6."
     },
     {
       "id": "c3",
       "question": "How can a test verify a matplotlib chart without looking at it?",
       "options": [
-        "It cannot",
         "By printing properties such as the title, labels, bar heights and data behind the marks",
-        "By saving a PNG and comparing hashes in any environment",
-        "By counting the lines in the script"
+        "It cannot",
+        "By counting the lines in the script",
+        "By saving a PNG and comparing hashes in any environment"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Titles, labels and the data behind the marks are stable properties. Image bytes vary between machines and library versions."
     },
     {
       "id": "c4",
       "question": "Why is return on spend not shown for organic?",
       "options": [
-        "Organic has no orders",
-        "Organic has zero spend, so the ratio is undefined",
+        "Organic is always the best channel, so it is left out of the chart",
         "Organic is not a channel",
-        "Organic is always the best"
+        "Organic has zero spend, so the ratio is undefined",
+        "Organic has no orders"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Dividing by zero spend gives no meaningful ratio. Exclude it and note why, instead of showing infinity or zero."
     },
     {
       "id": "c5",
       "question": "In the Power BI model, which relationship direction is standard?",
       "options": [
-        "Sales (one) to Customers (many)",
-        "Customers (one) to Sales (many)",
         "Many-to-many on every pair",
+        "Customers (one) to Sales (many)",
+        "Sales (one) to Customers (many)",
         "No relationships"
       ],
       "answer": 1,

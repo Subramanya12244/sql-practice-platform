@@ -5,13 +5,15 @@
  * Completion and mastery are separate:
  * - Complete: theory viewed, every required guided exercise passed, every required independent exercise attempted,
  *   knowledge check at least 60%.
- * - Mastered: check at least 80%, every independent exercise passed, revision task done.
+ * - Mastered: check at least 80%, every REQUIRED independent exercise passed, revision task done. Optional stretch exercises
+ *   are a bonus (counted in `Mastery.bonus`) and never gate it. The vocabulary is documented once in lib/mastery.ts.
  * Opening a day never completes it, and revisiting a completed day never removes history.
  */
 import { addDays, nextRevision, type RevItem } from "./revision";
 import type { BranchId, Check, DayExtras, DayMeta, PhaseMeta } from "./daily";
 import { PHASE_BY_ID } from "./daily";
 import { mergeStudy, type StudySession } from "./dailyStudy";
+import { STREAK_RULE, dayKey, streakOf } from "./learnerDay";
 
 export interface DayRecord {
   /** ISO time the theory was read to the end. */
@@ -97,17 +99,24 @@ export function completionOf(rec: DayRecord | undefined, extras: DayExtras): Com
 export interface Mastery {
   mastered: boolean;
   checkOk: boolean;
+  /** Required independent exercises passed. */
   independentPassed: { done: number; total: number };
+  /** Optional (stretch) independent exercises passed: a bonus, never required. */
+  bonus: { done: number; total: number };
   revised: boolean;
 }
 
 export function masteryOf(rec: DayRecord | undefined, extras: DayExtras): Mastery {
   const passed = new Set(rec?.passed ?? []);
-  const ind = extras.independent;
+  const ind = required(extras.independent);
+  const optional = extras.independent.filter((e) => e.required === false);
   const done = ind.filter((e) => passed.has(e.id)).length;
   const checkOk = (rec?.check?.best ?? 0) >= MASTERY_SCORE;
   const revised = !!rec?.revised;
-  return { mastered: checkOk && done === ind.length && revised, checkOk, independentPassed: { done, total: ind.length }, revised };
+  return {
+    mastered: checkOk && done === ind.length && revised, checkOk, independentPassed: { done, total: ind.length },
+    bonus: { done: optional.filter((e) => passed.has(e.id)).length, total: optional.length }, revised,
+  };
 }
 
 // ── Status ───────────────────────────────────────────────────────────────
@@ -177,34 +186,23 @@ export function programmeStats(seq: DayMeta[], state: DailyState, masteredIds: R
   };
 }
 
-/** Days (YYYY-MM-DD) with any Daily Learning activity: a visit with work done, or a completion. */
+/** Days (YYYY-MM-DD, the learner's local day) with any Daily Learning activity: a visit with work done, or a completion. Used for the calendar. */
 export function activityDates(state: DailyState): string[] {
   const out = new Set<string>();
   for (const r of Object.values(state.days)) {
-    if (r.completedAt) out.add(r.completedAt.slice(0, 10));
-    if (r.lastVisit && hasActivity(r)) out.add(r.lastVisit.slice(0, 10));
-    if (r.check) out.add(r.check.at.slice(0, 10));
-    if (r.startedAt && hasActivity(r)) out.add(r.startedAt.slice(0, 10));
+    if (r.completedAt) out.add(dayKey(r.completedAt));
+    if (r.lastVisit && hasActivity(r)) out.add(dayKey(r.lastVisit));
+    if (r.check) out.add(dayKey(r.check.at));
+    if (r.startedAt && hasActivity(r)) out.add(dayKey(r.startedAt));
   }
   return [...out].sort();
 }
 
 /**
- * Consecutive learning days ending today or yesterday. One missed day does not break it (a gap of two calendar days is
- * allowed), so a single day off never costs the learner their streak.
+ * Kept for callers that hold a list of day keys: the same function as every other streak (`streakOf`, one missed day does
+ * not break it). The Daily page itself reads `Progress.activeDays`, like every other page.
  */
-export function learningStreak(dates: string[], today: string): number {
-  const set = new Set(dates);
-  let cursor = set.has(today) ? today : addDays(today, -1);
-  if (!set.has(cursor) && !set.has(addDays(cursor, -1))) return 0;
-  let n = 0;
-  let gap = 0;
-  for (let i = 0; i < 400; i++) {
-    if (set.has(cursor)) { n++; gap = 0; } else if (++gap > 1) break;
-    cursor = addDays(cursor, -1);
-  }
-  return n;
-}
+export const learningStreak = (dates: string[], today: string): number => streakOf(dates, today, STREAK_RULE);
 
 // ── Calendar ─────────────────────────────────────────────────────────────
 export type CalendarKind = "completed" | "active" | "missed" | "revision" | "today" | "upcoming" | "future";
@@ -232,7 +230,7 @@ export function buildCalendar(
   const first = state.startedOn ?? [...acts][0];
   const start = first && first < today ? (first > addDays(today, -behind) ? first : addDays(today, -behind)) : today;
   const completedOn: Record<string, string[]> = {};
-  for (const [id, r] of Object.entries(state.days)) if (r.completedAt) (completedOn[r.completedAt.slice(0, 10)] ??= []).push(id);
+  for (const [id, r] of Object.entries(state.days)) if (r.completedAt) (completedOn[dayKey(r.completedAt)] ??= []).push(id);
   const dueOn: Record<string, string[]> = {};
   for (const [key, r] of Object.entries(revisions)) if (key.startsWith("day:") && state.days[key.slice(4)]?.completedAt) (dueOn[r.due < today ? today : r.due] ??= []).push(key.slice(4));
   const upcoming = seq.filter((d) => !isDone(state, d.id));

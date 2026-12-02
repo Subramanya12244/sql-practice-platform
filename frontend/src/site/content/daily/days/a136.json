@@ -124,10 +124,10 @@
       "id": "c1",
       "question": "Which column in a 10-million-row fact table is usually the most expensive to store?",
       "options": [
-        "A column with 5 distinct values",
+        "A column with 5 distinct values repeated across all rows",
         "A unique order id or a timestamp to the second",
-        "A product id with 12 values",
-        "A column of one repeated number"
+        "A column of one repeated number",
+        "A product id with 12 values"
       ],
       "answer": 1,
       "explanation": "A column store compresses repeated values well. A column with nearly one distinct value per row cannot be compressed, so it costs most."
@@ -136,12 +136,12 @@
       "id": "c2",
       "question": "Performance Analyzer shows a map with 40 ms of DAX query and 900 ms of visual display. What should you change?",
       "options": [
-        "Rewrite the measure with variables",
         "The visual: reduce the points drawn or choose a simpler visual",
-        "The refresh schedule",
-        "Nothing, display time is not important"
+        "Nothing, display time is not important",
+        "Rewrite the measure with variables and move its logic into a calculated column",
+        "The refresh schedule"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The cost is in drawing, so a faster measure will not help. Reduce the number of marks, aggregate the data or use a lighter visual."
     },
     {
@@ -149,35 +149,35 @@
       "question": "Which form is preferred for a filter on Products[category] = \"Hardware\" inside CALCULATE?",
       "options": [
         "FILTER(Products, Products[category] = \"Hardware\")",
-        "Products[category] = \"Hardware\"",
         "FILTER(ALL(Products), TRUE())",
-        "Both are always identical in cost"
+        "FILTER and the column condition always cost the same",
+        "Products[category] = \"Hardware\""
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The column condition filters only the values of one column; wrapping a whole table in FILTER makes the engine iterate rows. The results can be the same, but the cost is not."
     },
     {
       "id": "c4",
       "question": "Why delete an unused column in Power Query instead of hiding it?",
       "options": [
-        "Hidden columns break measures",
         "Hidden columns still load and take memory",
+        "Deleting speeds up drawing only",
         "Hiding is not possible in Desktop",
-        "Deleting speeds up drawing only"
+        "Hidden columns break measures that refer to them"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A hidden column is only hidden from the report view; it stays in the model and uses memory and refresh time. Deleting it before load removes the cost."
     },
     {
       "id": "c5",
       "question": "A measure is named Measure 3 and passes a Title Case format check. What does that tell you?",
       "options": [
+        "The measure is hidden",
         "The name is good",
         "Only the format rule passes; the name still has no meaning and should be renamed",
-        "The measure is slow",
-        "The measure is hidden"
+        "The measure is slow"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A format check cannot judge meaning. Names should say what the measure returns, such as Total Revenue."
     }
   ],

@@ -117,72 +117,72 @@
       "id": "c1",
       "question": "You want the countries that have at least 5 orders. Where does the condition `COUNT(*) >= 5` go?",
       "options": [
-        "In WHERE, before GROUP BY",
-        "In HAVING, after GROUP BY",
+        "In the FROM clause",
         "In ORDER BY",
-        "In the FROM clause"
+        "In HAVING, after GROUP BY",
+        "In WHERE, before GROUP BY"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The count of a group exists only after rows are grouped, and WHERE runs before grouping, so it cannot use aggregates. HAVING runs on the finished groups. ORDER BY only sorts and does not remove groups."
     },
     {
       "id": "c2",
       "question": "One order has a NULL `employee_id`, and eight different employees have orders. How many rows does `SELECT employee_id, COUNT(*) FROM orders GROUP BY employee_id` return?",
       "options": [
-        "8, because NULL is not a value",
-        "9, because all NULLs form one group",
+        "It raises an error because of the NULL",
         "10, because the NULL row counts twice",
-        "It raises an error because of the NULL"
+        "9, because all NULLs form one group",
+        "8, because NULL is not a value"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "GROUP BY puts all NULLs in one group, so there are 8 employee groups plus one NULL group, 9 rows. It is not an error, and NULL rows are not dropped the way WHERE would drop them."
     },
     {
       "id": "c3",
       "question": "Which statement fails?",
       "options": [
-        "SELECT ship_country, COUNT(*) FROM orders GROUP BY ship_country",
-        "SELECT ship_country, COUNT(*) FROM orders GROUP BY ship_country HAVING COUNT(*) > 5",
         "SELECT ship_country, ship_via, COUNT(*) FROM orders GROUP BY ship_country",
-        "SELECT COUNT(*) FROM orders GROUP BY ship_country"
+        "SELECT ship_country, COUNT(*) FROM orders GROUP BY ship_country",
+        "SELECT COUNT(*) FROM orders GROUP BY ship_country",
+        "SELECT ship_country, COUNT(*) FROM orders GROUP BY ship_country HAVING COUNT(*) > 5"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "ship_via is neither a grouping column nor inside an aggregate, so one Germany group would need several ship_via values in one cell. PostgreSQL rejects it. The last query is valid: grouping columns need not be selected, though the result is hard to read."
     },
     {
       "id": "c4",
       "question": "Which description matches `SELECT category_id, COUNT(*) FROM products WHERE unit_price > 20 GROUP BY category_id HAVING COUNT(*) > 3`?",
       "options": [
-        "Count all products per category, then keep categories whose price is over 20",
+        "Group first, then count only products over 20 inside each category, keeping all categories",
         "Keep products over 20, group them by category, then keep categories with more than 3 such products",
         "Keep categories with more than 3 products, then keep products over 20",
-        "Group first, then count only products over 20 inside each category, keeping all categories"
+        "Count all products per category, then keep categories whose price is over 20"
       ],
       "answer": 1,
-      "explanation": "The logical order is WHERE, then GROUP BY, then HAVING. The count therefore only includes products priced over 20, and HAVING removes categories whose count of those products is 3 or less. The last option is wrong because categories with a count of 3 or less disappear."
+      "explanation": "The logical order is WHERE, then GROUP BY, then HAVING. The count therefore only includes products priced over 20, and HAVING removes categories whose count of those products is 3 or less. The option that groups first and keeps all categories is wrong because categories with a count of 3 or less disappear."
     },
     {
       "id": "c5",
       "question": "A query selects `COUNT(*) AS orders` and ends with `HAVING orders >= 5`. What happens in PostgreSQL?",
       "options": [
         "It works, because HAVING can use any alias",
-        "It fails, because the alias does not exist yet when HAVING runs; write HAVING COUNT(*) >= 5",
         "It works only if the alias is in capital letters",
-        "It returns every group, because HAVING ignores aliases"
+        "It returns every group, because HAVING ignores aliases",
+        "It fails, because the alias does not exist yet when HAVING runs; write HAVING COUNT(*) >= 5"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "SELECT is evaluated after HAVING, so aliases defined in it are not visible. PostgreSQL reports that the column does not exist. ORDER BY comes after SELECT, which is why it can use aliases."
     },
     {
       "id": "c6",
       "question": "Customers per country: Brazil 9, France 11, Germany 11, UK 7, USA 13, and every other country fewer than 7. How many rows does a query ending in `GROUP BY country HAVING COUNT(*) >= 7` return?",
       "options": [
+        "5",
         "3",
         "4",
-        "5",
         "All 21 countries"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "Five countries have at least 7 customers: Brazil, France, Germany, UK and USA. HAVING removes the other countries entirely. The groups with exactly 7 count because the test is >=."
     }
   ]

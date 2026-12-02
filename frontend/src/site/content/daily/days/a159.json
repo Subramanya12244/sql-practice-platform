@@ -122,12 +122,12 @@
       "id": "c1",
       "question": "A query returns one row per order and you join it to a payments table where some orders have two payments, then `SUM(o.amount)`. What happens to the total?",
       "options": [
-        "It is too high, because orders with two payments are counted twice",
-        "It is unchanged, because SUM ignores duplicates",
         "The query fails with a duplicate key error",
-        "It is too low because the join drops rows"
+        "It is too low because the join drops rows",
+        "It is unchanged, because SUM ignores duplicate rows produced by a join",
+        "It is too high, because orders with two payments are counted twice"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A join repeats the left row for every match on the right. SUM does not remove repeats and the database raises no error, so the total is silently inflated."
     },
     {
@@ -135,9 +135,9 @@
       "question": "What does `print(wide['total'].pct_change(fill_method=None).iloc[0])` show for the first month of a series?",
       "options": [
         "nan, because there is no earlier month to compare",
-        "0.0, because there is no change",
+        "The value of the first month",
         "An error, because the first row has no predecessor",
-        "The value of the first month"
+        "0.0, because there is no change"
       ],
       "answer": 0,
       "explanation": "pct_change compares each row with the previous one. The first row has no previous row, so the result is missing (NaN). It is not zero and no error is raised."
@@ -146,36 +146,36 @@
       "id": "c3",
       "question": "A function does `df['x'] = df['x'] * 2` on the DataFrame passed in and returns the sum. You call it twice on the same object. What is the second sum compared with the first?",
       "options": [
-        "Twice as large, because the first call changed the input",
-        "The same, because the function returns a number",
+        "The same, because the function returns a number and not the frame itself",
         "Half as large",
+        "Twice as large, because the first call changed the input",
         "The same, because pandas copies on assignment"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The assignment changes the caller's DataFrame. The second call doubles the already doubled column. Copying inside the function (df.copy()) prevents this."
     },
     {
       "id": "c4",
       "question": "Why use `order_date >= '2025-03-01' AND order_date < '2025-04-01'` for March instead of `order_date <= '2025-03-31'`?",
       "options": [
-        "The half-open range also catches rows with a time later on the 31st and never double counts the boundary",
-        "It runs faster",
         "<= is not allowed on dates",
+        "It runs faster",
+        "The half-open range also catches rows with a time later on the 31st and never double counts the boundary",
         "It makes the query parameterised"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "With timestamps, '2025-03-31 14:00' is greater than '2025-03-31', so the <= version loses that day's afternoon rows. The next month's start as an exclusive end works for dates and timestamps alike."
     },
     {
       "id": "c5",
       "question": "Where should the aggregation of 40 million order rows to 24 monthly rows happen?",
       "options": [
-        "In the query, so only 24 rows travel to pandas",
         "In pandas, because it is more flexible",
+        "Anywhere: the result is the same and the cost is the same",
         "In Excel after exporting",
-        "Anywhere: the result is the same and the cost is the same"
+        "In the query, so only 24 rows travel to pandas"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The result is the same but the cost is not: aggregating in the database moves 24 rows instead of 40 million. Reshaping the small result (pivot, growth) is then cheap in pandas."
     }
   ]

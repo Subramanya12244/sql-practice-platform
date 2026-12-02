@@ -137,12 +137,12 @@
       "id": "c1",
       "question": "What does spark.sql(\"SELECT ...\") return?",
       "options": [
-        "A list of rows",
-        "A DataFrame, evaluated lazily",
+        "Nothing",
         "A pandas DataFrame",
-        "Nothing"
+        "A list of rows collected on the driver",
+        "A DataFrame, evaluated lazily"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "spark.sql returns a Spark DataFrame, like a transformation, and the plan runs only when an action is called."
     },
     {
@@ -161,22 +161,22 @@
       "id": "c3",
       "question": "A window function has OVER (ORDER BY order_date) with no PARTITION BY on a billion rows. What is the problem?",
       "options": [
-        "Spark rejects it",
         "All rows are moved to one partition to be sorted",
-        "The result is wrong",
+        "The result is wrong, because ordering without partitions drops rows",
+        "Spark rejects it",
         "It needs a join"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Without a partition key the whole data set forms a single window, so it goes to a single task. Partition by a key when you can."
     },
     {
       "id": "c4",
       "question": "Which Spark SQL clause corresponds to a filter after groupBy().agg()?",
       "options": [
-        "WHERE",
-        "HAVING",
         "ORDER BY",
-        "LIMIT"
+        "HAVING",
+        "LIMIT",
+        "WHERE"
       ],
       "answer": 1,
       "explanation": "A condition on an aggregate is applied after grouping: HAVING in SQL, filter after agg in the DataFrame API. WHERE runs before grouping."
@@ -185,12 +185,12 @@
       "id": "c5",
       "question": "datediff(a, b) in Spark SQL returns:",
       "options": [
-        "Days from a to b",
-        "Days from b to a, that is a minus b",
+        "Always a positive number",
         "Months between a and b",
-        "Always a positive number"
+        "Days from a to b, so a positive number if b is later",
+        "Days from b to a, that is a minus b"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Spark's datediff(end, start) returns end minus start in days, so datediff(a, b) is a minus b and can be negative."
     }
   ],

@@ -117,20 +117,20 @@
       "id": "c1",
       "question": "What type does `DATE '1998-03-31' - DATE '1998-01-01'` have, and what is its value?",
       "options": [
-        "interval, 2 months 30 days",
         "integer, 89",
         "date, 1998-02-28",
+        "interval, 2 months 30 days",
         "integer, 3"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Subtracting two dates gives an integer number of days: 31 (January) + 28 (February) + 30 = 89. Subtracting two timestamps would give an interval instead. The result is a count of days, not a date."
     },
     {
       "id": "c2",
       "question": "What does `SELECT (DATE '1998-01-31' + INTERVAL '1 month')::date` return?",
       "options": [
-        "1998-03-03",
         "1998-02-31",
+        "1998-03-03",
         "1998-02-28",
         "An error, because February has no 31st"
       ],
@@ -141,48 +141,48 @@
       "id": "c3",
       "question": "The dates 1996-02-10 and 1997-02-20 are grouped with `GROUP BY EXTRACT(month FROM order_date)`. How many groups do they form?",
       "options": [
-        "2, one per year",
         "1, because both have month 2",
         "3",
+        "2, one per year",
         "It depends on the day"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "EXTRACT(month ...) returns 2 for both, so they land in the same group, merging different years. Use date_trunc('month', order_date) or group by year and month to keep them apart."
     },
     {
       "id": "c4",
       "question": "Order 10249 is dated 1997-02-02, a Sunday. What does `EXTRACT(dow FROM order_date)` return for it?",
       "options": [
-        "7",
-        "1",
+        "2",
         "0",
-        "2"
+        "1",
+        "7"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "In EXTRACT, dow numbers Sunday as 0 and Saturday as 6. isodow numbers Monday as 1 and Sunday as 7, which is why 7 is a tempting but wrong answer."
     },
     {
       "id": "c5",
       "question": "Which filter selects every order placed in May 1997 and is safe even if the column had a time of day?",
       "options": [
-        "order_date BETWEEN '1997-05-01' AND '1997-05-31'",
-        "order_date >= '1997-05-01' AND order_date < '1997-06-01'",
+        "order_date LIKE '1997-05%'",
         "EXTRACT(month FROM order_date) = 5",
-        "order_date LIKE '1997-05%'"
+        "order_date BETWEEN '1997-05-01' AND '1997-05-31'",
+        "order_date >= '1997-05-01' AND order_date < '1997-06-01'"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The half-open range includes all of May, whatever the time of day, and compares the plain column. BETWEEN would lose rows after midnight on 31 May for a timestamp column, EXTRACT(month ...) = 5 also matches May of other years, and LIKE treats the date as text."
     },
     {
       "id": "c6",
       "question": "What does `SELECT date_trunc('month', DATE '1997-05-17')::date` return?",
       "options": [
-        "1997-05-17",
         "1997-05-01",
+        "1997-06-01",
         "1997-05-31",
-        "1997-06-01"
+        "1997-05-17"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "date_trunc rounds down to the start of the period, here the first day of May. The last day of the month would need extra arithmetic, and the first day of the next month is a different calculation."
     }
   ]

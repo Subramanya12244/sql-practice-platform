@@ -122,35 +122,35 @@
       "question": "A load reports `read=100 loaded=96 rejected=3`. What does the reconciliation say, and what does it tell you?",
       "options": [
         "PASS: the numbers are close enough",
-        "FAIL: 96 + 3 = 99, so one row was lost or invented and must be found before any other check matters",
+        "It cannot be decided without the sum",
         "PASS: loaded is less than read",
-        "It cannot be decided without the sum"
+        "FAIL: 96 + 3 = 99, so one row was lost or invented and must be found before any other check matters"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The equation is exact: read must equal loaded plus rejected. One row is unaccounted for. 'Close enough' hides exactly the kind of loss the check exists to catch."
     },
     {
       "id": "c2",
       "question": "Two orders have their amounts swapped during a load. Which checks still PASS?",
       "options": [
-        "Row count and sum of amounts, but not the row hash",
         "Only the row count",
-        "Row count, sum and row hash",
+        "Row count and sum of amounts, but not the row hash",
+        "Row count, sum and row hash, because the same rows and amounts are still present",
         "None"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A swap changes no count and leaves the sum unchanged, since the same amounts are still present. The hash is computed over each id with its amount, so it changes."
     },
     {
       "id": "c3",
       "question": "Why should the loaded-row count come from `SELECT COUNT(*)` on the target table rather than from a counter inside the loader?",
       "options": [
-        "`COUNT(*)` is faster",
         "A loader counter reports what the code intended to write, so a bug that skips a write cancels itself out; the table shows what is really there",
-        "SQL counts include rejected rows",
-        "Counters cannot be compared"
+        "`COUNT(*)` is faster",
+        "Counters cannot be compared",
+        "SQL counts include rejected rows"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A check is only independent when it reads the result, not the plan. A counter increments even if the insert failed or was rolled back."
     },
     {
@@ -158,23 +158,23 @@
       "question": "Which query finds orders whose customer does not exist in the `customer` table?",
       "options": [
         "`SELECT * FROM orders o JOIN customer c USING (customer_id)`",
-        "`SELECT o.* FROM orders o LEFT JOIN customer c ON c.customer_id = o.customer_id WHERE c.customer_id IS NULL`",
         "`SELECT * FROM orders WHERE customer_id IS NULL`",
+        "`SELECT o.* FROM orders o LEFT JOIN customer c ON c.customer_id = o.customer_id WHERE c.customer_id IS NULL`",
         "`SELECT customer_id FROM customer EXCEPT SELECT customer_id FROM orders`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The anti-join keeps child rows with no matching parent. The inner join returns only matched rows, the NULL test finds missing ids rather than unknown ones, and the EXCEPT query answers the opposite question (customers without orders)."
     },
     {
       "id": "c5",
       "question": "The Python side formats an amount as `19.9` and the SQL side as `19.90`. Both hash the same rows in the same order. What happens?",
       "options": [
-        "The hashes match because the values are equal",
         "The hashes differ although the data is the same, so both sides must format values identically",
         "The SQL hash raises an error",
+        "The hashes match because the values are equal",
         "The Python hash ignores decimals"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A digest is computed over text, not over numbers. `19.9` and `19.90` are different text, so the digests differ. Fix the format on both sides, for example always two decimals."
     }
   ]

@@ -129,24 +129,24 @@
       "id": "c1",
       "question": "`SELECT * FROM a WHERE n NOT IN (SELECT n FROM b)` returns no rows although a has values missing from b. What is the likely cause?",
       "options": [
-        "b.n contains a NULL",
         "The query needs DISTINCT",
         "NOT IN needs an index",
+        "b.n contains a NULL",
         "a has duplicates"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Comparing with NULL gives unknown, so NOT IN is never true when the subquery returns a NULL. NOT EXISTS avoids the trap."
     },
     {
       "id": "c2",
       "question": "Why is `ROW_NUMBER() ... = 1` written in an outer query?",
       "options": [
-        "Window functions cannot be filtered in the WHERE of the same SELECT",
+        "ROW_NUMBER only works in subqueries by design, never in a plain SELECT list",
         "It is faster",
-        "ROW_NUMBER only works in subqueries by design",
-        "It removes ties"
+        "It removes ties",
+        "Window functions cannot be filtered in the WHERE of the same SELECT"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "WHERE runs before window functions are computed, so filter the ranked result from a subquery or CTE."
     },
     {
@@ -165,24 +165,24 @@
       "id": "c4",
       "question": "What does `COUNT(*) FILTER (WHERE shipped_date > required_date)` count?",
       "options": [
+        "Distinct dates",
+        "Rows with a NULL date in either of the two date columns",
         "Rows in the group that satisfy the condition",
-        "All rows",
-        "Rows with a NULL date",
-        "Distinct dates"
+        "All rows"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "FILTER restricts that aggregate to the rows matching the condition, so you can compute a rate in one pass."
     },
     {
       "id": "c5",
       "question": "In an interview you are unsure what 'best customer' means. What should you do first?",
       "options": [
-        "Ask the interviewer to clarify the metric and period",
         "Pick revenue silently",
+        "Ask the interviewer to clarify the metric and period",
         "Write the query anyway",
         "Skip the question"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Clarifying the metric, period and ties is part of the task; an unstated assumption is a risk."
     }
   ]

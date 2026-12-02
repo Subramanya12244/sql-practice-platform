@@ -131,23 +131,23 @@
       "question": "A sensor with poke_interval=60 and timeout=600 never finds its file. What is its final state (soft_fail=False)?",
       "options": [
         "success",
-        "skipped",
         "failed",
+        "skipped",
         "up_for_retry forever"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "After the timeout the sensor fails (and is retried only if retries are configured). With soft_fail=True it would be skipped."
     },
     {
       "id": "c2",
       "question": "Why use mode='reschedule' for a three-hour wait?",
       "options": [
-        "It checks more often",
-        "It frees the worker slot between checks",
+        "It checks more often, every few seconds instead of every few minutes",
         "It avoids the timeout",
-        "It sends alerts"
+        "It sends alerts",
+        "It frees the worker slot between checks"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "In poke mode the sensor holds a worker slot for the whole wait. Reschedule releases it between checks so other tasks can run."
     },
     {
@@ -156,8 +156,8 @@
       "options": [
         "The DAG file",
         "A context dictionary with the task instance, logical date and exception",
-        "Nothing",
-        "The log file"
+        "The log file",
+        "Nothing"
       ],
       "answer": 1,
       "explanation": "Airflow passes one argument, the context, which holds the task instance, ds, the DAG and, on failure, the exception."
@@ -166,24 +166,24 @@
       "id": "c4",
       "question": "Which alert policy is best for a task that often succeeds on its second attempt?",
       "options": [
-        "Alert on every failed attempt",
+        "Alert on every failed attempt and again on each retry",
+        "Alert only on success",
         "Alert once after the final failure",
-        "Never alert",
-        "Alert only on success"
+        "Never alert"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Alerts should mark outcomes that need action. A task that recovers on retry needs no human; alerting on each attempt trains people to ignore the channel."
     },
     {
       "id": "c5",
       "question": "Why check data freshness in addition to failure alerts?",
       "options": [
-        "Failures are always reported",
-        "A pipeline that silently stops produces no failure",
+        "It replaces logs",
+        "Failures are always reported, even when the scheduler is down",
         "Freshness is faster",
-        "It replaces logs"
+        "A pipeline that silently stops produces no failure"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "If the scheduler is down or the DAG is paused, no task fails and no failure alert fires. Comparing the age of the newest data with a limit catches the silence."
     }
   ],

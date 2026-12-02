@@ -109,12 +109,12 @@
       "id": "c1",
       "question": "In one run, why are the upsert, the watermark update and the run record written in one transaction?",
       "options": [
-        "It is faster",
         "A failure leaves no partial state, so the next run starts from the same watermark and neither loses nor duplicates rows",
+        "It is faster",
         "SQLite requires it",
         "It avoids the quarantine"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "If the watermark moved without the data, rows would be skipped forever; if the data was written without the watermark, rows would be reread. One transaction keeps them consistent."
     },
     {
@@ -122,23 +122,23 @@
       "question": "A run reads 7 rows, quarantines 1, removes 1 older duplicate, skips 0 and loads 4. What does the reconciliation say?",
       "options": [
         "OK",
+        "MISMATCH: 8 of 7 rows are accounted for, one extra",
         "MISMATCH: 6 of 7 rows are accounted for",
-        "MISMATCH: 8 of 7",
         "Cannot be computed"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "1 + 1 + 0 + 4 = 6, but 7 rows were read, so one row is unaccounted for and must be found."
     },
     {
       "id": "c3",
       "question": "The same file is run twice with lookback 0. What does the second run load?",
       "options": [
+        "Only the quarantined rows, because they were never marked as loaded",
+        "Only the duplicates",
         "Everything again",
-        "0 rows, because every row is at or below the watermark",
-        "Only the quarantined rows",
-        "Only the duplicates"
+        "0 rows, because every row is at or below the watermark"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The watermark moved to the newest loaded timestamp, so nothing is newer. The table does not change."
     },
     {
@@ -157,12 +157,12 @@
       "id": "c5",
       "question": "What does the guard `WHERE excluded.updated_at > orders_clean.updated_at` protect against?",
       "options": [
-        "Quarantined rows",
-        "An old version of a row overwriting a newer one",
+        "Duplicate file names arriving from the source system on the same day",
         "Negative amounts",
-        "Duplicate file names"
+        "Quarantined rows",
+        "An old version of a row overwriting a newer one"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The update applies only when the incoming row is newer. Late or replayed old versions are ignored."
     }
   ],

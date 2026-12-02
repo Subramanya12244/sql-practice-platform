@@ -134,8 +134,8 @@
       "options": [
         "Each transformation in order, replayed on every refresh",
         "The report visuals",
-        "The data refresh schedule",
-        "The source file itself"
+        "The source file itself",
+        "The data refresh schedule"
       ],
       "answer": 0,
       "explanation": "Steps are replayed on new data, which makes the cleaning repeatable. The source is not changed."
@@ -144,36 +144,36 @@
       "id": "c2",
       "question": "A left merge of 397 sales rows with a dimension returns 402 rows. What is the most likely cause?",
       "options": [
-        "Duplicate keys in the dimension",
-        "A filter step removed rows",
         "The dimension is too small",
-        "The merge was an inner join"
+        "The merge was an inner join",
+        "A filter step removed rows from the sales table",
+        "Duplicate keys in the dimension"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Left rows are repeated once per matching dimension row, so duplicate keys multiply rows and inflate totals."
     },
     {
       "id": "c3",
       "question": "What is query folding?",
       "options": [
+        "Hiding a query",
         "Translating steps into one query that the source runs",
         "Compressing the data",
-        "Folding two queries into one table",
-        "Hiding a query"
+        "Folding two queries into one table by appending their rows"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Power Query pushes filters, column removal and similar steps into the source database so only the result is transferred."
     },
     {
       "id": "c4",
       "question": "Why disable load on a staging query?",
       "options": [
-        "So it is not added to the model as an extra table",
-        "To make it refresh faster",
+        "To make it refresh faster because it is no longer evaluated at all",
         "Because it has errors",
+        "So it is not added to the model as an extra table",
         "To hide it from the dependency view"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Staging queries feed other queries; loading them would add unneeded tables to the model. They still run on refresh."
     },
     {
@@ -181,7 +181,7 @@
       "question": "Query A refers to B and B refers to A. What happens?",
       "options": [
         "It is a circular reference and an error",
-        "They refresh alternately",
+        "They refresh alternately, with each pass using the other's last result",
         "Power BI picks one",
         "Nothing"
       ],

@@ -130,10 +130,10 @@
       "id": "c1",
       "question": "A dashboard has a visual that answers none of the purpose's questions. What is the best action?",
       "options": [
-        "Keep it, it might be useful",
+        "Keep it, it might be useful to someone later",
         "Remove it or move it to another page",
-        "Make it larger",
-        "Add a legend"
+        "Add a legend",
+        "Make it larger"
       ],
       "answer": 1,
       "explanation": "A visual must earn its place by serving the purpose. Orphans compete for attention; move them to an analysis page or delete them."
@@ -142,24 +142,24 @@
       "id": "c2",
       "question": "A bar chart of four countries is sorted alphabetically. When is this the right choice?",
       "options": [
+        "When you use 3-D",
         "Never",
-        "When readers look up values by name and not by rank",
-        "When the chart has a legend",
-        "When you use 3-D"
+        "When the chart has a legend, because legends already show the order",
+        "When readers look up values by name and not by rank"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Alphabetical order helps lookup; value order helps ranking. The choice follows what the reader needs to do."
     },
     {
       "id": "c3",
       "question": "Which is noise in a chart of one series?",
       "options": [
-        "An action title",
         "A legend naming the single series",
-        "An axis label with units",
-        "A highlighted bar"
+        "A highlighted bar",
+        "An axis label giving the units of the plotted values",
+        "An action title"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A legend for one series repeats the title and carries no information. The others add meaning."
     },
     {
@@ -167,8 +167,8 @@
       "question": "What does short(1500) return with the rule in this lesson?",
       "options": [
         "1.5K",
-        "1500K",
         "2K",
+        "1500K",
         "1.5M"
       ],
       "answer": 0,
@@ -179,11 +179,11 @@
       "question": "What does the squint test check?",
       "options": [
         "Colour contrast ratio",
-        "That the main number and the one thing needing action remain visible when blurred",
+        "The refresh time",
         "The number of visuals",
-        "The refresh time"
+        "That the main number and the one thing needing action remain visible when blurred"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Blurring removes detail; what remains is the page's hierarchy. If nothing stands out, or everything does, the hierarchy needs work."
     }
   ],

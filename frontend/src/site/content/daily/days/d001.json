@@ -112,12 +112,12 @@
       "id": "c1",
       "question": "What does this program print?\n\n```python\nprint(\"2 + 3\")\n```",
       "options": [
+        "2+3",
         "5",
         "2 + 3",
-        "2+3",
         "It raises an error"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Everything inside quotes is a string, so Python prints the characters exactly as written: 2 + 3. It would print 5 only for `print(2 + 3)` without quotes. There is no error, because a string can contain anything."
     },
     {
@@ -125,11 +125,11 @@
       "question": "A script file contains the single line `2 + 3` and you run it with `python3 script.py`. What do you see?",
       "options": [
         "5",
+        "An error because there is no print",
         "2 + 3",
-        "Nothing at all",
-        "An error because there is no print"
+        "Nothing at all"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Python calculates the sum and throws the answer away because nothing asks for it to be shown. Automatic display of a value happens only in the interactive REPL. The line is valid, so there is no error."
     },
     {
@@ -149,9 +149,9 @@
       "question": "Your file is saved as `report.py` in the folder where your terminal is open. Which command runs it?",
       "options": [
         "python3 report.py",
-        "python3 > report.py",
         "report.py python3",
-        "python3 report"
+        "python3 report",
+        "python3 > report.py"
       ],
       "answer": 0,
       "explanation": "The command is the interpreter's name followed by the file name. The `>` form would send output into the file and overwrite it. The other forms put the words in the wrong order or leave out the `.py` file name."
@@ -160,12 +160,12 @@
       "id": "c5",
       "question": "What does this program print?\n\n```python\nprint(\"Total:\", 4 * 2)\n```",
       "options": [
-        "Total: 4 * 2",
-        "Total:8",
         "Total: 8",
-        "Total: 8.0"
+        "Total: 4 * 2",
+        "Total: 8.0",
+        "Total:8"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "The expression 4 * 2 is outside the quotes so it is calculated to the whole number 8. A comma between arguments makes `print()` put exactly one space between them, so there is a space after the colon. A whole-number product does not get a decimal point."
     }
   ]

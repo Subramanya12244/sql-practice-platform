@@ -128,12 +128,12 @@
       "id": "c1",
       "question": "In what order should the project be built?",
       "options": [
-        "Narrative, then facts, then dashboard",
-        "Facts, dashboard specification, narrative, traceability check",
+        "Traceability, then facts",
+        "Narrative first, then facts, then the dashboard specification, then traceability",
         "Dashboard, then narrative, then facts",
-        "Traceability, then facts"
+        "Facts, dashboard specification, narrative, traceability check"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Facts first, so everything else is built on computed numbers. The narrative is written from the facts, and the traceability check closes the loop."
     },
     {
@@ -141,9 +141,9 @@
       "question": "What does the untraced-number check find?",
       "options": [
         "Numbers in the narrative that are not among the computed facts",
+        "Slow measures",
         "Spelling mistakes",
-        "Overlapping visuals",
-        "Slow measures"
+        "Overlapping visuals"
       ],
       "answer": 0,
       "explanation": "It extracts numbers from the text and compares them with the allowed set built from the facts, so typed or stale numbers are listed."
@@ -152,10 +152,10 @@
       "id": "c3",
       "question": "A KPI where lower is better has actual 3.2 against a target of 3.0. With the rule green from 1.0, amber from 0.9, what is the status?",
       "options": [
-        "Green",
+        "Undefined",
         "Amber",
         "Red",
-        "Undefined"
+        "Green"
       ],
       "answer": 1,
       "explanation": "The attainment is 3.0 / 3.2 = 0.9375, which is in the amber band from 0.9 to below 1.0."
@@ -165,23 +165,23 @@
       "question": "Why does the narrative size the scenario at 0.8% of revenue instead of just saying 'Spain is behind'?",
       "options": [
         "To make the narrative longer",
-        "So the stakeholder sees how much is at stake and can proportion the response",
         "Because percentages look better",
+        "So the stakeholder sees how much is at stake and can proportion the response",
         "To avoid a recommendation"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A sized scenario shows the prize and prevents an overreaction. It also keeps credibility, since the claim can be checked."
     },
     {
       "id": "c5",
       "question": "Which finding would make the page layout check fail?",
       "options": [
-        "A card in the top-left position",
         "A visual extending past x = 1280",
         "Five visuals",
-        "A trend chart"
+        "A trend chart",
+        "A card placed in the top-left position of the page"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A visual that runs past the canvas edge is reported as off canvas. The others pass the layout rules."
     }
   ],

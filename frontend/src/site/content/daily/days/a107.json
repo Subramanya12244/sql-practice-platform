@@ -115,12 +115,12 @@
       "id": "c1",
       "question": "A column has mean 129 and median 70. What does that most likely mean?",
       "options": [
-        "The distribution is symmetric",
         "The distribution has a long right tail",
         "The distribution has a long left tail",
+        "The distribution is symmetric, with no skew either way at all",
         "The data has no missing values"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A mean much larger than the median means a few large values pull the mean up: a right tail. In a symmetric distribution the two are close, and a left tail would give a mean below the median."
     },
     {
@@ -128,45 +128,45 @@
       "question": "For a binary column of `True` and `False` values, what does `s.mean()` return?",
       "options": [
         "The most common value",
-        "The share of True values",
         "The number of True values",
+        "The share of True values",
         "An error, because booleans cannot be averaged"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Pandas treats True as 1 and False as 0, so the mean is the share of True. The count of True values would be `s.sum()`."
     },
     {
       "id": "c3",
       "question": "You change a histogram from 10 bins to 100 bins on the same data. What is the effect?",
       "options": [
-        "The histogram becomes more accurate",
         "It shows more detail but also more random noise",
         "The mean changes",
-        "The data is sorted"
+        "The data is sorted",
+        "The histogram becomes more accurate because every bin is more precise"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Narrower bins reveal finer structure but each bin has fewer values, so random fluctuation is more visible. The data and its mean do not change, and there is no setting that is accurate for every dataset."
     },
     {
       "id": "c4",
       "question": "A boxplot's upper whisker is limited to which value under the 1.5 IQR rule?",
       "options": [
+        "The mean plus two standard deviations",
         "The maximum of the data always",
-        "Q3 + 1.5 x IQR, reaching the largest data point within that limit",
         "The 99th percentile",
-        "The mean plus two standard deviations"
+        "Q3 + 1.5 x IQR, reaching the largest data point within that limit"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The rule places the fence at Q3 + 1.5 x IQR, and the whisker stops at the largest observation inside it; points beyond are drawn individually. The maximum, a percentile or a standard-deviation rule are other conventions."
     },
     {
       "id": "c5",
       "question": "`orders['rating'].mean()` is 3.43 and `orders['rating'].count()` is 435 out of 600 rows. How should you report the average?",
       "options": [
-        "Average rating 3.43 over all orders",
+        "Do not report it",
         "Average rating 3.43 over the 435 rated orders (about 72.5% of orders)",
-        "Average rating 3.43 with the missing ratings counted as 0",
-        "Do not report it"
+        "Average rating 3.43 with the missing ratings counted as 0 for all 600 orders",
+        "Average rating 3.43 over all orders"
       ],
       "answer": 1,
       "explanation": "The mean skips missing values, so it describes only rated orders and the base must be stated. Counting missing as 0 would give a different, wrong number, and the average is still worth reporting with its denominator."
@@ -175,12 +175,12 @@
       "id": "c6",
       "question": "Why is `np.log1p` often applied to a right-skewed column when exploring it?",
       "options": [
-        "It removes outliers from the data permanently",
-        "It compresses large values so the shape is easier to see, without changing the stored data",
         "It converts the column to integers",
-        "It fills in missing values"
+        "It removes outliers from the data permanently",
+        "It fills in missing values",
+        "It compresses large values so the shape is easier to see, without changing the stored data"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The log compresses the long tail so the bulk of the data is visible. It creates a new view, so original values must still be reported. It does not delete rows, change types or fill gaps."
     }
   ]

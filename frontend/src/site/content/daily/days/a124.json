@@ -131,60 +131,60 @@
       "id": "c1",
       "question": "Where does Power BI Desktop run?",
       "options": [
-        "Windows only",
-        "Windows, Mac and Linux",
+        "Only on the Service",
         "In any browser",
-        "Only on the Service"
+        "Windows only",
+        "Windows, Mac and Linux"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Desktop is a Windows application. The Service is the browser product, with fewer modelling features."
     },
     {
       "id": "c2",
       "question": "What does DirectQuery do differently from Import?",
       "options": [
-        "It queries the source each time a visual loads instead of copying the data",
+        "It stores data in the Service only",
         "It copies the data faster",
         "It disables relationships",
-        "It stores data in the Service only"
+        "It queries the source each time a visual loads instead of copying the data"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Import keeps a copy in the model's engine; DirectQuery sends queries to the source, so numbers are current but interaction depends on the database."
     },
     {
       "id": "c3",
       "question": "A dimension key shows 38 distinct values in 40 rows. What is the problem?",
       "options": [
-        "The key has duplicates, so a one-to-many relationship will not work or totals inflate",
         "None, keys may repeat in dimensions",
+        "The key has duplicates, so a one-to-many relationship will not work or totals inflate",
         "The table is too small",
         "The key is a text column"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A dimension key must be unique. Duplicates break the one-to-many relationship or multiply rows when joined."
     },
     {
       "id": "c4",
       "question": "What does `sales[~sales['customer_id'].isin(customers['customer_id'])]` find?",
       "options": [
-        "Orphan sales rows whose customer is missing from Customers",
-        "Customers without sales",
+        "Rows with null customer",
         "Duplicate sales rows",
-        "Rows with null customer"
+        "Customers without sales",
+        "Orphan sales rows whose customer is missing from Customers"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "It selects fact rows whose key is absent from the dimension. In Power BI they would appear under a blank customer."
     },
     {
       "id": "c5",
       "question": "`Load` versus `Transform data` in the preview: which is true?",
       "options": [
-        "Transform data opens the Power Query Editor so you can clean before loading",
-        "Load cleans the data automatically",
+        "They are the same",
         "Transform data publishes the report",
-        "They are the same"
+        "Transform data opens the Power Query Editor so you can clean before loading",
+        "Load cleans the data automatically"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Load imports as-is; Transform data lets you fix types and values first."
     }
   ]

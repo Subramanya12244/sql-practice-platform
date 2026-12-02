@@ -122,10 +122,10 @@
       "id": "c1",
       "question": "What does a materialised view store?",
       "options": [
-        "Only the query text",
+        "An index",
         "The result rows of the query at the last refresh",
-        "A copy of the base tables",
-        "An index"
+        "Only the query text",
+        "A copy of the base tables and their indexes at creation time"
       ],
       "answer": 1,
       "explanation": "Unlike a regular view it holds data, which is why reads are fast and why it can be stale."
@@ -134,22 +134,22 @@
       "id": "c2",
       "question": "What does `REFRESH MATERIALIZED VIEW CONCURRENTLY` require?",
       "options": [
-        "A partitioned table",
         "A unique index on the materialised view",
-        "Superuser rights only",
-        "An empty view"
+        "An empty view",
+        "Superuser rights only, granted to the view owner",
+        "A partitioned table"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "PostgreSQL needs a unique index to match old and new rows while readers continue to use the view."
     },
     {
       "id": "c3",
       "question": "A retried load adds each day's new cents to `agg_sales_daily` with `cents = cents + x`. What goes wrong?",
       "options": [
-        "Nothing",
-        "The retry adds the same cents again and double counts",
         "The table is locked",
-        "The primary key rejects it"
+        "The retry adds the same cents again and double counts",
+        "Nothing",
+        "The primary key rejects it because the day already exists in the table"
       ],
       "answer": 1,
       "explanation": "Additive updates are not idempotent. Recompute the touched days from the fact table instead."
@@ -159,11 +159,11 @@
       "question": "Why store `units` and `cents` instead of `avg_price` in a daily aggregate?",
       "options": [
         "Averages cannot be stored",
+        "Avg is not a SQL function",
         "Sums roll up to months correctly; an average of daily averages weights days equally",
-        "Integers are faster",
-        "Avg is not a SQL function"
+        "Integers are faster"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The monthly average is total cents over total units. Averaging daily averages gives a different, wrong number when daily volumes differ."
     },
     {
@@ -171,11 +171,11 @@
       "question": "After the nightly load the dashboard still shows yesterday's numbers. What is the most likely cause?",
       "options": [
         "The fact table is empty",
-        "The materialised view was not refreshed (or the refresh failed)",
+        "The partition was detached",
         "The index is missing",
-        "The partition was detached"
+        "The materialised view was not refreshed (or the refresh failed)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A materialised view is a snapshot. A skipped or failed refresh leaves the old contents, so log the refresh and alert on failure."
     }
   ]

@@ -112,12 +112,12 @@
       "id": "c1",
       "question": "How many times does `print` run?\n\n```python\nfor i in range(3):\n    for j in range(4):\n        print(i, j)\n```",
       "options": [
-        "`7`",
         "`12`",
+        "`7`, because 3 + 4",
         "`3`",
         "`4`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The inner loop makes 4 passes for each of the 3 outer passes, so 3 times 4 equals 12. The counts multiply; they are not added."
     },
     {
@@ -126,8 +126,8 @@
       "options": [
         "`0 0` only",
         "`0 0` then `1 0`",
-        "`0 0`, `0 1`, `0 2`, `1 0`, `1 1`, `1 2`",
-        "`0 0`, `1 0`, `1 1`"
+        "`0 0`, `1 0`, `1 1`",
+        "`0 0`, `0 1`, `0 2`, `1 0`, `1 1`, `1 2`"
       ],
       "answer": 1,
       "explanation": "`break` stops only the inner loop, so for each `i` only `j == 0` prints. The outer loop still makes both passes."
@@ -137,11 +137,11 @@
       "question": "A programmer finds the maximum of `[-4, -9, -2]` with `best = 0` and the usual comparison. What result do they get?",
       "options": [
         "`-2`",
-        "`0`",
+        "`None`",
         "`-9`",
-        "`None`"
+        "`0`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "No item is greater than 0, so `best` is never replaced and stays 0, which is not even in the list. Start with `None` or the first item."
     },
     {
@@ -149,23 +149,23 @@
       "question": "Where must `total = 0` go to get one total per row of a table?",
       "options": [
         "Before the outer loop",
-        "Inside the outer loop, before the inner loop",
         "Inside the inner loop",
-        "After both loops"
+        "After both loops",
+        "Inside the outer loop, before the inner loop"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The total must restart for each row, so it belongs in the outer loop's block before the inner loop. Before the outer loop it would keep adding across rows; inside the inner loop it would reset on every cell."
     },
     {
       "id": "c5",
       "question": "After the loops below, what is `result`?\n\n```python\nresult = []\nfor x in [1, 2, 3, 4]:\n    if x % 2 == 0:\n        result.append(x * 10)\n```",
       "options": [
-        "`[20, 40]`",
         "`[10, 20, 30, 40]`",
-        "`[2, 4]`",
-        "`[]`"
+        "`[]`",
+        "`[20, 40]`",
+        "`[2, 4]`"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Only the even numbers pass the test, and each is multiplied by 10 before being appended, giving `[20, 40]`."
     }
   ]

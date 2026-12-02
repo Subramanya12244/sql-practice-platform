@@ -116,46 +116,46 @@
       "id": "c1",
       "question": "An index exists on `orders (customer_id, order_date)`. Which filter can use it efficiently?",
       "options": [
-        "WHERE order_date >= '1998-01-01' only",
         "WHERE customer_id = 'ALFKI'",
-        "WHERE ship_country = 'Germany'",
-        "None; composite indexes need all columns"
+        "WHERE order_date >= '1998-01-01' only",
+        "None; composite indexes need all columns",
+        "WHERE ship_country = 'Germany'"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A composite index is usable from its leftmost column. A filter on customer_id alone or on customer_id and order_date works. A filter on order_date alone skips the leading column and cannot use the index efficiently."
     },
     {
       "id": "c2",
       "question": "On a 100-row table the planner shows Seq Scan for `WHERE ship_country = 'Germany'` although an index exists. What does this mean?",
       "options": [
-        "The index is broken",
-        "Reading a few pages is cheaper than using the index, so the planner chose well",
+        "PostgreSQL ignores all indexes under 1000 rows by rule",
         "The index must be rebuilt",
-        "PostgreSQL ignores all indexes under 1000 rows by rule"
+        "Reading a few pages is cheaper than using the index, so the planner chose well",
+        "The index is broken"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The planner compares estimated costs. On tiny tables a sequential scan is cheaper. There is no fixed row threshold and the index is not broken."
     },
     {
       "id": "c3",
       "question": "Which column is the worst candidate for a plain B-tree index on a large orders table?",
       "options": [
-        "order_id (unique)",
-        "customer_id (many distinct values)",
         "ship_via (3 distinct values)",
-        "order_date (many distinct values)"
+        "order_date (many distinct values)",
+        "customer_id (many distinct values)",
+        "order_id (unique)"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "A column with only three values returns about a third of the table for any value, so the index is not selective and the planner would scan the table anyway, while every write still pays to maintain the index."
     },
     {
       "id": "c4",
       "question": "What is the main cost of adding more indexes to a table?",
       "options": [
-        "Queries get slower to parse",
+        "The primary key stops working",
         "Inserts, updates and deletes must maintain every index, and indexes take space",
-        "SELECT results change",
-        "The primary key stops working"
+        "Queries get slower to parse",
+        "SELECT results change"
       ],
       "answer": 1,
       "explanation": "Reads can speed up, but every write must update each index and indexes use disk and memory. Query results are unaffected."
@@ -165,11 +165,11 @@
       "question": "Why is `SET LOCAL enable_seqscan = off` used only for demonstrations?",
       "options": [
         "It deletes indexes",
-        "It forces the planner away from what it believes is the cheapest plan, which can make real queries slower",
         "It only works in PGlite",
-        "It locks the table"
+        "It locks the table",
+        "It forces the planner away from what it believes is the cheapest plan, which can make real queries slower"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The setting discourages sequential scans for the current transaction. It helps to see an index plan on a tiny table, but in production it can choose slower plans. Fix the index or the query instead."
     }
   ]

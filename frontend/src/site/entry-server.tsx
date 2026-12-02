@@ -5,6 +5,7 @@ import { Providers } from "./Providers";
 import { loadPage, routes, notFoundRoute } from "./routes";
 import { HeadCollector, renderHeadTags, type HeadData } from "./lib/seo";
 import { setJsonFetcher } from "./lib/data";
+import { redactPageData } from "./lib/pyExercises";
 
 export { setJsonFetcher };
 
@@ -16,7 +17,8 @@ export async function allPaths(): Promise<string[]> {
 
 export async function render(path: string) {
   const { data, notFound } = await loadPage(path);
-  const page: InitialPage = { path, data, notFound };
+  // The HTML and the embedded page JSON must not carry reference solutions or hidden tests; the browser fetches the full task (PY-015).
+  const page: InitialPage = { path, data: redactPageData(data), notFound };
   const collector: { head?: HeadData } = {};
   const html = renderToString(
     <HeadCollector.Provider value={collector}>

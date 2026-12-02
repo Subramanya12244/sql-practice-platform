@@ -122,7 +122,7 @@
       "id": "c1",
       "question": "`order[\"customer\"][\"address\"][\"city\"]` raises `TypeError: 'NoneType' object is not subscriptable`. What does that tell you?",
       "options": [
-        "The key `city` is missing",
+        "The key `city` is missing from the `address` object",
         "`address` exists with the value `null`",
         "`customer` is missing",
         "The list `items` is empty"
@@ -134,12 +134,12 @@
       "id": "c2",
       "question": "What does `pd.json_normalize(orders, record_path='items', meta=['order_id'])` return for an order whose `items` is an empty list?",
       "options": [
-        "A row with NaN item fields",
-        "No row for that order",
+        "A row with an empty `sku`",
         "An error",
-        "A row with an empty `sku`"
+        "A row with NaN item fields",
+        "No row for that order"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "An empty array has no elements to turn into rows, so the order does not appear in the item table. Count orders without items separately if it matters."
     },
     {
@@ -147,35 +147,35 @@
       "question": "A provider changes `status` to `state` in every record. Which pattern does your drift check show?",
       "options": [
         "Only an unknown field",
+        "Nothing, since the number of fields in each record is unchanged",
         "Missing required `status` and unknown `state` on every record",
-        "A retyped field",
-        "Nothing, since the number of fields is unchanged"
+        "A retyped field"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A rename looks like one field removed and one added in the same records. The share of affected records is 100 percent, which should stop the run."
     },
     {
       "id": "c4",
       "question": "`isinstance(True, int)` returns?",
       "options": [
+        "It raises an error",
         "`False`",
         "`True`",
-        "It raises an error",
         "`None`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`bool` is a subclass of `int`, so a boolean passes an `isinstance(..., int)` test. When a boolean must not pass as an integer use `type(value) is int`."
     },
     {
       "id": "c5",
       "question": "Why use `reindex(columns=EXPECTED)` after `pd.DataFrame(page['data'])`?",
       "options": [
+        "It removes duplicate records",
         "It sorts the rows",
-        "It gives the table a fixed set and order of columns whatever fields the page contained",
         "It converts types",
-        "It removes duplicate records"
+        "It gives the table a fixed set and order of columns whatever fields the page contained"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without it the table's columns depend on the records of that page. With it, a missing field becomes a `NaN` column and extra fields are dropped, so later steps see one stable shape."
     }
   ]

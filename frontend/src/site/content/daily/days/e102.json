@@ -120,24 +120,24 @@
       "id": "c1",
       "question": "Which method is NOT idempotent?",
       "options": [
-        "GET",
-        "PUT",
         "DELETE",
-        "POST"
+        "PUT",
+        "POST",
+        "GET"
       ],
-      "answer": 3,
+      "answer": 2,
       "explanation": "Each POST creates another resource, so repeating it changes the server again. GET, PUT and DELETE leave the server in the same state however many times the same request repeats."
     },
     {
       "id": "c2",
       "question": "A request returns 401. What is the most sensible reaction in a pipeline?",
       "options": [
-        "Retry immediately, up to 5 times",
-        "Stop and fix the credentials, because the same request will fail again",
         "Treat the body as data",
-        "Switch to POST"
+        "Retry immediately, up to 5 times",
+        "Switch to POST",
+        "Stop and fix the credentials, because the same request will fail again"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "401 says the server does not accept the credentials, so repeating the same request cannot succeed. The retry classes are 429 and 5xx."
     },
     {
@@ -146,8 +146,8 @@
       "options": [
         "There is none",
         "401: credentials missing or invalid; 403: credentials valid but not allowed",
-        "401 is for GET, 403 for POST",
-        "403 means the server is down"
+        "403 means the server is down",
+        "401 is for GET, 403 for POST"
       ],
       "answer": 1,
       "explanation": "401 concerns identity and 403 concerns permission. Both are 4xx, so retrying unchanged will not help."
@@ -157,8 +157,8 @@
       "question": "After `PUT /orders/2` with the body `{\"amount_cents\": 700}`, what does the stored order contain in a REST API that follows the rules?",
       "options": [
         "Only the fields sent, plus the id",
-        "All old fields plus `amount_cents` updated",
         "An error is returned",
+        "All old fields plus `amount_cents` updated",
         "The old record unchanged"
       ],
       "answer": 0,
@@ -168,12 +168,12 @@
       "id": "c5",
       "question": "What does `response.raise_for_status()` do for a 404?",
       "options": [
+        "Returns the JSON body of the error page",
         "Returns `False`",
         "Raises `requests.HTTPError`",
-        "Returns the JSON body",
         "Retries the request"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "It raises an exception for 4xx and 5xx statuses and does nothing for success codes. It does not retry; that logic is yours (Day 107)."
     }
   ],

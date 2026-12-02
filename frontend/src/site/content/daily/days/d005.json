@@ -116,36 +116,36 @@
       "id": "c1",
       "question": "What does this program print?\n\n```python\nname = \"Ada\"\nprint(\"Hello, {name}!\")\n```",
       "options": [
-        "Hello, Ada!",
-        "Hello, {name}!",
+        "It raises a NameError",
         "Hello, name!",
-        "It raises a NameError"
+        "Hello, Ada!",
+        "Hello, {name}!"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without the `f` before the opening quote the string is ordinary text, so the braces are printed exactly as typed. Python does not report this as an error, which is why a missing `f` is easy to overlook."
     },
     {
       "id": "c2",
       "question": "A program runs `x = input()` and `print(x + x)`. The user types `5`. What is printed?",
       "options": [
-        "10",
-        "55",
+        "It raises a TypeError",
         "5 5",
-        "It raises a TypeError"
+        "55",
+        "10"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`input()` always returns a string, so `x` is `\"5\"` and `+` joins the two strings into `55`. The answer 10 needs `int(x)` first. A TypeError happens only when a string and a number are combined, which is not the case here."
     },
     {
       "id": "c3",
       "question": "What does this program print?\n\n```python\nprint(f\"{3.14159:.2f}\")\n```",
       "options": [
-        "3.1",
-        "3.14",
         "3.14159",
-        "3.15"
+        "3.1",
+        "3.15",
+        "3.14"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`.2f` means a float with two digits after the decimal point, so 3.14159 is rounded to 3.14. The next digit is 1, so the value is not rounded up to 3.15. `.1f` would give 3.1."
     },
     {
@@ -153,9 +153,9 @@
       "question": "What does this program print?\n\n```python\nprint(\"a\", end=\"-\")\nprint(\"b\")\n```",
       "options": [
         "a-b",
-        "a- on one line and b on the next line",
+        "a and b on separate lines",
         "a b",
-        "a and b on separate lines"
+        "a- on one line and b on the next line"
       ],
       "answer": 0,
       "explanation": "`end` replaces the newline that `print()` normally adds after its output. The first call therefore ends with a hyphen instead of a line break, and the second call continues on the same line. No separate lines are produced."
@@ -164,9 +164,9 @@
       "id": "c5",
       "question": "What does this program print?\n\n```python\nprint(f\"{7:03d}\")\n```",
       "options": [
-        "7",
-        "007",
         "0007",
+        "007",
+        "7",
         "7.00"
       ],
       "answer": 1,
@@ -176,12 +176,12 @@
       "id": "c6",
       "question": "What does this program print?\n\n```python\nprint(f\"[{5:>4}]\")\n```",
       "options": [
+        "[5]",
         "[5   ]",
         "[   5]",
-        "[5]",
         "[  5 ]"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`>` aligns the value to the right inside a field that is 4 characters wide, so three spaces come first and the 5 comes last. `<` would put the 5 on the left, which is the answer `[5   ]`, and `^` would centre it."
     }
   ]

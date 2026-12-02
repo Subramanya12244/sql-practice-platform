@@ -128,7 +128,7 @@
         "It rises, because units fall by only about 4%",
         "It falls, because units fall",
         "It stays the same",
-        "It cannot be determined from elasticity"
+        "It cannot be determined from elasticity alone without knowing the costs"
       ],
       "answer": 0,
       "explanation": "Demand is inelastic (between -1 and 0): units fall by a smaller percentage than price rises, so revenue goes up. Units do fall, but not enough to offset the higher price."
@@ -137,24 +137,24 @@
       "id": "c2",
       "question": "Gross margin is 25% and a 25% discount is offered. How much extra volume restores the original profit?",
       "options": [
+        "100%, double the original units",
         "No volume is enough",
-        "25%",
         "50%",
-        "100%"
+        "25%"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The rule d / (m - d) divides by zero when the discount equals the margin. Each unit then earns nothing, so more units cannot restore the profit."
     },
     {
       "id": "c3",
       "question": "Prices and costs of two products are unchanged, but the blended margin falls. What is the most likely cause?",
       "options": [
-        "Customers bought relatively more of the lower-margin product",
-        "Elasticity changed",
         "Revenue grew",
-        "Discount cost fell"
+        "Elasticity changed",
+        "Discount cost fell",
+        "Customers bought relatively more of the lower-margin product"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Blended margin is a revenue-weighted average of product margins, so it falls when the mix shifts toward lower-margin products even if nothing else changes."
     },
     {
@@ -162,8 +162,8 @@
       "question": "A regression of units on price over two years gives a positive slope (higher price, more units). What is the right reaction?",
       "options": [
         "Suspect that other causes moved both, such as seasonality or promotions",
-        "Raise prices everywhere",
         "Conclude that demand is inelastic",
+        "Raise prices everywhere",
         "Remove the logarithms"
       ],
       "answer": 0,
@@ -173,12 +173,12 @@
       "id": "c5",
       "question": "Which price should be used to compute last year's revenue from Northwind order lines?",
       "options": [
-        "order_details.unit_price",
-        "products.unit_price",
         "The average of both",
+        "products.unit_price, which is the same for every order line",
+        "order_details.unit_price",
         "orders.freight"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The order line holds the price at the time of sale. The product table holds the current list price, which may be different, and freight is a shipping cost."
     }
   ]

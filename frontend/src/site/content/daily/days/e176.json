@@ -126,7 +126,7 @@
       "options": [
         "The current row",
         "The row whose valid range contains 20 January",
-        "A new row created for that order",
+        "A new row created for that order on its order date",
         "Either; the fact table does not care"
       ],
       "answer": 1,
@@ -136,24 +136,24 @@
       "id": "c2",
       "question": "Why does the fact load take the watermark and the new rows inside one transaction?",
       "options": [
-        "It makes the SQL shorter",
-        "If the load fails the watermark has not moved, so the next run reads the same rows again instead of skipping them",
+        "Transactions make inserts faster",
         "Watermarks must be updated first",
-        "Transactions make inserts faster"
+        "It makes the SQL shorter",
+        "If the load fails the watermark has not moved, so the next run reads the same rows again instead of skipping them"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Rows and watermark must succeed or fail together. A watermark moved before a failed load makes the rows invisible to every later run."
     },
     {
       "id": "c3",
       "question": "`INSERT ... ON CONFLICT (sale_id) DO UPDATE SET amount_cents = excluded.amount_cents` runs with an existing sale 7. What happens?",
       "options": [
-        "An error for a duplicate key",
-        "A second row for sale 7 is added",
         "The existing row's amount is set to the new value",
-        "The new row is ignored"
+        "A second row for sale 7 is added with the new amount",
+        "The new row is ignored",
+        "An error for a duplicate key"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "`excluded` is the row that was proposed for insertion; the conflicting row is updated from it. Ignoring the row would be `DO NOTHING`."
     },
     {
@@ -162,8 +162,8 @@
       "options": [
         "All of them again",
         "None, the watermark leaves nothing newer and the upsert would not duplicate anyway",
-        "Only the refunded orders",
-        "The same as run 1"
+        "The same as run 1",
+        "Only the refunded orders"
       ],
       "answer": 1,
       "explanation": "No order is newer than the watermark, so none is selected; even if one were, the primary key and upsert prevent a duplicate. Two independent protections."
@@ -172,12 +172,12 @@
       "id": "c5",
       "question": "Why does the fact table hold `customer_key` and not `customer_id`?",
       "options": [
-        "It is shorter text",
         "The surrogate key identifies the dimension row valid at the time, which is how history is kept",
         "Business keys are not allowed in facts",
+        "It is shorter text",
         "It is required by SQLite"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "With history, one customer_id has several dimension rows. The surrogate key points at the exact version, so facts keep their original context."
     }
   ]

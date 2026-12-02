@@ -123,33 +123,33 @@
       "id": "c1",
       "question": "Why does the pipeline store money as integer cents?",
       "options": [
-        "Databases cannot store decimals",
+        "Databases cannot store decimals, so a decimal column is always rejected",
+        "Integers use less memory than text",
         "Float arithmetic can drift by a cent, while integers sum exactly",
-        "Cents are required by PostgreSQL",
-        "Integers use less memory than text"
+        "Cents are required by PostgreSQL"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Binary floating point cannot represent most decimals exactly, so sums of floats can differ in the last digits. Integers are exact. PostgreSQL has a `numeric` type for decimals too, but integers make the point plainly."
     },
     {
       "id": "c2",
       "question": "The sheet total is 1,559.50. The loaded rows sum to 1,549.50 and the only reject is an order of 10.00 for an unknown customer. What is the right conclusion?",
       "options": [
-        "The load failed",
-        "The difference is explained: loaded plus the rejected amount equals the sheet total",
         "The sheet total is wrong",
-        "Add 10.00 to the loaded table"
+        "Add 10.00 to the loaded table",
+        "The load failed",
+        "The difference is explained: loaded plus the rejected amount equals the sheet total"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A difference is acceptable when every part of it is explained by a recorded reject. The orphan order was in the sheet's total but cannot be loaded, so the arithmetic closes. Forcing the row into the table would break the foreign key."
     },
     {
       "id": "c3",
       "question": "Why is a count-only reconciliation weak?",
       "options": [
-        "Counting is slow",
+        "Counts cannot include rejects, so a load can never be reconciled with them",
         "A wrong amount or a swapped value leaves the counts unchanged",
-        "Counts cannot include rejects",
+        "Counting is slow",
         "SQL cannot count rows from a staging table"
       ],
       "answer": 1,
@@ -159,10 +159,10 @@
       "id": "c4",
       "question": "What does `PASS` on every line of a report prove if the checks were written as `True` constants?",
       "options": [
-        "That the load is correct",
+        "That the database has constraints that would reject a bad load",
         "Nothing: a check that cannot fail tests nothing",
-        "That the database has constraints",
-        "That the report ran quickly"
+        "That the report ran quickly",
+        "That the load is correct"
       ],
       "answer": 1,
       "explanation": "A check must be capable of failing. Run the report once against a deliberately corrupted load, as in Example 4, to see that it names the failing check."
@@ -171,12 +171,12 @@
       "id": "c5",
       "question": "In Example 3 the duplicate order 1002 is rejected. Why is its amount not added to the explained difference?",
       "options": [
-        "Duplicates have no amount",
         "The sheet's total counted that order once, and the first copy is already in the loaded sum",
-        "Duplicates are always zero",
-        "The rule only applies to numeric ids"
+        "Duplicates have no amount",
+        "The rule only applies to numeric ids",
+        "Duplicates are always zero"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The sheet total counted order 1002 once and that first copy is loaded. Adding the duplicate's amount would count it twice. Deciding which rejects were part of the reported total is a judgment from reading the sheet."
     }
   ],

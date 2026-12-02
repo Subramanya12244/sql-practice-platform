@@ -122,12 +122,12 @@
       "id": "c1",
       "question": "A product has 300 units in stock and sells 20 units a day on average. What is its stock cover?",
       "options": [
+        "300 days",
         "15 days",
         "20 days",
-        "300 days",
         "6,000 days"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Cover is units in stock over daily demand: 300 / 20 = 15 days. Multiplying instead of dividing gives 6,000, which is meaningless as a duration."
     },
     {
@@ -135,9 +135,9 @@
       "question": "Lead time doubles from 4 to 8 days, with the same demand variability and the same z. By what factor does the safety stock z * sigma * sqrt(L) grow?",
       "options": [
         "About 1.41",
+        "It does not change",
         "2",
-        "4",
-        "It does not change"
+        "4"
       ],
       "answer": 0,
       "explanation": "Safety stock grows with the square root of the lead time, so doubling it multiplies safety stock by sqrt(2), about 1.41. The reorder point's demand part, mean x L, does double."
@@ -146,24 +146,24 @@
       "id": "c3",
       "question": "A product runs out on 20 days of the year and the sales data shows zero sales on those days. What does the average of daily sales do to demand?",
       "options": [
-        "Understates it, because sales are capped by stock",
         "Overstates it",
-        "Measures it exactly",
-        "Has no relation to it"
+        "Has no relation to it",
+        "Understates it, because sales are capped by stock",
+        "Measures it exactly"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "On stock-out days customers wanted the product but sales were zero, so average sales is below true demand."
     },
     {
       "id": "c4",
       "question": "A warehouse reports a 99% fill rate. Which statement is certain?",
       "options": [
-        "99% of demanded units were supplied from stock",
+        "99% of replenishment cycles ended with no stock-out at all",
+        "Turnover is 99",
         "No stock-out ever occurred",
-        "99% of cycles had no stock-out",
-        "Turnover is 99"
+        "99% of demanded units were supplied from stock"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Fill rate is the share of demanded units supplied. Stock-outs can still occur briefly, and cycle service level is a different measure."
     },
     {

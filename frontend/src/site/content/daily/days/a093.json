@@ -131,60 +131,60 @@
       "id": "c1",
       "question": "A2 holds `DF-2024-0137`. What does `=MID(A2,4,4)` return?",
       "options": [
-        "F-20",
-        "2024 (text)",
         "-202",
-        "2024 (number)"
+        "2024 (number)",
+        "F-20",
+        "2024 (text)"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Excel counts from 1, so characters 4 to 7 are 2024. MID returns text, not a number, even though it looks numeric; VALUE or -- converts it. Starting from 0 would give the wrong slice."
     },
     {
       "id": "c2",
       "question": "What does `=TRIM(\"  a   b  \")` return?",
       "options": [
-        "\"a   b\"",
         "\"a b\"",
-        "\"ab\"",
-        "\"  a b\""
+        "\"  a b\"",
+        "\"a   b\"",
+        "\"ab\""
       ],
-      "answer": 1,
-      "explanation": "TRIM removes spaces at both ends and reduces runs of spaces inside to a single space. Python's strip() would give the first option, which is the common wrong answer."
+      "answer": 0,
+      "explanation": "TRIM removes spaces at both ends and reduces runs of spaces inside to a single space. Python's strip() would give \"a   b\", which is the common wrong answer."
     },
     {
       "id": "c3",
       "question": "B2 contains the date 2025-01-31. What does `=EDATE(B2,1)` return?",
       "options": [
-        "2025-02-28",
-        "2025-03-03",
+        "#NUM!",
         "2025-03-02",
-        "#NUM!"
+        "2025-03-03",
+        "2025-02-28"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "EDATE keeps the day number when possible and otherwise uses the last day of the shorter month, so 31 January plus one month is 28 February. Adding 31 days would give 3 March."
     },
     {
       "id": "c4",
       "question": "Why does a month column built with `TEXT(date,\"mmm\")` sort as Apr, Aug, Dec, Feb ...?",
       "options": [
-        "TEXT rounds the dates",
         "TEXT returns text, which sorts alphabetically",
-        "Excel sorts months wrongly",
-        "The date format is missing"
+        "Excel always sorts month names wrongly, whatever the data type",
+        "The date format is missing",
+        "TEXT rounds the dates"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "TEXT returns text, so the sort is alphabetical. The underlying date or month number must be kept for order. The other options blame the data or Excel when the cause is the text type."
     },
     {
       "id": "c5",
       "question": "A cell shows 45688 instead of a date. What is the likely cause?",
       "options": [
+        "The date is before 1900",
         "The cell holds an error",
         "The cell holds a date serial number with General format",
-        "The date is text",
-        "The date is before 1900"
+        "The date is text"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Dates are stored as serial numbers; with General format the number is displayed. Changing the format to a date format shows 2025-01-31. If it were text it would be left-aligned and could not be formatted."
     }
   ]

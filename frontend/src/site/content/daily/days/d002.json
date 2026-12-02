@@ -112,9 +112,9 @@
       "id": "c1",
       "question": "What does this program print?\n\n```python\nx = 5\ny = x\nx = 9\nprint(y)\n```",
       "options": [
-        "9",
-        "5",
         "x",
+        "5",
+        "9",
         "Nothing: it raises an error"
       ],
       "answer": 1,
@@ -125,33 +125,33 @@
       "question": "What does this program print?\n\n```python\nprint(\"5\" + \"5\")\n```",
       "options": [
         "10",
-        "55",
         "\"5\" \"5\"",
-        "It raises a TypeError"
+        "It raises a TypeError",
+        "55"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Both values are strings because of the quotes, and `+` on strings joins them, giving 55. Addition (10) would need two numbers. A TypeError happens only when a string is combined with a number."
     },
     {
       "id": "c3",
       "question": "What is the type of the value `3.0`?",
       "options": [
-        "int, because it equals a whole number",
-        "float, because of the decimal point",
         "str, because it is typed with a dot",
-        "bool, because it is a constant"
+        "bool, because it is a constant",
+        "float, because of the decimal point",
+        "int, because it equals a whole number"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A number written with a decimal point is a float, even when its value is whole. The type depends on how the value is written or computed, not on whether the number could be shown without decimals."
     },
     {
       "id": "c4",
       "question": "Which of these is a valid Python variable name?",
       "options": [
+        "class",
         "2nd_place",
-        "total-price",
         "total_price",
-        "class"
+        "total-price"
       ],
       "answer": 2,
       "explanation": "Names may use letters, digits and underscores but cannot start with a digit (`2nd_place`), contain a hyphen (`total-price`, which Python reads as a subtraction) or be a keyword (`class`). `total_price` follows every rule."
@@ -160,21 +160,21 @@
       "id": "c5",
       "question": "What does this program print?\n\n```python\nprint(int(7.9))\n```",
       "options": [
-        "8",
         "7",
         "7.9",
+        "8",
         "7.0"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`int()` cuts off the decimal part and never rounds, so 7.9 becomes 7. The answer 8 assumes rounding, which is the job of `round()` (covered tomorrow). The result is an int, so it has no `.0`."
     },
     {
       "id": "c6",
       "question": "What does this program print?\n\n```python\ncount = 3\ncount = count + 1\nprint(count)\n```",
       "options": [
-        "3",
-        "4",
         "count + 1",
+        "4",
+        "3",
         "It raises an error because count cannot equal count + 1"
       ],
       "answer": 1,

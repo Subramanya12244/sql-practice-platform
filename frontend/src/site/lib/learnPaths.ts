@@ -149,6 +149,8 @@ export interface NextStep {
   to: string;
   /** A fact from the learner's own record that explains the suggestion. */
   reason: string;
+  /** True when the learner has already worked on this step (the reason says so): the button says Continue, not Start. */
+  resume: boolean;
 }
 
 export interface PathContext {
@@ -160,7 +162,12 @@ export interface PathContext {
   projects: ProjectMeta[];
   projectTasks: { slug: string; tasks: Task[] }[];
   projectProgress: (slug: string) => ProjectProgress;
+  /** Sizes for practice evidence ("10 of 150 questions solved"); without them only the count is shown. */
+  practiceTotals?: { sql?: number; python?: number };
 }
+
+/** Graded practice that belongs to the path's subject. It is evidence of work, shown beside the lesson progress. */
+export interface PathPractice { label: string; value: number; max?: number }
 
 export interface CourseModel { lessons: LessonSummary[]; doneEx: number; totalEx: number; lessonsDone: number; next?: LessonSummary }
 
@@ -180,8 +187,10 @@ export interface PathModel {
   next: NextStep | null;
   course: CourseModel | null;
   project: { meta: ProjectMeta; status: ProjectStatus } | null;
-  /** Any lesson, course exercise or read note of this path has been worked on. */
+  /** Any lesson, course exercise, read note or graded practice question of this path has been worked on. */
   started: boolean;
+  /** Practice evidence for the path's subject (SQL questions solved, Python exercises passed), or null when the path has none. */
+  practice: PathPractice | null;
 }
 
 const exKey = (slug: string, i: number) => `${slug}#${i}`;
@@ -206,6 +215,19 @@ const authored = (days: DayMeta[]) => days.filter((d) => isAuthored(d.id));
 /** The path's own lessons, in curriculum order. */
 export function spineOf(def: PathDef): DayMeta[] {
   return authored(CURRICULUM.days.filter((d) => def.phases.includes(d.phase)));
+}
+
+/** SQL questions solved for paths whose practice is SQL practice, Python exercises passed for the Python path. */
+function practiceOf(def: PathDef, ctx: PathContext): PathPractice | null {
+  if (def.practice.some((p) => p.to === "/questions")) {
+    const value = Object.values(ctx.progress.questions).filter((q) => q.solvedAt).length;
+    return { label: "questions solved", value, max: ctx.practiceTotals?.sql };
+  }
+  if (def.practice.some((p) => p.to === "/practice/python")) {
+    const value = Object.keys(ctx.progress.lessons ?? {}).filter((k) => k.startsWith("py:")).length;
+    return { label: "exercises passed", value, max: ctx.practiceTotals?.python };
+  }
+  return null;
 }
 
 export function pathModel(def: PathDef, ctx: PathContext): PathModel {
@@ -249,6 +271,7 @@ export function pathModel(def: PathDef, ctx: PathContext): PathModel {
     next = {
       kind: "course", title: course.next.title, detail: `Course lesson ${course.next.order}`, to: `/learn/${course.next.slug}`,
       reason: courseStarted ? `You have passed ${course.doneEx} of ${plural(course.totalEx, "course exercise")}.` : "No prior knowledge is needed: the free course starts from SELECT.",
+      resume: courseStarted,
     };
   } else if (nextDay) {
     const rec = daily.days[nextDay.id];
@@ -256,18 +279,20 @@ export function pathModel(def: PathDef, ctx: PathContext): PathModel {
       : def.branch && nextDay.path === "common" ? `The common core comes first; this path builds on it (${coreDone} of ${coreDays.length} core lessons completed).`
       : done === 0 ? "The first lesson of this path."
       : `You have completed ${done} of ${plural(days.length, "lesson")} in this path.`;
-    next = { kind: "daily", title: nextDay.title, detail: `Day ${nextDay.day}`, to: dayHref(nextDay), reason };
+    next = { kind: "daily", title: nextDay.title, detail: `Day ${nextDay.day}`, to: dayHref(nextDay), reason, resume: hasActivity(rec) };
   } else if (project) {
-    next = { kind: "project", title: project.meta.title, detail: "Final project", to: `/projects-lab/${project.meta.slug}`, reason: `You completed all ${plural(days.length, "lesson")} in this path.` };
+    next = { kind: "project", title: project.meta.title, detail: "Final project", to: `/projects-lab/${project.meta.slug}`, reason: `You completed all ${plural(days.length, "lesson")} in this path.`, resume: false };
   }
 
-  const started = done > 0 || spineActive || courseStarted || notes.some((n) => n.read > 0);
+  // Graded practice in the path's subject is evidence too (the dashboard's skill rows use the same idea).
+  const practice = practiceOf(def, ctx);
+  const started = done > 0 || spineActive || courseStarted || notes.some((n) => n.read > 0) || (practice?.value ?? 0) > 0;
   return {
     def, stages, lessons: days.length, done, mastered: days.filter((d) => isDone(daily, d.id) && ctx.masteredIds.has(d.id)).length,
     percent: days.length ? Math.round((100 * done) / days.length) : 0,
     minutes: sumMinutes(days), remainingMinutes: sumMinutes(days.filter((d) => !isDone(daily, d.id))),
     core: def.branch ? { done: coreDone, total: coreDays.length } : null,
-    levels: range.levels, levelLabel: range.label, notes, next, course, project, started,
+    levels: range.levels, levelLabel: range.label, notes, next, course, project, started, practice,
   };
 }
 

@@ -2,6 +2,7 @@
 import { validateWorkspaceFiles, VirtualFsError } from "./virtualFs";
 import { friendlyPyError } from "./pyErrors";
 import { withTimeout } from "./withTimeout";
+import { heapBytesOf } from "./pyHeap";
 
 /**
  * Python sandbox: Pyodide (CPython compiled to WebAssembly) in its own worker.
@@ -202,14 +203,14 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
       phase = "tests";
       await p.runPythonAsync(tests, { globals: ns });
     }
-    self.postMessage({ id, ok: true, stdout: out });
+    self.postMessage({ id, ok: true, stdout: out, heapBytes: heapBytesOf(p) });
   } catch (err) {
     const msg = String((err as Error).message ?? err);
     // Keep the last line (the exception) prominent; trim Pyodide's internal frames.
     const lines = friendlyPyError(msg).split("\n");
     // Line of the learner's code that raised (tracebacks name it "<exec>"), only for the code phase.
     const at = phase === "code" ? [...msg.matchAll(/File "<exec>", line (\d+)/g)].pop()?.[1] : undefined;
-    self.postMessage({ id, ok: false, phase, stdout: out, error: lines.slice(-16).join("\n").trim(), errorLine: at ? Number(at) : undefined });
+    self.postMessage({ id, ok: false, phase, stdout: out, error: lines.slice(-16).join("\n").trim(), errorLine: at ? Number(at) : undefined, heapBytes: heapBytesOf(p) });
   } finally {
     // Teardown ephemeral directory and clean sys.path.
     try {

@@ -120,10 +120,10 @@
       "id": "c1",
       "question": "The covariance of x (in metres) and y is 12. x is converted to centimetres. What happens to the covariance and to Pearson r?",
       "options": [
-        "Both unchanged",
+        "Covariance unchanged, r multiplies by 100",
         "Covariance becomes 1200, r unchanged",
-        "Both multiply by 100",
-        "Covariance unchanged, r multiplies by 100"
+        "Both unchanged",
+        "Both multiply by 100"
       ],
       "answer": 1,
       "explanation": "Covariance carries the units of x times y, so it scales by 100. Pearson divides by both standard deviations, so the units cancel and r does not change."
@@ -133,33 +133,33 @@
       "question": "y = x squared for x from -5 to 5. What is the Pearson correlation of x and y?",
       "options": [
         "1",
-        "0",
         "-1",
+        "0",
         "0.5"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The curve is symmetric, so negative and positive x give the same y and the straight-line association cancels to exactly 0, although y is a perfect function of x."
     },
     {
       "id": "c3",
       "question": "Which coefficient is more resistant to a single extreme point?",
       "options": [
-        "Pearson",
-        "Spearman",
         "Covariance",
-        "They are equally affected"
+        "They are equally affected",
+        "Pearson",
+        "Spearman"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Spearman works on ranks, so an extreme value is only the largest rank. Pearson and covariance use the actual distances from the mean, so one outlier can change them strongly."
     },
     {
       "id": "c4",
       "question": "r = 0.5 between hours studied and score. What share of the variation does a straight line account for?",
       "options": [
-        "50%",
+        "75%",
         "25%",
         "5%",
-        "75%"
+        "50%"
       ],
       "answer": 1,
       "explanation": "The share is r squared = 0.25. Reading r as a percentage overstates the strength."
@@ -169,11 +169,11 @@
       "question": "Ice cream sales and drownings correlate at 0.44 over all days but about 0 within days of similar temperature. What is the best explanation?",
       "options": [
         "Ice cream causes drownings",
-        "Temperature drives both",
         "The data are wrong",
+        "Temperature drives both",
         "Drownings cause ice cream sales"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The association disappears when temperature is held roughly constant, which points to temperature as a confounder rather than a causal link between the two."
     }
   ]

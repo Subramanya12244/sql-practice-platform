@@ -7,7 +7,7 @@ import type { Block, Check as CheckQ, Exercise } from "../../lib/daily";
 import { firstDifference, renderResultText, sameOutput } from "../../lib/daily";
 import { checkScore, completionOf, masteryOf, withCheckResult, withId, type DayRecord } from "../../lib/dailyProgress";
 import type { DayExtras } from "../../lib/daily";
-import { completeExercise, scheduleDayReview, updateDay } from "../../lib/progress";
+import { completeExercise, dayKey, scheduleDayReview, updateDay } from "../../lib/progress";
 import { classifyPyMistake } from "../../lib/mistakes";
 import { SOLUTION_LOCKED_NOTE, canRevealSolution, recordDailyCheck, trackDailyRun } from "../../lib/dailyExercise";
 import { dailyEmbedDecision } from "../../workspace/dailyPort";
@@ -402,7 +402,7 @@ export function CompletePanel({ dayId, extras, rec, nextHref, nextLabel }: { day
           {item(c.check.ok, c.check.score === null ? "Knowledge check taken (60% to pass)" : `Knowledge check: best ${Math.round(c.check.score * 100)}% (60% to pass)`)}
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          {done ? <Badge tone="success"><CheckCircle2 className="h-3 w-3" aria-hidden /> Completed {rec!.completedAt!.slice(0, 10)}</Badge> : <Button size="lg" disabled={!c.complete} onClick={complete}><CheckCircle2 className="h-5 w-5" aria-hidden /> Complete day</Button>}
+          {done ? <Badge tone="success"><CheckCircle2 className="h-3 w-3" aria-hidden /> Completed {dayKey(rec!.completedAt!)}</Badge> : <Button size="lg" disabled={!c.complete} onClick={complete}><CheckCircle2 className="h-5 w-5" aria-hidden /> Complete day</Button>}
           {!done && !c.complete && <span className="text-xs text-ink-faint">Still to do: {c.missing.join("; ")}.</span>}
           {nextHref && done && <a href={nextHref} className="font-semibold text-accent hover:underline">{nextLabel} →</a>}
         </div>
@@ -412,7 +412,7 @@ export function CompletePanel({ dayId, extras, rec, nextHref, nextLabel }: { day
         <p className="mt-1 text-sm text-ink-muted">Mastery is separate from completion. It shows how securely you know the day, and you can earn it later.</p>
         <ul className="mt-3 space-y-1.5">
           {item(m.checkOk, "Knowledge check 80% or higher")}
-          {item(m.independentPassed.done === m.independentPassed.total, `Every independent exercise passed: ${m.independentPassed.done} of ${m.independentPassed.total} (including optional ones)`)}
+          {item(m.independentPassed.done === m.independentPassed.total, `Every required independent exercise passed: ${m.independentPassed.done} of ${m.independentPassed.total}${m.bonus.total ? ` (optional stretch exercises are a bonus: ${m.bonus.done} of ${m.bonus.total})` : ""}`)}
           {item(m.revised, "Revision task done (mark it in the Daily review step)")}
         </ul>
         <ProgressBar className="mt-3" value={[m.checkOk, m.independentPassed.done === m.independentPassed.total, m.revised].filter(Boolean).length} max={3} label="Mastery" tone="secondary" />

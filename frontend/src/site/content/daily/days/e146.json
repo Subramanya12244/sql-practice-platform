@@ -121,22 +121,22 @@
       "id": "c1",
       "question": "A customer moves from DE to ES and the dimension uses type 1 for country. What happens to last year's sales to that customer in a report by country?",
       "options": [
-        "They stay under DE",
         "They appear under ES",
-        "They disappear",
-        "They are split by date"
+        "They are split by date",
+        "They stay under DE",
+        "They disappear"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Type 1 overwrites the row, so every fact joined to it now shows ES. History is lost, which is acceptable only for corrections."
     },
     {
       "id": "c2",
       "question": "In a type 2 dimension, what identifies the version of a customer that a new sale should reference?",
       "options": [
-        "The business key alone",
+        "The first row ever stored for the customer in the dimension",
         "The surrogate key of the row valid at the sale date",
         "The highest customer_id",
-        "The first row of the customer"
+        "The business key alone"
       ],
       "answer": 1,
       "explanation": "The business key matches every version. The fact needs the surrogate key of the version valid at the event (the current one for new sales)."
@@ -145,36 +145,36 @@
       "id": "c3",
       "question": "Why compare attributes with `IS DISTINCT FROM` in a type 2 load?",
       "options": [
-        "It is faster",
-        "`<>` yields NULL for NULL operands, so a change from or to NULL would be missed",
+        "It removes duplicates",
         "It sorts the rows",
-        "It removes duplicates"
+        "`<>` yields NULL for NULL operands, so a change from or to NULL would be missed",
+        "It is faster"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`NULL <> 'ES'` is not true, so a changed row could be skipped. `IS DISTINCT FROM` treats NULLs as comparable values."
     },
     {
       "id": "c4",
       "question": "What does a second run of the same type 2 load produce?",
       "options": [
-        "Another version for every customer",
         "No new rows, because nothing changed",
+        "Duplicate current rows",
         "An error",
-        "Duplicate current rows"
+        "Another version for every customer in the table"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Only changed or new customers get a new row, so the same input twice is idempotent. This is a property to test."
     },
     {
       "id": "c5",
       "question": "Which condition selects the version valid on a date `d` with half-open periods?",
       "options": [
-        "`valid_from < d AND valid_to > d`",
-        "`valid_from <= d AND (valid_to IS NULL OR d < valid_to)`",
+        "`valid_from < d AND valid_to > d AND valid_to IS NOT NULL`",
         "`is_current = true`",
-        "`valid_from = d`"
+        "`valid_from = d`",
+        "`valid_from <= d AND (valid_to IS NULL OR d < valid_to)`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The start is inclusive, the end exclusive and the current row has NULL as its end. `is_current` gives only the latest version."
     }
   ]

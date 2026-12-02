@@ -4,7 +4,7 @@ import { BarChart3, Clock, Flame, Target, Timer, Trophy } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, ProgressBar, SectionHeader, Skeleton, StatCard } from "../components/ui";
 import { Seo } from "../lib/seo";
-import { today, useProgress } from "../lib/progress";
+import { STREAK_RULE, longestStreakOf, streakOf, today, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { dueQuestions } from "../lib/insights";
 import { formatDuration } from "../lib/solveSessions";
@@ -56,14 +56,16 @@ function Heatmap({ sessions }: { sessions: ReturnType<typeof useProgress>["sessi
   const t = today();
   const list = sessions ?? [];
   const h = useMemo(() => heatmap(list, t, 26), [list, t]);
-  const st = useMemo(() => streaks(list, t), [list, t]);
+  const { activeDays } = useProgress();
+  // The streak is the one shared by every page (every learning action); "days practised" stays specific to timed sessions.
+  const st = useMemo(() => ({ current: streakOf(activeDays, t, STREAK_RULE), longest: longestStreakOf(activeDays, STREAK_RULE), activeDays: streaks(list, t).activeDays }), [activeDays, list, t]);
   const weeks = useMemo(() => weeklySeconds(list, t, 8), [list, t]);
   const maxW = Math.max(1, ...weeks.map((w) => w.sec));
   return (
     <Card pad="md" as="section" aria-label="Practice activity">
       <div className="grid gap-3 sm:grid-cols-4">
         <StatCard label="Practice time" value={hours(h.total)} hint="last 26 weeks" icon={Clock} />
-        <StatCard label="Current streak" value={`${st.current} day${st.current === 1 ? "" : "s"}`} hint="through today" icon={Flame} />
+        <StatCard label="Current streak" value={`${st.current} day${st.current === 1 ? "" : "s"}`} hint="any learning action, through today" icon={Flame} />
         <StatCard label="Longest streak" value={`${st.longest} day${st.longest === 1 ? "" : "s"}`} icon={Trophy} />
         <StatCard label="Days practised" value={st.activeDays} hint="days with a timed session" icon={Target} />
       </div>

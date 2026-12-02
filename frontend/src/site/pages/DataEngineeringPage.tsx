@@ -37,7 +37,7 @@ export function DataEngineeringPage() {
     <Container>
       <Seo
         title="Data Engineering Learning Tracks — Python, ETL, Warehousing, Spark, Airflow, dbt, Cloud"
-        description="Free data engineering learning tracks: Python, ETL/ELT, data warehousing, Apache Spark, Airflow, dbt and cloud, with diagrams, mind maps, exercises and projects."
+        description="Free data engineering learning tracks: Python, ETL/ELT, data warehousing, Apache Spark, Airflow, dbt and cloud, with diagrams, mind maps, self-check questions and guided projects."
         path="/data-engineering"
         jsonLd={[
           breadcrumbs([{ name: "Home", path: "/" }, { name: "Data engineering", path: "/data-engineering" }]),
@@ -51,7 +51,7 @@ export function DataEngineeringPage() {
       <PageHeader
         eyebrow="Data engineering"
         title="Learning tracks"
-        intro="From Python and SQL to pipelines, warehouses, distributed processing and orchestration. Every topic has notes, diagrams, exercises and interview questions; every track has a mind map, flashcards and projects."
+        intro="From Python and SQL to pipelines, warehouses, distributed processing and orchestration. Every topic has notes, diagrams, self-check questions and interview questions; every track has a mind map, flashcards and projects. Python topics link to runnable problems; Spark, Airflow, dbt and cloud topics link to guided projects, because those tools cannot run in a browser tab."
       />
 
       {/* ── Conceptual Learning Progression Roadmap ── */}

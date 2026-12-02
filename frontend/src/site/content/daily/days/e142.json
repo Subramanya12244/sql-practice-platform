@@ -113,34 +113,34 @@
       "id": "c1",
       "question": "Which query is typical OLTP work?",
       "options": [
-        "Total revenue by country over three years",
-        "Set the status of order 7 to shipped",
         "Average basket size by month for all customers",
-        "Count refunds per product category"
+        "Count refunds per product category",
+        "Set the status of order 7 to shipped",
+        "Total revenue by country over three years"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "OLTP touches a few rows found by key and changes current state. The other three scan and aggregate many rows, which is analytical work."
     },
     {
       "id": "c2",
       "question": "A report sums one column across 100 million rows of a 30-column table. Which layout reads less data?",
       "options": [
-        "Row store, because each row is contiguous",
         "Column store, because only the needed column is read",
+        "Row store, because each row is contiguous and read in one pass",
         "Both read the same amount",
         "Neither; indexes are required"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A column store reads the single column and skips the other 29, and that column also compresses well. A row store must read every row in full."
     },
     {
       "id": "c3",
       "question": "What distinguishes a data warehouse from a large copy of the shop's operational database?",
       "options": [
-        "Its size",
+        "It never receives new data",
         "Integration of sources, kept history and a schema designed for analysis",
         "The SQL dialect",
-        "It never receives new data"
+        "Its size"
       ],
       "answer": 1,
       "explanation": "Size and SQL do not decide it. A warehouse integrates several sources, keeps history and uses an analytical schema. A big copy of OLTP tables is still an OLTP schema. Warehouses are loaded regularly, not frozen."
@@ -149,24 +149,24 @@
       "id": "c4",
       "question": "What is a data mart?",
       "options": [
-        "A faster name for a warehouse",
         "A subject-focused subset or summary prepared for one team",
-        "A backup of the source database",
-        "A column store file format"
+        "A column store file format",
+        "A backup of the source database kept for disaster recovery",
+        "A faster name for a warehouse"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A mart serves one subject area, such as sales, with only the tables and metrics that team needs. It is usually built from the warehouse. It is not a backup, a file format or just another name for a warehouse."
     },
     {
       "id": "c5",
       "question": "What does the final query in Example 4 show in its `differences` column, and what does it mean?",
       "options": [
-        "0, so the wide table gives the same totals as the normalised join",
-        "1, so the tables differ",
+        "The number of countries",
         "NULL, so nothing was compared",
-        "The number of countries"
+        "1, so the tables differ",
+        "0, so the wide table gives the same totals as the normalised join"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The EXCEPT query returns any country total present in the join result but not in the wide table. Zero rows means the two results are identical, so the wide table carries the same facts."
     }
   ],

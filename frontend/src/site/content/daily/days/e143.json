@@ -114,24 +114,24 @@
       "id": "c1",
       "question": "Ana moves city. In a flat table her city is stored on 12 order rows and you update 11 of them. What is this problem called and what does a report show?",
       "options": [
-        "An insert anomaly; the report fails with an error",
-        "An update anomaly; Ana appears in two cities and a report by city is wrong without any error",
+        "No problem; the database picks the latest",
         "A delete anomaly; Ana disappears",
-        "No problem; the database picks the latest"
+        "An update anomaly; Ana appears in two cities and a report by city is wrong without any error",
+        "An insert anomaly; the report fails with an error"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Duplicated facts can be changed in some places and not others. The database does not know the rows are related, so no error occurs and results by city silently double count Ana."
     },
     {
       "id": "c2",
       "question": "A table has the composite key (order_id, product), and the column product_price depends only on product. Which normal form does this violate?",
       "options": [
-        "First normal form",
         "Second normal form: a column depends on part of the key",
-        "Third normal form only",
-        "None; composite keys are not allowed in 3NF"
+        "None; composite keys are not allowed in 3NF",
+        "First normal form",
+        "Third normal form only, because the price depends on a non-key column"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A column that depends on only part of a composite key is a partial dependency, which breaks 2NF. 1NF is about atomic values. 3NF concerns dependencies between non-key columns."
     },
     {
@@ -139,35 +139,35 @@
       "question": "Why does a many-to-many relationship between orders and products need a third table?",
       "options": [
         "SQL cannot join two tables directly",
-        "A column cannot hold a list without breaking 1NF, so a junction table stores one row per pair",
+        "It makes queries faster",
         "Foreign keys only work with three tables",
-        "It makes queries faster"
+        "A column cannot hold a list without breaking 1NF, so a junction table stores one row per pair"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Putting a list of product ids into an order row breaks atomic values. The junction table has one row per order and product pair, with a composite primary key, and holds attributes of the pair such as quantity."
     },
     {
       "id": "c4",
       "question": "After a decomposition, both EXCEPT queries (flat minus joined, joined minus flat) return 0 rows. What does that show?",
       "options": [
-        "The decomposition is lossless: joining the pieces rebuilds exactly the original rows",
         "The new tables are empty",
+        "The decomposition is lossless: joining the pieces rebuilds exactly the original rows",
         "The foreign keys are valid",
         "The tables are in 3NF"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Two empty differences mean the two row sets are equal. That proves nothing was lost or invented. It does not say whether the tables are in 3NF, nor whether the keys are right."
     },
     {
       "id": "c5",
       "question": "A warehouse stores customer city on every sales row. Is that a design mistake?",
       "options": [
-        "Yes, always; every schema must be in 3NF",
         "Not necessarily: analytical schemas denormalise on purpose because the pipeline rebuilds them and joins are expensive at scale",
-        "Yes, because it breaks 1NF",
-        "No, because cities never change"
+        "No, because cities never change",
+        "Yes, always; every schema must be in 3NF",
+        "Yes, because it breaks 1NF"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Normalisation protects an operational system that is edited row by row. A warehouse is loaded by pipelines and read in large scans, so copying descriptive attributes to avoid joins is a deliberate trade. Duplication of this kind does not break 1NF."
     }
   ],

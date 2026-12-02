@@ -121,57 +121,57 @@
       "id": "c1",
       "question": "What is the main cost of a snowflake schema compared with a star?",
       "options": [
-        "Larger fact tables",
         "More joins in every query that needs the normalised attributes",
-        "Loss of surrogate keys",
-        "It cannot be queried with SQL"
+        "Larger fact tables",
+        "It cannot be queried with SQL, because its tables are linked by several foreign keys",
+        "Loss of surrogate keys"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Normalising a dimension spreads it across tables, so queries join more. The storage saving is small because dimensions are small relative to facts."
     },
     {
       "id": "c2",
       "question": "Why does a surrogate key help when a product code is reused by a different product?",
       "options": [
+        "It makes the code longer",
         "It prevents reuse",
-        "The old and new products are different dimension rows with different keys, so old facts stay with the old product",
         "It encrypts the code",
-        "It makes the code longer"
+        "The old and new products are different dimension rows with different keys, so old facts stay with the old product"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Facts store the surrogate key, which never changes or repeats. Joining on the reused business key would mix the two products."
     },
     {
       "id": "c3",
       "question": "Product 1 has 7 sale lines and 2 return lines. What does joining `fact_sales` to `fact_returns` on `product_key` produce for that product?",
       "options": [
-        "9 rows",
-        "14 rows",
+        "9 rows, one per sale line plus one per return line",
         "2 rows",
+        "14 rows",
         "7 rows"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Each sale line matches both return lines: 7 × 2 = 14 rows, inflating any sum. Aggregate each fact first and drill across."
     },
     {
       "id": "c4",
       "question": "What is an unknown member for?",
       "options": [
-        "To store deleted customers",
-        "To give facts with a missing or late dimension value a valid key so they are kept and visible",
+        "To replace surrogate keys",
         "To speed up joins",
-        "To replace surrogate keys"
+        "To store deleted customers",
+        "To give facts with a missing or late dimension value a valid key so they are kept and visible"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A reserved row such as key 0 avoids NULL foreign keys, which would drop rows from inner joins and hide the problem."
     },
     {
       "id": "c5",
       "question": "What makes a dimension conformed?",
       "options": [
-        "It is small",
-        "It is shared by several fact tables with the same keys and meaning",
         "It has a snowflake",
+        "It is shared by several fact tables with the same keys and meaning",
+        "It is small",
         "It has no business key"
       ],
       "answer": 1,

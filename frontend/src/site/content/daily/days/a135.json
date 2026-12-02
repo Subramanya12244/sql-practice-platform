@@ -131,12 +131,12 @@
       "id": "c1",
       "question": "A user belongs to two RLS roles, one allowing UK and one allowing Germany. What does the user see?",
       "options": [
-        "Nothing, because the filters contradict each other",
-        "UK and Germany rows together",
+        "All rows",
         "Only the first role",
-        "All rows"
+        "UK and Germany rows together",
+        "Nothing, because the filters contradict each other"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Roles are additive: the user sees the union of rows allowed by each role. A narrower view needs the user removed from a role."
     },
     {
@@ -145,8 +145,8 @@
       "options": [
         "An error page",
         "The report with the old data from the last successful refresh",
-        "An empty report",
-        "Live data"
+        "Live data",
+        "An empty report"
       ],
       "answer": 1,
       "explanation": "An import-mode model keeps the data of the last successful load, so the report opens normally but is stale. The failure is visible in the refresh history, which is why a Last Refresh text helps."
@@ -155,12 +155,12 @@
       "id": "c3",
       "question": "Which tool actually restricts the rows a viewer can reach?",
       "options": [
-        "A hidden page",
-        "A page-level filter",
         "A role with a DAX table filter (RLS)",
-        "A bookmark"
+        "A hidden page",
+        "A bookmark",
+        "A page-level filter applied to every visual on the page"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "Pages, filters and bookmarks only change the view, and a reader can change them. RLS filters are applied by the model to the user's queries."
     },
     {
@@ -168,11 +168,11 @@
       "question": "Why is an on-premises data gateway needed for an on-premises SQL Server source?",
       "options": [
         "To compress the data",
-        "Because the cloud service cannot reach a private network by itself",
         "To define roles",
-        "To publish the report"
+        "To publish the report",
+        "Because the cloud service cannot reach a private network by itself"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The gateway is software inside the network that carries refresh queries between the Service and the private source. Without it, scheduled refresh fails."
     },
     {
@@ -180,11 +180,11 @@
       "question": "In dynamic RLS, what does a user who is missing from the UserSecurity table see?",
       "options": [
         "All rows",
+        "An error only in Desktop",
         "No rows",
-        "A random country",
-        "An error only in Desktop"
+        "A random country"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "With no matching entry the allowed set is empty, so the filter on Customers keeps no rows and measures return blank. That is the safe default."
     }
   ],

@@ -11,6 +11,7 @@ import { guideFaq } from "../lib/frontmatter";
 import { NOTE_CATEGORIES, headings } from "../lib/learning";
 import { markNoteRead, recordVisit, useProgress } from "../lib/progress";
 import { noteStatus } from "../lib/noteStatus";
+import { practiceLinks } from "../lib/notePractice";
 
 // The rule lives in lib/noteStatus.ts so the Learn hub shows the same status; re-exported for existing imports.
 export { noteStatus };
@@ -124,6 +125,7 @@ export function NotePage() {
   const patterns = n.patterns.map((s) => data.patterns?.find((p) => p.slug === s)).filter((x) => x !== undefined);
   const guides = n.guides.map((s) => data.guides?.find((g) => g.slug === s)).filter((x) => x !== undefined);
   const questions = n.questions.map((num) => data.index.find((q) => q.number === num)).filter((x) => x !== undefined);
+  const hands = practiceLinks(n, data.projects ?? [], data.exercises ?? []);
   const inCat = all.filter((x) => x.category === n.category);
   const pos = inCat.findIndex((x) => x.slug === n.slug);
   const prev = inCat[pos - 1];
@@ -212,6 +214,20 @@ export function NotePage() {
               </Link>
             )}
           </div>
+
+          {hands.length > 0 && (
+            <section aria-labelledby="hands-on" className="mt-6 rounded-card border border-surface-border bg-surface-raised p-4">
+              <h2 id="hands-on" className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Hands-on practice</h2>
+              <ul className="mt-2 space-y-1 text-sm">
+                {hands.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="font-medium text-accent hover:underline">{l.title}</Link>
+                    <span className="ml-2 text-xs text-ink-muted">{l.kind}{l.meta ? ` · ${l.meta}` : ""}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <nav className="mt-8 flex justify-between gap-4 text-sm" aria-label="Notes in this category">
             {prev ? <Link to={`/notes/${prev.slug}`} className="inline-flex items-center gap-1 text-accent hover:underline"><ChevronLeft className="h-4 w-4" aria-hidden /> {prev.title}</Link> : <span />}

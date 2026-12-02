@@ -129,22 +129,22 @@
       "id": "c1",
       "question": "Which is NOT part of a complete metric definition?",
       "options": [
-        "Numerator",
         "Time window",
         "Chart colour",
-        "Filters"
+        "Filters and exclusions",
+        "Numerator"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "A definition needs the numerator, the denominator if a ratio, the window, the grain and the filters. Colour belongs to presentation."
     },
     {
       "id": "c2",
       "question": "Orders = customers x orders per customer. Customers 40 and orders per customer 10 in both years, units per order from 1.8 to 3.0. Which driver explains revenue growth?",
       "options": [
-        "Customers",
+        "None",
         "Orders per customer",
         "Units per order",
-        "None"
+        "Customers"
       ],
       "answer": 2,
       "explanation": "Customers and orders per customer are unchanged, so the revenue change comes from the basket: units per order (with price per unit a tiny part)."
@@ -153,24 +153,24 @@
       "id": "c3",
       "question": "An indicator has correlation 0.62 with this month's revenue and -0.24 with next month's. What do you conclude?",
       "options": [
-        "It is a strong leading indicator",
-        "It moves with the same month; it is not shown to lead",
+        "It is a strong leading indicator of next month's revenue",
+        "It is a vanity metric",
         "It predicts next month well",
-        "It is a vanity metric"
+        "It moves with the same month; it is not shown to lead"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A leading indicator should relate to the later outcome. Here the relationship is concurrent, and with twelve points even that is weak evidence."
     },
     {
       "id": "c4",
       "question": "Which metric is most clearly a vanity metric?",
       "options": [
-        "Monthly active customers",
         "Cumulative registered users",
-        "Repeat purchase rate",
-        "Orders per active customer"
+        "Monthly active customers",
+        "Orders per active customer per month",
+        "Repeat purchase rate"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A cumulative count can only rise, so it flatters whatever happens and rarely guides a decision. The others can fall and tie to actions."
     },
     {
@@ -179,8 +179,8 @@
       "options": [
         "It changes the total change",
         "The split between drivers depends on the order when several change together",
-        "It sets the target",
-        "It is needed for correlation"
+        "It is needed for correlation",
+        "It sets the target"
       ],
       "answer": 1,
       "explanation": "The total change is the same, but the joint effect of drivers changing together is assigned to whichever is substituted later, so the order affects the split."

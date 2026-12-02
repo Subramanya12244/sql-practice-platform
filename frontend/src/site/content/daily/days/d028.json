@@ -116,34 +116,34 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nimport re\nprint(re.match(r\"\\d+\", \"ab12\"))\n```",
       "options": [
-        "12",
         "None",
         "ab12",
+        "12",
         "An error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`re.match` tests only the start of the text, which is `a`, not a digit, so there is no match and `None` is returned. `re.search` would find `12`."
     },
     {
       "id": "c2",
       "question": "What does this print?\n\n```python\nimport re\nprint(re.findall(r\"<.+?>\", \"<a><b>\"))\n```",
       "options": [
-        "['<a><b>']",
-        "['<a>', '<b>']",
         "['a', 'b']",
-        "[]"
+        "[]",
+        "['<a>', '<b>']",
+        "['<a><b>'] (one match)"
       ],
-      "answer": 1,
-      "explanation": "The lazy `.+?` stops at the first `>`, so each tag is a separate match. The greedy `.+` would take everything from the first `<` to the last `>` and return the single string in the first option."
+      "answer": 2,
+      "explanation": "The lazy `.+?` stops at the first `>`, so each tag is a separate match. The greedy `.+` would take everything from the first `<` to the last `>` and return the single string `'<a><b>'`."
     },
     {
       "id": "c3",
       "question": "Which call validates that the whole string is a 4-digit code?",
       "options": [
-        "re.search(r\"\\d{4}\", s)",
-        "re.fullmatch(r\"\\d{4}\", s)",
         "re.findall(r\"\\d{4}\", s)",
-        "re.match(r\"\\d+\", s)"
+        "re.fullmatch(r\"\\d{4}\", s)",
+        "re.match(r\"\\d+\", s)",
+        "re.search(r\"\\d{4}\", s, re.I)"
       ],
       "answer": 1,
       "explanation": "`fullmatch` requires the entire string to fit the pattern. `search` accepts `abc1234xyz` because it finds four digits inside, and `match` with `+` accepts any number of digits."
@@ -152,24 +152,24 @@
       "id": "c4",
       "question": "What does this print?\n\n```python\nimport re\nprint(re.sub(r\"(\\w+)@(\\w+)\", r\"\\2 at \\1\", \"ana@shop\"))\n```",
       "options": [
-        "shop at ana",
-        "ana at shop",
         "\\2 at \\1",
-        "ana@shop"
+        "ana@shop",
+        "shop at ana",
+        "ana at shop"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "`\\1` is the first captured group (`ana`) and `\\2` the second (`shop`), so the replacement swaps them into `shop at ana`."
     },
     {
       "id": "c5",
       "question": "Why is the pattern `\"\\d+\"` (not raw) risky in a normal string?",
       "options": [
-        "Backslash sequences are processed by Python first; raw strings avoid that",
         "Raw strings are faster",
+        "It would match only one digit",
         "\\d is not a valid regex",
-        "It would match only one digit"
+        "Backslash sequences are processed by Python first; raw strings avoid that"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Python reads escapes in normal strings before the regex engine sees them: `\"\\b\"` is a backspace, and unknown ones like `\"\\d\"` trigger a warning. The `r` prefix passes the text through unchanged."
     },
     {
@@ -177,8 +177,8 @@
       "question": "`m = re.search(r\"x\", \"abc\")` then `m.group()` raises an error. Why?",
       "options": [
         "search returned None, which has no group method",
-        "group needs an argument",
         "search always raises an error",
+        "group needs an argument",
         "The pattern is invalid"
       ],
       "answer": 0,

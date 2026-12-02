@@ -116,35 +116,35 @@
       "question": "What does this program print?\n\n```python\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"a\\nb\\n\")\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"c\\n\")\nprint(open(\"t.txt\").read().count(\"\\n\"))\n```",
       "options": [
         "3",
-        "2",
         "1",
+        "2",
         "0"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "The second `open` with mode `\"w\"` empties the file before writing, so only `c\\n` remains and it holds one newline. A count of 3 would need append mode `\"a\"`."
     },
     {
       "id": "c2",
       "question": "A file has the content `x\\ny\\n`. What does this print?\n\n```python\nwith open(\"f.txt\") as f:\n    f.read()\n    print(repr(f.read()))\n```",
       "options": [
-        "'x\\ny\\n'",
-        "''",
         "None",
-        "'y\\n'"
+        "'x\\ny\\n'",
+        "'y\\n'",
+        "''"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The first `read()` consumes the file and leaves the position at the end, so the second returns an empty string. The file does not rewind by itself, and `read()` never returns `None`."
     },
     {
       "id": "c3",
       "question": "Why prefer `for line in f` to `f.readlines()` for a 20 GB log file?",
       "options": [
-        "It reads one line at a time instead of loading every line into memory",
-        "It converts the lines to numbers",
         "It closes the file automatically",
-        "It removes the newline characters"
+        "It removes the newline characters",
+        "It reads one line at a time instead of loading every line into memory",
+        "It converts the lines to numbers"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Iterating the file object streams lines, so memory use stays small. `readlines()` builds a list of every line. Neither closes the file (that is the job of `with`), and both keep the newline characters."
     },
     {
@@ -153,8 +153,8 @@
       "options": [
         "sales_2026.csv",
         "sales_2026",
-        "csv",
-        "raw"
+        "raw",
+        "csv"
       ],
       "answer": 1,
       "explanation": "The stem is the file name without its final suffix, `sales_2026`. `sales_2026.csv` is the name, `.csv` (with the dot) is the suffix and `raw` is the parent folder's name."
@@ -175,12 +175,12 @@
       "id": "c6",
       "question": "Text saved as UTF-8 contains `café`. It is read with `encoding=\"latin-1\"`. What is the most likely result?",
       "options": [
+        "An empty string",
         "Garbled text such as `cafÃ©`",
-        "The same text, `café`",
         "A FileNotFoundError",
-        "An empty string"
+        "The same text, `café`"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Latin-1 accepts any byte, so no error is raised, but the two bytes of the UTF-8 `é` are shown as two separate characters. The text is therefore wrong without any warning, which is why the encoding must match the one used for writing."
     }
   ]

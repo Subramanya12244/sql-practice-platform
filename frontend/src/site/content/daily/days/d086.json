@@ -112,48 +112,48 @@
       "id": "c1",
       "question": "The values are 1, 2, 3, 4, 100. Which statement is true?",
       "options": [
-        "Mean 22, median 3",
-        "Mean 3, median 22",
+        "Mean 3, median 3",
         "Mean 22, median 22",
-        "Mean 3, median 3"
+        "Mean 22, median 3",
+        "Mean 3, median 22"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The sum is 110 and there are 5 values, so the mean is 22. The middle sorted value is 3. The mean is pulled up by 100, the median is not."
     },
     {
       "id": "c2",
       "question": "`np.percentile([10, 20, 30, 40, 100], 90)` returns what?",
       "options": [
-        "40",
-        "76.0",
+        "90",
         "100",
-        "90"
+        "40.0 (nearest value)",
+        "76.0"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The position is (5 - 1) * 0.9 = 3.6, between 40 and 100: 40 + 0.6 * 60 = 76. Taking the nearest value (40 or 100) ignores the interpolation that NumPy uses."
     },
     {
       "id": "c3",
       "question": "Which summary of a categorical column such as payment method is meaningful?",
       "options": [
-        "Mean",
-        "Median",
         "Mode",
-        "90th percentile"
+        "Mean",
+        "90th percentile",
+        "Median"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "Only the mode (most frequent value) needs no arithmetic or ordering of the values. Mean and percentiles need numbers; the median needs an order."
     },
     {
       "id": "c4",
       "question": "A column has mean 120 and median 45. What does this suggest?",
       "options": [
+        "A typing error in every row",
         "A long tail of large values",
         "Symmetric data",
-        "Many missing values",
-        "A typing error in every row"
+        "Many missing values"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A mean far above the median is the classic sign of right skew: a few large values pull the mean up. Symmetric data has mean close to median. Missing values are skipped by both."
     },
     {
@@ -161,11 +161,11 @@
       "question": "You find one amount of 100000 where all others are below 500. What is the right first step?",
       "options": [
         "Delete it",
-        "Investigate whether it is an error or a real order",
         "Replace it with the mean",
+        "Investigate whether it is an error or a real order",
         "Use only the mean from now on"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Decide on the cause first: an error should be corrected or rejected with a note, and a real order should be kept and handled with a robust summary. Deleting or replacing it without knowing changes the totals."
     }
   ],

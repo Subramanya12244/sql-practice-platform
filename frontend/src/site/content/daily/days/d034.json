@@ -102,22 +102,22 @@
       "id": "c1",
       "question": "Your teammate runs `SELECT product_name FROM products LIMIT 3;` and asks for 'the first three products'. What is the accurate description of the result?",
       "options": [
-        "The three products with the lowest product_id",
-        "Three products in no guaranteed order, because there is no ORDER BY",
         "The three products whose names come first alphabetically",
-        "An error, because LIMIT needs ORDER BY"
+        "The three products with the lowest product_id",
+        "An error, because LIMIT needs ORDER BY",
+        "Three products in no guaranteed order, because there is no ORDER BY"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "LIMIT only cuts the result after any sort has been applied. With no ORDER BY, PostgreSQL is free to return any three rows, and the choice may change. The query is valid, so there is no error, and neither id nor alphabetical order is implied."
     },
     {
       "id": "c2",
       "question": "What does `ORDER BY unit_price DESC, product_name` do?",
       "options": [
-        "Sorts both columns from high to low",
+        "Sorts by price from high to low and ignores product_name",
         "Sorts by price from high to low, and by name from A to Z inside groups of equal prices",
-        "Sorts by name first and price second",
-        "Sorts by price from high to low and ignores product_name"
+        "Sorts both columns from high to low",
+        "Sorts by name first and price second"
       ],
       "answer": 1,
       "explanation": "Each sort column has its own direction, and DESC applies only to the column right before it. Later columns are consulted only for rows that are tied on the earlier ones, so product_name breaks ties between equal prices in ascending (A to Z) order."
@@ -126,10 +126,10 @@
       "id": "c3",
       "question": "There are 15 orders with a NULL `shipped_date`. What is the first row of `SELECT order_id, shipped_date FROM orders ORDER BY shipped_date DESC;` in PostgreSQL?",
       "options": [
-        "The order with the latest real shipped date",
+        "The query fails because NULL cannot be sorted",
         "The order with the earliest real shipped date",
         "A row where shipped_date is NULL, because NULL counts as the largest value",
-        "The query fails because NULL cannot be sorted"
+        "The order with the latest real shipped date"
       ],
       "answer": 2,
       "explanation": "PostgreSQL treats NULL as larger than any value, so in descending order the 15 unshipped orders come first. Adding NULLS LAST puts the latest real date on top. Sorting NULLs is allowed, so the query does not fail."
@@ -137,27 +137,27 @@
     {
       "id": "c4",
       "question": "A page size of 10 is used and the page number is 4. Which clause returns that page?",
-      "options": ["LIMIT 10 OFFSET 30", "LIMIT 10 OFFSET 40", "LIMIT 40 OFFSET 10", "LIMIT 4 OFFSET 10"],
-      "answer": 0,
+      "options": ["LIMIT 10 OFFSET 40", "LIMIT 10 OFFSET 30", "LIMIT 40 OFFSET 10", "LIMIT 4 OFFSET 10"],
+      "answer": 1,
       "explanation": "The offset is the number of rows on the earlier pages: (page - 1) * page size = 3 * 10 = 30. OFFSET 40 would be page 5, and swapping the numbers or using the page number as the limit returns a different number of rows."
     },
     {
       "id": "c5",
       "question": "`SELECT DISTINCT ship_via, ship_country FROM orders;` returns 6 rows for the countries Germany and France. What would `SELECT DISTINCT ship_country FROM orders WHERE ship_country IN ('Germany', 'France');` return?",
-      "options": ["6 rows", "3 rows", "2 rows", "100 rows"],
-      "answer": 2,
+      "options": ["100 rows", "6 rows", "3 rows", "2 rows"],
+      "answer": 3,
       "explanation": "DISTINCT works on the whole select list. With only ship_country selected, there are just two distinct values, Germany and France. The 6 rows came from three shippers times two countries. 100 would be the row count without DISTINCT in the whole table, not for these two countries."
     },
     {
       "id": "c6",
       "question": "What does `SELECT DISTINCT employee_id FROM orders;` do with the order that has a NULL `employee_id`?",
       "options": [
-        "Drops it, because NULL is not a value",
-        "Returns it as one row containing NULL",
         "Fails with an error",
-        "Returns one NULL row for every order with a NULL employee"
+        "Returns one NULL row for every order with a NULL employee",
+        "Returns it as one row containing NULL",
+        "Drops it, because NULL is not a value"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "DISTINCT treats NULLs as equal to each other, so all NULLs collapse into a single row. It does not drop them and does not repeat them. (In a WHERE comparison, by contrast, NULL equals nothing, not even NULL.)"
     }
   ]

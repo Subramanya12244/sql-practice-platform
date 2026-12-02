@@ -127,12 +127,12 @@
       "id": "c1",
       "question": "A container started without a volume is removed with docker rm and recreated. What happened to its database files?",
       "options": [
-        "They survive in the image",
+        "They are kept as a backup",
+        "They move to the host automatically when the container stops",
         "They are lost with the container's own file system",
-        "They move to the host automatically",
-        "They are kept as a backup"
+        "They survive in the image"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The container's writable layer is deleted with the container; images are read-only. Only a mounted volume or bind mount keeps data."
     },
     {
@@ -151,19 +151,19 @@
       "id": "c3",
       "question": "What does the official postgres image do when POSTGRES_PASSWORD is not set (and no trust setting is given)?",
       "options": [
-        "Uses an empty password",
         "Refuses to start and logs an error",
-        "Generates a random password",
-        "Starts without a database"
+        "Starts without a database",
+        "Generates a random password and prints it in the log",
+        "Uses an empty password"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The image stops at initialisation and prints a message naming the variable. It never invents a password."
     },
     {
       "id": "c4",
       "question": "What does validate_compose report for services with the same host port, such as 5432:5432 in two services?",
       "options": [
-        "Nothing, containers have separate networks",
+        "Nothing, because containers have separate networks and each can use port 5432 on the host",
         "A conflict, because a host port can be published by only one service",
         "That the volume is undeclared",
         "That the image is unpinned"
@@ -175,12 +175,12 @@
       "id": "c5",
       "question": "Which statement about docker compose down is true?",
       "options": [
+        "It deletes the images",
+        "It only stops containers and keeps them, along with the network and volumes",
         "It deletes named volumes by default",
-        "It removes containers and the network but keeps named volumes",
-        "It only stops containers and keeps them",
-        "It deletes the images"
+        "It removes containers and the network but keeps named volumes"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "down removes containers and networks; named volumes are deleted only with -v. Stopping without removing is what docker compose stop does."
     }
   ]

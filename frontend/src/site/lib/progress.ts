@@ -7,6 +7,10 @@ import { applyMistake, applySolved, applyUnderstood, type MistakeInput } from ".
 import { mergeProgress, mockToRow, progressToRows, progressToState } from "./account";
 import { summarizeProgress, validateProgress, type ProgressSummary } from "./progressValidate";
 import { noteNewerVersion, noteStorageFailure, noteStorageRecovered, noteUnreadable } from "./syncNotices";
+import { STREAK_RULE, browserOffsetMin, dayKey, setDayOffset, streakOf } from "./learnerDay";
+
+// The learner's day and the one streak rule live in learnerDay.ts; they are exported from here for the rest of the app.
+export { STREAK_RULE, dayKey, longestStreakOf, streakOf } from "./learnerDay";
 
 /** Per-visitor progress, kept in localStorage. Every access is guarded: storage may be unavailable. */
 
@@ -76,6 +80,11 @@ export interface Progress {
   mistakes?: Record<string, import("./mistakes").Mistake>;
   /** Daily Learning: chosen path and one record per day id. See lib/dailyProgress.ts. */
   daily?: import("./dailyProgress").DailyState;
+  /**
+   * The learner's UTC offset in minutes east of UTC (IST = 330), captured on the first write and editable in Settings.
+   * It fixes which calendar day an action belongs to (see lib/learnerDay.ts). Older records have none: the browser's offset is used.
+   */
+  tzOffsetMin?: number;
 }
 
 /** Receives every change so a signed-in account can mirror it; null when anonymous. */
@@ -161,6 +170,7 @@ function read(): Progress {
     if (validateProgress(parsed) === null) {
       const p = parsed as Progress;
       current = migrateProgress({ ...EMPTY, ...p, migrations: p.migrations ?? [] });
+      setDayOffset(current.tzOffsetMin ?? null);
     } else {
       const key = keepBackup(raw);
       if (!key) writeBlocked = true;
@@ -175,6 +185,9 @@ function read(): Progress {
 }
 
 function write(next: Progress) {
+  // The first write of a record fixes the learner's offset (an old record gets it now; stored dates are not touched).
+  if (next.tzOffsetMin === undefined && next !== EMPTY) next = { ...next, tzOffsetMin: browserOffsetMin() };
+  setDayOffset(next.tzOffsetMin ?? null);
   current = next;
   if (!writeBlocked) {
     try {
@@ -187,8 +200,17 @@ function write(next: Progress) {
   listeners.forEach((l) => l());
 }
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** Today's date key: the learner's local calendar day (see dayKey). */
+export const today = () => dayKey(new Date());
 
+/** Change the learner's day boundary (minutes east of UTC). Stored historical dates are not rewritten. */
+export function setTimezoneOffset(min: number) {
+  const m = Math.max(-14 * 60, Math.min(14 * 60, Math.round(min)));
+  write({ ...read(), tzOffsetMin: m });
+  sink?.state(current);
+}
+
+/** Add a day key to the active days (sorted, last 400 kept). */
 function addDay(days: string[], day: string): string[] {
   return days.includes(day) ? days : [...days, day].sort().slice(-400);
 }
@@ -217,7 +239,8 @@ export function recordAttempt(num: number, sql: string, correct: boolean, errorK
   write({
     ...p,
     questions: { ...p.questions, [num]: q },
-    ...(correct ? bump(p) : { activeDays: p.activeDays }),
+    // The first solve is the piece of work; re-submitting a solved question keeps the day active but is not counted again.
+    ...(correct ? bump(p, firstSolve) : { activeDays: p.activeDays }),
     // A wrong submit schedules a revision tomorrow; the first solve is scheduled by speed.
     // Later correct submits outside the review queue don't move an existing schedule.
     ...(!correct || firstSolve ? { revision: { ...p.revision, [`sql:${num}`]: nextRevision(p.revision?.[`sql:${num}`], sqlOutcome(num, correct, firstSolve, q.solveSec, prev.hintLevel, prev.attempts + 1)) } } : {}),
@@ -286,7 +309,7 @@ export function setMistakeUnderstood(ref: string, on: boolean) {
 export function recordSession(session: SolveSession) {
   const p = read();
   if (p.sessions?.some((x) => x.id === session.id)) return;
-  write({ ...p, sessions: mergeSessions(p.sessions, [session]), activeDays: addDay(p.activeDays, session.endedAt.slice(0, 10)) });
+  write({ ...p, sessions: mergeSessions(p.sessions, [session]), activeDays: addDay(p.activeDays, dayKey(session.endedAt)) });
   sink?.state(current);
 }
 
@@ -305,7 +328,7 @@ export function reviewCard(num: number | string, knewIt: boolean) {
   const p = read();
   const prevBox = p.cards[num]?.box ?? 1;
   const box = knewIt ? Math.min(5, prevBox + 1) : 1;
-  const due = new Date(Date.now() + BOX_DAYS[box] * 86_400_000).toISOString().slice(0, 10);
+  const due = dayKey(new Date(Date.now() + BOX_DAYS[box] * 86_400_000));
   const d = today();
   const dayKeys = p.reviews?.[d] ?? [];
   const reviews = Object.fromEntries(
@@ -315,7 +338,8 @@ export function reviewCard(num: number | string, knewIt: boolean) {
     ...p,
     cards: { ...p.cards, [num]: { box, due } },
     reviews,
-    ...bump(p),
+    // A card counts once per day toward the goal; reviewing it again the same day does not add.
+    ...bump(p, !dayKeys.includes(String(num))),
   });
   sink?.state(current);
 }
@@ -326,7 +350,7 @@ export function reviewQuestion(num: number, correct: boolean) {
   const prev = p.questions[num];
   if (!prev?.solvedAt) return;
   const box = correct ? Math.min(5, (prev.reviewBox ?? 1) + 1) : 1;
-  const due = new Date(Date.now() + BOX_DAYS[box] * 86_400_000).toISOString().slice(0, 10);
+  const due = dayKey(new Date(Date.now() + BOX_DAYS[box] * 86_400_000));
   const q = { ...prev, reviewBox: box, reviewDue: due };
   const revision = { ...p.revision, [`sql:${num}`]: nextRevision(p.revision?.[`sql:${num}`], { correct }) };
   write({ ...p, questions: { ...p.questions, [num]: q }, activeDays: addDay(p.activeDays, today()), revision });
@@ -346,10 +370,15 @@ export function recordMock(entry: { solved: number; total: number; usedSec: numb
   sink?.state(current);
 }
 
-function bump(p: Progress): Pick<Progress, "dayCounts" | "activeDays"> {
+/**
+ * Mark today active and, when `counted`, add one learning action to today's goal count. A piece of work counts once
+ * (first pass of an exercise, first solve, first check of a day...), so callers pass `counted: false` for a repeat: the
+ * day still counts as active for the streak, the goal meter does not move.
+ */
+function bump(p: Progress, counted = true): Pick<Progress, "dayCounts" | "activeDays"> {
   const d = today();
   const counts = Object.fromEntries(Object.entries(p.dayCounts ?? {}).sort().slice(-60));
-  counts[d] = (counts[d] ?? 0) + 1;
+  if (counted) counts[d] = (counts[d] ?? 0) + 1;
   return { dayCounts: counts, activeDays: addDay(p.activeDays, d) };
 }
 
@@ -411,22 +440,15 @@ export function setPortfolioInfo(info: NonNullable<Progress["portfolio"]>) {
 export function completeExercise(key: string) {
   const p = read();
   if (p.lessons?.[key]) return;
-  write({ ...p, lessons: { ...p.lessons, [key]: new Date().toISOString() }, ...bump(p) });
+  // A Daily exercise pass is already counted by updateDay (the same pass writes both); everything else is counted here, once.
+  write({ ...p, lessons: { ...p.lessons, [key]: new Date().toISOString() }, ...bump(p, !key.startsWith("daily:")) });
   markMistakeSolved(key);
   sink?.state(current);
 }
 
-/** Consecutive active days ending today (or yesterday, so the streak survives until tonight). */
+/** Consecutive active days ending today under the one streak rule (see learnerDay.ts). Pages call this or `streakOf`. */
 export function streak(days: string[]): number {
-  const set = new Set(days);
-  const d = new Date();
-  if (!set.has(d.toISOString().slice(0, 10))) d.setUTCDate(d.getUTCDate() - 1);
-  let n = 0;
-  while (set.has(d.toISOString().slice(0, 10))) {
-    n++;
-    d.setUTCDate(d.getUTCDate() - 1);
-  }
-  return n;
+  return streakOf(days, today(), STREAK_RULE);
 }
 
 export function exportProgress(): string {
@@ -522,7 +544,8 @@ export function schedulePython(slug: string, ok: boolean, failedBefore: number) 
 // ── Daily Learning ───────────────────────────────────────────────────────
 /**
  * Change one day's record. Sets startedAt, lastVisit and the programme start date. `counts` is true for real work
- * (a passed exercise, a check, a completion), which also counts toward the daily goal and the site-wide streak.
+ * (a passed exercise, a check, a completion), which makes the day active for the streak; it adds to the daily goal only
+ * the first time (see `fresh` below).
  */
 export function updateDay(id: string, fn: (r: import("./dailyProgress").DayRecord) => import("./dailyProgress").DayRecord, counts = false) {
   const p = read();
@@ -530,10 +553,15 @@ export function updateDay(id: string, fn: (r: import("./dailyProgress").DayRecor
   const daily = p.daily ?? { days: {} };
   const prev = daily.days[id] ?? {};
   const next = { ...fn(prev), startedAt: prev.startedAt ?? now, lastVisit: now };
+  // Real work counts toward the goal once: a newly passed exercise, the first knowledge check, the first completion, the
+  // first revision tick. A retake or a repeat write keeps the day active (streak) without adding to the goal.
+  const fresh = (next.passed ?? []).some((e) => !prev.passed?.includes(e)) || (!prev.check && !!next.check) || (!prev.completedAt && !!next.completedAt) || (!prev.revised && !!next.revised);
+  // Reading a lesson's theory to the end is a learning day for the streak, but not a goal action.
+  const readTheory = !prev.theory && !!next.theory;
   write({
     ...p,
     daily: { ...daily, startedOn: daily.startedOn ?? today(), days: { ...daily.days, [id]: next } },
-    ...(counts ? bump(p) : {}),
+    ...(counts ? bump(p, fresh) : readTheory ? { activeDays: addDay(p.activeDays, today()) } : {}),
   });
   sink?.state(current);
 }

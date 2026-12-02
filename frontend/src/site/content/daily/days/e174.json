@@ -140,10 +140,10 @@
       "id": "c2",
       "question": "The stand-in rate limits every third call. For 5 pages, how many calls does `fetch_all` make?",
       "options": [
-        "5",
+        "10",
         "7",
         "6",
-        "10"
+        "5"
       ],
       "answer": 1,
       "explanation": "Calls 3 and 6 are limited and are repeated: pages 3 and 5 each need two calls, so 5 + 2 = 7."
@@ -152,7 +152,7 @@
       "id": "c3",
       "question": "Which error should a retry loop NOT retry?",
       "options": [
-        "429 Too Many Requests",
+        "429 Too Many Requests returned after a burst of calls",
         "A temporary 503",
         "401 Unauthorized caused by a wrong key",
         "A connection timeout"
@@ -165,23 +165,23 @@
       "question": "`land` deletes the batch and inserts it again inside one transaction. Why?",
       "options": [
         "It is faster than updating",
-        "A re-run gives the same rows, and a crash in the middle leaves the old batch rather than a half-written one",
+        "To count the rows",
         "SQLite requires it",
-        "To count the rows"
+        "A re-run gives the same rows, and a crash in the middle leaves the old batch rather than a half-written one"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Delete plus insert in one transaction is atomic and repeatable, which is what idempotent means. Appending would double the rows on every run."
     },
     {
       "id": "c5",
       "question": "Where should the API key live?",
       "options": [
-        "In a constant at the top of the script",
         "In an environment variable read at start, with a masked value in logs",
         "In the raw table next to the data",
-        "In the page URL"
+        "In the page URL",
+        "In a constant at the top of the script, where every function can read it and nobody needs to ask for it"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Keys in source code end up in Git history. An environment variable keeps the secret outside the code, and masking keeps it out of the logs."
     }
   ]

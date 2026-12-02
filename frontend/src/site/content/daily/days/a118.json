@@ -134,36 +134,36 @@
       "id": "c1",
       "question": "A correlation matrix has what values on its diagonal?",
       "options": [
-        "1, since each column correlates perfectly with itself",
+        "It varies by column",
         "0",
         "The variance",
-        "It varies by column"
+        "1, since each column correlates perfectly with itself"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Pearson correlation of a column with itself is 1 whatever the data."
     },
     {
       "id": "c2",
       "question": "Which call returns a grid object whose axes you read from `g.axes`?",
       "options": [
-        "`sns.pairplot(df)`",
-        "`sns.heatmap(df)`",
         "`sns.regplot(...)`",
+        "`sns.heatmap(df)`",
+        "`sns.pairplot(df)`",
         "`sns.countplot(...)`"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "pairplot is figure-level and returns a PairGrid; the others return an axes."
     },
     {
       "id": "c3",
       "question": "A correlation of 0.02 between two columns means what?",
       "options": [
+        "Nothing, it is an error",
         "No straight-line relationship, though a curve could exist",
         "The columns are independent",
-        "The columns are identical",
-        "Nothing, it is an error"
+        "The columns are identical"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Pearson correlation measures straight-line association. A curve can give a near-zero value, and zero correlation does not prove independence."
     },
     {
@@ -171,8 +171,8 @@
       "question": "Why use `ci=None` in `regplot` for a test?",
       "options": [
         "The confidence band is estimated by random resampling, so it changes between runs",
-        "It makes the line straight",
         "It removes the scatter",
+        "It makes the line straight",
         "It speeds nothing"
       ],
       "answer": 0,
@@ -182,12 +182,12 @@
       "id": "c5",
       "question": "What does `sns.FacetGrid(df, col='category')` need before it draws anything?",
       "options": [
-        "A call such as `g.map_dataframe(...)`",
-        "Nothing, it draws the data itself",
         "An `ax=` argument",
+        "A call such as `g.map_dataframe(...)`",
+        "Nothing, it draws the data itself on creation",
         "A pivot table"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "FacetGrid only creates the empty grid of panels; map_dataframe draws a chart in each."
     }
   ]

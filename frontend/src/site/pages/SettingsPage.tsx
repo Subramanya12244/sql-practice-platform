@@ -4,7 +4,8 @@ import { ThemeToggle } from "../../components/ThemeToggle";
 import { Button, Card, Container, PageHeader, SectionHeader, SwitchRow } from "../components/ui";
 import { Seo } from "../lib/seo";
 import { useAuth } from "../lib/auth";
-import { exportProgress, setDailyGoal, setTutorSettings, useProgress } from "../lib/progress";
+import { exportProgress, setDailyGoal, setTimezoneOffset, setTutorSettings, useProgress } from "../lib/progress";
+import { OFFSET_CHOICES, browserOffsetMin, formatOffset } from "../lib/learnerDay";
 import { ImportProgress, ResetProgress } from "../components/ProgressDataControls";
 import { download, loadCustomDatasets, deleteCustomDataset } from "../lib/datasets";
 import { BRAND } from "../../brand";
@@ -29,6 +30,10 @@ export function SettingsPage() {
   const [customs, setCustoms] = useState(0);
   useEffect(() => setCustoms(loadCustomDatasets().length), []);
   const tutor = progress.tutor ?? { maxLevel: 5, confirmSolution: true };
+  const [deviceOffset, setDeviceOffset] = useState<number | null>(null);
+  useEffect(() => setDeviceOffset(browserOffsetMin()), []);
+  const offset = progress.tzOffsetMin ?? deviceOffset ?? 0;
+  const offsets = OFFSET_CHOICES.includes(offset) ? OFFSET_CHOICES : [...OFFSET_CHOICES, offset].sort((a, b) => a - b);
   const sel = "rounded-lg border border-surface-border bg-surface px-2 py-1 text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
 
   return (
@@ -51,6 +56,19 @@ export function SettingsPage() {
               {[1, 2, 3, 5, 8, 10].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
+          <div className="py-3 text-ink">
+            <label className="flex items-center justify-between gap-4">
+              Your timezone (when a new day starts)
+              <select className={sel} value={offset} onChange={(e) => setTimezoneOffset(Number(e.target.value))} aria-describedby="tz-help">
+                {offsets.map((m) => <option key={m} value={m}>{formatOffset(m)}</option>)}
+              </select>
+            </label>
+            <p id="tz-help" className="mt-1 text-xs text-ink-muted">
+              Your streak, daily goal, reviews and missions run from midnight to midnight in this timezone. It was set from this device when you first saved progress; change it if you travel or move.
+              Days already recorded keep their dates. Accounts count XP, leaderboard weeks and the streak achievements by UTC day.
+              {deviceOffset !== null && deviceOffset !== offset && <> <button type="button" className="text-accent underline" onClick={() => setTimezoneOffset(deviceOffset)}>Use this device's timezone ({formatOffset(deviceOffset)})</button></>}
+            </p>
+          </div>
           <label className="flex items-center justify-between gap-4 py-3 text-ink">
             Highest hint level the tutor may show
             <select className={sel} value={tutor.maxLevel} onChange={(e) => setTutorSettings({ ...tutor, maxLevel: Number(e.target.value) })}>

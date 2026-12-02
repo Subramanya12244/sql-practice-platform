@@ -30,7 +30,7 @@ Every page is prerendered to static HTML with JSON-LD, a sitemap and `robots.txt
 
 **Practice**
 - `/questions`: 150 graded SQL questions on Northwind (50 Easy, 60 Medium, 40 Hard). A result is correct when its rows match the reference result on the visible data and on hidden test rows added in a rolled-back transaction, so hard-coded answers fail.
-- `/practice/python`: 150 Python problems (PY-001 to PY-150; 50 Easy, 60 Medium, 40 Hard), graded by visible and hidden tests in Pyodide (10 s limit, in-memory files, no network, `js` and `micropip` imports blocked). Each has input/output format, constraints, examples, hints and an explanation shown after you pass. `scripts/check_python_blocks.py` proves every solution passes and every starter fails.
+- `/practice/python`: 170 Python problems (PY-001 to PY-170; 58 Easy, 71 Medium, 41 Hard), graded by visible and hidden tests in Pyodide (10 s limit, in-memory files, no network, `js` and `micropip` imports blocked). Each has input/output format, constraints, examples, hints and an explanation shown after you pass. `scripts/check_python_blocks.py` proves every solution passes and every starter fails.
 - `/interview`: question sets by role. `/scenarios`: 16 business scenarios. `/challenge`: weekly challenge.
 - `/playground`: six practice databases, each isolated, with schema explorer, ER diagram, history and export.
 
@@ -130,7 +130,7 @@ npx wrangler deploy -c wrangler.jsonc
 1. **TypeScript compilation:** `npx tsc -b` validates types across the entire frontend project.
 2. **Frontend unit & integration suite:** `npx vitest run` runs 47 test files with 333 tests, including PGlite PostgreSQL execution, Pyodide worker queue and watchdog lifecycle tests, component contracts, virtual filesystem guards, and Supabase RLS migrations 001–006.
 3. **Backend unit tests:** `pytest backend/tests` tests schema inference, SQL query validation, and dataset parsers.
-4. **Python content verification:** `python scripts/check_python_blocks.py` tests all 150 Python practice problems (PY-001 through PY-150) plus all project tasks and lesson examples against reference solutions and test assertions.
+4. **Python content verification:** `python scripts/check_python_blocks.py` tests all 170 Python practice problems (PY-001 through PY-170) plus all project tasks and lesson examples against reference solutions and test assertions.
 5. **Static site prerendering:** `npm run build:site` prerenders 662 static HTML pages, sitemap.xml, robots.txt, and 150 OpenGraph cards.
 6. **Cloudflare Workers deploy:** deploys static assets and server worker to Cloudflare (when `CLOUDFLARE_API_TOKEN` is present).
 
@@ -161,7 +161,7 @@ python3 scripts/check_python_blocks.py # native Python verification (all 150 pro
 ```
 
 The testing architecture operates on two distinct layers:
-- **Native host Python verification:** `scripts/check_python_blocks.py` runs inside standard CPython (3.12+), validating that every Python practice problem (PY-001 to PY-150), project task, and lesson block compiles, that reference solutions pass all visible and hidden assertions, and that starter templates fail assertions.
+- **Native host Python verification:** `scripts/check_python_blocks.py` runs inside standard CPython (3.12+), validating that every Python practice problem (PY-001 to PY-170), project task, and lesson block compiles, that reference solutions pass all visible and hidden assertions, and that starter templates fail assertions.
 - **Browser WebAssembly sandbox:** Pyodide 0.29.5 (Python 3.13) runs client-side in a dedicated Web Worker (`frontend/src/site/lib/pyRunner.ts` and `pyodide.worker.ts`). It features client-side sequential execution queuing, per-task watchdog timers (10 s default limit, 90 s first-load allowance), VirtualFS workspace sandboxing, and import blocking (`js`, `pyodide_js`, `micropip`, network sockets).
 
 The frontend Vitest suite includes:

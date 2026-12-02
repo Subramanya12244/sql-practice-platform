@@ -124,12 +124,12 @@
       "id": "c1",
       "question": "A record has a negative amount and an unknown customer. The rules are checked amount first, then customer. How many quarantine rows does it create and with which reason?",
       "options": [
-        "Two rows, one per reason",
-        "One row with reason `bad amount`",
         "One row with reason `unknown customer`",
-        "None, it is repaired"
+        "Two rows, one per reason",
+        "None, it is repaired",
+        "One row with reason `bad amount`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The first failing rule wins and the record is quarantined once, so counts per reason add up to the quarantine size. Two rows would make the identity raw = clean + quarantined fail."
     },
     {
@@ -138,7 +138,7 @@
       "options": [
         "It passes, 114 + 7 > 120 is fine",
         "It fails: 121 is not 120, so a record was counted twice",
-        "It passes when the quarantine is bigger than 5",
+        "It passes when the quarantine is bigger than 5 records, whatever the clean count",
         "It cannot be decided"
       ],
       "answer": 1,
@@ -148,24 +148,24 @@
       "id": "c3",
       "question": "Why is quarantining better than dropping bad records?",
       "options": [
+        "The warehouse needs them",
         "It uses less storage",
         "The bad record, its reason and its payload stay available for review and replay, and the counts stay reconcilable",
-        "Dropped records are faster to process",
-        "The warehouse needs them"
+        "Dropped records are faster to process"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A dropped record leaves no trace, so a loss cannot be explained or replayed. Quarantine costs a little storage and gives a number to monitor."
     },
     {
       "id": "c4",
       "question": "Which of these is a safe repair?",
       "options": [
-        "Replacing a negative amount with its absolute value",
         "Upper-casing and trimming a customer id",
-        "Using today's date for a missing timestamp",
-        "Setting an unknown status to `paid`"
+        "Replacing a negative amount with its absolute value",
+        "Setting an unknown status to `paid`",
+        "Using today's date for a missing timestamp"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Trimming and upper-casing an id changes only the form. The others guess a meaning (refund, date, status) and can silently put wrong numbers into reports."
     },
     {
@@ -173,11 +173,11 @@
       "question": "What is the result of `first_problem` for a first-time record with currency `USD`, status `pending` and everything else valid, when the rules run in the capstone order?",
       "options": [
         "bad status",
-        "bad currency",
         "None",
+        "bad currency",
         "both reasons"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Currency is checked before status and the function returns at the first failure, so the reason is bad currency. The status problem is not reported."
     }
   ]

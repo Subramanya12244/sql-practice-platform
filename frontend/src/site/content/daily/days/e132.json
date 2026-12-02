@@ -122,12 +122,12 @@
       "id": "c1",
       "question": "A `status` column contains the value `paid` for an order that was never paid. Which dimension is violated?",
       "options": [
-        "Completeness",
-        "Validity",
         "Accuracy",
-        "Uniqueness"
+        "Uniqueness",
+        "Validity",
+        "Completeness"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "`paid` is present and inside the allowed set, so it is complete and valid. It does not match the truth, which only a reference can reveal: accuracy."
     },
     {
@@ -135,20 +135,20 @@
       "question": "Why should validity be measured on non-missing values only?",
       "options": [
         "Missing values are valid",
+        "SQL requires it",
         "Missing values are already counted by completeness, so counting them again reports one defect twice",
-        "pandas ignores them",
-        "SQL requires it"
+        "pandas ignores them"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Keeping the dimensions independent means each defect is counted once and the fix is clear."
     },
     {
       "id": "c3",
       "question": "`orders[\"order_id\"].duplicated(keep=False).sum()` returns 2 for a table with id A3 twice. What does 2 mean?",
       "options": [
-        "Two distinct repeated ids",
-        "Two rows share a key",
         "Two missing ids",
+        "Two rows share a key",
+        "Two distinct repeated ids",
         "Two columns"
       ],
       "answer": 1,
@@ -158,24 +158,24 @@
       "id": "c4",
       "question": "An order with `country = US` and `currency = EUR`, both individually allowed values, is a failure of:",
       "options": [
-        "Validity",
         "Consistency",
         "Completeness",
-        "Timeliness"
+        "Timeliness",
+        "Validity"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Each value passes its own rule. The combination contradicts a cross-field rule, which is consistency."
     },
     {
       "id": "c5",
       "question": "Why pass `now` into a timeliness check?",
       "options": [
-        "It is faster",
-        "The result is reproducible and testable for a fixed moment",
         "datetime needs it",
-        "It avoids time zones"
+        "It avoids time zones",
+        "The result is reproducible and testable for a fixed moment",
+        "It is faster"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A check that reads the clock changes every time it runs and cannot be tested with a known answer."
     }
   ],

@@ -123,35 +123,35 @@
       "question": "What does `df.drop_duplicates()` (no arguments) do on a sheet where one customer appears on two rows that differ only in the city?",
       "options": [
         "Keeps one row for the customer",
+        "Raises an error because of the conflict between the two city values",
         "Keeps both rows, because they are not identical in every column",
-        "Raises an error because of the conflict",
         "Keeps the row with the longer city"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Without `subset`, pandas compares all columns, so rows that differ in any column are different. Deduplicate on the key and check for disagreement with `nunique()`."
     },
     {
       "id": "c2",
       "question": "What does `validate=\"m:1\"` in `merge` do?",
       "options": [
-        "Sorts the result by key",
-        "Raises an error if the right-hand table has a repeated key",
         "Removes unmatched rows",
-        "Converts the key to integers"
+        "Sorts the result by key",
+        "Converts the key to integers in both tables before it joins them",
+        "Raises an error if the right-hand table has a repeated key"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The check says many rows on the left match at most one on the right. If the lookup repeats a key, the merge would multiply rows, so pandas raises `MergeError` instead."
     },
     {
       "id": "c3",
       "question": "`orders` has `customer_id` values 1, 2, 7 and `customers` has 1, 2, 3. Which statement is true after an inner join on `customer_id`?",
       "options": [
-        "All three orders are kept",
         "The order of customer 7 disappears without any error",
-        "pandas raises because 7 is missing",
-        "Customer 3 is added with empty order columns"
+        "All three orders are kept",
+        "Customer 3 is added with empty order columns",
+        "pandas raises a KeyError because 7 is missing from customers"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "An inner join keeps only matching keys, so the orphan row is dropped silently. That is why you list orphans first. A left join would keep the order with empty customer columns; an outer join would also add customer 3."
     },
     {
@@ -160,8 +160,8 @@
       "options": [
         "Emails cannot be stored in databases",
         "A natural key can change or be reused, while an invented integer stays stable and keeps foreign keys small",
-        "Surrogate keys make queries slower but safer",
-        "Pandas requires integers for merges"
+        "Pandas requires integers for merges",
+        "Surrogate keys make queries slower but safer"
       ],
       "answer": 1,
       "explanation": "If a person changes their email, every foreign key that stored the email would need rewriting. A surrogate key stays the same and the email becomes an ordinary unique column."
@@ -171,11 +171,11 @@
       "question": "What proves that splitting a flat sheet lost nothing?",
       "options": [
         "The new tables have fewer rows",
-        "Joining the new tables back reproduces the original rows (sorted comparison)",
         "`drop_duplicates` ran without error",
+        "Joining the new tables back reproduces the original rows (sorted comparison)",
         "Every table has a primary key"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Only a comparison with the original shows that no row or value was lost or duplicated. Fewer rows are expected in the lookup tables and says nothing about correctness."
     }
   ],

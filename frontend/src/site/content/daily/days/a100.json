@@ -136,24 +136,24 @@
       "id": "c1",
       "question": "Which sheet should never be edited by hand in the monthly workbook?",
       "options": [
-        "Report",
-        "Raw",
         "Pivots",
-        "Lookups"
+        "Report",
+        "Lookups",
+        "Raw"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Raw is the export as received. Power Query reads it, so edits would be lost or hide problems. The other sheets are outputs or controlled inputs."
     },
     {
       "id": "c2",
       "question": "A product has no price in the lookup. What is the right treatment of its order in the report?",
       "options": [
-        "Count it as revenue of 0 silently",
-        "Exclude it from revenue and list it as an exception",
         "Delete the order",
-        "Use the average price"
+        "Use the average price of the other products and include it in revenue",
+        "Exclude it from revenue and list it as an exception",
+        "Count it as revenue of 0 silently"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "A silent 0 hides a data problem, deleting loses an order, and an invented price is a guess. List the exception so that the data owner can fix the source."
     },
     {
@@ -161,8 +161,8 @@
       "question": "Which check proves the PivotTable is complete?",
       "options": [
         "Its grand total equals SUM of the Orders Amount column",
-        "It has a chart",
         "It has a slicer",
+        "It has a chart",
         "It has a title"
       ],
       "answer": 0,
@@ -172,24 +172,24 @@
       "id": "c4",
       "question": "In Example 2 the revenue total ignores the unpriced Marker row. Which Excel behaviour matches that?",
       "options": [
-        "SUM ignores empty cells",
         "SUM treats empty as 100",
+        "SUM stops at the first empty cell",
         "SUM returns an error",
-        "SUM stops at the first empty cell"
+        "SUM ignores empty cells"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "SUM and pandas sum skip empty or missing values. That is why the exception count must be reported separately."
     },
     {
       "id": "c5",
       "question": "Why build the cleaning in Power Query rather than editing the Raw sheet?",
       "options": [
-        "It looks nicer",
         "The steps are recorded and repeat on next month's export",
+        "Raw sheets cannot be edited",
         "It is faster to type",
-        "Raw sheets cannot be edited"
+        "It looks nicer"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Recorded steps re-run on refresh and are reviewable. Hand edits cannot be repeated or audited."
     }
   ]

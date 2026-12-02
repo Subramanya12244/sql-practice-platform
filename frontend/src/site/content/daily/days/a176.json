@@ -110,9 +110,9 @@
       "id": "c1",
       "question": "Campaign spend is in `dim_campaign` (one row per campaign). What goes wrong with `SUM(c.spend)` after joining orders to campaigns?",
       "options": [
-        "Nothing, it is correct",
-        "Spend is counted once per order, so the total is multiplied",
         "The query returns no rows",
+        "Spend is counted once per order, so the total is multiplied",
+        "Nothing, it is correct",
         "Spend becomes NULL"
       ],
       "answer": 1,
@@ -122,8 +122,8 @@
       "id": "c2",
       "question": "`LAG(net) OVER (ORDER BY ym)` on the first month returns...",
       "options": [
-        "0",
         "The same month's value",
+        "0",
         "NULL",
         "An error"
       ],
@@ -134,36 +134,36 @@
       "id": "c3",
       "question": "`returned` is 0 or 1. What is `100.0 * AVG(returned)`?",
       "options": [
-        "The number of returned orders",
-        "The percentage of orders that were returned",
+        "The number of returned orders, shown as a whole number",
         "The revenue lost",
+        "The percentage of orders that were returned",
         "The number of customers"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The average of a 0/1 flag is the share of ones. Multiplying by 100 gives a percentage, and the count would be `SUM(returned)`."
     },
     {
       "id": "c4",
       "question": "Why is the repeat share computed over customers who ordered (119) and not over all 120?",
       "options": [
-        "119 is easier",
         "The base should be customers who could repeat, and a customer with no orders cannot be a repeat or non-repeat",
+        "119 is easier",
         "Rounding",
         "SQL ignores customers without orders"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "A share needs a clear base. State it (119 customers with orders). A different base changes the percentage and the story."
     },
     {
       "id": "c5",
       "question": "What does `SUM(x) OVER ()` return?",
       "options": [
-        "The total on every row, without collapsing rows",
         "A running total",
-        "One row for the whole table",
-        "The previous value"
+        "One row for the whole table, because the empty window groups all rows",
+        "The previous value",
+        "The total on every row, without collapsing rows"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "An empty window covers all rows, so each row shows the grand total next to its own values. That is how shares are computed in one query."
     }
   ]

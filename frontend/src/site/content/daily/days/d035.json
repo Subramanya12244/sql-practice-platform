@@ -101,43 +101,43 @@
     {
       "id": "c1",
       "question": "15 of the 100 orders have a NULL `shipped_date`. How many rows does `SELECT * FROM orders WHERE shipped_date = NULL;` return?",
-      "options": ["15", "85", "0", "An error, because = cannot be used with NULL"],
-      "answer": 2,
+      "options": ["0", "An error, because = cannot be used with NULL", "15", "85"],
+      "answer": 0,
       "explanation": "The comparison shipped_date = NULL is unknown for every row, and WHERE keeps only rows where the condition is true, so nothing is returned. The statement is valid SQL, so there is no error, and it does not find the 15 unshipped orders; that needs IS NULL."
     },
     {
       "id": "c2",
       "question": "What is the value of `FALSE AND NULL` in PostgreSQL?",
-      "options": ["NULL", "false", "true", "An error"],
-      "answer": 1,
+      "options": ["An error", "NULL", "true", "false"],
+      "answer": 3,
       "explanation": "AND is false as soon as one side is false, whatever the unknown side would be, so FALSE AND NULL is false. TRUE AND NULL, by contrast, is NULL (unknown) because the result depends on the unknown part."
     },
     {
       "id": "c3",
       "question": "The `orders` table has 100 rows and 85 non-NULL `shipped_date` values. What do `COUNT(*)` and `COUNT(shipped_date)` return?",
-      "options": ["100 and 100", "85 and 85", "100 and 85", "85 and 100"],
+      "options": ["85 and 85", "85 and 100", "100 and 85", "100 and 100"],
       "answer": 2,
       "explanation": "COUNT(*) counts rows no matter what they contain, so it gives 100. COUNT(column) counts only the rows where that column is not NULL, giving 85. The difference, 15, is the number of unshipped orders."
     },
     {
       "id": "c4",
       "question": "What does `SELECT 3 NOT IN (1, 2, NULL);` return?",
-      "options": ["true, because 3 is not 1 or 2", "false", "NULL, so a WHERE clause would not keep the row", "An error"],
-      "answer": 2,
+      "options": ["false", "NULL, so a WHERE clause would not keep the row", "An error", "true, because 3 is not 1 or 2"],
+      "answer": 1,
       "explanation": "3 NOT IN (1, 2, NULL) means 3 <> 1 AND 3 <> 2 AND 3 <> NULL. The last comparison is unknown, and TRUE AND TRUE AND UNKNOWN is unknown, which WHERE treats like false. With a NULL in the list, NOT IN can never be true."
     },
     {
       "id": "c5",
       "question": "A column holds the values 4, NULL and 8. What does `AVG(column)` return?",
-      "options": ["4", "6", "NULL", "4.0, because NULL counts as 0"],
-      "answer": 1,
+      "options": ["6", "NULL", "4", "4.0, because NULL counts as 0"],
+      "answer": 0,
       "explanation": "AVG ignores NULLs, so it averages the two known values: (4 + 8) / 2 = 6. Treating NULL as 0 would give 12 / 3 = 4, which is the common wrong answer. The result is NULL only if every value is NULL."
     },
     {
       "id": "c6",
       "question": "For a customer whose `region` is NULL, what does `company_name || ' (' || region || ')'` return?",
-      "options": ["The company name followed by ' ()'", "The company name only", "NULL", "The company name followed by the text ' (NULL)'"],
-      "answer": 2,
+      "options": ["The company name only", "NULL", "The company name followed by ' ()'", "The company name followed by the text ' (NULL)'"],
+      "answer": 1,
       "explanation": "Concatenating anything with NULL using || gives NULL, so the whole label is lost. CONCAT would skip the NULL, and COALESCE(region, '...') inside the expression supplies a stand-in; the plain || operator does neither."
     }
   ]

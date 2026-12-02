@@ -114,12 +114,12 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nprint(\"10\" < \"9\")\n```",
       "options": [
-        "`False`, because 10 is larger than 9",
         "`True`, because text is compared character by character and `\"1\"` comes before `\"9\"`",
+        "A `TypeError`",
         "`True`, because Python converts both to numbers",
-        "A `TypeError`"
+        "`False`, because 10 is larger than 9"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Strings compare as text, character by character; `\"1\"` sorts before `\"9\"`, so the result is `True`. Python never converts strings to numbers by itself, and comparing two strings is not an error."
     },
     {
@@ -128,8 +128,8 @@
       "options": [
         "`False`, because it is evaluated left to right",
         "`True`, because `and` is applied before `or`",
-        "`False`, because one operand is `False`",
-        "A `SyntaxError`"
+        "A `SyntaxError`",
+        "`False`, because one operand is `False`"
       ],
       "answer": 1,
       "explanation": "`and` binds tighter than `or`, so the expression is `True or (False and False)`, which is `True`. Left-to-right evaluation is the common wrong assumption."
@@ -139,8 +139,8 @@
       "question": "Which of these values is falsy?",
       "options": [
         "`\"0\"`",
-        "`\"False\"`",
         "`\" \"`",
+        "`\"False\"`",
         "`\"\"`"
       ],
       "answer": 3,
@@ -151,33 +151,33 @@
       "question": "What does `print(0 or \"none\", 5 and \"yes\")` print?",
       "options": [
         "`False True`",
-        "`none yes`",
+        "`none 5`",
         "`0 5`",
-        "`none 5`"
+        "`none yes`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`0 or \"none\"` returns the second value because `0` is falsy. `5 and \"yes\"` returns the second value because `5` is truthy. `or` and `and` return an operand, not necessarily a boolean."
     },
     {
       "id": "c5",
       "question": "Why is `0.1 + 0.2 == 0.3` false in Python?",
       "options": [
-        "Python cannot add decimals",
-        "Floats are stored in binary, so the sum is slightly more than `0.3`",
         "`==` only works on integers",
-        "The `+` operator runs after `==`"
+        "The `+` operator runs after `==`",
+        "Floats are stored in binary, so the sum is slightly more than `0.3`",
+        "Python cannot add decimals"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Binary floating point cannot store 0.1 or 0.2 exactly, so the sum is a tiny bit larger than 0.3. Rounding both sides before comparing avoids the issue."
     },
     {
       "id": "c6",
       "question": "Which line correctly checks that `x` is missing?",
       "options": [
-        "`if x = None:`",
+        "`x is 0`",
         "`x is None`",
-        "`x == \"None\"`",
-        "`x is 0`"
+        "`if x = None:`",
+        "`x == \"None\"`"
       ],
       "answer": 1,
       "explanation": "`x is None` is the standard test. A single `=` assigns and is a syntax error in a condition, the text `\"None\"` is a different value, and `0` is not `None`."

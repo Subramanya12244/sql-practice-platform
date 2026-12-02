@@ -130,13 +130,13 @@
       "id": "c1",
       "question": "A bar chart shows 96 and 100 on an axis that starts at 90. What does a reader see?",
       "options": [
+        "The second bar looks about 4 percent taller than the first one",
         "The second bar looks about 67 percent taller than the first",
-        "The second bar looks about 4 percent taller than the first",
-        "Both bars look equal because the values are close",
-        "The first bar disappears"
+        "The first bar disappears",
+        "Both bars look equal because the values are close"
       ],
-      "answer": 0,
-      "explanation": "Visible heights are 6 and 10, so the ratio is 1.67. The true ratio is 1.04. Option B describes the real difference, not what the truncated chart shows."
+      "answer": 1,
+      "explanation": "Visible heights are 6 and 10, so the ratio is 1.67. The true ratio is 1.04. The statement that the second bar is about 4 percent taller describes the real difference, not what the truncated chart shows."
     },
     {
       "id": "c2",
@@ -144,7 +144,7 @@
       "options": [
         "How wide is the spread of order values?",
         "Which region sold the most?",
-        "Did revenue rise this quarter?",
+        "Did revenue rise this quarter compared with the last one?",
         "Do bigger orders ship later?"
       ],
       "answer": 0,
@@ -154,36 +154,36 @@
       "id": "c3",
       "question": "Which visual channel do readers compare most accurately?",
       "options": [
-        "Position on a common scale",
+        "Angle",
+        "Colour hue, because bright colours stand out the most",
         "Area",
-        "Colour hue",
-        "Angle"
+        "Position on a common scale"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Position along a shared axis is the most accurate channel; area and hue are weaker, and angle is in between."
     },
     {
       "id": "c4",
       "question": "When is removing a gridline justified?",
       "options": [
+        "Only in bar charts",
+        "Always, because gridlines are clutter and never help the reader",
         "When it answers no question the reader has",
-        "Always, because gridlines are clutter",
-        "Never, because gridlines are data",
-        "Only in bar charts"
+        "Never, because gridlines are data"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Remove an element when it serves no purpose; light gridlines can help readers read values, so the rule is not 'always'."
     },
     {
       "id": "c5",
       "question": "A line chart of 12 months starts its y axis at 900 instead of 0. Is that acceptable?",
       "options": [
+        "Yes, because lines have no baseline",
         "Yes, if the axis is labelled and the change is not exaggerated",
-        "No, every chart needs a zero baseline",
-        "Only if the line is thick",
-        "Yes, because lines have no baseline"
+        "No, every chart needs a zero baseline, whatever type of chart it is and however the data behave",
+        "Only if the line is thick"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Lines encode value by position and slope, not length, so a labelled non-zero baseline is acceptable. Bars need zero because their length is the value."
     }
   ]

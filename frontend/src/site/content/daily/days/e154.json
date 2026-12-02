@@ -109,45 +109,45 @@
       "id": "c1",
       "question": "A background job is stopped with kill (default signal). What does `wait $pid` report?",
       "options": [
-        "0",
-        "143",
         "9",
-        "1"
+        "1",
+        "0 (the job ended cleanly)",
+        "143"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A process ended by a signal reports 128 plus the signal number; the default signal is SIGTERM (15), so 143. 9 would be the signal number of SIGKILL, not an exit status."
     },
     {
       "id": "c2",
       "question": "What is the octal form of rwxr-x---?",
       "options": [
-        "750",
-        "755",
         "570",
-        "640"
+        "640",
+        "755",
+        "750"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "rwx is 7, r-x is 5, --- is 0. 755 would give others read and execute; 640 is rw-r-----."
     },
     {
       "id": "c3",
       "question": "With umask 077, a new file is created. Which mode does it get?",
       "options": [
-        "rw-------",
-        "rw-r--r--",
+        "rwxrwxrwx",
         "rwx------",
-        "rwxrwxrwx"
+        "rw-------",
+        "rw-r--r--"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "New files start from 666 and the umask removes bits: 666 minus 077 is 600. rwx------ would need the execute bit, which files never receive by default."
     },
     {
       "id": "c4",
       "question": "A script starts three jobs with & and immediately runs `cat out*.txt`. What is the likely symptom?",
       "options": [
-        "The jobs run faster",
-        "Some files are missing or empty because the jobs have not finished",
         "The script exits 143",
+        "Some files are missing or empty because the jobs have not finished",
+        "The jobs run faster",
         "cat waits automatically"
       ],
       "answer": 1,
@@ -157,12 +157,12 @@
       "id": "c5",
       "question": "Why is `kill -9` a last resort?",
       "options": [
-        "It is slower than TERM",
         "The process cannot catch it, so its trap or cleanup never runs",
+        "It is slower than TERM",
         "It only works on files",
         "It needs the umask"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "SIGKILL cannot be caught, so temporary files and locks may be left behind. SIGTERM lets the program clean up first."
     }
   ]

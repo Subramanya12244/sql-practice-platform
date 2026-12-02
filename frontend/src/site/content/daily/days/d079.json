@@ -114,21 +114,21 @@
       "id": "c1",
       "question": "A group of customer Ada has 3 rows; one `amount` is NaN. What do `g.size()` and `g['amount'].count()` give for Ada?",
       "options": [
-        "3 and 2",
-        "3 and 3",
         "2 and 2",
+        "3 and 3",
+        "3 and 2",
         "2 and 3"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "`size` counts rows including those with missing values (3). `count` counts only non-missing values of the chosen column (2). They only agree when the column has no `NaN`."
     },
     {
       "id": "c2",
       "question": "After `r = sales.groupby(['region','product'])['amount'].sum()`, what does `r['region']` do?",
       "options": [
-        "Returns the region column",
-        "Raises KeyError because region is in the index",
         "Returns the total per region",
+        "Raises KeyError because region is in the index",
+        "Returns the region column",
         "Returns the first group"
       ],
       "answer": 1,
@@ -139,11 +139,11 @@
       "question": "`df` has 10 rows; 2 have a missing `customer`. How many rows' amounts appear in `df.groupby('customer')['amount'].sum()`?",
       "options": [
         "10",
-        "8",
         "2",
-        "All, with a NaN group"
+        "All, with a NaN group",
+        "8"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Rows with a missing key are dropped by default, so only 8 rows contribute. Adding `dropna=False` would keep the other 2 in a NaN group. The totals then add up to the grand total."
     },
     {
@@ -162,12 +162,12 @@
       "id": "c5",
       "question": "Which expression gives each customer's number of distinct orders?",
       "options": [
-        "g['order_id'].count()",
         "g['order_id'].nunique()",
-        "g.size()",
-        "g['order_id'].sum()"
+        "g['order_id'].count() per group",
+        "g['order_id'].sum()",
+        "g.size()"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`nunique` counts distinct values. `count` and `size` count lines, so an order with two lines is counted twice, and `sum` adds the ids as numbers."
     }
   ],

@@ -129,11 +129,11 @@
       "question": "What does `git commit -m \"msg\"` do when nothing has been staged?",
       "options": [
         "Commits every untracked file",
-        "Nothing is committed; Git reports that there is nothing to commit",
         "Uploads the files to GitHub",
-        "Creates a branch called msg"
+        "Creates a branch called msg",
+        "Nothing is committed; Git reports that there is nothing to commit"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Commits record only staged changes. With an empty staging area Git has nothing to save. It also never uploads anything: that needs `git push`."
     },
     {
@@ -152,22 +152,22 @@
       "id": "c3",
       "question": "In `git status --short`, what does `?? notes.txt` mean?",
       "options": [
+        "notes.txt has a conflict",
         "notes.txt is modified and staged",
         "notes.txt is untracked",
-        "notes.txt is ignored",
-        "notes.txt has a conflict"
+        "notes.txt is ignored"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`??` marks files Git has never tracked. Staged additions show `A `, modified files ` M`, and conflicts `UU`."
     },
     {
       "id": "c4",
       "question": "A password was committed in `.env` and removed in the next commit. Is it safe?",
       "options": [
-        "Yes, the file is gone",
-        "No, it stays in history and the password should be revoked",
         "Yes, if the branch is merged",
-        "Yes, because .env is hidden"
+        "No, it stays in history and the password should be revoked",
+        "Yes, because .env is hidden",
+        "Yes, the file is gone"
       ],
       "answer": 1,
       "explanation": "Deleting a file creates a new commit but older commits still contain it, so anyone with the repository can read the password. Revoke the secret, and add the file to `.gitignore` before committing."
@@ -176,12 +176,12 @@
       "id": "c5",
       "question": "What is a pull request?",
       "options": [
-        "A request on a hosting site such as GitHub to merge one branch into another, with review",
-        "The Git command that downloads commits",
         "A copy of the repository on your computer",
-        "A backup of the main branch"
+        "A backup of the main branch",
+        "A request on a hosting site such as GitHub to merge one branch into another, with review",
+        "The Git command that downloads commits"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A pull request is a feature of the hosting platform, not a Git command. `git pull` is the command that downloads and merges commits."
     },
     {

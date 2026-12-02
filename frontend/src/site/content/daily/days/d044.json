@@ -110,36 +110,36 @@
       "id": "c1",
       "question": "What does `UPDATE products SET unit_price = 0;` (no WHERE) do?",
       "options": [
+        "Fails with a syntax error",
         "Nothing, because UPDATE requires a WHERE clause",
         "Sets the price of every product to 0",
-        "Sets the price of the first product to 0",
-        "Fails with a syntax error"
+        "Sets the price of the first product to 0"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "WHERE is optional in UPDATE and DELETE. Without it every row is changed, and the database reports success. That is why you write and test the WHERE as a SELECT first."
     },
     {
       "id": "c2",
       "question": "A table has columns `company_name` (NOT NULL, no default) and `phone`. What happens with `INSERT INTO shippers (phone) VALUES ('555')`?",
       "options": [
-        "A row is inserted with an empty company name",
-        "A row is inserted with company_name NULL",
+        "It inserts the phone into the first column",
         "It fails with a not-null constraint violation",
-        "It inserts the phone into the first column"
+        "A row is inserted with company_name NULL",
+        "A row is inserted with an empty company name string"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "company_name has no default and may not be NULL, so the database rejects the row with 'null value in column company_name violates not-null constraint'. Naming columns explicitly means the phone goes to the phone column, not the first column."
     },
     {
       "id": "c3",
       "question": "The shippers table holds ids 1 to 3. After `INSERT INTO shippers (company_name) VALUES ('A'), ('B') RETURNING shipper_id`, which ids are returned (the sequence starts fresh)?",
       "options": [
-        "1 and 2",
         "3 and 4",
-        "4 and 5",
-        "NULL and NULL"
+        "1 and 2",
+        "NULL and NULL",
+        "4 and 5"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "shipper_id is a generated serial column, so the sequence supplies the next unused numbers, 4 and 5. The ids 1 to 3 already exist. RETURNING shows the generated values."
     },
     {
@@ -147,11 +147,11 @@
       "question": "Why does `DELETE FROM customers WHERE customer_id = 'ALFKI'` fail in Northwind?",
       "options": [
         "customer_id cannot be used in WHERE",
-        "ALFKI has orders, and the foreign key from orders to customers forbids deleting a referenced row",
         "DELETE needs a RETURNING clause",
+        "ALFKI has orders, and the foreign key from orders to customers forbids deleting a referenced row",
         "Only the last customer can be deleted"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "orders.customer_id references customers.customer_id. While ALFKI has orders, deleting the customer would leave orphan orders, so PostgreSQL rejects the statement with a foreign key violation."
     },
     {
@@ -159,23 +159,23 @@
       "question": "What does `UPDATE t SET a = b, b = a` do to a row where a = 1 and b = 2?",
       "options": [
         "Sets both columns to 1",
-        "Sets both columns to 2",
         "Swaps them: a becomes 2 and b becomes 1",
-        "Fails because a column is used twice"
+        "Fails because a column is used twice in the same SET clause",
+        "Sets both columns to 2"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "All right-hand expressions are evaluated using the old values of the row before any assignment, so a gets the old b (2) and b gets the old a (1). The columns are swapped."
     },
     {
       "id": "c6",
       "question": "Which is the best first step before running a risky `DELETE FROM order_details WHERE quantity < 3`?",
       "options": [
-        "Run it and look at the message",
-        "Run SELECT * FROM order_details WHERE quantity < 3 to see exactly which rows it would remove",
         "Remove the WHERE clause so nothing is missed",
-        "Add RETURNING, because it undoes the delete"
+        "Run it and look at the message",
+        "Add RETURNING, because it undoes the delete",
+        "Run SELECT * FROM order_details WHERE quantity < 3 to see exactly which rows it would remove"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A SELECT with the same WHERE shows the rows and the count the DELETE would affect. RETURNING only reports what was deleted after the fact and does not undo anything. Removing the WHERE clause would delete every line."
     }
   ]

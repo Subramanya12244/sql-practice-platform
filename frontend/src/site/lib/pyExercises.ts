@@ -50,10 +50,10 @@ export const PY_STAGES: StageMeta[] = [
   { stage: 14, name: "Data Engineering Pipeline Patterns", description: "Watermarks, CDC replay, DLQ, idempotent ledgers, DAG runners, SCD-2" },
 ];
 
-/** Canonical pedagogical stage for each of the 150 Python practice problems (PY-001 to PY-150). */
+/** Canonical pedagogical stage for each Python practice problem (PY-001 to PY-170). PY-151 to PY-170 were added for PY-012 (pandas/NumPy) and PY-019 (stages 1, 5, 6, 10). */
 export const PY_STAGE_MAP: Record<string, number> = {
-  // Stage 1: Variables, Types & Arithmetic (4)
-  "PY-023": 1, "PY-027": 1, "PY-051": 1, "PY-058": 1,
+  // Stage 1: Variables, Types & Arithmetic (6)
+  "PY-023": 1, "PY-027": 1, "PY-051": 1, "PY-058": 1, "PY-163": 1, "PY-164": 1,
 
   // Stage 2: Conditions & Basic Flow Control (6)
   "PY-021": 2, "PY-031": 2, "PY-037": 2, "PY-048": 2, "PY-052": 2, "PY-061": 2,
@@ -67,11 +67,11 @@ export const PY_STAGE_MAP: Record<string, number> = {
   "PY-042": 4, "PY-045": 4, "PY-054": 4, "PY-056": 4, "PY-073": 4,
   "PY-078": 4, "PY-088": 4, "PY-111": 4,
 
-  // Stage 5: Functions, Parameters & Config (3)
-  "PY-025": 5, "PY-084": 5, "PY-096": 5,
+  // Stage 5: Functions, Parameters & Config (5)
+  "PY-025": 5, "PY-084": 5, "PY-096": 5, "PY-165": 5, "PY-166": 5,
 
-  // Stage 6: Comprehensions & Functional Built-ins (4)
-  "PY-004": 6, "PY-024": 6, "PY-038": 6, "PY-059": 6,
+  // Stage 6: Comprehensions & Functional Built-ins (6)
+  "PY-004": 6, "PY-024": 6, "PY-038": 6, "PY-059": 6, "PY-167": 6, "PY-168": 6,
 
   // Stage 7: Core Algorithms & Data Structures (19)
   "PY-009": 7, "PY-043": 7, "PY-062": 7, "PY-063": 7, "PY-065": 7,
@@ -89,29 +89,31 @@ export const PY_STAGE_MAP: Record<string, number> = {
   "PY-070": 9, "PY-071": 9, "PY-075": 9, "PY-089": 9, "PY-098": 9,
   "PY-103": 9, "PY-114": 9, "PY-146": 9, "PY-147": 9,
 
-  // Stage 10: Object-Oriented Programming & Dataclasses (3)
-  "PY-034": 10, "PY-086": 10, "PY-094": 10,
+  // Stage 10: Object-Oriented Programming & Dataclasses (5)
+  "PY-034": 10, "PY-086": 10, "PY-094": 10, "PY-169": 10, "PY-170": 10,
 
   // Stage 11: Iterators, Generators & Streaming (9)
   "PY-002": 11, "PY-022": 11, "PY-046": 11, "PY-077": 11, "PY-080": 11,
   "PY-092": 11, "PY-102": 11, "PY-134": 11, "PY-137": 11,
 
-  // Stage 12: Data Transformation & Window Aggregations (19)
+  // Stage 12: Data Transformation & Window Aggregations (29)
   "PY-001": 12, "PY-005": 12, "PY-006": 12, "PY-011": 12, "PY-012": 12,
   "PY-013": 12, "PY-069": 12, "PY-076": 12, "PY-079": 12, "PY-082": 12,
   "PY-083": 12, "PY-093": 12, "PY-099": 12, "PY-101": 12, "PY-124": 12,
   "PY-133": 12, "PY-135": 12, "PY-139": 12, "PY-145": 12,
+  "PY-151": 12, "PY-153": 12, "PY-154": 12, "PY-155": 12, "PY-157": 12,
+  "PY-158": 12, "PY-159": 12, "PY-160": 12, "PY-161": 12, "PY-162": 12,
 
   // Stage 13: Advanced Optimization, Decorators & Contexts (10)
   "PY-016": 13, "PY-028": 13, "PY-087": 13, "PY-104": 13, "PY-106": 13,
   "PY-107": 13, "PY-117": 13, "PY-125": 13, "PY-131": 13, "PY-148": 13,
 
-  // Stage 14: Data Engineering Pipeline Patterns (24)
+  // Stage 14: Data Engineering Pipeline Patterns (26)
   "PY-007": 14, "PY-008": 14, "PY-014": 14, "PY-018": 14, "PY-067": 14,
   "PY-074": 14, "PY-085": 14, "PY-100": 14, "PY-110": 14, "PY-115": 14,
   "PY-116": 14, "PY-119": 14, "PY-120": 14, "PY-122": 14, "PY-123": 14,
   "PY-126": 14, "PY-130": 14, "PY-136": 14, "PY-140": 14, "PY-141": 14,
-  "PY-142": 14, "PY-143": 14, "PY-149": 14, "PY-150": 14,
+  "PY-142": 14, "PY-143": 14, "PY-149": 14, "PY-150": 14, "PY-152": 14, "PY-156": 14,
 };
 
 /** Maps each exercise to its target pedagogical progression stage (1 to 14). */
@@ -200,5 +202,43 @@ export function loadAllExercises(): Promise<PyExercise[]> {
   );
   return cache;
 }
+type Orderable = { slug: string; code?: string; title: string; difficulty: string; concepts?: string[]; category?: string; skill?: string };
+
+/**
+ * The 14-stage order used by Prev/Next on a problem page (PY-019): stage first, then Easy to Hard, then title. The index list
+ * stays difficulty-first, which is the same order inside any one stage, so a learner who filters by stage sees the same sequence.
+ */
+export function stageOrder<T extends Orderable>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => getExerciseStage(a) - getExerciseStage(b) || (RANK[a.difficulty] ?? 1) - (RANK[b.difficulty] ?? 1) || a.title.localeCompare(b.title));
+}
+export function exerciseNeighbours<T extends Orderable>(list: readonly T[], slug: string): { prev: T | undefined; next: T | undefined } {
+  const ordered = stageOrder(list);
+  const at = ordered.findIndex((e) => e.slug === slug);
+  return at < 0 ? { prev: undefined, next: undefined } : { prev: ordered[at - 1], next: ordered[at + 1] };
+}
+
 export const loadExerciseIndex = async (): Promise<PyExerciseMeta[]> => (await loadAllExercises()).map(({ body: _b, task: _t, ...m }) => m);
 export const loadExercise = async (slug: string) => (await loadAllExercises()).find((e) => e.slug === slug);
+
+/**
+ * The exercise as embedded in a prerendered page (PY-015): without the reference solution, the hidden tests and the solution
+ * explanation. The visible tests and the starter stay (the page shows them). The `redacted` flag makes `runPythonTask` refuse it.
+ */
+export function redactExercise(ex: PyExercise): PyExercise {
+  if (!ex.task) return ex;
+  const { solution: _s, hidden: _h, explanation: _e, ...rest } = ex.task;
+  return { ...ex, task: { ...rest, solution: "", redacted: true } };
+}
+
+/** Page data as it is written into the HTML: the exercise redacted, everything else as it is. */
+export function redactPageData<T extends object>(data: T): T {
+  const exercise = (data as { exercise?: PyExercise }).exercise;
+  return exercise ? { ...data, exercise: redactExercise(exercise) } : data;
+}
+
+/** The full (gradable) task of one exercise, fetched from that exercise's own lazy chunk (not all 150). Null when there is none. */
+export async function loadExerciseTask(slug: string): Promise<PythonTask | null> {
+  const load = files[`../content/python/${slug}.md`];
+  if (!load) return (await loadExercise(slug))?.task ?? null;
+  return parseExercise(await load(), slug).task;
+}

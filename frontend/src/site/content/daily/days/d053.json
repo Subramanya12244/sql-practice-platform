@@ -117,33 +117,33 @@
       "id": "c1",
       "question": "77 rows are split with `NTILE(4)`. How many rows are in each bucket?",
       "options": [
-        "19, 19, 19, 20 in any order",
         "20, 19, 19, 19, because the extra row goes to the first bucket",
         "Exactly 19.25 on average, so the query fails",
-        "One bucket has 77 rows"
+        "One bucket has 77 rows",
+        "19, 19, 19, 20 in any order"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "NTILE gives the leftover rows to the first buckets, so 77 = 20 + 19 + 19 + 19. It never fails because of uneven division."
     },
     {
       "id": "c2",
       "question": "`LAST_VALUE(x) OVER (PARTITION BY g ORDER BY y)` with no frame clause returns what?",
       "options": [
-        "The last x of the partition",
-        "The x of the current row (or its last peer), because the default frame ends at the current row",
+        "The first x",
         "NULL",
-        "The first x"
+        "The last x of the partition",
+        "The x of the current row (or its last peer), because the default frame ends at the current row"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "With an ORDER BY, the default frame runs from the partition start to the current row and its peers, so the last row of that frame is the current row. Add ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING for the partition's last value."
     },
     {
       "id": "c3",
       "question": "Which expression returns the median price?",
       "options": [
-        "percentile_cont(50) WITHIN GROUP (ORDER BY unit_price)",
-        "percentile_cont(0.5) WITHIN GROUP (ORDER BY unit_price)",
         "MEDIAN(unit_price)",
+        "percentile_cont(0.5) WITHIN GROUP (ORDER BY unit_price)",
+        "percentile_cont(50) WITHIN GROUP (ORDER BY unit_price ASC)",
         "percentile_cont(0.5) OVER (ORDER BY unit_price)"
       ],
       "answer": 1,
@@ -153,24 +153,24 @@
       "id": "c4",
       "question": "The mean price of a group is 25 and its median is 16. What does it suggest?",
       "options": [
-        "The data are symmetric",
         "A few high values pull the mean above the median (right-skewed data)",
-        "The group has an error",
-        "The median should be recalculated with NTILE"
+        "The median should be recalculated with NTILE",
+        "The data are symmetric",
+        "The group has an error"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "When the mean exceeds the median, large values stretch the mean upward. For symmetric data the two are close. Nothing is wrong with the data."
     },
     {
       "id": "c5",
       "question": "What does `NTILE(4)` guarantee about the buckets?",
       "options": [
-        "Each covers an equal range of values",
-        "Each has the same (or nearly the same) number of rows",
+        "Bucket 1 holds the highest values",
         "Equal values always stay in one bucket",
-        "Bucket 1 holds the highest values"
+        "Each has the same (or nearly the same) number of rows",
+        "Each covers an equal range of values"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "NTILE splits by row position, so counts are equal within one row, but value ranges are not equal and ties can be split. Bucket 1 holds the first rows in the window's ORDER BY, the lowest for ascending order."
     }
   ]

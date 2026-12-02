@@ -134,60 +134,60 @@
       "id": "c1",
       "question": "A job read 1,000 rows, loaded 940 and rejected 50. What is the right conclusion from the reconciliation?",
       "options": [
-        "10 rows are unaccounted for, so investigate",
-        "The job is correct",
         "50 rows were lost",
-        "Rejected rows should not be counted"
+        "The job is correct",
+        "10 rows are unaccounted for, so investigate",
+        "Rejected rows should not be counted in the reconciliation at all"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "1,000 - 940 - 50 = 10 rows are neither loaded nor rejected (or they were removed as duplicates and not counted). Every row has to be accounted for, so the difference needs an explanation."
     },
     {
       "id": "c2",
       "question": "Why keep rejected rows with a reason instead of filtering them out?",
       "options": [
-        "So the loss is visible, countable and reviewable",
-        "Because Spark requires it",
+        "Because Spark requires every rejected row to be written to a table",
+        "To avoid writing Parquet",
         "To make the output larger",
-        "To avoid writing Parquet"
+        "So the loss is visible, countable and reviewable"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A silent filter leaves no trace. A reject table with a reason lets you reconcile counts and notice when a source changes."
     },
     {
       "id": "c3",
       "question": "Order 7 has a paid event at 09:00 and a refunded event at 11:00. Which row does `row_number() over (partition by order_id order by ts desc)` with `rn = 1` keep?",
       "options": [
+        "The paid event at 09:00",
         "The refunded event",
-        "The paid event",
         "Both",
         "Neither"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Ordering by ts descending puts the latest event first, so rn = 1 is the refund at 11:00."
     },
     {
       "id": "c4",
       "question": "A daily job overwrites the partition for each date in its input. What must the input contain for a date that is re-run?",
       "options": [
-        "All events of that date",
         "Only the new events",
         "Only the rejected events",
-        "Nothing"
+        "Nothing",
+        "All events of that date"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Overwriting replaces the whole partition with the new result, so the input must hold the partition's complete data, or the job must merge with the existing data."
     },
     {
       "id": "c5",
       "question": "Which failure would the check 'read = loaded + rejected + duplicates' catch?",
       "options": [
-        "A filter that silently drops valid rows",
-        "A wrong revenue formula",
         "A slow job",
-        "A renamed output folder"
+        "A renamed output folder",
+        "A filter that silently drops valid rows",
+        "A wrong revenue formula that still loads every row"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Rows that vanish without being loaded, rejected or counted as duplicates break the equation. A wrong formula needs a different check, such as recomputing the revenue."
     }
   ]

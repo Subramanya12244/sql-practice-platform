@@ -116,60 +116,60 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\nclass A:\n    def hi(self):\n        return \"A\"\nclass B(A):\n    def hi(self):\n        return \"B\" + super().hi()\nprint(B().hi())\n```",
       "options": [
-        "A",
         "B",
         "BA",
+        "A",
         "AB"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "`B.hi` runs first and adds `\"B\"` in front of the parent's result. `super().hi()` returns `\"A\"`, so the result is `BA`. The parent's method is not skipped because `super()` calls it explicitly."
     },
     {
       "id": "c2",
       "question": "A subclass defines `__init__` but does not call `super().__init__()`. What happens to attributes set by the parent's `__init__`?",
       "options": [
-        "They are inherited anyway with default values",
         "They are never created, so using them raises AttributeError",
         "They are copied from the class",
-        "Python calls the parent's init automatically afterwards"
+        "They are inherited anyway with default values",
+        "Python calls the parent's init automatically after the child's init has finished"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Defining `__init__` in the child replaces the parent's, and Python does not call it for you. The parent's attributes therefore do not exist until you call `super().__init__(...)`."
     },
     {
       "id": "c3",
       "question": "What does this print?\n\n```python\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int\n    y: int = 0\nprint(P(1) == P(1, 0))\n```",
       "options": [
-        "True",
         "False",
         "It raises TypeError",
-        "None"
+        "None",
+        "True"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The generated `__eq__` compares all fields, and `P(1)` has `y` set to its default 0. Without `@dataclass`, two separate objects would compare unequal."
     },
     {
       "id": "c4",
       "question": "Why does `items: list = []` inside a dataclass raise an error?",
       "options": [
-        "Mutable defaults would be shared by every object, so Python requires default_factory",
-        "Lists cannot be dataclass fields",
         "Defaults must be integers",
-        "The annotation must be `List`"
+        "Mutable defaults would be shared by every object, so Python requires default_factory",
+        "The annotation must be `List`",
+        "Lists cannot be dataclass fields"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "A single list object would be shared by all instances, the same trap as a class attribute. `field(default_factory=list)` creates a fresh list for each object."
     },
     {
       "id": "c5",
       "question": "Which relationship is best modelled with composition rather than inheritance?",
       "options": [
+        "A Manager is an Employee that also has its own team",
+        "A SavingsAccount is an Account",
         "An Order has several OrderLines",
-        "A Manager is an Employee",
-        "A Circle is a Shape",
-        "A SavingsAccount is an Account"
+        "A Circle is a Shape"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "An order contains lines: the relationship reads 'has a'. The other three read 'is a', which fits inheritance."
     },
     {
@@ -177,9 +177,9 @@
       "question": "What does this print?\n\n```python\nclass M:\n    def __init__(self, n):\n        self.n = n\n    def __len__(self):\n        return self.n\nprint(len(M(3)))\n```",
       "options": [
         "3",
+        "<M object>",
         "0",
-        "It raises TypeError",
-        "<M object>"
+        "It raises TypeError"
       ],
       "answer": 0,
       "explanation": "`len(obj)` calls `obj.__len__()`, which returns 3. Without `__len__` the call would raise `TypeError`."

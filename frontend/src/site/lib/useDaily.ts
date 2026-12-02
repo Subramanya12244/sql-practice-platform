@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { today as todayUtc, useProgress, type Progress } from "./progress";
 import { EMPTY_DAILY, masteryOf, type DailyState } from "./dailyProgress";
-import { loadDay, sequenceFor, type BranchId, type DayExtras, type DayMeta } from "./daily";
+import { loadDayExtras, sequenceFor, type BranchId, type DayExtras, type DayMeta } from "./daily";
 import type { RevItem } from "./revision";
 
 export interface DailyView {
@@ -38,8 +38,8 @@ const extrasCache = new Map<string, DayExtras | null>();
 
 /**
  * Ids of completed days that are also mastered (knowledge check 80%+, independent exercises passed, revision done).
- * Mastery needs each lesson's exercise list, so the lessons of completed days are loaded once and cached. Empty until
- * they have loaded; never guessed.
+ * Mastery needs each lesson's exercise list only, so just that JSON is loaded (never the lesson text), for all completed days
+ * in parallel, once, and cached. Empty until they have loaded; never guessed.
  */
 export function useMasteredIds(state: DailyState): ReadonlySet<string> {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
@@ -47,9 +47,9 @@ export function useMasteredIds(state: DailyState): ReadonlySet<string> {
     let live = true;
     void (async () => {
       const out = new Set<string>();
-      for (const [id, rec] of Object.entries(state.days)) {
-        if (!rec.completedAt) continue;
-        if (!extrasCache.has(id)) extrasCache.set(id, await loadDay(id).catch(() => null));
+      const done = Object.entries(state.days).filter(([, rec]) => rec.completedAt);
+      await Promise.all(done.filter(([id]) => !extrasCache.has(id)).map(async ([id]) => { extrasCache.set(id, await loadDayExtras(id).catch(() => null)); }));
+      for (const [id, rec] of done) {
         const extras = extrasCache.get(id);
         if (extras && masteryOf(rec, extras).mastered) out.add(id);
       }

@@ -63,7 +63,9 @@ def slugify(text: str) -> str:
 
 def raw_difficulty(md_text: str) -> str:
     m = re.search(r"\*\*Difficulty:\*\*\s*([A-Za-z]+)", md_text)
-    return m.group(1).capitalize() if m else "Medium"
+    label = m.group(1).capitalize() if m else "Medium"
+    # The platform has three labels (audit SQL-011); Q93, Q96 and Q97 were authored as Advanced/Expert.
+    return "Hard" if label in ("Advanced", "Expert") else label
 
 
 def sql_block(section: str | None) -> str:

@@ -12,7 +12,7 @@ const mod: HelpContentModule = {
       home: "/practice/python",
       keywords: ["python", "pyodide", "editor", "monaco", "run", "check tests", "stdin", "input", "output", "console", "hidden tests", "traceback", "error", "debug", "assessment", "timed", "stages", "difficulty", "complexity", "big o", "variables", "lists", "dictionaries", "loops", "solution.py", "main.py"],
       overview: {
-        what: "150 Python problems about real data work: records, files, logs and pipelines. Each problem opens a small coding workspace with an editor, a Run button, a Check button and a console. Python runs inside your browser tab.",
+        what: "Python problems about real data work, from basics to pandas and NumPy, including records, files, logs and pipelines. Each problem opens a small coding workspace with an editor, a Run button, a Check button and a console. Python runs inside your browser tab.",
         why: "Interviews and real jobs ask you to write code that gives the right answer on cases you have not seen. Hidden tests train that habit, and error messages teach you how to find your own mistakes.",
         when: "Use it after a Daily Learning Python day, or any time you want repetition. Start at Easy and Stage 1, then work up.",
       },

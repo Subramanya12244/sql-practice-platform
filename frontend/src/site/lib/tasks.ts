@@ -15,6 +15,11 @@ export interface PythonTask {
   hidden?: string;
   /** Shown after the learner passes or chooses to view the solution. */
   explanation?: string;
+  /**
+   * Set on the copy of a task that was embedded in a prerendered page (PY-015): `solution`, `hidden` and `explanation` were removed so they
+   * are not in the page's HTML. Such a task cannot be graded; the page swaps in the full task (`loadExerciseTask`) once it runs in the browser.
+   */
+  redacted?: boolean;
 }
 export interface ChecklistTask { id: string; title: string; type: "checklist"; instructions: string; items: string[] }
 /** A design decision: pick the option that fits the scenario; every option explains itself. */
@@ -79,7 +84,7 @@ export async function runSqlTask(task: SqlTask, userSql: string, run: RunSql): P
 
 type RunPy = (code: string, tests?: string) => Promise<{ ok: boolean; stdout: string; error?: string; phase?: string; ms: number }>;
 
-export interface TestCounts { passed: number; total: number; failures: { test: string; error: string }[] }
+export interface TestCounts { passed: number; total: number; failures: { test: string; error: string; /** repr (cut) of the left side of a failed visible `assert A == B`. */ got?: string }[] }
 const MARK = "__DF_TESTS__";
 
 /**
@@ -91,27 +96,47 @@ export function countingHarness(groups: { name: "visible" | "hidden"; src: strin
   return `import ast as _df_ast, json as _df_json
 _df_out = {}
 _df_first = None
+_df_nil = object()
+def _df_show(_v):
+    try:
+        _s = " ".join(repr(_v).split())
+    except Exception:
+        return None
+    return _s if len(_s) <= 80 else _s[:77] + "..."
 for _df_name, _df_src in ${JSON.stringify(groups.map((g) => [g.name, g.src]))}:
     _df_r = _df_out.setdefault(_df_name, {"passed": 0, "total": 0, "failures": []})
     for _df_node in _df_ast.parse(_df_src).body:
         _df_seg = (_df_ast.get_source_segment(_df_src, _df_node) or "").strip()
         _df_test = isinstance(_df_node, (_df_ast.Assert, _df_ast.For, _df_ast.With, _df_ast.Try))
+        _df_got = _df_nil
+        _df_run = _df_node
+        if isinstance(_df_node, _df_ast.Assert) and isinstance(_df_node.test, _df_ast.Compare) and len(_df_node.test.ops) == 1 and isinstance(_df_node.test.ops[0], _df_ast.Eq):
+            # \`assert A == B\` becomes \`assert (_df_got := A) == B\`: A is evaluated once, in the same order, and kept for the failure message.
+            _df_cmp = _df_node.test
+            _df_run = _df_ast.Assert(test=_df_ast.Compare(left=_df_ast.NamedExpr(target=_df_ast.Name(id="_df_got", ctx=_df_ast.Store()), value=_df_cmp.left), ops=_df_cmp.ops, comparators=_df_cmp.comparators), msg=_df_node.msg)
+            _df_ast.copy_location(_df_run, _df_node)
+            _df_ast.fix_missing_locations(_df_run)
         try:
-            exec(compile(_df_ast.Module([_df_node], []), "<tests>", "exec"), globals())
+            exec(compile(_df_ast.Module([_df_run], []), "<tests>", "exec"), globals())
             if _df_test:
                 _df_r["total"] += 1
                 _df_r["passed"] += 1
         except Exception as _df_e:
             _df_r["total"] += 1
-            _df_msg = (type(_df_e).__name__ + ": " + str(_df_e))[:300]
-            _df_r["failures"].append({"test": _df_seg[:300] if _df_name == "visible" else "", "error": _df_msg if _df_name == "visible" else type(_df_e).__name__})
+            # Only for a visible equality assert: what the learner's code returned. Hidden tests reveal nothing but the error type.
+            _df_g = _df_show(_df_got) if (_df_name == "visible" and isinstance(_df_e, AssertionError) and _df_got is not _df_nil) else None
+            _df_msg = (type(_df_e).__name__ + ": " + (str(_df_e) or ("got " + _df_g if _df_g is not None else "")))[:300]
+            _df_f = {"test": _df_seg[:300] if _df_name == "visible" else "", "error": _df_msg if _df_name == "visible" else type(_df_e).__name__}
+            if _df_g is not None:
+                _df_f["got"] = _df_g
+            _df_r["failures"].append(_df_f)
             if _df_first is None:
-                _df_first = (_df_e, _df_seg)
+                _df_first = (_df_e, _df_seg, _df_g)
 print("${MARK}" + _df_json.dumps(_df_out))
 if _df_first is not None:
-    _df_e, _df_seg = _df_first
+    _df_e, _df_seg, _df_g = _df_first
     if isinstance(_df_e, AssertionError):
-        raise AssertionError(str(_df_e) or _df_seg.splitlines()[0][:200])
+        raise AssertionError(str(_df_e) or (_df_seg.splitlines()[0][:200] + (" (got " + _df_g + ")" if _df_g is not None else "")))
     raise _df_e
 `;
 }
@@ -130,6 +155,8 @@ export function readCounts(stdout: string): { stdout: string; counts?: Record<st
 
 export async function runPythonTask(task: PythonTask, code: string, run: RunPy, opts: { count?: boolean } = {}): Promise<TaskResult & { counts?: Record<string, TestCounts> }> {
   if (!code.trim()) return { ok: false, message: "Write some code first." };
+  // A redacted task has no hidden tests: grading it would report a pass the learner has not earned. Not an attempt, nothing recorded.
+  if (task.redacted) return { ok: false, message: "The checks for this problem are still loading. Try again in a moment.", phase: "stopped" };
   const wrap = (groups: { name: "visible" | "hidden"; src: string }[]) => (opts.count ? countingHarness(groups) : groups.map((g) => g.src).join("\n"));
   const raw = await run(code, wrap([{ name: "visible", src: task.tests }]));
   if (notAnAttemptPhase(raw.phase)) return { ok: false, message: raw.error ?? PY_START_MESSAGE, ms: raw.ms, phase: raw.phase as "load" | "stopped" };

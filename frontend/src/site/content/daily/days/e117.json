@@ -119,60 +119,60 @@
       "id": "c1",
       "question": "What does `WHERE rn = 1` do when `rn` is `ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC, version_id DESC)` in a subquery?",
       "options": [
-        "Keeps every row",
         "Keeps the newest version of each order_id",
-        "Keeps the oldest version of each order",
-        "Keeps only one row in the whole table"
+        "Keeps only one row in the whole table",
+        "Keeps the oldest version of each order, because rn counts upward from the first load",
+        "Keeps every row"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Numbering is restarted for each order_id and the newest row is 1, so the filter keeps one current row per order. Only one row overall would need no PARTITION BY."
     },
     {
       "id": "c2",
       "question": "In the first row of `cents - LAG(cents) OVER (ORDER BY day)`, what does Python receive?",
       "options": [
-        "0",
+        "An empty string",
         "The same cents value",
-        "None",
-        "An empty string"
+        "0",
+        "None"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "There is no previous row, so LAG is NULL and the subtraction is NULL, which Python reads as None. Decide what it means before doing arithmetic with it."
     },
     {
       "id": "c3",
       "question": "Why add `version_id DESC` as a second ORDER BY column in the `ROW_NUMBER` window?",
       "options": [
-        "It is required syntax",
-        "It makes ties on the timestamp resolve the same way on every run",
+        "It deduplicates the version ids, so each appears only once in the output",
         "It speeds up the query",
-        "It deduplicates the version ids"
+        "It is required syntax",
+        "It makes ties on the timestamp resolve the same way on every run"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Without a tie-breaker, rows with the same timestamp may be numbered in different orders on different runs, so a rerun could keep a different row."
     },
     {
       "id": "c4",
       "question": "Which Python call reads a large query result without holding all of it in memory?",
       "options": [
-        "`cur.fetchall()`",
         "`cur.fetchmany(1000)` in a loop",
+        "`pd.read_sql(sql, conn)` with no chunks",
         "`list(cur)`",
-        "`pd.read_sql(sql, conn)` with no chunks"
+        "`cur.fetchall()`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`fetchmany` returns one batch at a time. The other options build the whole result in memory."
     },
     {
       "id": "c5",
       "question": "The SQL window `SUM(x) OVER (ORDER BY d ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` equals which pandas expression?",
       "options": [
+        "`x.shift(2)`",
         "`x.cumsum()`",
         "`x.rolling(3, min_periods=1).sum()`",
-        "`x.rolling(2).sum()`",
-        "`x.shift(2)`"
+        "`x.rolling(window=2, min_periods=1).sum()`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The frame covers the current row and two before it: three rows, with fewer at the start, which is `rolling(3, min_periods=1)`. `rolling(2)` would use two rows."
     }
   ],

@@ -117,24 +117,24 @@
       "id": "c1",
       "question": "What does this print?\n\n```python\ndef f():\n    try:\n        return 1\n    finally:\n        print(\"cleanup\")\nprint(f())\n```",
       "options": [
-        "1",
-        "cleanup then 1",
+        "cleanup",
         "1 then cleanup",
-        "cleanup"
+        "cleanup then 1",
+        "1"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`finally` always runs before the function really returns, so `cleanup` is printed first and then `print(f())` shows 1. The return value is kept, not replaced."
     },
     {
       "id": "c2",
       "question": "What does this print?\n\n```python\ntry:\n    {}[\"a\"]\nexcept LookupError:\n    print(\"lookup\")\nexcept KeyError:\n    print(\"key\")\n```",
       "options": [
-        "key",
         "lookup",
+        "Nothing; it raises KeyError",
         "lookup and key",
-        "Nothing; it raises KeyError"
+        "key"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`KeyError` is a child of `LookupError`, and Python uses the first matching `except`. The second handler can never run, which is why specific types go first."
     },
     {
@@ -142,47 +142,47 @@
       "question": "A logger has level WARNING. Which call produces output?",
       "options": [
         "logger.info(\"x\")",
-        "logger.debug(\"x\")",
         "logger.error(\"x\")",
-        "none of them"
+        "No call produces output",
+        "logger.debug(\"x\")"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Only messages at or above the logger's level are emitted. ERROR is above WARNING, while INFO and DEBUG are below it and are dropped."
     },
     {
       "id": "c4",
       "question": "What does this print?\n\n```python\ntry:\n    x = int(\"7\")\nexcept ValueError:\n    print(\"bad\")\nelse:\n    print(\"good\")\nfinally:\n    print(\"end\")\n```",
       "options": [
-        "bad, end",
-        "good, end",
         "good",
-        "end"
+        "end",
+        "bad, then end",
+        "good, end"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "No exception is raised, so `except` is skipped, `else` prints `good` and `finally` prints `end`. `bad` would only print if `int` failed."
     },
     {
       "id": "c5",
       "question": "Why is `except Exception: pass` around a whole loop a bad habit?",
       "options": [
-        "It hides real bugs such as typos, so the program silently gives wrong results",
-        "It makes the loop slower than any other handler",
+        "It stops the loop at the first error",
         "It is a syntax error",
-        "It stops the loop at the first error"
+        "It hides real bugs such as typos, so the program silently gives wrong results",
+        "It makes the loop slower than any other handler"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "It swallows every error, including mistakes in your own code, with no message. It is valid syntax, and the loop would continue, which is exactly why wrong output goes unnoticed."
     },
     {
       "id": "c6",
       "question": "What is the purpose of a bare `raise` inside an `except` block?",
       "options": [
-        "It re-raises the exception being handled so callers can still see it",
+        "It clears the exception",
         "It ends the program with exit code 0",
         "It creates a new empty exception",
-        "It clears the exception"
+        "It re-raises the exception being handled so callers can still see it"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "A bare `raise` passes the same exception on after you have done something such as logging. It does not clear or replace the error."
     }
   ]

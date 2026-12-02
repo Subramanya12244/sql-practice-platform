@@ -130,22 +130,22 @@
       "id": "c1",
       "question": "Average days to ship is 4.6 against a target of 4.0 (lower is better). What is the variance reading?",
       "options": [
-        "Favourable, +0.6",
-        "Unfavourable, +0.6",
         "Favourable, because it is close",
-        "Cannot be computed"
+        "Cannot be computed",
+        "Unfavourable, +0.6",
+        "Favourable, +0.6"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The gap is +0.6 days, and for a lower-is-better KPI a positive gap is unfavourable. Direction decides the meaning of the sign."
     },
     {
       "id": "c2",
       "question": "With the rule green at 100% or more, amber from 90%, red below, what is the status of attainment exactly 90.0%?",
       "options": [
-        "Green",
-        "Amber",
         "Red",
-        "Undefined"
+        "Amber",
+        "Undefined",
+        "Green"
       ],
       "answer": 1,
       "explanation": "The rule says amber from 90% up to but not including 100%, so exactly 90% is amber. Boundaries must be written into the rule and tested."
@@ -166,10 +166,10 @@
       "id": "c4",
       "question": "Which of these is a complete KPI?",
       "options": [
+        "Number of dashboards",
         "Sales performance",
-        "Customer happiness",
         "Monthly net revenue, formula defined, owner named, target 5,500, higher is better",
-        "Number of dashboards"
+        "Customer happiness"
       ],
       "answer": 2,
       "explanation": "A KPI needs a formula, owner, period, target and direction. The others lack some or all of them."
@@ -178,12 +178,12 @@
       "id": "c5",
       "question": "What does RAG hide?",
       "options": [
-        "Which KPI it applies to",
-        "The magnitude of the gap inside a band",
+        "The period",
         "The target",
-        "The period"
+        "Which KPI the colour applies to in the report",
+        "The magnitude of the gap inside a band"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A KPI at 99.9% and another at 90.1% are both amber although they differ a lot. Show the variance with the colour."
     }
   ],

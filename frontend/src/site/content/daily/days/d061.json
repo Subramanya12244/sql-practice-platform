@@ -128,23 +128,23 @@
       "question": "Which function does pytest run automatically?",
       "options": [
         "check_total() in test_utils.py",
-        "test_total() in helpers.py",
         "test_total() in test_utils.py",
+        "test_total() in helpers.py",
         "verify_total() in test_utils.py"
       ],
-      "answer": 2,
+      "answer": 1,
       "explanation": "Both the file name (test_*.py) and the function name (test*) must match. A test function in helpers.py is not collected because of the file name, and check_total or verify_total do not start with test."
     },
     {
       "id": "c2",
       "question": "What does this test do? `def test_x(): assert 0.1 + 0.2 == 0.3`",
       "options": [
-        "Passes, because the sum is 0.3",
-        "Fails, because floating-point addition gives 0.30000000000000004",
         "Raises a SyntaxError",
-        "Is skipped"
+        "Passes, because the sum is 0.3",
+        "Is skipped",
+        "Fails, because floating-point addition gives 0.30000000000000004"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Binary floating point cannot store 0.1 and 0.2 exactly, so the sum is slightly above 0.3 and the assertion fails. Compare floats with pytest.approx or round them."
     },
     {
@@ -163,24 +163,24 @@
       "id": "c4",
       "question": "What does `assert (x > 0, \"x must be positive\")` do?",
       "options": [
+        "Prints the message",
         "Fails when x <= 0 with the message",
         "Always passes, because a non-empty tuple is truthy",
-        "Raises a TypeError",
-        "Prints the message"
+        "Raises a TypeError"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The parentheses create a tuple with two items, and a non-empty tuple is always truthy. Write assert x > 0, \"x must be positive\" instead."
     },
     {
       "id": "c5",
       "question": "Your suite prints `.F.` and exits. What does the exit status tell a build server?",
       "options": [
-        "0, success, because two tests passed",
         "Non-zero, because at least one test failed",
+        "1 only if all tests failed",
         "Nothing, since it only reads the dots",
-        "1 only if all tests failed"
+        "0, success, because two tests passed"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "pytest exits with 0 only when all collected tests pass. A single failure gives a non-zero status, which is how automated builds block a change."
     }
   ]

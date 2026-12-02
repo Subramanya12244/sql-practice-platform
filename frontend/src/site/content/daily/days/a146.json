@@ -122,24 +122,24 @@
       "id": "c1",
       "question": "A cohort of 1,000 customers loses 80 customers in month 3 out of 640 customers active at the start of month 3. What is the churn rate for month 3?",
       "options": [
+        "8% of the cohort",
         "12.5%",
-        "8%",
-        "64%",
-        "36%"
+        "36%",
+        "64%"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Churn is lost divided by customers at risk at the start of the period: 80 / 640 = 12.5%. 8% divides by the original cohort, which ignores those already gone."
     },
     {
       "id": "c2",
       "question": "Why must recent signups be left out of the age-6 point of a retention curve?",
       "options": [
+        "They are not real customers, so they are excluded from every other point too",
+        "Their plans differ",
         "They cannot yet have been observed for 6 months",
-        "They always churn",
-        "They are not real customers",
-        "Their plans differ"
+        "They always churn"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "They are censored: still active, but too young to be observed at age 6. Including them in the denominator understates retention."
     },
     {
@@ -147,9 +147,9 @@
       "question": "The average tenure of customers who have churned is 4 months, while many customers are still active. What is wrong with using 4 months as the average lifetime?",
       "options": [
         "It ignores the long-lived customers who are still active",
+        "Churned customers always have negative tenure, since they left",
         "Tenure cannot be averaged",
-        "It should be a median",
-        "Churned customers have negative tenure"
+        "It should be a median"
       ],
       "answer": 0,
       "explanation": "Only short-lived customers have finished their lifetime, so the average of churned customers is biased downward. Events over exposure uses the still-active customers' time too."
@@ -158,24 +158,24 @@
       "id": "c3b",
       "question": "Monthly churn is 4%. What is the rough expected lifetime, assuming churn is constant?",
       "options": [
-        "25 months",
+        "12 months",
         "4 months",
         "96 months",
-        "12 months"
+        "25 months"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Expected lifetime is about 1 / 0.04 = 25 months. It is only an approximation, and it fails when early churn is much higher than later churn."
     },
     {
       "id": "c4",
       "question": "Free-plan customers churn at 9% a month and paid customers at 4%. What can you conclude?",
       "options": [
-        "Free customers churn faster, but the plan itself may not be the cause",
         "The free plan causes churn",
+        "Churn is not related to the plan",
         "Paid customers are more profitable",
-        "Churn is not related to the plan"
+        "Free customers churn faster, but the plan itself may not be the cause"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The rates differ, which is a lead. Free users may be less committed for other reasons, so cause needs an experiment. Profit is not shown at all."
     }
   ]

@@ -69,7 +69,7 @@ export function ReviewPage() {
           <li>Wrong submit or failed check: back to <strong className="text-ink">{RULES.incorrectDays} day</strong>.</li>
           <li>Correct but with help (a hint from level {RULES.helpHintLevel}, {RULES.manyAttempts}+ attempts, or slow: SQL over {RULES.slowMinutes} minutes, Python {RULES.slowFailedChecks}+ failed checks): the <strong className="text-ink">same gap</strong> again.</li>
           <li>Correct, fast (within half your goal time) after {RULES.skipAfterClean} clean answers in a row: skips a step.</li>
-          <li>Correct {RULES.masteredAfter} times in a row: marked mastered. The longest gap is <strong className="text-ink">{RULES.masteredDays} days</strong>.</li>
+          <li>Mastered: you reach the longest gap, <strong className="text-ink">{RULES.ladder[RULES.ladder.length - 1]} days</strong>, and have answered correctly {RULES.masteredAfter} times in a row. This is a review status, not a topic level.</li>
           <li>Concepts you mark below put their problems in today's queue.</li>
         </ul>
       </details>

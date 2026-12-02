@@ -131,24 +131,24 @@
       "id": "c1",
       "question": "A cell contains 0.256 and is formatted as Percentage with no decimals. It shows 26%. What does `=A1*100` return?",
       "options": [
-        "26",
         "25.6",
+        "26",
         "0.26",
         "0.256"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Formatting changes only the display. The stored value is 0.256, so the formula returns 25.6. 26 would be correct only if the value itself had been rounded."
     },
     {
       "id": "c2",
       "question": "A Table named Sales has rows added below it. Which formula keeps including the new rows without editing?",
       "options": [
-        "=SUM(D2:D6)",
-        "=SUM(Sales[Amount])",
         "=D2+D3+D4+D5+D6",
-        "=SUM($D$2:$D$6)"
+        "=SUM(D2:D6)",
+        "=SUM($D$2:$D$6), with absolute references",
+        "=SUM(Sales[Amount])"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Sales[Amount] refers to the whole column of the Table, which grows as rows are added. The other options refer to fixed addresses, so new rows fall outside them."
     },
     {
@@ -168,9 +168,9 @@
       "question": "Which is a valid name for a named range?",
       "options": [
         "Q1",
-        "Tax Rate",
+        "2025Rate",
         "TaxRate",
-        "2025Rate"
+        "Tax Rate"
       ],
       "answer": 2,
       "explanation": "Names cannot contain spaces, cannot start with a digit and cannot look like a cell address. Q1 is a cell address, so only TaxRate is valid."
@@ -179,12 +179,12 @@
       "id": "c5",
       "question": "After filtering a Table to one region, which formula shows only the visible total?",
       "options": [
-        "=SUM(Sales[Amount])",
-        "=SUBTOTAL(109,Sales[Amount])",
+        "=Sales[@Amount]",
         "=COUNT(Sales[Amount])",
-        "=Sales[@Amount]"
+        "=SUBTOTAL(109,Sales[Amount])",
+        "=SUM(Sales[Amount]) over the whole column"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "SUBTOTAL with 109 ignores rows hidden by a filter. SUM adds every row, filtered or not, so it would still show the total of all regions."
     }
   ]

@@ -129,24 +129,24 @@
       "id": "c1",
       "question": "A CSV is read in PySpark without `inferSchema` and without a schema. What are the column types?",
       "options": [
-        "All strings",
+        "Integers where possible",
         "All inferred from the first row",
         "Doubles",
-        "Integers where possible"
+        "All strings"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Without inferSchema or a schema, every CSV column is read as a string. Inference needs the extra pass that inferSchema=True requests, and it is not done by default."
     },
     {
       "id": "c2",
       "question": "A permissive read meets the amount `abc` in a double column. What happens?",
       "options": [
+        "The value becomes 0",
         "The row is kept and the amount becomes null",
         "The job fails",
-        "The row is dropped silently",
-        "The value becomes 0"
+        "The row is dropped silently, with no entry in the job log"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "PERMISSIVE keeps the row and sets fields that cannot be parsed to null. FAILFAST stops the job and DROPMALFORMED drops the row. This is why nulls must be counted after the read."
     },
     {
@@ -154,7 +154,7 @@
       "question": "A job runs twice with `df.write.mode('append').parquet(path)` on the same data. What does the directory hold?",
       "options": [
         "Two copies of the data",
-        "One copy",
+        "One copy, because append replaces the old files",
         "An error",
         "Nothing"
       ],
@@ -165,12 +165,12 @@
       "id": "c4",
       "question": "Data is written with `partitionBy('order_date')`. A query filters `order_date = '2025-03-02'`. What does Spark do?",
       "options": [
-        "Reads only the directory of that date",
         "Reads everything and filters afterwards",
-        "Fails because the column is not in the files",
-        "Rewrites the partitions"
+        "Rewrites the partitions",
+        "Reads only the directory of that date",
+        "Fails because the column is not in the files"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Partition pruning lets Spark skip other directories, because the value is in the directory name. The column is reconstructed from the path when the data is read."
     },
     {
@@ -178,9 +178,9 @@
       "question": "Why is partitioning by `customer_id` (millions of distinct values) usually a bad idea?",
       "options": [
         "It creates a huge number of tiny directories and files",
-        "Parquet cannot store ids",
         "It makes the schema wrong",
-        "partitionBy accepts only dates"
+        "Parquet cannot store ids",
+        "partitionBy accepts only date columns, so any other type raises an error"
       ],
       "answer": 0,
       "explanation": "Each distinct value becomes a directory with at least one file, so high-cardinality columns cause the small-files problem. A date or another low-cardinality column is a better choice."

@@ -131,7 +131,7 @@
       "question": "A response has status 404 for `/ordrs` (a typo). What should an extraction job do?",
       "options": [
         "Raise an error at once, because retrying cannot make the path exist",
-        "Retry with exponential backoff up to five times",
+        "Retry with exponential backoff up to five times, because the server may be overloaded",
         "Wait for Retry-After and try again",
         "Switch to the next page"
       ],
@@ -142,36 +142,36 @@
       "id": "c2",
       "question": "A loop fetches page 1 of an API that returns 50 rows per page and stops because 'the page has data'. The API has 120 orders. What does the job produce?",
       "options": [
-        "50 rows with no error, which looks plausible",
+        "0 rows",
         "120 rows",
-        "An error from the API",
-        "0 rows"
+        "An error from the API because the loop stopped early",
+        "50 rows with no error, which looks plausible"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Nothing in the response forces you to continue. The loop must continue until total_pages, an empty page or a missing cursor says it is done, and the final count should be checked."
     },
     {
       "id": "c3",
       "question": "Five new orders arrive while you read an offset-paginated, newest-first list. What happens to the later pages?",
       "options": [
-        "They repeat five rows already fetched",
-        "They skip five rows",
         "Nothing, offsets are fixed positions in time",
-        "The server returns a 409 error"
+        "They repeat five rows already fetched",
+        "The server returns a 409 error",
+        "They skip five rows"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Offsets are positions in the current list. New rows at the front push old rows down, so the next page starts with rows you have already seen. A cursor, or deduplication by key, fixes it."
     },
     {
       "id": "c4",
       "question": "What is the purpose of jitter in a backoff delay?",
       "options": [
-        "Clients that failed together do not all retry at the same instant",
         "It makes the wait shorter",
         "It hides the API key",
-        "It guarantees the next call succeeds"
+        "It guarantees the next call succeeds",
+        "Clients that failed together do not all retry at the same instant"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "If many clients wait exactly 1, 2, 4 seconds they retry in lockstep and overload the server again. A small random addition spreads the retries out."
     },
     {
@@ -180,8 +180,8 @@
       "options": [
         "In an environment variable or secret store read at run time",
         "In the notebook, in a variable at the top",
-        "In the repository's README",
-        "In the URL of every request, written in the code"
+        "In the URL of every request, written in the code of the job script",
+        "In the repository's README"
       ],
       "answer": 0,
       "explanation": "Anything in the code is copied with the code. Environment variables or a secret store keep it out of the repository and let you rotate it without editing the program."

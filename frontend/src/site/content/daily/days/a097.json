@@ -136,10 +136,10 @@
       "id": "c1",
       "question": "Which chart best shows revenue for 24 consecutive months?",
       "options": [
-        "Pie chart",
+        "Bar chart sorted by revenue",
         "Line chart",
-        "Scatter of month number against revenue with no labels",
-        "Bar chart sorted by revenue"
+        "Pie chart",
+        "Scatter of month number against revenue with no labels"
       ],
       "answer": 1,
       "explanation": "Time order matters, so a line chart keeps the months in sequence. A pie is for parts of a whole and a sorted bar chart destroys the time order."
@@ -148,19 +148,19 @@
       "id": "c2",
       "question": "A column chart axis starts at 90. Values are 95 and 100. What does the chart suggest?",
       "options": [
+        "The first bar is hidden",
+        "Nothing, because the axis start does not change how the bars look",
         "The second bar is about 5% longer",
-        "The second bar is about twice as long",
-        "Nothing, the axis does not matter",
-        "The first bar is hidden"
+        "The second bar is about twice as long"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "With the baseline at 90 the bars are 5 and 10 units long, so the picture suggests a 100% difference. The true difference is 5.3%, which is why bars start at zero."
     },
     {
       "id": "c3",
       "question": "Why does a combo chart of revenue and margin (0 to 1) use a secondary axis?",
       "options": [
-        "To make it look professional",
+        "To make the chart look more professional and keep the legend tidy",
         "The two measures have very different scales",
         "Excel requires it for lines",
         "To hide the legend"
@@ -172,24 +172,24 @@
       "id": "c4",
       "question": "A slicer on the Table filters to North, but the KPI cell =SUM(Sales[Amount]) still shows the all-region total. What should it use?",
       "options": [
-        "SUBTOTAL(109, Sales[Amount])",
-        "SUM with a bigger range",
+        "ROUND(SUM(...), 0)",
         "COUNT(Sales[Amount])",
-        "ROUND(SUM(...), 0)"
+        "SUBTOTAL(109, Sales[Amount])",
+        "SUM with a bigger range that includes the header row"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "SUM ignores filters, while SUBTOTAL with 109 leaves out the rows hidden by the filter."
     },
     {
       "id": "c5",
       "question": "What does this print: pct_change of totals [160, 170, 240] with the first value dropped, as percentages rounded to 1 decimal?",
       "options": [
-        "[6.2, 41.2]",
+        "[0.1, 0.4]",
         "[10.0, 70.0]",
         "[6.3, 41.2]",
-        "[0.1, 0.4]"
+        "[6.2, 41.2]"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "170/160 is 1.0625 (6.2% after rounding the stored float) and 240/170 is 1.412 (41.2%). The changes are relative to the previous month, not to the first month."
     }
   ]

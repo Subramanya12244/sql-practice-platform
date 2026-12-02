@@ -103,52 +103,52 @@
       "question": "Which column links each row of `orders` to the customer who placed it?",
       "options": [
         "`customers.customer_id`, because it is the primary key",
-        "`orders.customer_id`, a foreign key that stores a customer's primary key value",
+        "`customers.company_name`, because it is unique per customer",
         "`orders.order_id`, because it identifies the order",
-        "`customers.company_name`, because it is unique per customer"
+        "`orders.customer_id`, a foreign key that stores a customer's primary key value"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The foreign key lives in the 'many' side of the relationship: each order row stores the customer_id of its customer. customers.customer_id is the primary key being pointed at, not the link itself. order_id identifies the order, and company_name is not what the database uses to enforce the relationship."
     },
     {
       "id": "c2",
       "question": "The `shippers` table holds 3 rows. How many rows does `SELECT * FROM shippers LIMIT 10;` return?",
-      "options": ["10, because LIMIT pads the result", "3, because LIMIT is only a maximum", "0, because the table has fewer than 10 rows", "It raises an error"],
-      "answer": 1,
+      "options": ["3, because LIMIT is only a maximum", "0, because the table has fewer than 10 rows", "It raises an error", "10, because LIMIT pads the result"],
+      "answer": 0,
       "explanation": "LIMIT is an upper bound, not a target. With only 3 rows available the query returns all 3. It never pads, never errors and never returns nothing just because fewer rows exist."
     },
     {
       "id": "c3",
       "question": "Why does `order_details` use the pair `(order_id, product_id)` as its primary key instead of a single column?",
       "options": [
-        "Because an order can contain many products and a product can appear on many orders; only the pair identifies one line",
         "Because PostgreSQL does not allow a table to have a single-column primary key when it has foreign keys",
-        "Because order_id alone would be NULL for some rows",
-        "Because composite keys are faster than single-column keys"
+        "Because an order can contain many products and a product can appear on many orders; only the pair identifies one line",
+        "Because composite keys are faster than single-column keys",
+        "Because order_id alone would be NULL for some rows"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "order_details resolves a many-to-many relationship, so neither column alone is unique: order 10249 appears on two lines and product 29 appears on several orders. The pair is unique. Single-column primary keys are allowed alongside foreign keys (orders has one), a primary key is never NULL, and speed is not the reason."
     },
     {
       "id": "c4",
       "question": "`is_nullable` is `YES` for `products.supplier_id`. What does that tell you?",
       "options": [
-        "Every product must have a supplier",
-        "A product row may exist with no supplier value (NULL), even though non-NULL values must match a real supplier",
+        "Two products may not share a supplier",
         "The column stores the text YES",
-        "Two products may not share a supplier"
+        "Every product must have a supplier",
+        "A product row may exist with no supplier value (NULL), even though non-NULL values must match a real supplier"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Nullable means a row may leave the column empty. A foreign key only checks values that are present. It does not force a value, so a product without a supplier is allowed. The text 'YES' is just how information_schema reports the flag, and sharing a supplier between products is normal (one-to-many)."
     },
     {
       "id": "c5",
       "question": "What happens when you run `SELECT table_name FROM information_schema.tables WHERE table_schema = \"public\";` (with double quotes around public)?",
       "options": [
+        "It returns all tables of all schemas",
         "It works and returns the eight Northwind tables",
-        "It returns no rows",
         "It fails with an error saying the column \"public\" does not exist",
-        "It returns all tables of all schemas"
+        "It returns no rows"
       ],
       "answer": 2,
       "explanation": "In PostgreSQL double quotes mark identifiers such as column and table names, so \"public\" is read as a column called public, which does not exist. Text values need single quotes: 'public'. The query does not run far enough to return rows."
@@ -157,10 +157,10 @@
       "id": "c6",
       "question": "You run `SELECT * FROM products LIMIT 3;` twice and a colleague gets different rows after a data load. Which statement is correct?",
       "options": [
+        "LIMIT always returns the three rows with the lowest primary key values",
         "This is a PostgreSQL bug, because tables are stored in a fixed order",
-        "The query is correct as long as the table has a primary key",
         "Without ORDER BY the database may return any rows, so the first three rows are not guaranteed",
-        "LIMIT always returns the three rows with the lowest primary key values"
+        "The query is correct as long as the table has a primary key"
       ],
       "answer": 2,
       "explanation": "A table is an unordered set of rows. Without ORDER BY, which three rows come first is unspecified and can change after updates or data loads. Having a primary key does not create a sort order, and LIMIT only cuts the result after any ordering has been applied."

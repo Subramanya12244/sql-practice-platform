@@ -114,22 +114,22 @@
       "id": "c1",
       "question": "Why does `df[\"a\"] == np.nan` not find missing values?",
       "options": [
-        "`==` is not allowed on floats",
         "A missing value is not equal to anything, not even itself, so the result is always False",
         "It finds them but returns the wrong index",
-        "It only works on text columns"
+        "It only works on text columns",
+        "`==` is not allowed on floats"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "By definition a missing value never compares equal. Use `isna()` (or `notna()`) to find gaps."
     },
     {
       "id": "c2",
       "question": "What does `pd.Series([1.0, None, 3.0]).mean()` return?",
       "options": [
-        "nan",
+        "It raises an error",
         "2.0",
         "1.33",
-        "It raises an error"
+        "nan"
       ],
       "answer": 1,
       "explanation": "pandas skips missing values in `mean`, so it averages 1.0 and 3.0, giving 2.0. NumPy's plain `mean` would give `nan`, which is the contrast with Day 66. 1.33 would be the mean if the gap counted as 0."
@@ -138,12 +138,12 @@
       "id": "c3",
       "question": "Which call removes rows only when `price` is missing?",
       "options": [
+        "df.dropna(how=\"all\")",
         "df.dropna()",
         "df.dropna(subset=[\"price\"])",
-        "df.dropna(how=\"all\")",
         "df.dropna(axis=1)"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "`subset` restricts the check to the listed columns. Plain `dropna` removes rows with a gap in any column, `how=\"all\"` only rows that are empty everywhere, and `axis=1` drops columns."
     },
     {
@@ -151,35 +151,35 @@
       "question": "What does this print?\n\n```python\nimport pandas as pd\ns = pd.Series([1.0, None, None, 7.0])\nprint(s.interpolate().tolist())\n```",
       "options": [
         "[1.0, 1.0, 1.0, 7.0]",
+        "[1.0, 0.0, 0.0, 7.0]",
         "[1.0, 3.0, 5.0, 7.0]",
-        "[1.0, 4.0, 4.0, 7.0]",
-        "[1.0, 0.0, 0.0, 7.0]"
+        "[1.0, 4.0, 4.0, 7.0]"
       ],
-      "answer": 1,
-      "explanation": "Linear interpolation puts the gaps on the straight line from 1 to 7, in steps of 2: 3 and 5. The first option is forward fill and the last fills with zero."
+      "answer": 2,
+      "explanation": "Linear interpolation puts the gaps on the straight line from 1 to 7, in steps of 2: 3 and 5. `[1.0, 1.0, 1.0, 7.0]` is forward fill and `[1.0, 0.0, 0.0, 7.0]` fills with zero."
     },
     {
       "id": "c5",
       "question": "A column of sales has gaps that mean no sale was recorded. Which treatment is most sensible?",
       "options": [
-        "Fill with the mean of the other days",
         "Fill with 0",
+        "Fill with the mean of the other days",
         "Drop the column",
         "Interpolate"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "When missing really means nothing happened, 0 is correct and keeps the total unchanged. Filling with the mean would invent sales, and interpolation suits smooth measurements, not events."
     },
     {
       "id": "c6",
       "question": "After `df[\"a\"].fillna(df[\"a\"].mean())`, what happens to the mean and the standard deviation of the column?",
       "options": [
+        "Both grow",
         "Both stay the same",
-        "The mean stays the same and the standard deviation shrinks",
         "The mean shrinks and the standard deviation stays the same",
-        "Both grow"
+        "The mean stays the same and the standard deviation shrinks"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Filling with the mean adds values equal to the mean, which does not change the mean but adds no variation, so the spread is smaller than that of the real data."
     }
   ]

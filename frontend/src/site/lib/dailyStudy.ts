@@ -7,6 +7,7 @@
  * Nothing here reads storage or the clock.
  */
 import { addDays } from "./revision";
+import { dayKey } from "./learnerDay";
 import { activeMs, type ActiveSession } from "./solveSessions";
 import { PHASE_BY_ID, type BranchId, type DayMeta } from "./daily";
 import type { DailyState, DayRecord } from "./dailyProgress";
@@ -54,7 +55,7 @@ export const withStudy = (rec: DayRecord, s: StudySession): DayRecord => ({ ...r
 export const studySec = (rec: DayRecord | undefined) => (rec?.study ?? []).reduce((n, s) => n + s.activeSec, 0);
 export const awaySec = (rec: DayRecord | undefined) => (rec?.study ?? []).reduce((n, s) => n + s.awaySec, 0);
 
-const dateOf = (s: StudySession) => s.endedAt.slice(0, 10);
+const dateOf = (s: StudySession) => dayKey(s.endedAt);
 
 export interface StudyAnalytics {
   totalSec: number;

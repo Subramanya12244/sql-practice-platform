@@ -126,46 +126,46 @@
       "id": "c2",
       "question": "What does this print?\n\n```python\nx = 15\nif x > 10:\n    print(\"A\")\nif x > 5:\n    print(\"B\")\nelse:\n    print(\"C\")\n```",
       "options": [
-        "`A`",
         "`A` then `B`",
         "`A` then `C`",
-        "`B`"
+        "`B`",
+        "`A`"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "These are two separate `if` statements, so both run. The `else` belongs only to the second one, and `x > 5` is true, so it prints `B`, not `C`."
     },
     {
       "id": "c3",
       "question": "What does `print(\"yes\" if 0 else \"no\")` print?",
       "options": [
-        "`yes`, because 0 is a number",
-        "`no`, because 0 is falsy",
         "`0`",
-        "A `SyntaxError`"
+        "`yes`, because 0 is a number",
+        "A `SyntaxError`",
+        "`no`, because 0 is falsy"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "A conditional expression tests truthiness like `if` does. `0` is falsy, so the value after `else` is chosen."
     },
     {
       "id": "c4",
       "question": "A score of 95 is graded with `if s >= 70: ... elif s >= 90: ...`. What is the problem?",
       "options": [
+        "Python runs both branches and the last one wins",
         "`elif` cannot test numbers",
         "The `s >= 70` branch matches first, so the `s >= 90` branch is never reached for 95",
-        "Python runs both branches and the last one wins",
         "Nothing: 95 gets the higher grade"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Only the first true branch runs. Because 95 is at least 70, the first branch wins and the stricter test is skipped. Put `s >= 90` first."
     },
     {
       "id": "c5",
       "question": "What does Python do with this line?\n\n```python nocheck\nif count > 3\n    print(\"many\")\n```",
       "options": [
-        "Prints `many` when `count` is above 3",
+        "Ignores the `if`",
         "Raises a `SyntaxError` because the colon is missing",
         "Raises an `IndentationError`",
-        "Ignores the `if`"
+        "Prints `many` when `count` is above 3"
       ],
       "answer": 1,
       "explanation": "Every `if` line must end with a colon. Without it Python reports `SyntaxError: expected ':'` before running anything."

@@ -11,6 +11,7 @@
  * browser or a failed request loses nothing and a retried batch can't duplicate (the server
  * ignores ids it already has).
  */
+import { dayKey, shiftDay } from "./learnerDay";
 
 export const IDLE_MS = 60_000;          // no interaction for this long → not active
 export const SESSION_GAP_MS = 30 * 60_000; // idle this long → the next activity starts a new session
@@ -60,12 +61,12 @@ export function addMinutes(minutes: string[], add: string[], now: number, keepDa
 
 export interface TimeSummary { todayMin: number; weekMin: number; totalMin: number; days: { day: string; minutes: number }[] }
 
-/** Active minutes per day for the last `days` days ending `today` (UTC), plus totals. */
+/** Active minutes per day for the last `days` days ending `today` (the learner's local day, see lib/learnerDay.ts), plus totals. */
 export function summarizeMinutes(minutes: string[], today: string, days = 7): TimeSummary {
   const perDay = new Map<string, number>();
-  for (const m of minutes) perDay.set(m.slice(0, 10), (perDay.get(m.slice(0, 10)) ?? 0) + 1);
+  for (const m of minutes) { const k = dayKey(m); perDay.set(k, (perDay.get(k) ?? 0) + 1); }
   const list = Array.from({ length: days }, (_, i) => {
-    const d = new Date(Date.parse(`${today}T00:00:00Z`) - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+    const d = shiftDay(today, -(days - 1 - i));
     return { day: d, minutes: perDay.get(d) ?? 0 };
   });
   return { todayMin: perDay.get(today) ?? 0, weekMin: list.reduce((s, d) => s + d.minutes, 0), totalMin: minutes.length, days: list };

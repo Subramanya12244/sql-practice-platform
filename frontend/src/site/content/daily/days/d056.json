@@ -118,9 +118,9 @@
       "id": "c1",
       "question": "Why must the cohort be computed with `MIN(order_date)` per customer before grouping?",
       "options": [
-        "Because GROUP BY needs a MIN",
-        "So that each customer belongs to exactly one cohort, instead of one per order",
         "To remove NULL dates",
+        "So that each customer belongs to exactly one cohort, instead of one per order",
+        "Because GROUP BY needs a MIN",
         "To sort customers"
       ],
       "answer": 1,
@@ -130,36 +130,36 @@
       "id": "c2",
       "question": "A cohort of 40 customers has 10 active in the age-1 period. What is the retention rate at age 1, and what is it at age 0?",
       "options": [
-        "25 percent at age 1 and 100 percent at age 0",
         "10 percent at age 1 and 0 percent at age 0",
-        "25 percent at both ages",
-        "75 percent at age 1 and 100 percent at age 0"
+        "75 percent at age 1 and 100 percent at age 0",
+        "25 percent at age 1 and 100 percent at age 0",
+        "25 percent at both ages"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "10 divided by 40 is 25 percent. Age 0 is the cohort's own period, in which every member is active by definition, so it is 100 percent."
     },
     {
       "id": "c3",
       "question": "Why use `COUNT(DISTINCT customer_id)` in a retention query?",
       "options": [
-        "A customer with several orders in the period is still one active customer",
         "DISTINCT makes the query faster",
-        "COUNT(*) does not work with joins",
-        "It sorts the customers"
+        "It sorts the customers",
+        "A customer with several orders in the period is still one active customer",
+        "COUNT(*) does not work with joins"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Retention counts customers, not orders. Without DISTINCT a customer with five orders in the same period would inflate the active count."
     },
     {
       "id": "c4",
       "question": "In a funnel, step 3 shows 120 customers and step 2 shows 100. What does that tell you?",
       "options": [
-        "Conversion of 120 percent",
-        "The steps are not nested subsets; the step definitions or the join are wrong",
         "The funnel is healthy",
-        "Step 2 must be deleted"
+        "Step 2 must be deleted",
+        "Conversion of 120 percent",
+        "The steps are not nested subsets; the step definitions or the join are wrong"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "Each step must be a subset of the previous one, so counts cannot rise. A larger later step usually means the steps were defined as exactly-this-step or a join duplicated customers."
     },
     {
@@ -168,8 +168,8 @@
       "options": [
         "Yes, all 1998 customers left",
         "No, the data ends in 1998, so that cohort has not been observed for a later year",
-        "Yes, because it is the newest cohort",
-        "No, it means the query has an error"
+        "No, it means the query has an error",
+        "Yes, because it is the newest cohort"
       ],
       "answer": 1,
       "explanation": "A zero can mean not yet observable rather than lost. Check how long each cohort has been observed before comparing it with older cohorts."

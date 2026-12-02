@@ -123,12 +123,12 @@
       "id": "c1",
       "question": "What should the new watermark be after a successful run that loaded rows?",
       "options": [
-        "The time the run finished",
-        "The maximum `updated_at` among the loaded rows (never below the old mark)",
         "The number of rows loaded",
-        "Yesterday's date"
+        "Yesterday's date",
+        "The maximum `updated_at` among the loaded rows (never below the old mark)",
+        "The time the run finished"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The mark must describe the data, not the clock: rows committed late may carry earlier timestamps than the run time. The maximum loaded value is the highest level reached."
     },
     {
@@ -136,35 +136,35 @@
       "question": "The loader saves the new watermark first and then loads, and the load fails. What happens at the next run?",
       "options": [
         "Nothing; it retries the rows",
-        "The failed rows are skipped because the mark is already above them",
         "The table doubles",
-        "The watermark resets"
+        "The watermark resets",
+        "The failed rows are skipped because the mark is already above them"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The next read starts above the unloaded rows, leaving a silent gap. Commit the load and the watermark in one transaction."
     },
     {
       "id": "c3",
       "question": "Why is an auto-increment id a poor watermark for an orders table whose rows change?",
       "options": [
-        "Ids are text",
         "Updating a row does not change its id, so updates are never seen",
         "Ids can be negative",
+        "Ids are text",
         "Ids are slow to compare"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The id only grows when new rows are inserted. A refund on order 17 keeps id 17 and the incremental read never picks it up. An update timestamp changes with the row."
     },
     {
       "id": "c4",
       "question": "What does a three-hour lookback window do?",
       "options": [
-        "Delays the run by three hours",
-        "Reads from watermark minus three hours, so late rows within that window are caught and reread rows are replaced",
+        "Shrinks the batch",
         "Deletes old rows",
-        "Shrinks the batch"
+        "Delays the run by three hours",
+        "Reads from watermark minus three hours, so late rows within that window are caught and reread rows are replaced"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The overlap costs rereading three hours of data, which is safe because the load replaces rows by key. It catches rows that arrive up to three hours late."
     },
     {
@@ -172,11 +172,11 @@
       "question": "What does `CHECK (id = 1)` on a primary key column achieve in `etl_state`?",
       "options": [
         "It speeds up reads",
+        "It stores the time",
         "It allows only one row in the table",
-        "It makes the watermark unique",
-        "It stores the time"
+        "It makes the watermark values unique across every run of the job"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The id can only be 1 and the primary key is unique, so a second row is impossible and the watermark is the only state."
     }
   ],

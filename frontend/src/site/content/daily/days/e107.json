@@ -121,12 +121,12 @@
       "id": "c1",
       "question": "A job receives a 429 with `Retry-After: 30` on page 5. What is the correct reaction?",
       "options": [
+        "Retry immediately three times, ignoring the Retry-After header",
         "Skip page 5 and continue",
-        "Wait 30 seconds and repeat the request for page 5",
-        "Retry immediately three times",
-        "Stop the job without error"
+        "Stop the job without error",
+        "Wait 30 seconds and repeat the request for page 5"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The server states when it will accept requests again. Skipping silently loses a page and immediate retries make the overload worse."
     },
     {
@@ -134,23 +134,23 @@
       "question": "What does jitter prevent?",
       "options": [
         "Duplicate records",
-        "Many clients retrying at the same moments in synchronised waves",
         "Timeouts",
+        "Many clients retrying at the same moments in synchronised waves",
         "401 responses"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "If every client waits exactly the same exponential time, their retries arrive together. A random component spreads them out."
     },
     {
       "id": "c3",
       "question": "For the policy `RETRY = {429, 500, 502, 503, 504}`, which response is returned to the caller immediately?",
       "options": [
-        "503",
-        "429",
         "404",
-        "502"
+        "503",
+        "502",
+        "429"
       ],
-      "answer": 2,
+      "answer": 0,
       "explanation": "404 is a permanent failure: repeating the request gives the same answer. The other codes are transient and are retried within the attempt limit."
     },
     {
@@ -159,8 +159,8 @@
       "options": [
         "`time.sleep` does not work with HTTP",
         "Tests run instantly and print the same waits on every machine",
-        "Seeds make the retries succeed",
-        "Python forbids global random state"
+        "Python forbids global random state inside any function that is called twice",
+        "Seeds make the retries succeed"
       ],
       "answer": 1,
       "explanation": "Injected dependencies let a test record the waits instead of sleeping and make the random waits repeatable. Production passes `time.sleep` and a normal generator."
@@ -169,12 +169,12 @@
       "id": "c5",
       "question": "A `POST` times out. What makes a retry safe?",
       "options": [
+        "Adding jitter",
         "Nothing, never retry a POST",
-        "An idempotency key that the server remembers, or a check for the record first",
         "A longer timeout",
-        "Adding jitter"
+        "An idempotency key that the server remembers, or a check for the record first"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The reply was lost, not necessarily the request. With a key the server returns the existing result; without one, checking for a unique reference avoids duplicates. Jitter and timeouts do not address the duplicate risk."
     }
   ],

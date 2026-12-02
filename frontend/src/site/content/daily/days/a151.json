@@ -125,36 +125,36 @@
       "id": "c1",
       "question": "An item sells for 100 and costs 80. What are its margin and markup?",
       "options": [
-        "Margin 20%, markup 25%",
-        "Margin 25%, markup 20%",
+        "Both 25%",
         "Both 20%",
-        "Both 25%"
+        "Margin 25%, markup 20%",
+        "Margin 20%, markup 25%"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Profit is 20. Margin divides by price (20/100 = 20%), markup divides by cost (20/80 = 25%). Swapping the bases gives the wrong pair."
     },
     {
       "id": "c2",
       "question": "Marketing actual is 9,500 against a budget of 8,000. How is the variance labelled?",
       "options": [
-        "Unfavourable, because spending more than planned reduces profit",
         "Favourable, because it is positive",
-        "Favourable, because marketing creates sales",
-        "Neutral"
+        "Unfavourable, because spending more than planned reduces profit",
+        "Neutral",
+        "Favourable, because marketing creates new sales and more revenue"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "For cost lines a positive variance means overspend, which lowers profit. The sign of the variance and its effect on profit are opposite for costs."
     },
     {
       "id": "c3",
       "question": "Three products have margins of 20%, 30% and 50%. Why is the blended margin generally not 33.3%?",
       "options": [
-        "Blended margin is weighted by revenue",
         "Margins cannot be averaged",
         "Margins add up to 100%",
+        "Blended margin is weighted by revenue",
         "Blended margin ignores the lowest product"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Total profit divided by total revenue weights each product by its revenue. A simple mean treats a small product the same as a large one."
     },
     {
@@ -173,12 +173,12 @@
       "id": "c5",
       "question": "Total revenue is exactly on budget but one quarter is 30% over and another 30% under. What does this show?",
       "options": [
+        "The budget was perfect because each quarter matched the plan",
         "Offsetting variances can hide issues in a total",
         "Nothing happened",
-        "The budget was perfect",
         "Variance percent is wrong"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The total looks perfect, but quarterly performance differed greatly from plan. Components should always be inspected."
     }
   ]

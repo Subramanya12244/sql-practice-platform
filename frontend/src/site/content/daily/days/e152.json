@@ -109,7 +109,7 @@
       "options": [
         "Dimensions are smaller, so it is faster",
         "The fact table's foreign keys refer to dimension rows that must already exist",
-        "Facts cannot be loaded at all in a star schema",
+        "Facts cannot be loaded at all in a star schema, because they have no keys of their own",
         "SQL requires alphabetical order"
       ],
       "answer": 1,
@@ -119,46 +119,46 @@
       "id": "c2",
       "question": "The reconciliation shows total_cents 215000 but your report query shows 430000. What is the most likely cause?",
       "options": [
-        "The data changed overnight",
         "A join duplicated fact rows, for example by joining on a non-unique column",
         "The view is out of date",
+        "The data changed overnight",
         "Cents and euros were mixed up"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Exactly doubling a total points to a join that matches each fact row twice. A view has no stored data to go stale, and a currency mix-up would not give an exact factor of two."
     },
     {
       "id": "c3",
       "question": "What does the grain of fact_sales say?",
       "options": [
-        "One row per customer",
-        "One row per order line",
         "One row per day",
-        "One row per product"
+        "One row per product",
+        "One row per customer and month",
+        "One row per order line"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "The grain is the meaning of one fact row. Here sale_id identifies an order line; customer, day and product are dimensions that describe it."
     },
     {
       "id": "c4",
       "question": "Which query finds fact rows with no matching product?",
       "options": [
-        "SELECT ... FROM fact_sales f JOIN dim_product p ON ... WHERE p.product_key IS NULL",
         "SELECT ... FROM fact_sales f LEFT JOIN dim_product p ON p.product_key = f.product_key WHERE p.product_key IS NULL",
-        "SELECT count(*) FROM dim_product",
-        "SELECT DISTINCT product_key FROM dim_product"
+        "SELECT ... FROM fact_sales f INNER JOIN dim_product p ON p.product_key = f.product_key WHERE p.product_key IS NULL",
+        "SELECT DISTINCT product_key FROM dim_product",
+        "SELECT count(*) FROM dim_product"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "An inner join drops unmatched rows, so the IS NULL test never sees them. Only a LEFT JOIN keeps them with NULLs on the dimension side."
     },
     {
       "id": "c5",
       "question": "Why does the lesson generate data with generate_series arithmetic instead of random values?",
       "options": [
-        "Random values are not allowed in SQL",
+        "generate_series is faster than INSERT VALUES because it skips the constraint checks",
         "So every learner gets identical rows and every quoted number can be reproduced",
-        "generate_series is faster than INSERT VALUES",
-        "It keeps foreign keys valid automatically"
+        "It keeps foreign keys valid automatically",
+        "Random values are not allowed in SQL"
       ],
       "answer": 1,
       "explanation": "Reproducible data lets the lesson quote exact totals. Random() is allowed but would change the numbers on every run; keys stay valid because the formulas stay within the dimension ranges."

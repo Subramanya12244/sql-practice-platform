@@ -5,11 +5,32 @@
 
 export const VFS_LIMITS = {
   MAX_FILES: 20,
-  MAX_FILE_BYTES: 64 * 1024, // 64 KB per file
-  MAX_TOTAL_WORKSPACE_BYTES: 256 * 1024, // 256 KB total across workspace
+  MAX_FILE_BYTES: 64 * 1024, // 64 KB per code file
+  MAX_TOTAL_WORKSPACE_BYTES: 256 * 1024, // 256 KB of code files in total
+  // Dataset files (CSV, JSON...) have their own, larger budget (PY-020), so a dataset never uses up the room for code.
+  MAX_DATA_FILE_BYTES: 256 * 1024, // 256 KB per data file
+  MAX_TOTAL_DATA_BYTES: 768 * 1024, // 768 KB of data files in total
   MAX_FILENAME_LENGTH: 64,
   ALLOWED_FILENAME_REGEX: /^[a-zA-Z0-9_\-.][a-zA-Z0-9_\-./]*[a-zA-Z0-9_\-.]*$/,
 } as const;
+
+const DATA_FILE_EXT = /\.(csv|tsv|json|jsonl|txt)$/i;
+/** True for dataset-style files (by extension). Everything else is treated as code and keeps the small limits. */
+export const isDataFile = (name: string): boolean => DATA_FILE_EXT.test(name);
+
+/**
+ * The files worth keeping in browser storage (localStorage is about 5 MB for the whole site). Anything a code file could
+ * have been is kept as before; only data files over the code-file size are left out, so a loaded dataset can never push
+ * the learner's code out of storage. The learner reloads such a file with the Dataset button.
+ */
+export function persistableFiles(files: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, content] of Object.entries(files)) {
+    if (isDataFile(name) && new TextEncoder().encode(content || "").length > VFS_LIMITS.MAX_FILE_BYTES) continue;
+    out[name] = content;
+  }
+  return out;
+}
 
 export class VirtualFsError extends Error {
   constructor(
@@ -64,23 +85,26 @@ export function validateWorkspaceFiles(files?: Record<string, string>): void {
       "FILE_COUNT_EXCEEDED"
     );
   }
-  let totalBytes = 0;
+  let codeBytes = 0;
+  let dataBytes = 0;
   for (const [name, content] of entries) {
     validateVirtualPath(name);
     const byteLength = new TextEncoder().encode(content || "").length;
-    if (byteLength > VFS_LIMITS.MAX_FILE_BYTES) {
-      throw new VirtualFsError(
-        `File "${name}" exceeds size limit of ${VFS_LIMITS.MAX_FILE_BYTES / 1024} KB.`,
-        "FILE_SIZE_EXCEEDED"
-      );
+    const data = isDataFile(name);
+    const cap = data ? VFS_LIMITS.MAX_DATA_FILE_BYTES : VFS_LIMITS.MAX_FILE_BYTES;
+    if (byteLength > cap) {
+      throw new VirtualFsError(`File "${name}" exceeds size limit of ${cap / 1024} KB.`, "FILE_SIZE_EXCEEDED");
     }
-    totalBytes += byteLength;
-    if (totalBytes > VFS_LIMITS.MAX_TOTAL_WORKSPACE_BYTES) {
-      throw new VirtualFsError(
-        `Total workspace size exceeds limit of ${VFS_LIMITS.MAX_TOTAL_WORKSPACE_BYTES / 1024} KB.`,
-        "WORKSPACE_SIZE_EXCEEDED"
-      );
+    if (data) {
+      dataBytes += byteLength;
+      if (dataBytes > VFS_LIMITS.MAX_TOTAL_DATA_BYTES) {
+        throw new VirtualFsError(`Total data files exceed limit of ${VFS_LIMITS.MAX_TOTAL_DATA_BYTES / 1024} KB.`, "WORKSPACE_SIZE_EXCEEDED");
+      }
+    } else {
+      codeBytes += byteLength;
+      if (codeBytes > VFS_LIMITS.MAX_TOTAL_WORKSPACE_BYTES) {
+        throw new VirtualFsError(`Total workspace size exceeds limit of ${VFS_LIMITS.MAX_TOTAL_WORKSPACE_BYTES / 1024} KB.`, "WORKSPACE_SIZE_EXCEEDED");
+      }
     }
   }
 }
-

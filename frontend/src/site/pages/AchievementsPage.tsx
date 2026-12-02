@@ -6,6 +6,7 @@ import { Badge, ButtonLink, Card, Container, PageHeader, ProgressBar, SectionHea
 import { Seo } from "../lib/seo";
 import { LEVELS, XP, weekStartOf } from "../lib/gamification";
 import { useGamification } from "../lib/useGamification";
+import { dayOffset } from "../lib/learnerDay";
 
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -22,13 +23,14 @@ function Icon({ name, className }: { name: string; className?: string }) {
   return <C className={className} aria-hidden />;
 }
 
-/** Time until 00:00 UTC, refreshed each minute. */
+/** Time until the learner's next local midnight (their day, see Settings), refreshed each minute. */
 function useResetIn() {
   const [s, setS] = useState("");
   useEffect(() => {
     const tick = () => {
       const now = new Date();
-      const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+      const off = dayOffset() * 60_000;
+      const next = (Math.floor((now.getTime() + off) / 86_400_000) + 1) * 86_400_000 - off;
       const m = Math.max(0, Math.round((next - now.getTime()) / 60_000));
       setS(`${Math.floor(m / 60)}h ${m % 60}m`);
     };
@@ -59,7 +61,7 @@ export function AchievementsPage() {
 
       {g.mounted && g.streak > 0 && !g.activeToday && (
         <p role="status" className="mb-4 flex flex-wrap items-center gap-2 rounded-card border border-warn/30 bg-warn-dim px-4 py-3 text-sm text-ink">
-          <Flame className="h-4 w-4 text-warn" aria-hidden /> Do one learning action today to keep your {g.streak}-day streak. A missed day resets it; there's no streak recovery.
+          <Flame className="h-4 w-4 text-warn" aria-hidden /> Do one learning action today to keep your {g.streak}-day streak. One missed day does not break it; two in a row do.
           <Link to="/questions" className="ml-auto font-semibold text-accent hover:underline">Practice now</Link>
         </p>
       )}
@@ -89,7 +91,7 @@ export function AchievementsPage() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-5">
         <Card as="section" className="lg:col-span-3">
-          <SectionHeader title="Daily missions" description={`Reset at 00:00 UTC${resetIn ? ` · in ${resetIn}` : ""}`} action={<Target className="h-5 w-5 text-accent" aria-hidden />} />
+          <SectionHeader title="Daily missions" description={`Reset at your local midnight${resetIn ? ` · in ${resetIn}` : ""}`} action={<Target className="h-5 w-5 text-accent" aria-hidden />} />
           <ul className="space-y-3">
             {daily.map((m) => (
               <li key={m.id}>
@@ -103,7 +105,7 @@ export function AchievementsPage() {
           </ul>
         </Card>
         <Card as="section" className="lg:col-span-2">
-          <SectionHeader title="This week" description="Weekly missions reset on Monday (UTC)" />
+          <SectionHeader title="This week" description="Weekly missions reset on Monday (your day)" />
           <ul className="space-y-3">
             {weekly.map((m) => (
               <li key={m.id}>
@@ -178,7 +180,7 @@ export function AchievementsPage() {
             <li>Mock interview: {XP.mockPassed} XP if you solve {XP.mockPassShare * 100}% or more, else {XP.mockFinished} XP</li>
             <li>First earning action of each day: {XP.day} XP</li>
           </ul>
-          <p className="mt-3 text-xs text-ink-faint">Each action pays once. Solves imported from your GitHub history earn no XP. Streaks count days with an earning action and reset after a missed day.</p>
+          <p className="mt-3 text-xs text-ink-faint">Each action pays once. Solves imported from your GitHub history earn no XP. The streak counts every day with a learning action, the same number as on the dashboard and the Daily page; one missed day does not break it, two in a row do. Days follow the timezone set in Settings. For a signed-in account the server awards XP, mission rewards and the 7 and 30-day streak achievements by UTC day and without the missed-day allowance, so those can differ slightly from what you see here.</p>
           <div className="mt-4 flex gap-2"><ButtonLink to="/leaderboard" size="sm" variant="secondary"><Trophy className="h-4 w-4" aria-hidden /> Leaderboard</ButtonLink></div>
         </Card>
       </div>

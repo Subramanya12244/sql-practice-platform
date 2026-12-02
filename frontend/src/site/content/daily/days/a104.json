@@ -116,11 +116,11 @@
       "question": "A 4 x 3 contingency table is tested for independence. How many degrees of freedom does the chi-square test have?",
       "options": [
         "12",
-        "6",
         "5",
-        "7"
+        "7",
+        "6"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "df = (rows - 1) x (columns - 1) = 3 x 2 = 6. 12 is the number of cells, 5 would be rows + columns - 2 mistaken for the product, and 7 is rows + columns."
     },
     {
@@ -128,9 +128,9 @@
       "question": "Which statement about expected counts is correct?",
       "options": [
         "They are the counts you would see if the two variables were independent, given the margins",
-        "They are the counts of the most common category",
+        "They are the observed counts divided by the grand total",
         "They must always be whole numbers",
-        "They are the observed counts divided by the grand total"
+        "They are the counts of the most common category"
       ],
       "answer": 0,
       "explanation": "Expected counts come from row total x column total / grand total and describe independence. They are usually fractional, and dividing observed counts by the total gives proportions instead."
@@ -141,8 +141,8 @@
       "options": [
         "A strong association exists",
         "The association is statistically detectable but very weak",
-        "There is no association",
-        "The test is invalid because the sample is large"
+        "The test is invalid because the sample is large and the p-value is too small to trust",
+        "There is no association"
       ],
       "answer": 1,
       "explanation": "A big sample makes tiny departures significant. V of 0.02 is far below the rough 0.1 mark for a small effect. The result is not strong, but the small p-value also means it is not reasonable to say there is no association."
@@ -151,9 +151,9 @@
       "id": "c4",
       "question": "You compute `chi2_contingency` on a table of conversion percentages (for example 12.5 and 87.5 in each row) instead of counts. What happens?",
       "options": [
-        "The result is identical because percentages carry the same information",
-        "It runs but the statistic and p-value are meaningless",
         "It raises an error because percentages are not integers",
+        "It runs but the statistic and p-value are meaningless",
+        "The result is identical because percentages carry the same information",
         "It automatically rescales to counts"
       ],
       "answer": 1,
@@ -163,24 +163,24 @@
       "id": "c5",
       "question": "A 2 x 2 table has an expected count of 2.4 in one cell. What should you do?",
       "options": [
-        "Nothing, the rule of 5 is outdated",
         "Treat the chi-square p-value with caution, merge categories if possible or use an exact test",
+        "Divide every count by 2.4",
         "Increase alpha to 0.10",
-        "Divide every count by 2.4"
+        "Nothing, the rule of 5 is outdated"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The chi-square distribution is a poor approximation when expected counts are small, so the p-value is unreliable. Changing alpha or rescaling counts does not fix that."
     },
     {
       "id": "c6",
       "question": "What does `stats.chisquare([30, 30, 40], f_exp=[33.3, 33.3, 33.3])` test?",
       "options": [
-        "Whether the three categories are independent of each other",
-        "Whether the observed counts are consistent with equal proportions",
         "Whether the mean of the three counts is 33.3",
-        "Whether the table has three rows"
+        "Whether the three categories are independent of each other in the population",
+        "Whether the table has three rows",
+        "Whether the observed counts are consistent with equal proportions"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "It is a goodness-of-fit test of one categorical column against stated proportions. Independence needs two variables in a contingency table."
     }
   ]

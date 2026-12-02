@@ -121,58 +121,58 @@
       "id": "c1",
       "question": "What does `pd.to_numeric(pd.Series([\"500\", \"abc\"]), errors=\"coerce\").tolist()` return?",
       "options": [
-        "`[500, 'abc']`",
-        "`[500.0, nan]`",
+        "It raises `ValueError`",
         "`[500, 0]`",
-        "It raises `ValueError`"
+        "`[500, 'abc']`",
+        "`[500.0, nan]`"
       ],
-      "answer": 1,
+      "answer": 3,
       "explanation": "`coerce` turns unreadable values into `NaN`, and a column with `NaN` is float. Without `errors=\"coerce\"` the call would raise."
     },
     {
       "id": "c2",
       "question": "Why normalise `status` (strip, lower-case) before checking it against the allowed list?",
       "options": [
-        "Strings cannot be compared otherwise",
         "So that cosmetic differences such as spaces or case do not cause rejections, while real unknown values are still caught",
+        "Strings cannot be compared otherwise",
         "To make the column an integer",
         "To remove duplicates"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "`' PAID '` is a valid status written untidily. Normalising first repairs it, and the validation still rejects `'paidd'`."
     },
     {
       "id": "c3",
       "question": "Two rows have `order_id` 5, one `paid` and one `refunded`. `df.drop_duplicates()` with no arguments does what?",
       "options": [
+        "Keeps the `paid` one",
         "Keeps one of them",
         "Keeps both, because the rows differ in `status`",
-        "Raises an error",
-        "Keeps the `paid` one"
+        "Raises an error because `order_id` appears twice in the data"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Without `subset`, all columns are compared, so the rows are different and both stay. Deduplicate on the key with `subset=\"order_id\"` and choose `keep` deliberately."
     },
     {
       "id": "c4",
       "question": "After cleaning, `rows_in` is 11, there are 8 clean rows and 2 rejected rows. How many duplicates were removed if the counts reconcile?",
       "options": [
-        "0",
         "1",
+        "0",
         "2",
         "3"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "11 = 8 + 2 + removed, so one duplicate was removed. If the equation did not hold, rows would have disappeared without being counted."
     },
     {
       "id": "c5",
       "question": "What does `pd.to_datetime(s, utc=True, errors=\"coerce\")` do with `\"2026-13-45T00:00:00Z\"`?",
       "options": [
-        "Raises `ValueError`",
+        "Returns 2026-01-01",
         "Returns `NaT`",
         "Returns today's date",
-        "Returns 2026-01-01"
+        "Raises `ValueError`"
       ],
       "answer": 1,
       "explanation": "Month 13 is impossible; with `errors=\"coerce\"` the result is `NaT`, the missing-timestamp marker, which a validation rule can reject."

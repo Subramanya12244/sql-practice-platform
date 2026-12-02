@@ -121,34 +121,34 @@
       "id": "c1",
       "question": "What does `create_engine(\"postgresql+psycopg://u:p@wronghost/db\")` do when it runs?",
       "options": [
-        "Raises an error straight away because the host cannot be found",
-        "Builds the engine object and opens no connection; an error would appear at the first query",
         "Opens one connection and keeps it until the program ends",
+        "Raises an error straight away because the host cannot be found, since the name is looked up at creation time",
+        "Builds the engine object and opens no connection; an error would appear at the first query",
         "Creates the database `db` on the server"
       ],
-      "answer": 1,
-      "explanation": "An engine only records settings and a pool. The first `connect()` or `execute()` makes the real connection, so a wrong host fails there. Option 1 is the common belief; option 3 confuses an engine with a connection."
+      "answer": 2,
+      "explanation": "An engine only records settings and a pool. The first `connect()` or `execute()` makes the real connection, so a wrong host fails there. Raising an error straight away is the common belief; opening and keeping one connection confuses an engine with a connection."
     },
     {
       "id": "c2",
       "question": "On `sqlite3`, what does `cur.execute(\"SELECT ... WHERE name = ?\", (\"Ana\"))` do?",
       "options": [
-        "Finds rows where name is Ana",
         "Raises `ProgrammingError` about the number of bindings, because `(\"Ana\")` is a string, not a tuple",
-        "Returns every row",
-        "Silently ignores the value"
+        "Silently ignores the value",
+        "Finds rows where name is Ana",
+        "Returns every row"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "Parentheses alone do not make a tuple; the comma does. `(\"Ana\")` is the string `Ana`, which is read as three separate values for one placeholder. Write `(\"Ana\",)`."
     },
     {
       "id": "c3",
       "question": "A script inserts 1000 rows with `conn.execute`, prints the right count from a `SELECT` on the same connection and exits. A colleague later finds the table empty. What is the most likely cause?",
       "options": [
-        "The table was dropped by the driver",
+        "The placeholders were `?` instead of `%s`",
         "`commit()` was never called, so the transaction was rolled back when the connection closed",
-        "`fetchall` deletes rows",
-        "The placeholders were `?` instead of `%s`"
+        "The table was dropped by the driver",
+        "`fetchall` deletes rows"
       ],
       "answer": 1,
       "explanation": "The SELECT sees uncommitted rows because it runs in the same transaction. Without `commit()` they vanish at close. Placeholder style would raise an error, not lose data silently."
@@ -157,24 +157,24 @@
       "id": "c4",
       "question": "Which of these can be passed as a query parameter?",
       "options": [
-        "A table name",
+        "The word `DESC` in an ORDER BY clause, written as a parameter",
         "A column name",
-        "A filter value such as a customer id",
-        "The word `DESC`"
+        "A table name",
+        "A filter value such as a customer id"
       ],
-      "answer": 2,
+      "answer": 3,
       "explanation": "Parameters carry values only. Names and keywords are part of the statement structure, so a dynamic table name must be checked against an allowed list and then written into the SQL text."
     },
     {
       "id": "c5",
       "question": "What does this print? `with sqlite3.connect(\":memory:\") as conn: pass` followed by `conn.execute(\"SELECT 1\").fetchone()`",
       "options": [
-        "`ProgrammingError: Cannot operate on a closed database`",
+        "`OperationalError: no such table`",
+        "`ProgrammingError: Cannot operate on a closed database`, because leaving the `with` block closes the connection",
         "`(1,)`, because `with conn:` only ends the transaction and does not close the connection",
-        "`None`",
-        "`OperationalError: no such table`"
+        "`None`"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "The sqlite3 connection context manager commits or rolls back but does not close. That differs from `psycopg` 3, whose `with` block also closes the connection."
     }
   ]
