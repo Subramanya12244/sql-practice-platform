@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Suspense, lazy, useState } from "react";
 import { AlertCircle, Check, CheckCircle2, Circle, Eye, Lightbulb, Loader2, Play, RotateCcw, Sparkles } from "lucide-react";
 import { Badge, Button, Card, ProgressBar, Skeleton } from "../ui";
@@ -404,7 +405,7 @@ export function CompletePanel({ dayId, extras, rec, nextHref, nextLabel }: { day
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {done ? <Badge tone="success"><CheckCircle2 className="h-3 w-3" aria-hidden /> Completed {dayKey(rec!.completedAt!)}</Badge> : <Button size="lg" disabled={!c.complete} onClick={complete}><CheckCircle2 className="h-5 w-5" aria-hidden /> Complete day</Button>}
           {!done && !c.complete && <span className="text-xs text-ink-faint">Still to do: {c.missing.join("; ")}.</span>}
-          {nextHref && done && <a href={nextHref} className="font-semibold text-accent hover:underline">{nextLabel} →</a>}
+          {nextHref && done && <Link to={nextHref} className="font-semibold text-accent hover:underline">{nextLabel} →</Link>}
         </div>
       </Card>
       <Card>

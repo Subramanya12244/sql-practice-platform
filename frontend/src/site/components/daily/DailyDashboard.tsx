@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, Circle, Clock, Flame, Layers, PlayCircle, RotateCcw, Sparkles, Target } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Circle, Clock, Flame, Layers, PlayCircle, RotateCcw, Sparkles, Target } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, ProgressRing, SectionHeader, StatCard } from "../ui";
 import { CountUp } from "../Motion";
 import { InlineMarkdown } from "../Markdown";
 import {
-  BRANCH_DAYS, CURRICULUM, PATHS, PHASE_BY_ID, dayHref, isAuthored, loadDay, phasesFor, prerequisitesOf, sequenceFor,
+  BRANCH_DAYS, CURRICULUM, PATHS, PHASE_BY_ID, dayHref, findDay, isAuthored, loadDay, phasesFor, prerequisitesOf, sequenceFor,
   type BranchId, type DayMeta, type PhaseMeta,
 } from "../../lib/daily";
 import {
@@ -211,6 +211,11 @@ export function RevisionPanel({ view }: { view: DailyView }) {
 }
 
 // ── Roadmap ──────────────────────────────────────────────────────────────
+/**
+ * One day of the roadmap. The whole row is the link, so a tap anywhere opens the lesson. It states everything a learner needs
+ * to choose a day: number, title, topics, planned time, whether the full lesson is written, and where they stand (status text
+ * is shown at every width, not only on desktop).
+ */
 function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView; today: string; isCurrent: boolean }) {
   const { state, revisions } = view;
   const status = dayStatus(state.days[day.id], revisions[`day:${day.id}`], today);
@@ -218,32 +223,38 @@ function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView
   const unmet = prerequisitesOf(day).filter((p) => !isDone(state, p.id));
   const first = unmet[0];
   return (
-    <li className="relative">
+    <li className="relative" data-day={day.day} data-day-id={day.id}>
       <Link to={dayHref(day)} aria-current={isCurrent ? "step" : undefined}
-        className={`df-hov group flex items-center gap-3 rounded-xl px-2 py-2 transition-transform duration-fast ease-out hover:translate-x-0.5 ${isCurrent ? "bg-accent-dim" : ""}`}>
-        <span className={`relative z-10 rounded-full bg-surface-raised ${isCurrent ? "df-pulse" : ""}`}><StatusIcon status={status} current={isCurrent} /></span>
-        <span className="w-14 shrink-0 text-xs font-semibold text-ink-faint">Day {day.day}</span>
+        className={`df-hov group flex items-start gap-3 rounded-xl px-2 py-2.5 transition-transform duration-fast ease-out hover:translate-x-0.5 ${isCurrent ? "bg-accent-dim" : ""}`}>
+        <span className={`relative z-10 mt-0.5 rounded-full bg-surface-raised ${isCurrent ? "df-pulse" : ""}`}><StatusIcon status={status} current={isCurrent} /></span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-sm font-medium ${status === "completed" ? "text-ink-muted" : "text-ink"} group-hover:text-accent`}>{day.title}</span>
-          {first && status !== "completed" && !(unmet.length === 1 && first.day === day.day - 1) && <span className="block truncate text-[11px] text-warn">Needs Day {first.day}{unmet.length > 1 ? ` and ${unmet.length - 1} more` : ""} first</span>}
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="shrink-0 text-xs font-semibold text-ink-faint">Day {day.day}</span>
+            <span className={`text-sm font-medium ${status === "completed" ? "text-ink-muted" : "text-ink"} group-hover:text-accent`}>{day.title}</span>
+          </span>
+          {day.topics.length > 0 && <span className="mt-0.5 block text-xs text-ink-muted sm:truncate">{day.topics.join(" · ")}</span>}
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-faint">
+            <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden /> {hours(day.minutes)}</span>
+            <span className={ready ? "text-ink-muted" : "text-warn"}>{ready ? "Full lesson ready" : "Lesson in preparation"}</span>
+            {day.kind !== "lesson" && <Badge tone="secondary">{day.kind}</Badge>}
+            <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+          </span>
+          {first && status !== "completed" && !(unmet.length === 1 && first.day === day.day - 1) && <span className="mt-1 block text-[11px] text-warn">Needs Day {first.day}{unmet.length > 1 ? ` and ${unmet.length - 1} more` : ""} first</span>}
         </span>
-        <span className="hidden shrink-0 items-center gap-1.5 sm:inline-flex">
-          {day.kind !== "lesson" && <Badge tone="secondary">{day.kind}</Badge>}
-          {!ready && <Badge>Lesson in preparation</Badge>}
-          {(status !== "available" || ready) && <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>}
-        </span>
+        <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-ink-faint transition-colors duration-fast group-hover:text-accent" aria-hidden />
       </Link>
     </li>
   );
 }
 
-function PhaseCard({ phase, view, today, defaultOpen, currentId }: { phase: PhaseMeta; view: DailyView; today: string; defaultOpen: boolean; currentId?: string }) {
+function PhaseCard({ phase, view, today, defaultOpen, currentId, forceOpen }: { phase: PhaseMeta; view: DailyView; today: string; defaultOpen: boolean; currentId?: string; forceOpen?: { at: number; open: boolean } }) {
   const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => { if (forceOpen) setOpen(forceOpen.open); }, [forceOpen]);
   const days = CURRICULUM.days.filter((d) => d.phase === phase.id);
   const done = days.filter((d) => isDone(view.state, d.id)).length;
   const ready = days.filter((d) => isAuthored(d.id)).length;
   return (
-    <Card pad="none" className="overflow-hidden">
+    <div id={`phase-${phase.id}`} className="scroll-mt-20"><Card pad="none" className="overflow-hidden">
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="df-hov flex w-full items-center gap-4 p-4 text-left">
         <ProgressRing value={done} max={days.length} size={48} label={`${phase.title} progress`}>
           <span className="text-[10px] font-bold text-ink">{done}/{days.length}</span>
@@ -264,7 +275,33 @@ function PhaseCard({ phase, view, today, defaultOpen, currentId }: { phase: Phas
           )}
         </div>
       </div>
-    </Card>
+    </Card></div>
+  );
+}
+
+/** "Open day": type a day number and go straight to that lesson on the roadmap's path (the common core below 91). */
+function JumpToDay({ path }: { path: BranchId | undefined }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const n = Number(value);
+  function go(e: React.FormEvent) {
+    e.preventDefault();
+    const num = Math.trunc(n);
+    if (!value.trim() || !Number.isFinite(n) || num !== n || num < 1 || num > 180) { setError("Enter a day from 1 to 180."); return; }
+    const day = num <= 90 ? findDay("common", num) : path ? findDay(path, num) : undefined;
+    if (!day) { setError("Days 91–180 depend on your path. Choose or preview a path first."); return; }
+    setError("");
+    navigate(dayHref(day));
+  }
+  return (
+    <form onSubmit={go} className="flex flex-wrap items-center gap-2" aria-label="Open a day">
+      <label htmlFor="jump-day" className="text-sm font-medium text-ink">Open day</label>
+      <input id="jump-day" inputMode="numeric" autoComplete="off" value={value} onChange={(e) => { setValue(e.target.value); setError(""); }} placeholder="1–180" aria-invalid={error ? true : undefined} aria-describedby={error ? "jump-day-err" : undefined}
+        className="h-9 w-24 rounded-xl border border-surface-border bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40" />
+      <Button type="submit" size="sm" variant="secondary">Go</Button>
+      {error && <span id="jump-day-err" role="alert" className="text-xs text-warn">{error}</span>}
+    </form>
   );
 }
 
@@ -278,18 +315,38 @@ export function Roadmap({ view, previewPath }: { view: DailyView; previewPath?: 
   const shown = previewPath ?? view.path;
   const phases = phasesFor(shown);
   const cur = currentDay(view.seq, view.state);
+  const { search } = useLocation();
+  const [force, setForce] = useState<{ at: number; open: boolean } | undefined>();
+  const focusPhase = useMemo(() => new URLSearchParams(search).get("phase"), [search]);
+  // Coming back from a lesson (?phase=<id>) opens that phase and brings it into view. The URL is the only input; nothing is stored.
+  useEffect(() => {
+    if (!focusPhase) return;
+    const el = document.getElementById(`phase-${focusPhase}`);
+    if (!el) return;
+    setForce({ at: Date.now(), open: true });
+    window.setTimeout(() => el.scrollIntoView?.({ block: "start" }), 60);
+  }, [focusPhase]);
+  const setAll = (open: boolean) => setForce({ at: Date.now(), open });
   return (
-    <section data-help="daily-roadmap" aria-labelledby="roadmap-h">
+    <section id="roadmap" data-help="daily-roadmap" aria-labelledby="roadmap-h" className="scroll-mt-20">
       <SectionHeader id="roadmap-h" title={previewPath ? `Preview: ${PATHS.find((p) => p.id === previewPath)?.title} roadmap` : "Day-by-day roadmap"}
-        description="Open any day at any time. Days whose earlier topics are unfinished say so, and nothing is locked." />
+        description="Open any day at any time. Click anywhere on a day to open its full lesson. Days whose earlier topics are unfinished say so, and nothing is locked." />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <JumpToDay path={shown} />
+        <div className="flex gap-2">
+          <Button size="sm" variant="ghost" onClick={() => setAll(true)}>Expand all phases</Button>
+          <Button size="sm" variant="ghost" onClick={() => setAll(false)}>Collapse all</Button>
+        </div>
+      </div>
       <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted" aria-label="Status legend">
         {LEGEND.map((l) => <li key={l.status} className="inline-flex items-center gap-1.5"><StatusIcon status={l.status} /> {l.text}</li>)}
       </ul>
       {!shown && <p className="mb-3 rounded-xl border border-surface-border bg-surface-soft p-3 text-sm text-ink-muted">The roadmap shows the 90 common days. Choose a path above (or preview one) to see days 91–180.</p>}
+      {previewPath && previewPath !== view.path && <p className="mb-3 rounded-xl border border-accent/30 bg-accent-dim p-3 text-sm text-ink-muted" role="status">You are previewing the {PATHS.find((p) => p.id === previewPath)?.title} path. Opening a day here does not change your path or your progress.</p>}
       <div className="space-y-3">
         {phases.map((p) => (
           <PhaseCard key={`${p.id}-${previewPath ?? ""}`} phase={p} view={view} today={today} currentId={previewPath ? undefined : cur?.id}
-            defaultOpen={previewPath ? p.firstDay === 91 : cur?.phase === p.id} />
+            defaultOpen={previewPath ? p.firstDay === 91 : cur?.phase === p.id} forceOpen={force} />
         ))}
       </div>
     </section>
