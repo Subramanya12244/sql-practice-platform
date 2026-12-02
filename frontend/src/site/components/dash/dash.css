@@ -1,0 +1,65 @@
+/*
+ * /dashboard motion: first-view fills and entrances, the stat deck and the topic bubbles. Imported by components/dash.
+ * Rules: transform and opacity only; the server HTML is the final layout; the "armed" starting pose exists only after
+ * hydration and only on elements below the fold (see useFirstView); nothing loops. The foundation tokens (--cine-*) come from
+ * styles/anim.css, which the components in components/anim import.
+ */
+
+/* ── Fill (a progress bar that moves by transform) ────────────────────────── */
+.df-fill { height: 0.5rem; overflow: hidden; border-radius: 999px; background: rgb(var(--color-surface-soft)); }
+.df-fill__bar {
+  height: 100%; width: 100%; border-radius: inherit;
+  /* Full bar shifted left by the unfilled share. The right end stays round; nothing is stretched. */
+  transform: translateX(calc((var(--df-fill, 0) - 1) * 100%));
+  background: linear-gradient(90deg, rgb(var(--color-accent)), rgb(var(--color-accent-muted)));
+}
+.df-fill__bar[data-tone="success"] { background: rgb(var(--color-success)); }
+.df-fill__bar[data-tone="secondary"] { background: rgb(var(--color-secondary)); }
+.df-fill[data-settled="true"] .df-fill__bar { transition: transform var(--motion-slow, 280ms) var(--cine-ease-out, ease-out); }
+.df-fill[data-fv="armed"] .df-fill__bar { transform: translateX(-100%); transition: none; }
+.df-fill[data-fv="played"] .df-fill__bar { transition: transform var(--cine-reveal, 600ms) var(--cine-ease-out, ease-out); }
+
+/* ── First-view reveal (cards below the fold) ─────────────────────────────── */
+.df-fv-reveal[data-fv="armed"] { opacity: 0; transform: translateY(14px); }
+.df-fv-reveal[data-fv="played"] {
+  transition: opacity var(--cine-reveal, 600ms) var(--cine-ease-out, ease-out), transform var(--cine-reveal, 600ms) var(--cine-ease-out, ease-out);
+  transition-delay: calc(var(--df-i, 0) * 60ms);
+}
+
+/* ── Stat deck: floating progress cards. Flat at rest; depth only while the pointer or keyboard focus is on a card. ── */
+.df-deck-card { position: relative; display: block; height: 100%; }
+a.df-deck-card { color: inherit; text-decoration: none; }
+a.df-deck-card:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 3px; }
+@media (hover: hover) { .df-depth:hover.df-deck-card { border-color: rgb(var(--color-accent) / 0.4); } }
+
+/* ── Topic bubbles ────────────────────────────────────────────────────────── */
+.df-bubbles { display: flex; flex-wrap: wrap; gap: 0.625rem 0.75rem; }
+.df-bubbles > .df-bubble-item { display: inline-block; }
+.df-bubbles[data-fv="armed"] > .df-bubble-item { opacity: 0; transform: translateY(8px) scale(0.96); }
+.df-bubbles[data-fv="played"] > .df-bubble-item {
+  transition: opacity var(--cine-settle, 320ms) var(--cine-ease-out, ease-out), transform var(--cine-settle, 320ms) var(--cine-ease-out, ease-out);
+  transition-delay: calc(var(--df-i, 0) * 28ms);
+}
+/* A closed popover is out of the layout entirely. Foundation keeps it visibility:hidden, which still counts toward the page's scrollable
+ * width: a bubble near the right edge on a 390 px screen made the whole page scroll sideways. Open (hover, focus, tap) it is shown as before. */
+.df-bubbles .df-bubble[data-enhanced="true"][data-open="false"] > .df-bubble__detail { display: none; }
+
+.df-bubble-detail { display: block; text-align: left; font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+.df-bubble-detail strong { display: block; font-size: 0.875rem; color: rgb(var(--color-ink)); }
+.df-bubble-detail a { color: rgb(var(--color-accent)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.df-bubble-legend { margin-top: 0.75rem; font-size: 0.75rem; color: rgb(var(--color-ink-muted)); }
+
+/* ── Reduced motion (system setting or the in-app switch): everything is simply present ── */
+@media (prefers-reduced-motion: reduce) {
+  .df-fill__bar, .df-fv-reveal, .df-bubbles > .df-bubble-item { transition: none !important; }
+  .df-fill[data-fv="armed"] .df-fill__bar { transform: translateX(calc((var(--df-fill, 0) - 1) * 100%)); }
+  .df-fv-reveal[data-fv="armed"] { opacity: 1; transform: none; }
+  .df-bubbles[data-fv="armed"] > .df-bubble-item { opacity: 1; transform: none; }
+}
+:root[data-df-motion="reduce"] .df-fill__bar, :root[data-df-motion="reduce"] .df-fv-reveal, :root[data-df-motion="reduce"] .df-bubbles > .df-bubble-item { transition: none !important; }
+:root[data-df-motion="reduce"] .df-fill[data-fv="armed"] .df-fill__bar { transform: translateX(calc((var(--df-fill, 0) - 1) * 100%)); }
+:root[data-df-motion="reduce"] .df-fv-reveal[data-fv="armed"], :root[data-df-motion="reduce"] .df-bubbles[data-fv="armed"] > .df-bubble-item { opacity: 1; transform: none; }
+@media print {
+  .df-fv-reveal[data-fv="armed"], .df-bubbles[data-fv="armed"] > .df-bubble-item { opacity: 1 !important; transform: none !important; }
+  .df-fill[data-fv="armed"] .df-fill__bar { transform: translateX(calc((var(--df-fill, 0) - 1) * 100%)) !important; }
+}

@@ -1,0 +1,55 @@
+/*
+ * Navigation motion (Phase 4, agent N): mobile drawer and search dialog. Transform and opacity only.
+ * Durations are the everyday tokens from site.css (--motion-*). Both panels are mounted by usePresence, which sets
+ * data-state="open" one frame after mounting and back to "closed" when closing, so a click during the animation reverses it
+ * from where it is (CSS transitions are interruptible).
+ * Reduced motion (system setting through site.css, or the in-app switch through <html data-df-motion="reduce">): no transition.
+ */
+
+.nav-backdrop {
+  position: fixed;
+  inset: 4rem 0 0 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 0.4);
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+.nav-backdrop[data-state="open"] { opacity: 1; }
+
+.nav-drawer {
+  position: fixed;
+  top: 4rem;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  width: min(22rem, 88vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translate3d(100%, 0, 0);
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.nav-drawer[data-state="open"] {
+  transform: translate3d(0, 0, 0);
+  transition-duration: var(--motion-enter);
+}
+
+.search-backdrop {
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+.search-backdrop[data-state="open"] { opacity: 1; }
+.search-panel {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.985);
+  transform-origin: top center;
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
+}
+.search-backdrop[data-state="open"] .search-panel {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition-duration: var(--motion-enter);
+}
+
+:root[data-df-motion="reduce"] :is(.nav-backdrop, .nav-drawer, .search-backdrop, .search-panel) {
+  transition: none !important;
+}

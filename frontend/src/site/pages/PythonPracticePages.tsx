@@ -19,6 +19,9 @@ import { PythonWorkspace } from "../components/PythonWorkspace";
 import { SolveTimer } from "../components/SolveTimer";
 import { SessionHistory } from "../components/SessionHistory";
 import { noteAttempt, noteExecution, noteHint } from "../lib/solveSessions";
+import { TimerSlot } from "../components/practice-motion/TimerSlot";
+import { useBecameTrue } from "../components/practice-motion/useBecameTrue";
+import "../components/practice-motion/practiceMotion.css";
 
 const key = (slug: string) => `py:${slug}`;
 const HIST = (slug: string) => `sqlp.py.history.${slug}`;
@@ -282,6 +285,7 @@ export function PythonExercisePage() {
   const { stats } = useStats();
   const stat = stats[ex.slug];
   const done = Boolean(progress.lessons?.[key(ex.slug)]);
+  const justDone = useBecameTrue(done);
   const topic = data.notes?.find((n) => n.slug === ex.topic);
   const stageNum = getExerciseStage(ex);
   const stageMeta = PY_STAGES.find((s) => s.stage === stageNum);
@@ -324,7 +328,7 @@ export function PythonExercisePage() {
         <Difficulty level={ex.difficulty} />
         <WorkspaceLink id={`py:${ex.slug}`} />
         {done && <span className="inline-flex items-center gap-1 text-sm text-success"><CheckCircle2 className="h-4 w-4 animate-pop" aria-hidden /> Completed</span>}
-        {mounted && !pyOverride?.disabled && <SolveTimer meta={{ kind: "python", ref: `py:${ex.slug}`, difficulty: ex.difficulty, topic: ex.category || "other" }} />}
+        {!pyOverride?.disabled && <TimerSlot>{mounted && <SolveTimer meta={{ kind: "python", ref: `py:${ex.slug}`, difficulty: ex.difficulty, topic: ex.category || "other" }} />}</TimerSlot>}
         <span className="ml-auto flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={() => toggleBookmark(key(ex.slug))} aria-pressed={bookmarked} aria-label={bookmarked ? "Remove bookmark" : "Bookmark this problem"}>
             {bookmarked ? <BookmarkCheck className="h-4 w-4 text-accent" aria-hidden /> : <Bookmark className="h-4 w-4" aria-hidden />}
@@ -351,7 +355,7 @@ export function PythonExercisePage() {
           {hints.length > 0 && (
             <section aria-label="Hints" className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
               <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-faint"><Lightbulb className="h-3.5 w-3.5" aria-hidden /> Hints</h2>
-              {hintsShown > 0 && <ol className="mt-2 list-decimal space-y-1 pl-5 text-ink">{hints.slice(0, hintsShown).map((h, i) => <li key={i}><Markdown source={h} className="inline" /></li>)}</ol>}
+              {hintsShown > 0 && <ol aria-live="polite" className="mt-2 list-decimal space-y-1 pl-5 text-ink">{hints.slice(0, hintsShown).map((h, i) => <li key={i} className="pm-arrive"><Markdown source={h} className="inline" /></li>)}</ol>}
               {hintsShown < hints.length
                 ? <Button variant="ghost" size="sm" className="mt-2" onClick={() => { noteHint(`py:${ex.slug}`, hintsShown + 1); setHintsShown((n) => n + 1); }}>Show hint {hintsShown + 1} of {hints.length}</Button>
                 : <p className="mt-2 text-xs text-ink-faint">That's every hint.</p>}
@@ -367,13 +371,13 @@ export function PythonExercisePage() {
           )}
           {task && (
             <div className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
-              {showSolution && !task.redacted ? <Markdown source={"```python-syntax\n" + task.solution + "\n```"} /> : (
+              {showSolution && !task.redacted ? <div className="pm-arrive"><Markdown source={"```python-syntax\n" + task.solution + "\n```"} /></div> : (
                 <button type="button" className="text-ink-muted underline disabled:no-underline disabled:opacity-60" disabled={task.redacted} onClick={() => { if (confirm("Show the solution? Try the hints first.")) setShowSolution(true); }}>Show a solution</button>
               )}
             </div>
           )}
           {task?.explanation && (done || showSolution) && (
-            <section aria-label="Solution explanation" className="rounded-card border border-accent/30 bg-accent-dim/40 p-4 text-sm">
+            <section aria-label="Solution explanation" className={`rounded-card border border-accent/30 bg-accent-dim/40 p-4 text-sm ${showSolution || justDone ? "pm-arrive" : ""}`}>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-accent">Solution explanation</h2>
               <p className="mt-1 text-ink">{task.explanation}</p>
               {(ex.time || ex.space) && <p className="mt-2 text-xs text-ink-muted">Expected complexity: {ex.time && <>time <code>{ex.time}</code></>}{ex.time && ex.space && ", "}{ex.space && <>space <code>{ex.space}</code></>}</p>}
@@ -456,7 +460,7 @@ export function PythonExercisePage() {
           )}
 
           {done && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-success/30 bg-success-dim p-4">
+            <div className={`flex flex-wrap items-center justify-between gap-3 rounded-card border border-success/30 bg-success-dim p-4 ${justDone ? "pm-arrive" : ""}`}>
               <p className="flex items-center gap-2 text-sm font-semibold text-success"><CheckCircle2 className="h-5 w-5 animate-pop" aria-hidden /> Exercise complete <Link to={`/study-notes?add=py:${ex.slug}`} className="ml-2 text-xs font-medium text-accent hover:underline">Study notes (PDF)</Link></p>
               {next ? <ButtonLink to={`/practice/python/${next.slug}`} size="sm">Next: {next.title} <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
                 : <ButtonLink to="/practice/python" size="sm" variant="secondary">All exercises</ButtonLink>}

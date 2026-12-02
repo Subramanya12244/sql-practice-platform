@@ -1,0 +1,100 @@
+/*
+ * Phase 4 home experience (hero mark, scroll story, concept bubbles, sticker wall).
+ * Rules: server HTML is the final layout (nothing here hides content); transform and opacity only move; GSAP sets any
+ * initial hidden state after hydration. Reduced motion never loads GSAP, so everything below is simply static.
+ */
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.home-hero .stagger > .home-h1 { animation: none; }
+/* The anvil of rows as a large, quiet watermark. Three rows, the same geometry as the logo. */
+.home-mark { position: absolute; top: 50%; right: -7%; width: min(44rem, 120vw); aspect-ratio: 1; transform: translateY(-50%); opacity: 0.1; pointer-events: none; }
+.home-mark svg { display: block; width: 100%; height: 100%; }
+.home-mark path { fill: rgb(var(--color-brand)); }
+.home-mark path:first-child { fill: rgb(var(--color-brand-ember)); }
+@media (max-width: 1023px) { .home-mark { right: -30%; opacity: 0.07; } }
+
+/* ── Section heads ────────────────────────────────────────────────────────── */
+.home-head { max-width: 40rem; }
+.home-head h2 { margin-top: 0.5rem; font-family: inherit; }
+.home-head p.home-head__intro { margin-top: 0.75rem; color: rgb(var(--color-ink-muted)); line-height: 1.6; }
+
+/* ── Scroll story ─────────────────────────────────────────────────────────── */
+.home-story { position: relative; border-bottom: 1px solid var(--color-border); padding-block: 3.5rem; overflow-x: clip; }
+.home-story__list { position: relative; margin-top: 2.5rem; }
+.home-story__steps { list-style: none; margin: 0; padding: 0; }
+.home-story__spine { position: absolute; top: 0.5rem; bottom: 0.5rem; left: 1.1rem; width: 2px; background: rgb(var(--color-ink) / 0.12); border-radius: 2px; }
+.home-story__fill { position: absolute; inset: 0; background: linear-gradient(rgb(var(--color-brand)), rgb(var(--color-brand-ember))); border-radius: 2px; transform-origin: top center; }
+.home-step { position: relative; display: grid; gap: 1rem; padding: 0 0 2.75rem 3.25rem; }
+.home-step:last-child { padding-bottom: 0; }
+.home-step__dot {
+  position: absolute; left: 0; top: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; border-radius: 999px; font: 600 0.75rem/1 "JetBrains Mono", ui-monospace, monospace;
+  color: rgb(var(--color-ink)); background: rgb(var(--color-surface-raised)); border: 2px solid rgb(var(--color-brand) / 0.55);
+  transition: background-color var(--cine-settle) var(--cine-ease-out), border-color var(--cine-settle) var(--cine-ease-out), color var(--cine-settle) var(--cine-ease-out);
+}
+.home-step[data-reached="true"] .home-step__dot { border-color: rgb(var(--color-brand)); }
+.home-step[data-active="true"] .home-step__dot { background: rgb(var(--color-brand)); border-color: rgb(var(--color-brand)); color: rgb(var(--color-brand-fg)); }
+.home-step__kicker { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--color-accent)); }
+.home-step__title { margin-top: 0.35rem; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem); font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; color: rgb(var(--color-ink)); }
+.home-step__body { margin-top: 0.6rem; max-width: 34rem; color: rgb(var(--color-ink-muted)); line-height: 1.65; }
+.home-step__cta { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.85rem; font-size: 0.875rem; font-weight: 600; color: rgb(var(--color-accent)); }
+.home-step__cta:hover { text-decoration: underline; }
+.home-step__art { width: 100%; max-width: 20rem; border: 1px solid var(--color-border); border-radius: 14px; background: rgb(var(--color-surface-raised)); box-shadow: var(--shadow-panel); padding: 0.75rem; }
+.home-step__art svg { display: block; width: 100%; height: auto; }
+.home-art-bar { fill: rgb(var(--color-ink-faint) / 0.55); }
+.home-art-bar--accent { fill: rgb(var(--color-accent)); }
+.home-art-bar--brand { fill: rgb(var(--color-brand)); }
+.home-art-bar--dim { fill: rgb(var(--color-ink-faint) / 0.25); }
+.home-art-bar--secondary { fill: rgb(var(--color-secondary)); }
+.home-art-ok { fill: rgb(var(--color-success)); }
+.home-art-line { stroke: rgb(var(--color-ink-faint)); stroke-width: 2; fill: none; }
+.home-art-label { font: 600 9px "JetBrains Mono", ui-monospace, monospace; fill: rgb(var(--color-ink-muted)); letter-spacing: 0.06em; }
+.home-art-mark-row { fill: rgb(var(--color-brand)); }
+.home-art-mark-row:first-of-type { fill: rgb(var(--color-brand-ember)); }
+@media (min-width: 768px) {
+  .home-story { padding-block: 5rem; }
+  .home-story__spine { left: 1.1rem; }
+  .home-step { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 2.5rem; padding-bottom: 5rem; }
+  .home-step__art { justify-self: end; }
+  .home-step:nth-child(even) .home-step__art { justify-self: start; }
+}
+@media (min-width: 1024px) {
+  .home-step__dot { width: 2.5rem; height: 2.5rem; }
+  .home-story__spine { left: 1.25rem; }
+  .home-step { padding-left: 4.5rem; }
+}
+
+/* ── Concept bubbles ──────────────────────────────────────────────────────── */
+.home-concepts { border-bottom: 1px solid var(--color-border); padding-block: 3.5rem; background: rgb(var(--color-surface-raised) / 0.4); overflow-x: clip; /* a closed popover sits off to the side until it is measured */ }
+.home-concepts__grid { display: grid; gap: 1rem; margin-top: 2rem; }
+@media (min-width: 1024px) { .home-concepts__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-cluster { --df-tone: var(--color-accent); border: 1px solid var(--color-border); border-top: 3px solid rgb(var(--df-tone)); border-radius: 14px; background: rgb(var(--color-surface)); padding: 1.1rem 1.1rem 0.6rem; }
+.home-cluster[data-kind="python"] { --df-tone: var(--color-brand); }
+.home-cluster[data-kind="data-engineering"] { --df-tone: var(--color-secondary); }
+.home-cluster__title { font-size: 1.0625rem; font-weight: 700; color: rgb(var(--color-ink)); }
+.home-cluster__title a:hover { color: rgb(var(--df-tone)); }
+.home-cluster__blurb { margin-top: 0.15rem; font-size: 0.875rem; color: rgb(var(--color-ink-muted)); }
+.home-cluster__list { margin-top: 0.9rem; list-style: none; padding: 0; }
+/* min-height reserves the room the detail caption takes before hydration, so turning it into a popover moves nothing. */
+.home-concept { position: relative; min-height: 5.5rem; padding-right: 3rem; }
+/* Before hydration the detail is a caption: keep it inside the row (the foundation's 18rem cap is wider than a 340 px phone's row). */
+.home-concept .df-bubble { max-width: 100%; }
+.home-concept .df-bubble__detail { max-width: 100%; overflow-wrap: anywhere; }
+.home-concept .df-bubble[data-enhanced="true"] .df-bubble__detail { max-width: min(18rem, calc(100vw - 2rem)); overflow-wrap: normal; }
+.home-concept__go {
+  position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; justify-content: center;
+  width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 1px solid var(--color-border); color: rgb(var(--color-ink-muted));
+  transition: color var(--cine-settle) var(--cine-ease-out), border-color var(--cine-settle) var(--cine-ease-out), background-color var(--cine-settle) var(--cine-ease-out);
+}
+.home-concept__go:hover, .home-concept__go:focus-visible { color: rgb(var(--df-tone)); border-color: rgb(var(--df-tone)); background: rgb(var(--df-tone) / 0.1); }
+@media (min-width: 640px) and (max-width: 1023px) { .home-cluster__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; } }
+
+/* ── Sticker wall ─────────────────────────────────────────────────────────── */
+.home-wall-section { border-bottom: 1px solid var(--color-border); padding-block: 3.5rem; overflow-x: clip; }
+.home-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; padding: 0.5rem 0.25rem; list-style: none; }
+@media (min-width: 640px) { .home-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
+@media (min-width: 1024px) { .home-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.home-wall > li:nth-child(3n + 2) { margin-top: 0.9rem; }
+.home-wall > li > .df-sticker { height: 100%; }
+.home-wall__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.25rem; font-size: 0.875rem; color: rgb(var(--color-ink-muted)); }
+.home-wall__count { font-weight: 600; color: rgb(var(--color-ink)); font-variant-numeric: tabular-nums; }

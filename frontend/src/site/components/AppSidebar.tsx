@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { BookOpen, Briefcase, ChevronDown, Code2, FlaskConical, FolderKanban, Home, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 import { NAV_GROUPS, activeGroup } from "../lib/navigation";
 import { Icon } from "./Icon";
+import { useDisclosureMotion } from "./nav/useDisclosureMotion";
 
 const GROUP_ICON: Record<string, LucideIcon> = {
   home: Home,
@@ -39,19 +40,24 @@ export function AppSidebar({ pathname }: { pathname: string }) {
       return !v;
     });
   };
-  const toggleGroup = (id: string) =>
+  // Group expand and collapse: transform and opacity only (FLIP), no height animation. See useDisclosureMotion.
+  const navRef = useRef<HTMLElement>(null);
+  const groupMotion = useDisclosureMotion(navRef, openGroups);
+  const toggleGroup = (id: string, list: HTMLElement | null) => {
+    groupMotion(list, !openGroups.has(id));
     setOpenGroups((s) => {
       const next = new Set(s);
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
+  };
 
   return (
     <aside
       className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-surface-border bg-surface-raised/40 transition-[width] duration-base ease-out lg:flex ${collapsed ? "w-16" : "w-60"}`}
       aria-label="Sidebar"
     >
-      <nav aria-label="Main" className="flex-1 overflow-y-auto overscroll-contain px-2 py-3">
+      <nav ref={navRef} aria-label="Main" className="flex-1 overflow-y-auto overscroll-contain px-2 py-3">
         <ul className="space-y-0.5">
           {NAV_GROUPS.map((g) => {
             const Glyph = GROUP_ICON[g.id] ?? Home;
@@ -59,7 +65,7 @@ export function AppSidebar({ pathname }: { pathname: string }) {
             const isOpen = openGroups.has(g.id) && !collapsed;
             const listId = `nav-${g.id}`;
             return (
-              <li key={g.id}>
+              <li key={g.id} data-flip>
                 <button
                   type="button"
                   data-nav-group={g.id}
@@ -67,15 +73,14 @@ export function AppSidebar({ pathname }: { pathname: string }) {
                   aria-expanded={isOpen}
                   aria-controls={listId}
                   title={collapsed ? g.label : undefined}
-                  onClick={() => (collapsed ? (toggleCollapsed(), setOpenGroups((s) => new Set(s).add(g.id))) : toggleGroup(g.id))}
+                  onClick={(e) => (collapsed ? (toggleCollapsed(), setOpenGroups((s) => new Set(s).add(g.id))) : toggleGroup(g.id, e.currentTarget.parentElement?.querySelector<HTMLElement>("[data-group-list]") ?? null))}
                   className={`group flex min-h-[40px] w-full items-center gap-2.5 rounded-control px-2.5 text-sm font-medium transition-[background-color,color,transform] duration-fast active:scale-[0.98] active:duration-instant ${isActive ? "bg-accent-dim text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"} ${collapsed ? "justify-center" : ""}`}
                 >
                   <Icon icon={Glyph} size="nav" className="transition-transform duration-fast ease-out group-hover:scale-105" />
                   <span className={collapsed ? "sr-only" : "flex-1 truncate text-left"}>{g.label}</span>
                   {!collapsed && <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-base ease-out ${isOpen ? "rotate-180" : ""}`} aria-hidden />}
                 </button>
-                <div className="collapse-grid" data-open={isOpen ? "true" : "false"}>
-                <ul id={listId} hidden={!isOpen && collapsed} {...(isOpen ? {} : { inert: "" })} aria-hidden={!isOpen} className="mb-1 ml-[1.15rem] mt-0.5 space-y-0.5 border-l border-surface-border pl-2">
+                <ul id={listId} data-group-list hidden={!isOpen} className="mb-1 ml-[1.15rem] mt-0.5 space-y-0.5 border-l border-surface-border pl-2">
                   {g.items!.map((n) => (
                     <li key={n.to}>
                       <NavLink
@@ -96,7 +101,6 @@ export function AppSidebar({ pathname }: { pathname: string }) {
                     </li>
                   ))}
                 </ul>
-                </div>
               </li>
             );
           })}

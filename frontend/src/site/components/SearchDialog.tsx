@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { NAV_MOTION } from "../lib/navMotion";
+import { useModalFocus } from "./nav/useModalFocus";
+import { usePresence } from "./nav/usePresence";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Search, X } from "lucide-react";
 import type { SearchDoc } from "../lib/searchIndex";
@@ -10,12 +13,19 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [sel, setSel] = useState(0);
   const [results, setResults] = useState<SearchDoc[]>([]);
   const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { mounted, shown } = usePresence(open, NAV_MOTION.panelExit);
+  // Declared before the focus effect below: it records the opener (the element focused when the dialog opens) first.
+  useModalFocus(open, panel, onClose);
   const searchFn = useRef<typeof import("../lib/searchIndex").search>();
 
+  // Focus the field when the dialog opens only (not again when the index arrives: that would steal focus from the Close button).
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
-    input.current?.focus();
     if (!docs) import("../lib/searchIndex").then(async (m) => { searchFn.current = m.search; setDocs(await m.buildIndex()); });
   }, [open, docs]);
 
@@ -24,7 +34,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     setSel(0);
   }, [q, docs]);
 
-  if (!open) return null;
+  if (!mounted) return null;
   const go = (d: SearchDoc) => {
     onClose();
     setQ("");
@@ -32,8 +42,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex animate-[fade-in_160ms_ease-out_both] items-start justify-center bg-black/40 p-4 pt-[10vh]" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl origin-top animate-scale-in overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel" onClick={(e) => e.stopPropagation()}>
+    <div className="search-backdrop fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" data-state={shown ? "open" : "closed"} onClick={onClose}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-label="Search" {...(open ? {} : { inert: "" })} className="search-panel w-full max-w-xl overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-surface-border px-3">
           <Search className="h-4 w-4 text-ink-faint" aria-hidden />
           <input
@@ -41,8 +51,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Escape") onClose();
-              else if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)); }
+              if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(results.length - 1, s + 1)); }
               else if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
               else if (e.key === "Enter" && results[sel]) go(results[sel]);
             }}
@@ -51,6 +60,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
             role="combobox"
             aria-expanded={results.length > 0}
             aria-controls="search-results"
+            aria-activedescendant={results[sel] ? `search-opt-${sel}` : undefined}
             className="min-w-0 flex-1 bg-transparent py-3 text-sm text-ink outline-none"
           />
           {!docs && <Loader2 className="h-4 w-4 animate-spin text-ink-faint" aria-label="Loading index" />}
@@ -58,8 +68,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         </div>
         <ul id="search-results" role="listbox" className="max-h-[60vh] overflow-y-auto py-1">
           {results.map((d, i) => (
-            <li key={`${d.kind}-${d.path}`} role="option" aria-selected={i === sel}>
-              <button type="button" onMouseEnter={() => setSel(i)} onClick={() => go(d)}
+            <li key={`${d.kind}-${d.path}`} id={`search-opt-${i}`} role="option" aria-selected={i === sel}>
+              <button type="button" tabIndex={-1} onMouseEnter={() => setSel(i)} onClick={() => go(d)}
                 className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm ${i === sel ? "bg-accent-dim" : ""}`}>
                 <span className="w-[4.5rem] shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{d.kind}</span>
                 <span className="truncate text-ink">{d.title}</span>

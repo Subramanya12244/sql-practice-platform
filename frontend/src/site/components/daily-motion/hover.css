@@ -1,0 +1,20 @@
+/*
+ * Hover feedback for the /daily roadmap rows and phase headers without a paint transition.
+ *
+ * Why: before Phase 4, /daily had a frame-interval problem (95th percentile 33 ms, about 5% of frames late in a scripted
+ * hover and scroll sweep). Bisected in real Chrome: a `background-color` transition on these wide elements, running while the
+ * page scrolls under a still mouse (each scroll step moves a new row or header under the pointer), made the scroll frames
+ * late. Switching every transition on the page off removed it; so did switching off only the colour transitions of links and
+ * buttons; transform-only, box-shadow-only and opacity-only transitions did not show it. The same tint is now an overlay that
+ * fades by `opacity`. Colour, strength and timing are the old ones (`hover:bg-hover/5`, the fast motion token). Hover only on
+ * devices that hover; keyboard focus gets the same tint.
+ */
+.df-hov { position: relative; isolation: isolate; }
+.df-hov::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: rgb(var(--color-hover) / 0.05); opacity: 0; transition: opacity var(--motion-fast, 140ms) var(--ease-out, ease-out);
+}
+@media (hover: hover) { .df-hov:hover::before { opacity: 1; } }
+.df-hov:focus-visible::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .df-hov::before { transition: none; } }
+:root[data-df-motion="reduce"] .df-hov::before { transition: none; }

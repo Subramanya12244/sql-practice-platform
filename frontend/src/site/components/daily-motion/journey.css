@@ -1,0 +1,51 @@
+/*
+ * /daily learning journey. Imported by LearningJourney. The server HTML is the final picture: nodes, cards and fully drawn
+ * segments. After hydration an item below the fold gets data-fv="armed" (starting pose) and "played" when it first enters
+ * the viewport (see components/dash/useFirstView). Transform, opacity and one short clip-path reveal per segment; nothing loops.
+ */
+.dj-path { list-style: none; margin: 0; padding: 0; }
+.dj-item { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 0.5rem; padding-bottom: 1.25rem; }
+.dj-item:last-child { padding-bottom: 0; }
+.dj-node {
+  position: relative; z-index: 1; grid-column: 1; grid-row: 1; justify-self: center;
+  display: inline-flex; height: 2rem; width: 2rem; align-items: center; justify-content: center;
+  border-radius: 999px; background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-surface-soft));
+}
+.dj-item[data-status="completed"] .dj-node { border-color: rgb(var(--color-success) / 0.6); }
+.dj-item[data-status="current"] .dj-node { border-color: rgb(var(--color-accent)); box-shadow: 0 0 0 3px rgb(var(--color-accent) / 0.18); }
+.dj-card {
+  grid-column: 2; grid-row: 1; min-width: 0;
+  border: 1px solid rgb(var(--color-surface-soft)); border-radius: 0.875rem; background: rgb(var(--color-surface-overlay) / 0.5); padding: 0.75rem 0.875rem;
+}
+.dj-item[data-status="current"] .dj-card { border-color: rgb(var(--color-accent) / 0.55); background: rgb(var(--color-accent) / 0.07); }
+.dj-item[data-status="upcoming"] .dj-card { border-style: dashed; }
+
+/* Segment: from this node's centre (1rem down) to the next node's centre (the item's height further). */
+.dj-seg { position: absolute; left: 0; top: 1rem; width: 3rem; height: 100%; overflow: visible; pointer-events: none; }
+.dj-seg path { fill: none; stroke-linecap: round; stroke-width: 2; }
+.dj-seg__base { stroke: rgb(var(--color-ink-faint)); opacity: 0.45; stroke-dasharray: 0.02 0.03; }
+.dj-seg[data-state="done"] .dj-seg__base { stroke-dasharray: none; opacity: 0.2; }
+.dj-seg__lit { stroke: rgb(var(--color-accent)); }
+.dj-seg[data-state="done"] .dj-seg__lit { stroke: rgb(var(--color-success)); }
+
+/* ── First-view entrance ──────────────────────────────────────────────────── */
+.dj-item[data-fv="armed"] .dj-card { opacity: 0; transform: translateY(14px); }
+.dj-item[data-fv="armed"] .dj-node { opacity: 0; transform: scale(0.6); }
+.dj-item[data-fv="armed"] .dj-seg { clip-path: inset(0 0 100% 0); }
+.dj-item[data-fv="played"] .dj-card { transition: opacity var(--cine-reveal, 600ms) var(--cine-ease-out, ease-out), transform var(--cine-reveal, 600ms) var(--cine-ease-out, ease-out); transition-delay: 90ms; }
+.dj-item[data-fv="played"] .dj-node { transition: opacity var(--cine-settle, 320ms) var(--cine-ease-out, ease-out), transform var(--cine-settle, 320ms) var(--cine-ease-out, ease-out); }
+.dj-item[data-fv="played"] .dj-seg { transition: clip-path var(--cine-scene, 900ms) var(--cine-ease-in-out, ease-in-out); transition-delay: 220ms; }
+
+/* ── Reduced motion (system setting or the in-app switch): the final picture, no movement ── */
+@media (prefers-reduced-motion: reduce) {
+  .dj-item .dj-card, .dj-item .dj-node, .dj-item .dj-seg { transition: none !important; }
+  .dj-item[data-fv="armed"] .dj-card, .dj-item[data-fv="armed"] .dj-node { opacity: 1; transform: none; }
+  .dj-item[data-fv="armed"] .dj-seg { clip-path: none; }
+}
+:root[data-df-motion="reduce"] .dj-item .dj-card, :root[data-df-motion="reduce"] .dj-item .dj-node, :root[data-df-motion="reduce"] .dj-item .dj-seg { transition: none !important; }
+:root[data-df-motion="reduce"] .dj-item[data-fv="armed"] .dj-card, :root[data-df-motion="reduce"] .dj-item[data-fv="armed"] .dj-node { opacity: 1; transform: none; }
+:root[data-df-motion="reduce"] .dj-item[data-fv="armed"] .dj-seg { clip-path: none; }
+@media print {
+  .dj-item[data-fv="armed"] .dj-card, .dj-item[data-fv="armed"] .dj-node { opacity: 1 !important; transform: none !important; }
+  .dj-item[data-fv="armed"] .dj-seg { clip-path: none !important; }
+}

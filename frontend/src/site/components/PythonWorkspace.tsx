@@ -13,8 +13,6 @@ import {
   Loader2,
   X,
   Terminal,
-  CheckCircle2,
-  XCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Maximize2,
@@ -28,6 +26,9 @@ import {
 import { runPython, stopPython, resetPython, isPythonWarmed, PY_TIMEOUT_MS } from "../lib/pyRunner";
 import { Icon } from "./Icon";
 import { runPythonTask, type TaskResult, type TestCounts } from "../lib/tasks";
+import { PyTestResult } from "./practice-motion/PyResult";
+import { ResultArrival, VerdictFlash } from "./practice-motion/SqlRunFx";
+import { verdictOf, withHeavyWork, type Verdict } from "./practice-motion/logic";
 import type { PythonTask } from "../lib/tasks";
 import { persistableFiles, validateVirtualPath, validateWorkspaceFiles, VFS_LIMITS } from "../lib/virtualFs";
 import { PyDatasetPicker } from "./PyDatasetPicker";
@@ -153,6 +154,18 @@ export function PythonWorkspace({
   const [failureHelp, setFailureHelp] = useState<FeedbackItem[]>([]);
   const [fullScreen, setFullScreen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Phase 4 motion (practice-motion): `fxOn` turns arrivals on after the learner first runs or switches a tab (the first render
+  // never animates), `seq` counts finished runs, `fileSeq` file switches, `verdict` the last check verdict.
+  const [fxOn, setFxOn] = useState(false);
+  const [seq, setSeq] = useState(0);
+  const [fileSeq, setFileSeq] = useState(0);
+  const [verdict, setVerdict] = useState<{ n: number; kind: Verdict }>({ n: 0, kind: "none" });
+  const firstFile = useRef(true);
+  useEffect(() => {
+    if (firstFile.current) { firstFile.current = false; return; }
+    setFileSeq((n) => n + 1);
+    setFxOn(true);
+  }, [activeFile]);
 
   // Debounced persistence
   const saveTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -360,7 +373,10 @@ export function PythonWorkspace({
     const activeCode = files[activeFile] ?? "";
     const otherFiles: Record<string, string> = { ...files };
 
-    const r = await runPython(activeCode, undefined, PY_TIMEOUT_MS, stdin, otherFiles);
+    setFxOn(true);
+    const r = await withHeavyWork("py-run", () => runPython(activeCode, undefined, PY_TIMEOUT_MS, stdin, otherFiles));
+    setSeq((n) => n + 1);
+    if (!r.ok && r.phase !== "load") setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
     setTerminalOutput([r.stdout, r.error].filter(Boolean).join("\n") || "(no output)");
     setLastMs(r.ms ?? null);
     if (!r.ok && r.errorLine) {
@@ -397,13 +413,16 @@ export function PythonWorkspace({
         output: "NotImplementedError: function has not been implemented yet.",
         ms: 0,
       });
+      setFxOn(true);
+      setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
       setBusy(null);
       return;
     }
 
     let reportedLine: number | undefined;
     let phase: string | undefined;
-    const res = await runPythonTask(
+    setFxOn(true);
+    const res = await withHeavyWork("py-check", () => runPythonTask(
       task,
       solutionCode,
       (c, t) =>
@@ -413,7 +432,9 @@ export function PythonWorkspace({
           return r;
         }),
       { count: true }
-    );
+    ));
+    setSeq((n) => n + 1);
+    if (!notAnAttemptPhase(res.phase)) setVerdict((v) => ({ n: v.n + 1, kind: verdictOf({ correct: res.ok }) }));
 
     // A start failure has no verdict: the banner explains it, and "Tests Incomplete" would blame the learner's code.
     setTestResult(notAnAttemptPhase(res.phase) ? null : res);
@@ -458,11 +479,12 @@ export function PythonWorkspace({
     <div
       aria-label={`Python workspace: ${title}`}
       data-help="py-workspace"
-      className={`flex flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel transition-all duration-base ${
+      className={`relative flex flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel transition-all duration-base ${
         fullScreen ? "fixed inset-0 z-50 rounded-none" : ""
       } ${className}`}
       style={{ height: fullScreen ? "100vh" : height }}
     >
+      <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
       {/* Top Workspace Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-surface-overlay/60 px-3 py-2 text-xs">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -711,9 +733,10 @@ export function PythonWorkspace({
           </div>
 
           {/* Monaco Code Editor */}
-          <div className="min-h-0 flex-1" data-help="py-editor">
+          <div className="min-h-0 flex-1 overflow-hidden" data-help="py-editor">
             {/* The editor is lazy-loaded: React's server renderer cannot suspend, so prerender and the first client render show the same skeleton and the editor mounts after. */}
             {!clientReady ? <Skeleton className="h-full rounded-none" /> : (
+            <ResultArrival nonce={fileSeq} kind="fade">
             <Suspense fallback={<Skeleton className="h-full rounded-none" />}>
               <CodeEditor
                 value={currentContent}
@@ -726,6 +749,7 @@ export function PythonWorkspace({
                 errorMessage={testResult?.message || "Execution error"}
               />
             </Suspense>
+            </ResultArrival>
             )}
           </div>
 
@@ -737,7 +761,7 @@ export function PythonWorkspace({
                 <button
                   type="button"
                   data-help="py-output-tab"
-                  onClick={() => setActiveBottomTab("output")}
+                  onClick={() => { setFxOn(true); setActiveBottomTab("output"); }}
                   className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
                     activeBottomTab === "output" ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"
                   }`}
@@ -748,7 +772,7 @@ export function PythonWorkspace({
                   <button
                     type="button"
                     data-help="py-tests-tab"
-                    onClick={() => setActiveBottomTab("tests")}
+                    onClick={() => { setFxOn(true); setActiveBottomTab("tests"); }}
                     className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
                       activeBottomTab === "tests" ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"
                     }`}
@@ -764,7 +788,7 @@ export function PythonWorkspace({
                 <button
                   type="button"
                   data-help="py-stdin-tab"
-                  onClick={() => setActiveBottomTab("stdin")}
+                  onClick={() => { setFxOn(true); setActiveBottomTab("stdin"); }}
                   className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
                     activeBottomTab === "stdin" ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"
                   }`}
@@ -792,40 +816,22 @@ export function PythonWorkspace({
                 </div>
               )}
               {activeBottomTab === "output" && (
-                <pre className="whitespace-pre-wrap font-mono leading-relaxed">
+                <pre key={seq} className={`whitespace-pre-wrap font-mono leading-relaxed ${fxOn ? "pm-fade" : ""}`}>
                   {terminalOutput || <span className="text-ink-faint">Press &ldquo;Run Script&rdquo; to execute the active file.</span>}
                 </pre>
               )}
               {activeBottomTab === "output" && <FailureHelp items={failureHelp} />}
 
               {activeBottomTab === "tests" && (
-                <div className="space-y-2">
+                <div className={`space-y-2 ${fxOn ? "pm-fade" : ""}`}>
                   {testResult ? (
-                    <>
-                      <div className="flex items-center gap-2 text-sm font-semibold">
-                        {testResult.ok ? (
-                          <span className="flex items-center gap-1.5 text-success">
-                            <CheckCircle2 className="h-4 w-4 animate-pop" /> All Tests Passed!
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1.5 text-danger">
-                            <XCircle className="h-4 w-4" /> Tests Incomplete
-                          </span>
-                        )}
-                        {testResult.ms !== undefined && (
-                          <span className="text-xs font-normal text-ink-muted">({Math.round(testResult.ms)} ms)</span>
-                        )}
+                    <ResultArrival nonce={verdict.n} kind={testResult.ok ? "ok" : "err"}>
+                      <div className="space-y-2">
+                        <PyTestResult result={testResult}>
+                          {!testResult.ok && <FailureHelp items={failureHelp} />}
+                        </PyTestResult>
                       </div>
-                      <p className={`rounded-lg px-3 py-1.5 text-xs ${testResult.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>
-                        {testResult.message}
-                      </p>
-                      {testResult.output && (
-                        <pre className="max-h-24 overflow-auto rounded bg-surface-soft p-2 text-[11px] text-ink-muted">
-                          {testResult.output}
-                        </pre>
-                      )}
-                      {!testResult.ok && <FailureHelp items={failureHelp} />}
-                    </>
+                    </ResultArrival>
                   ) : (
                     <p className="text-ink-muted">Press &ldquo;Check Tests&rdquo; to run the test harness against solution.py.</p>
                   )}

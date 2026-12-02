@@ -15,6 +15,7 @@ import {
 import { STREAK_RULE, setDailyPath, streakOf } from "../../lib/progress";
 import { useMasteredIds, useToday, type DailyView } from "../../lib/useDaily";
 import { HelpTooltip } from "../../help/HelpTooltip";
+import "../daily-motion/hover.css";
 
 const hours = (min: number) => (min >= 60 ? `${Math.round(min / 6) / 10} h` : `${min} min`);
 
@@ -219,7 +220,7 @@ function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView
   return (
     <li className="relative">
       <Link to={dayHref(day)} aria-current={isCurrent ? "step" : undefined}
-        className={`group flex items-center gap-3 rounded-xl px-2 py-2 transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out hover:bg-hover/5 hover:translate-x-0.5 ${isCurrent ? "bg-accent-dim" : ""}`}>
+        className={`df-hov group flex items-center gap-3 rounded-xl px-2 py-2 transition-transform duration-fast ease-out hover:translate-x-0.5 ${isCurrent ? "bg-accent-dim" : ""}`}>
         <span className={`relative z-10 rounded-full bg-surface-raised ${isCurrent ? "df-pulse" : ""}`}><StatusIcon status={status} current={isCurrent} /></span>
         <span className="w-14 shrink-0 text-xs font-semibold text-ink-faint">Day {day.day}</span>
         <span className="min-w-0 flex-1">
@@ -243,7 +244,7 @@ function PhaseCard({ phase, view, today, defaultOpen, currentId }: { phase: Phas
   const ready = days.filter((d) => isAuthored(d.id)).length;
   return (
     <Card pad="none" className="overflow-hidden">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-4 p-4 text-left transition-colors duration-fast hover:bg-hover/5">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="df-hov flex w-full items-center gap-4 p-4 text-left">
         <ProgressRing value={done} max={days.length} size={48} label={`${phase.title} progress`}>
           <span className="text-[10px] font-bold text-ink">{done}/{days.length}</span>
         </ProgressRing>

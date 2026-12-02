@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronDown, Github, LogOut, Menu, Moon, Search, Settings, Shield, Sun, UserRound, X } from "lucide-react";
 import { BrandLogo } from "../../components/BrandMark";
@@ -14,7 +14,12 @@ import { SyncNotices, SyncStatusLine } from "./SyncNotices";
 import { useSyncStatus } from "../lib/syncQueue";
 import { Breadcrumbs, Container } from "./ui";
 import { useAuth } from "../lib/auth";
-import { EASE, MOTION } from "../lib/motion";
+import { NAV_MOTION } from "../lib/navMotion";
+import { useDisclosureMotion } from "./nav/useDisclosureMotion";
+import { useEscapeToClose } from "./nav/useModalFocus";
+import { usePageTransition } from "./nav/usePageTransition";
+import { usePresence } from "./nav/usePresence";
+import "../styles/nav.css";
 import { HelpProvider } from "../help/HelpProvider";
 import { HelpButton } from "../help/HelpButton";
 
@@ -113,11 +118,26 @@ function AccountMenu({ unseen }: { unseen: number }) {
   );
 }
 
-export function SiteLayout({ children, loading, error }: { children: ReactNode; loading: boolean; error: string | null }) {
+/**
+ * `contentKey` identifies the page whose content is on screen (SiteApp passes the path of the page that has finished loading).
+ * The route transition plays when it changes, which is when the new content arrives, not when the URL changes. Without it the
+ * location is used.
+ */
+export function SiteLayout({ children, loading, error, contentKey }: { children: ReactNode; loading: boolean; error: string | null; contentKey?: string }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const drawer = usePresence(open, NAV_MOTION.panelExit);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useEscapeToClose(open, closeMenu, menuToggle);
+  const groupMotion = useDisclosureMotion(drawerRef, mobileGroup);
+  const toggleMobileGroup = (id: string, list: HTMLElement | null) => {
+    groupMotion(list, mobileGroup !== id);
+    setMobileGroup((v) => (v === id ? null : id));
+  };
   useEffect(() => {
     setOpen(false);
   }, [location.pathname, location.hash]);
@@ -137,20 +157,9 @@ export function SiteLayout({ children, loading, error }: { children: ReactNode; 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  // Soft page transition on navigation. Animates the existing <main> with WAAPI instead of
-  // remounting it, so page state and data loading are untouched. Skipped on first paint.
+  // Route transition: the new content settles in when it arrives (see usePageTransition). Never on first load or reduced motion.
   const mainRef = useRef<HTMLElement>(null);
-  const firstPath = useRef(true);
-  useEffect(() => {
-    if (firstPath.current) { firstPath.current = false; return; }
-    const el = mainRef.current;
-    if (!el || prefersReducedMotion() || typeof el.animate !== "function") return;
-    const anim = el.animate(
-      [{ opacity: 0.6, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }],
-      { duration: MOTION.base, easing: EASE.out, fill: "both" }
-    );
-    return () => anim.cancel();
-  }, [location.pathname]);
+  usePageTransition(mainRef, contentKey ?? location.pathname);
   const { enabled, session, profile } = useAuth();
   const { unseen } = useMyReviews(session?.user.id);
   const navigate = useNavigate();
@@ -203,22 +212,28 @@ export function SiteLayout({ children, loading, error }: { children: ReactNode; 
             </button>
             <HelpButton compact />
             {bell}
-            <button type="button" className="rounded-lg p-2.5 text-ink-muted hover:bg-hover/5" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
+            <button ref={menuToggle} type="button" className="rounded-lg p-2.5 text-ink-muted hover:bg-hover/5" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </Container>
-        {open && (
-          <nav id="mobile-nav" className="animate-[fade-in_200ms_cubic-bezier(0.22,1,0.36,1)] max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-surface-border bg-surface-raised/95 backdrop-blur-md lg:hidden" aria-label="Mobile">
+        <div className={`h-0.5 bg-gradient-to-r from-accent via-accent-muted to-secondary transition-opacity duration-base ${loading ? "animate-pulse opacity-100" : "opacity-0"}`} aria-hidden />
+      </header>
+
+      {drawer.mounted && (
+        <>
+          <div className="nav-backdrop lg:hidden" data-state={drawer.shown ? "open" : "closed"} onClick={closeMenu} aria-hidden />
+          <nav id="mobile-nav" ref={drawerRef} data-state={drawer.shown ? "open" : "closed"} {...(open ? {} : { inert: "" })} className="nav-drawer border-l border-surface-border bg-surface-raised shadow-panel lg:hidden" aria-label="Mobile">
             <Container className="flex flex-col gap-1 py-3">
-              {NAV_GROUPS.map((g) => (
-                <div key={g.id}>
-                  <button type="button" onClick={() => setMobileGroup((v) => (v === g.id ? null : g.id))} aria-expanded={mobileGroup === g.id}
-                    className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors duration-fast hover:bg-hover/5 ${current === g.id ? "text-accent" : "text-ink"}`}>
-                    {g.label} <ChevronDown className={`h-4 w-4 transition-transform duration-fast ease-out ${mobileGroup === g.id ? "rotate-180 text-accent" : ""}`} aria-hidden />
-                  </button>
-                  <div className="collapse-grid" data-open={mobileGroup === g.id ? "true" : "false"}>
-                    <div className="ml-3 flex flex-col border-l border-surface-border py-0.5 pl-2">
+              {NAV_GROUPS.map((g) => {
+                const isOpen = mobileGroup === g.id;
+                return (
+                  <div key={g.id} data-flip>
+                    <button type="button" onClick={(e) => toggleMobileGroup(g.id, e.currentTarget.parentElement?.querySelector<HTMLElement>("[data-group-list]") ?? null)} aria-expanded={isOpen}
+                      className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors duration-fast hover:bg-hover/5 ${current === g.id ? "text-accent" : "text-ink"}`}>
+                      {g.label} <ChevronDown className={`h-4 w-4 transition-transform duration-fast ease-out ${isOpen ? "rotate-180 text-accent" : ""}`} aria-hidden />
+                    </button>
+                    <div data-group-list hidden={!isOpen} className="ml-3 flex flex-col border-l border-surface-border py-0.5 pl-2">
                       {g.items!.map((n) => (
                         <Link
                           key={n.to}
@@ -231,9 +246,9 @@ export function SiteLayout({ children, loading, error }: { children: ReactNode; 
                       ))}
                     </div>
                   </div>
-                </div>
-              ))}
-              <div className="mt-2 flex items-center justify-between gap-2 border-t border-surface-border pt-3">
+                );
+              })}
+              <div data-flip className="mt-2 flex items-center justify-between gap-2 border-t border-surface-border pt-3">
                 {account}
                 <span className="flex items-center gap-1">
                   <NavLink to="/settings" onClick={() => setOpen(false)} aria-label="Settings" className="rounded-lg p-2.5 text-ink-muted hover:bg-hover/5"><Settings className="h-4 w-4" /></NavLink>
@@ -242,9 +257,8 @@ export function SiteLayout({ children, loading, error }: { children: ReactNode; 
               </div>
             </Container>
           </nav>
-        )}
-        <div className={`h-0.5 bg-gradient-to-r from-accent via-accent-muted to-secondary transition-opacity duration-base ${loading ? "animate-pulse opacity-100" : "opacity-0"}`} aria-hidden />
-      </header>
+        </>
+      )}
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
       <SyncNotices />

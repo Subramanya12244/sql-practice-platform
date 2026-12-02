@@ -15,13 +15,16 @@ import { SessionHistory } from "../components/SessionHistory";
 import { Comments, CommunitySolutions } from "../components/Community";
 import { usePage } from "../SiteApp";
 import { InlineMarkdown, Markdown } from "../components/Markdown";
-import { Chip, Container, Difficulty, Skeleton } from "../components/ui";
+import { Chip, Container, Difficulty } from "../components/ui";
 import { ShareButton } from "../components/ShareButton";
 import { SchemaPanel } from "../components/SchemaPanel";
 import { SITE_NAME, Seo, breadcrumbs, canonical, clip, faqPage } from "../lib/seo";
 import { getProgress, markRevealed, recordHint, useProgress } from "../lib/progress";
 import { overrideKey, useContent } from "../lib/contentOverrides";
 import { track } from "../lib/activity";
+import { EditorSkeleton } from "../components/practice-motion/EditorSkeleton";
+import { TimerSlot } from "../components/practice-motion/TimerSlot";
+import "../components/practice-motion/practiceMotion.css";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
 
@@ -36,9 +39,10 @@ function Section({ id, title, children, first }: { id: string; title: string; ch
   );
 }
 
-function Panel({ id, active, children }: { id: Tab; active: Tab; children: React.ReactNode }) {
+/** `moved` is true once the learner has changed tab: from then on a panel that becomes visible fades in. The first render never animates. */
+function Panel({ id, active, children, moved = false }: { id: Tab; active: Tab; children: React.ReactNode; moved?: boolean }) {
   return (
-    <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={active !== id}>
+    <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={active !== id} className={moved && active === id ? "pm-panel-in" : undefined}>
       {children}
     </div>
   );
@@ -64,6 +68,14 @@ export function QuestionPage() {
   const override = content.overrides.get(overrideKey("sql", q.number));
   const [justSolved, setJustSolved] = useState(false);
   const [tab, setTab] = useState<Tab>("description");
+  // Motion state (practice-motion): the learner has changed tab at least once, and a successful run has not been visualized yet.
+  const [tabMoved, setTabMoved] = useState(false);
+  const [vizFresh, setVizFresh] = useState(false);
+  const goTab = (t: Tab) => {
+    setTabMoved(true);
+    if (t === "visualize") setVizFresh(false);
+    setTab(t);
+  };
   const navigate = useNavigate();
   const histKey = `q${q.number}`;
   const [execs, setExecs] = useState<ExecRecord[]>([]);
@@ -76,12 +88,14 @@ export function QuestionPage() {
     setSessions(getSessions(histKey));
     setVizStarted(false);
     setVizPin(null);
+    setVizFresh(false);
     track("sql_opened", histKey);
   }, [histKey]);
   const latest = execs[0]?.sql ?? progress.questions[q.number]?.lastSql ?? "";
   // PracticePanel records each run and submit in the execution history; refresh the list.
-  const onRan = useCallback(() => {
+  const onRan = useCallback((_sql?: string, result?: { success: boolean }) => {
     setExecs(getExecs(histKey));
+    if (result?.success) setVizFresh(true);
   }, [histKey, q.number]);
   const viz = vizSource({ execs, draft: progress.questions[q.number]?.lastSql, started: vizStarted, pin: vizPin });
   const pinTo = (sql: string) => {
@@ -92,7 +106,7 @@ export function QuestionPage() {
   };
   const visualizeNow = (sql: string) => {
     pinTo(sql);
-    setTab("visualize");
+    goTab("visualize");
   };
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -190,7 +204,7 @@ export function QuestionPage() {
             <CheckCircle2 className="h-4 w-4" aria-hidden /> Solved
           </span>
         )}
-        {!override?.disabled && <SolveTimer meta={{ kind: "sql", ref: `sql:${q.number}`, difficulty: q.difficulty, topic: q.topic }} />}
+        {!override?.disabled && <TimerSlot><SolveTimer meta={{ kind: "sql", ref: `sql:${q.number}`, difficulty: q.difficulty, topic: q.topic }} /></TimerSlot>}
         <a href="#editor" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white lg:hidden">Jump to the editor</a>
         <nav className="ml-auto flex items-center gap-1" aria-label="Question navigation">
           <PrevNext q={prev} dir="prev" />
@@ -210,19 +224,20 @@ export function QuestionPage() {
                 id={`tab-${t.id}`}
                 aria-selected={tab === t.id}
                 aria-controls={`panel-${t.id}`}
-                onClick={() => setTab(t.id)}
-                className={`whitespace-nowrap rounded-t-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                onClick={() => goTab(t.id)}
+                className={`relative whitespace-nowrap rounded-t-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
                   tab === t.id ? "border-b-2 border-accent text-accent" : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {t.label}
+                {t.id === "visualize" && vizFresh && tab !== "visualize" && <span className="pm-dot" aria-hidden data-testid="pm-viz-fresh" />}
               </button>
             ))}
           </div>
 
           {/* Every panel stays in the HTML (search engines read it); only the active one is shown. */}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-            <Panel id="description" active={tab}>
+            <Panel id="description" active={tab} moved={tabMoved}>
               <div className="flex flex-wrap gap-1.5">
                 {q.concepts.slice(0, 6).map((c) => <Chip key={c}>{c}</Chip>)}
               </div>
@@ -263,12 +278,12 @@ export function QuestionPage() {
               )}
               <p className="mt-6 text-sm text-ink-muted">
                 Stuck? Try the{" "}
-                <button type="button" className="font-medium text-accent underline" onClick={() => setTab("hints")}>hints</button>{" "}
+                <button type="button" className="font-medium text-accent underline" onClick={() => goTab("hints")}>hints</button>{" "}
                 before the solution.
               </p>
             </Panel>
 
-            <Panel id="hints" active={tab}>
+            <Panel id="hints" active={tab} moved={tabMoved}>
               <HintLadder q={q} notes={data.notes ?? []} />
               {q.pitfalls.length > 0 && (
                 <Section id="pitfalls" title="Common pitfalls">
@@ -279,9 +294,9 @@ export function QuestionPage() {
               )}
             </Panel>
 
-            <Panel id="visualize" active={tab}>
+            <Panel id="visualize" active={tab} moved={tabMoved}>
               {tab === "visualize" && (
-                <div className="space-y-3">
+                <div className={`space-y-3 ${tabMoved ? "pm-fade" : ""}`}>
                   <ClassicStaleNotice status={viz.status} reason={viz.reason} />
                   {execs.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -313,7 +328,7 @@ export function QuestionPage() {
               )}
             </Panel>
 
-            <Panel id="history" active={tab}>
+            <Panel id="history" active={tab} moved={tabMoved}>
               {tab === "history" && (
                 <div className="space-y-6 text-sm">
                   <SessionHistory sessionRef={`sql:${q.number}`} />
@@ -356,7 +371,7 @@ export function QuestionPage() {
               )}
             </Panel>
 
-            <Panel id="solution" active={tab}>
+            <Panel id="solution" active={tab} moved={tabMoved}>
               <Section id="approach" title="Approach" first>
                 <details className="rounded-card border border-surface-border bg-surface p-4">
                   <summary className="cursor-pointer font-medium text-ink">Show the approach</summary>
@@ -398,7 +413,7 @@ export function QuestionPage() {
               <CommunitySolutions number={q.number} />
             </Panel>
 
-            <Panel id="discuss" active={tab}>
+            <Panel id="discuss" active={tab} moved={tabMoved}>
               <Comments number={q.number} />
               {related.length > 0 && (
                 <Section id="related" title="Related questions">
@@ -417,7 +432,7 @@ export function QuestionPage() {
             </Panel>
 
             {q.followups.length > 0 && (
-              <Panel id="interview" active={tab}>
+              <Panel id="interview" active={tab} moved={tabMoved}>
                 <h2 className="font-display text-lg font-bold text-ink">Interview follow-up questions</h2>
                 <div className="mt-4 space-y-5">
                   {q.followups.map((f, i) => (
@@ -436,20 +451,20 @@ export function QuestionPage() {
           {override?.disabled ? (
             <p role="status" className="rounded-card border border-warn/40 bg-warn-dim p-4 text-sm text-ink">This question is temporarily unavailable while it is being reviewed. <Link to="/questions" className="text-accent hover:underline">Choose another question</Link>.</p>
           ) : mounted ? (
-            <Suspense fallback={<Skeleton className="h-[580px]" />}>
+            <Suspense fallback={<EditorSkeleton />}>
               <PracticePanel question={q} fill onRan={onRan} onSolved={(r) => {
                 if (r.correct) setJustSolved(true);
                 setExecs(getExecs(histKey));
               }} />
             </Suspense>
           ) : (
-            <Skeleton className="h-[580px] lg:h-full" />
+            <EditorSkeleton />
           )}
           <div className="flex shrink-0 flex-wrap gap-2 text-xs">
             <Link to={`/ai-tutor?q=${q.slug}`} className="rounded-lg border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Open in query helper</Link>
             <Link to={`/study-notes?add=${q.slug}`} className="rounded-lg border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Study notes (PDF)</Link>
-            <button type="button" className="rounded-lg border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink"
-              onClick={() => { setVizStarted(true); setVizPin(null); setTab("visualize"); }}>
+            <button type="button" className={`rounded-lg border px-2.5 py-1.5 hover:text-ink ${vizFresh ? "border-accent/50 bg-accent-dim text-accent" : "border-surface-border text-ink-muted"}`}
+              onClick={() => { setVizStarted(true); setVizPin(null); goTab("visualize"); }}>
               Visualize ↗ tab
             </button>
             {solved && (

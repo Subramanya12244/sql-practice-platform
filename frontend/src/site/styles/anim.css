@@ -1,0 +1,145 @@
+/*
+ * Phase 4 animation primitives: bubble, sticker, pipeline node, split text, pointer depth, and the "cinematic" token tier
+ * (the CSS twin of lib/anim/tokens.ts; a test keeps the numbers equal). Imported by the components in components/anim.
+ *
+ * Rules: transform and opacity only; nothing loops; every state is readable without JavaScript (server HTML is the final
+ * layout); hover effects are gated by (hover: hover) so touch never sticks; focus-visible gets the same state as hover.
+ * Reduced motion (system setting OR the in-app switch, which sets <html data-df-motion="reduce">) removes movement; the
+ * information stays.
+ */
+:root {
+  --cine-settle: 320ms;
+  --cine-reveal: 600ms;
+  --cine-scene: 900ms;
+  --cine-hero: 1200ms;
+  --cine-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --cine-ease-in-out: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --df-persp: 900px;
+  --df-lift: 6px;
+}
+
+/* ── Split text ───────────────────────────────────────────────────────────── */
+.df-split__word { display: inline-block; white-space: nowrap; }
+.df-split__piece { display: inline-block; will-change: auto; }
+.df-split--mask .df-split__word { overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+
+/* ── Pointer depth (2.5D) ─────────────────────────────────────────────────── */
+/* At rest the card and its layers are flat (no transform, crisp text, no extra compositing layer). The tilt and the layer depth
+ * only exist while the pointer is on the card or keyboard focus is inside it. */
+.df-depth { transform-style: preserve-3d; transition: transform var(--cine-settle) var(--cine-ease-out); }
+.df-depth[data-depth-state="pointer"] {
+  transform: perspective(var(--df-persp)) rotateX(var(--df-rx, 0deg)) rotateY(var(--df-ry, 0deg));
+  transition-duration: 90ms; will-change: transform;
+}
+.df-depth[data-depth-state="focus"] { transform: perspective(var(--df-persp)) translateY(calc(var(--df-lift) * -1)); will-change: transform; }
+.df-depth-layer { transition: transform var(--cine-settle) var(--cine-ease-out); }
+.df-depth[data-depth-state="pointer"] > .df-depth-layer, .df-depth[data-depth-state="pointer"] .df-depth-layer {
+  transform: translate3d(calc(var(--df-nx, 0) * var(--df-shift, 0) * 1px), calc(var(--df-ny, 0) * var(--df-shift, 0) * 1px), calc(var(--df-z, 0) * 1px));
+}
+.df-depth[data-depth-state="focus"] .df-depth-layer { transform: translate3d(0, 0, calc(var(--df-z, 0) * 1px)); }
+
+/* ── Bubble ───────────────────────────────────────────────────────────────── */
+.df-bubble { --df-tone: var(--color-accent); position: relative; display: inline-block; vertical-align: top; }
+.df-bubble[data-kind="sql"] { --df-tone: var(--color-accent); }
+.df-bubble[data-kind="python"] { --df-tone: var(--color-brand); }
+.df-bubble[data-kind="data-engineering"] { --df-tone: var(--color-secondary); }
+.df-bubble[data-kind="neutral"] { --df-tone: var(--color-ink-muted); }
+.df-bubble__btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 1px solid rgb(var(--df-tone) / 0.55); border-radius: 999px;
+  background: rgb(var(--df-tone) / 0.12); color: rgb(var(--color-ink));
+  font-weight: 600; line-height: 1.2; cursor: pointer;
+  padding: 0.5rem 0.95rem; font-size: 0.875rem; min-height: 2.5rem;
+  transition: transform var(--cine-settle) var(--cine-ease-out), opacity var(--cine-settle) var(--cine-ease-out);
+}
+.df-bubble[data-size="sm"] .df-bubble__btn { padding: 0.35rem 0.75rem; font-size: 0.8125rem; min-height: 2.25rem; }
+.df-bubble[data-size="lg"] .df-bubble__btn { padding: 0.75rem 1.3rem; font-size: 1rem; min-height: 3rem; }
+.df-bubble__btn[aria-expanded="true"] { background: rgb(var(--df-tone) / 0.22); border-color: rgb(var(--df-tone)); }
+@media (hover: hover) {
+  .df-bubble__btn:hover { transform: translateY(-2px) scale(1.05); }
+}
+.df-bubble__btn:focus-visible { transform: translateY(-2px) scale(1.05); }
+.df-bubble__btn:active { transform: scale(0.98); transition-duration: var(--motion-instant, 100ms); }
+.df-bubble__detail {
+  display: block; margin-top: 0.4rem; max-width: min(18rem, calc(100vw - 2rem));
+  font-size: 0.8125rem; line-height: 1.45; color: rgb(var(--color-ink-muted));
+}
+/* Enhanced (after hydration): the detail becomes a popover that appears on hover, focus or tap. Before that, or without
+ * JavaScript, it is a plain caption under the bubble, so nothing is hidden. */
+.df-bubble[data-enhanced="true"] .df-bubble__detail {
+  position: absolute; left: 50%; top: calc(100% + 0.5rem); z-index: 20; width: max-content;
+  margin-top: 0; padding: 0.55rem 0.75rem; border-radius: 12px;
+  background: rgb(var(--color-surface-raised)); border: 1px solid var(--color-border); box-shadow: var(--shadow-panel);
+  color: rgb(var(--color-ink));
+  opacity: 0; visibility: hidden; transform: translate(calc(-50% + var(--df-pop-x, 0px)), 4px);
+  transition: opacity var(--cine-settle) var(--cine-ease-out), transform var(--cine-settle) var(--cine-ease-out), visibility 0s linear var(--cine-settle);
+  pointer-events: none;
+}
+.df-bubble[data-enhanced="true"] .df-bubble__detail::before { content: ""; position: absolute; left: 0; right: 0; top: -0.6rem; height: 0.6rem; }
+.df-bubble[data-enhanced="true"][data-open="true"] .df-bubble__detail {
+  opacity: 1; visibility: visible; transform: translate(calc(-50% + var(--df-pop-x, 0px)), 0); transition-delay: 0s; pointer-events: auto;
+}
+
+/* ── Sticker ──────────────────────────────────────────────────────────────── */
+.df-sticker {
+  --df-tone: var(--color-accent); --df-rot: 0deg;
+  display: block; position: relative; text-align: left; color: rgb(var(--color-ink));
+  border: 1px solid rgb(var(--df-tone) / 0.5); border-radius: 14px; padding: 0.85rem 1rem;
+  background: rgb(var(--color-surface-raised)); box-shadow: 0 1px 0 rgb(var(--df-tone) / 0.35), var(--shadow-soft);
+  transform: rotate(var(--df-rot));
+  transition: transform var(--cine-settle) var(--cine-ease-out);
+}
+/* The lifted shadow is a pseudo-element that fades in (opacity), so no shadow is ever repainted per frame. */
+.df-sticker::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 10px 20px rgb(var(--df-tone) / 0.22); opacity: 0; transition: opacity var(--cine-settle) var(--cine-ease-out);
+}
+.df-sticker[data-tone="sql"] { --df-tone: var(--color-accent); }
+.df-sticker[data-tone="python"] { --df-tone: var(--color-brand); }
+.df-sticker[data-tone="data-engineering"] { --df-tone: var(--color-secondary); }
+.df-sticker[data-tone="ember"] { --df-tone: var(--color-brand-ember); }
+.df-sticker[data-state="locked"] { border-style: dashed; background: rgb(var(--color-surface-overlay)); }
+.df-sticker__state { display: inline-block; margin-top: 0.4rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--color-ink-muted)); }
+a.df-sticker, button.df-sticker { cursor: pointer; }
+@media (hover: hover) {
+  a.df-sticker:hover, button.df-sticker:hover { transform: rotate(0deg) translateY(-3px) scale(1.03); }
+  a.df-sticker:hover::after, button.df-sticker:hover::after { opacity: 1; }
+}
+a.df-sticker:focus-visible, button.df-sticker:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.03); }
+a.df-sticker:focus-visible::after, button.df-sticker:focus-visible::after { opacity: 1; }
+a.df-sticker:active, button.df-sticker:active { transform: rotate(0deg) scale(0.98); transition-duration: var(--motion-instant, 100ms); }
+
+/* ── Pipeline node (inside an <svg>) ──────────────────────────────────────── */
+.df-pnode { --df-tone: var(--color-accent); cursor: pointer; outline: none; }
+.df-pnode[data-kind="source"] { --df-tone: var(--color-brand); }
+.df-pnode[data-kind="transform"] { --df-tone: var(--color-accent); }
+.df-pnode[data-kind="store"] { --df-tone: var(--color-secondary); }
+.df-pnode[data-kind="serve"] { --df-tone: var(--color-brand-ember); }
+.df-pnode__box { fill: rgb(var(--color-surface-raised)); stroke: rgb(var(--df-tone) / 0.6); stroke-width: 1.5; transition: stroke var(--cine-settle) var(--cine-ease-out), fill var(--cine-settle) var(--cine-ease-out); }
+.df-pnode__label { fill: rgb(var(--color-ink)); font-size: 13px; font-weight: 600; }
+.df-pnode__kind { fill: rgb(var(--color-ink-muted)); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.df-pnode__lift { transform-box: fill-box; transform-origin: center; transition: transform var(--cine-settle) var(--cine-ease-out); }
+.df-pnode[aria-pressed="true"] .df-pnode__box, .df-pnode[data-active="true"] .df-pnode__box { stroke: rgb(var(--df-tone)); stroke-width: 2.5; fill: rgb(var(--df-tone) / 0.12); }
+.df-pnode:focus-visible .df-pnode__box { stroke: rgb(var(--color-accent)); stroke-width: 3; }
+@media (hover: hover) { .df-pnode:hover .df-pnode__lift { transform: translateY(-2px); } }
+.df-pnode:focus-visible .df-pnode__lift { transform: translateY(-2px); }
+.df-pedge { fill: none; stroke: rgb(var(--color-ink-faint)); stroke-width: 2; opacity: 0.6; transition: opacity var(--cine-settle) var(--cine-ease-out), stroke var(--cine-settle) var(--cine-ease-out); }
+.df-pedge[data-active="true"] { stroke: rgb(var(--color-accent)); opacity: 1; }
+
+/* ── Reduced motion: system setting or the in-app switch ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .df-depth, .df-depth[data-depth-state], .df-depth-layer, .df-depth[data-depth-state] .df-depth-layer { transform: none !important; transition: none !important; }
+  .df-bubble__btn, .df-bubble__btn:hover, .df-bubble__btn:focus-visible, .df-bubble__detail, .df-sticker, .df-sticker::after, .df-pnode__lift, .df-pnode__box, .df-pedge { transition: none !important; }
+  .df-bubble__btn:hover, .df-bubble__btn:focus-visible { transform: none !important; }
+  a.df-sticker:hover, button.df-sticker:hover, a.df-sticker:focus-visible, button.df-sticker:focus-visible { transform: rotate(var(--df-rot)) !important; }
+  .df-pnode:hover .df-pnode__lift, .df-pnode:focus-visible .df-pnode__lift { transform: none !important; }
+}
+:root[data-df-motion="reduce"] .df-depth, :root[data-df-motion="reduce"] .df-depth[data-depth-state], :root[data-df-motion="reduce"] .df-depth-layer, :root[data-df-motion="reduce"] .df-depth[data-depth-state] .df-depth-layer { transform: none !important; transition: none !important; }
+:root[data-df-motion="reduce"] :is(.df-bubble__btn, .df-bubble__detail, .df-sticker, .df-sticker::after, .df-pnode__lift, .df-pnode__box, .df-pedge) { transition: none !important; }
+:root[data-df-motion="reduce"] :is(.df-bubble__btn:hover, .df-bubble__btn:focus-visible) { transform: none !important; }
+:root[data-df-motion="reduce"] :is(a.df-sticker:hover, button.df-sticker:hover, a.df-sticker:focus-visible, button.df-sticker:focus-visible) { transform: rotate(var(--df-rot)) !important; }
+:root[data-df-motion="reduce"] :is(.df-pnode:hover .df-pnode__lift, .df-pnode:focus-visible .df-pnode__lift) { transform: none !important; }
+
+@media print {
+  .df-bubble[data-enhanced="true"] .df-bubble__detail { position: static; opacity: 1; visibility: visible; transform: none; }
+}

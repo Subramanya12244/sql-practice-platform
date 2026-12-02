@@ -16,7 +16,10 @@ import {
 import { usePage } from "../SiteApp";
 import { Badge, ButtonLink, Card, Container, ProgressBar } from "../components/ui";
 import { Reveal } from "../components/Motion";
-import { HeroPipeline } from "../components/home/HeroPipeline";
+import { HomeHero } from "../components/home/HomeHero";
+import { HomeStory } from "../components/home/HomeStory";
+import { ConceptBubbles } from "../components/home/ConceptBubbles";
+import { StickerWall } from "../components/home/StickerWall";
 import { DailyResume, FeaturedTools, LearningDomains, LearningJourney } from "../components/home/HomeSections";
 import { dailyResume } from "../lib/dailyResume";
 import { projectActivity } from "../lib/dashboardModel";
@@ -50,7 +53,10 @@ export function HomePage() {
     setStats(readStats());
   }, []);
 
-  const todayIso = today();
+  // UX-001: the learner's day is read after mount. The prerendered HTML is built on another day than the visitor's, so a
+  // date in the first render would not match; until then a fixed placeholder week keeps server and first client render equal.
+  const [todayIso, setTodayIso] = useState<string | null>(null);
+  useEffect(() => { setTodayIso(today()); }, []);
   const pyCount = data.exercises?.length ?? 0;
   const projects = data.projects?.length ?? 0;
 
@@ -60,7 +66,7 @@ export function HomePage() {
   const activeProj = getActiveProject(data.projects ?? [], (data.projectTasks ?? []) as never);
   const mistakes = getFrequentMistakes(progress);
   const recentCompletions = getRecentCompletions(progress, data.index, data.exercises ?? []);
-  const activityWeek = weekActivity(progress, todayIso);
+  const activityWeek = weekActivity(progress, todayIso ?? "2000-01-07");
   const maxActivity = Math.max(1, ...activityWeek.map((d) => d.count));
   const weekTotal = activityWeek.reduce((sum, d) => sum + d.count, 0);
 
@@ -96,47 +102,18 @@ export function HomePage() {
         ]}
       />
 
-      <section className="relative overflow-hidden border-b border-surface-border">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgb(var(--color-accent)/0.14),transparent)]" aria-hidden />
-        <div className="hero-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden />
-        <Container className="relative py-14 sm:py-20">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-            <div className="stagger">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface-raised px-3 py-1 text-xs font-medium text-ink-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> SQL · Python · Analytics · Data Engineering
-              </p>
-              <h1 className="max-w-3xl font-display text-display text-ink">Become a Data Professional.</h1>
-              <p className="mt-5 max-w-2xl text-lead text-ink-muted">
-                Learn SQL, Python, analytics and data engineering through interactive lessons, real-world projects and hands-on practice.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink to={startHref} size="lg">
-                  <Play className="h-4 w-4" aria-hidden /> {daily.started ? "Continue learning" : "Start Learning"}
-                </ButtonLink>
-                <ButtonLink to="/daily" variant="secondary" size="lg">
-                  Explore Curriculum <ArrowRight className="h-4 w-4" aria-hidden />
-                </ButtonLink>
-              </div>
-              <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-                {[
-                  [String(CURRICULUM.days.length), "daily lessons"],
-                  [String(data.index.length), "SQL questions"],
-                  [String(pyCount), "Python problems"],
-                  [String(projects), "guided projects"],
-                ].map(([n, label]) => (
-                  <div key={label}>
-                    <dd className="font-display text-2xl font-bold tabular-nums text-ink">{n}</dd>
-                    <dt className="text-xs text-ink-faint">{label}</dt>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-4 text-xs text-ink-faint">PostgreSQL and Python run in your browser. No install; sign-up is optional.</p>
-            </div>
-            <div className="animate-fade-up [animation-delay:120ms]"><HeroPipeline /></div>
-          </div>
-        </Container>
-      </section>
+      <HomeHero
+        startHref={startHref}
+        started={daily.started}
+        stats={[
+          [String(CURRICULUM.days.length), "daily lessons"],
+          [String(data.index.length), "SQL questions"],
+          [String(pyCount), "Python problems"],
+          [String(projects), "guided projects"],
+        ]}
+      />
 
+      <HomeStory />
 
       {/* ── Personalized Learning Dashboard / Continue Learning ── */}
       <Reveal>
@@ -295,7 +272,7 @@ export function HomePage() {
                               d.count > 0 ? "bg-accent group-hover:brightness-110" : "bg-surface-soft"
                             }`}
                             style={{ height: `${heightPercent}%` }}
-                            title={`${d.day}: ${d.count} action${d.count === 1 ? "" : "s"}`}
+                            title={todayIso ? `${d.day}: ${d.count} action${d.count === 1 ? "" : "s"}` : undefined}
                           />
                           <span className="text-[10px] text-ink-faint">{dayName}</span>
                         </div>
@@ -361,8 +338,10 @@ export function HomePage() {
         </section>
       </Reveal>
 
+      <ConceptBubbles />
       <LearningDomains />
       <LearningJourney />
+      <StickerWall projectTasks={data.projectTasks} />
       <FeaturedTools />
 
       {/* Daily Challenge & Mock Interview */}

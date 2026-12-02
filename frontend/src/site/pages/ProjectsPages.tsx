@@ -6,8 +6,10 @@ import { Markdown } from "../components/Markdown";
 import { SampleTable } from "../components/SampleTable";
 import { Button, Card, Container, Disclosure, EmptyState, PageHeader, ProgressBar, Skeleton, Tabs } from "../components/ui";
 import { Icon, IconTile } from "../components/Icon";
-import { ProjectCard, ProjectFilters, ResultBanner, StatusChip, TaskRoadmap, projectIcon, LEVEL_TONE } from "../components/projects/ProjectUi";
-import { LEVELS, NO_PROJECT_FILTER, filterProjects, isFinished, taskState, isProjectFiltered, libraryTotals, nextTask, projectFilterFromSearch, projectFilterToSearch, statusGroup, summarise, technologyOptions, type Level, type ProjectProgressSummary, type ProjectTasks, type StatusGroup, type TaskRef } from "../lib/projectsLab";
+import { ProjectFilters, ResultBanner, StatusChip, TaskRoadmap, projectIcon, LEVEL_TONE } from "../components/projects/ProjectUi";
+import { ProjectStrip } from "../components/projects-motion/ProjectGallery";
+import { ProjectPipeline } from "../components/projects-motion/ProjectPipeline";
+import { LEVELS, NO_PROJECT_FILTER, filterProjects, isFinished, taskState, isProjectFiltered, libraryTotals, nextTask, projectFilterFromSearch, projectFilterToSearch, statusGroup, summarise, technologyOptions, type Level, type ProjectProgressSummary, type ProjectTasks, type StatusGroup, type TaskRef, type TaskState } from "../lib/projectsLab";
 import { useUrlFilter } from "../lib/useUrlFilter";
 import { LevelBadge } from "../components/LearnUi";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
@@ -30,14 +32,14 @@ export function ProjectsIndexPage() {
   const all = data.projects ?? [];
   const lists = (data.projectTasks ?? []) as unknown as ProjectTasks[];
   const [summaries, setSummaries] = useState<Record<string, ProjectProgressSummary>>({});
+  const [stateMap, setStateMap] = useState<Record<string, TaskState[]>>({});
   const [mine, setMine] = useState(false);
   const [filter, setFilter] = useUrlFilter(NO_PROJECT_FILTER, projectFilterFromSearch, projectFilterToSearch);
   // Progress lives in this browser, so it is read after mount: the prerendered page is the neutral library.
   useEffect(() => {
-    setSummaries(Object.fromEntries(lists.map((l) => {
-      const progress = getProjectProgress(l.slug);
-      return [l.slug, summarise(l.tasks, progress, projectStatus({ tasks: l.tasks as never }, progress))];
-    })));
+    const progressOf = Object.fromEntries(lists.map((l) => [l.slug, getProjectProgress(l.slug)]));
+    setSummaries(Object.fromEntries(lists.map((l) => [l.slug, summarise(l.tasks, progressOf[l.slug], projectStatus({ tasks: l.tasks as never }, progressOf[l.slug]))])));
+    setStateMap(Object.fromEntries(lists.map((l) => [l.slug, l.tasks.map((t) => taskState(t, progressOf[l.slug]))])));
   }, [data.projectTasks]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const groupOf = (slug: string): StatusGroup => statusGroup(summaries[slug]?.status ?? "Not started");
@@ -47,6 +49,7 @@ export function ProjectsIndexPage() {
   const totals = useMemo(() => libraryTotals(all), [all]);
   const levelCounts = Object.fromEntries(LEVELS.map((l) => [l, all.filter((p) => p.level === l).length])) as Record<Level, number>;
   const statusCounts: Record<StatusGroup, number> = { "not-started": all.length - active - done, "in-progress": active, completed: done };
+  const tasksOf = (slug: string): TaskRef[] => lists.find((l) => l.slug === slug)?.tasks ?? [];
   const pool = mine ? all.filter((p) => groupOf(p.slug) !== "not-started") : all;
   const shown = filterProjects(pool, groupOf, filter);
   const filtered = isProjectFiltered(filter);
@@ -84,14 +87,7 @@ export function ProjectsIndexPage() {
       {LEVELS.map((level) => {
         const group = shown.filter((p) => p.level === level);
         if (!group.length) return null;
-        return (
-          <section key={level} data-help="projects-level" className="mb-8" aria-labelledby={`lvl-${level}`}>
-            <h2 id={`lvl-${level}`} className="flex items-center gap-2 font-display text-xl font-bold text-ink">{level}<span className="text-sm font-medium tabular-nums text-ink-faint">{group.length}</span></h2>
-            <ul className="stagger mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.map((p) => <li key={p.slug}><ProjectCard p={p} summary={summaries[p.slug]} /></li>)}
-            </ul>
-          </section>
-        );
+        return <ProjectStrip key={level} level={level} label={level} projects={group} tasksOf={tasksOf} summaries={summaries} stateMap={stateMap} />;
       })}
       {filtered && shown.length > 0 && <p className="sr-only">Filters are applied.</p>}
     </Container>
@@ -346,6 +342,8 @@ export function ProjectPage() {
           <span className="rounded bg-success-dim px-2 py-1 text-success font-medium">Production Deliverable</span>
         </div>
       </div>
+
+      <ProjectPipeline project={project} progress={progress} />
 
       {mounted && (
         <ProjectCelebration

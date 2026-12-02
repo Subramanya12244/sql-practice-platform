@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, SearchX, Shuffle } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Card, Container, Difficulty, EmptyState, PageHeader, ProgressBar, QuestionCard } from "../components/ui";
+import { Card, Container, Difficulty, EmptyState, PageHeader, ProgressBar } from "../components/ui";
+import { CountUp } from "../components/Motion";
+import { PracticeQuestionCard, QuestionGrid, TopicProgress } from "../components/practice-motion/QuestionListMotion";
 import { applyOverride, overrideKey, useContent } from "../lib/contentOverrides";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { useProgress } from "../lib/progress";
@@ -39,6 +41,8 @@ export function QuestionsPage() {
 
   const filtering = query || level !== "All" || trapsOnly || unsolvedOnly;
   const isSolved = (n: number) => Boolean(progress.questions[n]?.solvedAt);
+  const doneIn = (topic: string) => index.filter((q) => q.topic === topic && isSolved(q.number)).length;
+  const totalIn = (topic: string) => index.filter((q) => q.topic === topic).length;
   const solvedTotal = data.index.filter((q) => isSolved(q.number)).length;
   const byLevel = (["Easy", "Medium", "Hard"] as const).map((l) => {
     const qs = data.index.filter((q) => (l === "Hard" ? ["Hard", "Advanced", "Expert"].includes(q.difficulty) : q.difficulty === l));
@@ -71,14 +75,14 @@ export function QuestionsPage() {
       <Card className="mb-4 grid gap-5 sm:grid-cols-[1.2fr_2fr] sm:items-center">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-ink-faint">Your progress</p>
-          <p className="mt-1 font-display text-3xl font-bold tabular-nums text-ink">{solvedTotal}<span className="text-lg text-ink-faint">/{data.index.length}</span></p>
+          <p className="mt-1 font-display text-3xl font-bold tabular-nums text-ink"><CountUp value={solvedTotal} /><span className="text-lg text-ink-faint">/{data.index.length}</span></p>
           <ProgressBar className="mt-2" value={solvedTotal} max={data.index.length} label="Questions solved" />
         </div>
         <ul className="grid grid-cols-3 gap-3">
           {byLevel.map((l) => (
             <li key={l.level} className="rounded-lg bg-surface-overlay p-3">
               <p className={`text-xs font-semibold ${l.level === "Easy" ? "text-success" : l.level === "Medium" ? "text-warn" : "text-danger"}`}>{l.level}</p>
-              <p className="mt-0.5 font-display text-lg font-bold tabular-nums text-ink">{l.solved}<span className="text-sm text-ink-faint">/{l.total}</span></p>
+              <p className="mt-0.5 font-display text-lg font-bold tabular-nums text-ink"><CountUp value={l.solved} /><span className="text-sm text-ink-faint">/{l.total}</span></p>
             </li>
           ))}
         </ul>
@@ -134,12 +138,13 @@ export function QuestionsPage() {
         </button>
       </div>
 
-      {filtering ? (
+      <QuestionGrid>
+        {(fresh) => (filtering ? (
         <>
           <p className="mb-3 text-sm text-ink-muted" aria-live="polite">{filtered.length} matching questions</p>
           {filtered.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              {filtered.map((q) => <QuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} />)}
+              {filtered.map((q) => <PracticeQuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} fresh={fresh.has(q.number)} />)}
             </div>
           ) : (
             <EmptyState icon={SearchX} title="No questions match" action={<button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => { setQuery(""); setLevel("All"); setTrapsOnly(false); setUnsolvedOnly(false); }}>Clear all filters</button>}>Try a different word, or loosen the filters.</EmptyState>
@@ -148,18 +153,23 @@ export function QuestionsPage() {
       ) : (
         data.topics.map((t) => (
           <section key={t.slug} className="mb-10 scroll-mt-36" aria-labelledby={`t-${t.slug}`}>
-            <div className="mb-3 flex items-baseline justify-between gap-3">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h2 id={`t-${t.slug}`} className="font-display text-xl font-bold text-ink">{t.label}</h2>
-              <Link to={`/topics/${t.slug}`} className="text-sm text-accent hover:underline">Topic page</Link>
+              <span className="flex items-center gap-4 whitespace-nowrap">
+                <TopicProgress done={doneIn(t.slug)} total={totalIn(t.slug)} />
+                <Link to={`/topics/${t.slug}`} className="text-sm text-accent hover:underline">Topic page</Link>
+              </span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {index
                 .filter((q) => q.topic === t.slug)
-                .map((q) => <QuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} />)}
+                .map((q) => <PracticeQuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} fresh={fresh.has(q.number)} />)}
             </div>
           </section>
         ))
-      )}
+      )
+        )}
+      </QuestionGrid>
       {content.custom.length > 0 && (
         <section className="mb-10" aria-labelledby="more-questions">
           <h2 id="more-questions" className="mb-3 font-display text-xl font-bold text-ink">More questions</h2>

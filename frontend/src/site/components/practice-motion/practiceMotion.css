@@ -1,0 +1,139 @@
+/*
+ * Practice motion (Phase 4, agent P): question list cards, SQL run/verdict transitions, Python result transitions.
+ *
+ * Rules (PHASE4_CONTRACT.md): transform and opacity only (clip-path on the solved tick, once, 320 ms); nothing loops; every
+ * state is readable without JavaScript; the first render is the final layout (these classes are applied only to things that
+ * appear after a user action, or by JS after hydration); hover is gated by (hover: hover); focus-visible gets the same state
+ * as hover; reduced motion (OS setting or the in-app switch) removes movement and keeps the information.
+ * Timings come from the cinematic tier in styles/anim.css (--cine-*).
+ */
+:root { --pm-tilt: 4deg; }
+
+/* ── Question list cards ──────────────────────────────────────────────────── */
+.pm-card { position: relative; isolation: isolate; transition: transform var(--motion-base, 180ms) var(--cine-ease-out), border-color var(--motion-base, 180ms) var(--cine-ease-out); }
+.pm-card:focus-visible { border-radius: 14px; outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; transform: translateY(-3px); }
+.pm-card:active { transform: scale(0.99); transition-duration: var(--motion-instant, 100ms); }
+/* The lifted shadow is a pseudo-element that fades in (opacity): no shadow is repainted per frame. */
+.pm-card::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 12px 24px rgb(var(--color-accent) / 0.2); transition: opacity var(--cine-settle) var(--cine-ease-out);
+}
+.pm-card[data-pm="pointer"]::after, .pm-card:focus-visible::after { opacity: 1; }
+@media (hover: hover) { .pm-card:hover { border-color: rgb(var(--color-accent) / 0.4); } }
+.pm-card__fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: -1; }
+.pm-card__glow {
+  position: absolute; left: 50%; top: 50%; width: 70%; aspect-ratio: 1; margin: -35% 0 0 -35%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgb(var(--color-accent) / 0.17), transparent 65%);
+  transform: translate(calc(var(--pm-nx, 0) * 45%), calc(var(--pm-ny, 0) * 45%));
+  transition: opacity var(--cine-settle) var(--cine-ease-out);
+}
+.pm-card[data-pm="pointer"] .pm-card__glow, .pm-card:focus-visible .pm-card__glow { opacity: 1; }
+/* Mouse depth: only when the list says depth is on (motion allowed, no heavy work). One handler on the grid sets the variables. */
+.pm-grid[data-depth="on"] .pm-card[data-pm="pointer"] {
+  transform: perspective(900px) rotateX(var(--pm-rx, 0deg)) rotateY(var(--pm-ry, 0deg)) translateY(-2px);
+  transition-duration: 90ms; will-change: transform;
+}
+.pm-card__layer { transition: transform var(--cine-settle) var(--cine-ease-out); }
+.pm-grid[data-depth="on"] .pm-card[data-pm="pointer"] .pm-card__layer { transform: translate(calc(var(--pm-nx, 0) * 3px), calc(var(--pm-ny, 0) * 3px)); }
+.pm-card:focus-visible .pm-card__layer { transform: translateY(-1px); }
+.pm-card__go { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: rgb(var(--color-accent)); }
+.pm-card__go svg { transition: transform var(--cine-settle) var(--cine-ease-out); }
+.pm-card[data-pm="pointer"] .pm-card__go svg, .pm-card:focus-visible .pm-card__go svg { transform: translateX(3px); }
+@media (hover: hover) { .pm-card:hover .pm-card__go svg { transform: translateX(3px); } }
+
+/* Solved: a 3 px edge and a tick. From storage they are simply there; a question solved since the list was last shown
+ * (data-fresh) grows the edge and draws the tick once. */
+.pm-card__edge { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 14px 0 0 14px; background: rgb(var(--color-success)); transform: scaleY(0); transform-origin: top; pointer-events: none; }
+.pm-card[data-solved="true"] .pm-card__edge { transform: scaleY(1); }
+.pm-tick { display: inline-block; flex: none; overflow: visible; }
+.pm-tick__disc { fill: rgb(var(--color-success) / 0.16); stroke: rgb(var(--color-success)); stroke-width: 1.8; transform-box: fill-box; transform-origin: center; }
+.pm-tick__check { fill: none; stroke: rgb(var(--color-success)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pm-tick__ring { fill: none; stroke: rgb(var(--color-success)); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.pm-card[data-fresh="true"] .pm-card__edge { animation: pm-edge 520ms var(--cine-ease-out) backwards; }
+.pm-card[data-fresh="true"] .pm-tick__disc { animation: pm-disc 360ms var(--cine-ease-out) backwards; }
+.pm-card[data-fresh="true"] .pm-tick__check { animation: pm-draw 320ms 120ms var(--cine-ease-out) backwards; }
+.pm-card[data-fresh="true"] .pm-tick__ring { animation: pm-ring 640ms 60ms var(--cine-ease-out) backwards; }
+@keyframes pm-edge { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes pm-disc { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pm-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pm-ring { from { transform: scale(1); opacity: 0.55; } to { transform: scale(2.3); opacity: 0; } }
+
+/* Topic progress: a bar that fills with transform (scaleX). Sections below the fold start empty after hydration (data-seen
+ * is set by JS only for those) and fill once as they scroll into view; above the fold and without JS they are final. */
+.pm-fill { display: block; height: 4px; overflow: hidden; border-radius: 999px; background: rgb(var(--color-surface-soft)); }
+.pm-fill__bar { display: block; height: 100%; width: 100%; border-radius: inherit; background: rgb(var(--color-success)); transform: scaleX(var(--pm-p, 0)); transform-origin: left; transition: transform var(--cine-reveal) var(--cine-ease-out); }
+.pm-fill[data-seen="false"] .pm-fill__bar { transform: scaleX(0); transition: none; }
+
+/* ── Generic arrivals (SQL and Python results, hints, tab panels) ─────────── */
+@keyframes pm-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pm-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1.5px); } }
+@keyframes pm-flash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pm-burst { from { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes pm-halo { from { transform: scale(0.8); opacity: 0.6; } to { transform: scale(2.4); opacity: 0; } }
+.pm-arrive { animation: pm-arrive var(--cine-settle) var(--cine-ease-out) backwards; }
+.pm-fade { animation: pm-fade var(--motion-enter, 220ms) var(--cine-ease-out) backwards; }
+.pm-shake { animation: pm-shake 360ms var(--cine-ease-out) backwards; }
+/* A list of rows arriving one after another: the row sets --pm-i (0 to 6). */
+.pm-row { animation: pm-arrive var(--cine-settle) var(--cine-ease-out) backwards; animation-delay: calc(var(--pm-i, 0) * 40ms); }
+
+/* Restartable arrival without remounting: the wrapper alternates between two identical keyframe names (data-ab a or b), so a
+ * new result replays the animation while ResultsPanel keeps its own state (sort, filter, scroll). */
+@keyframes pm-arrive-b { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pm-err { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 1; transform: translateX(-4px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1.5px); } 100% { transform: none; } }
+@keyframes pm-err-b { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 1; transform: translateX(-4px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1.5px); } 100% { transform: none; } }
+.pm-ab { animation-duration: var(--cine-settle); animation-timing-function: var(--cine-ease-out); animation-fill-mode: backwards; }
+.pm-ab[data-ab="a"][data-kind="ok"] { animation-name: pm-arrive; }
+.pm-ab[data-ab="b"][data-kind="ok"] { animation-name: pm-arrive-b; }
+@keyframes pm-fade-b { from { opacity: 0; } to { opacity: 1; } }
+.pm-ab[data-ab="a"][data-kind="fade"] { animation-name: pm-fade; }
+.pm-ab[data-ab="b"][data-kind="fade"] { animation-name: pm-fade-b; }
+.pm-ab[data-ab="a"][data-kind="err"] { animation-name: pm-err; animation-duration: 420ms; }
+.pm-ab[data-ab="b"][data-kind="err"] { animation-name: pm-err-b; animation-duration: 420ms; }
+
+/* A tab panel that becomes visible (display none to block restarts the animation). Only after the first tab change. */
+.pm-panel-in { animation: pm-fade var(--motion-enter, 220ms) var(--cine-ease-out) backwards; }
+.pm-viz-enter { animation: pm-arrive var(--cine-settle) var(--cine-ease-out) backwards; }
+
+/* Verdict overlay on the editor card: an inner edge in the verdict's colour that flashes once. Pure opacity. */
+.pm-flash { position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; opacity: 0; }
+.pm-flash[data-kind="ok"] { box-shadow: inset 0 0 0 2px rgb(var(--color-success) / 0.75), inset 0 0 40px rgb(var(--color-success) / 0.22); animation: pm-flash 900ms ease-out backwards; }
+.pm-flash[data-kind="bad"] { box-shadow: inset 0 0 0 2px rgb(var(--color-danger) / 0.7), inset 0 0 32px rgb(var(--color-danger) / 0.18); animation: pm-flash 640ms ease-out backwards; }
+.pm-burst { position: relative; display: inline-flex; }
+.pm-burst > svg { animation: pm-burst 420ms var(--cine-ease-out) backwards; }
+.pm-burst::after { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 2px solid rgb(var(--color-success)); opacity: 0; animation: pm-halo 700ms 80ms var(--cine-ease-out) backwards; pointer-events: none; }
+
+/* While a query or Python run is blocking, none of these animations start or continue (the run itself owns the thread). */
+[data-pm-busy="true"] :is(.pm-arrive, .pm-fade, .pm-shake, .pm-row, .pm-flash, .pm-ab, .pm-burst > svg, .pm-burst::after) { animation-play-state: paused; }
+
+.pm-dot { position: absolute; top: 5px; right: 1px; width: 6px; height: 6px; border-radius: 999px; background: rgb(var(--color-accent)); animation: pm-burst 420ms var(--cine-ease-out) backwards; pointer-events: none; }
+
+/* Reserved space for the two panels that mount after hydration (the numbers sit in QuestionPage and PythonPracticePages). */
+.pm-reserve { display: block; }
+
+/* ── "Got" row of a failed Python test ────────────────────────────────────── */
+.pm-got { border-radius: 8px; border: 1px solid rgb(var(--color-danger) / 0.3); background: rgb(var(--color-danger) / 0.06); padding: 0.4rem 0.6rem; font-size: 11px; }
+.pm-got code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.pm-got__label { display: inline-block; min-width: 2.6rem; font-weight: 600; color: rgb(var(--color-ink-muted)); }
+
+/* ── Reduced motion: system setting or the in-app switch ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pm-card, .pm-card::after, .pm-card__glow, .pm-card__layer, .pm-card__go svg, .pm-fill__bar { transition: none !important; }
+  .pm-card:focus-visible, .pm-card:active, .pm-grid[data-depth] .pm-card[data-pm] { transform: none !important; }
+  .pm-grid[data-depth] .pm-card[data-pm] .pm-card__layer, .pm-card:focus-visible .pm-card__layer, .pm-card .pm-card__go svg { transform: none !important; }
+  .pm-card[data-fresh], .pm-card[data-fresh] :is(.pm-card__edge, .pm-tick__disc, .pm-tick__check, .pm-tick__ring) { animation: none !important; }
+  .pm-tick__ring { display: none; }
+  .pm-arrive, .pm-fade, .pm-shake, .pm-row, .pm-panel-in, .pm-viz-enter, .pm-dot, .pm-burst > svg, .pm-burst::after { animation: none !important; }
+  .pm-flash { animation: none !important; opacity: 0 !important; }
+  .pm-ab { animation: none !important; }
+  .pm-fill[data-seen="false"] .pm-fill__bar { transform: scaleX(var(--pm-p, 0)); }
+}
+:root[data-df-motion="reduce"] :is(.pm-card, .pm-card::after, .pm-card__glow, .pm-card__layer, .pm-card__go svg, .pm-fill__bar) { transition: none !important; }
+:root[data-df-motion="reduce"] :is(.pm-card:focus-visible, .pm-card:active, .pm-grid[data-depth] .pm-card[data-pm]) { transform: none !important; }
+:root[data-df-motion="reduce"] :is(.pm-grid[data-depth] .pm-card[data-pm] .pm-card__layer, .pm-card:focus-visible .pm-card__layer, .pm-card .pm-card__go svg) { transform: none !important; }
+:root[data-df-motion="reduce"] :is(.pm-card[data-fresh], .pm-card[data-fresh] .pm-card__edge, .pm-card[data-fresh] .pm-tick__disc, .pm-card[data-fresh] .pm-tick__check, .pm-card[data-fresh] .pm-tick__ring) { animation: none !important; }
+:root[data-df-motion="reduce"] .pm-tick__ring { display: none; }
+:root[data-df-motion="reduce"] :is(.pm-arrive, .pm-fade, .pm-shake, .pm-row, .pm-panel-in, .pm-viz-enter, .pm-dot, .pm-burst > svg, .pm-burst::after) { animation: none !important; }
+:root[data-df-motion="reduce"] .pm-flash { animation: none !important; opacity: 0 !important; }
+:root[data-df-motion="reduce"] .pm-ab { animation: none !important; }
+:root[data-df-motion="reduce"] .pm-fill[data-seen="false"] .pm-fill__bar { transform: scaleX(var(--pm-p, 0)); }

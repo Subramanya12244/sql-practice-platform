@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AlertCircle, CheckCircle2, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, Stethoscope, X } from "lucide-react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { WorkspaceSide, type SideTab } from "./WorkspaceSide";
@@ -22,6 +22,9 @@ import { FORGE_THEMES, defineForgeThemes } from "../lib/monacoTheme";
 import { track } from "../lib/activity";
 import { Badge, IconButton, Toolbar, ToolbarDivider } from "./ui";
 import { HelpTooltip } from "../help/HelpTooltip";
+import { markHeavyWork, useHeavyWorkBusy } from "../lib/anim/heavyWork";
+import { ResultArrival, VerdictBurst, VerdictFlash } from "./practice-motion/SqlRunFx";
+import { staggerDelay, verdictOf, withHeavyWork, type Verdict } from "./practice-motion/logic";
 
 /** Editor + results for one question. Browser only — loaded lazily. */
 export default function PracticePanel({
@@ -70,6 +73,11 @@ export default function PracticePanel({
   const [submitResult, setSubmitResult] = useState<SubmitResult | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout>>();
   const [submittedSql, setSubmittedSql] = useState("");
+  // Phase 4 motion: `arrival` counts results that arrived (a run), `verdict` the last verdict (a submit, or a failed run).
+  // Both only drive one-shot CSS in practice-motion; neither changes what is rendered.
+  const [arrival, setArrival] = useState<{ n: number; kind: "ok" | "err" }>({ n: 0, kind: "ok" });
+  const [verdict, setVerdict] = useState<{ n: number; kind: Verdict }>({ n: 0, kind: "none" });
+  const busy = useHeavyWorkBusy();
   const [plan, setPlan] = useState<{ node: PlanNode | null; error?: string; busy?: boolean } | null>(null);
   const planRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
@@ -121,6 +129,7 @@ export default function PracticePanel({
     if (!wantDb) return;
     let alive = true;
     setReady("loading");
+    markHeavyWork("sql-boot", true); // PGlite starting up: animations stay quiet until it is ready
     getDb(dataset)
       .then(() => getSchemas(dataset))
       .then((s) => {
@@ -128,9 +137,11 @@ export default function PracticePanel({
         setSchemas(s);
         setReady("ready");
       })
-      .catch(() => alive && setReady("error"));
+      .catch(() => alive && setReady("error"))
+      .finally(() => markHeavyWork("sql-boot", false));
     return () => {
       alive = false;
+      markHeavyWork("sql-boot", false);
     };
   }, [wantDb, dataset, dbRound]);
 
@@ -161,7 +172,7 @@ export default function PracticePanel({
     async ({ sql: text, scope }: RunRequest) => {
       setRunning(true);
       setSubmitResult(null);
-      const result = await runQuery(text, dataset, await policyOpts());
+      const result = await withHeavyWork("sql-run", async () => runQuery(text, dataset, await policyOpts()));
       logRun("run", text, result.success, result.success ? result.row_count ?? result.rows.length : undefined);
       onRan?.(text, result);
       if (!lessonKey && !playground) {
@@ -178,6 +189,8 @@ export default function PracticePanel({
         setTabs([...tabs, tab]);
         setActiveTab(tab.id);
       }
+      setArrival((a) => ({ n: a.n + 1, kind: result.success ? "ok" : "err" }));
+      if (!result.success) setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
       setRunning(false);
     },
     [tabs, target, activeTab, dataset, onRan, lessonKey, playground, question.number],
@@ -189,7 +202,7 @@ export default function PracticePanel({
     if (!body) return setPlan({ node: null, error: "Write a query first, then explain it." });
     if (body.includes(";")) return setPlan({ node: null, error: "EXPLAIN works on a single statement." });
     setPlan({ node: null, busy: true });
-    const res = await runQuery(`EXPLAIN (FORMAT JSON) ${body}`, dataset, await policyOpts());
+    const res = await withHeavyWork("sql-explain", async () => runQuery(`EXPLAIN (FORMAT JSON) ${body}`, dataset, await policyOpts()));
     setPlan(res.success ? { node: parsePlan(res.rows[0]?.[0]) } : { node: null, error: res.message ?? "Could not explain this query." });
   }, [current, dataset]);
 
@@ -200,7 +213,7 @@ export default function PracticePanel({
     setSubmitting(true);
     const sql = current;
     setSubmittedSql(sql);
-    const result = await submitQuery(sql, question.referenceQuery, question.sortRequired, question.orderBy ?? null, dataset, await policyOpts());
+    const result = await withHeavyWork("sql-submit", async () => submitQuery(sql, question.referenceQuery, question.sortRequired, question.orderBy ?? null, dataset, await policyOpts()));
     if (lessonKey) {
       if (result.correct) completeExercise(lessonKey);
     } else {
@@ -212,6 +225,7 @@ export default function PracticePanel({
       if (!playground) noteAttempt(`sql:${question.number}`, result.correct, Date.now(), recordSession);
     }
     setSubmitResult(result);
+    setVerdict((v) => ({ n: v.n + 1, kind: verdictOf(result) }));
     setSubmitting(false);
     logRun("submit", sql, true, result.your_row_count ?? undefined, result.correct);
     track("sql_submitted", lessonKey ? `lesson:${lessonKey}` : `q${question.number}`, { passed: result.correct, hidden_failed: Boolean(result.hidden_failed) });
@@ -234,10 +248,12 @@ export default function PracticePanel({
       data-help="practice-panel"
       className={full
         ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface-raised"
-        : `flex flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel ${fill ? "lg:min-h-full lg:shrink-0" : ""}`}
+        : `relative flex flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel ${fill ? "lg:min-h-full lg:shrink-0" : ""}`}
+      data-pm-busy={busy ? "true" : undefined}
       onPointerDownCapture={() => setWantDb(true)}
       onFocusCapture={() => setWantDb(true)}
     >
+      <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
       <Toolbar label="Query workspace" className="gap-2 px-3 text-xs text-ink-muted">
         <StatusPill ready={ready} datasetLabel={datasetLabel} onRetry={() => setDbRound((n) => n + 1)} />
         <LastRun result={running ? null : activeResult?.result ?? null} running={running} />
@@ -307,14 +323,16 @@ export default function PracticePanel({
               <span className="absolute left-1/2 top-1/2 h-1 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-faint/50 group-hover:bg-accent" aria-hidden />
             </PanelResizeHandle>
             <Panel defaultSize={42} minSize={15} className="min-h-0 overflow-auto" data-help="query-results">
-              <ResultsPanel
-                tabs={tabs}
-                activeTabId={activeTab}
-                onSelectTab={setActiveTab}
-                onCloseTab={(id) => setTabs((prev) => prev.filter((t) => t.id !== id))}
-                submitResult={submitResult}
-                loading={running || submitting}
-              />
+              <ResultArrival nonce={arrival.n} kind={arrival.kind}>
+                <ResultsPanel
+                  tabs={tabs}
+                  activeTabId={activeTab}
+                  onSelectTab={setActiveTab}
+                  onCloseTab={(id) => setTabs((prev) => prev.filter((t) => t.id !== id))}
+                  submitResult={submitResult}
+                  loading={running || submitting}
+                />
+              </ResultArrival>
             </Panel>
           </PanelGroup>
         </div>
@@ -332,7 +350,7 @@ export default function PracticePanel({
         submit={submitResult}
         onExplain={onExplain}
       />
-      {submitResult?.correct && !lessonKey && !playground && submittedSql && <SqlReviewPanel sql={submittedSql} referenceSql={question.referenceQuery} sortRequired={question.sortRequired} dataset={dataset} />}
+      {submitResult?.correct && !lessonKey && !playground && submittedSql && <div className="pm-arrive"><SqlReviewPanel sql={submittedSql} referenceSql={question.referenceQuery} sortRequired={question.sortRequired} dataset={dataset} /></div>}
       {plan && (
         <div ref={planRef} className="animate-fade-in max-h-[45vh] shrink-0 scroll-mt-20 overflow-auto border-t border-surface-border px-4 py-3" aria-live="polite">
           <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-ink-faint">
@@ -382,18 +400,22 @@ function RowSample({
   rows,
   count,
   tone = "missing",
+  order = 0,
 }: {
   title: string;
   columns: string[];
   rows: unknown[][];
   count: number;
   tone?: "missing" | "extra";
+  /** Position among the samples shown together: later ones arrive a little after the first. */
+  order?: number;
 }) {
   if (!count) return null;
   const isMissing = tone === "missing";
   return (
     <div
-      className={`mt-2.5 rounded-card border p-2.5 ${
+      style={{ "--pm-i": staggerDelay(order, 1) } as CSSProperties}
+      className={`pm-row mt-2.5 rounded-card border p-2.5 ${
         isMissing
           ? "border-amber-500/30 bg-amber-500/5 text-amber-950 dark:text-amber-100"
           : "border-rose-500/30 bg-rose-500/5 text-rose-950 dark:text-rose-100"
@@ -459,10 +481,10 @@ function Coach({
   }, [runError, submit]);
   if (submit && submit.correct) {
     return (
-      <div className="animate-fade-in border-t border-success/30 bg-success-dim/30 px-4 py-3 text-sm" role="status">
+      <div className="pm-arrive border-t border-success/30 bg-success-dim/30 px-4 py-3 text-sm" role="status">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 font-semibold text-success">
-            <CheckCircle2 className="h-4 w-4 animate-pop text-success" aria-hidden /> Query passed! All rows and columns matched expected results.
+            <VerdictBurst><CheckCircle2 className="h-4 w-4 text-success" aria-hidden /></VerdictBurst> Query passed! All rows and columns matched expected results.
           </p>
           {(submit.execution_time_ms != null || submit.your_row_count != null) && (
             <span className="text-xs text-ink-muted tabular-nums">
@@ -480,7 +502,7 @@ function Coach({
   const diff = submit && !submit.correct ? submit.diff : null;
   if (!help && !diff) return null;
   return (
-    <div ref={coachRef} className="animate-fade-in border-t border-surface-border bg-surface px-4 py-3 text-sm" role="status">
+    <div ref={coachRef} className="pm-arrive border-t border-surface-border bg-surface px-4 py-3 text-sm" role="status">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
           <Stethoscope className="h-3.5 w-3.5" aria-hidden /> Coach
@@ -516,7 +538,7 @@ function Coach({
       {diff && (diff.missingCount || diff.extraCount ? (
         <>
           <RowSample title="Expected but missing from yours" columns={diff.columns} rows={diff.missing} count={diff.missingCount} tone="missing" />
-          <RowSample title="In yours but not expected" columns={diff.columns} rows={diff.extra} count={diff.extraCount} tone="extra" />
+          <RowSample title="In yours but not expected" columns={diff.columns} rows={diff.extra} count={diff.extraCount} tone="extra" order={1} />
         </>
       ) : (
         <p className="mt-1 text-ink">Same rows as expected — check the row order or the column order/names.</p>

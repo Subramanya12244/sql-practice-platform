@@ -7,6 +7,7 @@ import { Markdown } from "../components/Markdown";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { LearningCalendar, PathPanel, ProgrammeOverview, RevisionPanel, Roadmap, StatusIcon, TodayCard } from "../components/daily/DailyDashboard";
 import { StudyTimePanel } from "../components/daily/StudyTimePanel";
+import { LearningJourney } from "../components/daily-motion/LearningJourney";
 import { visualFor, visualHref } from "../lib/visual/dailyVisual";
 import { StudyTimer } from "../components/daily/StudyTimer";
 import { CompletePanel, ExampleRunner, ExerciseRunner, KnowledgeCheck } from "../components/daily/LessonUi";
@@ -38,6 +39,7 @@ export function DailyPage() {
       <div className="space-y-8 pb-16">
         <TodayCard view={view} />
         <ProgrammeOverview view={view} />
+        <LearningJourney view={view} />
         <PathPanel view={view} preview={preview} onPreview={setPreview} />
         <RevisionPanel view={view} />
         <Roadmap view={view} previewPath={preview} />

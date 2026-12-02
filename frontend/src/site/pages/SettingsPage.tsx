@@ -10,6 +10,7 @@ import { ImportProgress, ResetProgress } from "../components/ProgressDataControl
 import { download, loadCustomDatasets, deleteCustomDataset } from "../lib/datasets";
 import { BRAND } from "../../brand";
 import { HelpSettings } from "../help/HelpSettings";
+import { MotionToggle } from "../components/visual/MotionToggle";
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -41,8 +42,14 @@ export function SettingsPage() {
       <Seo title="Settings" description={`${BRAND.name} settings.`} path="/settings" noindex />
       <PageHeader eyebrow={BRAND.name} title="Settings" />
       <div className="space-y-4">
-        <Section title="Appearance" description="Light, dark or follow your system.">
+        <Section title="Appearance" description="Light, dark or follow your system, and how much the interface moves.">
           <Row><ThemeToggle /></Row>
+          <Row>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-ink">
+              <span>Reduce motion: follow your system, always reduce, or always animate. Reducing it turns off scroll, pointer and entrance animation across the site.</span>
+              <MotionToggle />
+            </div>
+          </Row>
         </Section>
 
         <Section title="Help and tours" description="Replay the welcome tour or start guided tours again.">

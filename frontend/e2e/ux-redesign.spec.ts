@@ -75,7 +75,8 @@ test("dashboard: finishing lesson work changes the skill status (started, then p
   // a visit alone is not progress
   await expect(page.getByRole("region", { name: "Skill mastery" }).getByRole("listitem").getByText("Not assessed")).toHaveCount(10);
   await page.evaluate(() => {
-    const raw = { version: 1, ...JSON.parse(localStorage.getItem("sqlp.public.progress") ?? "{}") }; // the store ignores records without a version
+    // the store ignores records without a version or without the core sections (Phase 1 validation), so seed them
+    const raw = { version: 1, questions: {}, activeDays: [], cards: {}, ...JSON.parse(localStorage.getItem("sqlp.public.progress") ?? "{}") };
     raw.daily = { days: { d031: { completedAt: "2026-02-01T10:00:00Z", lastVisit: "2026-02-01T10:00:00Z", theory: "2026-02-01T09:00:00Z" } } };
     localStorage.setItem("sqlp.public.progress", JSON.stringify(raw));
   });

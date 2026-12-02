@@ -5,7 +5,7 @@ import { Icon } from "../components/Icon";
 import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
 import { InlineMarkdown } from "../components/Markdown";
-import { Button, ButtonLink, Card, Chip, Container, EmptyState, PageHeader, ProgressBar, ProgressRing, QuestionCard, SectionHeader, Skeleton, StatCard } from "../components/ui";
+import { Button, ButtonLink, Card, Chip, Container, EmptyState, PageHeader, ProgressBar, ProgressRing, QuestionCard, SectionHeader, Skeleton } from "../components/ui";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { setDailyGoal, streak, today, useProgress } from "../lib/progress";
 import { weekActivity } from "../lib/dashboard";
@@ -14,13 +14,16 @@ import { useAuth } from "../lib/auth";
 import { dueQuestions } from "../lib/insights";
 import { NOTE_CATEGORIES } from "../lib/learning";
 import { PracticeNext } from "./ReviewPage";
-import { BarChart3, BookOpen, Bookmark, Flame, Network, Play, Puzzle, Repeat, Sparkles, Target, Trophy, Zap } from "lucide-react";
+import { BarChart3, BookOpen, Bookmark, Network, Play, Puzzle, Repeat, Target, Trophy, Zap } from "lucide-react";
 import { useEffect } from "react";
 import type { Lesson, LessonExercise, Question } from "../types";
 import { DailyChallenge } from "../components/DailyChallenge";
 import { activeMinutes, formatMinutes, subscribeActivity, summarizeMinutes, track } from "../lib/activity";
 import { DailyResume } from "../components/home/HomeSections";
 import { NextActionsCard, ProjectActivityCard, RevisionCard, SkillMasteryCard } from "../components/dashboard/DashboardPanels";
+import { DashStatDeck } from "../components/dash/DashStatDeck";
+import { TopicBubbles } from "../components/dash/TopicBubbles";
+import { conceptRows } from "../components/dash/dashModel";
 import { dailyResume } from "../lib/dailyResume";
 import { useDaily, useMasteredIds } from "../lib/useDaily";
 import { dueRevisions } from "../lib/dailyProgress";
@@ -223,6 +226,7 @@ function LearnDashboard() {
   const weekMax = Math.max(1, ...week.map((d) => d.count));
   const weekTotal = week.reduce((s, d) => s + d.count, 0);
   const sqlSolved = data.index.filter((q) => progress.questions[q.number]?.solvedAt).length;
+  const concepts = conceptRows(notes, progress);
   const deNotes = notes.filter((n) => NOTE_CATEGORIES.find((c) => c.slug === n.category)?.group === "de");
   const deRead = deNotes.filter((n) => progress.read?.[n.slug]).length;
   const pyTotal = data.exercises?.length ?? 0;
@@ -308,19 +312,7 @@ function LearnDashboard() {
         <div className="lg:col-span-2"><NextActionsCard actions={actions} /></div>
       </div>
 
-      <div data-help="learn-stats" className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard icon={Flame} label="Streak" value={mounted ? `${days} day${days === 1 ? "" : "s"}` : "—"} hint={mounted ? `Longest ${g.longest} · one missed day is forgiven` : "Days in a row with activity"} />
-        <Link to="/achievements" className="block rounded-card focus-visible:outline-offset-4">
-          <Card pad="sm" className="h-full transition duration-fast hover:border-accent/40">
-            <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium uppercase tracking-wider text-ink-faint">{g.level.name}</p><span className="rounded-lg bg-accent-dim p-1.5 text-accent"><Sparkles className="h-4 w-4" aria-hidden /></span></div>
-            <p className="mt-2 font-display text-2xl font-bold tabular-nums text-ink">{mounted ? `${g.xp} XP` : "—"}</p>
-            <ProgressBar className="mt-2" value={mounted ? Math.round(g.level.share * 100) : 0} max={100} label="Progress to next level" />
-            <p className="mt-1 text-xs text-ink-muted">{g.level.next ? `${mounted ? g.level.toNext : "—"} XP to ${g.level.next.name}` : "Top level"}</p>
-          </Card>
-        </Link>
-        <StatCard icon={Repeat} label="Due for review" value={mounted ? dueCard.value : "—"} hint={mounted ? dueCard.hint : "Questions, flashcards and lessons"} />
-        <StatCard icon={CheckCircle2} label="SQL solved" value={mounted ? `${sqlSolved}/${data.index.length}` : "—"} hint="Includes solves imported from your repo" />
-      </div>
+      <DashStatDeck mounted={mounted} streakDays={days} longest={g.longest} xp={g.xp} level={g.level} due={dueCard} sqlSolved={sqlSolved} sqlTotal={data.index.length} />
 
       <DailyChallenge />
       <p className="-mt-2 text-sm"><Link to="/study-notes" className="font-semibold text-accent hover:underline">Visual study notes</Link> <span className="text-ink-muted">· turn what you have solved into a PDF study guide</span></p>
@@ -353,6 +345,8 @@ function LearnDashboard() {
       </div>
 
       <SkillMasteryCard rows={skills} />
+
+      <TopicBubbles skills={skills} concepts={concepts} />
 
       <div data-help="learn-queue" className="grid gap-4 lg:grid-cols-3">
         <Card as="section">
@@ -406,21 +400,15 @@ function LearnDashboard() {
       <Card as="section">
         <SectionHeader title="Concept progress" description="Notes read and questions solved per area" />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {NOTE_CATEGORIES.map((c) => {
-            const group = notes.filter((n) => n.category === c.slug);
-            const read = group.filter((n) => progress.read?.[n.slug]).length;
-            const qs = [...new Set(group.flatMap((n) => n.questions))];
-            const solved = qs.filter((q) => progress.questions[q]?.solvedAt).length;
-            return (
-              <li key={c.slug}>
-                <Link to={c.group === "de" ? `/data-engineering#${c.slug}` : `/notes#cat-${c.slug}`} className="block text-sm hover:text-accent">
-                  <span className="font-medium text-ink">{c.label}</span>
-                  <span className="block text-xs text-ink-muted">{mounted ? read : 0}/{group.length} notes{qs.length ? ` · ${mounted ? solved : 0}/${qs.length} questions` : ""}</span>
-                </Link>
-                <ProgressBar className="mt-1.5" value={mounted ? read : 0} max={group.length || 1} label={`${c.label} notes read`} />
-              </li>
-            );
-          })}
+          {concepts.map((c) => (
+            <li key={c.slug}>
+              <Link to={c.href} className="block text-sm hover:text-accent">
+                <span className="font-medium text-ink">{c.label}</span>
+                <span className="block text-xs text-ink-muted">{mounted ? c.read : 0}/{c.notes} notes{c.questions ? ` · ${mounted ? c.solved : 0}/${c.questions} questions` : ""}</span>
+              </Link>
+              <ProgressBar className="mt-1.5" value={mounted ? c.read : 0} max={c.notes || 1} label={`${c.label} notes read`} />
+            </li>
+          ))}
         </ul>
       </Card>
 

@@ -66,7 +66,7 @@ export function SiteApp({ initial }: { initial: InitialPage }) {
 
   return (
     <PageCtx.Provider value={{ ...page, params, loading }}>
-      <SiteLayout loading={loading} error={error}>
+      <SiteLayout loading={loading} error={error} contentKey={page.path}>
         {element}
       </SiteLayout>
     </PageCtx.Provider>
