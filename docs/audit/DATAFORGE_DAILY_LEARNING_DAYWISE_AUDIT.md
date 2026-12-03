@@ -93,7 +93,9 @@ Days exercised by tests: 1, 2, 3, 12, 45, 89, 90; analyst 91, 120, 180; engineer
 4. Before hydration the prerendered buttons do not respond (known, documented in earlier reports). The new "Open day" form and Expand/Collapse buttons share that limit.
 5. Phase 4 (`phase4b/forged-ledger`) is a separate branch that also edits Daily pages; this change was built on `origin/main` and may conflict textually in `DailyPages.tsx` and `DailyDashboard.tsx`.
 6. The step-based lesson still shows one step at a time. The outline and the top summary make the rest discoverable, but a learner must still press a step to read it. A single-scroll lesson would be a bigger architectural change and was not justified by any defect found.
-7. Production deployment needs `VITE_SUPABASE_*` set at build time (see project notes); the local build used for verification did not set them.
+7. Pre-existing, found after the first deploy: on an invalid lesson URL under `/daily/...` the prerendered 404 page does not know the address, so React logs hydration errors #418/#423 and re-renders on the client (the page still works). It also happens on plain `main` before this change (checked against the Phase 4 build). Likely cause: layout state that depends on the current section, such as the sidebar. Not fixed here; `daily-daywise.spec.ts` tolerates exactly those two codes, and only in the invalid-route test. The 404 wording for `/daily` is now applied after mount so it adds no mismatch of its own.
+8. Deploy history: the first deploy run of PR #10 failed once in `siteVisualEquivalencePython.test.ts` (d022 writes `geometry.py` into the working directory; the traced run printed nothing). It passed in PR CI and on re-run, with no change to that code. Treat it as a flaky test to look at separately. The browser-smoke test `projects-lab.spec.ts:161` fails on plain `main` as well, so it is not caused by this change.
+9. Production deployment needs `VITE_SUPABASE_*` set at build time (see project notes); the local build used for verification did not set them.
 
 ## 8. How to re-run
 
