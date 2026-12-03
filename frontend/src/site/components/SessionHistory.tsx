@@ -16,7 +16,7 @@ export function SessionHistory({ sessionRef, className = "" }: { sessionRef: str
       ) : (
         <>
           <p className="mt-1 text-xs text-ink-muted">{rows.length} session{rows.length === 1 ? "" : "s"} · {solved} solved. Each visit is its own attempt; earlier ones are kept.</p>
-          <div className="mt-2 overflow-x-auto rounded-lg border border-surface-border">
+          <div className="mt-2 overflow-x-auto rounded border border-surface-border">
             <table className="w-full min-w-[30rem] text-left text-xs">
               <caption className="sr-only">Previous solve sessions for this challenge</caption>
               <thead className="bg-surface-overlay text-ink-faint">

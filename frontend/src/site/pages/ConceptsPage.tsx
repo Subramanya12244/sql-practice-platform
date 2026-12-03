@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePage } from "../SiteApp";
 import { Container, PageHeader } from "../components/ui";
+import { LinkRows } from "../components/Figure";
 import { Seo, breadcrumbs } from "../lib/seo";
 
 export function ConceptsPage() {
@@ -19,18 +20,8 @@ export function ConceptsPage() {
         title="SQL concept guides"
         intro="Short, example-driven explanations of the patterns interviewers test. Each guide links to practice questions."
       />
-      <div className="grid gap-3 sm:grid-cols-2">
-        {guides.map((g) => (
-          <Link
-            key={g.slug}
-            to={`/concepts/${g.slug}`}
-            className="group rounded-card border border-surface-border bg-surface-raised p-5 shadow-panel hover:border-accent/40"
-          >
-            <h2 className="font-semibold text-ink group-hover:text-accent">{g.title}</h2>
-            <p className="mt-1.5 text-sm text-ink-muted">{g.description}</p>
-          </Link>
-        ))}
-      </div>
+      <LinkRows noun="guide" items={guides.map((g) => ({ key: g.slug, to: `/concepts/${g.slug}`, title: <h2 className="inline">{g.title}</h2>, note: g.description }))}
+        renderLink={(it, cls) => <Link to={it.to} className={cls}>{it.title}</Link>} />
     </Container>
   );
 }

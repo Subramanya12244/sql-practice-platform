@@ -8,7 +8,7 @@ import { today } from "../../lib/progress";
 import { Button } from "../ui";
 import { HelpTooltip } from "../../help/HelpTooltip";
 
-const INPUT = "w-full rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const INPUT = "w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 const STATE_CLS: Record<string, string> = { success: "border-success", failed: "border-danger", upstream_failed: "border-warn", none: "border-surface-border" };
 const STATE_TEXT: Record<string, string> = { success: "Success", failed: "Failed", upstream_failed: "Upstream failed", none: "Not run" };
 let n = 0;
@@ -16,7 +16,7 @@ let n = 0;
 function TaskBox({ data }: NodeProps) {
   const d = data as { task: DagTask; state: TaskState | "none"; tries: number; selected: boolean };
   return (
-    <div className={`w-[170px] rounded-xl border-2 bg-surface-raised px-3 py-2 text-left shadow-panel ${STATE_CLS[d.state]} ${d.selected ? "ring-2 ring-accent" : ""}`}>
+    <div className={`w-[170px] rounded border-2 bg-surface-raised px-3 py-2 text-left ${STATE_CLS[d.state]} ${d.selected ? "ring-2 ring-ink" : ""}`}>
       <p className="truncate font-mono text-base font-semibold text-ink">{d.task.name}</p>
       <p className="text-xs text-ink-muted">{STATE_TEXT[d.state]}{d.tries > 1 ? ` · ${d.tries} attempts` : ""}</p>
     </div>
@@ -94,8 +94,8 @@ export default function DagWorkspace() {
             <label className="flex items-center gap-2 text-xs text-ink"><input type="checkbox" checked={dag.catchup} onChange={(e) => edit({ ...dag, catchup: e.target.checked })} /> Catch up on missed intervals (catchup)<HelpTooltip id="backfill" label="What is catch-up and backfill?" /></label>
           </div>
           <div className="rounded-card border border-surface-border bg-surface-raised p-3">
-            <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-ink">Tasks</h2><button type="button" onClick={addTask} className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"><Plus className="h-3 w-3" aria-hidden /> Add task</button></div>
-            <ul className="mt-2 space-y-1">{(ordered ?? dag.tasks.map((t) => t.id)).map((id) => { const t = dag.tasks.find((x) => x.id === id)!; return <li key={id}><button type="button" onClick={() => setSel(id)} aria-current={sel === id} className={`w-full rounded-lg border px-2 py-1 text-left font-mono text-xs ${sel === id ? "border-accent bg-accent-dim text-ink" : "border-surface-border text-ink-muted hover:border-accent"}`}>{t.name || t.id}</button></li>; })}</ul>
+            <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-ink">Tasks</h2><button type="button" onClick={addTask} className="inline-flex items-center gap-1 text-xs font-medium text-ink underline underline-offset-2"><Plus className="h-3 w-3" aria-hidden /> Add task</button></div>
+            <ul className="mt-2 space-y-1">{(ordered ?? dag.tasks.map((t) => t.id)).map((id) => { const t = dag.tasks.find((x) => x.id === id)!; return <li key={id}><button type="button" onClick={() => setSel(id)} aria-current={sel === id} className={`w-full rounded border px-2 py-1 text-left font-mono text-xs ${sel === id ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted hover:border-ink/45"}`}>{t.name || t.id}</button></li>; })}</ul>
           </div>
           {task && (
             <div className="space-y-2 rounded-card border border-surface-border bg-surface-raised p-3" aria-label="Task settings">
@@ -130,13 +130,13 @@ export default function DagWorkspace() {
           <section aria-label="Run history">
             <h2 className="text-sm font-semibold text-ink">Run history</h2>
             {!runs.length ? <p className="mt-1 text-sm text-ink-muted">{dag.schedule === "manual" ? "Trigger a run to see how the tasks execute." : "Run the schedule to create the runs this DAG would have made, or trigger one now."}</p> : (
-              <div className="mt-1 overflow-x-auto rounded-lg border border-surface-border">
+              <div className="mt-1 overflow-x-auto rounded border border-surface-border">
                 <table className="w-full min-w-[26rem] text-left text-xs">
                   <caption className="sr-only">DAG runs</caption>
                   <thead className="bg-surface-overlay text-ink-faint"><tr><th scope="col" className="px-2 py-1.5 font-medium">Run</th><th scope="col" className="px-2 py-1.5 font-medium">Logical date</th><th scope="col" className="px-2 py-1.5 font-medium">State</th><th scope="col" className="px-2 py-1.5 font-medium">Duration</th></tr></thead>
                   <tbody>{runs.map((r, i) => (
                     <tr key={i} className={`border-t border-surface-border ${i === runIdx ? "bg-accent-dim" : ""}`}>
-                      <th scope="row" className="px-2 py-1.5 font-medium"><button type="button" onClick={() => setRunIdx(i)} className="text-accent hover:underline" aria-current={i === runIdx}>#{r.index}</button></th>
+                      <th scope="row" className="px-2 py-1.5 font-medium"><button type="button" onClick={() => setRunIdx(i)} className="text-ink underline underline-offset-2" aria-current={i === runIdx}>#{r.index}</button></th>
                       <td className="px-2 py-1.5 tabular-nums">{r.logicalDate}</td>
                       <td className="px-2 py-1.5"><span className={r.state === "success" ? "text-success" : "text-danger"}>{r.state === "success" ? "Success" : "Failed"}</span></td>
                       <td className="px-2 py-1.5 tabular-nums">{fmtMin(r.endMin - r.startMin)}</td>
@@ -152,7 +152,7 @@ export default function DagWorkspace() {
                 <h2 className="text-sm font-semibold text-ink">Run #{run.index}: tasks</h2>
                 <ul className="mt-1 space-y-1 text-xs">
                   {dag.tasks.map((t) => { const ti = run.tasks[t.id]; return (
-                    <li key={t.id} className="rounded-lg border border-surface-border px-2 py-1.5">
+                    <li key={t.id} className="rounded border border-surface-border px-2 py-1.5">
                       <span className="font-mono font-semibold text-ink">{t.name}</span> <span className={ti?.state === "success" ? "text-success" : ti?.state === "failed" ? "text-danger" : "text-warn"}>{STATE_TEXT[ti?.state ?? "none"]}</span>
                       <span className="block text-ink-muted">{ti?.attempts.length ? ti.attempts.map((a) => `try ${a.number} ${a.ok ? "ok" : "failed"} (${a.startMin}-${a.endMin} min)`).join(" · ") : "never started"}</span>
                     </li>); })}
@@ -167,7 +167,7 @@ export default function DagWorkspace() {
 
           <section aria-label="Airflow concepts">
             <h2 className="text-sm font-semibold text-ink">How this maps to Apache Airflow</h2>
-            <dl className="mt-1 grid gap-2 sm:grid-cols-2">{CONCEPTS.map((c) => <div key={c.term} className="rounded-lg border border-surface-border p-2 text-xs"><dt className="font-semibold text-ink">{c.term} <span className="font-mono font-normal text-accent">{c.airflow}</span></dt><dd className="mt-0.5 text-ink-muted">{c.meaning}</dd></div>)}</dl>
+            <dl className="mt-1 grid gap-2 sm:grid-cols-2">{CONCEPTS.map((c) => <div key={c.term} className="rounded border border-surface-border p-2 text-xs"><dt className="font-semibold text-ink">{c.term} <span className="font-mono font-normal text-ink-muted">{c.airflow}</span></dt><dd className="mt-0.5 text-ink-muted">{c.meaning}</dd></div>)}</dl>
             <p className="mt-2 text-xs text-ink-faint">Simplified on purpose: every task uses the all_success trigger rule, tasks run in parallel without limits, and time is virtual. Real Airflow adds sensors, pools, XCom and many more features.</p>
           </section>
         </div>

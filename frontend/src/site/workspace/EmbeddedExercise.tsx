@@ -40,13 +40,13 @@ export function EmbeddedExercise({ exerciseId, exercise, mode = "compact", defer
   if (!exercise && !exerciseId) return <p role="status" className="text-sm text-ink-muted">No exercise was given.</p>;
   if (!opened && state.status !== "ready") {
     return (
-      <div className="rounded-xl border border-surface-border bg-surface-raised p-4 text-sm" data-testid="embedded-closed">
+      <div className="rounded border border-surface-border bg-surface-raised p-4 text-sm" data-testid="embedded-closed">
         <p className="text-ink-muted">Practice this in the exercise workspace: write code, run it, check it, and open help one level at a time.</p>
         <button type="button" className={`${btnPrimary} mt-2`} onClick={() => setOpened(true)}>Open the exercise</button>
       </div>
     );
   }
   if (state.status === "loading" || state.status === "idle") return <p role="status" className="text-sm text-ink-muted">Loading the exercise...</p>;
-  if (state.status === "missing") return <p role="status" className="rounded-lg border border-surface-border bg-surface-soft p-3 text-sm text-ink-muted">This exercise could not be found ({exerciseId}).</p>;
+  if (state.status === "missing") return <p role="status" className="rounded border border-surface-border bg-surface-soft p-3 text-sm text-ink-muted">This exercise could not be found ({exerciseId}).</p>;
   return <ExerciseWorkspace {...rest} exercise={state.exercise} compact={compact} />;
 }

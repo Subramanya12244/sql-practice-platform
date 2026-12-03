@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { HeroPipeline } from "../site/components/home/HeroPipeline";
 import { DailyResume, FeaturedTools, LearningDomains, LearningJourney } from "../site/components/home/HomeSections";
 import { dailyResume, lastVisitedDay } from "../site/lib/dailyResume";
 import { Breadcrumbs, Badge } from "../site/components/ui";
@@ -13,10 +12,10 @@ const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter
 const seq = sequenceFor(undefined);
 
 describe("homepage sections: no dead links", () => {
-  it("every link in the hero, domains, journey and tools opens a real page", () => {
-    const { container } = wrap(<><HeroPipeline /><LearningDomains /><LearningJourney /><FeaturedTools /></>);
+  it("every link in the domains, journey and tools opens a real page", () => {
+    const { container } = wrap(<><LearningDomains /><LearningJourney /><FeaturedTools /></>);
     const hrefs = [...container.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
-    expect(hrefs.length).toBeGreaterThan(35);
+    expect(hrefs.length).toBeGreaterThan(30);
     for (const h of new Set(hrefs)) expect(matchRoute(h).route.path, `${h} is not a route`).not.toBe("*");
   });
 

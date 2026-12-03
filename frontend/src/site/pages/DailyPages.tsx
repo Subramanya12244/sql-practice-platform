@@ -7,7 +7,6 @@ import { Markdown } from "../components/Markdown";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { LearningCalendar, PathPanel, ProgrammeOverview, RevisionPanel, Roadmap, StatusIcon, TodayCard } from "../components/daily/DailyDashboard";
 import { StudyTimePanel } from "../components/daily/StudyTimePanel";
-import { LearningJourney } from "../components/daily-motion/LearningJourney";
 import { visualFor, visualHref } from "../lib/visual/dailyVisual";
 import { StudyTimer } from "../components/daily/StudyTimer";
 import { CompletePanel, ExampleRunner, ExerciseRunner, KnowledgeCheck } from "../components/daily/LessonUi";
@@ -36,10 +35,9 @@ export function DailyPage() {
       <Seo title="Daily Learning: a 180-day data programme" description="Follow a structured 180-day path from Python and SQL to data analytics and data engineering. Daily theory, runnable examples, exercises and knowledge checks." path="/daily" jsonLd={jsonLd} />
       <PageHeader eyebrow="Daily Learning" title="Your 180-day learning programme"
         intro="One guided session a day, about two hours: understand, learn by example, practise, check, review. Start at Day 1 and follow the path until you can do SQL, Python, analytics and data engineering work on your own." />
-      <div className="space-y-8 pb-16">
+      <div className="space-y-16 pb-24">
         <TodayCard view={view} />
         <ProgrammeOverview view={view} />
-        <LearningJourney view={view} />
         <PathPanel view={view} preview={preview} onPreview={setPreview} />
         <RevisionPanel view={view} />
         <Roadmap view={view} previewPath={preview} />
@@ -66,13 +64,13 @@ function Resources({ links }: { links: ResolvedLink[] }) {
   if (!links.length) return null;
   return (
     <Card>
-      <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink"><BookOpen className="h-4 w-4 text-accent" aria-hidden /> Related lessons and practice in DataForge</h3>
+      <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink"><BookOpen className="h-4 w-4 text-ink-muted" aria-hidden /> Related lessons and practice in DataForge</h3>
       <p className="mt-1 text-sm text-ink-muted">These existing pages teach and practise today's topic. Your progress there counts too.</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {links.map((l) => (
           <li key={l.path}>
-            <Link to={l.path} className="group flex items-center justify-between gap-2 rounded-xl border border-surface-border bg-surface-soft/50 px-3 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out hover:-translate-y-px hover:border-accent/40">
-              <span className="min-w-0"><span className="block text-[11px] uppercase tracking-wide text-ink-faint">{l.kind}</span><span className="block truncate font-medium text-ink group-hover:text-accent">{l.title}</span></span>
+            <Link to={l.path} className="group flex items-center justify-between gap-2 border border-surface-border bg-surface-soft/50 px-3 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out hover:-translate-y-px hover:border-accent/40">
+              <span className="min-w-0"><span className="block text-[11px] uppercase tracking-wide text-ink-faint">{l.kind}</span><span className="block truncate font-medium text-ink group-hover:text-ink">{l.title}</span></span>
               <ExternalLink className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
             </Link>
           </li>
@@ -91,7 +89,7 @@ function DayHeader({ day, view, children }: { day: DayMeta; view: DailyView; chi
   return (
     <header className="pb-4 pt-8 sm:pt-12">
       <Breadcrumbs className="mb-3" items={[{ label: "Daily Learning", to: "/daily" }, { label: phase?.title ?? "Lesson" }]} />
-      <p className="mb-2 text-label uppercase text-accent">Day {day.day} of 180 · {pathTitle}</p>
+      <p className="mb-2 text-label uppercase text-ink-muted">Day {day.day} of 180 · {pathTitle}</p>
       <h1 className="font-display text-h1 text-ink">{day.title}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
         <span className="inline-flex items-center gap-1"><StatusIcon status={status} /> {STATUS_LABEL[status]}</span>
@@ -114,7 +112,7 @@ function Prerequisites({ day, view }: { day: DayMeta; view: DailyView }) {
       <ul className="mt-2 flex flex-wrap gap-2 text-sm">
         {pre.map((p) => {
           const ok = isDone(view.state, p.id);
-          return <li key={p.id}><Link to={dayHref(p)} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition-colors duration-fast hover:border-accent ${ok ? "border-success/40 text-success" : "border-warn/50 text-ink"}`}>{ok ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : null} Day {p.day}: {p.title}</Link></li>;
+          return <li key={p.id}><Link to={dayHref(p)} className={`inline-flex items-center gap-1 chamfer chamfer-sm border px-2.5 py-1 transition-colors duration-fast hover:border-accent ${ok ? "border-success/40 text-success" : "border-warn/50 text-ink"}`}>{ok ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : null} Day {p.day}: {p.title}</Link></li>;
         })}
       </ul>
       {unmet.length > 0 && <p className="mt-2 text-xs text-ink-muted">Earlier day{unmet.length > 1 ? "s" : ""} not finished yet. You can continue; this day will be easier once {unmet.length > 1 ? "they are" : "it is"} done.</p>}
@@ -126,9 +124,9 @@ function PrevNext({ day, view, center }: { day: DayMeta; view: DailyView; center
   const { prev, next } = neighbours(day, view.path);
   return (
     <nav aria-label="Previous and next day" className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-border pt-4 text-sm">
-      {prev ? <Link to={dayHref(prev)} className="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-accent"><ArrowLeft className="h-4 w-4" aria-hidden /> Day {prev.day}: {prev.title}</Link> : <span />}
+      {prev ? <Link to={dayHref(prev)} className="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-ink"><ArrowLeft className="h-4 w-4" aria-hidden /> Day {prev.day}: {prev.title}</Link> : <span />}
       {center}
-      {next ? <Link to={dayHref(next)} className="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-accent">Day {next.day}: {next.title} <ArrowRight className="h-4 w-4" aria-hidden /></Link> : <span />}
+      {next ? <Link to={dayHref(next)} className="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-ink">Day {next.day}: {next.title} <ArrowRight className="h-4 w-4" aria-hidden /></Link> : <span />}
     </nav>
   );
 }
@@ -204,8 +202,8 @@ function LessonForDay({ day, content, links }: { day: DayMeta; content: NonNulla
       <ReadingProgress targetRef={bodyRef} />
       <DayHeader day={day} view={view}><StudyTimer dayId={day.id} className="mt-3" /></DayHeader>
       <div className="lesson-grid pb-16">
-      <div className="lesson-rail"><Collapsible title="Lesson overview" icon={<ListTree className="h-4 w-4 text-accent" aria-hidden />}><LessonRail day={day} view={view} finished={finished} total={STEPS.length - 1} headings={headings} /></Collapsible></div>
-      <div className="lesson-days"><Collapsible title="Days in this phase" icon={<Layers className="h-4 w-4 text-accent" aria-hidden />}><DayList day={day} view={view} /></Collapsible></div>
+      <div className="lesson-rail"><Collapsible title="Lesson overview" icon={<ListTree className="h-4 w-4 text-ink-muted" aria-hidden />}><LessonRail day={day} view={view} finished={finished} total={STEPS.length - 1} headings={headings} /></Collapsible></div>
+      <div className="lesson-days"><Collapsible title="Days in this phase" icon={<Layers className="h-4 w-4 text-ink-muted" aria-hidden />}><DayList day={day} view={view} /></Collapsible></div>
       <div ref={bodyRef} className="lesson-main space-y-5">
         {resume.offer && <ResumeBanner offer={resume.offer} label={STEPS.find((x) => x.id === resume.offer?.step)?.label ?? "this lesson"} onDismiss={resume.dismiss}
           onResume={() => { const o = resume.offer!; setStep(o.step as StepId); resume.dismiss(); window.setTimeout(() => window.scrollTo({ top: o.y }), 120); }} />}
@@ -213,7 +211,7 @@ function LessonForDay({ day, content, links }: { day: DayMeta; content: NonNulla
           const first = content.examples.find((b) => b.kind === "example");
           const v = visualFor({ id: day.id, title: day.title, topics: day.topics, lang: first && first.kind === "example" ? (first.lang as "python" | "sql" | "bash") : undefined });
           return v ? (
-            <Link to={visualHref(v)} className="flex items-center justify-between gap-2 rounded-xl border border-surface-border bg-surface-soft/50 px-3 py-2 text-sm hover:border-accent/50" aria-label={`Visual helper: ${v.title}`}>
+            <Link to={visualHref(v)} className="flex items-center justify-between gap-2 border border-surface-border bg-surface-soft/50 px-3 py-2 text-sm hover:border-accent/50" aria-label={`Visual helper: ${v.title}`}>
               <span><span className="block text-[11px] uppercase tracking-wide text-ink-faint">Visual helper</span><span className="font-medium text-ink">{v.title}</span> <span className="text-ink-muted">{v.blurb}</span></span>
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
             </Link>
@@ -226,7 +224,7 @@ function LessonForDay({ day, content, links }: { day: DayMeta; content: NonNulla
             {STEPS.map((st, i) => (
               <li key={st.id}>
                 <button type="button" onClick={() => go(st.id)} aria-current={st.id === step ? "step" : undefined}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out active:scale-[0.98] ${st.id === step ? "border-accent bg-accent-dim text-accent" : "border-surface-border text-ink-muted hover:border-accent/40 hover:text-ink"}`}>
+                  className={`flex items-center gap-2 whitespace-nowrap border px-3 py-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out active:scale-[0.98] ${st.id === step ? "border-accent bg-accent-dim text-accent" : "border-surface-border text-ink-muted hover:border-accent/40 hover:text-ink"}`}>
                   <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold transition-colors duration-base ${done[st.id] ? "bg-success text-on-accent" : st.id === step ? "bg-accent text-on-accent" : "bg-surface-soft text-ink-faint"}`}>{done[st.id] ? "✓" : i + 1}</span>
                   <span className="hidden sm:inline">{st.label}</span><span className="sm:hidden">{st.short}</span>
                 </button>
@@ -296,7 +294,7 @@ function LessonForDay({ day, content, links }: { day: DayMeta; content: NonNulla
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <button type="button" onClick={() => index > 0 && go(STEPS[index - 1].id)} disabled={index === 0} className="inline-flex min-h-[42px] items-center gap-1 rounded-xl px-3 text-sm font-medium text-ink-muted transition-colors duration-fast hover:text-ink disabled:opacity-40"><ArrowLeft className="h-4 w-4" aria-hidden /> Back</button>
+          <button type="button" onClick={() => index > 0 && go(STEPS[index - 1].id)} disabled={index === 0} className="inline-flex min-h-[42px] items-center gap-1 px-3 text-sm font-medium text-ink-muted transition-colors duration-fast hover:text-ink disabled:opacity-40"><ArrowLeft className="h-4 w-4" aria-hidden /> Back</button>
           {index < STEPS.length - 1 && <Button variant="secondary" onClick={() => go(STEPS[index + 1].id)}>Next: {STEPS[index + 1].label} <ArrowRight className="h-4 w-4" aria-hidden /></Button>}
         </div>
         <PrevNext day={day} view={view} center={rec?.completedAt ? <Badge tone="success"><CheckCircle2 className="h-3 w-3" aria-hidden /> Day complete</Badge> : step !== "complete" ? <Button variant="secondary" size="sm" onClick={() => go("complete")}>Finish the day</Button> : undefined} />
@@ -318,11 +316,11 @@ function TheoryRead({ dayId, read, onNext }: { dayId: string; read: boolean; onN
     return () => io.disconnect();
   }, [dayId, read]);
   return (
-    <div ref={end} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-surface-border bg-surface-raised p-4">
+    <div ref={end} className="flex flex-wrap items-center justify-between gap-3 border border-surface-border bg-surface-raised p-4">
       <p className="flex items-center gap-2 text-sm text-ink-muted">{read ? <><CheckCircle2 className="h-4 w-4 text-success" aria-hidden /> Theory read.</> : "Reaching the end of the theory marks it as read."}</p>
       <div className="flex gap-2">
-        {!read && <button type="button" onClick={() => updateDay(dayId, (r) => ({ ...r, theory: new Date().toISOString() }))} className="min-h-[36px] rounded-xl border border-surface-border px-3 text-sm font-medium text-ink hover:border-accent/40">Mark as read</button>}
-        <button type="button" onClick={onNext} className="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-accent px-3 text-sm font-semibold text-on-accent hover:brightness-110">Go to examples <ArrowRight className="h-4 w-4" aria-hidden /></button>
+        {!read && <button type="button" onClick={() => updateDay(dayId, (r) => ({ ...r, theory: new Date().toISOString() }))} className="min-h-[36px] border border-surface-border px-3 text-sm font-medium text-ink hover:border-accent/40">Mark as read</button>}
+        <button type="button" onClick={onNext} className="inline-flex min-h-[36px] items-center gap-1 bg-ink px-3 text-sm font-semibold text-surface hover:opacity-90">Go to examples <ArrowRight className="h-4 w-4" aria-hidden /></button>
       </div>
     </div>
   );

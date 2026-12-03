@@ -65,7 +65,7 @@ export function TreeDiagram({ root, current = null, visited = [], path = [], mar
   const system = useReducedMotion();
   const still = reduced ?? system;
   const lay = useMemo(() => layoutDiagram(root), [root]);
-  if (!lay.nodes.length) return <div role="img" aria-label={ariaLabel ?? "Empty tree"} className={`rounded-lg border border-dashed border-surface-border p-4 text-center text-sm text-ink-muted ${className}`}>The tree is empty.</div>;
+  if (!lay.nodes.length) return <div role="img" aria-label={ariaLabel ?? "Empty tree"} className={`rounded border border-dashed border-surface-border p-4 text-center text-sm text-ink-muted ${className}`}>The tree is empty.</div>;
 
   const width = lay.cols * UX + PADX * 2;
   const height = TOP + R * 2 + (lay.levels - 1) * UY + BOTTOM;
@@ -120,9 +120,9 @@ export function TreeDiagram({ root, current = null, visited = [], path = [], mar
 
 // ── Explorer ────────────────────────────────────────────────────────────
 
-const field = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
-const btn = "inline-flex h-8 items-center justify-center rounded-lg border border-surface-border px-2.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2";
-const btnAccent = "inline-flex h-8 items-center justify-center rounded-lg bg-accent px-2.5 text-xs font-semibold text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2";
+const field = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const btn = "inline-flex h-8 items-center justify-center rounded border border-surface-border px-2.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2";
+const btnAccent = "inline-flex h-8 items-center justify-center rounded chamfer chamfer-sm bg-ink px-2.5 text-xs font-semibold text-surface transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2";
 const eyebrow = "text-[10px] font-semibold uppercase tracking-wider text-ink-faint";
 
 const DEFAULT_OP: OpSpec = { kind: "traverse", order: "inorder", mode: "recursive" };
@@ -229,7 +229,7 @@ export function TreeExplorer({ preset }: { preset?: string }) {
       <VisualShell
         left={(
           <>
-            <fieldset className="space-y-2 rounded-lg border border-surface-border p-2 text-xs">
+            <fieldset className="space-y-2 rounded border border-surface-border p-2 text-xs">
               <legend className="px-1 font-semibold text-ink">Tree</legend>
               <label className="block text-ink-muted">Preset tree
                 <select className={`${field} mt-0.5 w-full`} aria-label="Preset tree" value={m.presetId} onChange={(e) => loadPreset(e.target.value)}>
@@ -242,7 +242,7 @@ export function TreeExplorer({ preset }: { preset?: string }) {
               <input id="tree-custom" className={`${field} w-full font-mono`} value={customText} spellCheck={false} aria-invalid={customError ? true : undefined} aria-describedby="tree-custom-help tree-custom-error"
                 onChange={(e) => setCustomText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); loadCustom(); } }} />
               <p id="tree-custom-help" className="text-ink-faint">Row by row, left to right; write <code>null</code> for a missing child. <code>1,null,2</code> makes 2 the right child of 1.</p>
-              <p id="tree-custom-error" role="alert" className={customError ? "rounded-md border border-danger/50 bg-danger-dim p-1.5 text-danger" : "sr-only"}>{customError}</p>
+              <p id="tree-custom-error" role="alert" className={customError ? "rounded border border-danger/50 bg-danger-dim p-1.5 text-danger" : "sr-only"}>{customError}</p>
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" className={btnAccent} onClick={loadCustom}>Load custom tree</button>
                 <button type="button" className={btn} onClick={() => setCustomText(toLevelOrder(m.base))}>Show current tree as text</button>
@@ -250,7 +250,7 @@ export function TreeExplorer({ preset }: { preset?: string }) {
               </div>
             </fieldset>
 
-            <fieldset className="space-y-2 rounded-lg border border-surface-border p-2 text-xs">
+            <fieldset className="space-y-2 rounded border border-surface-border p-2 text-xs">
               <legend className="px-1 font-semibold text-ink">Operations</legend>
               <form className="flex flex-wrap items-end gap-1.5" onSubmit={(e) => { e.preventDefault(); withValue("insert"); }}>
                 <label className="text-ink-muted">Value
@@ -262,7 +262,7 @@ export function TreeExplorer({ preset }: { preset?: string }) {
               </form>
               <p className="text-ink-faint">Whole numbers from {MIN_VALUE} to {MAX_VALUE}. Insert, search and delete follow the binary search tree rule: smaller keys go left, larger go right, no duplicates.</p>
               {!baseStats.isBst && (
-                <p className="rounded-md border border-warn/50 bg-warn-dim p-1.5 text-ink-muted">This is a plain binary tree, not a BST, so insert, search and delete are off. Traversals still work. <button type="button" className="font-semibold text-accent underline" onClick={rebuildBst}>Rebuild as BST</button> re-inserts its values in level order.</p>
+                <p className="rounded border border-warn/50 bg-warn-dim p-1.5 text-ink-muted">This is a plain binary tree, not a BST, so insert, search and delete are off. Traversals still work. <button type="button" className="font-semibold text-ink underline underline-offset-2" onClick={rebuildBst}>Rebuild as BST</button> re-inserts its values in level order.</p>
               )}
               <div className="flex flex-wrap items-end gap-1.5">
                 <label className="text-ink-muted">Traversal
@@ -289,11 +289,11 @@ export function TreeExplorer({ preset }: { preset?: string }) {
                 <button type="button" className={btn} onClick={() => execute({ kind: "degenerate", count: demoSize })}>Why balance matters</button>
               </div>
               <p className="text-ink-faint">"Why balance matters" builds its own trees from 1 to {demoSize}, so your tree is not touched.</p>
-              <p role="alert" className={opError ? "rounded-md border border-danger/50 bg-danger-dim p-1.5 text-danger" : "sr-only"}>{opError}</p>
+              <p role="alert" className={opError ? "rounded border border-danger/50 bg-danger-dim p-1.5 text-danger" : "sr-only"}>{opError}</p>
               <p aria-live="polite" className={info ? "text-ink-muted" : "sr-only"}>{info}</p>
             </fieldset>
 
-            <div className="rounded-lg border border-surface-border">
+            <div className="rounded border border-surface-border">
               <p className="border-b border-surface-border px-2 py-1 text-xs font-semibold text-ink">{run.title} <ProvenanceBadge p="executed" /></p>
               <ol className="overflow-x-auto py-1 font-mono text-xs" aria-label="Pseudo-code of the running algorithm">
                 {run.code.map((c, i) => (
@@ -306,13 +306,13 @@ export function TreeExplorer({ preset }: { preset?: string }) {
         )}
         right={(
           <>
-            <div className="rounded-lg border border-surface-border bg-surface-soft p-2 text-sm" aria-live="polite" aria-atomic="true" data-testid="tree-live">
+            <div className="rounded border border-surface-border bg-surface-soft p-2 text-sm" aria-live="polite" aria-atomic="true" data-testid="tree-live">
               {frame.phase && <p className={eyebrow}>{frame.phase}</p>}
-              <p className="text-ink">{frame.note && <span className="mr-1.5 rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{frame.note}</span>}{frame.text}</p>
+              <p className="text-ink">{frame.note && <span className="mr-1.5 rounded bg-surface-raised px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{frame.note}</span>}{frame.text}</p>
               <span className="sr-only">{extras}</span>
             </div>
 
-            <div className="rounded-lg border border-surface-border bg-surface-raised p-2">
+            <div className="rounded border border-surface-border bg-surface-raised p-2">
               <TreeDiagram root={root} current={frame.current} visited={frame.visited} path={frame.path} marks={frame.marks} highlight={related} selected={sel}
                 onSelect={(k) => setSel(typeof k === "number" ? k : null)} ariaLabel={svgLabel} reduced={reduced} />
               <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-ink-faint" aria-label="Legend">
@@ -321,23 +321,23 @@ export function TreeExplorer({ preset }: { preset?: string }) {
             </div>
 
             {traversing && (
-              <div className="rounded-lg border border-surface-border p-2" data-testid="tree-output">
+              <div className="rounded border border-surface-border p-2" data-testid="tree-output">
                 <p className={eyebrow}>Traversal output ({frame.output.length} of {nodes.length})</p>
                 {frame.output.length ? (
                   <ol className="mt-1 flex flex-wrap gap-1" aria-label="Traversal output so far">
-                    {frame.output.map((v, i) => <li key={i} className="rounded-md bg-accent-dim px-2 py-0.5 font-mono text-xs text-ink">{v}</li>)}
+                    {frame.output.map((v, i) => <li key={i} className="rounded bg-accent-dim px-2 py-0.5 font-mono text-xs text-ink">{v}</li>)}
                   </ol>
                 ) : <p className="text-xs text-ink-faint">Nothing visited yet.</p>}
               </div>
             )}
 
             {frame.stackKind && (
-              <div className="rounded-lg border border-surface-border p-2" data-testid="tree-stack">
+              <div className="rounded border border-surface-border p-2" data-testid="tree-stack">
                 <p className={eyebrow}>{frame.stackKind === "call" ? "Call stack (top first)" : frame.stackKind === "stack" ? "Explicit stack (top first)" : "Queue (front first)"}</p>
                 {frame.stack.length ? (
                   <ol className="mt-1 space-y-0.5 font-mono text-xs">
                     {(frame.stackKind === "queue" ? frame.stack : [...frame.stack].reverse()).map((e, i) => (
-                      <li key={i} className="rounded-md bg-surface-soft px-2 py-0.5 text-ink">
+                      <li key={i} className="rounded bg-surface-soft px-2 py-0.5 text-ink">
                         {e.label}{e.note && <span className="text-ink-faint"> · {e.note}</span>}{e.ret && <span className="text-success"> · returns {e.ret}</span>}
                       </li>
                     ))}
@@ -357,12 +357,12 @@ export function TreeExplorer({ preset }: { preset?: string }) {
                 ["Root", stats.root === null ? "none" : valueOf(stats.root)],
                 ["Balanced", stats.balanced ? "Yes" : "No"],
                 ["Is a BST", stats.isBst ? "Yes" : "No"],
-              ] as const).map(([k, v]) => <div key={k} className="rounded-md border border-surface-border px-2 py-1"><dt className="text-[10px] text-ink-faint">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}
+              ] as const).map(([k, v]) => <div key={k} className="rounded border border-surface-border px-2 py-1"><dt className="text-[10px] text-ink-faint">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}
             </dl>
-            {stats.degenerate && <p className="rounded-md border border-warn/50 bg-warn-dim p-1.5 text-xs text-ink-muted">Degenerate: every node has at most one child, so this tree is a linked list. Height {stats.height} for {stats.count} nodes (a balanced tree needs only {stats.minHeight}), so search and insert cost up to {stats.count} steps.</p>}
-            {!stats.balanced && !stats.degenerate && <p className="rounded-md border border-warn/50 bg-warn-dim p-1.5 text-xs text-ink-muted">Not balanced: some node has subtrees whose heights differ by more than 1. A balanced tree of {stats.count} nodes could have height {stats.minHeight}; this one has {stats.height}.</p>}
+            {stats.degenerate && <p className="rounded border border-warn/50 bg-warn-dim p-1.5 text-xs text-ink-muted">Degenerate: every node has at most one child, so this tree is a linked list. Height {stats.height} for {stats.count} nodes (a balanced tree needs only {stats.minHeight}), so search and insert cost up to {stats.count} steps.</p>}
+            {!stats.balanced && !stats.degenerate && <p className="rounded border border-warn/50 bg-warn-dim p-1.5 text-xs text-ink-muted">Not balanced: some node has subtrees whose heights differ by more than 1. A balanced tree of {stats.count} nodes could have height {stats.minHeight}; this one has {stats.height}.</p>}
 
-            <div className="space-y-1.5 rounded-lg border border-surface-border p-2 text-xs" data-testid="tree-inspector">
+            <div className="space-y-1.5 rounded border border-surface-border p-2 text-xs" data-testid="tree-inspector">
               <label className="block text-ink-muted">Inspect a node (parents and children light up)
                 <select className={`${field} mt-0.5 block w-full`} aria-label="Inspect node" value={sel ?? ""} onChange={(e) => setSel(e.target.value === "" ? null : Number(e.target.value))}>
                   <option value="">None</option>
@@ -378,7 +378,7 @@ export function TreeExplorer({ preset }: { preset?: string }) {
               ) : <p className="text-ink-faint">Click a node, or pick one here, to see its parent, children, depth and height.</p>}
             </div>
 
-            <details className="rounded-lg border border-surface-border p-2 text-xs">
+            <details className="rounded border border-surface-border p-2 text-xs">
               <summary className="cursor-pointer font-semibold text-ink">Text description of the tree</summary>
               <ul className="mt-1 space-y-0.5 text-ink-muted">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
             </details>

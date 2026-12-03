@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bug, CheckCircle2, Circle, FlaskConical, Lightbulb, Loader2, Play, RotateCcw, Search, XCircle } from "lucide-react";
+import { Bug, CheckCircle2, Circle, FlaskConical, Lightbulb, Loader2, Play, RotateCcw, XCircle } from "lucide-react";
 import { Badge, Button, Card, Container, PageHeader, Skeleton } from "../components/ui";
 import { Markdown } from "../components/Markdown";
 import { Seo } from "../lib/seo";
@@ -47,8 +47,8 @@ export function DebugLabPage() {
                 <ul className="space-y-2">
                   {ALL.filter((x) => x.level === lvl).map((x) => (
                     <li key={x.id}>
-                      <Link to={`/debug-lab?s=${x.id}`} className="flex items-start gap-3 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel hover:border-accent/40">
-                        {done(x) ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Fixed" /> : <Bug className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />}
+                      <Link to={`/debug-lab?s=${x.id}`} className="flex items-start gap-3 rounded-card border border-surface-border bg-surface-raised p-4 hover:border-ink/45">
+                        {done(x) ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Fixed" /> : <Bug className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden />}
                         <span><span className="block font-semibold text-ink">{x.title}</span><span className="mt-0.5 block text-sm text-ink-muted">{x.scenario}</span></span>
                       </Link>
                     </li>
@@ -102,10 +102,10 @@ function ScenarioView({ s, solved, onBack }: { s: Scenario; solved: boolean; onB
         <div className="min-w-0 space-y-4">
           <Card pad="md" as="section" aria-label="Incident">
             <p className="text-sm text-ink">{s.scenario}</p>
-            <p className="mt-3 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 font-mono text-xs text-ink"><strong className="font-sans">Symptom:</strong> {s.symptom}</p>
+            <p className="mt-3 rounded border border-danger/30 bg-danger-dim px-3 py-2 font-mono text-xs text-ink"><strong className="font-sans">Symptom:</strong> {s.symptom}</p>
           </Card>
           <Card pad="md" as="section" aria-label="Step 1: inspect">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><Search className="h-4 w-4 text-accent" aria-hidden /> 1. Inspect the pipeline and its data</h2>
+            <h2 className="text-sm font-semibold text-ink">1. Inspect the pipeline and its data</h2>
             <Markdown source={"```python-syntax\n" + s.pipeline + "\n```"} className="mt-2 text-xs" />
             <Button size="sm" variant="secondary" className="mt-2" onClick={() => void run(s.pipeline)} disabled={!!busy}>{busy === "run" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />} Run the broken pipeline</Button>
           </Card>
@@ -115,9 +115,9 @@ function ScenarioView({ s, solved, onBack }: { s: Scenario; solved: boolean; onB
               <legend className="sr-only">{s.diagnosis.question}</legend>
               {s.diagnosis.options.map((o, i) => {
                 const right = i === s.diagnosis.answer;
-                const tone = pick === null ? "border-surface-border hover:border-accent/40" : right ? "border-success/50 bg-success-dim" : i === pick ? "border-danger/50 bg-danger-dim" : "border-surface-border opacity-80";
+                const tone = pick === null ? "border-surface-border hover:border-ink/45" : right ? "border-success/50 bg-success-dim" : i === pick ? "border-danger/50 bg-danger-dim" : "border-surface-border opacity-80";
                 return (
-                  <label key={i} className={`block rounded-lg border p-2 text-sm ${tone}`}>
+                  <label key={i} className={`block rounded border p-2 text-sm ${tone}`}>
                     <span className="flex items-start gap-2"><input type="radio" name={`dx-${s.id}`} className="mt-1" checked={pick === i} onChange={() => diagnose(i)} /><span className="text-ink">{o}</span></span>
                     {pick !== null && <span className={`mt-1 block pl-6 text-xs ${right ? "text-success" : "text-ink-muted"}`}>{s.diagnosis.why[i]}</span>}
                   </label>
@@ -130,7 +130,7 @@ function ScenarioView({ s, solved, onBack }: { s: Scenario; solved: boolean; onB
             <Card pad="sm" as="section" aria-label="Hints">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-faint"><Lightbulb className="h-3.5 w-3.5" aria-hidden /> Hints</p>
               {hints > 0 && <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-ink">{s.hints.slice(0, hints).map((h, i) => <li key={i}>{h}</li>)}</ol>}
-              {hints < s.hints.length && <button type="button" className="mt-1 text-sm text-accent hover:underline" onClick={() => setHints((n) => n + 1)}>Show hint {hints + 1} of {s.hints.length}</button>}
+              {hints < s.hints.length && <button type="button" className="mt-1 text-sm text-ink underline underline-offset-2" onClick={() => setHints((n) => n + 1)}>Show hint {hints + 1} of {s.hints.length}</button>}
             </Card>
           )}
         </div>

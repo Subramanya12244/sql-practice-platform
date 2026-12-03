@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, SearchX, Shuffle } from "lucide-react";
+import { Search, Shuffle } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Card, Container, Difficulty, EmptyState, PageHeader, ProgressBar } from "../components/ui";
+import { Container, PageHeader, buttonClass } from "../components/ui";
+import { HeatBar, HeatGlyph, Rule, RowCount } from "../components/ledger";
+import { DifficultyGlyph } from "../components/practice-motion/Glyphs";
 import { CountUp } from "../components/Motion";
-import { PracticeQuestionCard, QuestionGrid, TopicProgress } from "../components/practice-motion/QuestionListMotion";
+import { PracticeQuestionRow, QuestionGrid, TopicProgress } from "../components/practice-motion/QuestionListMotion";
 import { applyOverride, overrideKey, useContent } from "../lib/contentOverrides";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { useProgress } from "../lib/progress";
@@ -68,72 +70,76 @@ export function QuestionsPage() {
         title="SQL interview questions"
         intro={`${data.index.length} questions grouped by topic. Pick any one — your query runs on a real PostgreSQL copy of Northwind in your browser.`}
       />
-      <p className="-mt-4 mb-4 text-sm"><Link to="/study-notes" className="font-semibold text-accent hover:underline">Download study notes</Link> <span className="text-ink-muted">· PDFs of the questions you've solved, with schema and query-flow diagrams</span></p>
+      <p className="-mt-4 mb-4 text-sm"><Link to="/study-notes" className="pq-link font-semibold">Download study notes</Link> <span className="text-ink-muted">· PDFs of the questions you've solved, with schema and query-flow diagrams</span></p>
 
       <NextQuestionLink questions={index} className="-mt-2 mb-4" />
 
-      <Card className="mb-4 grid gap-5 sm:grid-cols-[1.2fr_2fr] sm:items-center">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-ink-faint">Your progress</p>
-          <p className="mt-1 font-display text-3xl font-bold tabular-nums text-ink"><CountUp value={solvedTotal} /><span className="text-lg text-ink-faint">/{data.index.length}</span></p>
-          <ProgressBar className="mt-2" value={solvedTotal} max={data.index.length} label="Questions solved" />
+      {/* Progress: figures on a rule, not boxes. The bar is the heat ramp and the number is printed. */}
+      <section aria-label="Your progress" className="mb-8">
+        <Rule weight="heavy" />
+        <div className="grid gap-x-10 gap-y-5 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] sm:items-end">
+          <div>
+            <p className="font-mono text-xs text-ink-faint">questions.solved</p>
+            <p className="mt-1 font-mono text-figure font-medium leading-none tabular-nums text-ink"><CountUp value={solvedTotal} /><span className="text-ink-faint">/{data.index.length}</span></p>
+            <HeatBar className="mt-3" value={solvedTotal} max={data.index.length} label="Questions solved" />
+          </div>
+          <ul className="grid grid-cols-3 gap-x-4 border-t border-surface-border pt-3 sm:border-t-0 sm:pt-0">
+            {byLevel.map((l, i) => (
+              <li key={l.level}>
+                <p className="pq-glyph text-xs"><HeatGlyph level={i + 1} max={3} label={l.level} showLabel /></p>
+                <p className="mt-1 font-mono text-xl tabular-nums text-ink"><CountUp value={l.solved} /><span className="text-sm text-ink-faint">/{l.total}</span></p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="grid grid-cols-3 gap-3">
-          {byLevel.map((l) => (
-            <li key={l.level} className="rounded-lg bg-surface-overlay p-3">
-              <p className={`text-xs font-semibold ${l.level === "Easy" ? "text-success" : l.level === "Medium" ? "text-warn" : "text-danger"}`}>{l.level}</p>
-              <p className="mt-0.5 font-display text-lg font-bold tabular-nums text-ink"><CountUp value={l.solved} /><span className="text-sm text-ink-faint">/{l.total}</span></p>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      </section>
 
-      <nav aria-label="Topics" className="scroll-fade-x -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        {data.topics.map((t) => {
-          const qs = data.index.filter((q) => q.topic === t.slug);
-          const done = qs.filter((q) => isSolved(q.number)).length;
-          return (
-            <a key={t.slug} href={`#t-${t.slug}`} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-fast hover:border-accent/40 hover:text-ink ${done === qs.length && qs.length ? "border-success/30 bg-success-dim text-success" : "border-surface-border bg-surface-raised text-ink-muted"}`}>
-              {t.label} <span className="tabular-nums text-ink-faint">{done}/{qs.length}</span>
-            </a>
-          );
-        })}
+      {/* Topics: a ruled index of plain links (the in-page anchors), each with its solved count. No chips. */}
+      <nav aria-label="Topics" className="mb-8">
+        <p className="mb-2 font-mono text-xs text-ink-faint">topics</p>
+        <ul className="grid border-t border-surface-border sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+          {data.topics.map((t) => {
+            const qs = data.index.filter((q) => q.topic === t.slug);
+            const done = qs.filter((q) => isSolved(q.number)).length;
+            return (
+              <li key={t.slug} className="border-b border-surface-border">
+                <a href={`#t-${t.slug}`} className="flex min-h-[40px] items-baseline justify-between gap-3 py-2 text-sm text-ink hover:underline">
+                  <span className="truncate">{t.label}</span>
+                  <span className={`shrink-0 font-mono text-xs tabular-nums ${done === qs.length && qs.length ? "text-accent" : "text-ink-muted"}`}>{done}/{qs.length}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
-      <div data-help="questions-filters" className="sticky top-16 z-30 -mx-4 mb-6 flex flex-wrap items-center gap-2 border-b border-surface-border bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border sm:px-3">
-        <label className="relative min-w-[200px] flex-1">
+      {/* Filters: a plain ruled toolbar. Every control keeps its behaviour; the difficulty toggles are text with a 2 px rule. */}
+      <div data-help="questions-filters" role="search" aria-label="Filter questions" className="z-30 -mx-4 mb-6 md:sticky md:top-16 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-[color:var(--color-border-strong)] bg-surface px-4 py-2 sm:mx-0 sm:px-0">
+        <label className="relative min-w-[200px] flex-1 basis-full lg:basis-0">
           <span className="sr-only">Search questions</span>
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
+          <Search className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title, topic or concept…"
-            className="w-full rounded-lg border border-surface-border bg-surface-raised py-2 pl-9 pr-3 text-sm text-ink outline-none focus:border-accent"
+            className="min-h-[40px] w-full border-0 border-b border-[color:var(--color-border-strong)] bg-transparent py-2 pl-6 pr-2 text-sm text-ink outline-none placeholder:text-ink-faint focus:border-ink"
           />
         </label>
-        <div className="flex gap-1" role="group" aria-label="Difficulty">
+        <div className="flex items-center" role="group" aria-label="Difficulty">
           {LEVELS.map((l) => (
-            <button
-              key={l}
-              type="button"
-              onClick={() => setLevel(l)}
-              aria-pressed={level === l}
-              className={`rounded-lg px-3 py-2 text-sm ${level === l ? "bg-accent-dim font-semibold text-accent" : "text-ink-muted hover:bg-hover/5"}`}
-            >
-              {l}
-            </button>
+            <button key={l} type="button" onClick={() => setLevel(l)} aria-pressed={level === l} className="pq-toggle">{l}</button>
           ))}
           <HelpTooltip id="difficulty-levels" label="What do the difficulty levels mean?" />
         </div>
-        <label className="flex items-center gap-2 px-2 text-sm text-ink-muted">
-          <input type="checkbox" checked={trapsOnly} onChange={(e) => setTrapsOnly(e.target.checked)} className="accent-[rgb(var(--color-accent))]" />
+        <label className="flex min-h-[40px] items-center gap-2 px-1 text-sm text-ink-muted">
+          <input type="checkbox" checked={trapsOnly} onChange={(e) => setTrapsOnly(e.target.checked)} className="accent-[rgb(var(--color-ink))]" />
           Common traps only
         </label>
-        <label className="flex items-center gap-2 px-2 text-sm text-ink-muted">
-          <input type="checkbox" checked={unsolvedOnly} onChange={(e) => setUnsolvedOnly(e.target.checked)} className="accent-[rgb(var(--color-accent))]" />
+        <label className="flex min-h-[40px] items-center gap-2 px-1 text-sm text-ink-muted">
+          <input type="checkbox" checked={unsolvedOnly} onChange={(e) => setUnsolvedOnly(e.target.checked)} className="accent-[rgb(var(--color-ink))]" />
           Unsolved only
         </label>
-        <button type="button" onClick={random} className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface-raised px-3 py-2 text-sm font-medium text-ink hover:border-accent/40">
+        <button type="button" onClick={random} className={buttonClass("secondary", "sm")}>
           <Shuffle className="h-4 w-4" aria-hidden /> Random
         </button>
       </div>
@@ -141,47 +147,62 @@ export function QuestionsPage() {
       <QuestionGrid>
         {(fresh) => (filtering ? (
         <>
-          <p className="mb-3 text-sm text-ink-muted" aria-live="polite">{filtered.length} matching questions</p>
+          <p className="mb-2 font-mono text-xs text-ink-muted" aria-live="polite">{filtered.length} matching questions</p>
           {filtered.length ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {filtered.map((q) => <PracticeQuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} fresh={fresh.has(q.number)} />)}
-            </div>
+            <ul className="pq-list">
+              {filtered.map((q) => <PracticeQuestionRow key={q.slug} q={q} solved={isSolved(q.number)} fresh={fresh.has(q.number)} showTopic />)}
+            </ul>
           ) : (
-            <EmptyState icon={SearchX} title="No questions match" action={<button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => { setQuery(""); setLevel("All"); setTrapsOnly(false); setUnsolvedOnly(false); }}>Clear all filters</button>}>Try a different word, or loosen the filters.</EmptyState>
+            <div className="border-t border-surface-border py-6">
+              <p className="font-semibold text-ink">No questions match</p>
+              <p className="mt-1 text-sm text-ink-muted">Try a different word, or loosen the filters.</p>
+              <button type="button" className={`${buttonClass("secondary", "sm")} mt-3`} onClick={() => { setQuery(""); setLevel("All"); setTrapsOnly(false); setUnsolvedOnly(false); }}>Clear all filters</button>
+            </div>
           )}
+          <RowCount count={filtered.length} noun="row" className="mt-2" />
         </>
       ) : (
-        data.topics.map((t) => (
-          <section key={t.slug} className="mb-10 scroll-mt-36" aria-labelledby={`t-${t.slug}`}>
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h2 id={`t-${t.slug}`} className="font-display text-xl font-bold text-ink">{t.label}</h2>
-              <span className="flex items-center gap-4 whitespace-nowrap">
-                <TopicProgress done={doneIn(t.slug)} total={totalIn(t.slug)} />
-                <Link to={`/topics/${t.slug}`} className="text-sm text-accent hover:underline">Topic page</Link>
-              </span>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {index
-                .filter((q) => q.topic === t.slug)
-                .map((q) => <PracticeQuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} fresh={fresh.has(q.number)} />)}
-            </div>
-          </section>
-        ))
+        data.topics.map((t) => {
+          const rows = index.filter((q) => q.topic === t.slug);
+          return (
+            <section key={t.slug} className="mb-10 scroll-mt-36" aria-labelledby={`t-${t.slug}`}>
+              <Rule weight="heavy" />
+              <div className="mb-1 mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h2 id={`t-${t.slug}`} className="font-display text-xl font-bold text-ink">{t.label}</h2>
+                <span className="flex items-center gap-4 whitespace-nowrap">
+                  <TopicProgress done={doneIn(t.slug)} total={totalIn(t.slug)} />
+                  <Link to={`/topics/${t.slug}`} className="pq-link text-sm">Topic page</Link>
+                </span>
+              </div>
+              <ul className="pq-list">
+                {rows.map((q) => <PracticeQuestionRow key={q.slug} q={q} solved={isSolved(q.number)} fresh={fresh.has(q.number)} />)}
+              </ul>
+              <RowCount count={rows.length} noun="row" className="mt-2" />
+            </section>
+          );
+        })
       )
         )}
       </QuestionGrid>
       {content.custom.length > 0 && (
         <section className="mb-10" aria-labelledby="more-questions">
-          <h2 id="more-questions" className="mb-3 font-display text-xl font-bold text-ink">More questions</h2>
+          <Rule weight="heavy" />
+          <h2 id="more-questions" className="mb-1 mt-3 font-display text-xl font-bold text-ink">More questions</h2>
           <p className="mb-3 text-sm text-ink-muted">Added by the DataForge team; graded on the same Northwind database.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ul className="pq-list">
             {content.custom.map((c) => (
-              <Link key={c.slug} to={`/questions/custom?q=${c.slug}`} className="flex items-center justify-between gap-3 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel hover:border-accent/40">
-                <span className="min-w-0"><span className="block truncate font-semibold text-ink">{c.title}</span><span className="text-xs text-ink-muted">{c.topic}</span></span>
-                <Difficulty level={c.difficulty} />
-              </Link>
+              <li key={c.slug}>
+                <Link to={`/questions/custom?q=${c.slug}`} className="pq-row">
+                  <span className="pq-key" />
+                  <span className="pq-main"><span className="pq-title truncate">{c.title}</span></span>
+                  <span className="pq-concept">{c.topic}</span>
+                  <span className="pq-diff"><DifficultyGlyph level={c.difficulty} /></span>
+                  <span className="pq-stamp" />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
+          <RowCount count={content.custom.length} noun="row" className="mt-2" />
         </section>
       )}
     </Container>

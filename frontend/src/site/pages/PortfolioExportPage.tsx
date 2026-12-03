@@ -14,7 +14,7 @@ import { PY_CATEGORIES } from "../lib/pyPractice";
 import { GITHUB_ACCESS_TEXT, buildExport, githubScope, pushToGitHub, scopeAllows, zipFiles, type ExportSelection, type GithubAccess } from "../lib/portfolioExport";
 import { downloadText } from "../lib/workspace";
 
-const INPUT = "max-w-full rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 const cat = (slug: string) => PY_CATEGORIES.find((c) => c.slug === slug)?.short ?? slug;
 
 /** Export selected solutions and project write-ups as a ZIP or to a GitHub repository (private by default). */
@@ -92,7 +92,7 @@ export function PortfolioExportPage() {
   const group = (label: string, items: { key: string; text: string; sub: string }[]) => (
     <Card pad="sm" as="section" aria-label={label} className="min-w-0">
       <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-ink">{label} ({items.length})</h2>
-        {items.length > 0 && <button type="button" className="text-xs text-accent hover:underline" onClick={() => setPick((s) => { const n = new Set(s); const all = items.every((i) => n.has(i.key)); items.forEach((i) => (all ? n.delete(i.key) : n.add(i.key))); return n; })}>Select all</button>}</div>
+        {items.length > 0 && <button type="button" className="text-xs text-ink underline underline-offset-2" onClick={() => setPick((s) => { const n = new Set(s); const all = items.every((i) => n.has(i.key)); items.forEach((i) => (all ? n.delete(i.key) : n.add(i.key))); return n; })}>Select all</button>}</div>
       {items.length ? (
         <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">{items.map((i) => <li key={i.key}><label className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={pick.has(i.key)} onChange={() => toggle(i.key)} /><span className="min-w-0"><span className="block truncate text-ink">{i.text}</span><span className="text-xs text-ink-faint">{i.sub}</span></span></label></li>)}</ul>
       ) : <p className="mt-2 text-xs text-ink-muted">Nothing completed yet.</p>}
@@ -103,9 +103,9 @@ export function PortfolioExportPage() {
     <Container wide className="pt-6">
       <Seo title="Export your portfolio" description="Export your solved SQL, Python solutions and project write-ups as a ZIP or to a private GitHub repository." path="/portfolio/export" noindex />
       <PageHeader eyebrow="Portfolio" title="Export your work" intro="Choose what to include, preview the files, then download a ZIP or create a repository on your GitHub account. Nothing is published unless you do it, and repositories are private by default." />
-      {msg && <p role={msg.ok ? "status" : "alert"} className={`mb-4 rounded-lg border px-3 py-2 text-sm ${msg.ok ? "border-success/30 bg-success-dim text-ink" : "border-danger/30 bg-danger-dim text-danger"}`}>{msg.text} {msg.url && <a href={msg.url} target="_blank" rel="noreferrer" className="text-accent underline">{msg.url}</a>}</p>}
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`mb-4 rounded border px-3 py-2 text-sm ${msg.ok ? "border-success/30 bg-success-dim text-ink" : "border-danger/30 bg-danger-dim text-danger"}`}>{msg.text} {msg.url && <a href={msg.url} target="_blank" rel="noreferrer" className="text-ink underline">{msg.url}</a>}</p>}
       {mounted && !sqlItems.length && !pyItems.length && !projItems.length ? (
-        <EmptyState icon={FolderGit2} title="Nothing to export yet">Solve some <Link to="/questions" className="text-accent hover:underline">SQL questions</Link> or <Link to="/practice/python" className="text-accent hover:underline">Python problems</Link>, or start a <Link to="/projects-lab" className="text-accent hover:underline">project</Link>.</EmptyState>
+        <EmptyState icon={FolderGit2} title="Nothing to export yet">Solve some <Link to="/questions" className="text-ink hover:underline">SQL questions</Link> or <Link to="/practice/python" className="text-ink hover:underline">Python problems</Link>, or start a <Link to="/projects-lab" className="text-ink hover:underline">project</Link>.</EmptyState>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">
@@ -118,15 +118,15 @@ export function PortfolioExportPage() {
               <label className="block text-sm text-ink-muted">Title<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} className={`${INPUT} mt-1 w-full`} /></label>
               <label className="mt-2 block text-sm text-ink-muted">Your name in the README<input value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={80} className={`${INPUT} mt-1 w-full`} /></label>
               <p className="mt-3 text-xs text-ink-muted">{count} item{count === 1 ? "" : "s"} selected · {Object.keys(files).length} files</p>
-              <ul className="mt-1 max-h-40 overflow-y-auto font-mono text-[11px] text-ink-muted">{Object.keys(files).map((f) => <li key={f}><button type="button" className="hover:text-accent" onClick={() => setPreview(f)}><FileCode2 className="mr-1 inline h-3 w-3" aria-hidden />{f}</button></li>)}</ul>
+              <ul className="mt-1 max-h-40 overflow-y-auto font-mono text-[11px] text-ink-muted">{Object.keys(files).map((f) => <li key={f}><button type="button" className="hover:text-ink" onClick={() => setPreview(f)}><FileCode2 className="mr-1 inline h-3 w-3" aria-hidden />{f}</button></li>)}</ul>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button disabled={!count || !!busy} onClick={async () => { const blob = await zipFiles(files, repo || "dataforge-portfolio"); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${repo || "dataforge-portfolio"}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }}><Download className="h-4 w-4" aria-hidden /> Download ZIP</Button>
                 <Button variant="ghost" disabled={!count} onClick={() => downloadText("README.md", files["README.md"], "text/markdown")}>README only</Button>
               </div>
             </Card>
             <Card pad="md" as="section" aria-label="GitHub">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><Github className="h-4 w-4" aria-hidden /> GitHub</h2>
-              {!accountsEnabled || !session ? <p className="mt-1 text-sm text-ink-muted"><Link to="/login?next=/portfolio/export" className="text-accent hover:underline">Sign in</Link> to connect GitHub. The ZIP works without an account.</p>
+              <h2 className="text-sm font-semibold text-ink">GitHub</h2>
+              {!accountsEnabled || !session ? <p className="mt-1 text-sm text-ink-muted"><Link to="/login?next=/portfolio/export" className="text-ink hover:underline">Sign in</Link> to connect GitHub. The ZIP works without an account.</p>
                 : !gh.checked ? <p className="mt-1 text-sm text-ink-muted">Checking…</p>
                   : !gh.token ? (
                     <>
@@ -134,7 +134,7 @@ export function PortfolioExportPage() {
                       <fieldset className="mt-2 space-y-1.5">
                         <legend className="text-sm font-medium text-ink">What should DataForge be allowed to do?</legend>
                         {(["public", "private"] as GithubAccess[]).map((a) => (
-                          <label key={a} className="flex items-start gap-2 rounded-lg border border-surface-border p-2 text-sm">
+                          <label key={a} className="flex items-start gap-2 rounded border border-surface-border p-2 text-sm">
                             <input type="radio" name="gh-access" className="mt-1" checked={access === a} onChange={() => { setAccess(a); setIsPrivate(a === "private"); }} />
                             <span><span className="font-medium text-ink">{GITHUB_ACCESS_TEXT[a].title}</span><span className="block text-xs text-ink-muted">{GITHUB_ACCESS_TEXT[a].detail}</span></span>
                           </label>

@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { AGGS, CHART_TYPES, DEFAULT_SPEC, DIMS, MEASURES, adviseChart, axisRange, buildChart, dimValues, type Agg, type ChartSpec, type ChartType, type Dim, type Measure } from "../../lib/visual/chartData";
 
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
-const COLORS = ["#6366f1", "#14b8a6", "#f59e0b", "#ef4444", "#8b5cf6", "#0ea5e9", "#84cc16", "#ec4899"];
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const COLORS = ["rgb(var(--color-secondary))", "rgb(var(--color-success))", "rgb(var(--color-warn))", "rgb(var(--color-danger))", "rgb(var(--color-hot))", "rgb(var(--color-info))", "rgb(var(--color-ink-muted))", "rgb(var(--color-accent))"];
 
 function BoxPlot({ stats }: { stats: NonNullable<ReturnType<typeof buildChart>["box"]> }) {
   const all = stats.flatMap((s) => [s.min, s.max, ...s.outliers]);
@@ -44,7 +44,7 @@ export function ChartExplorer() {
   const usesDim = !["scatter", "histogram", "timeseries"].includes(spec.type);
   return (
     <section aria-label="Data visualization explorer" className="grid gap-3 lg:grid-cols-[minmax(0,16rem)_1fr]">
-      <fieldset className="space-y-2 rounded-lg border border-surface-border p-2 text-xs">
+      <fieldset className="space-y-2 rounded border border-surface-border p-2 text-xs">
         <legend className="px-1 font-semibold text-ink">Chart settings</legend>
         <label className="block text-ink-muted">Chart type<select className={`${sel} mt-0.5 w-full`} value={spec.type} onChange={(e) => set({ type: e.target.value as ChartType })}>{CHART_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select></label>
         {usesDim && <label className="block text-ink-muted">Dimension (group by)<select className={`${sel} mt-0.5 w-full`} value={spec.dim} onChange={(e) => set({ dim: e.target.value as Dim })}>{DIMS.map((d) => <option key={d}>{d}</option>)}</select></label>}
@@ -59,23 +59,23 @@ export function ChartExplorer() {
           <p className="mt-1 text-ink-faint">No box ticked in a row means all values.</p></div>
       </fieldset>
       <div className="min-w-0 space-y-3">
-        <div className="rounded-lg border border-surface-border p-2" style={{ minHeight: 260 }} aria-label="Chart">
+        <div className="rounded border border-surface-border p-2" style={{ minHeight: 260 }} aria-label="Chart">
           {model.rowCount === 0 ? <p className="p-4 text-sm text-ink-muted">The filters leave no rows.</p> : (
             <div className="h-64 w-full">
               {(spec.type === "bar" || spec.type === "histogram") && (
-                <ResponsiveContainer><BarChart data={spec.type === "bar" ? pts : (model.bins ?? []).map((b) => ({ label: `${b.from}–${b.to}`, value: b.count }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} /><YAxis domain={spec.type === "bar" ? range : [0, "auto"]} tick={{ fontSize: 10 }} /><Tooltip /><Bar dataKey="value" fill="#6366f1" /></BarChart></ResponsiveContainer>)}
+                <ResponsiveContainer><BarChart data={spec.type === "bar" ? pts : (model.bins ?? []).map((b) => ({ label: `${b.from}–${b.to}`, value: b.count }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} /><YAxis domain={spec.type === "bar" ? range : [0, "auto"]} tick={{ fontSize: 10 }} /><Tooltip /><Bar dataKey="value" fill="rgb(var(--color-secondary))" /></BarChart></ResponsiveContainer>)}
               {(spec.type === "line" || spec.type === "timeseries") && (
-                <ResponsiveContainer><LineChart data={pts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} /><YAxis domain={range} tick={{ fontSize: 10 }} /><Tooltip /><Line dataKey="value" stroke="#6366f1" dot /></LineChart></ResponsiveContainer>)}
+                <ResponsiveContainer><LineChart data={pts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} /><YAxis domain={range} tick={{ fontSize: 10 }} /><Tooltip /><Line dataKey="value" stroke="rgb(var(--color-secondary))" dot /></LineChart></ResponsiveContainer>)}
               {spec.type === "pie" && (
                 <ResponsiveContainer><PieChart><Pie data={pts} dataKey="value" nameKey="label" outerRadius={90} label>{pts.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer>)}
               {spec.type === "scatter" && (
-                <ResponsiveContainer><ScatterChart><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" dataKey="x" name={spec.measure} tick={{ fontSize: 10 }} /><YAxis type="number" dataKey="y" name={spec.measure2} tick={{ fontSize: 10 }} /><Tooltip /><Scatter data={model.scatter} fill="#6366f1" /></ScatterChart></ResponsiveContainer>)}
+                <ResponsiveContainer><ScatterChart><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" dataKey="x" name={spec.measure} tick={{ fontSize: 10 }} /><YAxis type="number" dataKey="y" name={spec.measure2} tick={{ fontSize: 10 }} /><Tooltip /><Scatter data={model.scatter} fill="rgb(var(--color-secondary))" /></ScatterChart></ResponsiveContainer>)}
               {spec.type === "box" && model.box && <BoxPlot stats={model.box} />}
               {spec.type === "heatmap" && model.grid && <Heat grid={model.grid} />}
             </div>
           )}
         </div>
-        <ul className="space-y-1 text-sm" aria-label="Chart advice">{advice.map((a) => <li key={a.text} className={`rounded-lg border px-2 py-1 ${a.level === "warn" ? "border-warn/50 bg-warn-dim" : "border-success/40 bg-success-dim"}`}><span className="font-semibold">{a.level === "warn" ? "Careful: " : "Fits: "}</span>{a.text}</li>)}</ul>
+        <ul className="space-y-1 text-sm" aria-label="Chart advice">{advice.map((a) => <li key={a.text} className={`rounded border px-2 py-1 ${a.level === "warn" ? "border-warn/50 bg-warn-dim" : "border-success/40 bg-success-dim"}`}><span className="font-semibold">{a.level === "warn" ? "Careful: " : "Fits: "}</span>{a.text}</li>)}</ul>
         <p className="text-xs text-ink-faint">{model.rowCount} of 144 fixture rows after filtering. The data is a fixed sample, generated by a formula.</p>
         {pts.length > 0 && <details className="text-xs"><summary className="cursor-pointer font-semibold text-ink">Data behind the chart</summary>
           <table className="mt-1 text-left"><thead><tr><th className="pr-4">{spec.type === "timeseries" ? "month" : spec.dim}</th><th className="pr-4">{spec.agg} of {spec.measure}</th><th>rows</th></tr></thead><tbody>{pts.map((p) => <tr key={p.label}><td className="pr-4">{p.label}</td><td className="pr-4 tabular-nums">{p.value}</td><td className="tabular-nums">{p.n}</td></tr>)}</tbody></table></details>}

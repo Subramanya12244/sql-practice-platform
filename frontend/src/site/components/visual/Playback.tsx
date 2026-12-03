@@ -16,26 +16,26 @@ export function usePlayback(count: number) {
 
 export function ProvenanceBadge({ p }: { p: Provenance }) {
   const b = PROVENANCE_LABEL[p];
-  return <span title={b.title} className="rounded-full bg-surface-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{b.label}</span>;
+  return <span title={b.title} className="rounded bg-surface-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{b.label}</span>;
 }
 
-const btn = "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border border-surface-border px-2 text-xs font-medium text-ink-muted transition-colors hover:text-ink disabled:opacity-40 focus-visible:outline-2";
+const btn = "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded border border-surface-border px-2 text-xs font-medium text-ink-muted transition-colors hover:text-ink disabled:opacity-40 focus-visible:outline-2";
 
 /** Play, pause, step, restart, speed and a scrubber. Keyboard: Space, arrows, Home, End (when the bar has focus). */
 export function PlaybackBar({ pb, labels }: { pb: ReturnType<typeof usePlayback>; labels?: string[] }) {
   const { index, count, playing, speed, dispatch } = pb;
   return (
-    <div role="group" aria-label="Playback controls" tabIndex={0} className="space-y-2 rounded-xl border border-surface-border bg-surface-raised p-2"
+    <div role="group" aria-label="Playback controls" tabIndex={0} className="space-y-2 rounded border border-surface-border bg-surface-raised p-2"
       onKeyDown={(e) => { const a = keyAction(e.key); if (a && (e.target as HTMLElement).tagName !== "SELECT") { e.preventDefault(); dispatch(a); } }}>
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" className={btn} onClick={() => dispatch({ type: "restart" })} disabled={count === 0} aria-label="Restart"><RotateCcw className="h-3.5 w-3.5" aria-hidden /></button>
         <button type="button" className={btn} onClick={() => dispatch({ type: "prev" })} disabled={index === 0} aria-label="Previous step"><ChevronLeft className="h-3.5 w-3.5" aria-hidden /></button>
-        <button type="button" className={`${btn} bg-accent text-white hover:text-white`} onClick={() => dispatch({ type: "toggle" })} disabled={count === 0} aria-label={playing ? "Pause" : "Play"}>
+        <button type="button" className={`${btn} bg-ink text-surface hover:text-surface`} onClick={() => dispatch({ type: "toggle" })} disabled={count === 0} aria-label={playing ? "Pause" : "Play"}>
           {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}{playing ? "Pause" : "Play"}
         </button>
         <button type="button" className={btn} onClick={() => dispatch({ type: "next" })} disabled={index >= count - 1} aria-label="Next step"><ChevronRight className="h-3.5 w-3.5" aria-hidden /></button>
         <label className="ml-auto inline-flex items-center gap-1 text-xs text-ink-faint">Speed
-          <select aria-label="Playback speed" value={speed} onChange={(e) => dispatch({ type: "speed", speed: Number(e.target.value) as Speed })} className="rounded-md border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink">
+          <select aria-label="Playback speed" value={speed} onChange={(e) => dispatch({ type: "speed", speed: Number(e.target.value) as Speed })} className="rounded border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink">
             {SPEEDS.map((v) => <option key={v} value={v}>{v}x</option>)}
           </select>
         </label>

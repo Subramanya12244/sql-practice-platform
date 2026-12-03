@@ -1,123 +1,93 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { QuestionSummary } from "../../types";
-import { Difficulty } from "../ui";
 import { InlineMarkdown } from "../Markdown";
 import { getProgress } from "../../lib/progress";
 import { isHeavyWorkBusy } from "../../lib/anim/heavyWork";
 import { useReducedMotionGate } from "../../lib/anim/motionGate";
-import { drivesDepth, tiltFromPoint } from "../../lib/anim/usePointerDepth";
+import { drivesDepth } from "../../lib/anim/usePointerDepth";
+import { RowGutter, chamferClass } from "../ledger";
+import { DifficultyGlyph, SolvedStamp } from "./Glyphs";
 import { SEEN_SOLVED_KEY, fillFraction, newlySolved, parseSeen } from "./logic";
 import "../../styles/anim.css";
 import "./practiceMotion.css";
 
-/** Largest tilt of a list card in degrees. Smaller than the foundation's 7: these cards carry text. */
-const CARD_TILT_DEG = 4;
-
-/** Solved tick: a disc, a check and a ring. Static unless the card is `data-fresh` (see practiceMotion.css). */
-function SolvedTick() {
-  return (
-    <svg viewBox="0 0 24 24" className="pm-tick h-3.5 w-3.5" role="img" aria-label="Solved">
-      <circle className="pm-tick__ring" cx="12" cy="12" r="9.5" />
-      <circle className="pm-tick__disc" cx="12" cy="12" r="9.5" />
-      <path className="pm-tick__check" d="M7.6 12.4l3 3 5.8-6.4" />
-    </svg>
-  );
-}
-
 /**
- * One question card. Same content and link as the shared QuestionCard, plus: a glow that follows the mouse, a lifted pose on
- * keyboard focus, and a solved edge and tick. No hooks and no state per card: the grid (QuestionGrid) owns the pointer
- * handling for all cards, so 150 cards cost 150 elements and nothing else. `fresh` is true for a question solved since the list
- * was last shown.
+ * One row of the question ledger: number (the real question number, in the margin), title with a one-line problem under it,
+ * the concepts in mono, difficulty as three bars and a word, and the ember stamp when solved. The whole row is one link.
+ * No hooks and no state per row: the grid (QuestionGrid) owns the pointer handling for every row, so 150 rows cost 150
+ * elements and nothing else. `fresh` is true for a question solved since the list was last shown. `showTopic` adds the topic
+ * name to the concept column (the filtered list is not grouped by topic).
  */
-export const PracticeQuestionCard = memo(function PracticeQuestionCard({ q, solved, fresh = false }: { q: QuestionSummary; solved?: boolean; fresh?: boolean }) {
+export const PracticeQuestionRow = memo(function PracticeQuestionRow({ q, solved, fresh = false, showTopic = false }: { q: QuestionSummary; solved?: boolean; fresh?: boolean; showTopic?: boolean }) {
+  const concepts = q.concepts.slice(0, 2).join(" · ");
   return (
+    <li>
     <Link
       to={`/questions/${q.slug}`}
       data-qcard={q.number}
       data-pm="idle"
       data-solved={solved ? "true" : undefined}
       data-fresh={fresh ? "true" : undefined}
-      className="pm-card group flex flex-col gap-2 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel"
+      className="pq-row group"
     >
-      <span className="pm-card__fx" aria-hidden><span className="pm-card__glow" /></span>
-      <span className="pm-card__edge" aria-hidden />
-      <div className="pm-card__layer flex items-center gap-2 text-xs text-ink-faint">
-        <span className="font-mono">Q{String(q.number).padStart(2, "0")}</span>
-        <span>·</span>
-        <span>{q.topicLabel}</span>
-        <span className="ml-auto flex items-center gap-1.5">
-          {q.isNew && <span className="rounded bg-accent-dim px-1.5 text-[10px] font-semibold uppercase text-accent">New</span>}
-          {q.hadMistakes && <AlertTriangle className="h-3.5 w-3.5 text-warn" aria-label="Common trap" />}
-          {solved && <SolvedTick />}
-          <Difficulty level={q.difficulty} />
+      <span className="pq-key"><RowGutter value={String(q.number).padStart(2, "0")} label="Question" width={3} /></span>
+      <span className="pq-main">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="pq-title lg:truncate">{q.title}</span>
+          {q.isNew && <span className={`${chamferClass("tr", "sm")} shrink-0 bg-accent-dim px-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-accent-muted`}>New</span>}
+          {q.hadMistakes && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warn" aria-label="Common trap" />}
         </span>
-      </div>
-      <h3 className="font-semibold text-ink transition-colors duration-fast group-hover:text-accent">{q.title}</h3>
-      {q.problemShort && <p className="line-clamp-2 text-sm text-ink-muted"><InlineMarkdown source={q.problemShort} /></p>}
-      <span className="pm-card__layer pm-card__go" aria-hidden>{solved ? "Practise again" : "Open"} <ArrowRight className="h-3.5 w-3.5" /></span>
+        {q.problemShort && <span className="pq-desc"><InlineMarkdown source={q.problemShort} /></span>}
+      </span>
+      <span className="pq-concept">
+        {showTopic && <span data-topic className="text-ink-faint">{q.topicLabel}</span>}
+        <span data-concepts>{concepts || "\u00a0"}</span>
+      </span>
+      <span className="pq-diff"><DifficultyGlyph level={q.difficulty} /></span>
+      <span className="pq-stamp">{solved && <SolvedStamp />}</span>
     </Link>
+    </li>
   );
 });
 
 /**
- * The container of all cards on the page: ONE pointer handler (event delegation) for every card, ONE IntersectionObserver for
- * the topic progress bars, and ONE read of the motion gate. Nothing here re-renders when the pointer moves: the tilt is written
- * to CSS variables on the card under the pointer, one write per animation frame.
+ * The container of all rows on the page: ONE pointer handler (event delegation) for every row, ONE IntersectionObserver for
+ * the topic progress bars, and ONE read of the motion gate. Nothing here re-renders when the pointer moves.
  *
- *  - Mouse only (touch and pen never tilt). Off for reduced motion, low-end devices and while a query or Python run is busy.
- *  - Keyboard equivalent is pure CSS: `:focus-visible` on a card lifts it and shows the glow (practiceMotion.css).
- *  - Cards solved since the list was last shown get `fresh` after the page settled, for the tick and edge to play once.
+ *  - The pointer handler marks the row under the mouse (`data-pm="pointer"`, a flat highlight and a bone rule at its edge). Mouse
+ *    only (touch and pen never mark), off for reduced motion and low-end devices and while a query or Python run is busy.
+ *    Keyboard focus gets the same look from CSS (:focus-visible), so nothing is hover-only.
+ *  - Rows solved since the list was last shown get `fresh` after the page settled, for the stamp to press in once.
  */
 export function QuestionGrid({ children, onFresh }: { children: (fresh: ReadonlySet<number>) => ReactNode; onFresh?: (n: number[]) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const gate = useReducedMotionGate();
   const [fresh, setFresh] = useState<ReadonlySet<number>>(() => new Set());
 
-  // Pointer depth: delegated, mouse only, rAF-coalesced, written as CSS variables on the one card under the pointer.
+  // Row under the pointer: delegated, mouse only, one attribute written on the one row.
   useEffect(() => {
     const el = root.current;
     if (!el || !gate.canAnimate) return;
     let active: HTMLElement | null = null;
-    let raf = 0;
-    let last: { x: number; y: number } | null = null;
-    const clear = (card: HTMLElement | null) => {
-      if (!card) return;
-      card.dataset.pm = "idle";
-      for (const v of ["--pm-rx", "--pm-ry", "--pm-nx", "--pm-ny"]) card.style.removeProperty(v);
-    };
-    const flush = () => {
-      raf = 0;
-      if (!active || !last) return;
-      const t = tiltFromPoint(last.x, last.y, active.getBoundingClientRect(), CARD_TILT_DEG);
-      active.style.setProperty("--pm-rx", `${t.rx.toFixed(2)}deg`);
-      active.style.setProperty("--pm-ry", `${t.ry.toFixed(2)}deg`);
-      active.style.setProperty("--pm-nx", t.nx.toFixed(3));
-      active.style.setProperty("--pm-ny", t.ny.toFixed(3));
-    };
+    const clear = (row: HTMLElement | null) => { if (row) row.dataset.pm = "idle"; };
     const onMove = (e: PointerEvent) => {
       if (!drivesDepth(e.pointerType)) return;
       if (isHeavyWorkBusy()) { clear(active); active = null; return; }
-      const card = (e.target as Element | null)?.closest("[data-qcard]") as HTMLElement | null;
-      if (card !== active) {
-        clear(active);
-        active = card;
-        if (card) card.dataset.pm = "pointer";
-      }
-      if (!card) return;
-      last = { x: e.clientX, y: e.clientY };
-      if (!raf) raf = requestAnimationFrame(flush);
+      const row = (e.target as Element | null)?.closest("[data-qcard]") as HTMLElement | null;
+      if (row === active) return;
+      clear(active);
+      active = row;
+      if (row) row.dataset.pm = "pointer";
     };
-    const onLeave = () => { cancelAnimationFrame(raf); raf = 0; clear(active); active = null; };
+    const onLeave = () => { clear(active); active = null; };
     el.dataset.depth = "on";
     el.addEventListener("pointermove", onMove, { passive: true });
     el.addEventListener("pointerleave", onLeave);
     return () => {
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
-      cancelAnimationFrame(raf);
       clear(active);
       delete el.dataset.depth;
     };
@@ -158,10 +128,10 @@ export function QuestionGrid({ children, onFresh }: { children: (fresh: Readonly
   return <div ref={root} className="pm-grid">{children(fresh)}</div>;
 }
 
-/** Topic progress: "3/12" and a bar that fills with transform. `--pm-p` is the final fraction. */
+/** Topic progress: "3/12 solved" and a flat bar that fills with transform. `--pm-p` is the final fraction. */
 export function TopicProgress({ done, total }: { done: number; total: number }) {
   return (
-    <span className="flex min-w-0 items-center gap-2 text-xs text-ink-muted" data-testid="topic-progress">
+    <span className="flex min-w-0 items-center gap-2 font-mono text-xs text-ink-muted" data-testid="topic-progress">
       <span className="tabular-nums">{`${done}/${total} solved`}</span>
       <span className="pm-fill w-16 sm:w-24" data-pm-fill role="progressbar" aria-label="Topic progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
         <span className="pm-fill__bar" style={{ "--pm-p": fillFraction(done, total) } as CSSProperties} />

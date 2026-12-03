@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { AlertCircle, CheckCircle2, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, Stethoscope, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, X } from "lucide-react";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import { WorkspaceSide, type SideTab } from "./WorkspaceSide";
 import { downloadText, safeName } from "../lib/workspace";
@@ -20,11 +20,13 @@ import { prefersReducedMotion } from "./Motion";
 import { PlanTree, parsePlan, type PlanNode } from "./PlanTree";
 import { FORGE_THEMES, defineForgeThemes } from "../lib/monacoTheme";
 import { track } from "../lib/activity";
-import { Badge, IconButton, Toolbar, ToolbarDivider } from "./ui";
+import { IconButton, Toolbar, ToolbarDivider } from "./ui";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { markHeavyWork, useHeavyWorkBusy } from "../lib/anim/heavyWork";
 import { ResultArrival, VerdictBurst, VerdictFlash } from "./practice-motion/SqlRunFx";
 import { staggerDelay, verdictOf, withHeavyWork, type Verdict } from "./practice-motion/logic";
+import { Null, SchemaEyebrow } from "./ledger";
+import { SolvedStamp } from "./practice-motion/Glyphs";
 
 /** Editor + results for one question. Browser only — loaded lazily. */
 export default function PracticePanel({
@@ -75,7 +77,7 @@ export default function PracticePanel({
   const [submittedSql, setSubmittedSql] = useState("");
   // Phase 4 motion: `arrival` counts results that arrived (a run), `verdict` the last verdict (a submit, or a failed run).
   // Both only drive one-shot CSS in practice-motion; neither changes what is rendered.
-  const [arrival, setArrival] = useState<{ n: number; kind: "ok" | "err" }>({ n: 0, kind: "ok" });
+  const [arrival, setArrival] = useState<{ n: number; kind: "ok" | "err" | "strike" }>({ n: 0, kind: "ok" });
   const [verdict, setVerdict] = useState<{ n: number; kind: Verdict }>({ n: 0, kind: "none" });
   const busy = useHeavyWorkBusy();
   const [plan, setPlan] = useState<{ node: PlanNode | null; error?: string; busy?: boolean } | null>(null);
@@ -226,6 +228,8 @@ export default function PracticePanel({
     }
     setSubmitResult(result);
     setVerdict((v) => ({ n: v.n + 1, kind: verdictOf(result) }));
+    // The strike: a correct submit presses the result set into the ledger (160 ms, see practiceMotion.css). A miss only flashes red.
+    if (result.correct) setArrival((a) => ({ n: a.n + 1, kind: "strike" }));
     setSubmitting(false);
     logRun("submit", sql, true, result.your_row_count ?? undefined, result.correct);
     track("sql_submitted", lessonKey ? `lesson:${lessonKey}` : `q${question.number}`, { passed: result.correct, hidden_failed: Boolean(result.hidden_failed) });
@@ -241,24 +245,23 @@ export default function PracticePanel({
   const errorMarker = activeResult?.result && !activeResult.result.success && activeResult.result.error_position
     ? { sql: activeResult.sql, position: activeResult.result.error_position, message: activeResult.result.message ?? "SQL error" }
     : null;
-  const tabBtn = (on: boolean) => `inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition duration-fast ease-out ${on ? "bg-surface-raised text-ink shadow-panel" : "text-ink-muted hover:text-ink"}`;
+  const tabBtn = (on: boolean) => `inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors duration-fast ease-out ${on ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"}`;
 
   return (
     <div
       data-help="practice-panel"
       className={full
         ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface-raised"
-        : `relative flex flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel ${fill ? "lg:min-h-full lg:shrink-0" : ""}`}
+        : `relative flex flex-col overflow-hidden border border-surface-border bg-surface-raised ${fill ? "lg:min-h-full lg:shrink-0" : ""}`}
       data-pm-busy={busy ? "true" : undefined}
       onPointerDownCapture={() => setWantDb(true)}
       onFocusCapture={() => setWantDb(true)}
     >
-      <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
       <Toolbar label="Query workspace" className="gap-2 px-3 text-xs text-ink-muted">
         <StatusPill ready={ready} datasetLabel={datasetLabel} onRetry={() => setDbRound((n) => n + 1)} />
         <LastRun result={running ? null : activeResult?.result ?? null} running={running} />
         {(saved?.solvedAt || exerciseDone) && (
-          <Badge tone="success"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Solved</Badge>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-accent-muted"><SolvedStamp decorative className="h-3.5 w-3.5" /> Solved</span>
         )}
         <span className="ml-auto flex items-center gap-0.5">
           {ready !== "error" && <HelpTooltip id="execution-plan" label="What is an execution plan?" />}
@@ -319,10 +322,11 @@ export default function PracticePanel({
                 errorMarker={errorMarker}
               />
             </Panel>
-            <PanelResizeHandle className="group relative h-2 shrink-0 border-y border-surface-border bg-surface-overlay hover:bg-accent/20" aria-label="Resize editor and results">
-              <span className="absolute left-1/2 top-1/2 h-1 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-faint/50 group-hover:bg-accent" aria-hidden />
+            <PanelResizeHandle className="group relative h-2 shrink-0 border-y border-surface-border bg-surface-overlay hover:bg-surface-soft" aria-label="Resize editor and results">
+              <span className="absolute left-1/2 top-1/2 h-0.5 w-10 -translate-x-1/2 -translate-y-1/2 bg-ink-faint group-hover:bg-ink" aria-hidden />
             </PanelResizeHandle>
-            <Panel defaultSize={42} minSize={15} className="min-h-0 overflow-auto" data-help="query-results">
+            <Panel defaultSize={42} minSize={15} className="relative min-h-0 overflow-auto" data-help="query-results">
+              <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
               <ResultArrival nonce={arrival.n} kind={arrival.kind}>
                 <ResultsPanel
                   tabs={tabs}
@@ -353,8 +357,8 @@ export default function PracticePanel({
       {submitResult?.correct && !lessonKey && !playground && submittedSql && <div className="pm-arrive"><SqlReviewPanel sql={submittedSql} referenceSql={question.referenceQuery} sortRequired={question.sortRequired} dataset={dataset} /></div>}
       {plan && (
         <div ref={planRef} className="animate-fade-in max-h-[45vh] shrink-0 scroll-mt-20 overflow-auto border-t border-surface-border px-4 py-3" aria-live="polite">
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-ink-faint">
-            <span className="inline-flex items-center gap-1">Query plan <HelpTooltip id="seq-scan-vs-index-scan" label="What do Seq Scan and Index Scan mean?" /></span>
+          <div className="mb-2 flex items-center justify-between">
+            <span className="inline-flex items-center gap-2"><SchemaEyebrow>Query plan</SchemaEyebrow> <HelpTooltip id="seq-scan-vs-index-scan" label="What do Seq Scan and Index Scan mean?" /></span>
             <button type="button" onClick={() => setPlan(null)} className="normal-case tracking-normal hover:text-ink">Close</button>
           </div>
           {plan.busy ? <p className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Asking PostgreSQL for the plan…</p>
@@ -366,7 +370,7 @@ export default function PracticePanel({
 }
 
 const toolBtn = (on: boolean) =>
-  `inline-flex min-h-[40px] items-center gap-1.5 rounded-control px-2.5 text-xs font-medium transition-colors duration-fast ${on ? "bg-accent-dim text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"}`;
+  `inline-flex min-h-[40px] items-center gap-1.5 rounded-control px-2.5 text-xs font-medium transition-colors duration-fast ${on ? "bg-hover/10 text-ink" : "text-ink-muted hover:bg-hover/5 hover:text-ink"}`;
 
 /** Database state as a compact pill; live region so screen readers hear "ready". */
 function StatusPill({ ready, datasetLabel, onRetry }: { ready: "idle" | "loading" | "ready" | "error"; datasetLabel: string; onRetry: () => void }) {
@@ -374,9 +378,9 @@ function StatusPill({ ready, datasetLabel, onRetry }: { ready: "idle" | "loading
     idle: <><span className="h-2 w-2 rounded-full bg-ink-faint" aria-hidden /> PostgreSQL idle<span className="hidden 2xl:inline">: starts when you click into the editor</span></>,
     loading: <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Starting PostgreSQL…</>,
     ready: <><span className="relative flex h-2 w-2" aria-hidden><span className="absolute inset-0 animate-status-ping rounded-full bg-success" /><span className="relative h-2 w-2 rounded-full bg-success" /></span> Ready · {datasetLabel}</>,
-    error: <><span className="text-danger">The practice database could not start. Your query is kept.</span> <button type="button" onClick={onRetry} className="font-semibold text-accent underline">Retry</button></>,
+    error: <><span className="text-danger">The practice database could not start. Your query is kept.</span> <button type="button" onClick={onRetry} className="pq-link font-semibold">Retry</button></>,
   }[ready];
-  return <span role="status" className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-full border border-surface-border bg-surface px-2.5 py-1">{body}</span>;
+  return <span role="status" className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-[11px] text-ink-muted">{body}</span>;
 }
 
 /** Execution time and row count of the result on screen (or its error). */
@@ -386,13 +390,13 @@ function LastRun({ result, running }: { result: import("../../types").ExecuteRes
   if (!result.success) return <span className="inline-flex animate-fade-in items-center gap-1 font-medium text-danger"><AlertCircle className="h-3.5 w-3.5" aria-hidden /> Error</span>;
   return (
     <span key={`${result.execution_time_ms}-${result.row_count}`} className="hidden animate-fade-in items-center gap-3 tabular-nums sm:inline-flex" aria-label="Last run">
-      <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-ink-faint" aria-hidden />{result.execution_time_ms ?? "—"} ms</span>
-      <span className="inline-flex items-center gap-1"><Rows3 className="h-3.5 w-3.5 text-ink-faint" aria-hidden />{(result.row_count ?? 0).toLocaleString()} rows</span>
+      <span className="inline-flex items-center gap-1 font-mono"><Clock className="h-3.5 w-3.5 text-ink-faint" aria-hidden />{result.execution_time_ms ?? "—"} ms</span>
+      <span className="inline-flex items-center gap-1 font-mono"><Rows3 className="h-3.5 w-3.5 text-ink-faint" aria-hidden />{(result.row_count ?? 0).toLocaleString()} {result.row_count === 1 ? "row" : "rows"}</span>
     </span>
   );
 }
 
-const cell = (v: unknown) => (v === null || v === undefined ? "NULL" : typeof v === "object" ? JSON.stringify(v) : String(v));
+const cell = (v: unknown) => (v === null || v === undefined ? <Null /> : typeof v === "object" ? JSON.stringify(v) : String(v));
 
 function RowSample({
   title,
@@ -415,33 +419,19 @@ function RowSample({
   return (
     <div
       style={{ "--pm-i": staggerDelay(order, 1) } as CSSProperties}
-      className={`pm-row mt-2.5 rounded-card border p-2.5 ${
-        isMissing
-          ? "border-amber-500/30 bg-amber-500/5 text-amber-950 dark:text-amber-100"
-          : "border-rose-500/30 bg-rose-500/5 text-rose-950 dark:text-rose-100"
-      }`}
+      className={`pm-row mt-3 border-l-2 pl-3 ${isMissing ? "border-danger" : "border-secondary"}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-ink">
-          {title} ({count}
-          {count > rows.length ? `, showing first ${rows.length}` : ""})
-        </p>
-        <span
-          className={`rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${
-            isMissing
-              ? "bg-amber-500/20 text-amber-700 dark:text-amber-300"
-              : "bg-rose-500/20 text-rose-700 dark:text-rose-300"
-          }`}
-        >
-          {isMissing ? "Missing row" : "Unexpected row"}
-        </span>
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-xs font-semibold text-ink">{title}</p>
+        {/* The sign and the words carry the meaning; the rule colour is a second cue. */}
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{isMissing ? "− Missing row" : "+ Unexpected row"}</span>
       </div>
       <div className="mt-1.5 overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-surface-border/60">
+            <tr className="border-b border-[color:var(--color-border-strong)]">
               {columns.map((c) => (
-                <th key={c} className="px-2 py-1 text-left font-medium text-ink-faint">
+                <th key={c} className="px-2 py-1 text-left font-mono font-medium text-ink-muted">
                   {c}
                 </th>
               ))}
@@ -449,7 +439,7 @@ function RowSample({
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i} className="border-b border-surface-border/30 hover:bg-hover/5">
+              <tr key={i} className="border-b border-surface-border hover:bg-hover/5">
                 {r.map((v, j) => (
                   <td key={j} className="px-2 py-0.5 font-mono text-ink">
                     {cell(v)}
@@ -460,6 +450,7 @@ function RowSample({
           </tbody>
         </table>
       </div>
+      <p className="row-count mt-1">{`(${count.toLocaleString("en-US")} ${count === 1 ? "row" : "rows"}${count > rows.length ? `, first ${rows.length} shown` : ""})`}</p>
     </div>
   );
 }
@@ -481,13 +472,13 @@ function Coach({
   }, [runError, submit]);
   if (submit && submit.correct) {
     return (
-      <div className="pm-arrive border-t border-success/30 bg-success-dim/30 px-4 py-3 text-sm" role="status">
+      <div className="pm-arrive border-t border-surface-border px-4 py-3 text-sm" role="status">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 font-semibold text-success">
             <VerdictBurst><CheckCircle2 className="h-4 w-4 text-success" aria-hidden /></VerdictBurst> Query passed! All rows and columns matched expected results.
           </p>
           {(submit.execution_time_ms != null || submit.your_row_count != null) && (
-            <span className="text-xs text-ink-muted tabular-nums">
+            <span className="font-mono text-xs text-ink-muted tabular-nums">
               {submit.execution_time_ms != null && <span>{submit.execution_time_ms} ms</span>}
               {submit.execution_time_ms != null && submit.your_row_count != null && <span> · </span>}
               {submit.your_row_count != null && <span>{submit.your_row_count} rows</span>}
@@ -502,14 +493,12 @@ function Coach({
   const diff = submit && !submit.correct ? submit.diff : null;
   if (!help && !diff) return null;
   return (
-    <div ref={coachRef} className="pm-arrive border-t border-surface-border bg-surface px-4 py-3 text-sm" role="status">
+    <div ref={coachRef} className="pm-arrive border-t border-surface-border px-4 py-3 text-sm" role="status">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
-          <Stethoscope className="h-3.5 w-3.5" aria-hidden /> Coach
-        </p>
+        <SchemaEyebrow>Coach</SchemaEyebrow>
         <div className="flex items-center gap-2">
           {submit && (submit.execution_time_ms != null || submit.your_row_count != null) && (
-            <span className="text-xs text-ink-muted tabular-nums">
+            <span className="font-mono text-xs text-ink-muted tabular-nums">
               {submit.your_row_count != null && `${submit.your_row_count} rows`}
               {submit.expected_row_count != null && ` (exp ${submit.expected_row_count})`}
               {submit.execution_time_ms != null && ` · ${submit.execution_time_ms} ms`}
@@ -519,7 +508,7 @@ function Coach({
             <button
               type="button"
               onClick={onExplain}
-              className="inline-flex items-center gap-1 rounded border border-surface-border bg-surface-overlay px-2 py-1 text-xs font-medium text-ink hover:border-accent hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1 border border-[color:var(--color-border-strong)] px-2 py-1 text-xs font-medium text-ink hover:bg-hover/10 transition-colors"
               title="Inspect query execution plan in PostgreSQL"
             >
               <GitBranch className="h-3.5 w-3.5" aria-hidden /> Explain plan
@@ -531,7 +520,7 @@ function Coach({
         <p className="mt-1 text-ink">
           <strong>{help.title}.</strong> {help.fix.replace(/`/g, "")}
           {help.guide && (
-            <> <Link to={`/concepts/${help.guide.slug}`} className="text-accent underline">Read: {help.guide.label}</Link></>
+            <> <Link to={`/concepts/${help.guide.slug}`} className="pq-link">Read: {help.guide.label}</Link></>
           )}
         </p>
       )}

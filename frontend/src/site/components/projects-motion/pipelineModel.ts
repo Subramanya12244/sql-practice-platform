@@ -127,6 +127,8 @@ const COL_GAP = 64;
 const ROW_GAP = 20;
 const PAD = 16;
 const BACK_DROP = 52;
+/** Cut of the 45 degree bends in an edge and of the node corner: the chamfer of the anvil mark, drawn in the diagram. */
+const BEND = 8;
 
 export interface LaidNode { id: string; label: string; kind: PipelineKind; x: number; y: number; w: number; h: number; layer: number }
 export interface LaidEdge { key: string; from: string; to: string; d: string; back: boolean; head: string }
@@ -135,7 +137,41 @@ export interface Layout { nodes: LaidNode[]; edges: LaidEdge[]; width: number; h
 /** Wide enough for the label at 13px semibold (about 7.3 px a character) plus the 14 px padding on both sides. */
 export const nodeWidth = (label: string) => Math.max(MIN_W, Math.ceil(label.length * 7.3) + 32);
 
-export function layoutFlow(flow: Flow): Layout {
+/** Sizes for a layout. The defaults are the project page's; a plate uses `PLATE_LAYOUT` (numbered balloons, no label inside). */
+export interface LayoutOpts { measure?: (label: string) => number; minW?: number; colGap?: number; rowGap?: number; nodeH?: number; pad?: number; backDrop?: number; bend?: number }
+export const PLATE_LAYOUT: LayoutOpts = { measure: () => 56, minW: 56, colGap: 44, rowGap: 14, nodeH: 40, pad: 12, backDrop: 30, bend: 6 };
+
+/**
+ * A forward edge: out of the source, one bend in the gap before the target, into the target. Bends are 45 degree cuts, so the
+ * route is a ruled line with chamfered corners (never a curve). Level edges are a straight line.
+ */
+export function forwardPath(x1: number, y1: number, x2: number, y2: number, gap: number, bend = BEND): string {
+  const end = x2 - 8;
+  if (Math.abs(y2 - y1) < 1) return `M ${x1} ${y1} H ${end}`;
+  const xm = Math.max(x1 + bend * 2, x2 - gap / 2);
+  const dy = y2 - y1;
+  const c = Math.min(bend, Math.abs(dy) / 2, (xm - x1) / 2);
+  const s = Math.sign(dy);
+  return `M ${x1} ${y1} H ${xm - c} L ${xm} ${y1 + s * c} V ${y2 - s * c} L ${xm + c} ${y2} H ${end}`;
+}
+
+/** A loop-back edge: down out of the source, along under the diagram, up into the target. */
+export function backPath(sx: number, sy: number, dx: number, dy: number, drop: number, bend = BEND): string {
+  const yb = Math.max(sy, dy) + drop / 2;
+  const dir = dx < sx ? -1 : 1;
+  const c = Math.min(bend, Math.abs(sx - dx) / 2);
+  return `M ${sx} ${sy} V ${yb - c} L ${sx + dir * c} ${yb} H ${dx - dir * c} L ${dx} ${yb - c} V ${dy + 2}`;
+}
+
+export function layoutFlow(flow: Flow, opts: LayoutOpts = {}): Layout {
+  const measure = opts.measure ?? nodeWidth;
+  const minW = opts.minW ?? MIN_W;
+  const colGap = opts.colGap ?? COL_GAP;
+  const rowGap = opts.rowGap ?? ROW_GAP;
+  const nodeH = opts.nodeH ?? NODE_H;
+  const pad = opts.pad ?? PAD;
+  const backDrop = opts.backDrop ?? BACK_DROP;
+  const bend = opts.bend ?? BEND;
   const back = backEdges(flow);
   const fwd = flow.edges.filter((e) => !back.has(`${e.from}>${e.to}`));
   const preds = new Map<string, string[]>(flow.nodes.map((n) => [n.id, []]));
@@ -162,18 +198,18 @@ export function layoutFlow(flow: Flow): Layout {
     }
     col.forEach((id, r) => rowOf.set(id, r));
   });
-  const widthOf = new Map(flow.nodes.map((n) => [n.id, nodeWidth(n.label)]));
-  const colW = cols.map((c) => Math.max(MIN_W, ...c.map((id) => widthOf.get(id)!)));
+  const widthOf = new Map(flow.nodes.map((n) => [n.id, Math.max(minW, measure(n.label))]));
+  const colW = cols.map((c) => Math.max(minW, ...c.map((id) => widthOf.get(id)!)));
   const colX: number[] = [];
-  colW.reduce((x, w, i) => { colX[i] = x; return x + w + COL_GAP; }, PAD);
+  colW.reduce((x, w, i) => { colX[i] = x; return x + w + colGap; }, pad);
   const tallest = Math.max(...cols.map((c) => c.length));
-  const bodyH = tallest * NODE_H + (tallest - 1) * ROW_GAP;
+  const bodyH = tallest * nodeH + (tallest - 1) * rowGap;
   const nodes: LaidNode[] = [];
   cols.forEach((col, ci) => {
-    const colH = col.length * NODE_H + (col.length - 1) * ROW_GAP;
+    const colH = col.length * nodeH + (col.length - 1) * rowGap;
     col.forEach((id, r) => {
       const n = flow.nodes.find((x) => x.id === id)!;
-      nodes.push({ id, label: n.label, kind: kindOf(flow, id, back), x: colX[ci], y: PAD + (bodyH - colH) / 2 + r * (NODE_H + ROW_GAP), w: widthOf.get(id)!, h: NODE_H, layer: ci });
+      nodes.push({ id, label: n.label, kind: kindOf(flow, id, back), x: colX[ci], y: pad + (bodyH - colH) / 2 + r * (nodeH + rowGap), w: widthOf.get(id)!, h: nodeH, layer: ci });
     });
   });
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -185,19 +221,28 @@ export function layoutFlow(flow: Flow): Layout {
     if (isBack) {
       const sx = a.x + a.w / 2, sy = a.y + a.h, dx = b.x + b.w / 2, dy = b.y + b.h;
       return { key: `${e.from}>${e.to}`, from: e.from, to: e.to, back: true,
-        d: `M ${sx} ${sy} C ${sx} ${sy + BACK_DROP}, ${dx} ${dy + BACK_DROP}, ${dx} ${dy + 2}`,
+        d: backPath(sx, sy, dx, dy, backDrop, bend),
         head: `M ${dx - 5} ${dy + 10} L ${dx} ${dy + 1} L ${dx + 5} ${dy + 10} Z` };
     }
     const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
-    const k = Math.max(24, (x2 - x1) / 2);
     return { key: `${e.from}>${e.to}`, from: e.from, to: e.to, back: false,
-      d: `M ${x1} ${y1} C ${x1 + k} ${y1}, ${x2 - k} ${y2}, ${x2 - 8} ${y2}`,
+      d: forwardPath(x1, y1, x2, y2, colGap, bend),
       head: `M ${x2 - 9} ${y2 - 5} L ${x2 - 1} ${y2} L ${x2 - 9} ${y2 + 5} Z` };
   });
-  const width = colX[layerCount - 1] + colW[layerCount - 1] + PAD;
-  const height = PAD * 2 + bodyH + (hasBack ? BACK_DROP - 12 : 0);
+  const width = colX[layerCount - 1] + colW[layerCount - 1] + pad;
+  const height = pad * 2 + bodyH + (hasBack ? backDrop - 12 : 0);
   return { nodes, edges, width, height, layers: layerCount, hasBack };
 }
+
+/** Stage ids in reading order (left to right, top to bottom): the order of the text list, the arrow keys and the plate's numbers. */
+export const stageOrder = (layout: Layout): string[] => layout.nodes.slice().sort((a, b) => a.layer - b.layer || a.y - b.y).map((n) => n.id);
+
+/** Plate width in rem: proportional to the project's task count (a project with more tasks gets a wider sheet). */
+export const PLATE_REM_PER_TASK = 6.5;
+export const plateWidthRem = (taskCount: number) => Math.round(Math.max(1, taskCount) * PLATE_REM_PER_TASK * 10) / 10;
+
+/** "Plate 07". */
+export const plateLabel = (n: number) => `Plate ${String(n).padStart(2, "0")}`;
 
 // ── Text equivalent ─────────────────────────────────────────────────────
 export const KIND_TEXT: Record<PipelineKind, string> = {

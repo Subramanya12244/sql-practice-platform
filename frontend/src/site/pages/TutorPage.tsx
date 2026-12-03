@@ -70,7 +70,7 @@ export function TutorPage() {
       <PageHeader eyebrow="Practice" title="SQL query helper" intro="Work on a question with prewritten hints, a rule-based explanation of your query and a result check run on the database. The help never gives the answer away unless you ask for it." />
       <label className="mb-4 flex max-w-xl items-center gap-2 text-sm">
         <span className="shrink-0 text-ink-muted">Question</span>
-        <select value={slug} onChange={(e) => navigate(`/ai-tutor?q=${e.target.value}`)} className="min-w-0 flex-1 rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-ink">
+        <select value={slug} onChange={(e) => navigate(`/ai-tutor?q=${e.target.value}`)} className="min-w-0 flex-1 rounded border border-surface-border bg-surface px-2 py-1.5 text-ink">
           {data.index.map((x) => <option key={x.slug} value={x.slug}>Q{x.number} · {x.title}</option>)}
         </select>
       </label>
@@ -91,7 +91,7 @@ export function TutorPage() {
             <div role="tablist" aria-label="Helper tools" className="flex flex-wrap gap-1 border-b border-surface-border">
               {tabs.map((t) => (
                 <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-                  className={`rounded-t-lg px-3 py-2 text-sm font-medium ${tab === t.id ? "border-b-2 border-accent text-accent" : "text-ink-muted hover:text-ink"}`}>
+                  className={`rounded-t px-3 py-2 text-sm font-medium ${tab === t.id ? "border-b-2 border-ink font-bold text-ink" : "text-ink-muted hover:text-ink"}`}>
                   {t.label}
                 </button>
               ))}
@@ -108,14 +108,14 @@ export function TutorPage() {
                     <p className="text-xs text-ink-faint">Rule-based explanation of your latest draft, in SQL's logical processing order.</p>
                     <ol className="space-y-2">
                       {explanation.steps.map((s, i) => (
-                        <li key={i}><span className="mr-2 rounded bg-accent-dim px-1.5 py-0.5 font-mono text-xs text-accent">{s.clause}</span><span className="text-ink">{s.text}</span></li>
+                        <li key={i}><span className="mr-2 rounded bg-surface-soft px-1.5 py-0.5 font-mono text-xs text-ink">{s.clause}</span><span className="text-ink">{s.text}</span></li>
                       ))}
                     </ol>
                     {explanation.joins.length > 0 && <p className="text-ink-muted">Joins: {explanation.joins.join(" · ")}</p>}
                   </>
                 )}
                 {schemaProblems.length > 0 && (
-                  <div className="rounded-lg border border-danger/30 bg-danger-dim p-3">
+                  <div className="rounded border border-danger/30 bg-danger-dim p-3">
                     <p className="flex items-center gap-1.5 font-semibold text-danger"><ShieldAlert className="h-4 w-4" aria-hidden /> Not in the schema</p>
                     <ul className="mt-1 list-disc pl-5 text-ink">{schemaProblems.map((p) => <li key={p}>{p}</li>)}</ul>
                   </div>
@@ -123,12 +123,12 @@ export function TutorPage() {
                 {explanation?.notes.map((n, i) => <p key={i} className="text-xs text-ink-muted">• {n.text}</p>)}
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button type="button" disabled={!userSql.trim()} onClick={() => { sendTo({ tool: "visualizer", a: userSql }); navigate("/query-visualizer"); }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50">
+                    className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50">
                     <Microscope className="h-3.5 w-3.5" aria-hidden /> Visualize step by step
                   </button>
                   <button type="button" disabled={!userSql.trim() || !mayCompare} title={mayCompare ? "" : "Unlocks after you solve it (or open the full solution)"}
                     onClick={() => { sendTo({ tool: "compare", a: userSql, b: q.solution, labelA: "Your query", labelB: "Reference solution" }); navigate("/solution-comparison"); }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50">
+                    className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink disabled:opacity-50">
                     <GitCompare className="h-3.5 w-3.5" aria-hidden /> Compare with the reference
                   </button>
                 </div>
@@ -138,11 +138,11 @@ export function TutorPage() {
             {tab === "check" && (
               <div className="space-y-3 rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
                 <p className="text-ink-muted">Runs your latest draft and the hidden reference on the database and compares the rows — without recording a submit or revealing the solution.</p>
-                <button type="button" onClick={runCheck} disabled={checking || !userSql.trim()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-1.5 font-semibold text-white disabled:opacity-60">
+                <button type="button" onClick={runCheck} disabled={checking || !userSql.trim()} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-3 py-1.5 font-semibold text-surface disabled:opacity-60">
                   {checking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Check my result
                 </button>
                 {check && (
-                  <div className={`rounded-lg border p-3 ${check.correct ? "border-success/30 bg-success-dim" : "border-danger/30 bg-danger-dim"}`}>
+                  <div className={`rounded border p-3 ${check.correct ? "border-success/30 bg-success-dim" : "border-danger/30 bg-danger-dim"}`}>
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Verified by the database</p>
                     <p className="mt-1 font-semibold text-ink">{check.message}</p>
                     {check.your_row_count != null && <p className="text-ink-muted">Your rows: {check.your_row_count} · expected: {check.expected_row_count}</p>}

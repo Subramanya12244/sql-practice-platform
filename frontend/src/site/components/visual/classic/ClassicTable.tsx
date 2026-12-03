@@ -15,7 +15,7 @@ const text = (v: unknown) => (typeof v === "object" ? JSON.stringify(v, (_k, x) 
 
 const ROLE: Record<TableSnapshot["role"], { tag: string; cls: string }> = {
   input: { tag: "in", cls: "bg-surface-soft text-ink-muted" },
-  output: { tag: "out", cls: "bg-accent-dim text-accent" },
+  output: { tag: "out", cls: "bg-surface-soft text-ink" },
   removed: { tag: "removed", cls: "bg-danger-dim text-danger" },
   other: { tag: "", cls: "" },
 };
@@ -57,7 +57,7 @@ function ClassicTableBase({ table, max = 20, bare = false }: { table: Pick<Table
         </figcaption>
       )}
       <div className="vizc-scrollwrap" data-more-right={edge.right} data-more-left={edge.left}>
-      <div ref={box} tabIndex={0} role="region" aria-label={`${title ?? "Rows"}, table, scrolls sideways when wide`} data-help="sample-table" onScroll={measure} className="vizc-scroll max-h-56 overflow-auto rounded-lg border border-surface-border bg-surface">
+      <div ref={box} tabIndex={0} role="region" aria-label={`${title ?? "Rows"}, table, scrolls sideways when wide`} data-help="sample-table" onScroll={measure} className="vizc-scroll max-h-56 overflow-auto rounded border border-surface-border bg-surface">
         <table className="min-w-full border-separate border-spacing-0 text-xs">
           <thead>
             <tr>{columns.map((c, i) => (

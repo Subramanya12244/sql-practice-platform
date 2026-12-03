@@ -20,10 +20,10 @@ import { ResumeProjects } from "../components/ResumeProjects";
 import { PlannerWeek } from "../components/PlannerWeek";
 import type { PageData } from "../types";
 
-const card = "rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel";
-const btn = "inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
-const btn2 = "inline-flex items-center gap-2 rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink hover:bg-surface-soft";
-const input = "rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const card = "rounded-card border border-surface-border bg-surface-raised p-4";
+const btn = "inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface disabled:opacity-50";
+const btn2 = "inline-flex items-center gap-2 rounded border border-surface-border px-3 py-1.5 text-sm text-ink hover:bg-surface-soft";
+const input = "rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 
 /** Browser-only values (localStorage, today's date) appear after mount so prerendered HTML matches. */
 function useMounted() {
@@ -54,7 +54,7 @@ export function CareerPage() {
       <ul className="grid gap-4 sm:grid-cols-2">
         {TOOLS.map((t) => (
           <li key={t.to} data-help={t.help} className={card}>
-            <Link to={t.to} className="flex items-center gap-2 font-display text-lg font-bold text-ink hover:underline"><t.icon className="h-5 w-5 text-accent" aria-hidden /> {t.title}</Link>
+            <Link to={t.to} className="flex items-center gap-2 font-display text-lg font-bold text-ink hover:underline"><t.icon className="h-5 w-5 text-ink" aria-hidden /> {t.title}</Link>
             <p className="mt-1 text-sm text-ink-muted">{t.text}</p>
           </li>
         ))}
@@ -148,8 +148,8 @@ export function PlannerPage() {
           {stages.map((st, i) => {
             const complete = st.total > 0 && st.done === st.total;
             return (
-              <li key={st.title} className="relative rounded-lg border border-surface-border bg-surface-overlay p-3">
-                <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${complete ? "bg-success text-white" : st.done ? "bg-accent text-white" : "bg-surface-soft text-ink-muted"}`} aria-hidden>
+              <li key={st.title} className="relative rounded border border-surface-border bg-surface-overlay p-3">
+                <span className={`flex h-7 w-7 items-center justify-center rounded text-xs font-bold ${complete ? "bg-success text-surface" : st.done ? "bg-ink text-surface" : "bg-surface-soft text-ink-muted"}`} aria-hidden>
                   {complete ? <CheckCircle2 className="h-4 w-4" /> : i + 1}
                 </span>
                 <p className="mt-2 text-sm font-semibold text-ink">{st.title}</p>
@@ -163,7 +163,7 @@ export function PlannerPage() {
 
       <ol className="mt-6 space-y-4">
         {weeks.map((w, wi) => (
-          <li key={w.index} className={`${card} min-w-0 ${saved && mounted && wi === currentWeek ? "ring-2 ring-accent" : ""}`}>
+          <li key={w.index} className={`${card} min-w-0 ${saved && mounted && wi === currentWeek ? "ring-2 ring-ink" : ""}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-ink">Week {w.index + 1} <span className="text-sm font-normal text-ink-faint">· from {w.start}</span></h2>
               <span className="text-xs text-ink-faint">{Math.round(w.minutes / 6) / 10} h · {[...new Set(w.items.map((i) => i.stage))].join(", ")}</span>
@@ -200,7 +200,7 @@ export function CompanyPrepPage() {
         path={one ? `/career/companies/${one.id}` : "/career/companies"}
       />
       <PageHeader eyebrow="Career" title={one ? one.title : "Prep by company type"} intro="Interview formats vary by company and team. This is general guidance built from common formats, not any company's actual questions." />
-      {id && <Link to="/career/companies" className="text-sm text-accent underline">All company types</Link>}
+      {id && <Link to="/career/companies" className="text-sm text-ink underline">All company types</Link>}
       <div className="mt-4 space-y-6">
         {list.map((c) => (
           <section key={c.id} className={card} aria-labelledby={`ct-${c.id}`}>
@@ -216,7 +216,7 @@ export function CompanyPrepPage() {
                 <ul className="mt-1 space-y-1 text-sm">
                   {c.categories.map((cat) => (
                     <li key={cat}><span className="text-ink-muted">{catLabel(cat)}:</span>{" "}
-                      {noteBy(cat).map((n, i) => <span key={n.slug}>{i ? ", " : ""}<Link to={`/notes/${n.slug}`} className="text-accent hover:underline">{n.title}</Link></span>)}
+                      {noteBy(cat).map((n, i) => <span key={n.slug}>{i ? ", " : ""}<Link to={`/notes/${n.slug}`} className="text-ink hover:underline">{n.title}</Link></span>)}
                     </li>
                   ))}
                 </ul>
@@ -224,10 +224,10 @@ export function CompanyPrepPage() {
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Practise</h3>
                 <ul className="mt-1 space-y-1 text-sm">
-                  <li><Link to={`/interview/${c.set}`} className="text-accent hover:underline">{data.sets?.find((s) => s.slug === c.set)?.title ?? "Interview set"}</Link></li>
-                  {c.scenarios.map((s) => <li key={s}><Link to={`/scenarios/${s}`} className="text-accent hover:underline">{data.scenarios?.find((x) => x.slug === s)?.title ?? s}</Link></li>)}
-                  {c.projects.map((p) => <li key={p}><Link to={`/projects-lab/${p}`} className="text-accent hover:underline">Project: {data.projects?.find((x) => x.slug === p)?.title ?? p}</Link></li>)}
-                  <li><Link to="/mock-interview" className="text-accent hover:underline">Timed mock interview</Link></li>
+                  <li><Link to={`/interview/${c.set}`} className="text-ink hover:underline">{data.sets?.find((s) => s.slug === c.set)?.title ?? "Interview set"}</Link></li>
+                  {c.scenarios.map((s) => <li key={s}><Link to={`/scenarios/${s}`} className="text-ink hover:underline">{data.scenarios?.find((x) => x.slug === s)?.title ?? s}</Link></li>)}
+                  {c.projects.map((p) => <li key={p}><Link to={`/projects-lab/${p}`} className="text-ink hover:underline">Project: {data.projects?.find((x) => x.slug === p)?.title ?? p}</Link></li>)}
+                  <li><Link to="/mock-interview" className="text-ink hover:underline">Timed mock interview</Link></li>
                 </ul>
               </div>
             </div>
@@ -301,20 +301,20 @@ export function AnswerPracticePage() {
             </div>
           ) : (
             <>
-              <div className="mt-4 rounded-lg border border-surface-border bg-surface p-3 text-sm text-ink whitespace-pre-wrap">{cur.answer}</div>
+              <div className="mt-4 rounded border border-surface-border bg-surface p-3 text-sm text-ink whitespace-pre-wrap">{cur.answer}</div>
               {terms.length > 0 && (
                 <div className="mt-3 text-sm">
                   <p className="text-ink-muted">Key terms in the model answer (a study aid, not a grade; different wording can still be right):</p>
                   <ul className="mt-1 flex flex-wrap gap-1.5">
-                    {cover.map((c) => <li key={c.term} className={`rounded-full px-2 py-0.5 font-mono text-xs ${c.hit ? "bg-success-dim text-success" : "bg-surface-soft text-ink-muted"}`}>{c.hit ? "✓ " : ""}{c.term}</li>)}
+                    {cover.map((c) => <li key={c.term} className={`rounded px-2 py-0.5 font-mono text-xs ${c.hit ? "bg-success-dim text-success" : "bg-surface-soft text-ink-muted"}`}>{c.hit ? "✓ " : ""}{c.term}</li>)}
                   </ul>
                 </div>
               )}
               <p className="mt-4 text-sm font-semibold text-ink">How did you do?</p>
               <div className="mt-1 flex flex-wrap gap-2">
-                <button type="button" className="rounded-lg bg-danger px-3 py-1.5 text-sm font-semibold text-white" onClick={() => rate("missed")}>Missed it</button>
-                <button type="button" className="rounded-lg bg-warn px-3 py-1.5 text-sm font-semibold text-white" onClick={() => rate("partly")}>Partly</button>
-                <button type="button" className="rounded-lg bg-success px-3 py-1.5 text-sm font-semibold text-white" onClick={() => rate("nailed")}>Nailed it</button>
+                <button type="button" className="rounded bg-danger px-3 py-1.5 text-sm font-semibold text-white" onClick={() => rate("missed")}>Missed it</button>
+                <button type="button" className="rounded bg-warn px-3 py-1.5 text-sm font-semibold text-white" onClick={() => rate("partly")}>Partly</button>
+                <button type="button" className="rounded bg-success px-3 py-1.5 text-sm font-semibold text-white" onClick={() => rate("nailed")}>Nailed it</button>
               </div>
             </>
           )}
@@ -372,7 +372,7 @@ function ShareLink() {
   const { enabled, profile } = useAuth();
   const [copied, setCopied] = useState(false);
   if (!enabled || !profile) return null;
-  if (!profile.public_profile) return <Link to="/account" className="self-center text-sm text-accent underline">Make your profile public to get a share link</Link>;
+  if (!profile.public_profile) return <Link to="/account" className="self-center text-sm text-ink underline">Make your profile public to get a share link</Link>;
   const url = `${SITE_URL}/profile?u=${encodeURIComponent(profile.username)}`;
   return (
     <button type="button" className={btn2} onClick={() => void navigator.clipboard?.writeText(url).then(() => setCopied(true))}>
@@ -428,7 +428,7 @@ export function PortfolioPage() {
       </div>
       {mounted && pf.sql.imported > 0 && <p className="mt-2 text-xs text-ink-faint">{pf.sql.imported} questions are marked solved from an imported history and aren't counted above.</p>}
 
-      <p className="mt-6 text-sm"><Link to="/portfolio/export" className="font-semibold text-accent hover:underline">Export your work</Link> <span className="text-ink-muted">· a ZIP or a private GitHub repository of your solutions and project write-ups</span></p>
+      <p className="mt-6 text-sm"><Link to="/portfolio/export" className="font-semibold text-ink hover:underline">Export your work</Link> <span className="text-ink-muted">· a ZIP or a private GitHub repository of your solutions and project write-ups</span></p>
       <h2 className="mt-8 font-display text-xl font-bold text-ink">Projects</h2>
       {mounted && pf.projects.length ? (
         <ul className="mt-2 space-y-2">
@@ -438,11 +438,11 @@ export function PortfolioPage() {
                 <Link to={`/projects-lab/${p.slug}`} className="font-semibold text-ink hover:underline">{p.title}</Link>
                 <span className="text-xs text-ink-muted">{p.status}{p.reviewerApproved ? " · reviewer approved" : ""} · {p.passed}/{p.automated} checks</span>
               </div>
-              {p.repo && <a href={p.repo} className="mt-1 block break-all text-sm text-accent underline" target="_blank" rel="noopener noreferrer nofollow">{p.repo}</a>}
+              {p.repo && <a href={p.repo} className="mt-1 block break-all text-sm text-ink underline" target="_blank" rel="noopener noreferrer nofollow">{p.repo}</a>}
             </li>
           ))}
         </ul>
-      ) : <div className="mt-2"><EmptyState icon={FolderGit2} title="No projects yet" action={<Link to="/projects-lab" className="text-sm font-medium text-accent hover:underline">Open the Projects Lab</Link>}>Projects you start appear here with their checks, repository link and reviewer approval.</EmptyState></div>}
+      ) : <div className="mt-2"><EmptyState icon={FolderGit2} title="No projects yet" action={<Link to="/projects-lab" className="text-sm font-medium text-ink hover:underline">Open the Projects Lab</Link>}>Projects you start appear here with their checks, repository link and reviewer approval.</EmptyState></div>}
 
       {mounted && <ResumeProjects />}
 
@@ -453,7 +453,7 @@ export function PortfolioPage() {
             {pf.topics.map((t) => (
               <li key={t.label} className="flex items-center gap-2">
                 <span className="w-40 shrink-0 truncate text-ink-muted">{t.label}</span>
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-soft" aria-hidden><span className="block h-full bg-accent" style={{ width: `${mounted && t.total ? (t.solved / t.total) * 100 : 0}%` }} /></span>
+                <span className="h-1.5 flex-1 overflow-hidden bg-surface-soft" aria-hidden><span className="block h-full bg-accent" style={{ width: `${mounted && t.total ? (t.solved / t.total) * 100 : 0}%` }} /></span>
                 <span className="w-12 text-right font-mono text-xs text-ink">{mounted ? t.solved : 0}/{t.total}</span>
               </li>
             ))}

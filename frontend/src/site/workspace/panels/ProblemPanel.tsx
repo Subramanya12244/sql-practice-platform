@@ -50,7 +50,7 @@ export function ProblemPanel({ exercise: ex, compact = false }: { exercise: Exer
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-muted">{ex.rubric.map((r, i) => <li key={i}>{r}</li>)}</ul>
         </div>
       )}
-      {ex.validation.kind === "none" && <p className="rounded-lg bg-surface-soft p-2 text-xs text-ink-muted">This exercise is not graded. Run it and compare with what you expect.</p>}
+      {ex.validation.kind === "none" && <p className="rounded bg-surface-soft p-2 text-xs text-ink-muted">This exercise is not graded. Run it and compare with what you expect.</p>}
     </div>
   );
 }

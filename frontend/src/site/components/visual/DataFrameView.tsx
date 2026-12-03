@@ -44,7 +44,7 @@ export function DataFrameView({ snap, before, caption, rowMarks, markHeader = "R
             {hasMarks && <th scope="col" className={`${cell} bg-surface-soft text-ink-faint`}>{markHeader}</th>}
             <th scope="col" className={`${cell} bg-surface-soft`}><span className="sr-only">index</span></th>
             {g.colLabels.map((c, i) => (
-              <th key={i} scope="col" className={`${cell} ${trans} bg-surface-soft font-semibold ${addedCols.has(c) ? "bg-accent-dim text-accent" : keyCols.includes(c) ? "bg-info-dim text-ink" : ""}`}>
+              <th key={i} scope="col" className={`${cell} ${trans} bg-surface-soft font-semibold ${addedCols.has(c) ? "bg-surface-soft text-ink" : keyCols.includes(c) ? "bg-info-dim text-ink" : ""}`}>
                 {c}{keyCols.includes(c) ? <span className="ml-1 text-[10px] font-normal text-ink-faint">key</span> : null}{addedCols.has(c) ? <span className="ml-1 text-[10px] font-normal">new</span> : null}
                 <span className="block text-[10px] font-normal text-ink-faint">{dt?.[i] ?? ""}{na[i] ? ` · ${na[i]} missing` : ""}</span>
               </th>
@@ -58,7 +58,7 @@ export function DataFrameView({ snap, before, caption, rowMarks, markHeader = "R
             return (
               <tr key={r} className={mark ? TONE[mark.tone] : ""}>
                 {hasMarks && <td className={`${cell} text-[10px] font-semibold uppercase tracking-wide ${mark ? TONE_TEXT[mark.tone] : ""}`}>{mark?.label ?? ""}</td>}
-                <th scope="row" className={`${cell} bg-surface-soft font-medium ${isNew ? "text-accent" : ""}`}>{g.rowLabels[r]}</th>
+                <th scope="row" className={`${cell} bg-surface-soft font-medium ${isNew ? "text-accent-muted" : ""}`}>{g.rowLabels[r]}</th>
                 {row.map((c, ci) => {
                   const ch = changed.has(`${r}:${ci}`);
                   return (

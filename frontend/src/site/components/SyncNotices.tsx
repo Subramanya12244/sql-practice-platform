@@ -38,7 +38,7 @@ export function SyncStatusLine({ className = "" }: { className?: string }) {
         <span><strong className="font-semibold">{d.label}.</strong> <span className="text-ink-muted">{d.detail}</span></span>
       </p>
       {s.state === "failed" && (
-        <button type="button" onClick={() => void syncQueue.flush()} className="mt-1 ml-5 text-xs font-semibold text-accent underline">Retry now</button>
+        <button type="button" onClick={() => void syncQueue.flush()} className="mt-1 ml-5 text-xs font-semibold text-ink underline underline-offset-2">Retry now</button>
       )}
     </div>
   );
@@ -52,7 +52,7 @@ export function SyncStatusTile() {
   return (
     <dd className={`mt-1 flex items-center justify-center gap-1 text-sm font-semibold ${d.tone === "bad" ? "text-warn" : d.tone === "busy" ? "text-ink-muted" : "text-success"}`}>
       <Icon className="h-4 w-4" aria-hidden /> {d.label}
-      {s.state === "failed" && <button type="button" onClick={() => void syncQueue.flush()} className="ml-1 text-xs font-semibold text-accent underline">Retry</button>}
+      {s.state === "failed" && <button type="button" onClick={() => void syncQueue.flush()} className="ml-1 text-xs font-semibold text-ink underline underline-offset-2">Retry</button>}
     </dd>
   );
 }
@@ -69,19 +69,19 @@ export function SyncNotices() {
         <Container className="pt-4">
           <div className="space-y-2">
             {n.storageFailed && (
-              <p role="alert" className="rounded-lg border border-warn/40 bg-warn-dim px-4 py-3 text-sm text-ink">
+              <p role="alert" className="rounded border border-warn/40 bg-warn-dim px-4 py-3 text-sm text-ink">
                 <strong>This browser is not saving your progress.</strong> Its storage is full or blocked (private windows often do this), so what you do now is lost when you close the tab. Free some space or leave private mode, and export your progress from Settings to be safe.
               </p>
             )}
             {n.newerVersion && (
-              <p role="alert" className="rounded-lg border border-warn/40 bg-warn-dim px-4 py-3 text-sm text-ink">
+              <p role="alert" className="rounded border border-warn/40 bg-warn-dim px-4 py-3 text-sm text-ink">
                 <strong>Your saved progress was made by a newer version of DataForge.</strong> To protect it, this browser will not save new progress over it, and a copy was kept. Reload to get the newer version, or sign in to use your account's copy.
               </p>
             )}
             {n.unreadable && (
-              <p role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-warn/40 bg-warn-dim px-4 py-3 text-sm text-ink">
+              <p role="status" className="flex flex-wrap items-center gap-3 rounded border border-warn/40 bg-warn-dim px-4 py-3 text-sm text-ink">
                 <span><strong>Your saved progress in this browser could not be read.</strong> The unreadable copy was kept{n.backupKey ? " in this browser" : ""} and you are starting fresh. If you are signed in, your account's copy comes back at the next sync.</span>
-                <button type="button" onClick={dismissProgressNotice} className="text-xs font-semibold text-accent underline">Dismiss</button>
+                <button type="button" onClick={dismissProgressNotice} className="text-xs font-semibold text-ink underline underline-offset-2">Dismiss</button>
               </p>
             )}
           </div>

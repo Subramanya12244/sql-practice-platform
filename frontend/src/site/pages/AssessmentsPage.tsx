@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Circle, ClipboardCheck, Loader2, Play, Save, Timer, Trophy, XCircle } from "lucide-react";
-import { Badge, Button, Card, Container, Difficulty, EmptyState, PageHeader, SegmentedProgress, Skeleton, StatCard } from "../components/ui";
+import { Badge, Button, Card, Container, Difficulty, EmptyState, PageHeader, SegmentedProgress, Skeleton } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { Markdown } from "../components/Markdown";
 import { Seo } from "../lib/seo";
 import { HelpTooltip } from "../help/HelpTooltip";
@@ -15,7 +16,7 @@ import { track } from "../lib/activity";
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 const ACTIVE = "sqlp.assess.active";
 const CODE = (attempt: string, item: string) => `sqlp.assess.${attempt}.${item}`;
-const INPUT = "max-w-full rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 const read = <T,>(k: string, f: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : f; } catch { return f; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
 
@@ -84,10 +85,10 @@ export function AssessmentsPage() {
     <Container wide className="pt-6">
       <Seo title="Assessments" description="Timed SQL and Python assessments graded by the server: no hints, hidden checks, results after submission." path="/assessments" noindex />
       {!active && <PageHeader eyebrow="Assessment mode" title="Assessments" intro="Timed, no hints and no answers until you submit. Your code runs in your browser; the server checks a fingerprint of the result against the expected one, so the expected output and reference solutions are never sent to your browser before you submit." />}
-      {err && <p role="alert" className="mb-4 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>}
+      {err && <p role="alert" className="mb-4 rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>}
       {!accountsEnabled ? <EmptyState icon={ClipboardCheck} title="Accounts are not enabled on this deployment">Assessments record attempts on the server.</EmptyState>
         : !ready ? <Skeleton className="h-64" />
-          : !session ? <EmptyState icon={ClipboardCheck} title="Sign in to take an assessment">Attempts and scores are recorded in your account. <Link to="/login?next=/assessments" className="text-accent hover:underline">Sign in</Link>, or practise without one in the <Link to="/mock-interview" className="text-accent hover:underline">mock interview</Link>.</EmptyState>
+          : !session ? <EmptyState icon={ClipboardCheck} title="Sign in to take an assessment">Attempts and scores are recorded in your account. <Link to="/login?next=/assessments" className="text-ink hover:underline">Sign in</Link>, or practise without one in the <Link to="/mock-interview" className="text-ink hover:underline">mock interview</Link>.</EmptyState>
             : active ? <Running a={active} onSubmit={submit} busy={busy} />
               : (
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -172,7 +173,7 @@ function Running({ a, onSubmit, busy }: { a: Started; onSubmit: (a: Started) => 
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-16 z-10 space-y-3 rounded-card border border-surface-border bg-surface-raised p-3 shadow-panel">
+      <div className="sticky top-16 z-10 space-y-3 rounded-card border border-surface-border bg-surface-raised p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-semibold text-ink">Assessment · <span className="font-normal text-ink-muted">Question {i + 1} of {a.items.length}</span></span>
           <span className="text-xs text-ink-muted">{Object.keys(saved).length} of {a.items.length} saved</span>
@@ -192,11 +193,11 @@ function Running({ a, onSubmit, busy }: { a: Started; onSubmit: (a: Started) => 
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <article key={item.id} className="min-w-0 animate-fade-in space-y-3">
-          <div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-surface-soft px-2 py-0.5 text-xs uppercase text-ink-muted">{item.kind}</span><h2 className="font-display text-xl font-bold text-ink">{item.title}</h2><Difficulty level={item.difficulty} /></div>
+          <div className="flex flex-wrap items-center gap-2"><span className="rounded bg-surface-soft px-2 py-0.5 text-xs uppercase text-ink-muted">{item.kind}</span><h2 className="font-display text-xl font-bold text-ink">{item.title}</h2><Difficulty level={item.difficulty} /></div>
           <Markdown source={item.problem} className="text-sm" />
-          {item.objective && <p className="rounded-lg border-l-2 border-accent bg-surface-raised px-3 py-2 text-sm text-ink"><strong>Return:</strong> <Markdown source={item.objective} className="inline" /></p>}
+          {item.objective && <p className="rounded border-l-2 border-ink bg-surface-raised px-3 py-2 text-sm text-ink"><strong>Return:</strong> <Markdown source={item.objective} className="inline" /></p>}
           {item.kind === "sql" && <p className="text-xs text-ink-muted">Runs on Northwind. {item.ordered ? "Row order is graded." : "Row order doesn't matter."} Column names must match the ones asked for.</p>}
-          {item.example && <pre className="overflow-x-auto rounded-lg bg-surface-overlay p-2 font-mono text-xs text-ink">{item.example}</pre>}
+          {item.example && <pre className="overflow-x-auto rounded bg-surface-overlay p-2 font-mono text-xs text-ink">{item.example}</pre>}
           {item.kind === "python" && <p className="text-xs text-ink-muted">Your function is called on {item.cases?.length ?? 0} hidden cases when you save.</p>}
         </article>
         <div className="min-w-0 space-y-3">
@@ -230,7 +231,7 @@ function Running({ a, onSubmit, busy }: { a: Started; onSubmit: (a: Started) => 
 function ResultView({ r }: { r: AttemptResult }) {
   return (
     <div className="mb-5 space-y-3">
-      <p className="flex items-center gap-2 font-semibold text-ink"><Trophy className="h-4 w-4 animate-pop text-accent" aria-hidden /> {r.score} of {r.total} correct · {Math.round((r.score / Math.max(1, r.total)) * 100)}%</p>
+      <p className="flex items-center gap-2 font-semibold text-ink"><Trophy className="h-4 w-4 animate-pop text-ink-muted" aria-hidden /> {r.score} of {r.total} correct · {Math.round((r.score / Math.max(1, r.total)) * 100)}%</p>
       <div className="stagger grid grid-cols-3 gap-2">
         <StatCard label="Score" value={`${Math.round((r.score / Math.max(1, r.total)) * 100)}%`} />
         <StatCard label="Correct" value={`${r.score}/${r.total}`} />

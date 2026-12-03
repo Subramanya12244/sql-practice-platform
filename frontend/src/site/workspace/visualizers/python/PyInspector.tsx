@@ -28,10 +28,10 @@ const Row = memo(function Row({ trace, name, idx, scopeLabel, typeName, change, 
       <td className="py-0.5 pr-2 align-top text-ink-muted">{scopeLabel}</td>
       <td className="py-0.5 align-top">
         <div className="flex flex-col items-start gap-0.5">
-          {change === "new" && <span className="rounded bg-accent-dim px-1 text-accent" data-testid="chip-new">new</span>}
+          {change === "new" && <span className="rounded bg-accent-dim px-1 text-accent-muted" data-testid="chip-new">new</span>}
           {change === "changed" && <span className="rounded bg-warn-dim px-1 text-ink" data-testid="chip-changed">was <code>{was}</code> <span aria-hidden>→</span> <code>{now}</code></span>}
           {next && (
-            <span className="rounded border border-dashed border-accent px-1 text-ink" data-testid="chip-next" title="What the line marked in the code sets, read from the next recorded step">
+            <span className="rounded border border-dashed border-ink px-1 text-ink" data-testid="chip-next" title="What the line marked in the code sets, read from the next recorded step">
               this line: {next === "new" ? "creates" : <><code>{nextWas}</code> <span aria-hidden>→</span></>} <code>{nextNow}</code>
             </span>
           )}

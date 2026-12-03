@@ -34,7 +34,7 @@ function DeckTabs({ deck }: { deck: string }) {
     <div className="mb-6 flex flex-wrap gap-1.5" role="tablist" aria-label="Deck">
       {DECKS.map((d) => (
         <button key={d.id} type="button" role="tab" aria-selected={deck === d.id} onClick={() => navigate(d.id === "questions" ? "/flashcards" : `/flashcards?deck=${d.id}`)}
-          className={`rounded-full px-3 py-1.5 text-sm ${deck === d.id ? "bg-accent text-white" : "border border-surface-border text-ink-muted hover:text-ink"}`}>
+          className={`rounded px-3 py-1.5 text-sm ${deck === d.id ? "bg-ink text-surface" : "border border-surface-border text-ink-muted hover:text-ink"}`}>
           {d.label}
         </button>
       ))}
@@ -82,25 +82,25 @@ function ConceptDeck({ deck }: { deck: string }) {
         <span className="text-ink-muted" aria-live="polite">{remaining.length} of {pool.length} left · {cards.length} cards in this deck</span>
       </div>
       {card ? (
-        <div className="rounded-card border border-surface-border bg-surface-raised p-6 shadow-panel">
-          <p className="text-xs text-ink-faint">From <Link to={`/notes/${card.note.slug}`} className="text-accent hover:underline">{card.note.title}</Link></p>
+        <div className="rounded-card border border-surface-border bg-surface-raised p-6">
+          <p className="text-xs text-ink-faint">From <Link to={`/notes/${card.note.slug}`} className="text-ink hover:underline">{card.note.title}</Link></p>
           <p className="mt-2 font-display text-xl font-bold text-ink">{card.front}</p>
           {flipped ? (
             <>
               <Markdown source={card.back} className="mt-4 text-sm" />
               <div className="mt-5 flex gap-3">
-                <button type="button" onClick={() => answer(false)} className="rounded-lg border border-surface-border px-4 py-2 text-sm text-ink">Needs revision</button>
-                <button type="button" onClick={() => answer(true)} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">I knew it</button>
+                <button type="button" onClick={() => answer(false)} className="rounded border border-surface-border px-4 py-2 text-sm text-ink">Needs revision</button>
+                <button type="button" onClick={() => answer(true)} className="rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface">I knew it</button>
               </div>
             </>
           ) : (
-            <button type="button" onClick={() => setFlipped(true)} className="mt-5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">Show answer</button>
+            <button type="button" onClick={() => setFlipped(true)} className="mt-5 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface">Show answer</button>
           )}
         </div>
       ) : (
         <div className="rounded-card border border-dashed border-surface-border p-10 text-center">
           <p className="font-semibold text-ink">{pool.length ? "Session complete." : cards.length ? "Nothing due right now." : "No cards in this deck yet."}</p>
-          {cards.length > 0 && <button type="button" onClick={() => { setOnlyDue(false); setDone(new Set()); }} className="mt-3 text-sm font-medium text-accent hover:underline">Review all cards</button>}
+          {cards.length > 0 && <button type="button" onClick={() => { setOnlyDue(false); setDone(new Set()); }} className="mt-3 text-sm font-medium text-ink underline underline-offset-2">Review all cards</button>}
         </div>
       )}
     </>
@@ -206,7 +206,7 @@ function QuestionFlashcards() {
             type="button"
             onClick={() => setMode(m)}
             aria-pressed={mode === m}
-            className={`rounded-lg px-3 py-2 text-sm ${mode === m ? "bg-accent-dim font-semibold text-accent" : "text-ink-muted hover:bg-hover/5"}`}
+            className={`rounded px-3 py-2 text-sm ${mode === m ? "bg-surface-soft font-semibold text-ink" : "text-ink-muted hover:bg-hover/5"}`}
           >
             {m === "due" ? "Due today" : m === "traps" ? "Traps only" : "All cards"}
           </button>
@@ -216,7 +216,7 @@ function QuestionFlashcards() {
           <select
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            className="rounded-lg border border-surface-border bg-surface-raised px-3 py-2 text-sm text-ink"
+            className="rounded border border-surface-border bg-surface-raised px-3 py-2 text-sm text-ink"
           >
             <option value="all">All topics</option>
             {data.topics.map((t) => <option key={t.slug} value={t.slug}>{t.label}</option>)}
@@ -234,7 +234,7 @@ function QuestionFlashcards() {
         <div className="rounded-card border border-dashed border-surface-border p-10 text-center">
           <p className="font-semibold text-ink">{deck.length ? "Session complete." : "Nothing due right now."}</p>
           <p className="mt-1 text-sm text-ink-muted">Come back tomorrow, or switch to “All cards”.</p>
-          <button type="button" onClick={() => setDone(new Set())} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+          <button type="button" onClick={() => setDone(new Set())} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline underline-offset-2">
             <RotateCcw className="h-4 w-4" aria-hidden /> Go through these again
           </button>
         </div>
@@ -314,20 +314,20 @@ function FlashCard({
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         {!flipped ? (
-          <button type="button" onClick={onFlip} className="rounded-xl bg-accent px-6 py-3 font-semibold text-white shadow-glow">
+          <button type="button" onClick={onFlip} className="rounded chamfer chamfer-sm bg-ink px-6 py-3 font-semibold text-surface">
             Show answer <kbd className="ml-2 rounded bg-white/20 px-1.5 text-xs">Space</kbd>
           </button>
         ) : (
           <>
-            <button type="button" onClick={() => onAnswer(false)} className="rounded-xl border border-danger/40 bg-danger-dim px-5 py-3 font-semibold text-danger">
+            <button type="button" onClick={() => onAnswer(false)} className="rounded border border-danger/40 bg-danger-dim px-5 py-3 font-semibold text-danger">
               Again <kbd className="ml-1 text-xs opacity-70">1</kbd>
             </button>
-            <button type="button" onClick={() => onAnswer(true)} className="rounded-xl border border-success/40 bg-success-dim px-5 py-3 font-semibold text-success">
+            <button type="button" onClick={() => onAnswer(true)} className="rounded border border-success/40 bg-success-dim px-5 py-3 font-semibold text-success">
               Got it <kbd className="ml-1 text-xs opacity-70">2</kbd>
             </button>
           </>
         )}
-        <Link to={`/questions/${card.slug}`} className="text-sm text-accent hover:underline">Practice this question</Link>
+        <Link to={`/questions/${card.slug}`} className="text-sm text-ink hover:underline">Practice this question</Link>
       </div>
     </div>
   );

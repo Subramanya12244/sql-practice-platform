@@ -4,6 +4,7 @@ import { Briefcase, CheckCircle2 } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
 import { Container, Difficulty, PageHeader, Skeleton } from "../components/ui";
+import { LinkRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { useProgress } from "../lib/progress";
 import { registerDataset } from "../lib/browserDb";
@@ -43,20 +44,10 @@ export function ScenariosPage() {
         return (
           <section key={d.id} data-help="scenarios-dataset" className="mb-8" aria-labelledby={`ds-${d.id}`}>
             <h2 id={`ds-${d.id}`} className="font-display text-xl font-bold text-ink">{d.title}</h2>
-            <p className="text-sm text-ink-muted">{d.description} <Link to={`/playground?db=${d.id}`} className="text-accent hover:underline">Explore it →</Link></p>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.map((s) => (
-                <li key={s.slug}>
-                  <Link to={`/scenarios/${s.slug}`} className="flex h-full flex-col rounded-card border border-surface-border bg-surface-raised p-4 hover:border-accent/40">
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{s.title}</span>
-                      {progress.lessons?.[key(s.slug)] ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-label="Completed" /> : <Difficulty level={s.difficulty} />}
-                    </span>
-                    <span className="mt-1 text-sm text-ink-muted">{s.description}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <p className="text-sm text-ink-muted">{d.description} <Link to={`/playground?db=${d.id}`} className="text-ink hover:underline">Explore it →</Link></p>
+            <LinkRows className="mt-3" noun="scenario" items={group.map((s) => ({ key: s.slug, to: `/scenarios/${s.slug}`, title: s.title, note: s.description,
+              meta: progress.lessons?.[key(s.slug)] ? <span className="font-semibold text-success"><span aria-hidden>✓ </span>Completed</span> : <Difficulty level={s.difficulty} /> }))}
+              renderLink={(it, cls) => <Link to={it.to} className={cls}>{it.title}</Link>} />
           </section>
         );
       })}
@@ -121,7 +112,7 @@ export function ScenarioPage() {
               <Markdown source={sec.body} className="mt-1 text-sm" />
             </section>
           ))}
-          {ds && <p className="text-sm"><Link to={`/playground?db=${ds.id}`} className="text-accent hover:underline">Explore the {ds.title} schema in the playground →</Link></p>}
+          {ds && <p className="text-sm"><Link to={`/playground?db=${ds.id}`} className="text-ink hover:underline">Explore the {ds.title} schema in the playground →</Link></p>}
 
           {completed ? (
             <div className="space-y-5 rounded-card border border-success/30 bg-success-dim/40 p-4">
@@ -150,7 +141,7 @@ export function ScenarioPage() {
             </details>
           )}
           {noteLinks.length > 0 && (
-            <p className="text-sm text-ink-muted">Related notes: {noteLinks.map((n, i) => <span key={n.slug}><Link to={`/notes/${n.slug}`} className="text-accent hover:underline">{n.title}</Link>{i < noteLinks.length - 1 ? ", " : ""}</span>)}</p>
+            <p className="text-sm text-ink-muted">Related notes: {noteLinks.map((n, i) => <span key={n.slug}><Link to={`/notes/${n.slug}`} className="text-ink hover:underline">{n.title}</Link>{i < noteLinks.length - 1 ? ", " : ""}</span>)}</p>
           )}
           <LinkedExerciseList items={exercisesForScenario(s.slug)} label="Practise the concept first" testId="scenario-practice" />
         </article>
@@ -165,7 +156,7 @@ export function ScenarioPage() {
           ) : <Skeleton className="h-[580px]" />}
           {lastSql && (
             <div className="mt-3 rounded-card border border-surface-border bg-surface-raised p-3">
-              <button type="button" onClick={() => setVizSql(lastSql)} className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Visualize my query</button>
+              <button type="button" onClick={() => setVizSql(lastSql)} className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Visualize my query</button>
               {vizSql && <div className="mt-3"><VizView key={vizSql} sql={vizSql} dataset={s.dataset} onDone={(sum) => addSession(`s:${s.slug}`, { sql: vizSql, attempt: 0, dataset: s.dataset, ...sum })} /></div>}
             </div>
           )}

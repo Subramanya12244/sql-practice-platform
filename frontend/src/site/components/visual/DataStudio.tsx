@@ -12,10 +12,10 @@ import type { ExerciseDef, FeedbackItem, RunOutcome, VisualModel } from "../../w
 
 const CodeEditor = lazy(() => import("../CodeEditor"));
 
-const chip = "rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-ink";
-const btnPrimary = "inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
-const btnGhost = "rounded-lg border border-surface-border px-3 py-2 text-sm font-medium text-ink-muted hover:text-ink disabled:opacity-50";
-const box = "rounded-lg border border-surface-border p-2";
+const chip = "rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink aria-pressed:border-ink aria-pressed:text-ink";
+const btnPrimary = "inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface disabled:opacity-50";
+const btnGhost = "rounded border border-surface-border px-3 py-2 text-sm font-medium text-ink-muted hover:text-ink disabled:opacity-50";
+const box = "rounded border border-surface-border p-2";
 
 const DEFAULT_PRESET = DATA_PRESETS.find((p) => p.id === "pd-select-filter")!;
 const LEGACY_TARGETS = new Set(LEGACY_DATA_PRESETS.map((l) => l.presetId));
@@ -43,7 +43,7 @@ function SourceList({ code, line }: { code: string; line: number }) {
   const ref = useRef<HTMLLIElement | null>(null);
   useEffect(() => { ref.current?.scrollIntoView?.({ block: "nearest" }); }, [line]);
   return (
-    <ol className="max-h-56 overflow-auto rounded-lg border border-surface-border bg-surface-soft py-1 font-mono text-xs" aria-label="Source code">
+    <ol className="max-h-56 overflow-auto rounded border border-surface-border bg-surface-soft py-1 font-mono text-xs" aria-label="Source code">
       {code.split("\n").map((l, n) => (
         <li key={n} ref={n + 1 === line ? ref : undefined} aria-current={n + 1 === line ? "step" : undefined} className={`flex gap-2 px-2 ${n + 1 === line ? "bg-accent-dim text-ink" : "text-ink-muted"}`}>
           <span className="w-6 shrink-0 select-none text-right text-ink-faint">{n + 1}</span>
@@ -76,7 +76,7 @@ function Outcome({ s }: { s: Shown }) {
   return (
     <section aria-label="Run output" className="space-y-2">
       {o.status === "ok" ? <p className="text-xs text-ink-muted" role="status">The program ran in {Math.round(o.durationMs)} ms.</p> : (
-        <p role="alert" className="rounded-lg border border-danger/40 bg-danger-dim p-2 text-sm text-ink">{o.status === "timeout" ? "The program took too long, so it was stopped." : o.status === "stopped" ? "Stopped." : `The program stopped with ${o.error?.message ?? "an error"}${o.error?.line ? ` (line ${o.error.line})` : ""}.`}</p>
+        <p role="alert" className="rounded border border-danger/40 bg-danger-dim p-2 text-sm text-ink">{o.status === "timeout" ? "The program took too long, so it was stopped." : o.status === "stopped" ? "Stopped." : `The program stopped with ${o.error?.message ?? "an error"}${o.error?.line ? ` (line ${o.error.line})` : ""}.`}</p>
       )}
       {o.stdout ? <div className={box}><p className="mb-1 text-xs font-semibold uppercase tracking-wider text-ink-faint">Printed output</p><pre className="whitespace-pre-wrap font-mono text-xs text-ink">{o.stdout}</pre></div> : null}
       {t && <div className="overflow-x-auto"><table className="border-collapse text-left" aria-label="Last table the program produced">
@@ -197,14 +197,14 @@ export function DataStudio({ presetParam, run }: { presetParam?: string; run?: {
         </div>
 
         {current && <Outcome s={current} />}
-        {current?.visual && !model && current.message && <p role="status" className="rounded-lg bg-surface-soft p-3 text-sm text-ink-muted">{current.message}</p>}
+        {current?.visual && !model && current.message && <p role="status" className="rounded bg-surface-soft p-3 text-sm text-ink-muted">{current.message}</p>}
         {current && !current.visual && current.outcome.status !== "stopped" && <p className="text-xs text-ink-faint">Press Explain visually to step through each operation of this run.</p>}
 
         {model && data && (
           <div className="space-y-3">
             <div role="tablist" aria-label="View" className="flex gap-1 text-xs">
               {([["tables", "Tables and arrays"], ["final", "Final variables"]] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full px-2.5 py-1 font-medium ${tab === id ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>
+                <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded px-2.5 py-1 font-medium ${tab === id ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>
               ))}
               <span className="ml-auto self-center"><ProvenanceBadge p={model.provenance} /></span>
             </div>
@@ -226,7 +226,7 @@ export function DataStudio({ presetParam, run }: { presetParam?: string; run?: {
       </section>
 
       {limitations.length > 0 && (
-        <details className="rounded-lg border border-surface-border p-2 text-xs text-ink-muted">
+        <details className="rounded border border-surface-border p-2 text-xs text-ink-muted">
           <summary className="cursor-pointer font-medium text-ink">Not supported here</summary>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">{limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
         </details>

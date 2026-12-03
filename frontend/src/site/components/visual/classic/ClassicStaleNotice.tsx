@@ -14,7 +14,7 @@ const LABEL: Record<VizStatus, string> = { current: "Current", "last-successful"
 
 export function ClassicStaleNotice({ status, reason }: { status: VizStatus; reason: VizReason }) {
   return (
-    <p role="status" data-testid="classic-stale-notice" data-status={status} data-reason={reason} className={`rounded-lg border px-3 py-2 text-sm text-ink ${TONE[status]}`}>
+    <p role="status" data-testid="classic-stale-notice" data-status={status} data-reason={reason} className={`rounded border px-3 py-2 text-sm text-ink ${TONE[status]}`}>
       <strong className="font-semibold">{LABEL[status]}.</strong> {vizNoticeText(status, reason)}
     </p>
   );

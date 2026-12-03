@@ -76,7 +76,7 @@ export function HintLadder({ q, notes = [] }: { q: Question; notes?: NoteMeta[] 
             <p className="mt-1 text-ink-muted">This question practices <strong className="text-ink">{q.concepts.slice(0, 4).join(", ") || q.topicLabel}</strong>.</p>
             {notes.length > 0 && (
               <ul className="mt-1 space-y-0.5">
-                {notes.map((n) => <li key={n.slug}><Link to={`/notes/${n.slug}`} className="text-accent hover:underline">{n.title}</Link> — <span className="text-ink-muted">{n.description}</span></li>)}
+                {notes.map((n) => <li key={n.slug}><Link to={`/notes/${n.slug}`} className="text-ink hover:underline">{n.title}</Link> — <span className="text-ink-muted">{n.description}</span></li>)}
               </ul>
             )}
           </li>
@@ -96,7 +96,7 @@ export function HintLadder({ q, notes = [] }: { q: Question; notes?: NoteMeta[] 
               {steps.slice(0, stepsShown).map((s, i) => <li key={i}><InlineMarkdown source={s} /></li>)}
             </ol>
             {stepsShown < steps.length && level === 3 && (
-              <button type="button" onClick={() => setStepsShown((n) => n + 1)} className="mt-1 text-xs font-medium text-accent hover:underline">Next hint →</button>
+              <button type="button" onClick={() => setStepsShown((n) => n + 1)} className="mt-1 text-xs font-medium text-ink underline underline-offset-2">Next hint →</button>
             )}
           </li>
         )}
@@ -121,7 +121,7 @@ export function HintLadder({ q, notes = [] }: { q: Question; notes?: NoteMeta[] 
         <button
           type="button"
           onClick={() => (level === 3 && stepsShown < steps.length ? setStepsShown(steps.length) : open(next))}
-          className="mt-3 rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink"
+          className="mt-3 rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink"
         >
           {level === 0 ? "Show level 1: concept" : `Show level ${next}: ${LEVELS[next - 1].label.toLowerCase()}`}
         </button>

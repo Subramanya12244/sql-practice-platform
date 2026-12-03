@@ -90,7 +90,7 @@ export function AdminUserDetail({ userId, username, onClose, range }: { userId: 
   const title = (slug: string) => data.projects?.find((p) => p.slug === slug)?.title ?? slug;
 
   return (
-    <section aria-label={`Learner ${username}`} className="mt-4 rounded-card border border-accent/40 bg-surface-raised p-4 shadow-panel">
+    <section aria-label={`Learner ${username}`} className="mt-4 rounded-card border border-[color:var(--color-border-strong)] bg-surface-raised p-4">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="font-display text-lg font-bold text-ink">{username}</h3>
         <button type="button" onClick={onClose} aria-label="Close learner details" className="text-ink-muted hover:text-ink"><X className="h-4 w-4" /></button>
@@ -100,7 +100,7 @@ export function AdminUserDetail({ userId, username, onClose, range }: { userId: 
         <>
           <dl className="mt-3 grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
             {[["Solved", `${s.solved}/${data.index.length}`], ["Attempts", s.attempts], ["Solutions viewed", s.revealed], ["Mocks", d.mocks.length], ["Submissions", d.submissions.length]].map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-surface p-2"><dt className="text-xs text-ink-faint">{k}</dt><dd className="font-display text-lg font-bold text-ink">{v}</dd></div>
+              <div key={k} className="rounded bg-surface p-2"><dt className="text-xs text-ink-faint">{k}</dt><dd className="font-display text-lg font-bold text-ink">{v}</dd></div>
             ))}
           </dl>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -110,7 +110,7 @@ export function AdminUserDetail({ userId, username, onClose, range }: { userId: 
                 {s.topics.map((t) => (
                   <li key={t.label} className="flex items-center gap-2">
                     <span className="w-36 shrink-0 truncate text-ink-muted">{t.label}</span>
-                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-soft" aria-hidden><span className="block h-full bg-accent" style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%` }} /></span>
+                    <span className="h-1.5 flex-1 overflow-hidden bg-surface-soft" aria-hidden><span className="block h-full bg-accent" style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%` }} /></span>
                     <span className="w-12 text-right font-mono text-xs text-ink">{t.solved}/{t.total}</span>
                   </li>
                 ))}

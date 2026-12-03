@@ -89,7 +89,7 @@ function RuleForm({ schema, onAdd }: { schema: SchemaTable[]; onAdd: (r: Rule) =
         {type === "reconciliation" && <label><span className="block text-xs text-ink-faint">Compare columns (comma-separated)</span><input className={sel} onChange={(e) => setExtra({ compare: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} /></label>}
         {type === "schema" && <label className="min-w-[240px] flex-1"><span className="block text-xs text-ink-faint">Expected columns (comma-separated)</span><input className={`${sel} w-full`} defaultValue={cols.map((c) => c.name).join(", ")} onChange={(e) => setExtra({ expectedColumns: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} /></label>}
         {type === "business_rule" && <label className="min-w-[240px] flex-1"><span className="block text-xs text-ink-faint">Every row must satisfy (SQL expression)</span><input className={`${sel} w-full font-mono`} placeholder="amount >= 0 AND status <> 'unknown'" onChange={(e) => setExtra({ condition: e.target.value })} /></label>}
-        <button type="button" onClick={add} className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 font-semibold text-white"><Plus className="h-4 w-4" aria-hidden /> Add rule</button>
+        <button type="button" onClick={add} className="inline-flex items-center gap-1 rounded chamfer chamfer-sm bg-ink px-3 py-1.5 font-semibold text-surface"><Plus className="h-4 w-4" aria-hidden /> Add rule</button>
       </div>
       {err.length > 0 && <ul role="alert" className="list-disc pl-5 text-danger">{err.map((e) => <li key={e}>{e}</li>)}</ul>}
     </div>
@@ -199,7 +199,7 @@ export function DataQualityPage() {
           </select>
         </label>
         <span className="text-sm text-ink-muted">{ds.description}</span>
-        <Link to="/data-generator" className="ml-auto rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Generate a messy dataset →</Link>
+        <Link to="/data-generator" className="ml-auto rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Generate a messy dataset →</Link>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -207,8 +207,8 @@ export function DataQualityPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="dq-rules" className="font-display text-xl font-bold text-ink">Rules ({rules.length})</h2>
             <span className="flex gap-2">
-              <button type="button" onClick={() => persist(suggestRules(schema))} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink"><Wand2 className="h-4 w-4" aria-hidden /> Suggest from schema</button>
-              <button type="button" onClick={runAll} disabled={busy || !rules.length} className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60">
+              <button type="button" onClick={() => persist(suggestRules(schema))} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink"><Wand2 className="h-4 w-4" aria-hidden /> Suggest from schema</button>
+              <button type="button" onClick={runAll} disabled={busy || !rules.length} className="inline-flex items-center gap-1 rounded chamfer chamfer-sm bg-ink px-3 py-1.5 text-sm font-semibold text-surface disabled:opacity-60">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />} Run all rules
               </button>
             </span>
@@ -218,7 +218,7 @@ export function DataQualityPage() {
             {rules.map((r) => {
               const res = results?.find((x) => x.ruleId === r.id);
               return (
-                <li key={r.id} className="flex items-center gap-2 rounded-lg border border-surface-border px-3 py-2">
+                <li key={r.id} className="flex items-center gap-2 rounded border border-surface-border px-3 py-2">
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${!res ? "bg-surface-soft" : res.status === "pass" ? "bg-success" : res.status === "fail" ? "bg-danger" : "bg-warn"}`} aria-hidden />
                   <span className="min-w-0 flex-1 truncate text-ink">{r.name}{r.suggested && <span className="ml-1 text-xs text-ink-faint">(suggested)</span>}</span>
                   <span className="shrink-0 text-xs text-ink-faint">{RULE_LABELS[r.type]}</span>
@@ -238,7 +238,7 @@ export function DataQualityPage() {
               {totals.passedRules + totals.failedRules > 0 && (
                 <div>
                   <div className="mb-1 flex justify-between text-xs text-ink-muted"><span>{totals.passedRules} rules pass</span><span>{totals.failedRules} fail</span></div>
-                  <div className="flex h-2.5 overflow-hidden rounded-full bg-surface-soft" role="img" aria-label={`${totals.passedRules} rules pass, ${totals.failedRules} fail`}>
+                  <div className="flex h-2.5 overflow-hidden bg-surface-soft" role="img" aria-label={`${totals.passedRules} rules pass, ${totals.failedRules} fail`}>
                     <div className="bg-success" style={{ width: `${(100 * totals.passedRules) / (totals.passedRules + totals.failedRules)}%` }} />
                     <div className="bg-danger" style={{ width: `${(100 * totals.failedRules) / (totals.passedRules + totals.failedRules)}%` }} />
                   </div>
@@ -254,12 +254,12 @@ export function DataQualityPage() {
               </div>
               <p className="flex items-start gap-1.5 text-xs text-ink-muted"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> Score = the average pass rate across rules: each row-level rule counts (checked − failed) ÷ checked; schema and row-count rules count 1 (pass) or 0 (fail). Rules with errors are left out. "Records checked" adds up per rule, so a row checked by three rules counts three times.</p>
               <div className="flex flex-wrap gap-2 text-sm">
-                <button type="button" onClick={() => download(`dq-${id}.csv`, toCsv(["rule", "type", "table", "status", "checked", "failed", "message"], report()!.map((r) => Object.values(r))), "text/csv")} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5"><Download className="h-4 w-4" aria-hidden /> Report CSV</button>
-                <button type="button" onClick={() => download(`dq-${id}.json`, JSON.stringify({ dataset: id, at: new Date().toISOString(), score: totals.score, rules: report() }, null, 2), "application/json")} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5"><Download className="h-4 w-4" aria-hidden /> Report JSON</button>
+                <button type="button" onClick={() => download(`dq-${id}.csv`, toCsv(["rule", "type", "table", "status", "checked", "failed", "message"], report()!.map((r) => Object.values(r))), "text/csv")} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5"><Download className="h-4 w-4" aria-hidden /> Report CSV</button>
+                <button type="button" onClick={() => download(`dq-${id}.json`, JSON.stringify({ dataset: id, at: new Date().toISOString(), score: totals.score, rules: report() }, null, 2), "application/json")} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5"><Download className="h-4 w-4" aria-hidden /> Report JSON</button>
               </div>
               <ul className="space-y-2">
                 {results!.map((r) => (
-                  <li key={r.ruleId} className="rounded-lg border border-surface-border p-3 text-sm">
+                  <li key={r.ruleId} className="rounded border border-surface-border p-3 text-sm">
                     <button type="button" className="flex w-full items-center gap-2 text-left" onClick={() => setOpen(open === r.ruleId ? null : r.ruleId)} aria-expanded={open === r.ruleId}>
                       <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${r.status === "pass" ? "bg-success-dim text-success" : r.status === "fail" ? "bg-danger-dim text-danger" : "bg-warn-dim text-warn"}`}>{r.status}</span>
                       <span className="min-w-0 flex-1 truncate text-ink">{r.name}</span>
@@ -268,7 +268,7 @@ export function DataQualityPage() {
                     {open === r.ruleId && (
                       <div className="mt-2 space-y-2">
                         {r.sample && r.sample.rows.length > 0 && <SampleTable caption={r.type === "row_count" ? "Counts" : `Failing records (first ${r.sample.rows.length})`} columns={r.sample.columns} rows={r.sample.rows} />}
-                        {r.status === "fail" && r.sample && <button type="button" className="text-xs text-accent underline" onClick={() => download(`dq-${r.table}-${r.type}-failed.csv`, toCsv(r.sample!.columns, r.sample!.rows), "text/csv")}>Download failing records (sample)</button>}
+                        {r.status === "fail" && r.sample && <button type="button" className="text-xs text-ink underline underline-offset-2" onClick={() => download(`dq-${r.table}-${r.type}-failed.csv`, toCsv(r.sample!.columns, r.sample!.rows), "text/csv")}>Download failing records (sample)</button>}
                         {r.sql && <pre className="overflow-x-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink-muted">{r.sql}</pre>}
                       </div>
                     )}
@@ -286,7 +286,7 @@ export function DataQualityPage() {
                   <li key={r.id} className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-mono text-ink">{r.score === null ? "—" : `${r.score}%`}</span>
                     <span className="text-ink-muted">{new Date(r.at).toLocaleString()} · {r.results.length} rules</span>
-                    {runs[i + 1] && <button type="button" className="ml-auto text-accent underline" onClick={() => setCmp([runs[i + 1].id, r.id])}>Compare with previous</button>}
+                    {runs[i + 1] && <button type="button" className="ml-auto text-ink underline underline-offset-2" onClick={() => setCmp([runs[i + 1].id, r.id])}>Compare with previous</button>}
                   </li>
                 ))}
               </ul>

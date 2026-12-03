@@ -25,7 +25,7 @@ export function usePracticeState(): (id: string) => PracticeState {
   return useMemo(() => (id: string) => practiceState(id, progress, stats), [progress, stats]);
 }
 
-const row = "group flex items-center justify-between gap-3 rounded-lg border border-surface-border px-3 py-2 text-sm transition-colors duration-fast hover:border-accent/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
+const row = "group flex items-center justify-between gap-3 border-b border-surface-border px-1 py-2 text-sm transition-colors duration-fast hover:bg-hover/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink";
 
 function StateIcon({ state }: { state: PracticeState }) {
   const cls = "h-4 w-4 shrink-0";
@@ -38,7 +38,7 @@ function StateIcon({ state }: { state: PracticeState }) {
 }
 
 function DomainChip({ domain }: { domain: PracticeItem["domain"] }) {
-  return <span className="rounded-full bg-surface-soft px-2 py-0.5 text-[11px] font-medium text-ink-muted">{DOMAIN_LABEL[domain]}</span>;
+  return <span className="font-mono text-[11px] text-ink-muted">{DOMAIN_LABEL[domain]}</span>;
 }
 
 const intro = "Write and run your own code, see what it does step by step, and check the answer. Opening an exercise never marks it done.";
@@ -52,7 +52,7 @@ export function WorkspacePracticeBlock({ items, headingId = "workspace-heading" 
   return (
     <div data-testid="workspace-practice"><Card as="section" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 id={headingId} className="flex items-center gap-2 font-display text-h3 text-ink"><PanelsTopLeft className="h-5 w-5 text-accent" aria-hidden /> Practise in the workspace</h2>
+        <h2 id={headingId} className="flex items-center gap-2 font-display text-h3 text-ink"><PanelsTopLeft className="h-5 w-5 text-ink-muted" aria-hidden /> Practise in the workspace</h2>
         {mounted && <span className="text-xs tabular-nums text-ink-muted" data-testid="workspace-practice-count">{solved} of {items.length} solved</span>}
       </div>
       <p className="mt-1 text-sm text-ink-muted">{intro}</p>
@@ -60,7 +60,7 @@ export function WorkspacePracticeBlock({ items, headingId = "workspace-heading" 
         {items.map((i) => (
           <li key={i.id}>
             <Link to={workspaceUrl(i.id)} className={row} data-testid="workspace-exercise-link" data-exercise-id={i.id}>
-              <span className="flex min-w-0 items-center gap-2"><StateIcon state={stateOf(i.id)} /><span className="truncate font-medium text-ink group-hover:text-accent">{i.title}</span></span>
+              <span className="flex min-w-0 items-center gap-2"><StateIcon state={stateOf(i.id)} /><span className="truncate font-medium text-ink group-hover:underline">{i.title}</span></span>
               <span className="flex shrink-0 items-center gap-2 text-xs text-ink-faint"><DomainChip domain={i.domain} />{i.difficulty}</span>
             </Link>
           </li>
@@ -84,14 +84,14 @@ export function LinkedExerciseList({ items, label = "Open a practice exercise", 
   const stateOf = usePracticeState();
   if (items.length === 0) return null;
   return (
-    <details className="mt-3 rounded-lg border border-surface-border bg-surface-soft/50 px-3 py-2 text-sm" data-testid={testId}>
-      <summary className="flex cursor-pointer items-center gap-2 py-1 font-medium text-ink"><PanelsTopLeft className="h-4 w-4 text-accent" aria-hidden /> {label} <span className="text-xs font-normal text-ink-faint">({items.length})</span></summary>
+    <details className="mt-3 border-y border-surface-border px-1 py-2 text-sm" data-testid={testId}>
+      <summary className="flex cursor-pointer items-center gap-2 py-1 font-medium text-ink"><PanelsTopLeft className="h-4 w-4 text-ink-muted" aria-hidden /> {label} <span className="text-xs font-normal text-ink-faint">({items.length})</span></summary>
       <p className="mt-1 text-xs text-ink-muted">These exercises practise the same idea. They open in the exercise workspace and do not change this task or its status.</p>
       <ul className="mt-2 space-y-1.5">
         {items.map((e) => (
           <li key={e.id}>
             <Link to={workspaceUrl(e.id)} className={row} data-testid="workspace-exercise-link" data-exercise-id={e.id}>
-              <span className="flex min-w-0 items-start gap-2"><span className="mt-0.5 flex items-center gap-2"><StateIcon state={stateOf(e.id)} /></span><span className="min-w-0"><span className="block truncate font-medium text-ink group-hover:text-accent">{e.title}</span><span className="block text-xs text-ink-muted">{e.why}</span></span></span>
+              <span className="flex min-w-0 items-start gap-2"><span className="mt-0.5 flex items-center gap-2"><StateIcon state={stateOf(e.id)} /></span><span className="min-w-0"><span className="block truncate font-medium text-ink group-hover:underline">{e.title}</span><span className="block text-xs text-ink-muted">{e.why}</span></span></span>
               <span className="shrink-0 text-xs text-ink-faint">{domainLabelOf(e.id)}</span>
             </Link>
           </li>
@@ -108,8 +108,8 @@ export function PathWorkspaceStep({ days, daily }: { days: DayMeta[]; daily: Dai
   return (
     <Link to={workspaceUrl(step.id)} className={`${row} mb-3`} data-testid="path-workspace-step" data-exercise-id={step.id}>
       <span className="min-w-0">
-        <span className="block text-xs font-semibold uppercase tracking-wider text-accent">Next exercise to solve in the workspace</span>
-        <span className="block truncate font-medium text-ink group-hover:text-accent">Day {step.day}: {step.lessonTitle}</span>
+        <span className="block font-mono text-xs uppercase tracking-wider text-ink-muted">Next exercise to solve in the workspace</span>
+        <span className="block truncate font-medium text-ink group-hover:underline">Day {step.day}: {step.lessonTitle}</span>
         <span className="block text-xs text-ink-muted">{step.label} · {DOMAIN_LABEL[step.domain]}</span>
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
@@ -125,7 +125,7 @@ export function NextQuestionLink({ questions, className = "" }: { questions: { s
   if (!next) return null;
   return (
     <p className={`text-sm text-ink-muted ${className}`} data-testid="next-question-workspace">
-      <Link to={workspaceUrl(sqlId(next.slug))} className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline" data-testid="workspace-exercise-link" data-exercise-id={sqlId(next.slug)}>
+      <Link to={workspaceUrl(sqlId(next.slug))} className="inline-flex items-center gap-1.5 font-semibold text-ink underline underline-offset-2 hover:no-underline" data-testid="workspace-exercise-link" data-exercise-id={sqlId(next.slug)}>
         <PanelsTopLeft className="h-4 w-4" aria-hidden /> {allSolved ? "Practise again in the workspace" : "Practise the next unsolved question in the workspace"}
       </Link>{" "}
       <span className="text-ink-faint">{next.title}</span>

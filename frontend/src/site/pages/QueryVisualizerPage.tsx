@@ -75,7 +75,7 @@ export function QueryVisualizerPage() {
       <VisualHelp id="sql" className="mb-3" />
       <div className="mb-3 flex flex-wrap gap-2">
         {PRESETS.map((p) => (
-          <button key={p.label} type="button" onClick={() => setSql(p.sql)} className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">{p.label}</button>
+          <button key={p.label} type="button" onClick={() => setSql(p.sql)} className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">{p.label}</button>
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
@@ -85,10 +85,10 @@ export function QueryVisualizerPage() {
               <CodeEditor value={sql} onChange={(v) => { setSql(v); setFmtError(null); }} onRun={() => setRan(sql)} height={260} label="Query to visualize" />
             </Suspense>
           ) : <Skeleton className="h-[260px]" />}
-          <button type="button" onClick={() => setRan(sql)} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">
+          <button type="button" onClick={() => setRan(sql)} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface">
             <Play className="h-4 w-4" aria-hidden /> Visualize
           </button>
-          <button type="button" onClick={() => void format()} className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-surface-border px-3 py-2 text-sm font-medium text-ink-muted hover:border-accent/40 hover:text-ink">
+          <button type="button" onClick={() => void format()} className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 rounded border border-surface-border px-3 py-2 text-sm font-medium text-ink-muted hover:border-ink/45 hover:text-ink">
             <AlignLeft className="h-4 w-4" aria-hidden /> Format SQL
           </button>
           {fmtError && <p role="alert" className="text-xs text-danger" data-testid="format-error">Could not format: {fmtError}</p>}

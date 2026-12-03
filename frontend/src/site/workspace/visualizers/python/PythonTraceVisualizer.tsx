@@ -10,8 +10,8 @@ import { gapAfter, gapBefore, gapLabel, gapSummary, jumpTargets, num, stepPositi
 import { availableMoves } from "../../../lib/visual/pyStepper";
 import { BranchPanel, DiagnosisCard, StepControls, useStepNote } from "../../../components/visual/PyTracePanels";
 
-const btn = "rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
-const card = "rounded-lg border border-surface-border p-2";
+const btn = "rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
+const card = "rounded border border-surface-border p-2";
 const label = "mb-1 text-xs font-semibold uppercase tracking-wider text-ink-faint";
 
 /** Frame call arguments: the variables of that frame at the call event that created it (recorded, never inferred). */
@@ -52,7 +52,7 @@ const SourcePane = memo(function SourcePane({ code, line, prev, next, counts, ex
     ol.scrollTo?.({ top, behavior: smooth ? "smooth" : "auto" });
   }, [line, smooth]);
   return (
-    <ol ref={list} className="max-h-72 overflow-auto rounded-lg border border-surface-border bg-surface-soft py-1 font-mono text-xs" aria-label="Source code">
+    <ol ref={list} className="max-h-72 overflow-auto rounded border border-surface-border bg-surface-soft py-1 font-mono text-xs" aria-label="Source code">
       {code.split("\n").map((text, n) => {
         const ln = n + 1;
         const current = ln === line;
@@ -123,7 +123,7 @@ export function PythonTraceVisualizer({ model, step, onStepChange, reducedMotion
       <p className="text-[11px] text-ink-faint">Marked lines: <strong>now</strong> is about to run, <strong>prev</strong> ran just before, <strong>next</strong> runs after a plain step.</p>
 
       {trace.truncated && (
-        <div role="note" className="rounded-lg border border-warn/50 bg-warn-dim p-2 text-xs text-ink" data-testid="sampled-notice">
+        <div role="note" className="rounded border border-warn/50 bg-warn-dim p-2 text-xs text-ink" data-testid="sampled-notice">
           <p className="font-semibold">This trace is sampled{trace.detached ? " and stopped early" : ""}.</p>
           {gapNow && <p className="mt-1">Before this step: {gapSummary(gapNow)}</p>}
           {gapNext && <p className="mt-1">After this step: {gapLabel(gapNext)}.</p>}
@@ -137,7 +137,7 @@ export function PythonTraceVisualizer({ model, step, onStepChange, reducedMotion
       <Section title="Call stack">
         <ol className="flex flex-col gap-1" aria-label="Call stack, innermost first">
           {frames.map(({ f, k }) => (
-            <li key={k} className={`rounded border px-2 py-0.5 text-xs ${k === s.frames.length - 1 ? "border-accent bg-accent-dim text-ink" : "border-surface-border text-ink-muted"}`}>
+            <li key={k} className={`rounded border px-2 py-0.5 text-xs ${k === s.frames.length - 1 ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted"}`}>
               <code>{f.fn === "<module>" ? "main program" : `${f.fn}(${args[k] ?? ""})`}</code> <span className="text-ink-faint">line {f.line}</span>
             </li>
           ))}
@@ -152,7 +152,7 @@ export function PythonTraceVisualizer({ model, step, onStepChange, reducedMotion
 
       {trace.error && (
         <div className="space-y-2">
-          <p role="alert" className="rounded-lg border border-danger/40 bg-danger-dim p-2 text-xs text-ink">
+          <p role="alert" className="rounded border border-danger/40 bg-danger-dim p-2 text-xs text-ink">
             The run ended with <strong>{trace.error.type}</strong>: {trace.error.msg}{trace.error.line ? ` (line ${trace.error.line})` : ""}.{" "}
             {j.exception !== null && <button type="button" className={`${btn} ml-1`} onClick={() => onStepChange(j.exception!)} disabled={i === j.exception}>Go to the exception</button>}
           </p>
@@ -166,7 +166,7 @@ export function PythonTraceVisualizer({ model, step, onStepChange, reducedMotion
         <div className="mt-2"><BranchPanel trace={trace} code={code} source={data.source} i={i} /></div>
       </details>
 
-      <div role="status" className={`rounded-lg border p-2 text-xs ${s.ev === "exception" ? "border-danger/50 bg-danger-dim" : "border-surface-border bg-surface-soft text-ink-muted"}`}>{describeStep(trace, i, source)}</div>
+      <div role="status" className={`rounded border p-2 text-xs ${s.ev === "exception" ? "border-danger/50 bg-danger-dim" : "border-surface-border bg-surface-soft text-ink-muted"}`}>{describeStep(trace, i, source)}</div>
 
       <div role="group" aria-label="Jump to a recorded step" className="flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] text-ink-faint">Jump (not stepping):</span>

@@ -15,7 +15,7 @@ export function MotionToggle({ className = "" }: { className?: string }) {
   }, []);
   return (
     <label title="Reduced motion shows rows as a static before and after view" className={`inline-flex shrink-0 items-center gap-1 text-xs text-ink-muted ${className}`}>Animations
-      <select aria-label="Animations" value={pref} onChange={(e) => { const v = e.target.value as MotionPref; setPref(v); writeMotionPref(v); }} className="rounded-md border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink">
+      <select aria-label="Animations" value={pref} onChange={(e) => { const v = e.target.value as MotionPref; setPref(v); writeMotionPref(v); }} className="rounded border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink">
         <option value="system">Follow system{reduced ? " (reduced)" : ""}</option><option value="reduce">Reduce motion</option><option value="full">Full motion</option>
       </select>
     </label>

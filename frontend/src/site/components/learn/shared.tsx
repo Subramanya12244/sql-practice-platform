@@ -1,36 +1,33 @@
 import { useMemo } from "react";
-import { BarChart3, Clock, Code2, Database, Workflow, type LucideIcon } from "lucide-react";
 import { usePage } from "../../SiteApp";
 import { useDaily, useMasteredIds, useMounted } from "../../lib/useDaily";
 import { getProjectProgress } from "../../lib/projects";
 import type { LearnHubData } from "../../lib/learnLoad";
 import type { PathContext } from "../../lib/learnPaths";
-import { durationLabel, type Subject, type TopicStatus } from "../../lib/learnTopics";
+import { LEVELS, durationLabel, type TopicStatus } from "../../lib/learnTopics";
+import { HeatGlyph } from "../ledger";
+import "./learn.css";
 
-export const SUBJECT_STYLE: Record<Subject, { icon: LucideIcon; chip: string; text: string }> = {
-  sql: { icon: Database, chip: "bg-accent-dim text-accent", text: "text-accent" },
-  python: { icon: Code2, chip: "bg-info-dim text-info", text: "text-info" },
-  analytics: { icon: BarChart3, chip: "bg-warn-dim text-warn", text: "text-warn" },
-  engineering: { icon: Workflow, chip: "bg-secondary-dim text-secondary", text: "text-secondary" },
-};
-
-export function SubjectIcon({ subject, size = "md" }: { subject: Subject; size?: "sm" | "md" }) {
-  const { icon: Icon, chip } = SUBJECT_STYLE[subject];
-  return <span className={`inline-flex shrink-0 rounded-xl ${size === "sm" ? "p-1.5" : "p-2.5"} ${chip}`}><Icon className={size === "sm" ? "h-4 w-4" : "h-5 w-5"} aria-hidden /></span>;
+/** A level as a four-step glyph and its word (Beginner 1 of 4 to Expert 4 of 4): the word is the primary cue, the glyph the second. */
+export function LevelMark({ level, className = "" }: { level: string; className?: string }) {
+  const rank = (LEVELS as readonly string[]).indexOf(level);
+  return <HeatGlyph className={className} level={rank + 1} max={LEVELS.length} label={level} showLabel />;
 }
 
-export const STATUS_TONE: Record<TopicStatus, string> = {
-  new: "bg-surface-soft text-ink-muted",
-  started: "bg-info-dim text-info",
-  learned: "bg-success-dim text-success",
-};
+const STATUS_GLYPH: Record<TopicStatus, string> = { new: "○", started: "◐", learned: "●" };
 
-export function StatusPill({ status, label }: { status: TopicStatus; label: string }) {
-  return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[status]}`}>{label}</span>;
+/** A topic's status in words with a glyph (open, half, filled): never colour alone. */
+export function StatusMark({ status, label }: { status: TopicStatus; label: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs text-ink-muted">
+      <span aria-hidden="true" className={status === "new" ? "text-ink-faint" : "text-ink"}>{STATUS_GLYPH[status]}</span>
+      <span>{label}</span>
+    </span>
+  );
 }
 
 export function TopicDuration({ minutes }: { minutes: number }) {
-  return <span className="inline-flex items-center gap-1 text-xs text-ink-faint"><Clock className="h-3.5 w-3.5" aria-hidden /> {durationLabel(minutes)}</span>;
+  return <span className="ln-mono text-xs text-ink-faint">{durationLabel(minutes)}</span>;
 }
 
 /** "2 days ago". Only called after mount, so the prerendered HTML never contains a time that depends on when it was built. */
@@ -66,3 +63,6 @@ export function useLearnModel(): { hub: LearnHubData | undefined; ctx: PathConte
   } : null, [hub, data.index.length, view.state, view.progress, masteredIds, mounted]);
   return { hub, ctx, view, mounted };
 }
+
+/** A section of the index: a heavy rule, then a margin column with the schema eyebrow and the title in the body column. */
+export { SectionShell } from "./SectionShell";

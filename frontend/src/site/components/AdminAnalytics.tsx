@@ -11,7 +11,7 @@ import {
 import { PY_CATEGORIES } from "../lib/pyPractice";
 import { Button, Card, SectionHeader } from "./ui";
 
-const INPUT = "rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-accent";
+const INPUT = "rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";
 const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-ink-faint";
 const td = "px-3 py-2 text-sm text-ink";
 const fmtDay = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : "—");
@@ -132,7 +132,7 @@ export function AdminAnalytics({ onSelect, onRole, selfId, refreshKey }: {
           <label className="flex items-center gap-1 text-xs text-ink-muted">To <input type="date" value={range.to} min={range.from} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} className={INPUT} /></label>
         </div>
       </div>
-      {err && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">{err}</p>}
+      {err && <p role="alert" className="rounded border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">{err}</p>}
 
       {o && (
         <>
@@ -195,7 +195,7 @@ export function AdminAnalytics({ onSelect, onRole, selfId, refreshKey }: {
             <tbody className="divide-y divide-surface-border">
               {shown.map((l) => (
                 <tr key={l.id}>
-                  <td className={td}><button type="button" className="text-accent hover:underline" onClick={() => onSelect(l, range)}>{l.username}</button></td>
+                  <td className={td}><button type="button" className="text-ink underline underline-offset-2" onClick={() => onSelect(l, range)}>{l.username}</button></td>
                   <td className={td}>{l.role}</td>
                   <td className={`${td} tabular-nums`}>{l.sql_solved}</td>
                   <td className={`${td} tabular-nums`}>{l.py_solved}</td>
@@ -223,7 +223,7 @@ export function AdminAnalytics({ onSelect, onRole, selfId, refreshKey }: {
           <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-ink">Inactive 14+ days ({inactive.length})</h3>
             <Button size="sm" variant="ghost" aria-label="Export inactive learners" onClick={() => void auditedExport("inactive", { days: 14 }, "dataforge-inactive.csv", toCsv(inactive.map(({ l, idleDays }) => ({ username: l.username, idle_days: idleDays ?? "never active", last_activity_at: l.last_activity_at ?? "", sql_solved: l.sql_solved, py_solved: l.py_solved })) as unknown as Record<string, string>[], ["username", "idle_days", "last_activity_at", "sql_solved", "py_solved"])).catch(exportErr)}><Download className="h-3.5 w-3.5" aria-hidden /></Button></div>
           <ul className="mt-2 space-y-1 text-sm">
-            {inactive.slice(0, 10).map(({ l, idleDays }) => <li key={l.id} className="flex justify-between gap-2"><button type="button" className="truncate text-ink hover:text-accent" onClick={() => onSelect(l, range)}>{l.username}</button><span className="shrink-0 text-xs text-ink-muted">{idleDays === null ? "never active" : `${idleDays} days`}</span></li>)}
+            {inactive.slice(0, 10).map(({ l, idleDays }) => <li key={l.id} className="flex justify-between gap-2"><button type="button" className="truncate text-ink hover:text-ink" onClick={() => onSelect(l, range)}>{l.username}</button><span className="shrink-0 text-xs text-ink-muted">{idleDays === null ? "never active" : `${idleDays} days`}</span></li>)}
             {!inactive.length && <li className="text-xs text-ink-muted">Everyone has been active recently.</li>}
           </ul>
         </Card>
@@ -233,7 +233,7 @@ export function AdminAnalytics({ onSelect, onRole, selfId, refreshKey }: {
           <ul className="mt-2 space-y-1 text-sm">
             {failed.slice(0, 10).map((p) => (
               <li key={p.kind + p.ref} className="flex justify-between gap-2">
-                {p.path ? <Link to={p.path} className="truncate text-ink hover:text-accent">{p.title}</Link> : <span className="truncate text-ink">{p.title}</span>}
+                {p.path ? <Link to={p.path} className="truncate text-ink hover:text-ink">{p.title}</Link> : <span className="truncate text-ink">{p.title}</span>}
                 <span className="shrink-0 text-xs tabular-nums text-ink-muted" title={`${p.fails} of ${p.submits} checks failed by ${p.learners} learner(s)`}>{p.fails} fails · {p.failRate}%</span>
               </li>
             ))}

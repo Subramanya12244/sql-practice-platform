@@ -5,7 +5,8 @@
  * lies in it, "started" when some of its days are done but it is not the current one, and "upcoming" otherwise.
  */
 import { CURRICULUM, dayHref, phasesFor, sequenceFor, type BranchId, type DayMeta } from "../../lib/daily";
-import { currentDay, isDone, type DailyState } from "../../lib/dailyProgress";
+import { currentDay, dayStatus, isDone, type DailyState, type DayStatus } from "../../lib/dailyProgress";
+import type { RevItem } from "../../lib/revision";
 
 export type MilestoneStatus = "completed" | "current" | "started" | "upcoming";
 
@@ -54,4 +55,19 @@ export function journeyMilestones(path: BranchId | undefined, state: DailyState)
 export function journeyShare(milestones: Pick<Milestone, "done" | "total">[]): number {
   const total = milestones.reduce((s, m) => s + m.total, 0);
   return total > 0 ? milestones.reduce((s, m) => s + m.done, 0) / total : 0;
+}
+
+// ── Route map: the days of a phase as ticks ──────────────────────────────────────────────────────────────────────────────
+
+/** A tick's height as steps of four: nothing yet (a hairline), in progress, revision due, completed. Height is the non-colour cue. */
+export const TICK_STEP: Record<DayStatus, 0 | 2 | 3 | 4> = { available: 0, "in-progress": 2, revision: 3, completed: 4 };
+
+export interface Tick { id: string; day: number; title: string; href: string; status: DayStatus; step: 0 | 2 | 3 | 4; current: boolean }
+
+/** One tick per day of a phase, in day order. Status comes from `dayStatus` (lib/dailyProgress.ts); the current day from `currentDay`. */
+export function phaseTicks(phaseId: string, state: DailyState, revisions: Record<string, RevItem>, today: string, currentId: string | undefined): Tick[] {
+  return CURRICULUM.days.filter((d) => d.phase === phaseId).sort((a, b) => a.day - b.day).map((d) => {
+    const status = dayStatus(state.days[d.id], revisions[`day:${d.id}`], today);
+    return { id: d.id, day: d.day, title: d.title, href: dayHref(d), status, step: TICK_STEP[status], current: d.id === currentId };
+  });
 }

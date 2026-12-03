@@ -34,13 +34,13 @@ const QueryDiagrams = lazy(() => import("./QueryDiagram"));
 type Source = Provenance | "plan" | "estimated";
 const BADGE: Record<Source, { label: string; title: string; cls: string }> = {
   executed: { label: "Executed", title: "Real rows from running a valid query built only from your own clauses. Shows what this logical stage produces, not how PostgreSQL physically ran your query.", cls: "bg-success-dim text-success" },
-  parsed: { label: "Parsed", title: "Derived from the query text only; nothing was run for this.", cls: "bg-accent-dim text-accent" },
+  parsed: { label: "Parsed", title: "Derived from the query text only; nothing was run for this.", cls: "bg-surface-soft text-ink" },
   plan: { label: "Plan · EXPLAIN", title: "PostgreSQL's chosen execution plan for your query.", cls: "bg-warn-dim text-warn" },
   estimated: { label: "Estimated", title: "Row counts and costs are the planner's estimates, not measurements.", cls: "bg-surface-soft text-ink-muted" },
 };
 function SourceBadge({ s }: { s: Source }) {
   const b = BADGE[s];
-  return <span title={b.title} className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${b.cls}`}>{b.label}</span>;
+  return <span title={b.title} className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${b.cls}`}>{b.label}</span>;
 }
 
 export interface VizSummary {
@@ -208,12 +208,12 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
   return (
     <div ref={rootRef} className="vizc space-y-3" data-testid="classic-viz" data-step-index={step} data-step-count={cur?.count ?? 0}>
       {v.volatile && (
-        <p className="rounded-lg border border-warn/30 bg-warn-dim px-3 py-2 text-xs text-ink">
+        <p className="rounded border border-warn/30 bg-warn-dim px-3 py-2 text-xs text-ink">
           Your query uses {v.volatile.join(", ")}, which return different values on each run. Intermediate rows aren't shown because re-running parts of the query wouldn't reproduce your result — the explanation and plan still apply.
         </p>
       )}
       {failed && (
-        <div role="alert" data-testid="classic-query-error" className="rounded-lg border border-danger/40 bg-danger-dim px-3 py-2 text-sm text-ink">
+        <div role="alert" data-testid="classic-query-error" className="rounded border border-danger/40 bg-danger-dim px-3 py-2 text-sm text-ink">
           <p className="font-semibold text-danger">Your query has an error</p>
           <p className="mt-0.5 break-words font-mono text-xs">{failed.error ?? failed.explanation}</p>
           <p className="mt-1 text-xs text-ink-muted">PostgreSQL rejected the query, so the steps before it can only be explained, not run. Fix the error in the editor and visualize again.</p>
@@ -222,7 +222,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
       <div role="tablist" className="vizc-tabs flex flex-wrap gap-1 text-xs">
         {([["logical", "Logical steps"], ["flow", "Flow diagram"], ["rel", "Relationships"], ["structure", "Structure"], ["plan", "Execution plan"]] as const).map(([t, label]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setPicked(null); if (t !== "logical") { dispatch({ type: "pause" }); onClause?.(null); } }}
-            className={`whitespace-nowrap rounded-lg px-2 py-1 font-medium ${tab === t ? "bg-accent text-white" : "border border-surface-border text-ink-muted hover:text-ink"}`}>
+            className={`whitespace-nowrap rounded px-2 py-1 font-medium ${tab === t ? "bg-ink text-surface" : "border border-surface-border text-ink-muted hover:text-ink"}`}>
             {label}
           </button>
         ))}
@@ -230,7 +230,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
 
       {(tab === "flow" || tab === "rel") && (
         !graphs ? <p className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Parsing…</p>
-          : !graphs.ok ? <p role="status" className="rounded-lg border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink-muted">{graphs.reason}</p>
+          : !graphs.ok ? <p role="status" className="rounded border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink-muted">{graphs.reason}</p>
             : (
               <div className="space-y-2">
                 <p className="text-xs text-ink-faint">{tab === "flow" ? `${graphs.statement}. ${graphs.notes[0]} Click a box to highlight its clause.` : "Tables this query reads, with each join's type and columns. PK/FK markers come from the database catalog; dashed lines are foreign keys the query doesn't join on."}</p>
@@ -246,7 +246,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
         v.unsupported ? (
           <p className="text-sm text-ink-muted">{v.unsupported} The Structure tab shows how it's built.</p>
         ) : !cur ? (
-          <p role="status" data-testid="classic-no-steps" className="rounded-lg border border-dashed border-surface-border px-3 py-2 text-sm text-ink-muted">This query has no steps to show, so there is nothing to play. The Structure and Execution plan tabs still describe it.</p>
+          <p role="status" data-testid="classic-no-steps" className="rounded border border-dashed border-surface-border px-3 py-2 text-sm text-ink-muted">This query has no steps to show, so there is nothing to play. The Structure and Execution plan tabs still describe it.</p>
         ) : (
           <>
             <div className="vizc-head flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -254,8 +254,8 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
                 <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: the order SQL defines each clause to apply. PostgreSQL may run it differently (see Execution plan).</span>
               </p>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                {s && (s.title === "Your query has an error" ? <span className="rounded-full bg-danger-dim px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-danger">Error</span> : <SourceBadge s={card?.provenance ?? s.source ?? "parsed"} />)}
-                <button type="button" data-testid="classic-reset" onClick={() => dispatch({ type: "restart" })} title="Go back to the first step" className="rounded-md border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink">Reset</button>
+                {s && (s.title === "Your query has an error" ? <span className="rounded bg-danger-dim px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-danger">Error</span> : <SourceBadge s={card?.provenance ?? s.source ?? "parsed"} />)}
+                <button type="button" data-testid="classic-reset" onClick={() => dispatch({ type: "restart" })} title="Go back to the first step" className="rounded border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink">Reset</button>
                 <MotionToggle />
               </div>
             </div>
@@ -315,7 +315,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
               <ol className="mt-1 space-y-2">
                 {st.branches.map((b, i) => (
                   <li key={i}>
-                    {b.op && <p className="my-1 text-center font-mono text-xs font-bold text-accent">{b.op}</p>}
+                    {b.op && <p className="my-1 text-center font-mono text-xs font-bold text-ink">{b.op}</p>}
                     <pre className="overflow-x-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{b.sql}</pre>
                     {counts.branches[i] !== undefined && <p className="mt-0.5 text-xs text-ink-muted">{counts.branches[i]} rows <SourceBadge s="executed" /></p>}
                   </li>
@@ -332,9 +332,9 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
 
       {tab === "plan" && (
         <div className="space-y-3 text-sm">
-          <p className="flex flex-wrap items-center gap-2 text-ink-muted"><SourceBadge s="plan" /> <SourceBadge s="estimated" /> How PostgreSQL chose to run your query on this data. Costs and row counts are estimates. <Link to="/notes/query-optimization" className="text-accent underline">Reading plans</Link></p>
+          <p className="flex flex-wrap items-center gap-2 text-ink-muted"><SourceBadge s="plan" /> <SourceBadge s="estimated" /> How PostgreSQL chose to run your query on this data. Costs and row counts are estimates. <Link to="/notes/query-optimization" className="text-ink underline">Reading plans</Link></p>
           {plan?.node ? <PlanTree plan={plan.node} /> : <p className="text-danger">{plan?.error}</p>}
-          <button type="button" onClick={runAnalyze} className="rounded-lg border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink">Run EXPLAIN ANALYZE (actual timings)</button>
+          <button type="button" onClick={runAnalyze} className="rounded border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink">Run EXPLAIN ANALYZE (actual timings)</button>
           {analyzed && (
             <div>
               <p className="mb-1 text-xs text-ink-faint">Actual run {analyzed.ms !== undefined && `· ${analyzed.ms} ms in this browser`} <SourceBadge s="executed" /></p>

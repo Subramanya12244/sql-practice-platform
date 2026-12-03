@@ -1,31 +1,29 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Flame, Repeat, Sparkles } from "lucide-react";
-import { DepthCard, DepthLayer } from "../anim";
 import { DashCount, DashFill } from "./DashMotion";
+import "./dash.css";
 
-const CARD = "df-deck-card rounded-card border border-surface-border bg-surface-raised p-3.5 shadow-panel";
-
-function Head({ label, icon: Icon }: { label: string; icon: ComponentType<{ className?: string }> }) {
+function Readout({ keyText, label, figure, note, children }: { keyText: string; label: string; figure: ReactNode; note?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <p className="text-xs font-medium uppercase tracking-wider text-ink-faint">{label}</p>
-      <DepthLayer z={16} shift={3}><span className="df-deck-card__chip"><Icon className="h-4 w-4" aria-hidden /></span></DepthLayer>
+    <div className="df-readout">
+      <div className="min-w-0">
+        <p className="df-readout__key">{keyText}</p>
+        <p className="df-readout__label">{label}</p>
+      </div>
+      <p className="df-readout__fig">{figure}</p>
+      {children}
+      {note && <p className="df-readout__note">{note}</p>}
     </div>
   );
 }
 
-function Value({ children }: { children: ReactNode }) {
-  return <DepthLayer z={10} shift={2}><p className="mt-2 font-display text-2xl font-bold tabular-nums text-ink">{children}</p></DepthLayer>;
-}
-
 /**
- * The four headline cards of the dashboard (streak, level and XP, due for review, SQL solved): the same facts, strings and link
- * as the plain `StatCard` row they replace, with pointer depth (flat at rest, tilt and raised layers under a mouse, a lift for
- * keyboard focus) and numbers and the level fill that run once, the first time they scroll into view. Every number comes from
- * the caller, which gets it from lib/progress, lib/useGamification and lib/dashboardModel, so there is one definition of each.
+ * The readings of the dashboard (streak, level and XP, due for review, SQL solved, and the programme): each is a caption and a
+ * mono figure on a rule, the same facts, strings and link as the stat cards they replace. Every number comes from the caller,
+ * which gets it from lib/progress, lib/useGamification and lib/dashboardModel, so there is one definition of each. The figures
+ * count up once, the first time they scroll into view (DashCount); the server HTML holds the real placeholders.
  */
-export function DashStatDeck({ mounted, streakDays, longest, xp, level, due, sqlSolved, sqlTotal }: {
+export function DashStatDeck({ mounted, streakDays, longest, xp, level, due, sqlSolved, sqlTotal, programme }: {
   mounted: boolean;
   streakDays: number;
   longest: number;
@@ -34,35 +32,30 @@ export function DashStatDeck({ mounted, streakDays, longest, xp, level, due, sql
   due: { value: number; hint: string };
   sqlSolved: number;
   sqlTotal: number;
+  programme?: { done: number; total: number } | null;
 }) {
   return (
-    <div data-help="learn-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <DepthCard className={CARD}>
-        <Head label="Streak" icon={Flame} />
-        <Value>{mounted ? <><DashCount value={streakDays} /> {streakDays === 1 ? "day" : "days"}</> : "—"}</Value>
-        <p className="mt-0.5 text-xs text-ink-muted">{mounted ? `Longest ${longest} · one missed day is forgiven` : "Days in a row with activity"}</p>
-      </DepthCard>
+    <div data-help="learn-stats" role="group" aria-label="Your readings">
+      <Readout keyText="learner.streak  days" label="Streak" figure={mounted ? <><DashCount value={streakDays} /> {streakDays === 1 ? "day" : "days"}</> : "—"}
+        note={mounted ? `Longest ${longest} · one missed day is forgiven` : "Days in a row with activity"} />
 
-      <DepthCard className={CARD}>
-        <Link to="/achievements" className="block rounded-card focus-visible:outline-offset-4">
-          <Head label={level.name} icon={Sparkles} />
-          <Value>{mounted ? <><DashCount value={xp} /> XP</> : "—"}</Value>
-          <DashFill className="mt-2" value={mounted ? Math.round(level.share * 100) : 0} max={100} label="Progress to next level" enabled={mounted} />
-          <p className="mt-1 text-xs text-ink-muted">{level.next ? `${mounted ? level.toNext : "—"} XP to ${level.next.name}` : "Top level"}</p>
-        </Link>
-      </DepthCard>
+      <Link to="/achievements" className="df-readout-link focus-visible:outline-offset-4">
+        <Readout keyText="learner.xp  int" label={level.name} figure={mounted ? <><DashCount value={xp} /> XP</> : "—"}
+          note={<>{level.next ? `${mounted ? level.toNext : "—"} XP to ${level.next.name}` : "Top level"}</>}>
+          <div className="col-span-2 mt-2"><DashFill value={mounted ? Math.round(level.share * 100) : 0} max={100} label="Progress to next level" enabled={mounted} /></div>
+        </Readout>
+      </Link>
 
-      <DepthCard className={CARD}>
-        <Head label="Due for review" icon={Repeat} />
-        <Value>{mounted ? <DashCount value={due.value} /> : "—"}</Value>
-        <p className="mt-0.5 text-xs text-ink-muted">{mounted ? due.hint : "Questions, flashcards and lessons"}</p>
-      </DepthCard>
+      <Readout keyText="review.due  count" label="Due for review" figure={mounted ? <DashCount value={due.value} /> : "—"}
+        note={mounted ? due.hint : "Questions, flashcards and lessons"} />
 
-      <DepthCard className={CARD}>
-        <Head label="SQL solved" icon={CheckCircle2} />
-        <Value>{mounted ? <><DashCount value={sqlSolved} />/{sqlTotal}</> : "—"}</Value>
-        <p className="mt-0.5 text-xs text-ink-muted">Includes solves imported from your repo</p>
-      </DepthCard>
+      <Readout keyText="questions.solved  int" label="SQL solved" figure={mounted ? <><DashCount value={sqlSolved} />/{sqlTotal}</> : "—"}
+        note="Includes solves imported from your repo" />
+
+      {programme && programme.total > 0 && (
+        <Readout keyText="daily.completed  int" label="Daily Learning" figure={mounted ? <>{programme.done}/{programme.total}</> : "—"}
+          note={mounted ? `${Math.round((100 * programme.done) / programme.total)}% of the programme days completed` : "Days completed in the 180-day programme"} />
+      )}
     </div>
   );
 }

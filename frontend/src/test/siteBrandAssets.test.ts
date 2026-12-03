@@ -165,7 +165,10 @@ describe("manifest, HTML head and tokens agree", () => {
     const hrefs = [...html.matchAll(/<link rel="(?:icon|shortcut icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
     expect(hrefs).toEqual(expect.arrayContaining(["/favicon.svg", "/brand/favicon-32.png", "/brand/favicon-16.png", "/favicon.ico", "/apple-touch-icon.png", "/manifest.webmanifest"]));
     for (const h of hrefs) expect(() => bin(`public${h}`), h).not.toThrow();
-    expect(html).toMatch(new RegExp(`name="theme-color" content="${C.ink}"`, "i"));
+    // Phase 4B: the browser chrome follows the page surface (warm charcoal #11100f in dark, paper #f6f2ea in light), set by the inline theme script
+    // and by applyResolvedTheme. The manifest theme_color and the device icons are brand assets and stay on the brand ink (open owner decision).
+    expect(html).toMatch(/name="theme-color" content="#11100f"/i);
+    expect(html).toContain('"#f6f2ea"');
   });
 
   it("the CSS tokens equal the brand colours, light and dark", () => {

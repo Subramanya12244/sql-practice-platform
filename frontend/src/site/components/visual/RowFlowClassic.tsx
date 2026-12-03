@@ -35,11 +35,11 @@ const TONE_CLASS: Record<Tone, string> = {
   survivor: "border-success/40 bg-success-dim text-ink",
   removed: "border-dashed border-danger/50 bg-danger-dim text-ink-muted",
   cut: "border-dashed border-danger/50 bg-danger-dim text-ink-muted",
-  matched: "border-accent/50 bg-accent-dim text-ink",
-  new: "border-accent/50 bg-accent-dim text-ink",
+  matched: "border-[color:var(--color-border-strong)] bg-accent-dim text-ink",
+  new: "border-[color:var(--color-border-strong)] bg-accent-dim text-ink",
   unmatched: "border-warn/50 bg-warn-dim text-ink",
   dup: "border-dashed border-warn/50 bg-warn-dim text-ink-muted",
-  group: "border-accent/40 bg-surface-raised font-semibold text-ink",
+  group: "border-[color:var(--color-border-strong)] bg-surface-raised font-semibold text-ink",
 };
 
 /* ---------- derived, per frame (pure) ---------- */
@@ -157,7 +157,7 @@ const CardView = memo(function CardView({ c, i, n, rowH, phase, animated, dur, g
       aria-label={`${text} (${TONE_WORD[tone]}${c.badge ? `, ${c.badge}` : ""}${c.verdict ? `, ${c.verdict.value}` : ""}${calc ? `, ${calc}` : ""})`}
       title={`${c.title}${c.badge ? `\n${c.badge}` : ""}${c.note ? `\n${c.note}` : ""}`}
     >
-      <div className={`cx-chip flex h-full items-center gap-1 rounded-md border px-1.5 text-[11px] leading-none ${TONE_CLASS[tone]}${g >= 0 ? ` cx-g${g % 6} cx-has-g` : ""}`} style={marginLeft || marginRight ? { marginLeft: `${marginLeft}%`, marginRight: `${marginRight}%` } : undefined}>
+      <div className={`cx-chip flex h-full items-center gap-1 rounded border px-1.5 text-[11px] leading-none ${TONE_CLASS[tone]}${g >= 0 ? ` cx-g${g % 6} cx-has-g` : ""}`} style={marginLeft || marginRight ? { marginLeft: `${marginLeft}%`, marginRight: `${marginRight}%` } : undefined}>
         {TONE_GLYPH[tone] && <span aria-hidden className="shrink-0 text-[10px]">{TONE_GLYPH[tone]}</span>}
         <span className="cx-text min-w-0 flex-1 truncate font-mono">{text}</span>
         {delta !== 0 && after && <span aria-hidden className={`shrink-0 text-[10px] font-semibold ${delta > 0 ? "text-success" : "text-warn"}`} title={`moved ${delta > 0 ? "up" : "down"} ${Math.abs(delta)}`}>{delta > 0 ? "▲" : "▼"}{Math.abs(delta)}</span>}
@@ -215,7 +215,7 @@ const BoardView = memo(function BoardView({ board, facts, phase, animated, dur, 
       {/* keyed by nothing: the caller remounts the whole board when the step or the replay changes, so cards start at "before" */}
       <div
         role="list" aria-label={label} data-testid="rowflow-board" data-lanes={Math.min(n, 4)} data-phase={phase === 0 ? "before" : "after"}
-        className="relative overflow-hidden rounded-lg border border-surface-border bg-surface" style={{ height }} onKeyDown={focusable ? onKeyDown : undefined}
+        className="relative overflow-hidden rounded border border-surface-border bg-surface" style={{ height }} onKeyDown={focusable ? onKeyDown : undefined}
       >
         {d.links.length > 0 && (animated || phase === 1) && (
           <svg aria-hidden width="100%" height={height} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0" data-testid="rowflow-links">
@@ -260,13 +260,13 @@ function Inspector({ card, board, kind, clause, phase, onClose }: { card: BoardC
   const summary = `Row details. ${values.slice(0, 8).map((v) => `${v.cols} ${v.value}`).join(", ")}${values.length > 8 ? `, and ${values.length - 8} more columns` : ""}. ${verdict}.`;
   return (
     <section
-      data-testid="classic-inspect" role="region" aria-label="Row details" className="cx-inspect max-h-56 overflow-auto rounded-lg border border-surface-border bg-surface p-2 text-xs"
+      data-testid="classic-inspect" role="region" aria-label="Row details" className="cx-inspect max-h-56 overflow-auto rounded border border-surface-border bg-surface p-2 text-xs"
       onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); } }}
     >
       <p className="sr-only" aria-live="polite">{summary}</p>
       <div className="flex items-center justify-between gap-2">
         <p className="font-semibold text-ink"><span aria-hidden>{TONE_GLYPH[tone]} </span>{verdict}{card.badge ? <span className="ml-2 font-normal text-ink-muted">{card.badge}</span> : null}</p>
-        <button type="button" onClick={onClose} aria-label="Close row details" className="cx-btn inline-flex items-center justify-center rounded-md border border-surface-border px-1.5 text-ink-muted hover:text-ink"><X className="h-3.5 w-3.5" aria-hidden /></button>
+        <button type="button" onClick={onClose} aria-label="Close row details" className="cx-btn inline-flex items-center justify-center rounded border border-surface-border px-1.5 text-ink-muted hover:text-ink"><X className="h-3.5 w-3.5" aria-hidden /></button>
       </div>
       {values.length > 0 && (
         <dl className="mt-1 grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] gap-x-3 gap-y-0.5">
@@ -290,7 +290,7 @@ function Inspector({ card, board, kind, clause, phase, onClose }: { card: BoardC
 
 /* ---------- the component ---------- */
 
-const btn = "cx-btn inline-flex items-center gap-1 rounded-md border border-surface-border px-2 py-0.5 text-[11px] text-ink-muted hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent";
+const btn = "cx-btn inline-flex items-center gap-1 rounded border border-surface-border px-2 py-0.5 text-[11px] text-ink-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-surface";
 
 function useRowHeight(): number {
   const [h] = useState(() => (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches ? 40 : 28));
@@ -357,7 +357,7 @@ export const RowFlow = memo(function RowFlow({ stage, prev, reduced, frame, stag
   const selCard = selId && board ? board.cards.find((c) => c.id === selId) : undefined;
   const legend = [...new Set([...d.group.values()])].sort((a, b) => a - b);
   return (
-    <div className="mt-2 space-y-2 rounded-lg border border-surface-border bg-surface-raised p-2" data-testid="rowflow" data-step-index={stageIndex} data-reduced={reduced ? "true" : "false"} data-kind={f.kind} data-refining={refining && f.source === "stage" ? "true" : "false"} data-phase={reduced ? "static" : phase === 0 ? "before" : "after"}>
+    <div className="mt-2 space-y-2 rounded border border-surface-border bg-surface-raised p-2" data-testid="rowflow" data-step-index={stageIndex} data-reduced={reduced ? "true" : "false"} data-kind={f.kind} data-refining={refining && f.source === "stage" ? "true" : "false"} data-phase={reduced ? "static" : phase === 0 ? "before" : "after"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Rows moving through {f.clause.toUpperCase()}</p>
         {board && !reduced && (
@@ -374,14 +374,14 @@ export const RowFlow = memo(function RowFlow({ stage, prev, reduced, frame, stag
         <>
           {vCount > 1 && (
             <label className="flex items-center gap-1 text-xs text-ink-muted">{f.kind === "join" ? "Join step" : "Part of this stage"}
-              <select aria-label={f.kind === "join" ? "Join step" : "Part of this stage"} value={vi} onChange={(e) => setVariant({ k: key, i: Number(e.target.value) })} className="cx-select min-w-0 max-w-full rounded-md border border-surface-border bg-surface px-1 text-xs text-ink">
+              <select aria-label={f.kind === "join" ? "Join step" : "Part of this stage"} value={vi} onChange={(e) => setVariant({ k: key, i: Number(e.target.value) })} className="cx-select min-w-0 max-w-full rounded border border-surface-border bg-surface px-1 text-xs text-ink">
                 {f.variants!.map((x, i) => <option key={i} value={i}>{i + 1}. {x.label}</option>)}
               </select>
             </label>
           )}
           {board.cards.length === 0 ? (
             // A frame with no cards is a real result (e.g. WHERE removed every row): say so, with the counts the frame carries.
-            <div role="note" data-testid="rowflow-empty" className="rounded-lg border border-dashed border-surface-border bg-surface px-3 py-4 text-center text-xs text-ink-muted">
+            <div role="note" data-testid="rowflow-empty" className="rounded border border-dashed border-surface-border bg-surface px-3 py-4 text-center text-xs text-ink-muted">
               <p className="font-semibold text-ink">No rows to draw at this step.</p>
               <p className="mt-1">{board.lanes.map((l) => `${l.label}${l.count ? ` ${l.count}` : ""}`).join(" · ")}</p>
             </div>

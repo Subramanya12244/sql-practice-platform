@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, Trophy, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { prefersReducedMotion } from "./Motion";
 
 interface Particle {
@@ -15,14 +15,8 @@ interface Particle {
   vRot: number;
 }
 
-const COLORS = [
-  "#2dd4bf", // teal accent
-  "#38bdf8", // sky
-  "#a78bfa", // violet
-  "#34d399", // emerald
-  "#fbbf24", // amber/gold
-  "#f472b6", // pink
-];
+// The burst is drawn on a canvas, which cannot read CSS variables: these are the ember, bone, steel, hot, warn and success values of the dark theme.
+const COLORS = ["#ff6f31", "#eee8dc", "#849cac", "#ffbe78", "#e4b24c", "#70c48e"];
 
 export function ProjectCelebration({
   projectSlug,
@@ -132,7 +126,7 @@ export function ProjectCelebration({
   if (!completed) return null;
 
   return (
-    <div data-help="project-celebration" className="relative my-6 overflow-hidden rounded-card border border-success/30 bg-gradient-to-r from-success-dim/50 via-accent-dim/30 to-secondary-dim/30 p-5 shadow-panel">
+    <div data-help="project-celebration" className="rule-heavy relative my-6 overflow-hidden border-b border-surface-border bg-surface-raised p-5">
       {showBurst && (
         <canvas
           ref={canvasRef}
@@ -142,12 +136,9 @@ export function ProjectCelebration({
       )}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 animate-pop items-center justify-center rounded-2xl bg-gradient-to-br from-success to-accent text-white shadow-glow">
-            <Trophy className="h-5 w-5" aria-hidden />
-          </span>
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-success">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden /> Project Completed
+                    <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-success">
+              <span aria-hidden>✓ </span>Project Completed
             </p>
             <h3 className="font-display text-lg font-bold text-ink sm:text-xl">
               Congratulations! All automated checks passed
@@ -160,13 +151,13 @@ export function ProjectCelebration({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/portfolio"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-surface-border bg-surface-raised px-3 text-xs font-semibold text-ink transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:border-accent/40 active:scale-[0.98]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-surface-border bg-surface-raised px-3 text-xs font-semibold text-ink transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:border-ink/45 active:scale-[0.98]"
           >
             View in Portfolio <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
             to="/projects-lab"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold text-on-accent shadow-glow transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:brightness-110 active:scale-[0.98]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded bg-ink px-3 text-xs font-semibold text-surface transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:bg-ink/85 active:scale-[0.98]"
           >
             Next Project
           </Link>

@@ -29,7 +29,7 @@ export function ResumeProjects() {
       {state.status === "loading" ? <Skeleton className="h-32" />
         : state.status === "error" ? <ErrorState title="Could not load your projects">Reload the page to try again.</ErrorState>
           : !state.entries.length ? (
-            <EmptyState icon={FileText} title="No project evidence yet">Pass an automated check in a <a href="/projects-lab" className="text-accent hover:underline">guided project</a> and a resume description appears here.</EmptyState>
+            <EmptyState icon={FileText} title="No project evidence yet">Pass an automated check in a <a href="/projects-lab" className="text-ink hover:underline">guided project</a> and a resume description appears here.</EmptyState>
           ) : (
             <ul className="space-y-3">
               {state.entries.map((e) => {
@@ -42,13 +42,13 @@ export function ResumeProjects() {
                       <span className="text-xs text-ink-muted">{e.evidence.automatedPassed}/{e.evidence.automatedTotal} automated checks{e.evidence.reviewApproved ? " · reviewer approved" : ""}</span>
                     </div>
                     <label className="mt-2 block text-xs text-ink-muted">Description (editable)
-                      <textarea value={value} onChange={(ev) => change(e.slug, ev.target.value)} rows={Math.min(14, value.split("\n").length + 1)} className="mt-1 w-full rounded-lg border border-surface-border bg-surface p-2 font-mono text-xs text-ink" />
+                      <textarea value={value} onChange={(ev) => change(e.slug, ev.target.value)} rows={Math.min(14, value.split("\n").length + 1)} className="mt-1 w-full rounded border border-surface-border bg-surface p-2 font-mono text-xs text-ink" />
                     </label>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <button type="button" onClick={() => void copy(e.slug, value)} className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-accent">
+                      <button type="button" onClick={() => void copy(e.slug, value)} className="inline-flex items-center gap-1.5 rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45">
                         {copied === e.slug ? <Check className="h-3.5 w-3.5 text-success" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />} {copied === e.slug ? "Copied" : "Copy"}
                       </button>
-                      {edited && <button type="button" onClick={() => reset(e.slug)} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs text-ink-muted hover:text-ink"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset to generated</button>}
+                      {edited && <button type="button" onClick={() => reset(e.slug)} className="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs text-ink-muted hover:text-ink"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset to generated</button>}
                     </div>
                     <details className="mt-2 text-xs text-ink-muted">
                       <summary className="cursor-pointer">What this is based on</summary>

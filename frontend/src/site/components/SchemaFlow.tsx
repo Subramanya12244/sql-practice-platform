@@ -19,8 +19,8 @@ export function relatedTables(schema: SchemaTable[], name: string): Set<string> 
 
 function TableBox({ t, dim, active }: { t: SchemaTable; dim: boolean; active: boolean }) {
   return (
-    <div className={`w-[220px] overflow-hidden rounded-xl border bg-surface-raised text-left shadow-panel transition-opacity ${active ? "border-accent" : "border-surface-border"} ${dim ? "opacity-30" : ""}`}>
-      <p className={`border-b border-surface-border px-3 py-1.5 font-mono text-sm font-semibold ${active ? "bg-accent-dim text-accent" : "text-ink"}`}>{t.name}</p>
+    <div className={`w-[220px] overflow-hidden rounded border bg-surface-raised text-left transition-opacity ${active ? "border-ink" : "border-surface-border"} ${dim ? "opacity-30" : ""}`}>
+      <p className={`border-b border-surface-border px-3 py-1.5 font-mono text-sm font-semibold ${active ? "bg-surface-soft text-ink" : "text-ink"}`}>{t.name}</p>
       <ul className="px-3 py-1.5">
         {t.columns.map((c) => (
           <li key={c.name} className="flex justify-between gap-2 font-mono text-[11px] leading-5">

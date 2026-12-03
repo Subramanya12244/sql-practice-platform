@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { InlineMarkdown, Markdown } from "../components/Markdown";
-import { Button, ButtonLink, Container, Difficulty, PageHeader, QuestionCard, Skeleton, StatCard } from "../components/ui";
+import { Button, ButtonLink, Container, Difficulty, PageHeader, Skeleton } from "../components/ui";
+import { QuestionRows } from "../components/Figure";
+import { StatCard } from "../components/Figure";
 import { Seo } from "../lib/seo";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { loadQuestion } from "../lib/data";
@@ -26,14 +28,12 @@ export function PracticeNext({ title = "Practice next", onlyIfStarted = false }:
   return (
     <section aria-labelledby="practice-next" className="mt-10">
       <h2 id="practice-next" className="flex items-center gap-2 font-display text-xl font-bold text-ink">
-        <Sparkles className="h-5 w-5 text-accent" aria-hidden /> {title}
+        <Sparkles className="h-5 w-5 text-ink-muted" aria-hidden /> {title}
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
         {weakest ? `Picked from your weakest topics — ${weakest.label} needs the most work.` : "A starting mix across topics."}
       </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {picks.map((q) => <QuestionCard key={q.slug} q={q} />)}
-      </div>
+      <div className="mt-3"><QuestionRows questions={picks} /></div>
     </section>
   );
 }
@@ -90,10 +90,10 @@ export function ReviewPage() {
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <HelpTooltip id="revision-queue" label="What is the revision queue?" />
         {[["Overdue", parts.overdue.length, "text-danger"], ["Due today", parts.today.length, "text-ink"], ["Upcoming", parts.upcoming.length, "text-ink-muted"]].map(([label, n, tone]) => (
-          <span key={label as string} className="rounded-lg border border-surface-border bg-surface-raised px-3 py-2"><strong className={tone as string}>{day ? n : "—"}</strong> {label}</span>
+          <span key={label as string} className="rounded border border-surface-border bg-surface-raised px-3 py-2"><strong className={tone as string}>{day ? n : "—"}</strong> {label}</span>
         ))}
-        <Link to="/flashcards" className="rounded-lg border border-surface-border bg-surface-raised px-3 py-2 hover:border-accent"><strong className="text-ink">{dueCards}</strong> flashcards due →</Link>
-        <select aria-label="Language" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="ml-auto rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-ink">
+        <Link to="/flashcards" className="rounded border border-surface-border bg-surface-raised px-3 py-2 hover:border-ink/45"><strong className="text-ink">{dueCards}</strong> flashcards due →</Link>
+        <select aria-label="Language" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="ml-auto rounded border border-surface-border bg-surface px-2 py-1.5 text-ink">
           <option value="">SQL and Python</option><option value="sql">SQL</option><option value="python">Python</option>
         </select>
       </div>
@@ -106,7 +106,7 @@ export function ReviewPage() {
             <div className="mt-2"><Difficulty level={current.difficulty} /></div>
             <Markdown source={current.problem} className="mt-4" />
             {current.objective && (
-              <p className="mt-4 rounded-lg border-l-4 border-accent bg-accent-dim px-4 py-3 text-sm text-ink">
+              <p className="mt-4 rounded border-l-4 border-ink bg-surface-soft px-4 py-3 text-sm text-ink">
                 <strong>Task:</strong> <InlineMarkdown source={current.objective} />
               </p>
             )}
@@ -114,7 +114,7 @@ export function ReviewPage() {
               <div className={`mt-6 rounded-card border p-4 text-sm ${outcome ? "border-success/30 bg-success-dim" : "border-danger/30 bg-danger-dim"}`}>
                 <p className="font-semibold text-ink">{outcome ? "Remembered: scheduled further out." : `Not quite: it comes back in ${RULES.incorrectDays} day.`}</p>
                 {!outcome && <Markdown source={"```sql\n" + current.solution + "\n```"} className="mt-2" />}
-                <button type="button" onClick={done} className="mt-3 inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 font-semibold text-white">
+                <button type="button" onClick={done} className="mt-3 inline-flex items-center gap-1 rounded chamfer chamfer-sm bg-ink px-3 py-1.5 font-semibold text-surface">
                   <RotateCcw className="h-4 w-4" aria-hidden /> Back to the queue
                 </button>
               </div>
@@ -152,7 +152,7 @@ export function ReviewPage() {
                           {imp && imp.after > 0 && ` · since the first miss: ${imp.correctAfter}/${imp.after} correct`}
                         </span>
                       </span>
-                      {i.item && <span className="flex gap-0.5" aria-label={`Recent outcomes: ${i.item.history.map((h) => (h.ok ? "correct" : "incorrect")).join(", ")}`}>{i.item.history.slice(-8).map((h, k) => <span key={k} className={`h-2 w-2 rounded-full ${h.ok ? "bg-success" : "bg-danger"}`} />)}</span>}
+                      {i.item && <span className="flex gap-0.5" aria-label={`Recent outcomes: ${i.item.history.map((h) => (h.ok ? "correct" : "incorrect")).join(", ")}`}>{i.item.history.slice(-8).map((h, k) => <span key={k} className={`h-2 w-2 ${h.ok ? "rounded-full bg-success" : "bg-danger"}`} />)}</span>}
                       <span className="w-20 shrink-0 text-right text-xs text-ink-faint">{i.due === day ? "today" : i.due}</span>
                       {label !== "Upcoming" && (i.kind === "sql"
                         ? <Button size="sm" variant="secondary" onClick={() => startSql((i.ref as { slug: string }).slug)}>Re-solve</Button>
@@ -168,12 +168,12 @@ export function ReviewPage() {
             <p className="text-xs text-ink-muted">Marked concepts put every problem that uses them into today's queue until you unmark them.</p>
             <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (mark.trim()) { toggleRevisionMark(mark); setMark(""); } }}>
               <input list="concepts" value={mark} onChange={(e) => setMark(e.target.value)} placeholder="e.g. Window Functions, LEFT JOIN, generators" aria-label="Concept to revise"
-                className="min-w-0 flex-1 rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink" />
+                className="min-w-0 flex-1 rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink" />
               <datalist id="concepts">{concepts.map((c) => <option key={c} value={c} />)}</datalist>
               <Button size="sm" type="submit">Mark</Button>
             </form>
             {(progress.revisionMarks ?? []).length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-1.5">{progress.revisionMarks!.map((m) => <li key={m}><button type="button" onClick={() => toggleRevisionMark(m)} className="rounded-full border border-accent/40 bg-accent-dim px-2 py-0.5 text-xs text-accent" aria-label={`Unmark ${m}`}>{m} ×</button></li>)}</ul>
+              <ul className="mt-2 flex flex-wrap gap-1.5">{progress.revisionMarks!.map((m) => <li key={m}><button type="button" onClick={() => toggleRevisionMark(m)} className="rounded border border-[color:var(--color-border-strong)] bg-surface-soft px-2 py-0.5 text-xs text-ink" aria-label={`Unmark ${m}`}>{m} ×</button></li>)}</ul>
             )}
           </section>
         </div>

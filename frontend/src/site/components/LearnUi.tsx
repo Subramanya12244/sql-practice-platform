@@ -14,7 +14,7 @@ export function BookmarkButton({ itemKey, label }: { itemKey: string; label: str
       type="button"
       onClick={() => toggleBookmark(itemKey)}
       aria-pressed={on}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm ${on ? "border-accent/40 bg-accent-dim text-accent" : "border-surface-border text-ink-muted hover:text-ink"}`}
+      className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-sm ${on ? "border-[color:var(--color-border-strong)] bg-surface-soft text-ink" : "border-surface-border text-ink-muted hover:text-ink"}`}
     >
       <Icon className="h-4 w-4" aria-hidden /> {on ? "Bookmarked" : `Bookmark ${label}`}
     </button>
@@ -24,11 +24,11 @@ export function BookmarkButton({ itemKey, label }: { itemKey: string; label: str
 export function LevelBadge({ level }: { level: string }) {
   const tone: Record<string, string> = {
     Beginner: "bg-success-dim text-success",
-    Intermediate: "bg-accent-dim text-accent",
+    Intermediate: "bg-surface-soft text-ink",
     Advanced: "bg-warn-dim text-warn",
     Expert: "bg-danger-dim text-danger",
   };
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone[level] ?? "bg-surface-soft text-ink-muted"}`}>{level}</span>;
+  return <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${tone[level] ?? "bg-surface-soft text-ink-muted"}`}>{level}</span>;
 }
 
 export function Minutes({ n }: { n: number }) {
@@ -59,7 +59,7 @@ export function RelatedPanel({
   questions?: QuestionSummary[];
   solved?: (n: number) => boolean;
 }) {
-  const link = "block rounded px-1 py-0.5 text-sm text-accent hover:bg-hover/5 hover:underline";
+  const link = "block rounded px-1 py-0.5 text-sm text-ink hover:bg-hover/5 underline underline-offset-2";
   return (
     <div className="space-y-6">
       {notes.length > 0 && (

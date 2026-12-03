@@ -29,7 +29,7 @@ export function SqlReviewPanel({ sql, referenceSql, sortRequired, dataset }: { s
       {state.status === "idle" && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-ink-muted">Want feedback on how you wrote it? Takes a few seconds and runs the query a few times.</p>
-          <button type="button" onClick={() => void go()} className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:text-accent">
+          <button type="button" onClick={() => void go()} className="inline-flex items-center gap-1.5 rounded border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/45 hover:text-ink">
             <Sparkles className="h-3.5 w-3.5" aria-hidden /> Review my solution
           </button>
         </div>
@@ -43,7 +43,7 @@ export function SqlReviewPanel({ sql, referenceSql, sortRequired, dataset }: { s
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-ink">Solution review</h3>
             <ul className="flex flex-wrap gap-1.5 text-[11px]" aria-label="What the labels mean">
-              {(Object.keys(BASIS) as Basis[]).map((b) => <li key={b} title={BASIS[b].hint} className={`rounded-full px-2 py-0.5 font-medium ${BASIS[b].cls}`}>{BASIS[b].label}</li>)}
+              {(Object.keys(BASIS) as Basis[]).map((b) => <li key={b} title={BASIS[b].hint} className={`rounded px-2 py-0.5 font-medium ${BASIS[b].cls}`}>{BASIS[b].label}</li>)}
             </ul>
           </div>
           {state.review.concepts.length > 0 && (
@@ -51,16 +51,16 @@ export function SqlReviewPanel({ sql, referenceSql, sortRequired, dataset }: { s
           )}
           <ul className="space-y-2">
             {state.review.findings.map((f) => (
-              <li key={f.id} className="rounded-lg border border-surface-border p-2.5">
-                <p className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BASIS[f.basis].cls}`}>{BASIS[f.basis].label}</span><span className="font-medium text-ink">{f.title}</span></p>
+              <li key={f.id} className="rounded border border-surface-border p-2.5">
+                <p className="flex flex-wrap items-center gap-2"><span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${BASIS[f.basis].cls}`}>{BASIS[f.basis].label}</span><span className="font-medium text-ink">{f.title}</span></p>
                 <p className="mt-1 text-ink-muted">{f.text}</p>
               </li>
             ))}
           </ul>
           {state.review.alternative && (
-            <details className="rounded-lg border border-surface-border p-2.5">
+            <details className="rounded border border-surface-border p-2.5">
               <summary className="cursor-pointer font-medium text-ink">Another way to write it ({state.review.alternative.approaches.join(" + ") || "different structure"})</summary>
-              <p className="mt-2 text-xs"><span className={`rounded-full px-2 py-0.5 font-semibold ${state.review.alternative.sameRows ? BASIS.verified.cls : BASIS.info.cls}`}>{state.review.alternative.sameRows ? "Verified: returns the same rows" : "Not compared"}</span></p>
+              <p className="mt-2 text-xs"><span className={`rounded px-2 py-0.5 font-semibold ${state.review.alternative.sameRows ? BASIS.verified.cls : BASIS.info.cls}`}>{state.review.alternative.sameRows ? "Verified: returns the same rows" : "Not compared"}</span></p>
               <pre tabIndex={0} className="mt-2 max-h-48 overflow-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{state.review.alternative.sql}</pre>
               <p className="mt-2 text-ink-muted">{state.review.alternative.tradeoff}</p>
             </details>

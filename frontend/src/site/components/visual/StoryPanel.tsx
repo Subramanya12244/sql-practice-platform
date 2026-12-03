@@ -19,7 +19,7 @@ export function StoryPanel({ story, stepKey, step, total, heading, reduced = fal
       )}
       <dl className="grid gap-2 sm:grid-cols-2">
         {STORY_PARTS.map(({ key, title }) => (
-          <div key={key} data-story={key} className={`rounded-lg border p-2.5 ${key === "remember" ? "border-accent/30 bg-accent-dim" : "border-surface-border bg-surface-soft/60"}`}>
+          <div key={key} data-story={key} className={`rounded border p-2.5 ${key === "remember" ? "border-[color:var(--color-border-strong)] bg-accent-dim" : "border-surface-border bg-surface-soft/60"}`}>
             <dt className="text-[11px] font-bold uppercase tracking-wider text-ink-faint">{title}</dt>
             {/* The "what" sentence is the live region: it stays mounted, so a screen reader announces each change. Only the text inside is re-keyed to replay the entrance. */}
             <dd className="mt-1 text-xs leading-relaxed text-ink" {...(key === "what" ? { "aria-live": "polite" as const, "aria-atomic": true } : {})}>

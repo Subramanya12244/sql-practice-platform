@@ -41,12 +41,12 @@
 /* ── Bubble ───────────────────────────────────────────────────────────────── */
 .df-bubble { --df-tone: var(--color-accent); position: relative; display: inline-block; vertical-align: top; }
 .df-bubble[data-kind="sql"] { --df-tone: var(--color-accent); }
-.df-bubble[data-kind="python"] { --df-tone: var(--color-brand); }
+.df-bubble[data-kind="python"] { --df-tone: var(--color-steel); }
 .df-bubble[data-kind="data-engineering"] { --df-tone: var(--color-secondary); }
 .df-bubble[data-kind="neutral"] { --df-tone: var(--color-ink-muted); }
 .df-bubble__btn {
   display: inline-flex; align-items: center; gap: 0.4rem;
-  border: 1px solid rgb(var(--df-tone) / 0.55); border-radius: 999px;
+  border: 1px solid rgb(var(--df-tone) / 0.55); border-radius: var(--radius, 999px);
   background: rgb(var(--df-tone) / 0.12); color: rgb(var(--color-ink));
   font-weight: 600; line-height: 1.2; cursor: pointer;
   padding: 0.5rem 0.95rem; font-size: 0.875rem; min-height: 2.5rem;
@@ -68,7 +68,7 @@
  * JavaScript, it is a plain caption under the bubble, so nothing is hidden. */
 .df-bubble[data-enhanced="true"] .df-bubble__detail {
   position: absolute; left: 50%; top: calc(100% + 0.5rem); z-index: 20; width: max-content;
-  margin-top: 0; padding: 0.55rem 0.75rem; border-radius: 12px;
+  margin-top: 0; padding: 0.55rem 0.75rem; border-radius: var(--radius, 12px);
   background: rgb(var(--color-surface-raised)); border: 1px solid var(--color-border); box-shadow: var(--shadow-panel);
   color: rgb(var(--color-ink));
   opacity: 0; visibility: hidden; transform: translate(calc(-50% + var(--df-pop-x, 0px)), 4px);
@@ -84,7 +84,7 @@
 .df-sticker {
   --df-tone: var(--color-accent); --df-rot: 0deg;
   display: block; position: relative; text-align: left; color: rgb(var(--color-ink));
-  border: 1px solid rgb(var(--df-tone) / 0.5); border-radius: 14px; padding: 0.85rem 1rem;
+  border: 1px solid rgb(var(--df-tone) / 0.5); border-radius: var(--radius, 14px); padding: 0.85rem 1rem;
   background: rgb(var(--color-surface-raised)); box-shadow: 0 1px 0 rgb(var(--df-tone) / 0.35), var(--shadow-soft);
   transform: rotate(var(--df-rot));
   transition: transform var(--cine-settle) var(--cine-ease-out);
@@ -95,9 +95,9 @@
   box-shadow: 0 10px 20px rgb(var(--df-tone) / 0.22); opacity: 0; transition: opacity var(--cine-settle) var(--cine-ease-out);
 }
 .df-sticker[data-tone="sql"] { --df-tone: var(--color-accent); }
-.df-sticker[data-tone="python"] { --df-tone: var(--color-brand); }
+.df-sticker[data-tone="python"] { --df-tone: var(--color-steel); }
 .df-sticker[data-tone="data-engineering"] { --df-tone: var(--color-secondary); }
-.df-sticker[data-tone="ember"] { --df-tone: var(--color-brand-ember); }
+.df-sticker[data-tone="ember"] { --df-tone: var(--color-accent); }
 .df-sticker[data-state="locked"] { border-style: dashed; background: rgb(var(--color-surface-overlay)); }
 .df-sticker__state { display: inline-block; margin-top: 0.4rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--color-ink-muted)); }
 a.df-sticker, button.df-sticker { cursor: pointer; }
@@ -111,16 +111,16 @@ a.df-sticker:active, button.df-sticker:active { transform: rotate(0deg) scale(0.
 
 /* ── Pipeline node (inside an <svg>) ──────────────────────────────────────── */
 .df-pnode { --df-tone: var(--color-accent); cursor: pointer; outline: none; }
-.df-pnode[data-kind="source"] { --df-tone: var(--color-brand); }
+.df-pnode[data-kind="source"] { --df-tone: var(--color-steel); }
 .df-pnode[data-kind="transform"] { --df-tone: var(--color-accent); }
-.df-pnode[data-kind="store"] { --df-tone: var(--color-secondary); }
-.df-pnode[data-kind="serve"] { --df-tone: var(--color-brand-ember); }
+.df-pnode[data-kind="store"] { --df-tone: var(--color-ink-muted); }
+.df-pnode[data-kind="serve"] { --df-tone: var(--color-hot); }
 .df-pnode__box { fill: rgb(var(--color-surface-raised)); stroke: rgb(var(--df-tone) / 0.6); stroke-width: 1.5; transition: stroke var(--cine-settle) var(--cine-ease-out), fill var(--cine-settle) var(--cine-ease-out); }
 .df-pnode__label { fill: rgb(var(--color-ink)); font-size: 13px; font-weight: 600; }
 .df-pnode__kind { fill: rgb(var(--color-ink-muted)); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 .df-pnode__lift { transform-box: fill-box; transform-origin: center; transition: transform var(--cine-settle) var(--cine-ease-out); }
 .df-pnode[aria-pressed="true"] .df-pnode__box, .df-pnode[data-active="true"] .df-pnode__box { stroke: rgb(var(--df-tone)); stroke-width: 2.5; fill: rgb(var(--df-tone) / 0.12); }
-.df-pnode:focus-visible .df-pnode__box { stroke: rgb(var(--color-accent)); stroke-width: 3; }
+.df-pnode:focus-visible .df-pnode__box { stroke: rgb(var(--color-ink)); stroke-width: 3; }
 @media (hover: hover) { .df-pnode:hover .df-pnode__lift { transform: translateY(-2px); } }
 .df-pnode:focus-visible .df-pnode__lift { transform: translateY(-2px); }
 .df-pedge { fill: none; stroke: rgb(var(--color-ink-faint)); stroke-width: 2; opacity: 0.6; transition: opacity var(--cine-settle) var(--cine-ease-out), stroke var(--cine-settle) var(--cine-ease-out); }

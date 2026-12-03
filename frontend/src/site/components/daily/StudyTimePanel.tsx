@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Clock, Hourglass, Timer } from "lucide-react";
-import { Card, SectionHeader, StatCard } from "../ui";
+import { HeatBar, RowCount, Rule } from "../ledger";
 import { sequenceFor, type BranchId } from "../../lib/daily";
 import { branchLabel, studyAnalytics, studySec } from "../../lib/dailyStudy";
 import { sweepDailyStudy } from "../../lib/dailyStudyStore";
@@ -33,50 +32,64 @@ export function StudyTimePanel({ view }: { view: DailyView }) {
   const empty = a.totalSec === 0;
   const maxWeek = Math.max(1, ...a.weeks.map((w) => w.sec));
   const maxPhase = Math.max(1, ...a.byPhase.map((p) => p.sec));
+  const fig = (label: string, value: string, hint: string) => (
+    <div className="min-w-0 lg:border-l border-surface-border lg:pl-4 lg:first:border-l-0 lg:first:pl-0">
+      <dt className="font-mono text-[0.6875rem] text-ink-faint">{label}</dt>
+      <dd className="mt-0.5 font-mono text-xl tabular-nums text-ink">{value}</dd>
+      <dd className="mt-0.5 text-xs text-ink-muted">{hint}</dd>
+    </div>
+  );
   return (
     <section data-help="daily-study-time" aria-labelledby="study-time">
-      <SectionHeader id="study-time" title="Study time" description="Active time on lessons: only while a lesson tab is open and you are there. It never affects completion or your streak." action={<HelpTooltip id="study-timer" label="What counts as study time?" />} />
+      <Rule weight="heavy" />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-3">
+        <h2 id="study-time" className="font-display text-xl font-bold text-ink">Study time</h2>
+        <HelpTooltip id="study-timer" label="What counts as study time?" />
+      </div>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">Active time on lessons: only while a lesson tab is open and you are there. It never affects completion or your streak.</p>
       {empty ? (
-        <Card><p className="text-sm text-ink-muted">Open a lesson and the timer starts by itself. Your time per lesson, week and phase appears here.</p></Card>
+        <p className="mt-4 text-sm text-ink-muted">Open a lesson and the timer starts by itself. Your time per lesson, week and phase appears here.</p>
       ) : (
-        <div className="space-y-4">
-          <div data-help="study-time-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard icon={Timer} label="Today" value={formatDuration(a.todaySec)} hint="Active study time" />
-            <StatCard icon={Clock} label="This week" value={formatDuration(a.thisWeekSec)} hint="Last 7 days" />
-            <StatCard icon={Hourglass} label="Total" value={formatDuration(a.totalSec)} hint={`${a.daysStudied} lessons · ${a.sessions} sessions`} />
-            <StatCard icon={Clock} label="Per completed lesson" value={a.avgPerCompletedSec ? formatDuration(a.avgPerCompletedSec) : "No data"}
-              hint={a.vsBudget.lessons ? `Plan ${a.vsBudget.plannedMin} min · actual ${a.vsBudget.actualMin} min (${a.vsBudget.lessons} lessons)` : "After your first completed lesson"} />
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
+        <div className="mt-4 space-y-8">
+          <dl data-help="study-time-stats" className="grid grid-cols-2 gap-x-4 gap-y-4 border-y border-surface-border py-4 lg:grid-cols-4">
+            {fig("Today", formatDuration(a.todaySec), "Active study time")}
+            {fig("This week", formatDuration(a.thisWeekSec), "Last 7 days")}
+            {fig("Total", formatDuration(a.totalSec), `${a.daysStudied} lessons · ${a.sessions} sessions`)}
+            {fig("Per completed lesson", a.avgPerCompletedSec ? formatDuration(a.avgPerCompletedSec) : "No data",
+              a.vsBudget.lessons ? `Plan ${a.vsBudget.plannedMin} min · actual ${a.vsBudget.actualMin} min (${a.vsBudget.lessons} lessons)` : "After your first completed lesson")}
+          </dl>
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <div>
               <h3 className="font-display text-base font-bold text-ink">Last 8 weeks</h3>
-              <ul data-help="study-time-weeks" className="mt-3 space-y-1.5" aria-label="Study time by week">
+              <ul data-help="study-time-weeks" className="mt-2" aria-label="Study time by week">
                 {a.weeks.map((w) => (
-                  <li key={w.start} className="flex items-center gap-2 text-xs">
-                    <span className="w-24 shrink-0 text-ink-faint">{shortDate(w.start)}–{shortDate(w.end)}</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-soft"><span className="block h-full rounded-full bg-accent" style={{ width: `${(w.sec / maxWeek) * 100}%` }} /></span>
-                    <span className="w-16 shrink-0 text-right tabular-nums text-ink-muted">{w.sec ? formatDuration(w.sec) : "–"}</span>
+                  <li key={w.start} className="flex items-center gap-3 border-t border-surface-border py-1.5 text-xs">
+                    <span className="w-28 shrink-0 font-mono text-ink-faint">{shortDate(w.start)}–{shortDate(w.end)}</span>
+                    <HeatBar className="flex-1" value={w.sec} max={maxWeek} label={`${shortDate(w.start)} to ${shortDate(w.end)}`} />
+                    <span className="w-16 shrink-0 text-right font-mono tabular-nums text-ink-muted">{w.sec ? formatDuration(w.sec) : "–"}</span>
                   </li>
                 ))}
               </ul>
-            </Card>
-            <Card>
+              <RowCount className="mt-1" count={a.weeks.length} noun="week" />
+            </div>
+            <div>
               <h3 className="font-display text-base font-bold text-ink">By phase</h3>
-              <ul data-help="study-time-phases" className="mt-3 space-y-1.5" aria-label="Study time by phase">
+              <ul data-help="study-time-phases" className="mt-2" aria-label="Study time by phase">
                 {a.byPhase.map((p) => (
-                  <li key={p.phase} className="flex items-center gap-2 text-xs">
+                  <li key={p.phase} className="flex items-center gap-3 border-t border-surface-border py-1.5 text-xs">
                     <span className="w-40 shrink-0 truncate text-ink-muted" title={p.title}>{p.title}</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-soft"><span className="block h-full rounded-full bg-accent" style={{ width: `${(p.sec / maxPhase) * 100}%` }} /></span>
-                    <span className="w-16 shrink-0 text-right tabular-nums text-ink-muted">{formatDuration(p.sec)}</span>
+                    <HeatBar className="flex-1" value={p.sec} max={maxPhase} label={p.title} />
+                    <span className="w-16 shrink-0 text-right font-mono tabular-nums text-ink-muted">{formatDuration(p.sec)}</span>
                   </li>
                 ))}
               </ul>
+              <RowCount className="mt-1" count={a.byPhase.length} noun="phase" />
               {branches.length > 0 && (
-                <p className="mt-3 border-t border-surface-border pt-2 text-xs text-ink-muted">
+                <p className="mt-3 font-mono text-xs text-ink-muted">
                   {branches.map((b) => `${branchLabel(b.id)}: ${formatDuration(b.sec)}`).join(" · ")}
                 </p>
               )}
-            </Card>
+            </div>
           </div>
           {a.awaySec > 0 && <p className="text-xs text-ink-faint">{formatDuration(a.awaySec)} away from lessons (paused, hidden tab or idle) is not counted.</p>}
         </div>

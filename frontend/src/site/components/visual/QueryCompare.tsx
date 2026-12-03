@@ -7,7 +7,7 @@ import { compareSolutions, type Comparison } from "../../lib/compareSolutions";
 import { compareStages, operationsOf } from "../../lib/visual/stageCompare";
 import { ProvenanceBadge } from "./Playback";
 
-const area = "w-full rounded-lg border border-surface-border bg-surface-soft p-2 font-mono text-xs text-ink";
+const area = "w-full rounded border border-surface-border bg-surface-soft p-2 font-mono text-xs text-ink";
 
 /**
  * Compare your query with an alternative (and optionally the expected solution): same output? same logical steps? what did
@@ -40,7 +40,7 @@ export function QueryCompare({ initialA = "", initialB = "", expected, run = run
         <label className="text-xs font-semibold text-ink-muted">Your query<textarea className={area} rows={6} value={a} onChange={(e) => setA(e.target.value)} /></label>
         <label className="text-xs font-semibold text-ink-muted">Alternative (for example an optimised version)<textarea className={area} rows={6} value={b} onChange={(e) => setB(e.target.value)} /></label>
       </div>
-      <button type="button" onClick={go} disabled={busy || !a.trim() || !b.trim()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+      <button type="button" onClick={go} disabled={busy || !a.trim() || !b.trim()} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface disabled:opacity-50">
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Compare
       </button>
       {err && <p role="alert" className="text-sm text-danger">{err}</p>}

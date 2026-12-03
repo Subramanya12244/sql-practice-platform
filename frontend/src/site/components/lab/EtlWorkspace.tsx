@@ -10,14 +10,14 @@ import { useHelpExample } from "../../help/exampleBridge";
 
 const KIND_ORDER = Object.keys(NODE_INFO) as NodeKind[];
 const STATUS_CLS: Record<string, string> = { ok: "border-success", error: "border-danger", skipped: "border-warn", idle: "border-surface-border" };
-const INPUT = "w-full rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const INPUT = "w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 let counter = 0;
 const newId = () => `n${Date.now().toString(36)}${counter++}`;
 
 function EtlNodeBox({ data }: NodeProps) {
   const d = data as { node: EtlNode; status: string; rows?: number; selected: boolean };
   return (
-    <div className={`w-[190px] rounded-xl border-2 bg-surface-raised px-3 py-2 text-left shadow-panel ${STATUS_CLS[d.status]} ${d.selected ? "ring-2 ring-accent" : ""}`}>
+    <div className={`w-[190px] rounded border-2 bg-surface-raised px-3 py-2 text-left ${STATUS_CLS[d.status]} ${d.selected ? "ring-2 ring-ink" : ""}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{NODE_INFO[d.node.kind].group}</p>
       <p className="truncate text-base font-semibold text-ink">{d.node.label || NODE_INFO[d.node.kind].title}</p>
       <p className="text-xs text-ink-muted">{d.status === "idle" ? NODE_INFO[d.node.kind].title : d.status === "ok" ? `${d.rows ?? 0} rows` : d.status === "error" ? "Failed" : "Skipped"}</p>
@@ -38,7 +38,7 @@ function Table({ rows, caption }: { rows: Row[]; caption: string }) {
   const cols = [...new Set(rows.slice(0, 50).flatMap((r) => Object.keys(r)))];
   if (!rows.length) return <p className="text-xs text-ink-muted">{caption}: no rows.</p>;
   return (
-    <div className="overflow-auto rounded-lg border border-surface-border">
+    <div className="overflow-auto rounded border border-surface-border">
       <table className="w-full text-left text-xs">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface-overlay text-ink-faint"><tr>{cols.map((c) => <th key={c} scope="col" className="px-2 py-1 font-medium">{c}</th>)}</tr></thead>
@@ -126,7 +126,7 @@ export default function EtlWorkspace() {
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{g}{g === "Validate" && <HelpTooltip id="validate" label="What does validation do here?" className="ml-1" />}{g === "Load" && <HelpTooltip id="load" label="What does loading do here?" className="ml-1" />}</p>
               <ul className="mt-1 space-y-1">
                 {KIND_ORDER.filter((k) => NODE_INFO[k].group === g).map((k) => (
-                  <li key={k}><button type="button" onClick={() => add(k)} title={NODE_INFO[k].help} className="flex w-full items-center gap-1.5 rounded-lg border border-surface-border px-2 py-1 text-left text-xs text-ink hover:border-accent"><Plus className="h-3 w-3 shrink-0 text-accent" aria-hidden />{NODE_INFO[k].title}</button></li>
+                  <li key={k}><button type="button" onClick={() => add(k)} title={NODE_INFO[k].help} className="flex w-full items-center gap-1.5 rounded border border-surface-border px-2 py-1 text-left text-xs text-ink hover:border-ink/45"><Plus className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden />{NODE_INFO[k].title}</button></li>
                 ))}
               </ul>
             </div>
@@ -175,7 +175,7 @@ export default function EtlWorkspace() {
               </>}
         </section>
         <section aria-label="Run log" className="min-w-0" data-help="etl-log">
-          <h2 className="text-sm font-semibold text-ink">Run log {result && <span className={`ml-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${result.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{result.ok ? "Succeeded" : "Did not finish"}</span>}</h2>
+          <h2 className="text-sm font-semibold text-ink">Run log {result && <span className={`ml-1 rounded px-2 py-0.5 text-[11px] font-semibold ${result.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{result.ok ? "Succeeded" : "Did not finish"}</span>}</h2>
           {!result ? <p className="mt-1 text-sm text-ink-muted">Nothing has run yet.</p> : (
             <ol className="mt-1 space-y-1 font-mono text-xs" aria-live="polite">
               {result.logs.map((l, i) => <li key={i} className={l.level === "error" ? "text-danger" : l.level === "warn" ? "text-warn" : "text-ink-muted"}>{l.level === "error" ? "ERROR " : l.level === "warn" ? "NOTE  " : "INFO  "}{l.message}</li>)}
@@ -228,7 +228,7 @@ function NodeConfig({ node, cols, setCfg }: { node: EtlNode; cols: string[]; set
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => setCfg("rules", [...rules, { column: "", rule: "not-null" }])} className="text-xs font-medium text-accent hover:underline">Add a rule</button>
+        <button type="button" onClick={() => setCfg("rules", [...rules, { column: "", rule: "not-null" }])} className="text-xs font-medium text-ink underline underline-offset-2">Add a rule</button>
         <HelpTooltip id="rejected-records" label="What happens to rows that break a rule?" className="ml-1" />
       </>
     );

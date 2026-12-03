@@ -12,7 +12,9 @@ test("header: the logo is a link home named DataForge, drawn as one decorative g
   await expect(logo).toBeVisible();
   await expect(logo).toHaveAttribute("href", "/");
   await expect(logo.locator("svg").first()).toHaveAttribute("aria-hidden", "true");
-  expect(await logo.locator("svg:visible path.fill-brand").count()).toBe(1);
+  // Phase 4B: the mark is bone (charcoal on paper) with an ember working face, through the --color-mark tokens (the blue mark is the USE_BRAND_BLUE revert).
+  expect(await logo.locator("svg:visible path.fill-mark-ember").count()).toBeGreaterThanOrEqual(1);
+  expect(await logo.locator("svg:visible path.fill-mark").count()).toBeGreaterThanOrEqual(1);
 });
 
 test("header: the logo keeps its proportions and stays inside the header, at every width", async ({ page }) => {
@@ -40,11 +42,13 @@ test("header: on a very narrow screen the mark stands alone, the name stays for 
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`${theme} theme: the mark is the product blue for that theme and the wordmark reads against the header`, async ({ page }) => {
+  test(`${theme} theme: the mark is ember and bone (charcoal on paper) for that theme and the wordmark reads against the header`, async ({ page }) => {
     await setTheme(page, theme);
     await page.goto("/learn");
-    const fill = await page.locator("header a[aria-label='DataForge home'] svg:visible path.fill-brand").evaluate((el) => getComputedStyle(el).fill);
-    expect(fill).toBe(theme === "light" ? "rgb(45, 91, 255)" : "rgb(124, 155, 255)");
+    const fill = await page.locator("header a[aria-label='DataForge home'] svg:visible path.fill-mark-ember").first().evaluate((el) => getComputedStyle(el).fill);
+    expect(fill).toBe(theme === "light" ? "rgb(190, 58, 8)" : "rgb(255, 111, 49)");
+    const body = await page.locator("header a[aria-label='DataForge home'] svg:visible path.fill-mark").first().evaluate((el) => getComputedStyle(el).fill);
+    expect(body).toBe(theme === "light" ? "rgb(28, 25, 22)" : "rgb(238, 232, 220)");
     const word = await page.locator("header a[aria-label='DataForge home'] svg:visible g.fill-current path").first().evaluate((el) => getComputedStyle(el).fill);
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const ratio = (() => {
@@ -61,7 +65,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ forcedColors: "active", colorScheme: scheme });
     await page.goto("/learn");
     const [mark, word] = await Promise.all([
-      page.locator("header a[aria-label='DataForge home'] svg:visible path.fill-brand").first().evaluate((el) => getComputedStyle(el).fill),
+      page.locator("header a[aria-label='DataForge home'] svg:visible path.fill-mark-ember").first().evaluate((el) => getComputedStyle(el).fill),
       page.locator("header a[aria-label='DataForge home'] svg:visible g.fill-current path").first().evaluate((el) => getComputedStyle(el).fill),
     ]);
     const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -115,7 +119,7 @@ test("the logo is reachable and visible in the footer too, and nothing else on t
   await page.goto("/learn");
   await page.locator("footer").scrollIntoViewIfNeeded();
   await expect(page.locator("footer svg[aria-label='DataForge']")).toBeVisible();
-  expect(await page.locator("svg:visible path.fill-brand").count()).toBe(2); // header and footer only
+  expect(await page.locator("svg:visible path.fill-mark-ember").count()).toBe(2); // header and footer only (the ember working face of each mark)
 });
 
 test("the share card you can post from the Progress page is on brand: flat ink, a blue rule, the lockup, and no old indigo gradient", async ({ page }) => {

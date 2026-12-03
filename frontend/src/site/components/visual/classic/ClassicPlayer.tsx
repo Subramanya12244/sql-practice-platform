@@ -12,7 +12,7 @@ import { SPEEDS, keyAction, type PlaybackAction, type Speed } from "../../../lib
 import { useReducedMotion } from "../../../lib/visual/motion";
 import type { usePlayback } from "../Playback";
 
-const btn = "cx-btn inline-flex items-center justify-center gap-1 rounded-lg border border-surface-border px-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
+const btn = "cx-btn inline-flex items-center justify-center gap-1 rounded border border-surface-border px-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
 
 /** The action a key press means for a playback control group, or null when the element that has focus should keep the key. */
 export function playerKeyAction(e: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey"> & { target: EventTarget }): PlaybackAction | null {
@@ -70,17 +70,17 @@ export function ClassicPlayer({ pb, labels, keyRoot, count: countProp }: {
     <div
       role="group" aria-label="Playback controls" tabIndex={0} aria-keyshortcuts="Space ArrowLeft ArrowRight Home End" aria-describedby={keysId}
       data-testid="classic-player" data-step-index={index} data-reduced={reduced ? "true" : "false"} onKeyDown={onKeyDown}
-      className="cx-player space-y-1 rounded-xl border border-surface-border bg-surface-raised p-2"
+      className="cx-player space-y-1 rounded border border-surface-border bg-surface-raised p-2"
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" className={btn} onClick={() => dispatch({ type: "restart" })} disabled={count === 0} aria-label="Restart"><RotateCcw className="h-4 w-4" aria-hidden /></button>
         <button type="button" className={btn} onClick={() => dispatch({ type: "prev" })} disabled={index === 0} aria-label="Previous step"><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-        <button type="button" className={`${btn} bg-accent text-on-accent hover:text-on-accent`} onClick={() => dispatch({ type: "toggle" })} disabled={count === 0} aria-label={playing ? "Pause" : "Play"}>
+        <button type="button" className={`${btn} bg-ink text-surface hover:text-surface`} onClick={() => dispatch({ type: "toggle" })} disabled={count === 0} aria-label={playing ? "Pause" : "Play"}>
           {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}<span aria-hidden>{playing ? "Pause" : "Play"}</span>
         </button>
         <button type="button" className={btn} onClick={() => dispatch({ type: "next" })} disabled={index >= count - 1} aria-label="Next step"><ChevronRight className="h-4 w-4" aria-hidden /></button>
         <label className="ml-auto inline-flex items-center gap-1 text-xs text-ink-muted">Speed
-          <select aria-label="Playback speed" value={speed} onChange={(e) => dispatch({ type: "speed", speed: Number(e.target.value) as Speed })} className="cx-select rounded-md border border-surface-border bg-surface px-1 text-xs text-ink">
+          <select aria-label="Playback speed" value={speed} onChange={(e) => dispatch({ type: "speed", speed: Number(e.target.value) as Speed })} className="cx-select rounded border border-surface-border bg-surface px-1 text-xs text-ink">
             {SPEEDS.map((v) => <option key={v} value={v}>{v}x</option>)}
           </select>
         </label>

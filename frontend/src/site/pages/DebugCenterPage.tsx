@@ -161,11 +161,11 @@ export function DebugCenterPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={pingSql} disabled={testingSql}>
-            <Database className="mr-1.5 h-3.5 w-3.5 text-accent" />
+            <Database className="mr-1.5 h-3.5 w-3.5 text-ink-muted" />
             {testingSql ? "Testing PGlite..." : "Probe SQL Engine"}
           </Button>
           <Button variant="secondary" size="sm" onClick={pingPython} disabled={testingPython}>
-            <Terminal className="mr-1.5 h-3.5 w-3.5 text-accent" />
+            <Terminal className="mr-1.5 h-3.5 w-3.5 text-ink-muted" />
             {testingPython ? "Testing Pyodide..." : "Probe Python Runtime"}
           </Button>
           <Button
@@ -203,7 +203,7 @@ export function DebugCenterPage() {
         <Card pad="md" className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Database className="h-5 w-5 text-accent" />
+              <Database className="h-5 w-5 text-ink-muted" />
               <h3 className="font-semibold text-ink">PostgreSQL (PGlite Wasm)</h3>
             </div>
             {sqlHealth.status === "healthy" ? (
@@ -231,7 +231,7 @@ export function DebugCenterPage() {
         <Card pad="md" className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Terminal className="h-5 w-5 text-accent" />
+              <Terminal className="h-5 w-5 text-ink-muted" />
               <h3 className="font-semibold text-ink">Python 3.13 (Pyodide Worker)</h3>
             </div>
             {pythonHealth.status === "healthy" ? (
@@ -261,7 +261,7 @@ export function DebugCenterPage() {
       <Card pad="md">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3">
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-accent" />
+            <Activity className="h-5 w-5 text-ink-muted" />
             <h3 className="font-semibold text-ink">Recent Diagnostic Events ({filteredEvents.length}) <span className="text-xs font-normal text-ink-faint">· saved on this device for 90 days, code and secrets removed</span></h3>
           </div>
 
@@ -271,12 +271,12 @@ export function DebugCenterPage() {
               placeholder="Search events..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="rounded-md border border-surface-border bg-surface px-2.5 py-1 text-xs text-ink outline-none focus:border-accent"
+              className="rounded border border-surface-border bg-surface px-2.5 py-1 text-xs text-ink outline-none focus:border-ink"
             />
             <select
               value={filterSeverity}
               onChange={(e) => setFilterSeverity(e.target.value)}
-              className="rounded-md border border-surface-border bg-surface px-2 py-1 text-xs text-ink outline-none"
+              className="rounded border border-surface-border bg-surface px-2 py-1 text-xs text-ink outline-none"
             >
               <option value="all">All Severities</option>
               <option value="fatal">Fatal</option>
@@ -287,7 +287,7 @@ export function DebugCenterPage() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="rounded-md border border-surface-border bg-surface px-2 py-1 text-xs text-ink outline-none"
+              className="rounded border border-surface-border bg-surface px-2 py-1 text-xs text-ink outline-none"
             >
               <option value="all">All Categories</option>
               <option value="SQL_ENGINE_ERROR">SQL Engine</option>
@@ -331,7 +331,7 @@ export function DebugCenterPage() {
                 </div>
 
                 {evt.suggestedAction && (
-                  <div className="mt-1 text-[11px] text-accent">
+                  <div className="mt-1 text-[11px] text-ink-muted">
                     <span className="font-semibold">Suggested Action:</span> {evt.suggestedAction}
                   </div>
                 )}

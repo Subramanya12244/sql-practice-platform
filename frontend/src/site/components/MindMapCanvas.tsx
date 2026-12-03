@@ -45,9 +45,9 @@ const MapNodeView = memo(function MapNodeView({ data }: NodeProps<Node<Data>>) {
     data.status === "done" ? "border-success/60 bg-success-dim" : data.status === "weak" ? "border-warn/60 bg-warn-dim" : "border-surface-border bg-surface-raised";
   return (
     <div
-      className={`flex min-w-[150px] max-w-[210px] items-center gap-2 rounded-xl border px-3 py-2 text-sm shadow-panel ${tone} ${
-        data.match ? "ring-2 ring-accent" : ""
-      } ${data.selected ? "outline outline-2 outline-accent" : ""} ${data.depth === 0 ? "font-bold" : ""}`}
+      className={`flex min-w-[150px] max-w-[210px] items-center gap-2 rounded border px-3 py-2 text-sm ${tone} ${
+        data.match ? "ring-2 ring-ink" : ""
+      } ${data.selected ? "outline outline-2 outline-ink" : ""} ${data.depth === 0 ? "font-bold" : ""}`}
       title={data.node.detail}
     >
       <Handle type="target" position={Position.Left} className="!opacity-0" />
@@ -159,14 +159,14 @@ function Canvas({ map, statusOf, onSelect, selectedId }: {
     a.click();
   }
 
-  const btn = "inline-flex items-center gap-1 rounded-lg border border-surface-border bg-surface-raised px-2.5 py-1.5 text-xs text-ink-muted hover:text-ink";
+  const btn = "inline-flex items-center gap-1 rounded border border-surface-border bg-surface-raised px-2.5 py-1.5 text-xs text-ink-muted hover:text-ink";
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-surface-border p-2">
         <label className="relative">
           <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-ink-faint" aria-hidden />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search nodes" aria-label="Search nodes"
-            className="w-48 rounded-lg border border-surface-border bg-surface py-1.5 pl-7 pr-2 text-xs text-ink" />
+            className="w-48 rounded border border-surface-border bg-surface py-1.5 pl-7 pr-2 text-xs text-ink" />
         </label>
         {needle && <span className="text-xs text-ink-faint">{matches.size} match{matches.size === 1 ? "" : "es"}</span>}
         <button type="button" className={btn} onClick={() => setAll(true)}><Maximize2 className="h-3.5 w-3.5" aria-hidden /> Expand all</button>

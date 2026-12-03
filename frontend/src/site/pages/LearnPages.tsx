@@ -1,29 +1,26 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-import { Icon } from "../components/Icon";
+import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
 import { InlineMarkdown } from "../components/Markdown";
-import { Button, ButtonLink, Card, Chip, Container, EmptyState, PageHeader, ProgressBar, ProgressRing, QuestionCard, SectionHeader, Skeleton } from "../components/ui";
+import { Button, Chip, Container, PageHeader, QuestionCard, Skeleton } from "../components/ui";
+import { HeatBar, Rule, SchemaEyebrow } from "../components/ledger";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { setDailyGoal, streak, today, useProgress } from "../lib/progress";
-import { weekActivity } from "../lib/dashboard";
 import { useGamification } from "../lib/useGamification";
 import { useAuth } from "../lib/auth";
-import { dueQuestions } from "../lib/insights";
+import { dueQuestions, practiceNext, topicScores } from "../lib/insights";
 import { NOTE_CATEGORIES } from "../lib/learning";
-import { PracticeNext } from "./ReviewPage";
-import { BarChart3, BookOpen, Bookmark, Network, Play, Puzzle, Repeat, Target, Trophy, Zap } from "lucide-react";
-import { useEffect } from "react";
+import { dailyChallenge } from "../lib/extras";
+import { dayKey } from "../lib/learnerDay";
 import type { Lesson, LessonExercise, Question } from "../types";
-import { DailyChallenge } from "../components/DailyChallenge";
 import { activeMinutes, formatMinutes, subscribeActivity, summarizeMinutes, track } from "../lib/activity";
-import { DailyResume } from "../components/home/HomeSections";
-import { NextActionsCard, ProjectActivityCard, RevisionCard, SkillMasteryCard } from "../components/dashboard/DashboardPanels";
+import { ButtonLink } from "../components/ui";
 import { DashStatDeck } from "../components/dash/DashStatDeck";
-import { TopicBubbles } from "../components/dash/TopicBubbles";
-import { conceptRows } from "../components/dash/dashModel";
+import { HeatStrip } from "../components/dash/HeatStrip";
+import { ConceptLedger, DiffMark, LinkList, MissionLedger, ModulesIndex, NextActions, ProjectsLedger, RevisionLedger, Sheet, SkillLedger } from "../components/dash/DashLedgers";
+import { conceptRows, stripWeeks } from "../components/dash/dashModel";
 import { dailyResume } from "../lib/dailyResume";
 import { useDaily, useMasteredIds } from "../lib/useDaily";
 import { dueRevisions } from "../lib/dailyProgress";
@@ -38,9 +35,10 @@ const PracticePanel = lazy(() => import("../components/PracticePanel"));
 const exerciseKey = (slug: string, i: number) => `${slug}#${i}`;
 
 /**
- * The personal dashboard. It used to live at /learn; /learn is now the learning hub (paths, topics, roadmap) and this
- * component moved here whole, so every dashboard feature and Guide hook is unchanged. The SQL course roadmap that sat
- * under it is now the "Quick start" section of the SQL Developer path.
+ * The personal dashboard, set as an instrument panel on a ruled sheet: readings and the activity strip first, then the next
+ * action, the skill ledger and the lists, each opened by a heavy rule. It used to live at /learn; /learn is now the learning hub
+ * (paths, topics, roadmap) and this component moved here whole, so every dashboard feature and Guide hook is unchanged. The SQL
+ * course roadmap that sat under it is now the "Quick start" section of the SQL Developer path.
  */
 export function DashboardPage() {
   const { data } = usePage();
@@ -58,7 +56,7 @@ export function DashboardPage() {
       <PageHeader
         eyebrow="Dashboard"
         title="Your learning dashboard"
-        intro={<>Goals, progress and what to do next, from your own activity. Looking for paths and topics? Open the <Link to="/learn" className="font-medium text-accent hover:underline">learning hub</Link>.{totalEx > 0 && ` The ${lessons.length}-lesson SQL course (${totalEx} graded exercises) is the quick start of the SQL Developer path.`}</>}
+        intro={<>Goals, progress and what to do next, from your own activity. Looking for paths and topics? Open the <Link to="/learn" className="font-medium text-ink underline underline-offset-4 hover:text-ink-muted">learning hub</Link>.{totalEx > 0 && ` The ${lessons.length}-lesson SQL course (${totalEx} graded exercises) is the quick start of the SQL Developer path.`}</>}
       />
       <LearnDashboard />
     </Container>
@@ -83,10 +81,10 @@ function Exercise({ lesson, ex }: { lesson: Lesson; ex: LessonExercise }) {
   } as unknown as Question;
 
   return (
-    <section className="my-8 rounded-card border border-accent/30 bg-accent-dim/40 p-4" aria-label={`Exercise ${ex.index + 1}`}>
-      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
+    <section className="chamfer chamfer-edge my-8 border border-surface-border bg-surface-raised p-4" aria-label={`Exercise ${ex.index + 1}`}>
+      <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-wider text-ink-muted">
         Exercise {ex.index + 1}
-        {done && <span className="inline-flex items-center gap-1 normal-case text-success"><CheckCircle2 className="h-3.5 w-3.5 animate-pop" aria-hidden /> passed</span>}
+        {done && <span className="inline-flex items-center gap-1 normal-case text-success"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> passed</span>}
       </p>
       <p className="mt-1 text-ink"><InlineMarkdown source={ex.prompt} /></p>
       {ex.orderBy && <p className="mt-1 text-xs text-ink-faint">Row order is checked.</p>}
@@ -152,7 +150,7 @@ export function LessonPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Chip>{l.level}</Chip>
         </div>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{l.title}</h1>
+        <h1 className="mt-2 font-display text-h1 text-ink">{l.title}</h1>
         {l.segments.map((s, i) =>
           s.kind === "md" ? <Markdown key={i} source={s.text} className="mt-6" /> : <Exercise key={i} lesson={l} ex={s.exercise} />,
         )}
@@ -166,10 +164,10 @@ export function LessonPage() {
         )}
         <nav className="mt-10 flex justify-between gap-4 border-t border-surface-border pt-6 text-sm" aria-label="Lessons">
           {prev ? (
-            <Link to={`/learn/${prev.slug}`} className="inline-flex items-center gap-1 text-accent hover:underline"><ChevronLeft className="h-4 w-4" aria-hidden /> {prev.title}</Link>
+            <Link to={`/learn/${prev.slug}`} className="inline-flex items-center gap-1 text-ink underline underline-offset-4 hover:text-ink-muted"><ChevronLeft className="h-4 w-4" aria-hidden /> {prev.title}</Link>
           ) : <span />}
           {next && (
-            <Link to={`/learn/${next.slug}`} className="inline-flex items-center gap-1 text-accent hover:underline">{next.title} <ChevronRight className="h-4 w-4" aria-hidden /></Link>
+            <Link to={`/learn/${next.slug}`} className="inline-flex items-center gap-1 text-ink underline underline-offset-4 hover:text-ink-muted">{next.title} <ChevronRight className="h-4 w-4" aria-hidden /></Link>
           )}
         </nav>
       </article>
@@ -178,28 +176,80 @@ export function LessonPage() {
 }
 
 const MODULES = [
-  { to: "/notes", label: "Theory notes", desc: "Every topic, beginner to expert", icon: BookOpen },
-  { to: "/mindmaps", label: "Mind maps", desc: "See how concepts connect", icon: Network },
-  { to: "/patterns", label: "Patterns", desc: "Reusable interview solutions", icon: Puzzle },
-  { to: "/shortcuts", label: "Shortcuts", desc: "Searchable syntax reference", icon: Zap },
-  { to: "/review", label: "Revision", desc: "Spaced-repetition queue", icon: Repeat },
-  { to: "/mock-interview", label: "Assessment", desc: "Timed mock interview", icon: Target },
+  { to: "/notes", label: "Theory notes", desc: "Every topic, beginner to expert" },
+  { to: "/mindmaps", label: "Mind maps", desc: "See how concepts connect" },
+  { to: "/patterns", label: "Patterns", desc: "Reusable interview solutions" },
+  { to: "/shortcuts", label: "Shortcuts", desc: "Searchable syntax reference" },
+  { to: "/review", label: "Revision", desc: "Spaced-repetition queue" },
+  { to: "/mock-interview", label: "Assessment", desc: "Timed mock interview" },
 ];
 
 const bookmarkLink = (key: string, notes: { slug: string; title: string }[], patterns: { slug: string; title: string }[], maps: { slug: string; title: string }[]) => {
   const [kind, slug] = key.split(":");
-  if (kind === "note") return { path: `/notes/${slug}`, title: notes.find((n) => n.slug === slug)?.title ?? slug };
-  if (kind === "pattern") return { path: `/patterns/${slug}`, title: patterns.find((n) => n.slug === slug)?.title ?? slug };
-  if (kind === "map") return { path: `/mindmaps/${slug}`, title: maps.find((n) => n.slug === slug)?.title ?? slug };
+  if (kind === "note") return { path: `/notes/${slug}`, title: notes.find((n) => n.slug === slug)?.title ?? slug, kind: "note" };
+  if (kind === "pattern") return { path: `/patterns/${slug}`, title: patterns.find((n) => n.slug === slug)?.title ?? slug, kind: "pattern" };
+  if (kind === "map") return { path: `/mindmaps/${slug}`, title: maps.find((n) => n.slug === slug)?.title ?? slug, kind: "mind map" };
   return null;
 };
 
-const shortDay = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
+/** Today's SQL question and Python problem, as two ruled rows (the same picker the Home and Progress cards use). */
+function ChallengeLedger({ day }: { day: string | null }) {
+  const { data } = usePage();
+  const progress = useProgress();
+  if (!day) return null;
+  const c = dailyChallenge(day, data.index, data.exercises ?? []);
+  const sqlDone = c.sql ? dayKey(progress.questions[c.sql.number]?.solvedAt ?? "") === day : false;
+  const pyAt = c.python ? progress.lessons?.[`py:${c.python.slug}`] : undefined;
+  const pyDone = dayKey(pyAt ?? "") === day;
+  const rows = [
+    c.sql && { kind: "SQL", title: `Q${c.sql.number} ${c.sql.title}`, path: `/questions/${c.sql.slug}`, level: c.sql.difficulty, done: sqlDone },
+    c.python && { kind: "Python", title: `${c.python.code} ${c.python.title}`, path: `/practice/python/${c.python.slug}`, level: c.python.difficulty, done: pyDone },
+  ].filter((r) => !!r);
+  return (
+    <Sheet id="daily" title="Today's challenges" note={`${day} · ${c.level} day · new at your midnight`}>
+      <ul className="df-rows">
+        {rows.map((r) => (
+          <li key={r.kind}>
+            <Link to={r.path} className="df-linkrow">
+              <span className="df-linkrow__title"><span className="mr-3 font-mono text-xs font-normal text-ink-faint">{r.kind}</span>{r.title}</span>
+              <span className="df-linkrow__aside inline-flex items-center gap-3"><DiffMark level={r.level} />{r.done ? <span className="text-success">✓ done today</span> : null}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  );
+}
+
+/** Practice picked from the weakest topics (the same picker the Review and Progress pages use). */
+function PracticeLedger() {
+  const { data } = usePage();
+  const progress = useProgress();
+  const picks = practiceNext(data.index, data.topics, progress);
+  const weakest = topicScores(data.index, data.topics, progress).filter((s) => s.attempts > 0 && s.solved < s.total).sort((a, b) => b.weakness - a.weakness)[0];
+  if (!picks.length) return null;
+  return (
+    <Sheet id="practice-next" title="Practice your weak spots" note={weakest ? `Picked from your weakest topics: ${weakest.label} needs the most work.` : "A starting mix across topics."}>
+      <ul className="df-rows">
+        {picks.map((q) => (
+          <li key={q.slug}>
+            <Link to={`/questions/${q.slug}`} className="df-linkrow">
+              <span className="df-linkrow__title"><span className="mr-3 font-mono text-xs font-normal text-ink-faint">Q{q.number}</span>{q.title}</span>
+              <span className="df-linkrow__aside inline-flex items-center gap-3"><DiffMark level={q.difficulty} /></span>
+              <span className="df-linkrow__sub">{q.topicLabel}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  );
+}
 
 /**
- * Personal dashboard on /learn. Every number comes from this visitor's progress record (browser or
- * synced account); a new visitor sees zeros and empty states, never sample data. Values that
- * depend on today's date or localStorage render after mount, so the prerendered HTML is neutral.
+ * Personal dashboard. Every number comes from this visitor's progress record (browser or synced account); a new visitor sees
+ * zeros and empty states, never sample data. Values that depend on today's date or localStorage render after mount, so the
+ * prerendered HTML is neutral. Streak, solved counts and mastery come from lib/progress.ts, lib/learnerDay.ts and
+ * lib/skills.ts; this component only lays them out.
  */
 function LearnDashboard() {
   const { data } = usePage();
@@ -222,9 +272,7 @@ function LearnDashboard() {
 
   const g = useGamification(data.projectTasks);
   const days = streak(progress.activeDays);
-  const week = day ? weekActivity(progress, day) : [];
-  const weekMax = Math.max(1, ...week.map((d) => d.count));
-  const weekTotal = week.reduce((s, d) => s + d.count, 0);
+  const weeks = useMemo(() => (day ? stripWeeks(progress.dayCounts, progress.activeDays, day) : null), [day, progress.dayCounts, progress.activeDays]);
   const sqlSolved = data.index.filter((q) => progress.questions[q.number]?.solvedAt).length;
   const concepts = conceptRows(notes, progress);
   const deNotes = notes.filter((n) => NOTE_CATEGORIES.find((c) => c.slug === n.category)?.group === "de");
@@ -246,7 +294,7 @@ function LearnDashboard() {
   useEffect(() => setPyStats(readStats()), []);
   const notebook = useMemo(() => (mounted && data.index.length ? buildNotebook({ index: data.index, exercises: data.exercises ?? [], progress, pyStats }) : []), [mounted, data.index, data.exercises, progress, pyStats]);
   const dueLessons = day ? dueRevisions(dailyView.state, dailyView.revisions, day) : [];
-  // One "due" total for the card, the action and the revision panel.
+  // One "due" total for the reading, the action and the revision section.
   const revision = revisionSummary({ dueQuestions: due, dueCards, dueLessons, notebook });
   const dueCard = dueStat(revision);
   const projects = useMemo(() => (mounted ? projectActivity(data.projects ?? [], data.projectTasks ?? [], getProjectProgress) : { current: [], completed: [], total: 0 }), [mounted, data.projects, data.projectTasks]);
@@ -260,171 +308,95 @@ function LearnDashboard() {
     project: projects.current[0] ? { title: projects.current[0].meta.title, slug: projects.current[0].meta.slug, percent: projects.current[0].total ? Math.round((100 * projects.current[0].passed) / projects.current[0].total) : 0 } : null,
     suggestedProject: projects.next ? { title: projects.next.title, slug: projects.next.slug, level: projects.next.level } : null,
   });
+  const unlocked = g.achievements.filter((x) => x.unlocked).sort((x, y) => (y.unlockedAt ?? "").localeCompare(x.unlockedAt ?? "")).slice(0, 4);
 
   return (
-    <div className="space-y-6">
-      <section data-help="learn-hero" className="relative overflow-hidden rounded-card border border-surface-border bg-surface-raised p-6 shadow-panel sm:p-8" aria-labelledby="welcome">
-        {/* Soft colour behind the banner: radial gradients, not a blur filter (a 72-unit blur is repainted whenever the banner changes). */}
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(var(--color-accent)/0.16),transparent)]" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-24 right-40 h-60 w-60 rounded-full bg-[radial-gradient(closest-side,rgb(var(--color-secondary)/0.14),transparent)]" aria-hidden />
-        <div className="relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <p className="text-sm font-medium text-accent">{mounted && days > 0 ? `${days}-day streak · keep it going` : "Your learning hub"}</p>
-            <h2 id="welcome" className="mt-1 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+    <div className="pb-16">
+      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <section data-help="learn-hero" aria-labelledby="welcome">
+          <Rule weight="heavy" />
+          <div className="pt-3">
+            <SchemaEyebrow table="learner" column="today" type="actions" />
+            <h2 id="welcome" className="mt-3 font-display text-xl font-bold text-ink">
               {name ? `Welcome back, ${name}` : isNew ? "Welcome to DataForge" : "Welcome back"}
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-ink-muted">
+            <p className="mt-1 max-w-xl text-sm text-ink-muted">
+              {mounted && days > 0 ? `${days}-day streak. ` : ""}
               {isNew
                 ? "Start with a lesson or a first SQL question. Your goal, streak and progress fill in from what you actually do."
                 : "Everything below comes from your own activity on this device" + (name ? " and your synced account." : ".")}
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <p className="df-bigfig mt-6" aria-label={mounted ? `${doneToday} of ${goal} learning actions today` : "Today's learning actions"}>
+              <span aria-hidden="true">{mounted ? doneToday : "—"}<small>/{goal}</small></span>
+            </p>
+            <p className="mt-2 font-mono text-xs text-ink-muted">learning actions today · goal {goal}</p>
+            <HeatBar className="mt-3 max-w-md" value={mounted ? doneToday : 0} max={goal} label="Today's goal" />
+            <label data-help="learn-goal" className="mt-4 flex items-center gap-3 text-sm text-ink-muted">
+              Target
+              <select value={goal} onChange={(e) => setDailyGoal(Number(e.target.value))} className="min-h-[36px] border border-[color:var(--color-border-strong)] bg-surface px-2 py-1 font-mono text-sm text-ink">
+                {[1, 2, 3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} a day</option>)}
+              </select>
+              <span className="text-xs text-ink-faint">Solves, reviews, notes and exercises</span>
+            </label>
+            <div className="mt-6 flex flex-wrap gap-2">
               {continueItem ? (
-                <ButtonLink to={continueItem.path}><Play className="h-4 w-4" aria-hidden /> Continue: {continueItem.title.length > 32 ? `${continueItem.title.slice(0, 32)}…` : continueItem.title}</ButtonLink>
+                <ButtonLink to={continueItem.path}>Continue: {continueItem.title.length > 32 ? `${continueItem.title.slice(0, 32)}…` : continueItem.title}</ButtonLink>
               ) : (
-                <ButtonLink to={data.lessons?.[0] ? `/learn/${data.lessons[0].slug}` : "/questions"}><Play className="h-4 w-4" aria-hidden /> Start the first lesson</ButtonLink>
+                <ButtonLink to={data.lessons?.[0] ? `/learn/${data.lessons[0].slug}` : "/questions"}>Start the first lesson</ButtonLink>
               )}
               <ButtonLink to="/questions" variant="secondary">Practice SQL</ButtonLink>
               {!name && <ButtonLink to="/signup?next=/learn" variant="ghost">Sync across devices</ButtonLink>}
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <ProgressRing value={doneToday} max={goal} size={96} label="Today's goal">
-              <span className="block font-display text-xl font-bold text-ink tabular-nums">{mounted ? `${doneToday}/${goal}` : "—"}</span>
-              <span className="block text-[10px] uppercase tracking-wider text-ink-faint">today</span>
-            </ProgressRing>
-            <div className="text-sm">
-              <p className="font-semibold text-ink">Daily goal</p>
-              <p className="text-xs text-ink-muted">Solves, reviews, notes and exercises</p>
-              <label data-help="learn-goal" className="mt-2 flex items-center gap-2 text-xs text-ink-muted">
-                Target
-                <select value={goal} onChange={(e) => setDailyGoal(Number(e.target.value))} className="rounded-md border border-surface-border bg-surface px-1.5 py-1 text-ink">
-                  {[1, 2, 3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} a day</option>)}
-                </select>
-              </label>
-            </div>
+        </section>
+
+        <section aria-labelledby="readings">
+          <Rule weight="heavy" />
+          <h2 id="readings" className="df-sheet__title pt-3">Your readings</h2>
+          <div className="mt-3">
+            <DashStatDeck mounted={mounted} streakDays={days} longest={g.longest} xp={g.xp} level={g.level} due={dueCard} sqlSolved={sqlSolved} sqlTotal={data.index.length}
+              programme={{ done: resume.stats.completed, total: resume.stats.total }} />
           </div>
-        </div>
-      </section>
-
-      <div className="grid items-start gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3"><DailyResume view={dailyView} /></div>
-        <div className="lg:col-span-2"><NextActionsCard actions={actions} /></div>
+        </section>
       </div>
 
-      <DashStatDeck mounted={mounted} streakDays={days} longest={g.longest} xp={g.xp} level={g.level} due={dueCard} sqlSolved={sqlSolved} sqlTotal={data.index.length} />
+      <Sheet id="activity" title="Activity: this week and the 25 before" aside={<SchemaEyebrow table="progress" column="dayCounts" type="int[]" />}
+        note={time ? <span title="Minutes with keyboard, mouse or touch activity in a focused tab; idle time is not counted">Active time: <span className="font-mono font-semibold text-ink">{formatMinutes(time.todayMin)}</span> today · {formatMinutes(time.weekMin)} this week · {formatMinutes(time.totalMin)} total on this device</span> : "Learning actions per day, one bar a day"}>
+        <HeatStrip weeks={weeks} today={day} />
+      </Sheet>
 
-      <DailyChallenge />
-      <p className="-mt-2 text-sm"><Link to="/study-notes" className="font-semibold text-accent hover:underline">Visual study notes</Link> <span className="text-ink-muted">· turn what you have solved into a PDF study guide</span></p>
+      <NextActions actions={actions} />
 
-      <div className="stagger grid gap-4 lg:grid-cols-5">
-        <Card as="section" className="lg:col-span-3">
-          <SectionHeader title="This week" description={mounted ? `${weekTotal} learning action${weekTotal === 1 ? "" : "s"} in the last 7 days` : "Learning actions per day"} />
-          {time && (
-            <p className="-mt-2 mb-4 text-xs text-ink-muted" title="Minutes with keyboard, mouse or touch activity in a focused tab; idle time is not counted">
-              Active time: <span className="font-semibold text-ink">{formatMinutes(time.todayMin)}</span> today · {formatMinutes(time.weekMin)} this week · {formatMinutes(time.totalMin)} total on this device
-            </p>
-          )}
-          {mounted && weekTotal === 0 ? (
-            <EmptyState icon={BarChart3} title="No activity this week yet">Solve a question, read a note or review flashcards and your week fills in here.</EmptyState>
-          ) : (
-            <ol className="flex h-40 items-end gap-2 sm:gap-3" aria-label="Learning actions per day, last 7 days">
-              {(mounted ? week : Array.from({ length: 7 }, (_, i) => ({ day: String(i), count: 0 }))).map((d) => (
-                <li key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                  <span className="text-xs font-semibold tabular-nums text-ink">{mounted && d.count ? d.count : ""}</span>
-                  <span className={`w-full rounded-t-md transition-[height] duration-500 ${d.day === day ? "bg-gradient-to-t from-accent to-accent-muted" : "bg-accent/40"}`}
-                    style={{ height: `${mounted ? Math.max(4, (d.count / weekMax) * 100) : 4}%` }} aria-hidden />
-                  <span className="text-[11px] text-ink-faint">{mounted ? shortDay(d.day) : ""}</span>
-                  <span className="sr-only">{mounted ? `${shortDay(d.day)}: ${d.count}` : ""}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
-        <RevisionCard summary={revision} />
+      <p className="mt-6 text-sm"><Link to="/study-notes" className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted">Visual study notes</Link> <span className="text-ink-muted">· turn what you have solved into a PDF study guide</span></p>
+
+      <ChallengeLedger day={day} />
+
+      <SkillLedger rows={skills} />
+
+      <RevisionLedger summary={revision} />
+
+      <div data-help="learn-queue" className="df-grid grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+        <LinkList id="recommended-next" title="Recommended next" noun="note" empty={<>You've read every note. Try a <Link to="/mock-interview" className="text-ink underline underline-offset-4">mock interview</Link>.</>}
+          items={nextNotes.map((n) => ({ key: n.slug, to: `/notes/${n.slug}`, title: n.title, aside: `${n.minutes} min`, sub: n.difficulty }))} />
+        <ProjectsLedger activity={projects} />
+        <LinkList id="bookmarks" title="Bookmarks" noun="bookmark" empty="Bookmark notes, patterns and mind maps to find them here."
+          items={mounted ? bookmarks.map((b) => ({ key: b.path, to: b.path, title: b.title, aside: b.kind })) : []} />
       </div>
 
-      <SkillMasteryCard rows={skills} />
-
-      <TopicBubbles skills={skills} concepts={concepts} />
-
-      <div data-help="learn-queue" className="grid gap-4 lg:grid-cols-3">
-        <Card as="section">
-          <SectionHeader title="Recommended next" />
-          {nextNotes.length ? (
-            <ul className="space-y-2">
-              {nextNotes.map((n) => (
-                <li key={n.slug}>
-                  <Link to={`/notes/${n.slug}`} className="group flex items-center justify-between gap-2 rounded-lg border border-surface-border px-3 py-2 hover:border-accent/40">
-                    <span className="min-w-0"><span className="block truncate text-sm font-medium text-ink group-hover:text-accent">{n.title}</span><span className="text-xs text-ink-faint">{n.difficulty} · {n.minutes} min</span></span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-sm text-ink-muted">You've read every note. Try a <Link to="/mock-interview" className="text-accent underline">mock interview</Link>.</p>}
-        </Card>
-        <ProjectActivityCard activity={projects} />
-        <Card as="section">
-          <SectionHeader title="Bookmarks" />
-          {mounted && bookmarks.length ? (
-            <ul className="space-y-1.5 text-sm">{bookmarks.map((b) => <li key={b.path}><Link to={b.path} className="flex items-center gap-2 text-ink hover:text-accent"><Bookmark className="h-3.5 w-3.5 text-ink-faint" aria-hidden />{b.title}</Link></li>)}</ul>
-          ) : <p className="text-sm text-ink-muted">Bookmark notes, patterns and mind maps to find them here.</p>}
-        </Card>
+      <div className="df-grid grid gap-x-12 gap-y-14 lg:grid-cols-2">
+        <LinkList id="achievements" title="Achievements" noun="achievement" aside={<Link to="/achievements" className="font-mono text-xs font-semibold text-ink underline underline-offset-4 hover:text-ink-muted">All</Link>}
+          empty={<>No achievements yet. Your first solved question unlocks "First SQL Query".</>}
+          items={mounted ? unlocked.map((m) => ({ key: m.id, to: "/achievements", title: m.name, aside: `+${m.xp} XP` })) : []} />
+        <MissionLedger missions={g.missions.filter((m) => m.period === "day").slice(0, 4)} mounted={mounted}
+          note={g.weekRank ? `#${g.weekRank} this week · ${g.weekXp} XP` : `${mounted ? g.weekXp : 0} XP this week`}
+          aside={<Link to="/achievements" className="font-mono text-xs font-semibold text-ink underline underline-offset-4 hover:text-ink-muted">All missions</Link>} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card as="section">
-          <SectionHeader title="Achievements" description={mounted ? `${g.achievements.filter((x) => x.unlocked).length} of ${g.achievements.length} unlocked` : "Unlocked from real activity"} action={<Link to="/achievements" className="text-sm font-medium text-accent hover:underline">All</Link>} />
-          {mounted && g.achievements.some((x) => x.unlocked) ? (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {g.achievements.filter((x) => x.unlocked).sort((x, y) => (y.unlockedAt ?? "").localeCompare(x.unlockedAt ?? "")).slice(0, 4).map((m) => (
-                <li key={m.id} className="flex items-center gap-2 rounded-lg border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink"><Trophy className="h-4 w-4 shrink-0 text-warn" aria-hidden /><span className="min-w-0"><span className="block truncate">{m.name}</span><span className="text-[11px] text-ink-faint">+{m.xp} XP</span></span></li>
-              ))}
-            </ul>
-          ) : <EmptyState icon={Trophy} title="No achievements yet">Your first solved question unlocks "First SQL Query".</EmptyState>}
-        </Card>
-        <Card as="section">
-          <SectionHeader title="Daily missions" description={g.weekRank ? `#${g.weekRank} this week · ${g.weekXp} XP` : `${mounted ? g.weekXp : 0} XP this week`} action={<Link to="/achievements" className="text-sm font-medium text-accent hover:underline">All missions</Link>} />
-          <ul className="space-y-3">
-            {g.missions.filter((m) => m.period === "day").slice(0, 4).map((m) => (
-              <li key={m.id}>
-                <div className="mb-1 flex justify-between text-sm"><span className={m.done ? "text-success" : "text-ink"}>{m.done ? <Icon icon={Check} size="inline" label="Done" className="mr-1 inline" /> : null}{m.label}</span><span className="text-xs tabular-nums text-ink-muted">{mounted ? m.value : 0}/{m.target} · +{m.xp}</span></div>
-                <ProgressBar value={mounted ? m.value : 0} max={m.target} label={m.label} tone={m.done ? "success" : "accent"} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      <ConceptLedger concepts={concepts} mounted={mounted} />
 
-      <Card as="section">
-        <SectionHeader title="Concept progress" description="Notes read and questions solved per area" />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {concepts.map((c) => (
-            <li key={c.slug}>
-              <Link to={c.href} className="block text-sm hover:text-accent">
-                <span className="font-medium text-ink">{c.label}</span>
-                <span className="block text-xs text-ink-muted">{mounted ? c.read : 0}/{c.notes} notes{c.questions ? ` · ${mounted ? c.solved : 0}/${c.questions} questions` : ""}</span>
-              </Link>
-              <ProgressBar className="mt-1.5" value={mounted ? c.read : 0} max={c.notes || 1} label={`${c.label} notes read`} />
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <ModulesIndex modules={MODULES} />
 
-      <section data-help="learn-modules" aria-labelledby="modules">
-      <SectionHeader id="modules" title="Study modules" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {MODULES.map((m) => (
-          <Link key={m.to} to={m.to} className="flex gap-3 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel transition duration-fast hover:-translate-y-0.5 hover:border-accent/40">
-            <span className="rounded-lg bg-accent-dim p-2 text-accent"><m.icon className="h-4 w-4" aria-hidden /></span>
-            <span><span className="block font-semibold text-ink">{m.label}</span><span className="block text-sm text-ink-muted">{m.desc}</span></span>
-          </Link>
-        ))}
-      </div>
-      </section>
-
-      <PracticeNext title="Practice your weak spots" />
+      <PracticeLedger />
     </div>
   );
 }

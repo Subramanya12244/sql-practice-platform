@@ -20,7 +20,7 @@ export function CheatsheetPage() {
       <button
         type="button"
         onClick={() => window.print()}
-        className="mt-8 rounded-lg border border-surface-border bg-surface-raised px-4 py-2 text-sm font-medium text-ink hover:border-accent/40 print:hidden"
+        className="mt-8 rounded border border-surface-border bg-surface-raised px-4 py-2 text-sm font-medium text-ink hover:border-ink/45 print:hidden"
       >
         Print / save as PDF
       </button>

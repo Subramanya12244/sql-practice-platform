@@ -14,7 +14,7 @@ const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day:
 function SignInPrompt({ what }: { what: string }) {
   return (
     <p className="text-sm text-ink-muted">
-      <Link to="/login" className="text-accent underline">Sign in</Link> to {what}.
+      <Link to="/login" className="text-ink underline">Sign in</Link> to {what}.
     </p>
   );
 }
@@ -61,8 +61,8 @@ export function CommunitySolutions({ number }: { number: number }) {
               }}
             >
               <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Optional note about your approach" aria-label="Note"
-                className="min-w-0 flex-1 rounded-lg border border-surface-border bg-surface px-3 py-1.5 text-ink" />
-              <button className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-white">Share my solution</button>
+                className="min-w-0 flex-1 rounded border border-surface-border bg-surface px-3 py-1.5 text-ink" />
+              <button className="rounded chamfer chamfer-sm bg-ink px-3 py-1.5 font-semibold text-surface">Share my solution</button>
             </form>
           )}
           {msg && <p role="alert" className="mb-2 text-sm text-danger">{msg}</p>}
@@ -151,9 +151,9 @@ export function Comments({ number }: { number: number }) {
           }}
         >
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} rows={3} aria-label="Comment"
-            placeholder="Ask a question or share a tip…" className="w-full rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm text-ink" />
+            placeholder="Ask a question or share a tip…" className="w-full rounded border border-surface-border bg-surface px-3 py-2 text-sm text-ink" />
           {msg && <p role="alert" className="text-sm text-danger">{msg}</p>}
-          <button className="mt-2 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white">Post</button>
+          <button className="mt-2 rounded chamfer chamfer-sm bg-ink px-3 py-1.5 text-sm font-semibold text-surface">Post</button>
         </form>
       )}
     </section>

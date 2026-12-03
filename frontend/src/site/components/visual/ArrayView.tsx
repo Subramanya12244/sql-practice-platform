@@ -78,7 +78,7 @@ export function ArrayView({ snap, name = "a", before, selected, origin, reduce, 
                     return (
                       <td key={c} data-changed={ch ? "true" : undefined} data-selected={sel ? "true" : undefined} data-group={g ?? undefined}
                         title={[pos, v, ch ? `changed (before: ${beforePl!.planes[p]?.[r]?.[c]})` : "", sel ? "selected" : "", from, g !== null ? `feeds output element ${g + 1}` : ""].filter(Boolean).join(" · ")}
-                        className={`${cell} ${trans} text-ink ${ch ? "bg-warn-dim font-semibold" : sel ? "bg-accent-dim font-semibold outline outline-1 outline-accent" : g !== null ? GROUP_TONES[g % GROUP_TONES.length] : ""}`}>
+                        className={`${cell} ${trans} text-ink ${ch ? "bg-warn-dim font-semibold" : sel ? "bg-accent-dim font-semibold outline outline-1 outline-ink" : g !== null ? GROUP_TONES[g % GROUP_TONES.length] : ""}`}>
                         {v === null ? "NaN" : v}
                         {sel ? <span className="sr-only"> (selected)</span> : null}
                         {g !== null ? <sup className="ml-0.5 text-[9px] text-ink-faint">{g + 1}</sup> : null}

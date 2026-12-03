@@ -127,7 +127,7 @@ export function DataGeneratorPage() {
           <span className="block text-xs text-ink-faint">Seed</span>
           <input type="number" className={`${input} w-24`} value={spec.seed} onChange={(e) => setSpec({ ...spec, seed: Number(e.target.value) || 0 })} />
         </label>
-        <button type="button" onClick={() => setSpec({ ...spec, seed: Math.floor(Math.random() * 100000) })} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">
+        <button type="button" onClick={() => setSpec({ ...spec, seed: Math.floor(Math.random() * 100000) })} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">
           <Wand2 className="h-4 w-4" aria-hidden /> New seed
         </button>
       </div>
@@ -155,28 +155,28 @@ export function DataGeneratorPage() {
                 </tbody>
               </table>
             </div>
-            <button type="button" onClick={() => setTable(i, { ...t, columns: [...t.columns, { name: `col_${t.columns.length + 1}`, kind: "text" }] })} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+            <button type="button" onClick={() => setTable(i, { ...t, columns: [...t.columns, { name: `col_${t.columns.length + 1}`, kind: "text" }] })} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-ink underline underline-offset-2">
               <Plus className="h-3.5 w-3.5" aria-hidden /> Add column
             </button>
           </section>
         ))}
         <button type="button" onClick={() => setSpec({ ...spec, tables: [...spec.tables, { name: `table_${spec.tables.length + 1}`, rows: 50, columns: [{ name: "id", kind: "id" }, { name: "name", kind: "text" }] }] })}
-          className="inline-flex items-center gap-1 rounded-lg border border-dashed border-surface-border px-3 py-2 text-sm text-ink-muted hover:text-ink">
+          className="inline-flex items-center gap-1 rounded border border-dashed border-surface-border px-3 py-2 text-sm text-ink-muted hover:text-ink">
           <Plus className="h-4 w-4" aria-hidden /> Add table
         </button>
       </div>
 
       {errors.length > 0 && (
-        <ul role="alert" className="mt-4 list-disc rounded-lg border border-danger/30 bg-danger-dim py-2 pl-8 pr-4 text-sm text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
+        <ul role="alert" className="mt-4 list-disc rounded border border-danger/30 bg-danger-dim py-2 pl-8 pr-4 text-sm text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
       )}
 
       {gen && (
         <section className="mt-6 space-y-4" aria-label="Generated dataset">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={openInPlayground} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white"><Play className="h-4 w-4" aria-hidden /> Open in playground</button>
-            <button type="button" onClick={() => download(`${ident(spec.title)}.sql`, gen.sql, "application/sql")} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-2 text-sm text-ink-muted hover:text-ink"><Download className="h-4 w-4" aria-hidden /> SQL</button>
+            <button type="button" onClick={openInPlayground} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface"><Play className="h-4 w-4" aria-hidden /> Open in playground</button>
+            <button type="button" onClick={() => download(`${ident(spec.title)}.sql`, gen.sql, "application/sql")} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-2 text-sm text-ink-muted hover:text-ink"><Download className="h-4 w-4" aria-hidden /> SQL</button>
             {gen.tables.map((t) => (
-              <button key={t.name} type="button" onClick={() => download(`${t.name}.csv`, toCsv(t.columns, t.rows), "text/csv")} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-2 text-sm text-ink-muted hover:text-ink"><Download className="h-4 w-4" aria-hidden /> {t.name}.csv</button>
+              <button key={t.name} type="button" onClick={() => download(`${t.name}.csv`, toCsv(t.columns, t.rows), "text/csv")} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-2 text-sm text-ink-muted hover:text-ink"><Download className="h-4 w-4" aria-hidden /> {t.name}.csv</button>
             ))}
             <span className="text-xs text-ink-faint">
               {gen.tables.reduce((s, t) => s + t.rows.length, 0)} rows · {Math.round(gen.sql.length / 1024)} KB{gen.sql.length > MAX_CUSTOM_SQL ? " — too large to keep in the browser; download it instead" : ""}
@@ -204,7 +204,7 @@ export function DataGeneratorPage() {
           <ul className="mt-2 space-y-1">
             {customs.map((d) => (
               <li key={d.id} className="flex items-center gap-3">
-                <button type="button" className="text-accent hover:underline" onClick={() => navigate(`/playground?db=${d.id}`)}>{d.title}</button>
+                <button type="button" className="text-ink underline underline-offset-2" onClick={() => navigate(`/playground?db=${d.id}`)}>{d.title}</button>
                 <span className="text-xs text-ink-faint">{d.rows} rows · {new Date(d.createdAt).toLocaleDateString()}</span>
                 <button type="button" className="text-xs text-ink-faint hover:text-danger" onClick={() => { deleteCustomDataset(d.id); setCustoms(loadCustomDatasets()); }}>Delete</button>
               </li>

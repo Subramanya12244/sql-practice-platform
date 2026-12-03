@@ -25,7 +25,7 @@ const coords = (c: readonly number[]) => `[${c.join(", ")}]`;
 
 function NumpyPicture({ view, reduced }: { view: NumpyView; reduced: boolean }) {
   return (
-    <div data-testid="np-picture" data-np-view={view.type} data-motion={reduced ? "reduced" : "full"} className="min-w-0 space-y-3 rounded-xl border border-surface-border bg-surface-raised p-3">
+    <div data-testid="np-picture" data-np-view={view.type} data-motion={reduced ? "reduced" : "full"} className="min-w-0 space-y-3 rounded border border-surface-border bg-surface-raised p-3">
       <Body view={view} reduced={reduced} />
     </div>
   );
@@ -79,7 +79,7 @@ function Shapes({ v }: { v: ShapesView; reduced?: boolean }) {
   return (
     <Row>
       {v.items.map((it) => (
-        <div key={it.label} className="min-w-[8rem] rounded-lg border border-surface-border bg-surface-soft/60 p-3" data-np-shape={it.label}>
+        <div key={it.label} className="min-w-[8rem] rounded border border-surface-border bg-surface-soft/60 p-3" data-np-shape={it.label}>
           <p className="text-xs"><span className="rounded bg-accent-dim px-1.5 py-0.5 font-bold text-ink">{it.label}</span> <span className="text-ink-faint">{it.scalar ? "scalar" : `${it.shape.length}-D`}</span></p>
           <p className="mt-1 font-mono text-2xl font-bold text-ink" data-np-shape-text>{pyShape(it.shape)}</p>
           <ul className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
@@ -320,7 +320,7 @@ function Lanes({ v, reduced }: { v: LanesView; reduced: boolean }) {
     <div className="min-w-0 space-y-2">
       <ul className="grid gap-2 sm:grid-cols-2" aria-label="Values that feed each output element" data-np-lanes>
         {v.lanes.map((l, i) => (
-          <li key={l.label} data-np-lane={l.out.join(",")} style={reveal(reduced, i)} className={`min-w-0 rounded-lg border border-surface-border p-2 ${TONE_CLASS[groupTone(l.group)]}`}>
+          <li key={l.label} data-np-lane={l.out.join(",")} style={reveal(reduced, i)} className={`min-w-0 rounded border border-surface-border p-2 ${TONE_CLASS[groupTone(l.group)]}`}>
             <p className="text-[11px] font-semibold text-ink">{l.label}</p>
             <p className="mt-1 flex flex-wrap items-center gap-1 font-mono text-xs">
               {l.values.map((x, k) => <span key={k} title={`input${coords(l.coords[k])} = ${show(x)}`} className="rounded border border-surface-border bg-surface-raised px-1 text-ink">{show(x)}</span>)}

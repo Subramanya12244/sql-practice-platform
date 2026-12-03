@@ -5,6 +5,7 @@ import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
 import { BookmarkButton, LevelBadge, RelatedPanel } from "../components/LearnUi";
 import { Container, PageHeader } from "../components/ui";
+import { LinkRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { PATTERN_CATEGORIES, headings } from "../lib/learning";
 import { recordVisit, useProgress } from "../lib/progress";
@@ -28,7 +29,7 @@ export function PatternsIndexPage() {
       <label className="relative mb-6 block max-w-md">
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-faint" aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter patterns…" aria-label="Filter patterns"
-          className="w-full rounded-lg border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-ink" />
+          className="w-full rounded border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-ink" />
       </label>
       {Object.entries(PATTERN_CATEGORIES).map(([cat, label]) => {
         const group = shown.filter((p) => p.category === cat);
@@ -36,23 +37,15 @@ export function PatternsIndexPage() {
         return (
           <section key={cat} className="mb-8">
             <h2 className="font-display text-xl font-bold text-ink">{label}</h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.map((p) => (
-                <li key={p.slug}>
-                  <Link to={`/patterns/${p.slug}`} className="block h-full rounded-card border border-surface-border bg-surface-raised p-4 hover:border-accent/40">
-                    <span className="flex items-center justify-between gap-2"><span className="font-semibold text-ink">{p.title}</span><LevelBadge level={p.difficulty} /></span>
-                    <span className="mt-1 block text-sm text-ink-muted">{p.description}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <LinkRows className="mt-3" noun="pattern" items={group.map((p) => ({ key: p.slug, to: `/patterns/${p.slug}`, title: p.title, note: p.description, meta: <LevelBadge level={p.difficulty} /> }))}
+              renderLink={(it, cls) => <Link to={it.to} className={cls}>{it.title}</Link>} />
           </section>
         );
       })}
       {shown.filter((p) => !PATTERN_CATEGORIES[p.category]).length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2">
           {shown.filter((p) => !PATTERN_CATEGORIES[p.category]).map((p) => (
-            <li key={p.slug}><Link to={`/patterns/${p.slug}`} className="text-accent hover:underline">{p.title}</Link></li>
+            <li key={p.slug}><Link to={`/patterns/${p.slug}`} className="text-ink hover:underline">{p.title}</Link></li>
           ))}
         </ul>
       )}

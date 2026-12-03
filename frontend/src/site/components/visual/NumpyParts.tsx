@@ -13,10 +13,10 @@ import type { Cell, Mat } from "../../lib/visual/numpyBeats";
 export type Tone = "plain" | "sel" | "orig" | "repeat" | "now" | "done" | "dim" | "danger" | "g0" | "g1" | "g2" | "g3";
 export const TONE_CLASS: Record<Tone, string> = {
   plain: "text-ink",
-  sel: "bg-accent-dim font-semibold text-ink outline outline-1 outline-accent",
+  sel: "bg-accent-dim font-semibold text-ink outline outline-1 outline-ink",
   orig: "bg-surface-soft font-semibold text-ink outline outline-1 outline-surface-border",
-  repeat: "bg-accent-dim text-ink [border-style:dashed] border-accent/50",
-  now: "bg-accent-dim font-bold text-ink outline outline-2 outline-accent",
+  repeat: "bg-accent-dim text-ink [border-style:dashed] border-[color:var(--color-border-strong)]",
+  now: "bg-accent-dim font-bold text-ink outline outline-2 outline-ink",
   done: "bg-success-dim text-ink",
   dim: "text-ink-faint",
   danger: "bg-danger-dim font-semibold text-danger",
@@ -123,5 +123,5 @@ export function LabelChip({ label, expr, shape }: { label: string; expr?: string
 }
 
 export const Panel = ({ children, tone = "plain", label, testid, matmulInvalid }: { children: ReactNode; tone?: "plain" | "danger"; label?: string; testid?: string; matmulInvalid?: boolean }) => (
-  <div data-testid={testid} aria-label={label} data-matmul-valid={matmulInvalid ? "false" : undefined} className={`min-w-0 rounded-xl border p-3 ${tone === "danger" ? "border-danger/30 bg-danger-dim" : "border-surface-border bg-surface-raised"}`}>{children}</div>
+  <div data-testid={testid} aria-label={label} data-matmul-valid={matmulInvalid ? "false" : undefined} className={`min-w-0 rounded border p-3 ${tone === "danger" ? "border-danger/30 bg-danger-dim" : "border-surface-border bg-surface-raised"}`}>{children}</div>
 );

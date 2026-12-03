@@ -1,85 +1,152 @@
 /*
- * DataForge design tokens (public site only; the local workspace keeps src/index.css as is).
- * Surfaces: deep navy / charcoal. Primary: teal-cyan. Secondary: violet.
- * Every value is "R G B" so Tailwind's `bg-accent/20`-style opacity works.
- * --color-on-accent is the text colour on filled accent/status buttons: dark navy in the dark
- * theme (bright teal needs dark text for AA contrast), white in the light theme.
+ * DataForge design tokens, "the forged ledger" (Phase 4B; public site only, the local workspace keeps src/index.css as is).
+ * Dark (the default) is warm charcoal and bone; light is paper. One accent, ember, which means "rows you changed or earned":
+ * progress, earned state, the strike on a correct result. It is not the primary button (bone on charcoal) and not the active
+ * navigation colour. Steel is the cold end of the heat ramp and the secondary data series. Usage guide: docs/roadmap/PHASE4B_DESIGN_SYSTEM.md
+ * Every value is "R G B" so Tailwind's `bg-accent/20`-style opacity works. The token names did not change, so every page re-skins.
+ * Contrast (WCAG AA, text 4.5:1, UI 3:1) for every pair is asserted from these values by src/test/siteDesignContrast.test.ts.
+ * --color-on-accent is the text colour on filled accent/status surfaces: charcoal on ember in dark, white on the deeper ember in light.
  */
+@import "./styles/fonts.css";
+@import "./styles/ledger.css";
+
 :root,
 html.light {
   color-scheme: light;
-  --color-surface: 246 248 251;
-  --color-surface-raised: 255 255 255;
-  --color-surface-overlay: 239 243 248;
-  --color-surface-soft: 226 232 240;
-  --color-border: rgba(15, 23, 42, 0.1);
-  --color-accent: 12 104 97;
-  --color-accent-muted: 17 99 124;
-  --color-secondary: 109 40 217;
-  /* Brand: the product blue marks the product (the mark, icons, social cards); the interactive accent stays teal. See docs/DATAFORGE_BRAND_IDENTITY.md */
+  /* paper */
+  --color-surface: 246 242 234;
+  --color-surface-raised: 252 250 245;
+  --color-surface-overlay: 238 233 222;
+  --color-surface-soft: 226 220 207;
+  --color-border: rgba(28, 25, 22, 0.14);
+  --color-border-strong: rgba(28, 25, 22, 0.58); /* the edge of a control (inputs, secondary buttons): 3:1 against every surface */
+  --color-accent: 170 48 4;
+  --color-accent-muted: 140 40 3; /* ember as text on a soft fill (inline code, small ember labels) */
+  --color-secondary: 62 88 104; /* steel */
+  --color-steel: 62 88 104;
+  --color-hot: 214 96 20;
+  /* Brand: the product blue marks the product on icons and social cards. The logo mark on the site reads --color-mark below. See docs/DATAFORGE_BRAND_IDENTITY.md */
   --color-brand: 45 91 255;
   --color-brand-fg: 255 255 255;
   --color-brand-ember: 255 122 47;
+  /* The logo mark: bone (charcoal on paper) with the working face in ember. One-line revert to the old blue mark: USE_BRAND_BLUE in src/components/BrandMark.tsx. */
+  --color-mark: 28 25 22;
+  --color-mark-ember: 190 58 8;
   --color-on-accent: 255 255 255;
-  --color-success: 4 120 87;
-  --color-warn: 146 64 14;
-  --color-danger: 185 28 28;
-  --color-info: 29 78 216;
-  --color-ink: 15 23 42;
-  --color-ink-muted: 51 65 85;
-  --color-ink-faint: 84 98 118;
-  --color-hover: 15 23 42;
-  --bg: #f6f8fb;
-  --bg-glow-1: rgba(20, 184, 166, 0.07);
-  --bg-glow-2: rgba(139, 92, 246, 0.05);
-  --shadow-panel: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
-  --shadow-glow: 0 0 0 1px rgba(15, 118, 110, 0.25), 0 8px 24px rgba(15, 118, 110, 0.12);
-  --chart-grid: #e2e8f0;
-  --chart-tick: #64748b;
-  --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #e2e8f0;
-  --chart-bar-muted: #e2e8f0;
-  --chart-bar-accent: #0f766e;
-  --chart-bar-success: #047857;
+  --color-success: 24 104 60;
+  --color-warn: 146 78 8;
+  --color-danger: 176 36 36;
+  --color-info: 40 84 128;
+  --color-ink: 28 25 22;
+  --color-ink-muted: 82 76 66;
+  --color-ink-faint: 100 93 82;
+  --color-hover: 28 25 22;
+  /* The heat ramp, cold to hot. 0 = nothing yet. Level 1 and up hold 3:1 against the page. Always paired with a non-colour cue. */
+  --heat-0: 226 220 207;
+  --heat-1: 112 134 148;
+  --heat-2: 62 88 104;
+  --heat-3: 170 48 4;
+  --heat-4: 214 96 20;
+  --bg: #f6f2ea;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --shadow-panel: none;
+  --shadow-soft: 0 10px 28px rgba(28, 25, 22, 0.14);
+  --shadow-glow: none; /* nothing glows; the token stays so existing classes resolve */
+  --chart-grid: #ddd6c6;
+  --chart-tick: #645d52;
+  --chart-tooltip-bg: #fcfaf5;
+  --chart-tooltip-border: #cfc7b5;
+  --chart-bar-muted: #ddd6c6;
+  --chart-bar-accent: #3e5868;
+  --chart-bar-success: #1c7042;
 }
 
 html.dark {
   color-scheme: dark;
-  --color-surface: 7 11 20;
-  --color-surface-raised: 13 19 33;
-  --color-surface-overlay: 18 26 44;
-  --color-surface-soft: 27 38 61;
-  --color-border: rgba(148, 163, 184, 0.13);
-  --color-accent: 45 212 191;
-  --color-accent-muted: 34 211 238;
-  --color-secondary: 167 139 250;
-  /* Brand: the product blue marks the product (the mark, icons, social cards); the interactive accent stays teal. See docs/DATAFORGE_BRAND_IDENTITY.md */
+  /* warm charcoal */
+  --color-surface: 17 16 15;
+  --color-surface-raised: 25 23 21;
+  --color-surface-overlay: 34 31 28;
+  --color-surface-soft: 46 42 37;
+  --color-border: rgba(238, 232, 220, 0.12);
+  --color-border-strong: rgba(238, 232, 220, 0.5);
+  --color-accent: 255 111 49;
+  --color-accent-muted: 255 160 105;
+  --color-secondary: 132 156 172;
+  --color-steel: 132 156 172;
+  --color-hot: 255 190 120;
   --color-brand: 124 155 255;
   --color-brand-fg: 255 255 255;
   --color-brand-ember: 255 122 47;
-  --color-on-accent: 4 17 28;
-  --color-success: 52 211 153;
-  --color-warn: 251 191 36;
-  --color-danger: 248 113 113;
-  --color-info: 96 165 250;
-  --color-ink: 226 232 240;
-  --color-ink-muted: 148 163 184;
-  --color-ink-faint: 134 149 172;
-  --color-hover: 226 232 240;
-  --bg: #070b14;
-  --bg-glow-1: rgba(45, 212, 191, 0.07);
-  --bg-glow-2: rgba(167, 139, 250, 0.06);
-  --shadow-panel: 0 0 0 1px rgba(148, 163, 184, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --shadow-glow: 0 0 0 1px rgba(45, 212, 191, 0.28), 0 8px 28px rgba(45, 212, 191, 0.12);
-  --chart-grid: #1e293b;
-  --chart-tick: #94a3b8;
-  --chart-tooltip-bg: #0d1321;
-  --chart-tooltip-border: #1e293b;
-  --chart-bar-muted: #1e293b;
-  --chart-bar-accent: #2dd4bf;
-  --chart-bar-success: #34d399;
+  --color-mark: 238 232 220;
+  --color-mark-ember: 255 111 49;
+  --color-on-accent: 17 16 15;
+  --color-success: 112 196 142;
+  --color-warn: 228 178 76;
+  --color-danger: 242 112 104;
+  --color-info: 128 168 200;
+  --color-ink: 238 232 220;
+  --color-ink-muted: 176 168 154;
+  --color-ink-faint: 156 148 134;
+  --color-hover: 238 232 220;
+  --heat-0: 46 42 37;
+  --heat-1: 90 106 118;
+  --heat-2: 132 156 172;
+  --heat-3: 255 111 49;
+  --heat-4: 255 190 120;
+  --bg: #11100f;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --shadow-panel: none;
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow: none;
+  --chart-grid: #2e2a25;
+  --chart-tick: #b0a89a;
+  --chart-tooltip-bg: #191715;
+  --chart-tooltip-border: #3a352f;
+  --chart-bar-muted: #2e2a25;
+  --chart-bar-accent: #849cac;
+  --chart-bar-success: #70c48e;
+}
+
+/* Shape and rule tokens (public site only; the Tailwind radius keys read these, see tailwind.config.js).
+ * Corners are 0 to 2 px everywhere; the cut corner (.chamfer, styles/ledger.css) is the shape language instead of the curve. */
+:root {
+  --radius-sm: 1px;
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --chamfer: 8px; /* the 45 degree cut taken from the anvil mark; .chamfer-sm / .chamfer-lg set 4 px / 14 px */
+  --rule-heavy: 3px; /* above a section */
+  --rule-row: 1px; /* between rows */
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* The base stylesheet names Inter without the size-adjusted fallback; point it at the metric-matched stack. */
+body {
+  font-family: var(--font-sans);
+}
+/* Type scale: the display and H1 sizes are set in the serif (one weight, so never bold; never below 28 px). The small label is mono. */
+html .text-display,
+html .text-h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.012em; /* the serif is already narrow; the sans tracking of these sizes would crush it */
+  font-synthesis-weight: none;
+}
+html .text-label {
+  font-family: var(--font-mono);
+}
+.font-serif {
+  font-synthesis-weight: none;
 }
 
 /* Filled accent/status buttons use the theme's on-accent text, not hard-coded white. */
@@ -90,11 +157,12 @@ html.dark {
   color: rgb(var(--color-on-accent));
 }
 
-/* Consistent, visible keyboard focus everywhere on the site. */
+/* Consistent, visible keyboard focus everywhere on the site: a 2 px bone (charcoal on paper) ring, 2 px off the edge. Ember is not
+ * used for focus (it means "earned"). Contrast against every surface is asserted in siteDesignContrast.test.ts. The ring follows the
+ * element's own corner radius (0 to 2 px). A chamfered element drops its clip-path while focused so the ring is not cut off. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid rgb(var(--color-accent));
+  outline: 2px solid rgb(var(--color-ink));
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -162,9 +230,14 @@ body,
   margin-top: 0.3em;
 }
 .prose-site a {
-  color: rgb(var(--color-accent));
+  color: rgb(var(--color-ink));
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: rgb(var(--color-accent));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose-site a:hover {
+  text-decoration-thickness: 2px;
 }
 .prose-site strong {
   font-weight: 650;
@@ -174,17 +247,14 @@ body,
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.88em;
   padding: 0.1em 0.35em;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: rgb(var(--color-surface-soft));
-  color: rgb(var(--color-accent-muted));
-}
-html.dark .prose-site code {
-  color: rgb(var(--color-accent));
+  color: rgb(var(--color-ink));
 }
 .prose-site pre {
   overflow-x: auto;
   padding: 1em 1.1em;
-  border-radius: 12px;
+  border-radius: var(--radius);
   border: 1px solid var(--color-border);
   background: rgb(var(--color-surface-overlay));
   font-size: 0.85rem;
@@ -214,9 +284,9 @@ html.dark .prose-site code {
 }
 .prose-site blockquote {
   padding: 0.6em 1em;
-  border-left: 3px solid rgb(var(--color-accent));
-  background: rgb(var(--color-accent) / 0.08);
-  border-radius: 0 10px 10px 0;
+  border-left: var(--rule-heavy) solid rgb(var(--color-ink));
+  background: rgb(var(--color-surface-overlay));
+  border-radius: 0;
 }
 .prose-site hr {
   margin: 2em 0;
@@ -247,10 +317,10 @@ html.dark .prose-site code {
   opacity: 0.85;
 }
 .prose-site .code-actions button {
-  border: 1px solid rgb(var(--color-border));
+  border: 1px solid var(--color-border);
   background: rgb(var(--color-surface-raised));
   color: rgb(var(--color-ink-muted));
-  border-radius: 0.4rem;
+  border-radius: var(--radius);
   padding: 0.1rem 0.5rem;
   font-size: 0.72rem;
   font-family: inherit;
@@ -259,12 +329,10 @@ html.dark .prose-site code {
 .prose-site .code-actions button:focus-visible {
   color: rgb(var(--color-ink));
 }
-.prose-site .tok-k { color: rgb(var(--color-accent)); font-weight: 600; }
-.prose-site .tok-s { color: #15803d; }
-.prose-site .tok-n { color: #b45309; }
+.prose-site .tok-k { color: rgb(var(--color-steel)); font-weight: 600; }
+.prose-site .tok-s { color: rgb(var(--color-success)); }
+.prose-site .tok-n { color: rgb(var(--color-warn)); }
 .prose-site .tok-c { color: rgb(var(--color-ink-muted)); font-style: italic; }
-html.dark .prose-site .tok-s { color: #86efac; }
-html.dark .prose-site .tok-n { color: #fcd34d; }
 .prose-site h2[id],
 .prose-site h3[id] {
   scroll-margin-top: 5rem;
@@ -272,10 +340,10 @@ html.dark .prose-site .tok-n { color: #fcd34d; }
 
 /* Mermaid diagrams in content */
 .prose-site .mermaid-block { margin: 1rem 0; }
-.prose-site .mermaid-svg { overflow-x: auto; border: 1px solid rgb(var(--color-border)); border-radius: 0.75rem; padding: 0.75rem; background: rgb(var(--color-surface-raised)); }
+.prose-site .mermaid-svg { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius); padding: 0.75rem; background: rgb(var(--color-surface-raised)); }
 .prose-site .mermaid-svg svg { margin: 0 auto; max-width: 100%; height: auto; }
 
-.viz-clause-highlight { background: rgba(99, 102, 241, 0.22); border-radius: 2px; }
+.viz-clause-highlight { background: rgb(var(--color-steel) / 0.28); border-radius: 2px; }
 
 /* Horizontal scrollers (tab strips): fade the trailing edge so overflow is visible, hide the bar. */
 .scroll-fade-x {
@@ -298,7 +366,8 @@ html.dark .prose-site .tok-n { color: #fcd34d; }
 }
 .react-flow__controls {
   box-shadow: var(--shadow-panel);
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -358,10 +427,10 @@ html.theme-transition *::after {
 .collapse-grid[data-open="true"] { grid-template-rows: 1fr; }
 .collapse-grid > * { min-height: 0; overflow: hidden; }
 
-/* Static hero gradient. (It used to pan forever, which repainted the whole banner every frame.) */
+/* Formerly a three-colour gradient banner. Phase 4B: a flat raised surface with a heavy rule on top (the class name stays so existing pages resolve). */
 .hero-gradient {
-  background-image: linear-gradient(120deg, rgb(var(--color-accent) / 0.16), rgb(var(--color-secondary) / 0.12), rgb(var(--color-accent-muted) / 0.14), rgb(var(--color-accent) / 0.16));
-  background-size: 300% 300%;
+  background-color: rgb(var(--color-surface-raised));
+  border-top: var(--rule-heavy) solid rgb(var(--color-ink));
 }
 
 @keyframes df-pop {
@@ -380,8 +449,7 @@ html.theme-transition *::after {
   transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
 }
 .interactive-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--color-accent), 0.4);
+  border-color: rgb(var(--color-ink) / 0.55);
   box-shadow: var(--shadow-glow);
 }
 

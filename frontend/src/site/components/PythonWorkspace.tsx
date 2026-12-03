@@ -32,7 +32,7 @@ import { verdictOf, withHeavyWork, type Verdict } from "./practice-motion/logic"
 import type { PythonTask } from "../lib/tasks";
 import { persistableFiles, validateVirtualPath, validateWorkspaceFiles, VFS_LIMITS } from "../lib/virtualFs";
 import { PyDatasetPicker } from "./PyDatasetPicker";
-import { Badge, IconButton, Skeleton } from "./ui";
+import { IconButton, Skeleton, buttonClass } from "./ui";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { useHelpExample } from "../help/exampleBridge";
 import { explainPythonFailure, taskFailureFeedback } from "../workspace/adapters/python/failure";
@@ -63,9 +63,9 @@ export interface PythonWorkspaceProps {
 }
 
 function getFileIcon(name: string) {
-  if (name.endsWith(".py")) return <FileCode2 className="h-4 w-4 text-accent" />;
-  if (name.endsWith(".json")) return <FileJson className="h-4 w-4 text-warn" />;
-  if (name.endsWith(".csv")) return <FileSpreadsheet className="h-4 w-4 text-success" />;
+  if (name.endsWith(".py")) return <FileCode2 className="h-4 w-4 text-ink-muted" />;
+  if (name.endsWith(".json")) return <FileJson className="h-4 w-4 text-ink-muted" />;
+  if (name.endsWith(".csv")) return <FileSpreadsheet className="h-4 w-4 text-ink-muted" />;
   return <FileText className="h-4 w-4 text-ink-faint" />;
 }
 
@@ -73,7 +73,7 @@ function getFileIcon(name: string) {
 function FailureHelp({ items }: { items: FeedbackItem[] }) {
   if (!items.length) return null;
   return (
-    <div className="mt-2 space-y-1.5 rounded-lg border border-surface-border bg-surface-soft p-2 font-sans text-xs text-ink" data-testid="py-failure-help">
+    <div className="mt-2 space-y-1.5 border-l-2 border-danger pl-3 font-sans text-xs text-ink" data-testid="py-failure-help">
       <p className="font-semibold">Why it failed</p>
       {items.slice(0, 3).map((f, i) => (
         <p key={i} className="text-ink-muted"><span className="font-semibold text-ink">{f.category}{f.line ? `, line ${f.line}` : ""}.</span> {f.message}{f.suggestion ? ` ${f.suggestion}` : ""}</p>
@@ -479,14 +479,13 @@ export function PythonWorkspace({
     <div
       aria-label={`Python workspace: ${title}`}
       data-help="py-workspace"
-      className={`relative flex flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel transition-all duration-base ${
-        fullScreen ? "fixed inset-0 z-50 rounded-none" : ""
+      className={`relative flex flex-col overflow-hidden border border-surface-border bg-surface-raised ${
+        fullScreen ? "fixed inset-0 z-50" : ""
       } ${className}`}
       style={{ height: fullScreen ? "100vh" : height }}
     >
-      <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
       {/* Top Workspace Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-surface-overlay/60 px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-3 py-2 text-xs">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button
             type="button"
@@ -494,32 +493,28 @@ export function PythonWorkspace({
             title={sidebarOpen ? "Hide File Explorer" : "Show File Explorer"}
             aria-label={sidebarOpen ? "Hide file explorer" : "Show file explorer"}
             aria-expanded={sidebarOpen}
-            className="rounded p-1 text-ink-muted transition-colors hover:bg-hover/5 hover:text-ink"
+            className="p-1 text-ink-muted transition-colors hover:bg-hover/5 hover:text-ink"
           >
             {sidebarOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
           </button>
           <span className="flex items-center gap-1.5 font-semibold text-ink">
-            <Folder className="h-4 w-4 text-accent" />
+            <Folder className="h-4 w-4 text-ink-muted" />
             <span className="hidden sm:inline">Workspace</span>
           </span>
-          {lastMs !== null && (
-            <Badge tone="neutral" className="tabular-nums">
-              {lastMs} ms
-            </Badge>
-          )}
+          {lastMs !== null && <span className="font-mono tabular-nums text-ink-muted">{lastMs} ms</span>}
           {busy ? (
-            <Badge tone="accent" className="flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 font-mono text-ink-muted">
               <Loader2 className="h-3 w-3 animate-spin" />
               <span>{isPythonWarmed() ? "Running" : "Starting Python"}</span>
-            </Badge>
+            </span>
           ) : runtimeStatus === "ready" ? (
-            <Badge tone="success">Ready</Badge>
+            <span className="inline-flex items-center gap-1.5 font-mono text-ink-muted"><span className="h-2 w-2 rounded-full bg-success" aria-hidden />Ready</span>
           ) : runtimeStatus === "failed" ? (
-            <Badge tone="danger">Python did not start</Badge>
+            <span className="font-mono text-danger">Python did not start</span>
           ) : runtimeStatus === "restarting" ? (
-            <Badge tone="accent">Restarting</Badge>
+            <span className="font-mono text-ink-muted">Restarting</span>
           ) : (
-            <Badge tone="neutral">Python 3.13</Badge>
+            <span className="font-mono text-ink-muted">Python 3.13</span>
           )}
           <HelpTooltip id="pyodide" label="What is Pyodide and where does my code run?" />
         </div>
@@ -555,9 +550,9 @@ export function PythonWorkspace({
             disabled={!!busy}
             title="Execute active file in script mode"
             data-help="py-run"
-            className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-surface-border bg-surface-raised px-3 text-xs font-semibold text-ink transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:bg-surface-overlay active:scale-[0.98] disabled:opacity-50"
+            className={buttonClass("secondary", "sm", "shrink-0 whitespace-nowrap !min-h-[32px] text-xs")}
           >
-            {busy === "run" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-accent" />}
+            {busy === "run" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             <span>Run Script</span>
           </button>
 
@@ -569,7 +564,7 @@ export function PythonWorkspace({
               disabled={!!busy || task.redacted}
               title={task.redacted ? "Loading the checks for this problem…" : "Grade solution.py with test harness"}
               data-help="py-check"
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-xs font-semibold text-on-accent shadow-glow transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+              className={buttonClass("primary", "sm", "shrink-0 whitespace-nowrap !min-h-[32px] text-xs")}
             >
               {busy === "check" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FlaskConical className="h-3.5 w-3.5" />}
               <span>Check Tests</span>
@@ -586,7 +581,7 @@ export function PythonWorkspace({
                 setTerminalOutput((prev) => `${prev}\nExecution stopped by user.`);
               }}
               title="Stop the running code"
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-danger px-2.5 text-xs font-semibold text-on-accent transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast active:scale-[0.98]"
+              className={buttonClass("danger", "sm", "shrink-0 whitespace-nowrap !min-h-[32px] text-xs")}
             >
               <Square className="h-3 w-3 fill-current" aria-hidden />
               Stop
@@ -599,14 +594,14 @@ export function PythonWorkspace({
       <div className="flex min-h-0 flex-1">
         {/* Left Side: File Explorer */}
         {sidebarOpen && (
-          <aside data-help="py-files" className="w-48 shrink-0 border-r border-surface-border bg-surface-overlay/30 p-2 text-xs">
+          <aside data-help="py-files" className="w-48 shrink-0 border-r border-surface-border p-2 text-xs">
             <div className="mb-2 flex items-center justify-between text-ink-faint">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Files</span>
               <button
                 type="button"
                 onClick={() => setIsCreatingFile(true)}
                 title="New file"
-                className="rounded p-0.5 hover:bg-hover/10 hover:text-ink"
+                className="p-0.5 hover:bg-hover/10 hover:text-ink"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -625,7 +620,7 @@ export function PythonWorkspace({
                     if (e.key === "Escape") setIsCreatingFile(false);
                   }}
                   onBlur={handleCreateFile}
-                  className="w-full rounded border border-accent bg-surface px-1.5 py-0.5 text-xs text-ink outline-none"
+                  className="w-full border border-ink bg-surface px-1.5 py-0.5 text-xs text-ink outline-none"
                 />
               </div>
             )}
@@ -642,8 +637,8 @@ export function PythonWorkspace({
                         if (!openTabs.includes(name)) setOpenTabs((prev) => [...prev, name]);
                       }
                     }}
-                    className={`group flex cursor-pointer items-center justify-between rounded px-2 py-1 transition-colors duration-fast ${
-                      isActive ? "bg-accent-dim/60 font-semibold text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"
+                    className={`group flex cursor-pointer items-center justify-between px-2 py-1 transition-colors duration-fast ${
+                      isActive ? "bg-hover/10 font-semibold text-ink shadow-[inset_2px_0_0_rgb(var(--color-ink))]" : "text-ink-muted hover:bg-hover/5 hover:text-ink"
                     }`}
                   >
                     {renamingFile === name ? (
@@ -658,7 +653,7 @@ export function PythonWorkspace({
                         }}
                         onBlur={() => handleFinishRename(name)}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full rounded border border-accent bg-surface px-1 py-0.5 text-xs text-ink outline-none"
+                        className="w-full border border-ink bg-surface px-1 py-0.5 text-xs text-ink outline-none"
                       />
                     ) : (
                       <>
@@ -667,12 +662,12 @@ export function PythonWorkspace({
                           <span className="truncate">{name}</span>
                         </span>
                         {name !== "solution.py" && (
-                          <span className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                          <span className="flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                             <button
                               type="button"
                               onClick={(e) => handleStartRename(name, e)}
                               title={`Rename ${name}`}
-                              className="p-0.5 hover:text-accent"
+                              className="p-0.5 hover:text-ink"
                             >
                               <Edit3 className="h-3 w-3" />
                             </button>
@@ -702,16 +697,16 @@ export function PythonWorkspace({
         {/* Center: Editor + Tabs + Output Panel */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Tab Strip */}
-          <div className="scroll-fade-x flex items-center gap-1 border-b border-surface-border bg-surface-overlay/50 px-2 py-1">
+          <div className="scroll-fade-x flex items-center gap-1 border-b border-surface-border px-2">
             {openTabs.map((name) => {
               const isActive = activeFile === name;
               return (
                 <div
                   key={name}
                   onClick={() => setActiveFile(name)}
-                  className={`flex cursor-pointer select-none items-center gap-1.5 rounded-t-lg border-b-2 px-3 py-1.5 text-xs transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ${
+                  className={`flex cursor-pointer select-none items-center gap-1.5 border-b-2 px-3 py-2 text-xs transition-[background-color,border-color,color] duration-fast ${
                     isActive
-                      ? "border-accent bg-surface-raised font-semibold text-ink shadow-panel"
+                      ? "border-ink font-semibold text-ink"
                       : "border-transparent text-ink-muted hover:bg-hover/5 hover:text-ink"
                   }`}
                 >
@@ -722,7 +717,7 @@ export function PythonWorkspace({
                       type="button"
                       onClick={(e) => handleCloseTab(name, e)}
                       title="Close tab"
-                      className="rounded-full p-0.5 hover:bg-hover/10"
+                      className="p-0.5 hover:bg-hover/10"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -754,7 +749,7 @@ export function PythonWorkspace({
           </div>
 
           {/* Bottom Resizable Output Panel */}
-          <div className="flex h-44 shrink-0 flex-col border-t border-surface-border bg-surface-overlay/20">
+          <div className="flex h-52 shrink-0 flex-col border-t border-[color:var(--color-border-strong)]">
             {/* Output Panel Header */}
             <div className="flex items-center justify-between gap-2 border-b border-surface-border px-3 py-1.5 text-xs">
               <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
@@ -762,8 +757,8 @@ export function PythonWorkspace({
                   type="button"
                   data-help="py-output-tab"
                   onClick={() => { setFxOn(true); setActiveBottomTab("output"); }}
-                  className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
-                    activeBottomTab === "output" ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"
+                  className={`flex items-center gap-1 px-2 py-1 font-medium transition-colors ${
+                    activeBottomTab === "output" ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   <Terminal className="h-3.5 w-3.5" /> Output
@@ -773,8 +768,8 @@ export function PythonWorkspace({
                     type="button"
                     data-help="py-tests-tab"
                     onClick={() => { setFxOn(true); setActiveBottomTab("tests"); }}
-                    className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
-                      activeBottomTab === "tests" ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"
+                    className={`flex items-center gap-1 px-2 py-1 font-medium transition-colors ${
+                      activeBottomTab === "tests" ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     <FlaskConical className="h-3.5 w-3.5" /> Tests
@@ -789,8 +784,8 @@ export function PythonWorkspace({
                   type="button"
                   data-help="py-stdin-tab"
                   onClick={() => { setFxOn(true); setActiveBottomTab("stdin"); }}
-                  className={`flex items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors ${
-                    activeBottomTab === "stdin" ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"
+                  className={`flex items-center gap-1 px-2 py-1 font-medium transition-colors ${
+                    activeBottomTab === "stdin" ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   Stdin {stdin ? `(${stdin.split("\n").length})` : ""}
@@ -808,11 +803,12 @@ export function PythonWorkspace({
             </div>
 
             {/* Output Panel Content */}
-            <div className="flex-1 overflow-auto p-3 font-mono text-xs text-ink" role="region" aria-label="Console Output" data-help="py-console">
+            <div className="relative flex-1 overflow-auto p-3 font-mono text-xs text-ink" role="region" aria-label="Console Output" data-help="py-console">
+              <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
               {runtimeStatus === "failed" && !busy && (
-                <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-lg bg-danger-dim px-3 py-2 font-sans text-xs text-danger">
+                <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 border-l-2 border-danger bg-danger-dim px-3 py-2 font-sans text-xs text-danger">
                   <span className="min-w-0 flex-1">{PY_START_MESSAGE}</span>
-                  <button type="button" onClick={() => void (lastAction.current === "check" && task ? checkTests() : runScript())} className="btn-secondary shrink-0">Retry</button>
+                  <button type="button" onClick={() => void (lastAction.current === "check" && task ? checkTests() : runScript())} className={buttonClass("secondary", "sm", "shrink-0")}>Retry</button>
                 </div>
               )}
               {activeBottomTab === "output" && (
@@ -848,7 +844,7 @@ export function PythonWorkspace({
                     value={stdin}
                     onChange={(e) => setStdin(e.target.value)}
                     placeholder="Enter standard input lines here..."
-                    className="flex-1 resize-none rounded border border-surface-border bg-surface p-2 font-mono text-xs text-ink outline-none focus:border-accent"
+                    className="flex-1 resize-none border border-[color:var(--color-border-strong)] bg-surface p-2 font-mono text-xs text-ink outline-none focus:border-ink"
                   />
                 </div>
               )}

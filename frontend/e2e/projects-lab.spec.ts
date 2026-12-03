@@ -163,8 +163,11 @@ test("project page: a failed check is shown as failed, with the check's own mess
   await seed(page, "hr-analytics-warehouse", [], [first.id]);
   await page.goto("/projects-lab/hr-analytics-warehouse");
   const panel = page.locator(`section[aria-labelledby="task-${first.id}"]`);
-  await expect(panel.getByRole("status")).toContainText("Check did not pass");
-  await expect(panel.getByRole("status")).toContainText("Expected 5 rows, got 3.");
+  // Phase 4B: the page is laid out differently, so the first task panel can start below the fold with its editor still loading
+  // ("Loading the code editor…" is also a status). Pick the result banner by its own text instead of assuming it is the only status.
+  const verdict = panel.getByRole("status").filter({ hasText: "Check did not pass" });
+  await expect(verdict).toContainText("Check did not pass");
+  await expect(verdict).toContainText("Expected 5 rows, got 3.");
   await expect(page.getByRole("list", { name: "Task roadmap" }).getByRole("listitem").first().getByLabel("Not passing yet")).toBeVisible();
   await expect(page.locator("[data-help='project-progress']").getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
 });
@@ -224,4 +227,67 @@ test("phone: the library and a project page do not scroll sideways", async ({ pa
     await page.goto(path);
     expect(await noHScroll(page), path).toBeLessThanOrEqual(1);
   }
+});
+
+// ── Phase 4B: the ruled list is the default, the plates rack is behind a view toggle ───────────────────────────────────────────────
+
+test("list is the default: ruled rows with a library number, a status word and the psql footer; no plates yet", async ({ page }) => {
+  await page.goto("/projects-lab");
+  await expect(page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".pl-plate")).toHaveCount(0);
+  const row = page.locator('[data-project="csv-to-postgres-etl"]');
+  await expect(row.getByTestId("row-gutter")).toHaveText("01");
+  await expect(row.getByText("Not started")).toBeVisible();
+  await expect(page.getByText("(4 projects)").first()).toBeVisible();
+});
+
+test("plates: the toggle keeps the filter in the address, draws each project's pipeline, and the scroll region is reachable by keyboard", async ({ page, isMobile }) => {
+  await page.goto("/projects-lab?level=Beginner");
+  await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "Plates" }).click();
+  await expect(page).toHaveURL(/level=Beginner/);
+  await expect(page).toHaveURL(/view=plates/);
+  const plates = page.locator(".pl-plate");
+  await expect(plates).toHaveCount(4);
+  await expect(plates.first()).toContainText("Plate 01");
+  await expect(plates.first().locator(".pl-plate__node").first()).toBeVisible({ timeout: 20_000 }); // the drawing arrives after the Markdown loads
+  await expect(plates.first().getByRole("list", { name: /pipeline stages/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "Plates" })).toHaveAttribute("aria-pressed", "true");
+  const region = page.getByRole("region", { name: /Beginner project plates/ });
+  if (isMobile) {
+    expect(await noHScroll(page)).toBeLessThanOrEqual(1);
+    expect(await region.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1); // a vertical stack: nothing scrolls sideways
+    return;
+  }
+  await expect(region).toHaveAttribute("tabindex", "0");
+  await region.focus();
+  const ring = await region.evaluate((el) => { const s = getComputedStyle(el); return { style: s.outlineStyle, width: Number.parseFloat(s.outlineWidth) }; });
+  expect(ring.style).not.toBe("none");
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+  const before = await region.evaluate((el) => el.scrollLeft);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => region.evaluate((el) => el.scrollLeft), { timeout: 3000 }).toBeGreaterThan(before);
+  await page.getByRole("group", { name: "Layout" }).getByRole("button", { name: "List" }).click();
+  await expect(page).not.toHaveURL(/view=plates/);
+  await expect(page.locator(".pl-plate")).toHaveCount(0);
+});
+
+test("plates: a plate opens its project", async ({ page }) => {
+  await page.goto("/projects-lab?view=plates");
+  await page.locator('.pl-plate[data-project="csv-to-postgres-etl"]').getByRole("link", { name: /CSV to PostgreSQL/ }).click();
+  await expect(page).toHaveURL(/\/projects-lab\/csv-to-postgres-etl$/);
+});
+
+test("project page: stages are numbered, keyboard selects one, and the rail markers are not left on the drawing", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard");
+  await page.goto("/projects-lab/hr-analytics-warehouse");
+  const node = page.locator('.pl-node[data-pipeline-node]').first();
+  await expect(node).toHaveAttribute("aria-label", /^\d\d, /);
+  await node.focus();
+  await page.keyboard.press("Enter");
+  await expect(node).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".pl-node:focus")).toHaveCount(1);
+  // the markers run once and end hidden: after the scene they are not visible
+  await expect.poll(() => page.locator(".pl-rail").evaluateAll((els) => els.filter((e) => getComputedStyle(e).visibility !== "hidden").length), { timeout: 8000 }).toBe(0);
 });

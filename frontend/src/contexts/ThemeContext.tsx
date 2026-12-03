@@ -46,6 +46,8 @@ export function applyResolvedTheme(resolved: ResolvedTheme) {
   root.classList.toggle("light", resolved === "light");
   root.style.colorScheme = resolved;
   root.dataset.theme = resolved;
+  // The browser chrome follows the page surface (the values of --bg in site.css).
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#11100f" : "#f6f2ea");
 }
 
 /** `defaultPreference` applies only when nothing is stored; the local app keeps "system". */

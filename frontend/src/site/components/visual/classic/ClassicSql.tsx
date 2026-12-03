@@ -48,7 +48,7 @@ export const ClassicSql = memo(function ClassicSql({ sql, range: rangeProp, clau
     <pre
       ref={boxRef} tabIndex={0} role="group" aria-label={marked && clause ? `Query, active clause ${clause.toUpperCase()}` : "Query"}
       data-testid="classic-sql" data-step-index={index} data-range={marked ? `${start},${end}` : undefined}
-      className={`cx-sql rounded-lg bg-surface-soft p-3 font-mono text-xs ${marked ? "text-ink-muted" : "text-ink"}`}
+      className={`cx-sql rounded bg-surface-soft p-3 font-mono text-xs ${marked ? "text-ink-muted" : "text-ink"}`}
     >
       {marked ? (
         <>

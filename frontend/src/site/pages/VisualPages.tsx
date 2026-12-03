@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { LinkRows } from "../components/Figure";
 import { Container, PageHeader, Skeleton } from "../components/ui";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { PythonTimeMachine } from "../components/visual/PythonTimeMachine";
@@ -44,12 +45,8 @@ export function VisualHubPage() {
     <Container>
       <Seo title="Visual Learning Engine" description="Watch SQL, Python, pandas, NumPy, APIs, ETL pipelines and charts execute step by step, using your own code and real results." path="/visual" jsonLd={[crumb("Visual Learning", "/visual")]} />
       <PageHeader eyebrow="Visual Learning" title="Watch your code run" intro="Step through real execution instead of only reading about it. Each tool says what is real (your code actually ran), what is a teaching model, and what is a simulation." />
-      <ul className="grid gap-3 pb-16 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c) => (
-          <li key={c.to}><Link to={c.to} className="block h-full rounded-card border border-surface-border bg-surface-raised p-4 transition-colors hover:border-accent/50">
-            <h2 className="font-display text-base font-bold text-ink">{c.name}</h2><p className="mt-1 text-sm text-ink-muted">{c.blurb}</p></Link></li>
-        ))}
-      </ul>
+      <LinkRows className="pb-16" noun="tool" items={cards.map((c) => ({ key: c.to, to: c.to, title: c.name, note: c.blurb }))}
+        renderLink={(it, cls) => <Link to={it.to} className={cls}><h2 className="inline">{it.title}</h2></Link>} />
     </Container>
   );
 }
@@ -63,7 +60,7 @@ function CodeLab({ presets, mode, intro }: { presets: Preset[]; mode: "variables
   return (
     <div className="space-y-3 pb-16">
       <p className="text-sm text-ink-muted">{intro}</p>
-      <div className="flex flex-wrap gap-2">{presets.map((p) => <button key={p.label} type="button" onClick={() => setCode(p.code)} aria-pressed={code === p.code} className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink aria-pressed:border-accent aria-pressed:text-ink">{p.label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{presets.map((p) => <button key={p.label} type="button" onClick={() => setCode(p.code)} aria-pressed={code === p.code} className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink aria-pressed:border-ink aria-pressed:text-ink">{p.label}</button>)}</div>
       {mounted ? <Suspense fallback={<Skeleton className="h-[220px]" />}><CodeEditor value={code} onChange={setCode} onRun={() => undefined} height={220} language="python" label="Python code to trace" /></Suspense> : <Skeleton className="h-[220px]" />}
       <PythonTimeMachine key={code} code={code} mode={mode} />
     </div>

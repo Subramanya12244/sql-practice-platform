@@ -12,7 +12,7 @@ import type { VisualizerProps } from "../../types";
 
 export function ClassicSqlVisualizer({ model }: VisualizerProps) {
   if (!isSqlVisualData(model.data)) {
-    return <p role="status" className="rounded-lg border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink-muted">This visualization has no SQL data to draw.</p>;
+    return <p role="status" className="rounded border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink-muted">This visualization has no SQL data to draw.</p>;
   }
   const { sql, dataset } = model.data;
   return <VizView key={`${dataset}:${sql}`} sql={sql} dataset={dataset} />;

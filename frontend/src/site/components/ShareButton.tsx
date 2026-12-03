@@ -102,7 +102,7 @@ export function ShareButton(props: Props) {
   }
 
   return (
-    <button type="button" onClick={share} className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface-raised px-3 py-1.5 text-sm font-medium text-ink hover:border-accent/40">
+    <button type="button" onClick={share} className="inline-flex items-center gap-1.5 rounded border border-surface-border bg-surface-raised px-3 py-1.5 text-sm font-medium text-ink hover:border-ink/45">
       <Share2 className="h-4 w-4" aria-hidden /> {status ?? "Share"}
     </button>
   );

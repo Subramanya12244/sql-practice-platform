@@ -26,12 +26,12 @@ export function DataGrid({ v, before, caption }: { v: PyVal; before?: PyVal; cap
         {caption && <caption className="mb-1 text-left text-xs text-ink-faint">{caption}</caption>}
         <thead>
           <tr><th className={`${cellCls} bg-surface-soft`} />{g.colLabels.map((c, i) => (
-            <th key={i} className={`${cellCls} bg-surface-soft font-semibold ${addedCols.has(c) ? "bg-accent-dim text-accent" : ""}`}>{c}{v.dtypes?.[i] ? <span className="block text-[10px] font-normal text-ink-faint">{v.dtypes[i]}</span> : null}</th>
+            <th key={i} className={`${cellCls} bg-surface-soft font-semibold ${addedCols.has(c) ? "bg-surface-soft text-ink" : ""}`}>{c}{v.dtypes?.[i] ? <span className="block text-[10px] font-normal text-ink-faint">{v.dtypes[i]}</span> : null}</th>
           ))}</tr>
         </thead>
         <tbody>{g.cells.map((row, r) => (
           <tr key={r}>
-            <th className={`${cellCls} bg-surface-soft font-medium ${addedRows.has(g.rowLabels[r]) ? "text-accent" : ""}`}>{g.rowLabels[r]}</th>
+            <th className={`${cellCls} bg-surface-soft font-medium ${addedRows.has(g.rowLabels[r]) ? "text-accent-muted" : ""}`}>{g.rowLabels[r]}</th>
             {row.map((c, ci) => (
               <td key={ci} className={`${cellCls} ${changed.has(`${r}:${ci}`) ? "bg-warn-dim font-semibold text-ink" : addedCols.has(g.colLabels[ci]) ? "bg-accent-dim" : ""} ${c === null ? "italic text-ink-faint" : "text-ink"}`}
                 title={changed.has(`${r}:${ci}`) ? "Changed in this step" : undefined}>{c === null ? "NaN" : c}</td>
@@ -102,7 +102,7 @@ export function MemoryDiagram({ t, i }: { t: Trace; i: number }) {
           <li key={`${n.scope}.${n.name}`} className="flex items-center gap-1">
             <code className="rounded bg-surface-soft px-1 text-ink">{n.scope === "<module>" ? n.name : `${n.scope}.${n.name}`}</code>
             <span className="text-ink-faint" aria-hidden>→</span>
-            {n.objectId !== undefined ? <span className={`rounded px-1 ${m.aliased.includes(n.objectId) ? "bg-warn-dim text-ink" : "bg-accent-dim text-accent"}`}>object #{n.objectId}</span>
+            {n.objectId !== undefined ? <span className={`rounded px-1 ${m.aliased.includes(n.objectId) ? "bg-warn-dim text-ink" : "bg-surface-soft text-ink"}`}>object #{n.objectId}</span>
               : <code className="text-ink">{n.val.r}</code>}
           </li>
         ))}</ul>
@@ -111,7 +111,7 @@ export function MemoryDiagram({ t, i }: { t: Trace; i: number }) {
         <p className="mb-1 font-semibold uppercase tracking-wider text-ink-faint">Objects</p>
         {m.objects.length === 0 ? <p className="text-ink-faint">Only plain values so far (numbers, text, True/False, None). These cannot be changed in place, so names never share them.</p> : (
           <ul className="space-y-1.5">{m.objects.map((o) => (
-            <li key={o.id} className={`rounded-lg border p-1.5 ${m.aliased.includes(o.id) ? "border-warn/50" : "border-surface-border"}`}>
+            <li key={o.id} className={`rounded border p-1.5 ${m.aliased.includes(o.id) ? "border-warn/50" : "border-surface-border"}`}>
               <p className="text-ink-muted">#{o.id} · {o.val.k} · <span className="font-medium">changeable in place</span>{o.val.k === "tuple" || o.val.k === "frozenset" ? "" : ""}
                 {m.aliased.includes(o.id) && <span className="ml-1 text-warn"> shared by {o.names.join(" and ")}: a change through one shows through the other</span>}</p>
             </li>
@@ -127,7 +127,7 @@ function SourcePane({ code, line, counts, exact }: { code: string; line: number;
   const ref = useRef<HTMLLIElement | null>(null);
   useEffect(() => { ref.current?.scrollIntoView?.({ block: "nearest" }); }, [line]);
   return (
-    <ol className="overflow-x-auto rounded-lg border border-surface-border bg-surface-soft py-1 font-mono text-xs" aria-label="Source code">
+    <ol className="overflow-x-auto rounded border border-surface-border bg-surface-soft py-1 font-mono text-xs" aria-label="Source code">
       {code.split("\n").map((l, n) => (
         <li key={n} ref={n + 1 === line ? ref : undefined} aria-current={n + 1 === line ? "step" : undefined} className={`flex gap-2 px-2 ${n + 1 === line ? "bg-accent-dim text-ink" : "text-ink-muted"}`}>
           <span className="w-6 shrink-0 select-none text-right text-ink-faint">{n + 1}</span>
@@ -168,7 +168,7 @@ function SampledNotice({ t }: { t: Trace }) {
   if (!t.truncated) return null;
   const c = t.counts;
   return (
-    <div role="note" aria-label="This trace is sampled" className="rounded-lg border border-warn/50 bg-warn-dim p-2 text-xs text-ink">
+    <div role="note" aria-label="This trace is sampled" className="rounded border border-warn/50 bg-warn-dim p-2 text-xs text-ink">
       <p className="font-semibold">This trace is sampled{t.detached ? " and stopped early" : ""}.</p>
       <p>
         {c ? `${num(c.events)} traced event${c.events === 1 ? "" : "s"} ran` : "The program ran"}; {num(t.steps.length)} {t.steps.length === 1 ? "step is" : "steps are"} recorded
@@ -187,7 +187,7 @@ function SampledNotice({ t }: { t: Trace }) {
 /** Jump buttons: first step, last step, the exception, checkpoints and the next gap. Only recorded steps can be reached. */
 function JumpBar({ t, i, go }: { t: Trace; i: number; go: (index: number) => void }) {
   const j = jumpTargets(t, i);
-  const b = "rounded-lg border border-surface-border px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
+  const b = "rounded border border-surface-border px-2 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
   return (
     <div role="group" aria-label="Jump to a recorded step" className="flex flex-wrap items-center gap-1.5">
       <button type="button" className={b} disabled={i === j.first} onClick={() => go(j.first)}>First step</button>
@@ -211,9 +211,9 @@ function StepList({ t, i, go }: { t: Trace; i: number; go: (index: number) => vo
   useEffect(() => setPage(pageOf(i)), [i]); // the page follows the current step; paging by hand only browses
   const rows = useMemo(() => pageRows(t, page), [t, page]);
   const from = page * PAGE_SIZE + 1, to = Math.min(t.steps.length, (page + 1) * PAGE_SIZE);
-  const b = "rounded-lg border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
+  const b = "rounded border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
   return (
-    <section aria-label="Recorded steps" className="rounded-lg border border-surface-border p-2">
+    <section aria-label="Recorded steps" className="rounded border border-surface-border p-2">
       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold uppercase tracking-wider text-ink-faint">Recorded steps</span>
         <span className="tabular-nums text-ink-muted" aria-live="polite">{num(from)} to {num(to)} of {num(t.steps.length)}</span>
@@ -241,7 +241,7 @@ function StepList({ t, i, go }: { t: Trace; i: number; go: (index: number) => vo
               <span className="w-16 shrink-0">{r.step.ev}</span>
               <span>line {r.step.line}</span>
               {r.step.loop && <span className="text-ink-faint">iter {num(r.step.loop[1])}</span>}
-              {r.step.cp && <span className="rounded bg-accent-dim px-1 text-accent">checkpoint</span>}
+              {r.step.cp && <span className="rounded bg-accent-dim px-1 text-accent-muted">checkpoint</span>}
               {r.step.ev === "exception" && <span className="rounded bg-danger-dim px-1 text-ink">exception</span>}
             </button>
           </li>
@@ -290,15 +290,15 @@ export function TraceViewer({ code, trace, mode = "variables" }: { code: string;
   const left = (
     <>
       <SourcePane code={code} line={step.line} counts={counts} exact={exact} />
-      <div className="rounded-lg border border-surface-border p-2" aria-label="Call stack">
+      <div className="rounded border border-surface-border p-2" aria-label="Call stack">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-ink-faint">Call stack</p>
         <ol className="flex flex-col-reverse gap-1">{step.frames.map((f, n) => (
-          <li key={n} className={`rounded border px-2 py-0.5 text-xs ${n === step.frames.length - 1 ? "border-accent bg-accent-dim text-ink" : "border-surface-border text-ink-muted"}`}>
+          <li key={n} className={`rounded border px-2 py-0.5 text-xs ${n === step.frames.length - 1 ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted"}`}>
             <code>{f.fn === "<module>" ? "main program" : `${f.fn}()`}</code> <span className="text-ink-faint">line {f.line}</span>
           </li>
         ))}</ol>
       </div>
-      <div className="rounded-lg border border-surface-border p-2" aria-label="Program output">
+      <div className="rounded border border-surface-border p-2" aria-label="Program output">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-ink-faint">Output so far</p>
         <pre className="min-h-[1.5rem] whitespace-pre-wrap font-mono text-xs text-ink">{printed || <span className="text-ink-faint">nothing printed yet</span>}</pre>
         {trace.stdoutTruncated && <p className="mt-1 text-[11px] text-ink-faint">Showing the first {num(trace.stdout.length)} of {num(trace.stdoutChars ?? 0)} characters the program printed.</p>}
@@ -316,15 +316,15 @@ export function TraceViewer({ code, trace, mode = "variables" }: { code: string;
         <StepControls trace={trace} i={i} go={(to, text) => { go(to); say(to, text); }} />
         <p aria-live="polite" className="text-xs text-ink-muted" data-testid="step-note">{note && note.at === i ? note.text : ""}</p>
       </div>
-      {gapNow && <div data-testid="gap-before" className="rounded-lg border border-dashed border-warn/60 bg-warn-dim p-2 text-xs text-ink"><p className="font-semibold">Steps skipped before this one</p><GapDetail t={trace} gap={gapNow} /></div>}
-      <div role="status" aria-live="polite" className={`rounded-lg border p-2 text-sm ${step.ev === "exception" ? "border-danger/50 bg-danger-dim text-ink" : "border-surface-border bg-surface-soft text-ink"}`}>
+      {gapNow && <div data-testid="gap-before" className="rounded border border-dashed border-warn/60 bg-warn-dim p-2 text-xs text-ink"><p className="font-semibold">Steps skipped before this one</p><GapDetail t={trace} gap={gapNow} /></div>}
+      <div role="status" aria-live="polite" className={`rounded border p-2 text-sm ${step.ev === "exception" ? "border-danger/50 bg-danger-dim text-ink" : "border-surface-border bg-surface-soft text-ink"}`}>
         {describeStep(trace, i, source)}
       </div>
       {!gapNow && base && base.skippedBetween > 0 && <p className="text-[11px] text-ink-faint">{num(base.skippedBetween)} steps ran between this step and the one it is compared with; they were not recorded.</p>}
       {gapNext && <p className="text-[11px] text-ink-faint">The next recorded step comes after a gap: {gapLabel(gapNext)}.</p>}
       <div role="tablist" aria-label="View" className="flex gap-1 text-xs">
         {([["variables", "Variables"], ["memory", "Memory model"], ["data", "Tables and arrays"]] as const).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full px-2.5 py-1 font-medium ${tab === id ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded px-2.5 py-1 font-medium ${tab === id ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>
         ))}
         <span className="ml-auto self-center"><ProvenanceBadge p={tab === "memory" ? "conceptual" : "executed"} /></span>
       </div>
@@ -334,10 +334,10 @@ export function TraceViewer({ code, trace, mode = "variables" }: { code: string;
           {Object.entries(frame?.vars ?? {}).map(([name, idx]) => {
             const ch = changeOf(name);
             return (
-              <div key={name} className={`rounded-lg border p-2 ${ch ? "border-warn/60" : "border-surface-border"}`}>
+              <div key={name} className={`rounded border p-2 ${ch ? "border-warn/60" : "border-surface-border"}`}>
                 <p className="mb-1 flex flex-wrap items-center gap-1 text-xs"><code className="font-semibold text-ink">{name}</code>
                   <span className="text-ink-faint">{trace.vals[idx]?.t ?? trace.vals[idx]?.k}</span>
-                  {ch?.kind === "new" && <span className="rounded bg-accent-dim px-1 text-accent">new</span>}
+                  {ch?.kind === "new" && <span className="rounded bg-accent-dim px-1 text-accent-muted">new</span>}
                   {ch?.kind === "changed" && <span className="rounded bg-warn-dim px-1 text-ink">changed from <code>{trace.vals[ch.before!]?.r}</code></span>}
                 </p>
                 <ValueView t={trace} idx={idx} />
@@ -368,12 +368,12 @@ export function TraceViewer({ code, trace, mode = "variables" }: { code: string;
           })}
         </div>
       )}
-      <details className="rounded-lg border border-surface-border p-2 text-xs" data-testid="branch-details">
+      <details className="rounded border border-surface-border p-2 text-xs" data-testid="branch-details">
         <summary className="cursor-pointer font-semibold text-ink">Conditions, branches and loops</summary>
         <div className="mt-2"><BranchPanel trace={trace} code={code} source={srcMap} i={i} /></div>
       </details>
       {trace.error && (i === last || i === trace.exceptionStep) && (
-        <p role="alert" className="rounded-lg border border-danger/40 bg-danger-dim p-2 text-xs text-ink">Stopped by <strong>{trace.error.type}</strong>: {trace.error.msg}{trace.error.line ? ` (line ${trace.error.line})` : ""}. The values above are what the program held just before it failed.</p>
+        <p role="alert" className="rounded border border-danger/40 bg-danger-dim p-2 text-xs text-ink">Stopped by <strong>{trace.error.type}</strong>: {trace.error.msg}{trace.error.line ? ` (line ${trace.error.line})` : ""}. The values above are what the program held just before it failed.</p>
       )}
       {trace.error && diagnoses.map((d, n) => <DiagnosisCard key={`${d.cls}${n}`} d={d} open={n === 0 && (i === last || i === trace.exceptionStep)} />)}
     </>
@@ -388,7 +388,7 @@ export function TraceViewer({ code, trace, mode = "variables" }: { code: string;
           <PlaybackBar pb={pb} labels={labels} />
           <StepList t={trace} i={i} go={go} />
           <TraceLimitations />
-          <details className="rounded-lg border border-surface-border p-2 text-xs">
+          <details className="rounded border border-surface-border p-2 text-xs">
             <summary className="cursor-pointer font-semibold text-ink">Cost of this run</summary>
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-muted">{notes.measured.map((n) => <li key={n}>{n}</li>)}</ul>
             <p className="mt-2 flex items-center gap-1 font-semibold text-ink">Growth notes <ProvenanceBadge p="estimated" /></p>
@@ -414,13 +414,13 @@ export function PythonTimeMachine({ code, stdin = "", mode = "variables", autoSt
   return (
     <section aria-label="Python code time machine" className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={go} disabled={state.phase === "busy" || !code.trim()} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="button" onClick={go} disabled={state.phase === "busy" || !code.trim()} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface disabled:opacity-50">
           {state.phase === "busy" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} {state.phase === "done" ? "Trace again" : "Explain visually"}
         </button>
         <span className="text-xs text-ink-faint">Runs your code once in the browser and records every step. The first run downloads Python.</span>
       </div>
       {state.phase === "done" && state.out && (state.out.trace ? <TraceViewer code={code} trace={state.out.trace} mode={mode} /> : (
-        <p role="alert" className="rounded-lg border border-danger/40 bg-danger-dim p-2 text-sm text-ink">
+        <p role="alert" className="rounded border border-danger/40 bg-danger-dim p-2 text-sm text-ink">
           The trace could not be recorded{state.out.result.error ? `: ${state.out.result.error.split("\n").slice(-1)[0]}` : "."}{state.out.result.phase === "timeout" ? " The program took too long, so it was stopped." : ""}
         </p>
       ))}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, Cloud, Eye, EyeOff, KeyRound, LogOut, ShieldCheck, UserRound } from "lucide-react";
-import { Badge, Button, Card, Container, SwitchRow, buttonClass } from "../components/ui";
+import { AlertTriangle, CheckCircle2, Eye, EyeOff } from "lucide-react";
+import { Badge, Button, Container, SwitchRow, buttonClass } from "../components/ui";
 import { BrandLogo } from "../../components/BrandMark";
 import { BRAND } from "../../brand";
 import { Seo } from "../lib/seo";
@@ -11,10 +11,9 @@ import { USERNAME_RE } from "../lib/account";
 import { setPublicProfile } from "../lib/community";
 import { useProgress } from "../lib/progress";
 import { markReviewsSeen, reviewsSeenAt, useMyReviews } from "../lib/reviews";
-import { ClipboardCheck } from "lucide-react";
 
 const input =
-  "mt-1 w-full rounded-lg border border-surface-border bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 aria-[invalid=true]:border-danger";
+  "mt-1 w-full rounded border border-surface-border bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/30 aria-[invalid=true]:border-danger";
 const primary = buttonClass("primary", "md", "w-full");
 
 /** Rough strength from length and character variety: 0 (too short) … 4 (strong). */
@@ -33,7 +32,7 @@ export function safeNext(search: string): string | null {
 
 function Alert({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
-    <p role={ok ? "status" : "alert"} className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${ok ? "border-success/30 bg-success-dim text-ink" : "border-danger/30 bg-danger-dim text-danger"}`}>
+    <p role={ok ? "status" : "alert"} className={`flex items-start gap-2 rounded border px-3 py-2 text-sm ${ok ? "border-success/30 bg-success-dim text-ink" : "border-danger/30 bg-danger-dim text-danger"}`}>
       {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
       <span>{children}</span>
     </p>
@@ -72,7 +71,7 @@ function StrengthMeter({ pw }: { pw: string }) {
   return (
     <span className="mt-1.5 flex items-center gap-2" aria-live="polite">
       <span className="flex flex-1 gap-1" aria-hidden>
-        {[1, 2, 3, 4].map((i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= s.score ? tone : "bg-surface-soft"}`} />)}
+        {[1, 2, 3, 4].map((i) => <span key={i} className={`h-1 flex-1 ${i <= s.score ? tone : "bg-surface-soft"}`} />)}
       </span>
       <span className="w-16 text-right text-xs font-normal text-ink-muted">{s.label}</span>
     </span>
@@ -80,29 +79,29 @@ function StrengthMeter({ pw }: { pw: string }) {
 }
 
 const PERKS = [
-  { icon: Cloud, text: "Progress, projects and reviews sync across your devices." },
-  { icon: ShieldCheck, text: "Your data is private to you. Only you and admins can read it." },
-  { icon: UserRound, text: "Optional public profile for the leaderboard." },
+  { text: "Progress, projects and reviews sync across your devices." },
+  { text: "Your data is private to you. Only you and admins can read it." },
+  { text: "Optional public profile for the leaderboard." },
 ];
 
 /** Two-column auth layout: brand panel (desktop) beside the form. */
 function AuthShell({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return (
     <Container className="py-10 sm:py-14">
-      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel md:grid-cols-2">
-        <aside className="hidden flex-col justify-between bg-[radial-gradient(80%_80%_at_0%_0%,rgb(var(--color-accent)/0.18),transparent)] p-8 md:flex">
+      <div className="rule-heavy mx-auto grid max-w-4xl border-b border-surface-border md:grid-cols-2">
+        <aside className="hidden flex-col justify-between border-r border-surface-border p-8 pl-0 md:flex">
           <div>
             <BrandLogo height={40} label="DataForge" />
             <p className="mt-2 text-sm text-ink-muted">{BRAND.tagline}</p>
           </div>
           <ul className="mt-8 space-y-4">
             {PERKS.map((p) => (
-              <li key={p.text} className="flex items-start gap-3 text-sm text-ink"><p.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />{p.text}</li>
+              <li key={p.text} className="rule-b-row pb-3 text-sm text-ink last:border-b-0">{p.text}</li>
             ))}
           </ul>
           <p className="mt-8 text-xs text-ink-faint">No account needed to practise. Without one, progress stays in this browser.</p>
         </aside>
-        <div className="p-6 sm:p-8">
+        <div className="py-6 sm:p-8 sm:pr-0">
           <div className="mb-4 md:hidden"><BrandLogo height={32} label="DataForge" /></div>
           <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
           <p className="mt-1 text-sm text-ink-muted">{intro}</p>
@@ -117,7 +116,7 @@ function Disabled() {
   return (
     <p className="text-sm text-ink-muted">
       Accounts are not enabled on this deployment. Your progress is still saved in this browser on the{" "}
-      <Link className="text-accent underline" to="/progress">progress page</Link>.
+      <Link className="text-ink underline" to="/progress">progress page</Link>.
     </p>
   );
 }
@@ -170,12 +169,12 @@ export function LoginPage() {
               <span className="mt-1 block text-xs font-normal text-ink-faint">If you added an email when you signed up, sign in with that email. Username sign-in is for accounts created without one.</span>
             </label>
             <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" invalid={Boolean(err)} />
-            <div className="flex justify-end text-sm"><Link to="/reset-password" className="text-accent hover:underline">Forgot password?</Link></div>
+            <div className="flex justify-end text-sm"><Link to="/reset-password" className="text-ink hover:underline">Forgot password?</Link></div>
             {err && <Alert ok={false}>{err}</Alert>}
             <button className={primary} disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
           </form>
           <p className="mt-6 text-center text-sm text-ink-muted">
-            New to {BRAND.name}? <Link className="font-semibold text-accent hover:underline" to={`/signup${search}`}>Create a free account</Link>
+            New to {BRAND.name}? <Link className="font-semibold text-ink hover:underline" to={`/signup${search}`}>Create a free account</Link>
           </p>
         </>
       )}
@@ -236,7 +235,7 @@ export function SignupPage() {
             <button className={primary} disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
           </form>
           <p className="mt-6 text-center text-sm text-ink-muted">
-            Already have an account? <Link className="font-semibold text-accent hover:underline" to={`/login${search}`}>Sign in</Link>
+            Already have an account? <Link className="font-semibold text-ink hover:underline" to={`/login${search}`}>Sign in</Link>
           </p>
         </>
       )}
@@ -279,7 +278,7 @@ export function ResetPasswordPage() {
             <button className={primary} disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
           </form>
           <p className="mt-4 text-sm text-ink-muted">Signed up with only a username? Email resets aren't possible for those accounts; ask an admin to help.</p>
-          <p className="mt-6 text-center text-sm"><Link className="text-accent hover:underline" to="/login">Back to sign in</Link></p>
+          <p className="mt-6 text-center text-sm"><Link className="text-ink hover:underline" to="/login">Back to sign in</Link></p>
         </>
       )}
     </AuthShell>
@@ -299,8 +298,8 @@ function MyReviews({ userId }: { userId: string }) {
     markReviewsSeen(rows[0].reviewed_at);
   }, [rows, baseline]);
   return (
-    <Card as="section" aria-labelledby="acc-reviews">
-      <h2 id="acc-reviews" className="flex items-center gap-2 font-display text-lg font-bold text-ink"><ClipboardCheck className="h-4 w-4 text-accent" aria-hidden /> Project reviews</h2>
+    <section aria-labelledby="acc-reviews" className="rule-heavy py-5">
+      <h2 id="acc-reviews" className="font-display text-lg font-bold text-ink">Project reviews</h2>
       {rows.length ? (
         <ul className="mt-3 divide-y divide-surface-border text-sm">
           {rows.map((r) => (
@@ -316,8 +315,8 @@ function MyReviews({ userId }: { userId: string }) {
             </li>
           ))}
         </ul>
-      ) : <p className="mt-2 text-sm text-ink-muted">No reviews yet. Submit a project from the <Link to="/projects-lab" className="text-accent underline">Projects Lab</Link> and an admin will review it.</p>}
-    </Card>
+      ) : <p className="mt-2 text-sm text-ink-muted">No reviews yet. Submit a project from the <Link to="/projects-lab" className="text-ink underline">Projects Lab</Link> and an admin will review it.</p>}
+    </section>
   );
 }
 
@@ -337,7 +336,7 @@ function PublicToggle() {
           setPublicProfile(session.user.id, next).then(refreshProfile).catch((ex: Error) => { setOn(!next); setErr(ex.message); });
         }}
       />
-      {on && <Link className="mt-1 block text-accent underline" to={`/profile?u=${encodeURIComponent(profile.username)}`}>View my public profile</Link>}
+      {on && <Link className="mt-1 block text-ink underline" to={`/profile?u=${encodeURIComponent(profile.username)}`}>View my public profile</Link>}
       {err && <p role="alert" className="mt-2 text-danger">{err}</p>}
     </div>
   );
@@ -390,9 +389,9 @@ export function AccountPage() {
               <Alert ok={false}>{fromReset ? "Set a new password for your account below." : "Please set a new password before continuing."}</Alert>
             )}
 
-            <Card as="section" aria-labelledby="acc-profile">
+            <section aria-labelledby="acc-profile" className="rule-heavy py-5">
               <div className="flex flex-wrap items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-accent to-secondary font-display text-lg font-bold text-on-accent shadow-glow" aria-hidden>{profile.username.slice(0, 1).toUpperCase()}</span>
+                <span className="chamfer flex h-12 w-12 items-center justify-center bg-ink font-mono text-lg font-bold text-surface" aria-hidden>{profile.username.slice(0, 1).toUpperCase()}</span>
                 <div className="min-w-0 flex-1">
                   <h2 id="acc-profile" className="truncate font-display text-lg font-bold text-ink">
                     {profile.username}
@@ -404,42 +403,42 @@ export function AccountPage() {
                   </p>
                 </div>
               </div>
-              <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
-                <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Solved</dt><dd className="font-display text-xl font-bold text-ink">{solved}</dd></div>
-                <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Active days</dt><dd className="font-display text-xl font-bold text-ink">{progress.activeDays.length}</dd></div>
-                <div className="rounded-xl border border-surface-border bg-surface p-3"><dt className="text-xs text-ink-faint">Sync</dt><SyncStatusTile /></div>
+              <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-surface-border pt-3">
+                <div><dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">Solved</dt><dd className="font-mono text-xl font-bold tabular-nums text-ink">{solved}</dd></div>
+                <div><dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">Active days</dt><dd className="font-mono text-xl font-bold tabular-nums text-ink">{progress.activeDays.length}</dd></div>
+                <div><dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">Sync</dt><SyncStatusTile /></div>
               </dl>
               <div className="mt-4 flex flex-wrap gap-3 text-sm">
-                <Link to="/progress" className="text-accent hover:underline">Progress</Link>
-                <Link to="/portfolio" className="text-accent hover:underline">Portfolio</Link>
-                {profile.role === "admin" && <Link to="/admin" className="text-accent hover:underline">Admin dashboard</Link>}
+                <Link to="/progress" className="text-ink hover:underline">Progress</Link>
+                <Link to="/portfolio" className="text-ink hover:underline">Portfolio</Link>
+                {profile.role === "admin" && <Link to="/admin" className="text-ink hover:underline">Admin dashboard</Link>}
               </div>
-            </Card>
+            </section>
 
             {session && <MyReviews userId={session.user.id} />}
 
-            <Card as="section" aria-labelledby="acc-password">
-              <h2 id="acc-password" className="flex items-center gap-2 font-display text-lg font-bold text-ink"><KeyRound className="h-4 w-4 text-accent" aria-hidden /> Change password</h2>
+            <section aria-labelledby="acc-password" className="rule-heavy py-5">
+              <h2 id="acc-password" className="font-display text-lg font-bold text-ink">Change password</h2>
               <form onSubmit={submit} className="mt-3 space-y-4">
                 <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" hint={<StrengthMeter pw={password} />} />
                 <PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} autoComplete="new-password" invalid={confirm.length > 0 && confirm !== password} />
                 {msg && <Alert ok={msg.ok}>{msg.text}</Alert>}
                 <Button type="submit" className="w-full sm:w-auto" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button>
               </form>
-            </Card>
+            </section>
 
-            <Card as="section" aria-labelledby="acc-privacy">
-              <h2 id="acc-privacy" className="flex items-center gap-2 font-display text-lg font-bold text-ink"><ShieldCheck className="h-4 w-4 text-accent" aria-hidden /> Privacy</h2>
+            <section aria-labelledby="acc-privacy" className="rule-heavy py-5">
+              <h2 id="acc-privacy" className="font-display text-lg font-bold text-ink">Privacy</h2>
               <div className="mt-3"><PublicToggle /></div>
-            </Card>
+            </section>
 
-            <Card as="section" aria-labelledby="acc-session">
-              <h2 id="acc-session" className="flex items-center gap-2 font-display text-lg font-bold text-ink"><LogOut className="h-4 w-4 text-accent" aria-hidden /> Sign out</h2>
+            <section aria-labelledby="acc-session" className="rule-heavy py-5">
+              <h2 id="acc-session" className="font-display text-lg font-bold text-ink">Sign out</h2>
               <p className="mt-1 text-sm text-ink-muted">Signing out removes your synced data from this browser. It stays safe in your account.</p>
               <Button variant="secondary" onClick={() => { signingOut.current = true; void signOut().then((r) => { if (r.signedOut) navigate("/"); else signingOut.current = false; }); }} className="mt-3">
                 Sign out
               </Button>
-            </Card>
+            </section>
           </div>
         )}
       </div>

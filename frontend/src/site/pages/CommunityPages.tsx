@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Flame, Trophy } from "lucide-react";
+import { Flame } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Container, PageHeader, QuestionCard, Tabs } from "../components/ui";
+import { Container, PageHeader, Tabs } from "../components/ui";
+import { QuestionRows } from "../components/Figure";
 import { DailyChallenge } from "../components/DailyChallenge";
 import { Seo } from "../lib/seo";
 import { useAuth } from "../lib/auth";
@@ -24,7 +25,7 @@ function Board({ rows, empty }: { rows: LeaderRow[] | null; empty: string }) {
     <ol className="divide-y divide-surface-border overflow-hidden rounded-card border border-surface-border">
       {rows.map((r, i) => (
         <li key={r.username} className="flex items-center gap-3 bg-surface-raised px-4 py-2.5 text-sm">
-          <span className={`w-6 text-right font-mono ${i < 3 ? "font-bold text-accent" : "text-ink-faint"}`}>{i + 1}</span>
+          <span className={`w-6 text-right font-mono ${i < 3 ? "font-bold text-ink" : "text-ink-faint"}`}>{i + 1}</span>
           <Link to={`/profile?u=${encodeURIComponent(r.username)}`} className="font-medium text-ink hover:underline">{r.username}</Link>
           <span className="ml-auto text-ink-muted">{r.solved} solved</span>
         </li>
@@ -73,14 +74,14 @@ export function LeaderboardPage() {
             <ol className="divide-y divide-surface-border overflow-hidden rounded-card border border-surface-border">
               {xpRows.map((r, i) => (
                 <li key={r.username} className={`flex items-center gap-3 px-4 py-2.5 text-sm ${r.username === myName ? "bg-accent-dim" : "bg-surface-raised"}`}>
-                  <span className={`w-6 text-right font-mono ${i < 3 ? "font-bold text-accent" : "text-ink-faint"}`}>{i + 1}</span>
+                  <span className={`w-6 text-right font-mono ${i < 3 ? "font-bold text-ink" : "text-ink-faint"}`}>{i + 1}</span>
                   <Link to={`/profile?u=${encodeURIComponent(r.username)}`} className="font-medium text-ink hover:underline">{r.username}</Link>
                   <span className="ml-auto font-semibold tabular-nums text-ink">{Number(r.xp).toLocaleString()} XP</span>
                 </li>
               ))}
             </ol>
           )}
-          {profile && <p className="mt-4 text-sm text-ink-muted">Not listed? Turn on your public profile on the <Link to="/account" className="text-accent underline">account page</Link>.</p>}
+          {profile && <p className="mt-4 text-sm text-ink-muted">Not listed? Turn on your public profile on the <Link to="/account" className="text-ink underline">account page</Link>.</p>}
         </>
       )}
     </Container>
@@ -110,7 +111,7 @@ export function ProfilePage() {
       <Seo title="Profile" description="SQL practice profile." path="/profile" noindex />
       {!p && <PageHeader eyebrow="Community" title={username || "Profile"} />}
       {!enabled ? <NeedsAccounts /> : !username ? (
-        <p className="text-ink-muted">Open a profile from the <Link to="/leaderboard" className="text-accent underline">leaderboard</Link>.</p>
+        <p className="text-ink-muted">Open a profile from the <Link to="/leaderboard" className="text-ink underline">leaderboard</Link>.</p>
       ) : p === undefined ? <p className="text-ink-muted">Loading…</p> : !p ? (
         <p className="text-ink-muted">This profile is private or doesn't exist.</p>
       ) : (
@@ -118,7 +119,7 @@ export function ProfilePage() {
           <PageHeader eyebrow="Portfolio" title={p.name || p.username} intro={`${p.headline ? `${p.headline} · ` : ""}${p.name ? `@${p.username} · ` : ""}Practicing since ${new Date(p.joined).toLocaleDateString()}`} />
           <div className="grid grid-cols-3 gap-3">
             {[["Solved", `${p.solved} / ${data.index.length}`], ["Day streak", String(streak(p.activeDays))], ["Shared solutions", String(p.solutions)]].map(([k, v]) => (
-              <div key={k} className="rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel">
+              <div key={k} className="rounded-card border border-surface-border bg-surface-raised p-4">
                 <p className="text-xs uppercase tracking-wider text-ink-faint">{k}</p>
                 <p className="mt-1 font-display text-2xl font-bold text-ink">{v}</p>
               </div>
@@ -134,7 +135,7 @@ export function ProfilePage() {
                       <Link to={`/projects-lab/${pr.slug}`} className="font-semibold text-ink hover:underline">{data.projects?.find((x) => x.slug === pr.slug)?.title ?? pr.slug}</Link>
                       <span className="text-xs text-success">Approved {new Date(pr.approved_at).toLocaleDateString()}</span>
                     </div>
-                    {pr.repo && <a href={pr.repo} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 block break-all text-accent underline">{pr.repo}</a>}
+                    {pr.repo && <a href={pr.repo} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 block break-all text-ink underline">{pr.repo}</a>}
                   </li>
                 ))}
               </ul>
@@ -145,7 +146,7 @@ export function ProfilePage() {
             {byTopic.map((t) => (
               <li key={t.label} className="text-sm">
                 <div className="flex justify-between text-ink"><span>{t.label}</span><span className="text-ink-muted">{t.solved}/{t.total}</span></div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-border" aria-hidden>
+                <div className="mt-1 h-2 overflow-hidden bg-surface-border" aria-hidden>
                   <div className="h-full bg-accent" style={{ width: `${t.total ? (100 * t.solved) / t.total : 0}%` }} />
                 </div>
               </li>
@@ -186,12 +187,10 @@ export function ChallengePage() {
       <p className="mb-4 flex items-center gap-2 text-sm text-ink-muted">
         <Flame className="h-4 w-4 text-warn" aria-hidden /> You've solved {done} of {qs.length}.
       </p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {qs.map((q) => <QuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} />)}
-      </div>
+      <QuestionRows questions={qs} solved={(q) => !!progress.questions[q.number]?.solvedAt} />
       {enabled && (
         <>
-          <h2 className="mt-10 flex items-center gap-2 font-display text-xl font-bold text-ink"><Trophy className="h-5 w-5 text-accent" aria-hidden /> Ranking</h2>
+          <h2 className="mt-10 flex items-center gap-2 font-display text-xl font-bold text-ink">Ranking</h2>
           <div className="mt-3"><Board rows={rows} empty="Nobody has finished this week's questions yet." /></div>
         </>
       )}

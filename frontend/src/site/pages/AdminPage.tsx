@@ -72,8 +72,8 @@ function Moderation({ name, onChange }: { name: (id: string | null) => string; o
         }}
       >
         <input value={nums} onChange={(e) => setNums(e.target.value)} placeholder="Question numbers, e.g. 14, 64, 101" aria-label="Challenge question numbers"
-          className="rounded-lg border border-surface-border bg-surface px-3 py-1.5 text-ink" />
-        <button className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-white">Set this week</button>
+          className="rounded border border-surface-border bg-surface px-3 py-1.5 text-ink" />
+        <button className="rounded chamfer chamfer-sm bg-ink px-3 py-1.5 font-semibold text-surface">Set this week</button>
         {msg && <span className="text-ink-muted">{msg}</span>}
       </form>
     </>
@@ -185,12 +185,12 @@ export function AdminPage() {
   let body;
   if (!enabled) body = <p className="text-ink-muted">Accounts are not enabled on this deployment.</p>;
   else if (!ready) body = <p className="text-ink-muted">Loading…</p>;
-  else if (!session) body = <p className="text-ink-muted"><Link className="text-accent underline" to="/login">Sign in</Link> with an admin account.</p>;
+  else if (!session) body = <p className="text-ink-muted"><Link className="text-ink underline" to="/login">Sign in</Link> with an admin account.</p>;
   else if (!isAdmin) body = <p role="alert" className="text-danger">403 — this page is for admins only.</p>;
   else
     body = (
       <>
-        {err && <p role="alert" className="mb-4 rounded-lg border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">{err}</p>}
+        {err && <p role="alert" className="mb-4 rounded border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">{err}</p>}
         <AdminAnalytics refreshKey={refresh} selfId={session?.user.id}
           onSelect={(l, range) => { setSelected({ ...(users.find((u) => u.id === l.id) ?? (l as unknown as UserRow)) }); setDetailRange(range); setFilterUser(l.id); setPage(0); }}
           onRole={(l, role) => void setRole(l as unknown as UserRow, role)} />
@@ -198,14 +198,14 @@ export function AdminPage() {
 
         <h2 className="mt-10 font-display text-xl font-bold text-ink">Audit log</h2>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-          <select aria-label="Filter by user" value={filterUser} onChange={(e) => { setFilterUser(e.target.value); setPage(0); }} className="rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-ink">
+          <select aria-label="Filter by user" value={filterUser} onChange={(e) => { setFilterUser(e.target.value); setPage(0); }} className="rounded border border-surface-border bg-surface px-2 py-1.5 text-ink">
             <option value="">All users</option>
             {users.map((u) => <option key={u.id} value={u.id}>{u.username}</option>)}
           </select>
-          <select aria-label="Filter by action" value={filterAction} onChange={(e) => { setFilterAction(e.target.value); setPage(0); }} className="rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-ink">
+          <select aria-label="Filter by action" value={filterAction} onChange={(e) => { setFilterAction(e.target.value); setPage(0); }} className="rounded border border-surface-border bg-surface px-2 py-1.5 text-ink">
             {ACTIONS.map((a) => <option key={a} value={a}>{a || "All actions"}</option>)}
           </select>
-          <button type="button" className="rounded-lg border border-surface-border px-3 py-1.5" onClick={() => void exportAudit()}>Export CSV</button>
+          <button type="button" className="rounded border border-surface-border px-3 py-1.5" onClick={() => void exportAudit()}>Export CSV</button>
         </div>
         <div className="mt-3 overflow-x-auto rounded-card border border-surface-border">
           <table className="w-full min-w-[560px]">
@@ -226,8 +226,8 @@ export function AdminPage() {
           </table>
         </div>
         <div className="mt-3 flex gap-3 text-sm">
-          <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded-lg border border-surface-border px-3 py-1.5 disabled:opacity-50">Newer</button>
-          <button type="button" disabled={!hasMore} onClick={() => setPage((p) => p + 1)} className="rounded-lg border border-surface-border px-3 py-1.5 disabled:opacity-50">Older</button>
+          <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded border border-surface-border px-3 py-1.5 disabled:opacity-50">Newer</button>
+          <button type="button" disabled={!hasMore} onClick={() => setPage((p) => p + 1)} className="rounded border border-surface-border px-3 py-1.5 disabled:opacity-50">Older</button>
         </div>
         <AdminSubmissions name={name} users={users} onChange={() => void loadAudit()} />
         <AdminContent />

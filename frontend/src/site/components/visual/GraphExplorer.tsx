@@ -8,7 +8,7 @@ import {
 
 const R = 18;
 const VIEWBOX = "0 -24 460 332";
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
 const num = (n: number) => (Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
 
 export interface DiagramNode { id: string; x: number; y: number; /** Text inside the node when it differs from the id (for example a value in a linked list). */ label?: string }
@@ -133,7 +133,7 @@ export function GraphDiagram({ nodes, edges, directed = false, highlight, highli
 }
 
 // ── Panels ───────────────────────────────────────────────────────────────
-const chip = "rounded-md border border-surface-border bg-surface-soft px-1.5 py-0.5 font-mono text-xs text-ink";
+const chip = "rounded border border-surface-border bg-surface-soft px-1.5 py-0.5 font-mono text-xs text-ink";
 const panelTitle = "text-[10px] font-semibold uppercase tracking-wider text-ink-faint";
 
 function FrontierPanel({ f }: { f: GFrame }) {
@@ -141,7 +141,7 @@ function FrontierPanel({ f }: { f: GFrame }) {
   if (kind === "none") return null;
   const mark = (i: number) => (kind === "queue" || kind === "pq" ? (i === 0 ? (kind === "pq" ? "min" : "front") : "") : i === items.length - 1 ? "top" : "");
   return (
-    <section aria-label={title} className="rounded-lg border border-surface-border p-2" data-testid="graph-frontier" data-kind={kind}>
+    <section aria-label={title} className="rounded border border-surface-border p-2" data-testid="graph-frontier" data-kind={kind}>
       <p className={panelTitle}>{title}</p>
       {items.length ? (
         <ol className="mt-1 flex flex-wrap gap-1">
@@ -156,7 +156,7 @@ function FrontierPanel({ f }: { f: GFrame }) {
 
 function VisitedPanel({ f }: { f: GFrame }) {
   return (
-    <section aria-label="Visited nodes" className="rounded-lg border border-surface-border p-2" data-testid="graph-visited">
+    <section aria-label="Visited nodes" className="rounded border border-surface-border p-2" data-testid="graph-visited">
       <p className={panelTitle}>Visited, in order</p>
       {f.visited.length ? <ol className="mt-1 flex flex-wrap gap-1">{f.visited.map((n) => <li key={n} className={chip}>{n}</li>)}</ol> : <p className="mt-1 text-xs text-ink-muted">nothing yet</p>}
       {f.order && <p className="mt-2 text-xs text-ink-muted">Order so far: <span className="font-mono text-ink">{f.order.join(", ") || "empty"}</span></p>}
@@ -169,7 +169,7 @@ function TablePanel({ f, ids }: { f: GFrame; ids: string[] }) {
   const t = tableOf(f, ids);
   if (!t) return null;
   return (
-    <section aria-label="Node table" className="overflow-x-auto rounded-lg border border-surface-border p-2" data-testid="graph-table">
+    <section aria-label="Node table" className="overflow-x-auto rounded border border-surface-border p-2" data-testid="graph-table">
       <table className="w-full text-left font-mono text-xs">
         <caption className="sr-only">Values the algorithm keeps for each node</caption>
         <thead><tr><th scope="col" className="pr-3 font-sans text-[10px] uppercase tracking-wider text-ink-faint">Node</th>{t.head.map((h) => <th key={h} scope="col" className="pr-3 font-sans text-[10px] uppercase tracking-wider text-ink-faint">{h}</th>)}</tr></thead>
@@ -188,12 +188,12 @@ function TablePanel({ f, ids }: { f: GFrame; ids: string[] }) {
 
 function Pseudo({ lines, active }: { lines: string[]; active: number }) {
   return (
-    <section aria-label="Pseudo-code" className="rounded-lg border border-surface-border">
+    <section aria-label="Pseudo-code" className="rounded border border-surface-border">
       <p className={`${panelTitle} px-2 pt-2`}>Pseudo-code (highlighted line is running)</p>
       <ol className="overflow-x-auto py-1 font-mono text-xs">
         {lines.map((l, i) => (
           <li key={i} aria-current={i === active ? "step" : undefined} data-active={i === active ? "true" : undefined}
-            className={`whitespace-pre px-2 py-0.5 ${i === active ? "border-l-4 border-accent bg-accent-dim font-semibold text-ink" : "border-l-4 border-transparent text-ink-muted"}`}>{l}</li>
+            className={`whitespace-pre px-2 py-0.5 ${i === active ? "border-l-4 border-ink bg-surface-soft font-semibold text-ink" : "border-l-4 border-transparent text-ink-muted"}`}>{l}</li>
         ))}
       </ol>
     </section>
@@ -203,7 +203,7 @@ function Pseudo({ lines, active }: { lines: string[]; active: number }) {
 function ResultPanel({ r }: { r: GResult | undefined }) {
   const bad = r && (r.kind === "cycle" || r.kind === "negative-cycle" || r.kind === "topo-cycle" || r.kind === "none");
   return (
-    <section aria-label="Result" className={`rounded-lg border p-2 ${r ? (bad ? "border-danger/50 bg-danger-dim" : "border-success/50 bg-success-dim") : "border-surface-border"}`} data-testid="graph-result">
+    <section aria-label="Result" className={`rounded border p-2 ${r ? (bad ? "border-danger/50 bg-danger-dim" : "border-success/50 bg-success-dim") : "border-surface-border"}`} data-testid="graph-result">
       <p className={panelTitle}>Result</p>
       {r ? (
         <div className="mt-1 space-y-0.5 text-sm">
@@ -310,7 +310,7 @@ export function GraphExplorer({ preset }: { preset?: string }) {
             {ids.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
-        <label className="flex items-center gap-2 self-end rounded-md border border-surface-border px-2 py-1.5 text-xs text-ink-muted">
+        <label className="flex items-center gap-2 self-end rounded border border-surface-border px-2 py-1.5 text-xs text-ink-muted">
           <input type="checkbox" checked={directed} onChange={(e) => setDirected(e.target.checked)} /> Directed edges (arrows)
         </label>
       </div>
@@ -321,10 +321,10 @@ export function GraphExplorer({ preset }: { preset?: string }) {
       <p className="text-xs text-ink-faint">{(findPreset(pid)?.teaches) ?? "Your own graph: edit the edge list below."}</p>
 
       {run && !run.ok && (
-        <div role="alert" className="space-y-2 rounded-lg border border-danger/50 bg-danger-dim p-3 text-sm text-ink" data-testid="graph-blocked">
+        <div role="alert" className="space-y-2 rounded border border-danger/50 bg-danger-dim p-3 text-sm text-ink" data-testid="graph-blocked">
           <p>{run.message}</p>
           {run.fix && (
-            <button type="button" className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+            <button type="button" className="rounded chamfer chamfer-sm bg-ink px-3 py-1.5 text-xs font-semibold text-surface"
               onClick={() => { if (run.fix?.algo) setAlgo(run.fix.algo); if (run.fix?.directed !== undefined) setDirected(run.fix.directed); }}>{run.fix.label}</button>
           )}
         </div>
@@ -334,7 +334,7 @@ export function GraphExplorer({ preset }: { preset?: string }) {
         left={(
           <>
             {graph && (
-              <div className="rounded-xl border border-surface-border bg-surface-raised p-2">
+              <div className="rounded border border-surface-border bg-surface-raised p-2">
                 <GraphDiagram nodes={graph.nodes} edges={graph.edges} directed={graph.directed} states={states} badges={badges} activeEdge={f?.edge}
                   highlight={f?.hlNodes} highlightEdges={f?.hlEdges} edgeKinds={f?.edgeKinds} tone={failTone}
                   label={f ? `Graph, ${graph.directed ? "directed" : "undirected"}, ${graph.nodes.length} nodes and ${graph.edges.length} edges. ${describeFrame(f, ids)}` : `Graph, ${graph.nodes.length} nodes and ${graph.edges.length} edges`} />
@@ -342,7 +342,7 @@ export function GraphExplorer({ preset }: { preset?: string }) {
             )}
             <Legend kinds={!!f?.edgeKinds && Object.keys(f.edgeKinds).length > 0} />
             {f && (
-              <div aria-live="polite" aria-atomic="true" data-testid="graph-step-text" className="rounded-lg border border-surface-border bg-surface-soft p-2 text-sm">
+              <div aria-live="polite" aria-atomic="true" data-testid="graph-step-text" className="rounded border border-surface-border bg-surface-soft p-2 text-sm">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">Step {pb.index + 1} of {frames.length}</p>
                 <p className="text-ink">{f.text}</p>
                 <span className="sr-only">{detail}</span>
@@ -361,11 +361,11 @@ export function GraphExplorer({ preset }: { preset?: string }) {
           </>
         ) : null}
         bottom={(
-          <div className="space-y-1 rounded-lg border border-surface-border p-2">
+          <div className="space-y-1 rounded border border-surface-border p-2">
             <label htmlFor={`${errId}-edges`} className="text-xs font-semibold text-ink">Edges, one per line</label>
             <textarea id={`${errId}-edges`} rows={6} spellCheck={false} value={text} aria-invalid={!built.ok} aria-describedby={`${errId}-help ${built.ok ? "" : `${errId}-err`}`.trim()}
               onChange={(e) => { setText(e.target.value); setPid(CUSTOM); }}
-              className="w-full rounded-md border border-surface-border bg-surface px-2 py-1.5 font-mono text-xs text-ink" />
+              className="w-full rounded border border-surface-border bg-surface px-2 py-1.5 font-mono text-xs text-ink" />
             <p id={`${errId}-help`} className="text-xs text-ink-faint">
               Write <code>A-B</code> for an edge, <code>A-B:3</code> to give it a weight (negative weights are allowed), or just <code>F</code> for a node with no edges. Use the Directed switch for arrows. Up to {MAX_NODES} nodes. Lines starting with # are comments.
             </p>

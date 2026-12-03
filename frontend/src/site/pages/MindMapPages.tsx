@@ -1,10 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Network } from "lucide-react";
+import { Check } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { usePage } from "../SiteApp";
 import { BookmarkButton } from "../components/LearnUi";
 import { Container, PageHeader, Skeleton } from "../components/ui";
+import { LinkRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { walkNodes, type MapNode } from "../lib/learning";
 import { recordVisit, useProgress, type Progress } from "../lib/progress";
@@ -34,20 +35,8 @@ export function MindMapsIndexPage() {
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Mind maps", path: "/mindmaps" }])]}
       />
       <PageHeader eyebrow="Visual learning" title="SQL mind maps" intro="Zoom, expand and search each map. Nodes link to notes, patterns and practice questions, and turn green as you learn them." />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {maps.map((m) => (
-          <li key={m.slug}>
-            <Link to={`/mindmaps/${m.slug}`} className="flex h-full gap-3 rounded-card border border-surface-border bg-surface-raised p-4 hover:border-accent/40">
-              <Network className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
-              <span>
-                <span className="block font-semibold text-ink">{m.title}</span>
-                <span className="mt-1 block text-sm text-ink-muted">{m.description}</span>
-                <span className="mt-1 block text-xs text-ink-faint">{m.nodes} nodes</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <LinkRows noun="map" items={maps.map((m) => ({ key: m.slug, to: `/mindmaps/${m.slug}`, title: m.title, note: m.description, meta: `${m.nodes} nodes` }))}
+        renderLink={(it, cls) => <Link to={it.to} className={cls}>{it.title}</Link>} />
     </Container>
   );
 }
@@ -57,8 +46,8 @@ function Outline({ n }: { n: MapNode }) {
   return (
     <li>
       <span className="text-ink">{n.label}</span>
-      {n.note && <> · <Link to={`/notes/${n.note}`} className="text-accent hover:underline">notes</Link></>}
-      {n.pattern && <> · <Link to={`/patterns/${n.pattern}`} className="text-accent hover:underline">pattern</Link></>}
+      {n.note && <> · <Link to={`/notes/${n.note}`} className="text-ink hover:underline">notes</Link></>}
+      {n.pattern && <> · <Link to={`/patterns/${n.pattern}`} className="text-ink hover:underline">pattern</Link></>}
       {n.detail && <span className="block text-xs text-ink-faint">{n.detail}</span>}
       {n.children?.length ? <ul className="ml-4 border-l border-surface-border pl-3">{n.children.map((c) => <Outline key={c.id} n={c} />)}</ul> : null}
     </li>
@@ -135,12 +124,12 @@ export function MindMapPage() {
                 <p className="mt-3 text-ink-muted"><strong className="text-ink">Learn first:</strong> {selected.prereq!.map((id) => byId.get(id)?.label ?? id).join(", ")}</p>
               )}
               <div className="mt-3 flex flex-col gap-1">
-                {selected.note && <Link to={`/notes/${selected.note}`} className="text-accent hover:underline">Notes: {noteTitle(selected.note)} →</Link>}
-                {selected.pattern && <Link to={`/patterns/${selected.pattern}`} className="text-accent hover:underline">Pattern: {patternTitle(selected.pattern)} →</Link>}
+                {selected.note && <Link to={`/notes/${selected.note}`} className="text-ink hover:underline">Notes: {noteTitle(selected.note)} →</Link>}
+                {selected.pattern && <Link to={`/patterns/${selected.pattern}`} className="text-ink hover:underline">Pattern: {patternTitle(selected.pattern)} →</Link>}
                 {(selected.questions ?? []).map((n) => {
                   const q = data.index.find((x) => x.number === n);
                   return q ? (
-                    <Link key={n} to={`/questions/${q.slug}`} className="text-accent hover:underline">
+                    <Link key={n} to={`/questions/${q.slug}`} className="text-ink hover:underline">
                       {progress.questions[n]?.solvedAt ? <Icon icon={Check} size="inline" label="Solved" className="mr-1 inline" /> : null}Q{n} {q.title} →
                     </Link>
                   ) : null;

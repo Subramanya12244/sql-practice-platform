@@ -63,7 +63,7 @@ function Node({ n }: { n: PlanNode }) {
         </span>
       )}
       {d && <div className="font-mono text-[11px] text-ink-muted">{d}</div>}
-      {help && <details className="text-[11px] text-ink-muted"><summary className="cursor-pointer text-accent">What is this?</summary><p className="mt-0.5">{help}</p></details>}
+      {help && <details className="text-[11px] text-ink-muted"><summary className="cursor-pointer text-ink underline underline-offset-2">What is this?</summary><p className="mt-0.5">{help}</p></details>}
       {n.Plans && (
         <ul className="ml-4 border-l border-surface-border pl-3">
           {n.Plans.map((c, i) => <Node key={i} n={c} />)}

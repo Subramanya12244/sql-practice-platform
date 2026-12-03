@@ -20,11 +20,11 @@ const TONE_CLASS: Record<Tone, string> = {
   survivor: "border-success/40 bg-success-dim text-ink",
   removed: "border-dashed border-danger/50 bg-danger-dim text-ink-muted",
   cut: "border-dashed border-danger/50 bg-danger-dim text-ink-muted",
-  matched: "border-accent/50 bg-accent-dim text-ink",
-  new: "border-accent/50 bg-accent-dim text-ink",
+  matched: "border-[color:var(--color-border-strong)] bg-accent-dim text-ink",
+  new: "border-[color:var(--color-border-strong)] bg-accent-dim text-ink",
   unmatched: "border-warn/50 bg-warn-dim text-ink",
   dup: "border-dashed border-warn/50 bg-warn-dim text-ink-muted",
-  group: "border-accent/40 bg-surface-raised font-semibold text-ink",
+  group: "border-[color:var(--color-border-strong)] bg-surface-raised font-semibold text-ink",
 };
 
 function BoardView({ board, phase, animated, dur, label }: { board: Board; phase: 0 | 1; animated: boolean; dur: number; label: string }) {
@@ -41,7 +41,7 @@ function BoardView({ board, phase, animated, dur, label }: { board: Board; phase
           </p>
         ))}
       </div>
-      <div role="list" aria-label={label} data-testid="rowflow-board" className="relative overflow-hidden rounded-lg border border-surface-border bg-surface" style={{ height: board.rows * (ROW + GAP) + GAP }}>
+      <div role="list" aria-label={label} data-testid="rowflow-board" className="relative overflow-hidden rounded border border-surface-border bg-surface" style={{ height: board.rows * (ROW + GAP) + GAP }}>
         {cards.map((c, i) => {
           const s = slot(c);
           const tone = phase === 0 ? c.toneBefore : c.tone;
@@ -55,7 +55,7 @@ function BoardView({ board, phase, animated, dur, label }: { board: Board; phase
           const text = phase === 1 && c.textAfter ? c.textAfter : c.text;
           return (
             <div key={`${i}:${c.id}`} role="listitem" style={style} data-card={c.id} data-tone={tone} aria-label={`${text} (${TONE_WORD[tone]}${c.badge ? `, ${c.badge}` : ""})`} title={`${c.title}${c.badge ? `\n${c.badge}` : ""}`}>
-              <div className={`flex h-full items-center gap-1 rounded-md border px-1.5 text-[11px] leading-none ${TONE_CLASS[tone]}`}>
+              <div className={`flex h-full items-center gap-1 rounded border px-1.5 text-[11px] leading-none ${TONE_CLASS[tone]}`}>
                 {TONE_GLYPH[tone] && <span aria-hidden className="shrink-0 text-[10px]">{TONE_GLYPH[tone]}</span>}
                 <span className="min-w-0 flex-1 truncate font-mono">{text}</span>
                 {c.badge && n <= 2 && <span className="shrink-0 text-[9px] text-ink-faint">{c.badge}</span>}
@@ -68,7 +68,7 @@ function BoardView({ board, phase, animated, dur, label }: { board: Board; phase
   );
 }
 
-const btn = "inline-flex items-center gap-1 rounded-md border border-surface-border px-2 py-0.5 text-[11px] text-ink-muted hover:text-ink aria-pressed:bg-accent aria-pressed:text-white";
+const btn = "inline-flex items-center gap-1 rounded border border-surface-border px-2 py-0.5 text-[11px] text-ink-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-surface";
 
 export function RowFlow({ stage, prev, reduced, frame, stageIndex = 0, speed = 1, refining = false }: {
   stage: Stage;
@@ -105,7 +105,7 @@ export function RowFlow({ stage, prev, reduced, frame, stageIndex = 0, speed = 1
   if (!summary && !board) return null;
   const tones = tonesIn(board);
   return (
-    <div className="mt-2 space-y-2 rounded-lg border border-surface-border bg-surface-raised p-2" data-testid="rowflow" data-reduced={reduced ? "true" : "false"} data-kind={f.kind}>
+    <div className="mt-2 space-y-2 rounded border border-surface-border bg-surface-raised p-2" data-testid="rowflow" data-reduced={reduced ? "true" : "false"} data-kind={f.kind}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Rows moving through {f.clause.toUpperCase()}</p>
         {board && !reduced && (
@@ -121,7 +121,7 @@ export function RowFlow({ stage, prev, reduced, frame, stageIndex = 0, speed = 1
         <>
           {vCount > 1 && (
             <label className="flex items-center gap-1 text-xs text-ink-muted">Join step
-              <select aria-label="Join step" value={vi} onChange={(e) => setVariant({ k: key, i: Number(e.target.value) })} className="min-w-0 max-w-full rounded-md border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink">
+              <select aria-label="Join step" value={vi} onChange={(e) => setVariant({ k: key, i: Number(e.target.value) })} className="min-w-0 max-w-full rounded border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink">
                 {f.variants!.map((x, i) => <option key={i} value={i}>{i + 1}. {x.label}</option>)}
               </select>
             </label>

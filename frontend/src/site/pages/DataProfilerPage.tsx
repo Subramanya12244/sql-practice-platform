@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Download, FileUp, Info, ShieldCheck, Table2 } from "lucide-react";
-import { Badge, Button, Card, Container, EmptyState, PageHeader, SectionHeader, StatCard } from "../components/ui";
+import { Badge, Button, Card, Container, EmptyState, PageHeader, SectionHeader } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { MAX_ROWS, ProfileError, fmt, issuesOf, profileCsv, reportMarkdown, type ColumnProfile, type Profile } from "../lib/csvProfile";
 
@@ -49,7 +50,7 @@ function Histogram({ col }: { col: ColumnProfile }) {
 
 function ColumnDetail({ col }: { col: ColumnProfile }) {
   return (
-    <details className="rounded-lg border border-surface-border bg-surface-raised">
+    <details className="rounded border border-surface-border bg-surface-raised">
       <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2 text-sm">
         <span className="font-mono font-semibold text-ink">{col.name}</span>
         <Badge tone={TYPE_TONE[col.type]}>{col.type}</Badge>
@@ -139,21 +140,21 @@ export function DataProfilerPage() {
           </div>
           <label className="mt-4 block text-sm font-medium text-ink" htmlFor="dp-text">Or paste CSV text</label>
           <textarea id="dp-text" value={text} onChange={(e) => setText(e.target.value)} rows={9} spellCheck={false}
-            className="mt-1 w-full rounded-lg border border-surface-border bg-surface px-3 py-2 font-mono text-xs text-ink" placeholder={"id,name,amount\n1,Ada,10.5"} />
+            className="mt-1 w-full rounded border border-surface-border bg-surface px-3 py-2 font-mono text-xs text-ink" placeholder={"id,name,amount\n1,Ada,10.5"} />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button variant="secondary" onClick={() => run(text, "pasted data")} disabled={!text.trim()}>Profile this text</Button>
             <span className="inline-flex items-center gap-1 text-xs text-ink-faint"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden /> Stays in this tab</span>
           </div>
-          {error && <p role="alert" className="mt-3 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{error}</p>}
+          {error && <p role="alert" className="mt-3 rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{error}</p>}
         </Card>
 
         <section aria-labelledby="dp-result" className="min-w-0 space-y-4">
           <h2 id="dp-result" className="sr-only">Profile</h2>
           {!profile ? (
-            <EmptyState icon={Table2} title="Nothing profiled yet">Choose a file, paste CSV text, or try the sample. You will see each column's type, missing and invalid values, duplicate rows and outliers here. For rule-based checks on the practice databases, use the <Link to="/data-quality" className="text-accent underline">Data quality lab</Link>.</EmptyState>
+            <EmptyState icon={Table2} title="Nothing profiled yet">Choose a file, paste CSV text, or try the sample. You will see each column's type, missing and invalid values, duplicate rows and outliers here. For rule-based checks on the practice databases, use the <Link to="/data-quality" className="text-ink underline">Data quality lab</Link>.</EmptyState>
           ) : (
             <>
-              {sample && <p className="flex items-start gap-2 rounded-lg border border-accent/30 bg-accent-dim px-3 py-2 text-sm text-ink"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden /> This is a built-in sample with problems added on purpose. It is not your data.</p>}
+              {sample && <p className="flex items-start gap-2 rounded border border-[color:var(--color-border-strong)] bg-surface-soft px-3 py-2 text-sm text-ink"><Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden /> This is a built-in sample with problems added on purpose. It is not your data.</p>}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="dp-summary">
                 <StatCard label="Rows" value={profile.rows.toLocaleString()} />
                 <StatCard label="Columns" value={profile.columns.length} />

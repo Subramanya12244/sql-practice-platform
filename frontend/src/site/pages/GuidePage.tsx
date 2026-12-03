@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
-import { Container, QuestionCard } from "../components/ui";
+import { Container } from "../components/ui";
+import { QuestionRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical, faqPage } from "../lib/seo";
 import { guideFaq } from "../lib/frontmatter";
 import { useProgress } from "../lib/progress";
@@ -45,9 +46,7 @@ export function GuidePage() {
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{g.title}</h1>
           <Markdown source={g.body} className="mt-6" />
           {questions.length > 0 && (
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {questions.map((q) => q && <QuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} />)}
-            </div>
+            <div className="mt-6"><QuestionRows questions={questions.filter((q): q is NonNullable<typeof q> => !!q)} solved={(q) => !!progress.questions[q.number]?.solvedAt} /></div>
           )}
         </article>
         {related.length > 0 && (
@@ -55,11 +54,11 @@ export function GuidePage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Related concepts</p>
             <ul className="mt-3 space-y-2 text-sm">
               {related.map((r) => r && (
-                <li key={r.slug}><Link to={`/concepts/${r.slug}`} className="text-accent hover:underline">{r.title}</Link></li>
+                <li key={r.slug}><Link to={`/concepts/${r.slug}`} className="text-ink hover:underline">{r.title}</Link></li>
               ))}
             </ul>
             <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-ink-faint">Quick reference</p>
-            <Link to="/cheatsheet" className="mt-2 block text-sm text-accent hover:underline">SQL cheat sheet</Link>
+            <Link to="/cheatsheet" className="mt-2 block text-sm text-ink hover:underline">SQL cheat sheet</Link>
           </aside>
         )}
       </div>

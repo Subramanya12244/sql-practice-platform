@@ -5,23 +5,24 @@
  * useReducedMotion and written to data-reduced="true") shows the same information with nothing moving. */
 
 /* Group colours: one hue per join match group, GROUP BY bucket or window partition. Always paired with a number or a label, never
- * the only signal. "R G B" like the site tokens; each pair holds 3:1 or more against its theme's surface. */
+ * the only signal. "R G B" like the site tokens; each pair holds 3:1 or more against its theme's surface (Phase 4B: re-toned from the saturated
+ * web blues and pinks to the warm palette, still six separate hues; the lowest ratio is 4.4:1 on the paper soft surface, 5.4:1 on charcoal). */
 :root,
 html.light {
-  --cx-g0: 29 78 216;
-  --cx-g1: 190 24 93;
-  --cx-g2: 4 120 87;
-  --cx-g3: 180 83 9;
-  --cx-g4: 109 40 217;
-  --cx-g5: 14 116 144;
+  --cx-g0: 28 80 150;
+  --cx-g1: 168 40 90;
+  --cx-g2: 24 104 60;
+  --cx-g3: 146 78 8;
+  --cx-g4: 98 60 160;
+  --cx-g5: 20 110 120;
 }
 html.dark {
-  --cx-g0: 124 155 255;
-  --cx-g1: 244 114 182;
-  --cx-g2: 52 211 153;
-  --cx-g3: 251 146 60;
-  --cx-g4: 167 139 250;
-  --cx-g5: 34 211 238;
+  --cx-g0: 126 168 214;
+  --cx-g1: 232 128 156;
+  --cx-g2: 112 196 142;
+  --cx-g3: 228 178 76;
+  --cx-g4: 176 150 220;
+  --cx-g5: 94 190 190;
 }
 .cx-g0 { --cx-c: var(--cx-g0); }
 .cx-g1 { --cx-c: var(--cx-g1); }

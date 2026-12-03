@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookX, CheckCircle2, RotateCcw } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, SectionHeader, Skeleton, StatCard, Tabs } from "../components/ui";
+import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, SectionHeader, Skeleton, Tabs } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { Seo } from "../lib/seo";
 import { setMistakeUnderstood, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
@@ -15,14 +16,14 @@ const STATUS: Record<MistakeStatus, { label: string; tone: "warn" | "success" | 
 
 function Row({ r }: { r: NotebookRow }) {
   return (
-    <li data-help="mistake-row" className="rounded-lg border border-surface-border p-3">
+    <li data-help="mistake-row" className="rounded border border-surface-border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={r.path} className="min-w-0 flex-1 font-medium text-ink hover:text-accent">{r.title}</Link>
+        <Link to={r.path} className="min-w-0 flex-1 font-medium text-ink hover:text-ink">{r.title}</Link>
         <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
         <HelpTooltip id="solved-vs-unsolved-mistake" label="What do Still open and Solved since mean?" />
       </div>
       <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="What went wrong">
-        {r.categories.map((c) => <li key={c.category} className="rounded-full bg-surface-soft px-2 py-0.5 text-xs text-ink">{c.label} · {c.count}</li>)}
+        {r.categories.map((c) => <li key={c.category} className="rounded bg-surface-soft px-2 py-0.5 text-xs text-ink">{c.label} · {c.count}</li>)}
       </ul>
       <p className="mt-1.5 text-xs text-ink-muted">
         {r.count} failed attempt{r.count === 1 ? "" : "s"}{r.runErrors ? ` · ${r.runErrors} run error${r.runErrors === 1 ? "" : "s"}` : ""} · last {r.lastAt ? new Date(r.lastAt).toLocaleDateString() : "earlier"}
@@ -31,8 +32,8 @@ function Row({ r }: { r: NotebookRow }) {
       <div className="mt-2 flex flex-wrap gap-2">
         <ButtonLink to={r.path} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Retry</ButtonLink>
         {r.status === "understood"
-          ? <button type="button" onClick={() => setMistakeUnderstood(r.ref, false)} className="rounded-lg px-2.5 py-1 text-xs text-ink-muted hover:text-ink">Mark as not understood</button>
-          : <button type="button" onClick={() => setMistakeUnderstood(r.ref, true)} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-accent"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> I understand this now</button>}
+          ? <button type="button" onClick={() => setMistakeUnderstood(r.ref, false)} className="rounded px-2.5 py-1 text-xs text-ink-muted hover:text-ink">Mark as not understood</button>
+          : <button type="button" onClick={() => setMistakeUnderstood(r.ref, true)} className="inline-flex items-center gap-1 rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> I understand this now</button>}
       </div>
     </li>
   );
@@ -96,11 +97,11 @@ export function MistakeNotebookPage() {
 
           <div data-help="mistakes-filters" className="flex flex-wrap items-center gap-3" role="group" aria-label="Filters">
             <Tabs label="Language" value={kind} onChange={(v) => { setKind(v); setTopic("all"); }} tabs={[{ id: "all", label: "All" }, { id: "sql", label: "SQL" }, { id: "python", label: "Python" }]} />
-            <select aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} className="rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink">
+            <select aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} className="rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink">
               <option value="all">All topics</option>
               {topics.map(([slug, label]) => <option key={slug} value={slug}>{label}</option>)}
             </select>
-            <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as MistakeStatus | "all")} className="rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink">
+            <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as MistakeStatus | "all")} className="rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink">
               <option value="all">Any status</option><option value="open">Still open</option><option value="solved">Solved since</option><option value="understood">Understood</option>
             </select>
             <HelpTooltip id="mistake-category" label="What is a mistake category?" />
@@ -116,7 +117,7 @@ export function MistakeNotebookPage() {
           <section data-help="mistakes-improvement" aria-label="Improvement by topic">
             <SectionHeader title="Improvement" description="How many missed challenges in each topic are solved now." />
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-              {imp.topics.map((t) => <li key={`${t.label}`} className="flex justify-between rounded-lg border border-surface-border px-3 py-2 text-sm"><span className="text-ink">{t.label}</span><span className="tabular-nums text-ink-muted">{t.fixed} of {t.missed} fixed</span></li>)}
+              {imp.topics.map((t) => <li key={`${t.label}`} className="flex justify-between rounded border border-surface-border px-3 py-2 text-sm"><span className="text-ink">{t.label}</span><span className="tabular-nums text-ink-muted">{t.fixed} of {t.missed} fixed</span></li>)}
             </ul>
           </section>
         </div>

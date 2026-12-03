@@ -41,14 +41,14 @@ export function VisualizationPanel({ exercise: ex, adapter, Visualizer, session:
       {ex.visualization?.note && <p className="text-xs text-ink-muted">{ex.visualization.note}</p>}
       {v.status === "idle" && <p className="text-ink-muted">Run your code, then press Visualize to see it step by step. The view is built from your own run, never from a canned example.</p>}
       {v.status === "loading" && <p role="status" className="text-ink-muted">Building the view from your run...</p>}
-      {(v.status === "unavailable" || v.status === "error") && <p role="status" className="rounded-lg bg-surface-soft p-3 text-ink-muted">{v.status === "error" ? `The view could not be built: ${v.message}` : v.message}</p>}
+      {(v.status === "unavailable" || v.status === "error") && <p role="status" className="rounded bg-surface-soft p-3 text-ink-muted">{v.status === "error" ? `The view could not be built: ${v.message}` : v.message}</p>}
       {model && (
         <>
           <div className="flex flex-wrap items-center gap-2">{!standalone && <ProvenanceBadge p={model.provenance} />}{s.stale && <span className="text-xs text-ink-faint">Built from an earlier version of your code.</span>}</div>
           {!standalone && model.notes?.length ? <ul className="list-disc space-y-0.5 pl-5 text-xs text-ink-muted">{model.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : null}
           {Visualizer ? (
             <PanelBoundary label="The visualization">
-              <div className={standalone ? "min-w-0" : "max-h-[60vh] overflow-auto rounded-lg border border-surface-border bg-surface p-2"} data-testid="visualizer-box">
+              <div className={standalone ? "min-w-0" : "max-h-[60vh] overflow-auto rounded border border-surface-border bg-surface p-2"} data-testid="visualizer-box">
                 <Visualizer model={model} step={s.pb.index} onStepChange={(i) => s.pb.dispatch({ type: "seek", index: i })} reducedMotion={s.reducedMotion} hostPlayer={s.steppable && !standalone} />
               </div>
             </PanelBoundary>

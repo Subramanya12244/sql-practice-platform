@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
-import { Container, PageHeader, QuestionCard } from "../components/ui";
+import { Container, PageHeader } from "../components/ui";
+import { LinkRows, QuestionRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { useProgress } from "../lib/progress";
 
@@ -25,17 +26,13 @@ export function InterviewSetsPage() {
       />
       <PageHeader eyebrow="Interview prep" title="SQL interview sets" intro="Hand-picked question lists for the role you're interviewing for, ordered easy to hard." />
       <div className="mb-6 flex flex-wrap gap-2 text-sm">
-        <Link to="/mock-interview" data-help="interview-mock-link" className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-white">Take a timed mock interview →</Link>
-        <Link to="/shortcuts/interview-revision" data-help="interview-revision-link" className="rounded-lg border border-surface-border px-3 py-1.5 font-medium text-accent">Interview quick revision →</Link>
-        <Link to="/patterns" data-help="interview-patterns-link" className="rounded-lg border border-surface-border px-3 py-1.5 font-medium text-accent">Interview patterns →</Link>
+        <Link to="/mock-interview" data-help="interview-mock-link" className="rounded chamfer chamfer-sm bg-ink px-3 py-1.5 font-semibold text-surface">Take a timed mock interview →</Link>
+        <Link to="/shortcuts/interview-revision" data-help="interview-revision-link" className="rounded border border-surface-border px-3 py-1.5 font-medium text-ink underline underline-offset-2">Interview quick revision →</Link>
+        <Link to="/patterns" data-help="interview-patterns-link" className="rounded border border-surface-border px-3 py-1.5 font-medium text-ink underline underline-offset-2">Interview patterns →</Link>
       </div>
-      <div data-help="interview-sets" className="grid gap-3 sm:grid-cols-2">
-        {sets.map((s) => (
-          <Link key={s.slug} to={`/interview/${s.slug}`} className="rounded-card border border-surface-border bg-surface-raised p-5 shadow-panel hover:border-accent">
-            <p className="font-display text-lg font-bold text-ink">{s.title}</p>
-            <p className="mt-1 text-sm text-ink-muted">{s.description}</p>
-          </Link>
-        ))}
+      <div data-help="interview-sets">
+        <LinkRows noun="set" items={sets.map((s) => ({ key: s.slug, to: `/interview/${s.slug}`, title: s.title, note: s.description }))}
+          renderLink={(it, cls) => <Link to={it.to} className={cls}>{it.title}</Link>} />
       </div>
     </Container>
   );
@@ -84,11 +81,7 @@ export function InterviewSetPage() {
         <p className="mt-2 text-sm text-ink-muted">{qs.length} questions · you've solved {solved}</p>
         <Markdown source={set.body} className="mt-6" />
       </article>
-      <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {qs.map((q) => (
-          <li key={q.slug}><QuestionCard q={q} solved={!!progress.questions[q.number]?.solvedAt} /></li>
-        ))}
-      </ol>
+      <div className="mt-8"><QuestionRows questions={qs} solved={(q) => !!progress.questions[q.number]?.solvedAt} /></div>
     </Container>
   );
 }

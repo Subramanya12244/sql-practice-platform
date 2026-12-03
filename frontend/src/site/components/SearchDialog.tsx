@@ -43,7 +43,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 
   return (
     <div className="search-backdrop fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" data-state={shown ? "open" : "closed"} onClick={onClose}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label="Search" {...(open ? {} : { inert: "" })} className="search-panel w-full max-w-xl overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel" onClick={(e) => e.stopPropagation()}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-label="Search" {...(open ? {} : { inert: "" })} className="search-panel w-full max-w-xl overflow-hidden rounded-card border border-surface-border bg-surface-raised" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-surface-border px-3">
           <Search className="h-4 w-4 text-ink-faint" aria-hidden />
           <input
@@ -70,7 +70,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
           {results.map((d, i) => (
             <li key={`${d.kind}-${d.path}`} id={`search-opt-${i}`} role="option" aria-selected={i === sel}>
               <button type="button" tabIndex={-1} onMouseEnter={() => setSel(i)} onClick={() => go(d)}
-                className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm ${i === sel ? "bg-accent-dim" : ""}`}>
+                className={`flex w-full items-center gap-3 border-l-2 px-3 py-2 text-left text-sm ${i === sel ? "border-ink bg-surface-soft" : "border-transparent"}`}>
                 <span className="w-[4.5rem] shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{d.kind}</span>
                 <span className="truncate text-ink">{d.title}</span>
               </button>

@@ -12,7 +12,8 @@ import { SITE_NAME } from "../lib/seo";
 import { useMyReviews } from "../lib/reviews";
 import { SyncNotices, SyncStatusLine } from "./SyncNotices";
 import { useSyncStatus } from "../lib/syncQueue";
-import { Breadcrumbs, Container } from "./ui";
+import { Breadcrumbs, Container, buttonClass } from "./ui";
+import { chamferClass } from "./ledger";
 import { useAuth } from "../lib/auth";
 import { NAV_MOTION } from "../lib/navMotion";
 import { useDisclosureMotion } from "./nav/useDisclosureMotion";
@@ -22,6 +23,7 @@ import { usePresence } from "./nav/usePresence";
 import "../styles/nav.css";
 import { HelpProvider } from "../help/HelpProvider";
 import { HelpButton } from "../help/HelpButton";
+import { HomeFooter } from "./home/HomeFooter";
 
 /** Focused pages without the sidebar. */
 const AUTH_PATHS = ["/login", "/signup", "/reset-password"];
@@ -74,7 +76,7 @@ function ThemeButton() {
   };
   return (
     <button type="button" onClick={toggle} aria-label="Toggle light or dark theme" title="Toggle theme"
-      className="rounded-lg p-2 text-ink-muted transition-colors duration-fast hover:bg-hover/5 hover:text-ink">
+      className="p-2 text-ink-muted transition-colors duration-fast hover:bg-hover/5 hover:text-ink">
       <Sun className="hidden h-4 w-4 dark:block" aria-hidden />
       <Moon className="h-4 w-4 dark:hidden" aria-hidden />
     </button>
@@ -91,13 +93,13 @@ function AccountMenu({ unseen }: { unseen: number }) {
   useEffect(() => setOpen(false), [location.pathname]);
   useDismiss(open, () => setOpen(false), ref);
   const name = profile?.username ?? "Account";
-  const item = "flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-hover/5";
+  const item = "flex items-center gap-2 px-3 py-2 text-sm text-ink hover:bg-hover/5";
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="true" aria-label={`Account menu for ${name}${sync.state === "failed" ? ", not syncing" : ""}`}
-        className="relative inline-flex items-center gap-2 rounded-full border border-surface-border py-1 pl-1 pr-2.5 text-sm font-medium text-ink hover:border-accent/40">
+        className={`${chamferClass("tr", "sm", true)} relative inline-flex min-h-[36px] items-center gap-2 border border-[color:var(--color-border-strong)] py-1 pl-1 pr-2.5 text-sm font-medium text-ink [--edge:var(--color-border-strong)] hover:bg-hover/5`}>
         {sync.state === "failed" && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-warn" aria-hidden />}
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-accent to-secondary text-xs font-bold text-on-accent" aria-hidden>{name.slice(0, 1).toUpperCase()}</span>
+        <span className="flex h-7 w-7 items-center justify-center bg-ink font-mono text-xs font-bold text-surface" aria-hidden>{name.slice(0, 1).toUpperCase()}</span>
         <span className="hidden max-w-[8rem] truncate sm:inline">{name}</span>
         <ChevronDown className="h-3.5 w-3.5 text-ink-faint" aria-hidden />
       </button>
@@ -105,7 +107,7 @@ function AccountMenu({ unseen }: { unseen: number }) {
         <div role="menu" aria-label="Account" className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right animate-scale-in rounded-card border border-surface-border bg-surface-raised p-1.5 shadow-soft">
           <p className="truncate px-3 py-2 text-xs text-ink-faint">Signed in as <span className="font-semibold text-ink">{name}</span></p>
           <SyncStatusLine className="px-3 pb-2" />
-          <Link role="menuitem" to="/account" className={item}><UserRound className="h-4 w-4 text-ink-faint" aria-hidden /> Account{unseen > 0 && <span className="ml-auto rounded-full bg-accent px-1.5 text-[10px] font-bold text-on-accent">{unseen}</span>}</Link>
+          <Link role="menuitem" to="/account" className={item}><UserRound className="h-4 w-4 text-ink-faint" aria-hidden /> Account{unseen > 0 && <span className="ml-auto bg-accent px-1.5 font-mono text-[10px] font-bold text-on-accent">{unseen}</span>}</Link>
           <Link role="menuitem" to="/progress" className={item}>Progress</Link>
           <Link role="menuitem" to="/portfolio" className={item}>Portfolio</Link>
           {profile?.role === "admin" && <Link role="menuitem" to="/admin" className={item}><Shield className="h-4 w-4 text-ink-faint" aria-hidden /> Admin</Link>}
@@ -170,32 +172,32 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
 
   const searchButton = (
     <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search (Ctrl+K)"
-      className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-surface-border bg-surface-overlay/60 px-2.5 text-sm text-ink-faint transition-colors duration-fast hover:border-accent/40 hover:text-ink">
+      className={`${chamferClass("tr", "sm", true)} inline-flex min-h-[36px] items-center gap-2 border border-[color:var(--color-border-strong)] px-2.5 text-sm text-ink-muted transition-colors duration-fast [--edge:var(--color-border-strong)] hover:bg-hover/5 hover:text-ink`}>
       <Search className="h-4 w-4" aria-hidden /> <span className="hidden 2xl:inline">Search</span>
-      <kbd className="hidden rounded border border-surface-border px-1 font-mono text-[10px] 2xl:inline">⌘K</kbd>
+      <kbd className="hidden border border-surface-border px-1 font-mono text-[10px] text-ink-faint 2xl:inline">⌘K</kbd>
     </button>
   );
   const bell = enabled && session ? (
     <Link to="/account#acc-reviews" aria-label={unseen ? `${unseen} new project review${unseen > 1 ? "s" : ""}` : "Notifications: no new reviews"} title="Project reviews"
-      className="relative rounded-lg p-2 text-ink-muted transition-colors duration-fast hover:bg-hover/5 hover:text-ink">
+      className="relative p-2 text-ink-muted transition-colors duration-fast hover:bg-hover/5 hover:text-ink">
       <Bell className="h-4 w-4" aria-hidden />
-      {unseen > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent" aria-hidden>{unseen}</span>}
+      {unseen > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center bg-accent px-1 font-mono text-[10px] font-bold text-on-accent" aria-hidden>{unseen}</span>}
     </Link>
   ) : null;
   const account = !enabled ? null : session ? <AccountMenu unseen={unseen} /> : (
     <Link to={["/", "/login", "/signup", "/reset-password"].includes(location.pathname) ? "/login" : `/login?next=${encodeURIComponent(location.pathname)}`}
-      className="inline-flex min-h-[36px] items-center rounded-lg bg-accent px-3 text-sm font-semibold text-on-accent hover:brightness-110">Sign in</Link>
+      className={buttonClass("primary", "sm")}>Sign in</Link>
   );
 
   return (
     <HelpProvider>
     <div className="flex min-h-full flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-surface">
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-surface-border bg-surface/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-surface-border bg-surface">
         <Container wide className="flex h-16 items-center gap-3">
-          <Link to="/" className="flex shrink-0 items-center rounded-lg" aria-label={`${SITE_NAME} home`}>
+          <Link to="/" className="flex shrink-0 items-center" aria-label={`${SITE_NAME} home`}>
             <BrandLogo height={34} compact />
           </Link>
           {crumbs.length > 0 && <Breadcrumbs items={crumbs} className="ml-2 hidden border-l border-surface-border pl-4 md:block" />}
@@ -207,42 +209,44 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
             {account}
           </div>
           <div className="ml-auto flex items-center gap-1 lg:hidden">
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" className="rounded-lg p-2.5 text-ink-muted hover:bg-hover/5">
+            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search" className="p-2.5 text-ink-muted hover:bg-hover/5">
               <Search className="h-5 w-5" />
             </button>
             <HelpButton compact />
             {bell}
-            <button ref={menuToggle} type="button" className="rounded-lg p-2.5 text-ink-muted hover:bg-hover/5" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
+            <button ref={menuToggle} type="button" className="p-2.5 text-ink-muted hover:bg-hover/5" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}>
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </Container>
-        <div className={`h-0.5 bg-gradient-to-r from-accent via-accent-muted to-secondary transition-opacity duration-base ${loading ? "animate-pulse opacity-100" : "opacity-0"}`} aria-hidden />
+        <div className={`h-0.5 bg-ink transition-opacity duration-base ${loading ? "animate-pulse opacity-100" : "opacity-0"}`} aria-hidden />
       </header>
 
       {drawer.mounted && (
         <>
           <div className="nav-backdrop lg:hidden" data-state={drawer.shown ? "open" : "closed"} onClick={closeMenu} aria-hidden />
-          <nav id="mobile-nav" ref={drawerRef} data-state={drawer.shown ? "open" : "closed"} {...(open ? {} : { inert: "" })} className="nav-drawer border-l border-surface-border bg-surface-raised shadow-panel lg:hidden" aria-label="Mobile">
+          <nav id="mobile-nav" ref={drawerRef} data-state={drawer.shown ? "open" : "closed"} {...(open ? {} : { inert: "" })} className="nav-drawer border-l border-surface-border bg-surface lg:hidden" aria-label="Mobile">
             <Container className="flex flex-col gap-1 py-3">
-              {NAV_GROUPS.map((g) => {
+              {NAV_GROUPS.map((g, gi) => {
                 const isOpen = mobileGroup === g.id;
                 return (
-                  <div key={g.id} data-flip>
+                  <div key={g.id} data-flip className="relative">
+                    <span aria-hidden className="nav-num nav-num--drawer" data-lit={current === g.id || isOpen ? "true" : "false"}>{String(gi + 1).padStart(2, "0")}</span>
                     <button type="button" onClick={(e) => toggleMobileGroup(g.id, e.currentTarget.parentElement?.querySelector<HTMLElement>("[data-group-list]") ?? null)} aria-expanded={isOpen}
-                      className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors duration-fast hover:bg-hover/5 ${current === g.id ? "text-accent" : "text-ink"}`}>
-                      {g.label} <ChevronDown className={`h-4 w-4 transition-transform duration-fast ease-out ${isOpen ? "rotate-180 text-accent" : ""}`} aria-hidden />
+                      className={`nav-group-num flex min-h-[44px] w-full items-center gap-3 border-b border-surface-border pl-11 pr-3 text-sm transition-colors duration-fast hover:bg-hover/5 ${current === g.id ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>
+                      <span className="flex-1 text-left">{g.label}</span> <ChevronDown className={`h-4 w-4 transition-transform duration-fast ease-out ${isOpen ? "rotate-180 text-ink" : "text-ink-faint"}`} aria-hidden />
                     </button>
-                    <div data-group-list hidden={!isOpen} className="ml-3 flex flex-col border-l border-surface-border py-0.5 pl-2">
+                    <div data-group-list hidden={!isOpen} className="ml-3 flex flex-col border-l border-surface-border py-0.5">
                       {g.items!.map((n) => (
-                        <Link
+                        <NavLink
                           key={n.to}
                           to={n.to}
+                          end
                           onClick={() => setOpen(false)}
-                          className="flex min-h-[40px] items-center rounded-lg px-3 text-sm text-ink-muted transition-colors duration-fast hover:bg-hover/5 hover:text-ink"
+                          className={({ isActive: here }) => `-ml-px flex min-h-[40px] items-center border-l-2 px-3 text-sm transition-colors duration-fast hover:bg-hover/5 hover:text-ink ${here ? `${chamferClass("tl", "sm")} border-ink font-bold text-ink` : "border-transparent text-ink-muted"}`}
                         >
                           {n.label}
-                        </Link>
+                        </NavLink>
                       ))}
                     </div>
                   </div>
@@ -251,7 +255,7 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
               <div data-flip className="mt-2 flex items-center justify-between gap-2 border-t border-surface-border pt-3">
                 {account}
                 <span className="flex items-center gap-1">
-                  <NavLink to="/settings" onClick={() => setOpen(false)} aria-label="Settings" className="rounded-lg p-2.5 text-ink-muted hover:bg-hover/5"><Settings className="h-4 w-4" /></NavLink>
+                  <NavLink to="/settings" onClick={() => setOpen(false)} aria-label="Settings" className="p-2.5 text-ink-muted hover:bg-hover/5"><Settings className="h-4 w-4" /></NavLink>
                   <ThemeButton />
                 </span>
               </div>
@@ -268,7 +272,7 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
       <main id="main" ref={mainRef} className="flex-1">
         {error && (
           <Container className="pt-6">
-            <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">
+            <p role="alert" className="border border-danger/50 bg-danger-dim px-4 py-3 text-sm text-danger">
               Could not load this page: {error}. Check your connection and try again.
             </p>
           </Container>
@@ -276,14 +280,14 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
         {children}
       </main>
 
-      <footer className="mt-16 border-t border-surface-border bg-surface-raised/40 py-12 text-sm text-ink-muted">
+      {location.pathname === "/" ? <HomeFooter /> : <footer className="rule-heavy mt-16 py-10 text-sm text-ink-muted">
         <Container className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <p><BrandLogo height={30} label="DataForge" /></p>
             <p className="mt-3 max-w-sm">
               {BRAND.tagline} SQL, Python and data engineering practice with real PostgreSQL and Python in your browser. Sign-up is optional.
             </p>
-            <a className="mt-4 inline-flex items-center gap-1.5 hover:text-ink" href={REPO_URL} rel="noopener">
+            <a className="mt-4 inline-flex items-center gap-1.5 underline underline-offset-2 hover:text-ink" href={REPO_URL} rel="noopener">
               <Github className="h-4 w-4" aria-hidden /> Questions on GitHub
             </a>
           </div>
@@ -292,19 +296,19 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
             { title: "Practice", links: [["/questions", "All practice questions"], ["/practice/python", "Python for data engineering"], ["/practice/python/assessment", "Timed Python assessment"], ["/scenarios", "Business SQL scenarios"], ["/interview", "SQL interview sets by role"], ["/query-visualizer", "SQL query visualizer"], ["/playground", "Online SQL playground"], ["/solution-comparison", "Compare SQL solutions"], ["/challenge", "Daily and weekly challenges"], ["/leaderboard", "Leaderboard"]] },
             { title: "Labs and projects", links: [["/etl-builder", "ETL pipeline builder"], ["/dag-simulator", "DAG simulator"], ["/schema-designer", "Schema designer"], ["/dq-exercises", "Data quality exercises"], ["/data-quality", "Data quality lab"], ["/de-scenarios", "Data engineering scenarios"], ["/data-generator", "SQL data generator"], ["/schema", "Northwind schema"], ["/projects-lab", "Guided projects"], ["/debug", "Debug center"]] },
             { title: "Career", links: [["/career/planner", "Study planner"], ["/career/companies", "Prep by company type"], ["/career/answers", "Answer practice"], ["/mock-interview", "SQL mock interview"], ["/readiness", "Interview readiness"], ["/portfolio", "Portfolio"], ["/history", "History and revision"]] },
-          ].map((col) => (
+          ].map((col, ci) => (
             <div key={col.title}>
-              <p className="font-semibold text-ink">{col.title}</p>
+              <p className="schema-eyebrow min-h-[2.75rem] items-start border-b border-surface-border pb-2"><span data-part="mark">-- {String(ci + 1).padStart(2, "0")}</span> <span data-part="label">{col.title}</span></p>
               <ul className="mt-3 space-y-1.5">
-                {col.links.map(([to, label]) => <li key={to}><Link className="hover:text-ink" to={to}>{label}</Link></li>)}
+                {col.links.map(([to, label]) => <li key={to}><Link className="hover:text-ink hover:underline hover:underline-offset-2" to={to}>{label}</Link></li>)}
               </ul>
             </div>
           ))}
         </Container>
-        <Container className="mt-10 border-t border-surface-border pt-6 text-xs text-ink-faint">
+        <Container className="mt-10 border-t border-surface-border pt-6 font-mono text-xs text-ink-faint">
           © {SITE_NAME}. Free to use. Your practice runs in your browser.
         </Container>
-      </footer>
+      </footer>}
       </div>
       </div>
     </div>

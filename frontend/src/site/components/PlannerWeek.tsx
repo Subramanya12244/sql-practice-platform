@@ -71,14 +71,14 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
       <SectionHeader id="week-heading" title="This week" description={plan ? `Target from your plan: ${plan.hoursPerWeek} hours a week. Rest days are normal.` : "No plan saved yet, so the target is 3 hours. Save a plan above to set your own."} />
 
       {showBanner && (
-        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/40 bg-accent-dim px-3 py-2 text-sm text-ink">
-          <span><Bell className="mr-1.5 inline h-4 w-4 text-accent" aria-hidden />{reminderText(dueCount)} <Link to={dueCount ? "/review" : "/questions"} className="font-medium text-accent hover:underline">{dueCount ? "Open the review queue" : "Practise now"}</Link></span>
+        <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded border border-[color:var(--color-border-strong)] bg-surface-soft px-3 py-2 text-sm text-ink">
+          <span><Bell className="mr-1.5 inline h-4 w-4 text-ink" aria-hidden />{reminderText(dueCount)} <Link to={dueCount ? "/review" : "/questions"} className="font-medium text-ink hover:underline">{dueCount ? "Open the review queue" : "Practise now"}</Link></span>
           <button type="button" onClick={dismiss} className="text-xs text-ink-muted hover:text-ink">Dismiss for today</button>
         </p>
       )}
 
       <Card pad="md">
-        <p className="flex items-center gap-2 text-sm font-medium text-ink"><Target className="h-4 w-4 text-accent" aria-hidden /> {week.message}</p>
+        <p className="flex items-center gap-2 text-sm font-medium text-ink"><Target className="h-4 w-4 text-ink-muted" aria-hidden /> {week.message}</p>
         <ProgressBar className="mt-2" value={Math.min(week.doneMin, week.targetMin)} max={week.targetMin} label={`${week.doneMin} of ${week.targetMin} minutes this week`} tone={week.status === "done" ? "success" : "accent"} />
         <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label="Practice minutes per day">
           {week.days.map((d) => (
@@ -97,7 +97,7 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
           <h3 className="text-sm font-semibold text-ink">Focus this week</h3>
           {focus.length ? (
             <ul className="mt-2 space-y-2 text-sm">
-              {focus.map((f) => <li key={f.label}><span className="text-ink-faint">{dayName(f.day)}{f.day === day ? " (today)" : ""} · {f.minutes} min</span> <Link to={f.path} className="font-medium text-accent hover:underline">{f.label}</Link><span className="block text-xs text-ink-muted">{f.why}</span></li>)}
+              {focus.map((f) => <li key={f.label}><span className="text-ink-faint">{dayName(f.day)}{f.day === day ? " (today)" : ""} · {f.minutes} min</span> <Link to={f.path} className="font-medium text-ink hover:underline">{f.label}</Link><span className="block text-xs text-ink-muted">{f.why}</span></li>)}
             </ul>
           ) : <p className="mt-2 text-sm text-ink-muted">No topic needs extra practice right now. Follow your plan.</p>}
         </Card>
@@ -105,27 +105,27 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
           <h3 className="text-sm font-semibold text-ink">Project milestones</h3>
           {milestones.length ? (
             <ul className="mt-2 space-y-2 text-sm">
-              {milestones.map((m) => <li key={m.slug}><Link to={m.path} className="font-medium text-accent hover:underline">{m.title}</Link><span className="block text-xs text-ink-muted">{m.passed} of {m.total} checks passed{m.next ? `. Next: ${m.next}` : ""}</span></li>)}
+              {milestones.map((m) => <li key={m.slug}><Link to={m.path} className="font-medium text-ink hover:underline">{m.title}</Link><span className="block text-xs text-ink-muted">{m.passed} of {m.total} checks passed{m.next ? `. Next: ${m.next}` : ""}</span></li>)}
             </ul>
-          ) : <p className="mt-2 text-sm text-ink-muted">No project in progress. <Link to="/projects-lab" className="text-accent hover:underline">Start one</Link> when you are ready.</p>}
+          ) : <p className="mt-2 text-sm text-ink-muted">No project in progress. <Link to="/projects-lab" className="text-ink hover:underline">Start one</Link> when you are ready.</p>}
         </Card>
       </div>
 
       <Card pad="md" as="section" aria-label="Reminders">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">{rem.enabled ? <Bell className="h-4 w-4 text-accent" aria-hidden /> : <BellOff className="h-4 w-4 text-ink-faint" aria-hidden />} Reminders <span className="text-xs font-normal text-ink-faint">· off unless you turn them on</span></h3>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">{rem.enabled ? <Bell className="h-4 w-4 text-ink-muted" aria-hidden /> : <BellOff className="h-4 w-4 text-ink-faint" aria-hidden />} Reminders <span className="text-xs font-normal text-ink-faint">· off unless you turn them on</span></h3>
         <label className="mt-2 flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={rem.enabled} onChange={(e) => change({ ...rem, enabled: e.target.checked })} /> Remind me to practise if I have not yet today
         </label>
         {rem.enabled && (
           <div className="mt-2 space-y-2 text-sm text-ink-muted">
             <label className="flex items-center gap-2">After
-              <select value={rem.hour} onChange={(e) => change({ ...rem, hour: Number(e.target.value) })} className="rounded-lg border border-surface-border bg-surface px-2 py-1 text-ink">
+              <select value={rem.hour} onChange={(e) => change({ ...rem, hour: Number(e.target.value) })} className="rounded border border-surface-border bg-surface px-2 py-1 text-ink">
                 {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
               </select>
               <span className="text-xs">your local time</span>
             </label>
             <p className="text-xs">The reminder appears on this page while it is open. It works only when a DataForge tab is open; nothing is sent from a server.</p>
-            {perm === "default" && <button type="button" onClick={() => void askNotifications()} className="rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-accent">Also show a browser notification</button>}
+            {perm === "default" && <button type="button" onClick={() => void askNotifications()} className="rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45">Also show a browser notification</button>}
             {perm === "granted" && <p className="text-xs text-success">Browser notifications are allowed.</p>}
             {perm === "denied" && <p className="text-xs text-ink-faint">Browser notifications are blocked in your browser settings; the on-page reminder still works.</p>}
           </div>

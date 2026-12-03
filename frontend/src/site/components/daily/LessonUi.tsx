@@ -58,13 +58,13 @@ function OutputPane({ out, busy, lang }: { out: RunOutput | null; busy: boolean;
     const sql = lang === "sql" ? explainError(out.text) : null;
     return (
       <div className="space-y-2">
-        <pre role="alert" className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-danger/40 bg-danger-dim p-3 text-xs text-danger">{lang === "python" ? friendlyPyError(out.text) : out.text}</pre>
-        {sql && <p className="rounded-lg border border-warn/40 bg-warn-dim px-3 py-2 text-sm text-ink" data-testid="error-help"><span className="font-semibold">{sql.title}.</span> <span className="text-ink-muted"><InlineMarkdown source={sql.fix} /></span></p>}
+        <pre role="alert" className="overflow-x-auto whitespace-pre-wrap border border-danger/40 bg-danger-dim p-3 text-xs text-danger">{lang === "python" ? friendlyPyError(out.text) : out.text}</pre>
+        {sql && <p className="border border-warn/40 bg-warn-dim px-3 py-2 text-sm text-ink" data-testid="error-help"><span className="font-semibold">{sql.title}.</span> <span className="text-ink-muted"><InlineMarkdown source={sql.fix} /></span></p>}
       </div>
     );
   }
   if (out.columns) return out.rows?.length ? <SampleTable columns={out.columns} rows={out.rows} max={30} /> : <p className="text-sm text-ink-muted">The query ran and returned no rows.</p>;
-  return <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-surface-border bg-surface-soft p-3 font-mono text-xs text-ink">{out.text || "(no output)"}</pre>;
+  return <pre className="overflow-x-auto whitespace-pre-wrap border border-surface-border bg-surface-soft p-3 font-mono text-xs text-ink">{out.text || "(no output)"}</pre>;
 }
 
 /** Expected output beside the learner's own, with the first line that differs marked. Shown only after a check that ran but did not match. */
@@ -79,7 +79,7 @@ function OutputDiff({ expected, actual }: { expected: string; actual: string }) 
         {([["Expected", expected], ["Yours", actual]] as const).map(([label, text]) => (
           <div key={label}>
             <p className="mb-1 font-semibold text-ink">{label}</p>
-            <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-surface-border bg-surface-soft p-2 font-mono text-ink">{text || "(no output)"}</pre>
+            <pre className="max-h-40 overflow-auto whitespace-pre-wrap border border-surface-border bg-surface-soft p-2 font-mono text-ink">{text || "(no output)"}</pre>
           </div>
         ))}
       </div>
@@ -187,10 +187,10 @@ function WrittenExercise({ dayId, ex, guided, rec, index }: { dayId: string; ex:
       </div>
       <Markdown source={ex.prompt} />
       <label className="block text-sm font-medium text-ink">Your answer or notes
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="mt-1 w-full rounded-lg border border-surface-border bg-surface-soft p-2 font-mono text-sm text-ink" placeholder={ex.starter} />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="mt-1 w-full border border-surface-border bg-surface-soft p-2 font-mono text-sm text-ink" placeholder={ex.starter} />
       </label>
       <Button size="sm" variant="ghost" onClick={() => setModel((v) => !v)} aria-expanded={model}><Eye className="h-4 w-4" aria-hidden /> {model ? "Hide" : "Show"} the model answer</Button>
-      {model && <div className="rounded-xl border border-surface-border bg-surface-soft p-3"><Markdown source={ex.solution} /></div>}
+      {model && <div className="border border-surface-border bg-surface-soft p-3"><Markdown source={ex.solution} /></div>}
       {ex.rubric && (
         <fieldset className="space-y-1.5"><legend className="text-sm font-semibold text-ink">Check your work against the model answer</legend>
           {ex.rubric.map((r, i) => (
@@ -281,7 +281,7 @@ function GradedExercise({ dayId, ex, guided, rec, index }: { dayId: string; ex: 
         <Button size="sm" variant="ghost" onClick={() => setCode(ex.starter)} disabled={code === ex.starter}><RotateCcw className="h-4 w-4" aria-hidden /> Start over</Button>
       </div>
       {ex.hints && hints > 0 && (
-        <ol className="space-y-1.5 rounded-xl border border-accent/30 bg-accent-dim p-3 text-sm text-ink" aria-label="Hints">
+        <ol className="space-y-1.5 border border-[color:var(--color-border-strong)] bg-surface-soft p-3 text-sm text-ink" aria-label="Hints">
           {ex.hints.slice(0, hints).map((h, i) => <li key={i}><span className="font-semibold text-accent">Hint {i + 1}.</span> <span className="text-ink-muted">{h}</span></li>)}
         </ol>
       )}
@@ -291,7 +291,7 @@ function GradedExercise({ dayId, ex, guided, rec, index }: { dayId: string; ex: 
           run: out ? { ok: out.ok, text: out.text, error: out.ok ? undefined : out.text, columns: out.columns, rowCount: out.rows?.length, rows: out.rows } : undefined,
           verdict: verdict ?? undefined, solution: canReveal && solution ? ex.solution : undefined }} />
       {verdict && (
-        <div role="status" className={`rounded-xl border p-3 text-sm ${verdict.ok ? "border-success/40 bg-success-dim text-success" : "border-warn/40 bg-warn-dim text-ink"}`}>
+        <div role="status" className={`border p-3 text-sm ${verdict.ok ? "border-success/40 bg-success-dim text-success" : "border-warn/40 bg-warn-dim text-ink"}`}>
           <p className="flex items-center gap-1.5 font-semibold">{verdict.ok ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <AlertCircle className="h-4 w-4 text-warn" aria-hidden />} {verdict.message}</p>
           {verdict.details.length > 0 && <ul className="mt-1 list-disc pl-5 text-ink-muted">{verdict.details.map((d, i) => <li key={i}>{d}</li>)}</ul>}
           {!verdict.ok && kind === "python" && out?.ok && ex.expected !== undefined && <OutputDiff expected={ex.expected} actual={out.text} />}
@@ -340,14 +340,14 @@ export function KnowledgeCheck({ dayId, checks, rec }: { dayId: string; checks: 
                 const right = submitted && oi === c.answer;
                 const wrong = submitted && picked === oi && oi !== c.answer;
                 return (
-                  <label key={oi} className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm transition-colors duration-fast ${right ? "border-success bg-success-dim" : wrong ? "border-danger bg-danger-dim" : picked === oi ? "border-accent bg-accent-dim" : "border-surface-border hover:border-accent/40"}`}>
+                  <label key={oi} className={`flex cursor-pointer items-start gap-2 border px-3 py-2 text-sm transition-colors duration-fast ${right ? "border-success bg-success-dim" : wrong ? "border-danger bg-danger-dim" : picked === oi ? "border-accent bg-accent-dim" : "border-surface-border hover:border-accent/40"}`}>
                     <input type="radio" name={`${dayId}-${c.id}`} className="mt-1" checked={picked === oi} disabled={submitted} onChange={() => setAnswers((a) => ({ ...a, [c.id]: oi }))} />
                     <span className="text-ink">{o}</span>
                   </label>
                 );
               })}
             </div>
-            {submitted && <div className="rounded-lg bg-surface-soft p-2 text-sm text-ink-muted"><strong className={picked === c.answer ? "text-success" : "text-danger"}>{picked === c.answer ? "Correct. " : "Not quite. "}</strong>{c.explanation}</div>}
+            {submitted && <div className="bg-surface-soft p-2 text-sm text-ink-muted"><strong className={picked === c.answer ? "text-success" : "text-danger"}>{picked === c.answer ? "Correct. " : "Not quite. "}</strong>{c.explanation}</div>}
           </Card>
         );
       })}

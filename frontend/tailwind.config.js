@@ -20,28 +20,28 @@ export default {
         accent: {
           DEFAULT: "rgb(var(--color-accent) / <alpha-value>)",
           muted: "rgb(var(--color-accent-muted) / <alpha-value>)",
-          dim: "rgb(var(--color-accent) / 0.14)",
+          dim: "rgb(var(--color-accent) / 0.10)",
           glow: "rgb(var(--color-accent) / 0.35)",
         },
         secondary: {
           DEFAULT: "rgb(var(--color-secondary, 139 92 246) / <alpha-value>)",
-          dim: "rgb(var(--color-secondary, 139 92 246) / 0.14)",
+          dim: "rgb(var(--color-secondary, 139 92 246) / 0.10)",
         },
         success: {
           DEFAULT: "rgb(var(--color-success) / <alpha-value>)",
-          dim: "rgb(var(--color-success) / 0.12)",
+          dim: "rgb(var(--color-success) / 0.10)",
         },
         danger: {
           DEFAULT: "rgb(var(--color-danger) / <alpha-value>)",
-          dim: "rgb(var(--color-danger) / 0.12)",
+          dim: "rgb(var(--color-danger) / 0.10)",
         },
         warn: {
           DEFAULT: "rgb(var(--color-warn) / <alpha-value>)",
-          dim: "rgb(var(--color-warn) / 0.12)",
+          dim: "rgb(var(--color-warn) / 0.10)",
         },
         info: {
           DEFAULT: "rgb(var(--color-info, 29 78 216) / <alpha-value>)",
-          dim: "rgb(var(--color-info, 29 78 216) / 0.12)",
+          dim: "rgb(var(--color-info, 29 78 216) / 0.10)",
         },
         ink: {
           DEFAULT: "rgb(var(--color-ink) / <alpha-value>)",
@@ -51,13 +51,32 @@ export default {
         hover: {
           DEFAULT: "rgb(var(--color-hover) / <alpha-value>)",
         },
-        // Text on filled accent/status surfaces (dark navy in dark theme, white in light).
+        // Text on filled accent/status surfaces (charcoal on ember in dark, white on ember in light).
         "on-accent": "rgb(var(--color-on-accent, 255 255 255) / <alpha-value>)",
+        // Phase 4B forged-ledger palette. Fallbacks equal the dark values, so the local workspace (which does not define these) is unaffected.
+        steel: "rgb(var(--color-steel, 132 156 172) / <alpha-value>)", // the cold end of the heat ramp; secondary data series
+        hot: "rgb(var(--color-hot, 255 190 120) / <alpha-value>)", // the white-hot end of the ramp. Not text-safe on paper: use accent-muted for text
+        // The heat ramp, cold to hot. heat-0 is "nothing yet". Always pair with a non-colour cue (HeatGlyph, HeatBar's length and number).
+        heat: {
+          0: "rgb(var(--heat-0, 46 42 37) / <alpha-value>)",
+          1: "rgb(var(--heat-1, 82 98 110) / <alpha-value>)",
+          2: "rgb(var(--heat-2, 132 156 172) / <alpha-value>)",
+          3: "rgb(var(--heat-3, 255 111 49) / <alpha-value>)",
+          4: "rgb(var(--heat-4, 255 190 120) / <alpha-value>)",
+        },
+        // The logo mark (see BrandMark.tsx). One-line revert to the old blue mark is in site.css.
+        mark: {
+          DEFAULT: "rgb(var(--color-mark, var(--color-brand)) / <alpha-value>)",
+          ember: "rgb(var(--color-mark-ember, var(--color-brand-ember)) / <alpha-value>)",
+        },
       },
       fontFamily: {
-        sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
-        display: ['"Inter"', "system-ui", "sans-serif"],
+        // Self-hosted on the public site (src/site/styles/fonts.css). The "... Fallback" faces are size-adjusted local fonts, so the swap moves nothing.
+        sans: ['"Inter"', '"Inter Fallback"', "system-ui", "-apple-system", "sans-serif"],
+        mono: ['"JetBrains Mono"', '"JetBrains Mono Fallback"', "ui-monospace", "SFMono-Regular", "monospace"],
+        // font-display stays the UI heading face (Inter, bold card and section titles). The serif is font-serif, and text-display / text-h1 pick it up in site.css.
+        display: ['"Inter"', '"Inter Fallback"', "system-ui", "sans-serif"],
+        serif: ['"Instrument Serif"', '"Instrument Serif Fallback"', "Georgia", "serif"],
       },
       // Type scale: one place for size, leading, tracking and weight. Use text-display, text-h1 ... text-label instead of ad-hoc sizes.
       fontSize: {
@@ -67,15 +86,27 @@ export default {
         h3: ["1.0625rem", { lineHeight: "1.35", letterSpacing: "-0.005em", fontWeight: "600" }],
         lead: ["clamp(1rem, 0.95rem + 0.3vw, 1.1875rem)", { lineHeight: "1.65" }],
         label: ["0.6875rem", { lineHeight: "1.2", letterSpacing: "0.14em", fontWeight: "600" }],
+        // A measurement shown large (a count, a percentage, a figure on a rule). Use with font-mono and tabular-nums.
+        figure: ["clamp(2rem, 1.4rem + 2.4vw, 3.25rem)", { lineHeight: "1", letterSpacing: "-0.02em", fontWeight: "500" }],
       },
       boxShadow: {
         panel: "var(--shadow-panel)",
         soft: "var(--shadow-soft)",
         glow: "var(--shadow-glow)",
       },
+      // Radii read CSS variables. site.css sets every one to 0 to 2 px (Phase 4B: the chamfer, not the curve, is the shape language);
+      // the fallbacks are Tailwind's own sizes, so the local workspace, which never loads site.css, keeps its look.
+      // rounded-full stays a true circle (status dots, radio buttons).
       borderRadius: {
-        card: "14px",
-        control: "10px",
+        sm: "var(--radius-sm, 0.125rem)",
+        DEFAULT: "var(--radius, 0.25rem)",
+        md: "var(--radius-md, 0.375rem)",
+        lg: "var(--radius-lg, 0.5rem)",
+        xl: "var(--radius-xl, 0.75rem)",
+        "2xl": "var(--radius-2xl, 1rem)",
+        "3xl": "var(--radius-3xl, 1.5rem)",
+        card: "var(--radius-card, 14px)",
+        control: "var(--radius-control, 10px)",
       },
       // Motion system (src/site/lib/motion.ts holds the same numbers; a test keeps them equal). Keep animations to transform/opacity.
       transitionDuration: {

@@ -64,7 +64,7 @@ function useStudyTimer(dayId: string) {
   };
 }
 
-const btn = "inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover/10 hover:text-ink focus-visible:outline-2";
+const btn = "inline-flex h-7 w-7 items-center justify-center text-ink-muted transition-colors hover:bg-hover/10 hover:text-ink focus-visible:outline-2";
 
 export function StudyTimer({ dayId, className = "" }: { dayId: string; className?: string }) {
   const t = useStudyTimer(dayId);
@@ -74,7 +74,7 @@ export function StudyTimer({ dayId, className = "" }: { dayId: string; className
   if (!ready || !t.active) return null;
   const running = isRunning(t.active);
   return (
-    <div data-help="study-timer" className={`inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface-raised px-2 py-0.5 text-xs ${className}`} role="group" aria-label="Lesson study timer">
+    <div data-help="study-timer" className={`inline-flex items-center gap-1.5 border border-surface-border bg-surface-raised px-2 py-0.5 text-xs ${className}`} role="group" aria-label="Lesson study timer">
       <Timer className={`h-3.5 w-3.5 ${running ? "text-accent" : "text-ink-faint"}`} aria-hidden />
       <span role="timer" aria-live="off" aria-label={`Study time ${formatClock(t.seconds)}`} className="font-mono text-sm font-semibold tabular-nums text-ink">{formatClock(t.seconds)}</span>
       <span role="status" className="sr-only">{running ? "Study timer running" : "Study timer paused"}</span>

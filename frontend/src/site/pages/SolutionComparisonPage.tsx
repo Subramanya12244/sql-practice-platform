@@ -41,7 +41,7 @@ function ReportCard({ name, r }: { name: string; r: SolutionReport }) {
         <p role="alert" className="text-danger">{r.error}</p>
       ) : (
         <>
-          <div className="flex flex-wrap gap-1.5">{r.approaches.map((a) => <span key={a} className="rounded-full bg-accent-dim px-2 py-0.5 text-xs font-medium text-accent">{a}</span>)}</div>
+          <div className="flex flex-wrap gap-1.5">{r.approaches.map((a) => <span key={a} className="rounded bg-surface-soft px-2 py-0.5 text-xs font-medium text-ink">{a}</span>)}</div>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {[
               ["Rows", r.rowCount],
@@ -51,7 +51,7 @@ function ReportCard({ name, r }: { name: string; r: SolutionReport }) {
               ["Subqueries", r.complexity.subqueries],
               ["Nesting / lines", `${r.complexity.nesting} / ${r.complexity.lines}`],
             ].map(([k, v]) => (
-              <div key={String(k)} className="rounded-lg bg-surface-soft p-2"><dt className="text-[11px] text-ink-faint">{k}</dt><dd className="font-mono text-ink">{v}</dd></div>
+              <div key={String(k)} className="rounded bg-surface-soft p-2"><dt className="text-[11px] text-ink-faint">{k}</dt><dd className="font-mono text-ink">{v}</dd></div>
             ))}
           </dl>
           <p className="text-xs text-ink-faint">Timed runs: {r.runsMs.join(", ")} ms</p>
@@ -59,7 +59,7 @@ function ReportCard({ name, r }: { name: string; r: SolutionReport }) {
             <ul className="space-y-1">
               {r.notes.map((n, i) => (
                 <li key={i} className="flex gap-1.5 text-xs text-ink-muted">
-                  {n.level === "warn" ? <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" aria-hidden /> : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />}
+                  {n.level === "warn" ? <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" aria-hidden /> : <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden />}
                   {n.text}
                 </li>
               ))}
@@ -122,7 +122,7 @@ export function SolutionComparisonPage() {
       <div className="mb-3 flex flex-wrap gap-2">
         {PRESETS.map((p) => (
           <button key={p.label} type="button" onClick={() => { setA(p.a); setB(p.b); setLabels(["Query A", "Query B"]); setRes(null); }}
-            className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">{p.label}</button>
+            className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">{p.label}</button>
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -138,7 +138,7 @@ export function SolutionComparisonPage() {
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={go} disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+        <button type="button" onClick={go} disabled={busy} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Scale className="h-4 w-4" aria-hidden />} Compare
         </button>
         <label className="flex items-center gap-2 text-sm text-ink-muted">

@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, CalendarDays, Download, FileText, Flame, Trophy, Upload } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Button, Card, Container, PageHeader, SectionHeader, StatCard } from "../components/ui";
+import { Button, Card, Container, PageHeader, SectionHeader } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { ShareButton } from "../components/ShareButton";
 import { PracticeNext } from "./ReviewPage";
 import { Seo } from "../lib/seo";
@@ -30,15 +31,15 @@ function MasteryList({ title, rows, link }: { title: string; rows: TopicRow[]; l
                 <span className="truncate font-medium text-ink">{t.label}</span>
                 <span className="shrink-0 text-xs"><span className={`font-semibold ${TONE[t.level]}`}>{MASTERY_LABEL[t.level]}</span> <span className="text-ink-faint">· {t.solved}/{t.total}</span></span>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-soft" role="img" aria-label={`${t.label}: ${MASTERY_LABEL[t.level]}, strength ${t.score ?? 0} out of 100`}>
-                <div className={`h-full rounded-full ${t.level === "strong" ? "bg-success" : t.level === "needs-practice" ? "bg-secondary" : "bg-accent"}`} style={{ width: `${t.score ?? 0}%` }} />
+              <div className="mt-1 h-1.5 overflow-hidden bg-surface-soft" role="img" aria-label={`${t.label}: ${MASTERY_LABEL[t.level]}, strength ${t.score ?? 0} out of 100`}>
+                <div className={`h-full ${t.level === "strong" ? "bg-success" : t.level === "needs-practice" ? "bg-secondary" : "bg-accent"}`} style={{ width: `${t.score ?? 0}%` }} />
               </div>
             </>
           );
-          return <li key={t.topic}>{link ? <Link to={link(t.topic)} className="block rounded-lg p-2 hover:bg-hover/5">{body}</Link> : <div className="p-2">{body}</div>}</li>;
+          return <li key={t.topic}>{link ? <Link to={link(t.topic)} className="block rounded p-2 hover:bg-hover/5">{body}</Link> : <div className="p-2">{body}</div>}</li>;
         })}
       </ul>
-      <p className="mt-2 text-[11px] text-ink-faint">Why a topic is rated this way: <Link to="/analytics#strength" className="text-accent hover:underline">Performance analytics</Link>.</p>
+      <p className="mt-2 text-[11px] text-ink-faint">Why a topic is rated this way: <Link to="/analytics#strength" className="text-ink hover:underline">Performance analytics</Link>.</p>
     </section>
   );
 }
@@ -111,7 +112,7 @@ export function ProgressPage() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <ShareButton kind="progress" solved={solvedNums.size} total={data.index.length} streak={days} />
-        <Link to="/review" className="text-sm font-semibold text-accent hover:underline">Open review queue →</Link>
+        <Link to="/review" className="text-sm font-semibold text-ink hover:underline">Open review queue →</Link>
       </div>
 
       <LearningAnalytics />
@@ -120,7 +121,7 @@ export function ProgressPage() {
 
       {(progress.mocks?.length ?? 0) > 0 && (
         <section className="mt-12" aria-labelledby="mocks">
-          <SectionHeader id="mocks" title="Mock interviews" action={<Link to="/mock-interview" className="text-sm font-medium text-accent hover:underline">Start another</Link>} />
+          <SectionHeader id="mocks" title="Mock interviews" action={<Link to="/mock-interview" className="text-sm font-medium text-ink hover:underline">Start another</Link>} />
           <Card pad="none" className="overflow-hidden">
           <ul className="divide-y divide-surface-border">
             {[...progress.mocks!].reverse().slice(0, 10).map((m) => (
@@ -154,7 +155,7 @@ export function ProgressPage() {
         <ImportProgress>
           <Upload className="h-4 w-4" aria-hidden /> Import
         </ImportProgress>
-        <ResetProgress className="rounded-lg px-3 py-2 text-sm font-semibold text-danger hover:bg-danger-dim">Reset</ResetProgress>
+        <ResetProgress className="rounded px-3 py-2 text-sm font-semibold text-danger hover:bg-danger-dim">Reset</ResetProgress>
       </div>
       </section>
     </Container>

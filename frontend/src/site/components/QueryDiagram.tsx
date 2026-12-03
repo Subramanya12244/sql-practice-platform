@@ -7,7 +7,7 @@ import type { TableSchema } from "../../types";
 import { prefersReducedMotion } from "./Motion";
 
 const TONE: Record<FlowKind, string> = {
-  cte: "border-secondary/60 bg-secondary-dim", source: "border-accent/50 bg-accent-dim", subquery: "border-secondary/60 bg-secondary-dim",
+  cte: "border-secondary/60 bg-secondary-dim", source: "border-[color:var(--color-border-strong)] bg-accent-dim", subquery: "border-secondary/60 bg-secondary-dim",
   join: "border-accent-muted/60 bg-surface-overlay", where: "border-warn/50 bg-warn-dim", group: "border-success/50 bg-success-dim",
   having: "border-warn/50 bg-warn-dim", window: "border-secondary/60 bg-secondary-dim", select: "border-surface-border bg-surface-overlay",
   distinct: "border-surface-border bg-surface-overlay", order: "border-surface-border bg-surface-overlay", limit: "border-surface-border bg-surface-overlay",
@@ -25,12 +25,12 @@ const LABEL = {
 function Box({ title, detail, kind, active = false, dimmed = false }: { title: string; detail: string[]; kind: FlowKind; active?: boolean; dimmed?: boolean }) {
   return (
     <div
-      className={`w-[250px] select-none rounded-xl border px-3 py-2 text-left shadow-panel transition-all duration-base ease-out ${TONE[kind]} ${
+      className={`w-[250px] select-none rounded border px-3 py-2 text-left transition-all duration-base ease-out ${TONE[kind]} ${
         active
-          ? "scale-[1.03] ring-2 ring-accent shadow-glow"
+          ? "scale-[1.03] ring-2 ring-ink"
           : dimmed
             ? "scale-[0.98] opacity-55"
-            : "hover:scale-[1.02] hover:border-accent/40"
+            : "hover:scale-[1.02] hover:border-ink/45"
       }`}
     >
       <div className="flex items-center justify-between gap-1">
@@ -147,13 +147,13 @@ export function RelationshipDiagram({ rel, schemas, keys }: { rel: RelGraph; sch
         style: { padding: 0, border: "none", background: "transparent", width: 240 },
         data: {
           label: (
-            <div className="w-[240px] overflow-hidden rounded-xl border border-surface-border bg-surface-raised text-left shadow-panel">
+            <div className="w-[240px] overflow-hidden rounded border border-surface-border bg-surface-raised text-left">
               <p className={`px-3 py-1.5 font-mono text-sm font-semibold text-ink ${t.cte ? "bg-secondary-dim" : "bg-accent-dim"}`}>{t.name}{t.aliases.length ? <span className="font-normal text-ink-muted"> as {t.aliases.join(", ")}</span> : null}</p>
               <ul className="px-3 py-1.5 font-mono text-[11px]">
                 {t.cte && <li className="text-ink-faint">CTE (columns come from its SELECT)</li>}
                 {!t.cte && !cols.length && <li className="text-ink-faint">not in this dataset's schema</li>}
                 {shown.map((c) => (
-                  <li key={c.name} className={used.has(`${t.name}.${c.name}`) ? "font-semibold text-accent" : "text-ink-muted"}>
+                  <li key={c.name} className={used.has(`${t.name}.${c.name}`) ? "font-bold text-ink underline decoration-ink-faint underline-offset-2" : "text-ink-muted"}>
                     {pk.has(c.name) ? "PK " : fks.has(c.name) ? "FK " : "   "}{c.name} <span className="text-ink-faint">{c.data_type}</span>
                   </li>
                 ))}

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { PlaybackBar, ProvenanceBadge, VisualShell, usePlayback } from "./Playback";
 import { DEFAULT_PIPELINE, STAGES, applyCdc, applyScd2, runDag, runPipeline, type Change, type DimRow, type EtlFrame, type Failure, type PipelineOptions, type Task } from "../../lib/visual/etlSim";
 
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
 const TONE: Record<EtlFrame["status"], string> = { ok: "border-success/40 bg-success-dim", warn: "border-warn/50 bg-warn-dim", fail: "border-danger/50 bg-danger-dim", retry: "border-warn/50 bg-warn-dim", skipped: "border-surface-border bg-surface-soft" };
 
 function Table({ rows, caption }: { rows: Record<string, unknown>[]; caption: string }) {
@@ -28,14 +28,14 @@ function Pipeline() {
       <ol aria-label="Pipeline stages" className="flex flex-wrap items-center gap-1 text-xs">
         {STAGES.map((s, i) => (
           <li key={s} className="flex items-center gap-1">
-            <span aria-current={s === current ? "step" : undefined} className={`rounded-full px-2.5 py-1 font-semibold uppercase tracking-wide ${s === current ? "bg-accent text-white" : "bg-surface-soft text-ink-muted"}`}>{s}</span>
+            <span aria-current={s === current ? "step" : undefined} className={`rounded px-2.5 py-1 font-semibold uppercase tracking-wide ${s === current ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted"}`}>{s}</span>
             {i < STAGES.length - 1 && <span aria-hidden className="text-ink-faint">→</span>}
           </li>
         ))}
       </ol>
       <VisualShell
         left={(
-          <fieldset className="grid grid-cols-2 gap-2 rounded-lg border border-surface-border p-2 text-xs">
+          <fieldset className="grid grid-cols-2 gap-2 rounded border border-surface-border p-2 text-xs">
             <legend className="px-1 font-semibold text-ink">Pipeline settings</legend>
             <label className="text-ink-muted">Load mode<select className={`${sel} mt-0.5 w-full`} value={o.mode} onChange={(e) => set("mode", e.target.value as PipelineOptions["mode"])}><option value="full">Full load</option><option value="incremental">Incremental (watermark)</option></select></label>
             <label className="text-ink-muted">Watermark<select className={`${sel} mt-0.5 w-full`} value={o.watermark} disabled={o.mode !== "incremental"} onChange={(e) => set("watermark", e.target.value)}>{["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-04"].map((d) => <option key={d}>{d}</option>)}</select></label>
@@ -49,15 +49,15 @@ function Pipeline() {
               <label className="flex items-center gap-1"><input type="checkbox" checked={o.deadLetter} onChange={(e) => set("deadLetter", e.target.checked)} /> Dead-letter queue</label>
             </div>
             <div className="col-span-2 flex flex-wrap gap-2">
-              <button type="button" className="rounded-lg border border-surface-border px-2 py-1 text-ink-muted hover:text-ink" onClick={() => { setFirst(run); setO((x) => ({ ...x, targetBefore: run.target })); pb.dispatch({ type: "restart" }); }}>Keep this target and run again</button>
-              <button type="button" className="rounded-lg border border-surface-border px-2 py-1 text-ink-muted hover:text-ink" onClick={() => { setFirst(null); setO((x) => ({ ...x, targetBefore: [] })); pb.dispatch({ type: "restart" }); }}>Empty the target</button>
+              <button type="button" className="rounded border border-surface-border px-2 py-1 text-ink-muted hover:text-ink" onClick={() => { setFirst(run); setO((x) => ({ ...x, targetBefore: run.target })); pb.dispatch({ type: "restart" }); }}>Keep this target and run again</button>
+              <button type="button" className="rounded border border-surface-border px-2 py-1 text-ink-muted hover:text-ink" onClick={() => { setFirst(null); setO((x) => ({ ...x, targetBefore: [] })); pb.dispatch({ type: "restart" }); }}>Empty the target</button>
             </div>
             {first && <p className="col-span-2 text-ink-faint">Rerunning on the target from the previous run ({first.target.length} rows). With Append, the same rows load twice; with Upsert, nothing changes.</p>}
           </fieldset>
         )}
         right={f ? (
           <div className="space-y-2">
-            <div role="status" aria-live="polite" className={`rounded-lg border p-2 text-sm ${TONE[f.status]}`}>
+            <div role="status" aria-live="polite" className={`rounded border p-2 text-sm ${TONE[f.status]}`}>
               <p className="font-semibold text-ink">{f.title}</p><p className="text-ink-muted">{f.detail}</p>
               <p className="mt-1 text-xs tabular-nums text-ink-faint">{(["in", "out", "rejected", "retries", "errors"] as const).filter((k) => f.counts[k] !== undefined).map((k) => `${k} ${f.counts[k]}`).join(" · ")} · virtual time {f.at} ms{f.checkpoint ? ` · checkpoint ${f.checkpoint}` : ""}</p>
             </div>
@@ -119,7 +119,7 @@ export function EtlPlayback() {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("pipeline");
   return (
     <section aria-label="ETL pipeline playback" className="space-y-3">
-      <div role="tablist" aria-label="ETL topic" className="flex flex-wrap gap-1.5">{TABS.map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-full px-2.5 py-1 text-xs font-medium ${tab === id ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>)}</div>
+      <div role="tablist" aria-label="ETL topic" className="flex flex-wrap gap-1.5">{TABS.map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded px-2.5 py-1 text-xs font-medium ${tab === id ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>)}</div>
       {tab === "pipeline" && <Pipeline />}{tab === "scd2" && <Scd2 />}{tab === "cdc" && <Cdc />}{tab === "dag" && <Dag />}
     </section>
   );

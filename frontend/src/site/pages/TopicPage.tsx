@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePage } from "../SiteApp";
-import { Container, PageHeader, QuestionCard } from "../components/ui";
+import { Container, PageHeader } from "../components/ui";
+import { QuestionRows } from "../components/Figure";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { useProgress } from "../lib/progress";
 import { NextQuestionLink } from "../components/learn/WorkspacePractice";
@@ -34,12 +35,10 @@ export function TopicPage() {
         intro={`${questions.length} questions. Concepts covered: ${concepts.join(", ")}.`}
       />
       <NextQuestionLink questions={questions} className="-mt-4 mb-4" />
-      <div data-help="topic-questions" className="grid gap-3 sm:grid-cols-2">
-        {questions.map((q) => <QuestionCard key={q.slug} q={q} solved={!!progress.questions[q.number]?.solvedAt} />)}
-      </div>
+      <div data-help="topic-questions"><QuestionRows questions={questions} solved={(q) => !!progress.questions[q.number]?.solvedAt} /></div>
       {next && (
         <p className="mt-10 text-sm text-ink-muted">
-          Next topic: <Link to={`/topics/${next.slug}`} className="font-medium text-accent hover:underline">{next.label}</Link>
+          Next topic: <Link to={`/topics/${next.slug}`} className="font-medium text-ink hover:underline">{next.label}</Link>
         </p>
       )}
     </Container>

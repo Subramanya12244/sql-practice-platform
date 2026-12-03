@@ -108,11 +108,11 @@ export function useResume(dayId: string, step: string, completed: boolean) {
 
 export function ResumeBanner({ label, onResume, onDismiss }: { offer: LessonPosition; label: string; onResume: () => void; onDismiss: () => void }) {
   return (
-    <div role="region" aria-label="Resume this lesson" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent-dim px-3 py-2 text-sm">
-      <span className="flex items-center gap-2 text-ink"><RotateCcw className="h-4 w-4 text-accent" aria-hidden /> You were on <strong>{label}</strong> in this lesson.</span>
+    <div role="region" aria-label="Resume this lesson" className="flex flex-wrap items-center justify-between gap-2 border border-[color:var(--color-border-strong)] bg-surface-soft px-3 py-2 text-sm">
+      <span className="flex items-center gap-2 text-ink"><RotateCcw className="h-4 w-4 text-ink-muted" aria-hidden /> You were on <strong>{label}</strong> in this lesson.</span>
       <span className="flex items-center gap-2">
-        <button type="button" onClick={onResume} className="rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-on-accent hover:brightness-110">Resume where you left off</button>
-        <button type="button" onClick={onDismiss} className="rounded-lg px-2 py-1 text-xs text-ink-muted hover:text-ink">Dismiss</button>
+        <button type="button" onClick={onResume} className="bg-ink px-3 py-1 text-xs font-semibold text-surface hover:opacity-90">Resume where you left off</button>
+        <button type="button" onClick={onDismiss} className="px-2 py-1 text-xs text-ink-muted hover:text-ink">Dismiss</button>
       </span>
     </div>
   );
@@ -125,7 +125,7 @@ export function Collapsible({ title, icon, children }: { title: string; icon?: R
   return (
     <div>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-surface-border bg-surface-raised px-3 py-2.5 text-sm font-semibold text-ink xl:hidden">
+        className="flex w-full items-center justify-between gap-2 border border-surface-border bg-surface-raised px-3 py-2.5 text-sm font-semibold text-ink xl:hidden">
         <span className="flex items-center gap-2">{icon}{title}</span>
         <ChevronDown className={`h-4 w-4 text-ink-faint transition-transform duration-fast ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
@@ -161,7 +161,7 @@ export function DayList({ day, view }: { day: DayMeta; view: DailyView }) {
           return (
             <li key={d.id}>
               <Link ref={here ? cur : undefined} to={dayHref(d)} aria-current={here ? "page" : undefined}
-                className={`flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors duration-fast ${here ? "bg-accent-dim font-semibold text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"} ${ready ? "" : "opacity-60"}`}>
+                className={`flex items-start gap-2 px-2 py-1.5 text-sm transition-colors duration-fast ${here ? "bg-accent-dim font-semibold text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"} ${ready ? "" : "opacity-60"}`}>
                 <span className="mt-0.5"><StatusIcon status={status} current={here} /></span>
                 <span className="min-w-0"><span className="block text-[11px] text-ink-faint">Day {d.day}</span><span className="block leading-snug">{d.title}</span></span>
               </Link>
@@ -209,7 +209,7 @@ export function LessonRail({ day, view, finished, total, headings }: { day: DayM
           <ul className="mt-2 space-y-1.5 text-sm">
             {pre.map((p) => {
               const ok = isDone(view.state, p.id);
-              return <li key={p.id}><Link to={dayHref(p)} className="flex items-start gap-1.5 text-ink-muted hover:text-accent">{ok ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden /> : <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-warn" aria-hidden />}<span>Day {p.day}: {p.title}</span></Link></li>;
+              return <li key={p.id}><Link to={dayHref(p)} className="flex items-start gap-1.5 text-ink-muted hover:text-ink">{ok ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden /> : <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border border-warn" aria-hidden />}<span>Day {p.day}: {p.title}</span></Link></li>;
             })}
           </ul>
           {pre.some((p) => !isDone(view.state, p.id)) && <Badge tone="warn" className="mt-2">Not all finished yet</Badge>}
@@ -222,7 +222,7 @@ export function LessonRail({ day, view, finished, total, headings }: { day: DayM
           <ul className="mt-2 space-y-1 text-sm">
             {headings.map((h) => (
               <li key={h.id} className={h.level === 3 ? "pl-3" : ""}>
-                <a href={`#${h.id}`} onClick={jump(h.id)} className="block truncate text-ink-muted transition-colors duration-fast hover:text-accent">{h.text}</a>
+                <a href={`#${h.id}`} onClick={jump(h.id)} className="block truncate text-ink-muted transition-colors duration-fast hover:text-ink">{h.text}</a>
               </li>
             ))}
           </ul>

@@ -57,7 +57,7 @@ export function PyDatasetPicker({ onAdd }: { onAdd: (name: string, csv: string) 
           <select aria-label="Table" className={sel} value={table} onChange={(e) => { setTable(e.target.value); setMsg(null); }}>
             {(current?.tables ?? []).map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <button type="button" disabled={busy || !table} onClick={() => void add()} className="w-full rounded bg-accent px-2 py-1 text-xs font-semibold text-on-accent disabled:opacity-60">
+          <button type="button" disabled={busy || !table} onClick={() => void add()} className="w-full rounded chamfer chamfer-sm bg-ink px-2 py-1 text-xs font-semibold text-surface disabled:opacity-60">
             {busy ? "Loading..." : "Add as CSV file"}
           </button>
           <p className="text-[10px] text-ink-faint">Large tables are sampled to fit. Files over 64 KB are not kept when you leave this page: add them again.</p>

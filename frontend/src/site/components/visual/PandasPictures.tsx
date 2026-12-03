@@ -132,7 +132,7 @@ export const GroupsPicture = memo(function GroupsPicture({ view, reducedMotion }
         {view.groups.map((b) => {
           const calc = b.calcs[0];
           return (
-            <div key={b.key} role="listitem" data-group-key={b.key} className="min-w-0 rounded-lg border border-surface-border bg-surface-raised p-2" style={{ borderLeft: `4px solid ${GROUP_COLORS[b.color % GROUP_COLORS.length]}` }}>
+            <div key={b.key} role="listitem" data-group-key={b.key} className="min-w-0 rounded border border-surface-border bg-surface-raised p-2" style={{ borderLeft: `4px solid ${GROUP_COLORS[b.color % GROUP_COLORS.length]}` }}>
               <p className="mb-1 flex items-baseline justify-between gap-2 text-xs font-semibold text-ink"><span className="truncate">{b.key}</span><span className="shrink-0 font-normal text-ink-faint">{b.size} row{b.size === 1 ? "" : "s"}</span></p>
               <ul className="space-y-0.5" style={{ ...trans, opacity: phase === 2 ? 0.45 : 1 }}>
                 {b.members.map((m) => (

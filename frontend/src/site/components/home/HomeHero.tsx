@@ -1,71 +1,50 @@
-import { useRef } from "react";
-import { ArrowRight, Play } from "lucide-react";
-import { ButtonLink, Container } from "../ui";
-import { DepthCard, SplitText } from "../anim";
-import { CINEMATIC_EASE, sec, useGsapContext, useSplitReveal } from "../../lib/anim";
-import { MARK_ROWS, MARK_VIEWBOX } from "../../../brandGeometry.js";
-import { HeroPipeline } from "./HeroPipeline";
+import { Link } from "react-router-dom";
+import { ButtonLink } from "../ui";
+import { RowCount } from "../ledger";
+import { SchemaEyebrow } from "../ledger";
+import { DrawRule } from "./HomeParts";
+import { ResultSet } from "./ResultSet";
 import "./home.css";
 
-/**
- * The home intro. Server HTML is the final layout: the headline is real text (SplitText keeps one readable copy), the anvil
- * mark is a quiet watermark at rest. After hydration, and only if the lazy GSAP chunk arrives quickly, the headline words
- * rise through a mask and the three mark rows slide in once. Nothing loops. Reduced motion: GSAP is never requested.
- */
-export function HomeHero({ startHref, started, stats }: { startHref: string; started: boolean; stats: [string, string][] }) {
-  const heroRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
-  useSplitReveal(titleRef, { trigger: "load", mask: true });
-  const mountedAt = useRef(typeof performance !== "undefined" ? performance.now() : 0);
-  useGsapContext(heroRef, ({ gsap }) => {
-    if (performance.now() - mountedAt.current > 1500) return; // late arrival: leave the page as it is
-    const rows = heroRef.current?.querySelectorAll<SVGPathElement>(".home-mark path");
-    if (!rows?.length) return;
-    gsap.from(rows, { opacity: 0, x: -48, duration: sec("hero"), ease: CINEMATIC_EASE.out, stagger: 0.14 });
-  }, []);
+export type HeroStat = { label: string; value: string; to: string };
 
+/**
+ * The home opening. A heavy rule, a serif headline across the page, then an asymmetric row: the manifesto and the two ways in on the
+ * left, a live result set built from real Northwind rows on the right. No picture, no pill, no stat cards: the inventory is a `\dt`-style
+ * listing of what the site holds, each line a link. Server HTML is the finished layout.
+ */
+export function HomeHero({ startHref, started, stats }: { startHref: string; started: boolean; stats: HeroStat[] }) {
   return (
-    <section ref={heroRef} className="home-hero relative overflow-hidden border-b border-surface-border">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_0%,rgb(var(--color-accent)/0.14),transparent)]" aria-hidden />
-      <div className="hero-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden />
-      <div className="home-mark" aria-hidden>
-        <svg viewBox={MARK_VIEWBOX} focusable="false">{MARK_ROWS.map((d) => <path key={d} d={d} />)}</svg>
-      </div>
-      <Container className="relative py-14 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-          <div className="stagger">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface-raised px-3 py-1 text-xs font-medium text-ink-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> SQL · Python · Analytics · Data Engineering
-            </p>
-            <div ref={titleRef} className="home-h1">
-              <SplitText as="h1" text="Become a Data Professional." mask className="max-w-3xl font-display text-display text-ink" />
+    <section aria-labelledby="home-title" className="hm-hero">
+      <div className="hm-wrap">
+        <DrawRule />
+        <div className="hm-grid hm-hero__top">
+          <div className="hm-margin hm-hero__eyebrow"><SchemaEyebrow>DataForge</SchemaEyebrow></div>
+          <h1 id="home-title" className="hm-display">Become a Data Professional.</h1>
+        </div>
+        <div className="hm-grid hm-hero__row">
+          <div className="hm-hero__copy">
+            <p className="hm-manifesto">Every skill here starts as rows. You filter them, join them, clean them and model them, until a number you can defend comes out.</p>
+            <p className="hm-lead">Learn SQL, Python, analytics and data engineering through interactive lessons, real-world projects and hands-on practice. PostgreSQL and Python run in your browser; sign-up is optional.</p>
+            <div className="hm-cta">
+              <ButtonLink to={startHref} size="lg">{started ? "Continue learning" : "Start Learning"}</ButtonLink>
+              <ButtonLink to="/daily" variant="secondary" size="lg">Explore Curriculum</ButtonLink>
             </div>
-            <p className="mt-5 max-w-2xl text-lead text-ink-muted">
-              Learn SQL, Python, analytics and data engineering through interactive lessons, real-world projects and hands-on practice.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to={startHref} size="lg">
-                <Play className="h-4 w-4" aria-hidden /> {started ? "Continue learning" : "Start Learning"}
-              </ButtonLink>
-              <ButtonLink to="/daily" variant="secondary" size="lg">
-                Explore Curriculum <ArrowRight className="h-4 w-4" aria-hidden />
-              </ButtonLink>
-            </div>
-            <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-              {stats.map(([n, label]) => (
-                <div key={label}>
-                  <dd className="font-display text-2xl font-bold tabular-nums text-ink">{n}</dd>
-                  <dt className="text-xs text-ink-faint">{label}</dt>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-4 text-xs text-ink-faint">PostgreSQL and Python run in your browser. No install; sign-up is optional.</p>
           </div>
-          <div className="animate-fade-up [animation-delay:120ms]">
-            <DepthCard><HeroPipeline /></DepthCard>
+          <div className="hm-hero__set"><ResultSet /></div>
+          <div className="hm-inventory">
+            <SchemaEyebrow as="p" table="dataforge" column={"\\dt"} type="what is inside" />
+            <ul>
+              {stats.map((s) => (
+                <li key={s.label}>
+                  <Link to={s.to} className="hm-inventory__row"><span>{s.label}</span><span className="hm-inventory__fill" aria-hidden /><span className="hm-inventory__n">{s.value}</span></Link>
+                </li>
+              ))}
+            </ul>
+            <RowCount count={stats.length} noun="table" />
           </div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

@@ -16,7 +16,7 @@ import { StoryPanel } from "./StoryPanel";
 
 const tone = {
   plain: "border-surface-border bg-surface-soft text-ink",
-  accent: "border-accent bg-accent-dim text-ink",
+  accent: "border-ink bg-surface-soft text-ink",
   warn: "border-warn/60 bg-warn-dim text-ink",
   danger: "border-danger/50 bg-danger-dim text-ink",
   ghost: "border-dashed border-surface-border bg-transparent text-ink-muted",
@@ -28,7 +28,7 @@ const moveStyle = (reduced: boolean): CSSProperties | undefined => (reduced ? un
 const MOVES = "transition-[background-color,border-color,opacity,transform]";
 
 function Chip({ children, t = "plain", n = 0, reduced, testId, title }: { children: ReactNode; t?: Tone; n?: number; reduced: boolean; testId?: string; title?: string }) {
-  return <span data-testid={testId} title={title} style={popStyle(reduced, n)} className={`${reduced ? "" : "df-cell"} inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-xs ${tone[t]}`}>{children}</span>;
+  return <span data-testid={testId} title={title} style={popStyle(reduced, n)} className={`${reduced ? "" : "df-cell"} inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-xs ${tone[t]}`}>{children}</span>;
 }
 const Arrow = () => <span aria-hidden className="text-ink-faint">→</span>;
 const Cap = ({ children }: { children: ReactNode }) => <p className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">{children}</p>;
@@ -41,7 +41,7 @@ const StatementStrip = memo(function StatementStrip({ scene, reduced, step }: { 
   const isLine = scene.kind !== "call" && scene.kind !== "return" && scene.kind !== "yield" && scene.kind !== "finish" && scene.kind !== "end" && scene.kind !== "exception";
   let n = 0;
   return (
-    <section aria-label="This line" data-testid="py-statement" data-kind={scene.kind} data-step-key={step} className="space-y-2 rounded-lg border border-surface-border bg-surface-soft/60 p-2.5">
+    <section aria-label="This line" data-testid="py-statement" data-kind={scene.kind} data-step-key={step} className="space-y-2 rounded border border-surface-border bg-surface-soft/60 p-2.5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="rounded bg-surface px-1.5 py-0.5 text-[11px] text-ink-muted">line {scene.line} · {scene.scope}</span>
         {scene.stack.length > 1 && <span className="text-[11px] text-ink-faint">depth {scene.depth}</span>}
@@ -110,7 +110,7 @@ const LoopPicture = memo(function LoopPicture({ loop, reduced }: { loop: SceneLo
     ? loop.state === "finished" ? "no items left, the loop ends" : loop.state === "taking" ? "takes the next item" : loop.state === "running" ? "running the body" : "not known"
     : loop.state === "finished" ? "condition is False, the loop ends" : loop.state === "taking" ? "condition is True" : loop.state === "running" ? "running the body" : "not known";
   return (
-    <section aria-label="Loop progress" data-testid="py-loop" data-state={loop.state} data-index={loop.index ?? ""} className="space-y-2 rounded-lg border border-surface-border p-2.5">
+    <section aria-label="Loop progress" data-testid="py-loop" data-state={loop.state} data-index={loop.index ?? ""} className="space-y-2 rounded border border-surface-border p-2.5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <code className="text-xs font-semibold text-ink">{loop.header}</code>
         {loop.iteration !== undefined && <span className="rounded bg-accent-dim px-1.5 py-0.5 text-[11px] font-semibold text-ink" data-testid="py-iteration">{loop.atHeader ? `check ${loop.iteration}` : `iteration ${loop.iteration}`}{loop.iterations !== undefined ? ` of ${loop.iterations}` : ""}</span>}
@@ -123,13 +123,13 @@ const LoopPicture = memo(function LoopPicture({ loop, reduced }: { loop: SceneLo
           <ol aria-label={`Items of ${list.name}`} className="mt-1 flex flex-wrap items-stretch gap-1.5" data-testid="py-list">
             {list.items.map((r, n) => {
               const state = loop.state === "finished" ? "done" : loop.index === undefined ? "idle" : n === loop.index ? "current" : n < loop.index ? "done" : "next";
-              const cls = state === "current" ? "border-accent bg-accent-dim text-ink" : state === "done" ? "border-surface-border bg-surface-soft text-ink-faint" : "border-surface-border text-ink";
+              const cls = state === "current" ? "border-ink bg-surface-soft text-ink" : state === "done" ? "border-surface-border bg-surface-soft text-ink-faint" : "border-surface-border text-ink";
               return (
                 <li key={n} data-state={state} aria-current={state === "current" ? "true" : undefined} style={moveStyle(reduced)}
-                  className={`${reduced ? "" : `${MOVES} ${state === "current" ? "scale-110" : state === "done" ? "opacity-60" : ""}`} min-w-[2.75rem] rounded-md border px-2 py-1 text-center font-mono text-xs ${cls}`}>
+                  className={`${reduced ? "" : `${MOVES} ${state === "current" ? "scale-110" : state === "done" ? "opacity-60" : ""}`} min-w-[2.75rem] rounded border px-2 py-1 text-center font-mono text-xs ${cls}`}>
                   <span className="block text-[10px] text-ink-faint">{n}</span>
                   <span className="block font-semibold">{r}</span>
-                  <span className="block h-3 text-[9px] font-bold uppercase leading-3 tracking-wider text-accent">{state === "current" ? "now" : state === "done" ? "done" : ""}</span>
+                  <span className="block h-3 text-[9px] font-bold uppercase leading-3 tracking-wider text-ink">{state === "current" ? "now" : state === "done" ? "done" : ""}</span>
                 </li>
               );
             })}
@@ -171,7 +171,7 @@ const CallPicture = memo(function CallPicture({ scene, reduced }: { scene: PySce
   const r = scene.ret;
   if (c) {
     return (
-      <section aria-label="Function call" data-testid="py-call" className="space-y-2 rounded-lg border border-surface-border p-2.5">
+      <section aria-label="Function call" data-testid="py-call" className="space-y-2 rounded border border-surface-border p-2.5">
         <Cap>Arguments flow into parameters</Cap>
         {c.params.length === 0 ? <p className="text-xs text-ink-muted">{c.fn}() takes no arguments.</p> : (
           <ul className="space-y-1" aria-label="Arguments and parameters">
@@ -192,7 +192,7 @@ const CallPicture = memo(function CallPicture({ scene, reduced }: { scene: PySce
   }
   if (r) {
     return (
-      <section aria-label="Function return" data-testid="py-return" className="space-y-2 rounded-lg border border-surface-border p-2.5">
+      <section aria-label="Function return" data-testid="py-return" className="space-y-2 rounded border border-surface-border p-2.5">
         <Cap>{r.yields ? "Value handed out" : "Return value goes back to the caller"}</Cap>
         <p className="flex flex-wrap items-center gap-1.5 text-xs">
           <Chip reduced={reduced} t="accent" testId="py-return-value">{r.yields ? "yield" : "return"} {r.value ?? "None"}</Chip>
@@ -212,7 +212,7 @@ const CallPicture = memo(function CallPicture({ scene, reduced }: { scene: PySce
 const BranchPicture = memo(function BranchPicture({ scene, reduced }: { scene: PyScene; reduced: boolean }) {
   const b = scene.branch!;
   return (
-    <section aria-label="Condition" data-testid="py-branch" data-outcome={b.outcome} data-took={b.took} className="space-y-2 rounded-lg border border-surface-border p-2.5">
+    <section aria-label="Condition" data-testid="py-branch" data-outcome={b.outcome} data-took={b.took} className="space-y-2 rounded border border-surface-border p-2.5">
       <p className="flex flex-wrap items-center gap-1.5 text-xs">
         <code className="font-semibold text-ink">{b.kind} {b.condition}</code>
         <Arrow />
@@ -229,7 +229,7 @@ const OutputPicture = memo(function OutputPicture({ scene, reduced }: { scene: P
   const added = o.added ?? "";
   const before = added && o.total.endsWith(added) ? o.total.slice(0, o.total.length - added.length) : o.total;
   return (
-    <section aria-label="Output" data-testid="py-output-strip" className="space-y-1 rounded-lg border border-surface-border p-2.5">
+    <section aria-label="Output" data-testid="py-output-strip" className="space-y-1 rounded border border-surface-border p-2.5">
       <Cap>Output</Cap>
       <pre className="whitespace-pre-wrap rounded bg-surface-soft p-1.5 font-mono text-xs text-ink" data-testid="py-output-text">
         {before}{added && <mark data-testid="py-output-new" style={popStyle(reduced, 0)} className={`${reduced ? "" : "df-cell"} inline-block rounded bg-accent-dim px-0.5 text-ink`}>{added.replace(/\n$/, "")}</mark>}{added.endsWith("\n") ? "\n" : ""}
@@ -242,7 +242,7 @@ const OutputPicture = memo(function OutputPicture({ scene, reduced }: { scene: P
 const ErrorPicture = memo(function ErrorPicture({ scene, reduced }: { scene: PyScene; reduced: boolean }) {
   const e = scene.error!;
   return (
-    <section aria-label="Error" data-testid="py-error" className="space-y-2 rounded-lg border border-danger/50 bg-danger-dim p-2.5">
+    <section aria-label="Error" data-testid="py-error" className="space-y-2 rounded border border-danger/50 bg-danger-dim p-2.5">
       <p className="flex flex-wrap items-center gap-1.5 text-xs">
         <Chip reduced={reduced} t="danger">{e.type}</Chip>
         <span className="text-ink">{e.message}</span>

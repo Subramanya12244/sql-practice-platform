@@ -139,7 +139,7 @@ export function PlaygroundPage() {
   const question = { ...PLAYGROUND, starter: seed ?? undefined } as Question;
   const tab = (t: typeof side, label: string, Icon: typeof Table2) => (
     <button type="button" role="tab" aria-selected={side === t} onClick={() => setSide(t)}
-      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ${side === t ? "bg-accent-dim text-accent" : "text-ink-muted hover:text-ink"}`}>
+      className={`inline-flex items-center gap-1 rounded px-2.5 py-1.5 text-xs font-medium ${side === t ? "bg-surface-soft text-ink" : "text-ink-muted hover:text-ink"}`}>
       <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
     </button>
   );
@@ -160,9 +160,9 @@ export function PlaygroundPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label data-help="playground-database" className="flex items-center gap-2 text-sm">
-          <Database className="h-4 w-4 text-accent" aria-hidden />
+          <Database className="h-4 w-4 text-ink-muted" aria-hidden />
           <span className="sr-only">Database</span>
-          <select value={id} onChange={(e) => navigate(`/playground?db=${e.target.value}`)} className="rounded-lg border border-surface-border bg-surface px-2 py-1.5 font-medium text-ink">
+          <select value={id} onChange={(e) => navigate(`/playground?db=${e.target.value}`)} className="rounded border border-surface-border bg-surface px-2 py-1.5 font-medium text-ink">
             <optgroup label="Practice databases">
               {datasets.filter((d) => d.kind === "builtin").map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
             </optgroup>
@@ -176,8 +176,8 @@ export function PlaygroundPage() {
         <HelpTooltip id="practice-databases" label="What are the practice databases?" />
         <span className="text-sm text-ink-muted">{ds.description}</span>
         <span className="ml-auto flex gap-2">
-          <Link to="/data-generator" className="rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Create a dataset</Link>
-          <button type="button" data-help="playground-reset" onClick={reset} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">
+          <Link to="/data-generator" className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Create a dataset</Link>
+          <button type="button" data-help="playground-reset" onClick={reset} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset database
           </button>
           <HelpTooltip id="reset-database" label="What does Reset database do?" />
@@ -193,7 +193,7 @@ export function PlaygroundPage() {
         <div className="mb-4 flex flex-wrap gap-2" aria-label="Example queries">
           {NORTHWIND_EXAMPLES.map((ex) => (
             <button key={ex.label} type="button" onClick={() => load(ex.sql)}
-              className="rounded-lg border border-surface-border bg-surface-raised px-3 py-1.5 text-sm text-ink-muted hover:border-accent/40 hover:text-ink">
+              className="rounded border border-surface-border bg-surface-raised px-3 py-1.5 text-sm text-ink-muted hover:border-ink/45 hover:text-ink">
               {ex.label}
             </button>
           ))}
@@ -217,7 +217,7 @@ export function PlaygroundPage() {
                     <code className="truncate text-ink">{t.name}</code>
                     <span className="flex items-center gap-2 text-xs text-ink-faint">
                       {counts[t.name] !== undefined && `${counts[t.name]} rows`}
-                      <button type="button" onClick={() => previewTable(t.name)} className="text-accent hover:underline">Preview</button>
+                      <button type="button" onClick={() => previewTable(t.name)} className="text-ink underline underline-offset-2">Preview</button>
                     </span>
                   </li>
                 ))}
@@ -236,7 +236,7 @@ export function PlaygroundPage() {
             <div className="space-y-2 text-sm">
               {!history.length && <p className="text-ink-muted">Queries you run on {ds.title} appear here.</p>}
               {history.map((h) => (
-                <button key={h.at} type="button" onClick={() => load(h.sql)} className="block w-full rounded-lg border border-surface-border p-2 text-left hover:border-accent/40">
+                <button key={h.at} type="button" onClick={() => load(h.sql)} className="block w-full rounded border border-surface-border p-2 text-left hover:border-ink/45">
                   <span className={`text-[11px] ${h.ok ? "text-success" : "text-danger"}`}>{h.ok ? `${h.rows ?? 0} rows` : "error"} · {new Date(h.at).toLocaleTimeString()}</span>
                   <code className="mt-0.5 block truncate text-xs text-ink">{h.sql.replace(/\s+/g, " ")}</code>
                 </button>
@@ -248,7 +248,7 @@ export function PlaygroundPage() {
             <div className="space-y-2 text-sm">
               {!saved.length && <p className="text-ink-muted">Save a query from the bar under the editor.</p>}
               {saved.map((q) => (
-                <div key={q.id} className="flex items-start gap-2 rounded-lg border border-surface-border p-2">
+                <div key={q.id} className="flex items-start gap-2 rounded border border-surface-border p-2">
                   <button type="button" onClick={() => load(q.sql)} className="min-w-0 flex-1 text-left">
                     <span className="block font-medium text-ink">{q.name}</span>
                     <code className="block truncate text-xs text-ink-muted">{q.sql.replace(/\s+/g, " ")}</code>
@@ -270,15 +270,15 @@ export function PlaygroundPage() {
           )}
           <div data-help="playground-actions" className="flex flex-wrap items-center gap-2 text-sm">
             <button type="button" disabled={!last} onClick={() => { const name = prompt("Name this query"); if (name !== null && last) setSaved(saveQuery(id, name, last.sql)); }}
-              className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-ink-muted hover:text-ink disabled:opacity-50">
+              className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-ink-muted hover:text-ink disabled:opacity-50">
               <Save className="h-3.5 w-3.5" aria-hidden /> Save last query
             </button>
             <button type="button" disabled={!last?.res.success} onClick={() => last && download(`${id}-result.csv`, toCsv(last.res.columns, last.res.rows), "text/csv")}
-              className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-ink-muted hover:text-ink disabled:opacity-50">
+              className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-ink-muted hover:text-ink disabled:opacity-50">
               <Download className="h-3.5 w-3.5" aria-hidden /> Export CSV
             </button>
             <button type="button" disabled={!last?.res.success} onClick={() => last && download(`${id}-result.json`, JSON.stringify(last.res.rows.map((r) => Object.fromEntries(last.res.columns.map((c, i) => [c, r[i]]))), null, 2), "application/json")}
-              className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-3 py-1.5 text-ink-muted hover:text-ink disabled:opacity-50">
+              className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-ink-muted hover:text-ink disabled:opacity-50">
               <Download className="h-3.5 w-3.5" aria-hidden /> Export JSON
             </button>
             {last?.res.truncated && <span className="text-xs text-ink-faint">Export includes the first {last.res.rows.length} rows (display limit).</span>}

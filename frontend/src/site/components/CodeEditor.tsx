@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { FORGE_THEMES, defineForgeThemes } from "../lib/monacoTheme";
+import { FORGE_EDITOR_OPTIONS, FORGE_THEMES, defineForgeThemes, remeasureWhenFontsReady } from "../lib/monacoTheme";
 import { PY_BUILTINS, PY_KEYWORDS, PY_MODULES, pyLocalNames } from "../lib/workspace";
 import { useMonacoLoad } from "../lib/monacoLoad";
 import { EditorFallback, EditorLoading } from "./EditorFallback";
@@ -67,7 +67,7 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
   }, [errorLine, errorMessage]);
   if (monacoLoad.status !== "ready") {
     return (
-      <div className="overflow-hidden rounded-lg border border-surface-border">
+      <div className="overflow-hidden border border-surface-border">
         {monacoLoad.status === "loading"
           ? <EditorLoading height={height} />
           : <EditorFallback value={value} onChange={onChange} onRun={onRun} onRetry={monacoLoad.retry} label={label} height={height} />}
@@ -75,7 +75,7 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
     );
   }
   return (
-    <div className="overflow-hidden rounded-lg border border-surface-border" aria-label={label}>
+    <div className="overflow-hidden border border-surface-border" aria-label={label}>
       <Editor
         height={height}
         defaultLanguage={language}
@@ -85,6 +85,7 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
         onChange={(v) => onChange(v ?? "")}
         onMount={(editor, monaco) => {
           ed.current = { editor, monaco };
+          remeasureWhenFontsReady(monaco);
           editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.());
         }}
         options={{
@@ -99,13 +100,9 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
           autoIndent: "full",
           quickSuggestions: { other: true, comments: false, strings: false },
           suggestOnTriggerCharacters: true,
-          cursorBlinking: "smooth",
-          cursorSmoothCaretAnimation: "on",
           bracketPairColorization: { enabled: true },
           matchBrackets: "always",
-          renderLineHighlight: "all",
-          renderLineHighlightOnlyWhenFocus: true,
-          smoothScrolling: true,
+          ...FORGE_EDITOR_OPTIONS,
         }}
       />
     </div>

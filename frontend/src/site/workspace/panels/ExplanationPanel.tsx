@@ -56,7 +56,7 @@ export function ExplanationPanel({ exercise: ex, session: s }: { exercise: Exerc
       ) : null}
 
       {confirming && next === 5 ? (
-        <div role="alertdialog" aria-label="Show the full solution?" className="rounded-lg border border-warn/40 bg-warn/5 p-3">
+        <div role="alertdialog" aria-label="Show the full solution?" className="rounded border border-warn/40 bg-warn/5 p-3">
           <p className="text-ink">{ex.source.kind === "daily" ? "Show the full solution? Showing it does not mark the exercise solved: you still need a passing check." : "Show the full solution? This exercise will count as solved with assistance."}</p>
           <div className="mt-2 flex gap-2">
             <button type="button" className={btnPrimary} onClick={() => open(5)}>Yes, show the solution</button>
@@ -76,7 +76,7 @@ export function ExplanationPanel({ exercise: ex, session: s }: { exercise: Exerc
       {!next && <p className="text-xs text-ink-faint">{shown.length || solution ? "You have opened every level." : "This exercise has no hints."}</p>}
 
       {((ex.debugging?.length ?? 0) > 0 || (ex.commonMistakes?.length ?? 0) > 0) && (
-        <details className="rounded-lg border border-surface-border bg-surface p-3" data-testid="debugging-guide">
+        <details className="rounded border border-surface-border bg-surface p-3" data-testid="debugging-guide">
           <summary className="cursor-pointer font-semibold text-ink">If something goes wrong</summary>
           {ex.commonMistakes && ex.commonMistakes.length > 0 && (
             <div className="mt-2">
@@ -87,7 +87,7 @@ export function ExplanationPanel({ exercise: ex, session: s }: { exercise: Exerc
           {ex.debugging && ex.debugging.length > 0 && (
             <ul aria-label="Debugging notes" className="mt-2 space-y-2">
               {ex.debugging.map((d, i) => (
-                <li key={i} className="rounded-md bg-surface-soft p-2">
+                <li key={i} className="rounded bg-surface-soft p-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">{d.category}</p>
                   <p className="mt-0.5 text-ink"><span className="font-medium">You see:</span> {d.symptom}</p>
                   <p className="text-ink-muted"><span className="font-medium text-ink">Why:</span> {d.cause}</p>
@@ -100,7 +100,7 @@ export function ExplanationPanel({ exercise: ex, session: s }: { exercise: Exerc
       )}
 
       {s.explanationVisible && (
-        <section aria-label="Explanation" className="space-y-2 rounded-lg border border-surface-border bg-surface p-3">
+        <section aria-label="Explanation" className="space-y-2 rounded border border-surface-border bg-surface p-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Why it works</p>
           {ex.solution?.explanation ? <Markdown source={ex.solution.explanation} /> : <p className="text-ink-muted">No written explanation is attached to this exercise.</p>}
           {ex.complexity && (ex.complexity.time || ex.complexity.space) && (

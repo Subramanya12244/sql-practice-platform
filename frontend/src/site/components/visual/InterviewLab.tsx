@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { ProvenanceBadge } from "./Playback";
 import { CATEGORIES, CATEGORY_LABEL, QUESTIONS, byCategory, questionById, type Category, type FollowUp, type Question, type Snippet } from "../../lib/visual/interview";
 
-const btn = "inline-flex min-h-8 items-center justify-center rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 disabled:opacity-40";
-const primaryBtn = "inline-flex min-h-8 items-center justify-center rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 disabled:opacity-40";
-const sel = "w-full rounded-md border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const btn = "inline-flex min-h-8 items-center justify-center rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 disabled:opacity-40";
+const primaryBtn = "inline-flex min-h-8 items-center justify-center rounded chamfer chamfer-sm bg-ink px-3 py-1 text-xs font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-2 disabled:opacity-40";
+const sel = "w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 
 const STAGES = ["Question", "Hints", "Approach", "Example answer", "Follow-ups", "Self-check"] as const;
 
@@ -23,15 +23,15 @@ function SnippetView({ s }: { s: Snippet }) {
   return (
     <figure className="space-y-1.5">
       <figcaption className="text-xs font-semibold text-ink">{s.title} <span className="font-normal uppercase text-ink-faint">({s.lang})</span></figcaption>
-      {s.setup && <pre tabIndex={0} aria-label={`${s.title}: setup`} className="overflow-x-auto rounded-lg border border-surface-border bg-surface-soft p-2 font-mono text-xs text-ink-muted">{s.setup}</pre>}
-      <pre tabIndex={0} aria-label={`${s.title}: code`} className="overflow-x-auto rounded-lg border border-surface-border bg-surface p-2 font-mono text-xs text-ink"><code>{s.code}</code></pre>
+      {s.setup && <pre tabIndex={0} aria-label={`${s.title}: setup`} className="overflow-x-auto rounded border border-surface-border bg-surface-soft p-2 font-mono text-xs text-ink-muted">{s.setup}</pre>}
+      <pre tabIndex={0} aria-label={`${s.title}: code`} className="overflow-x-auto rounded border border-surface-border bg-surface p-2 font-mono text-xs text-ink"><code>{s.code}</code></pre>
       {e.stdout !== undefined && (
         <div><p className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">Output (checked by running the code)</p>
-          <pre tabIndex={0} aria-label={`${s.title}: output`} className="overflow-x-auto rounded-lg bg-surface-soft p-2 font-mono text-xs text-ink">{e.stdout}</pre></div>
+          <pre tabIndex={0} aria-label={`${s.title}: output`} className="overflow-x-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{e.stdout}</pre></div>
       )}
       {e.rows && e.columns && (
         <div><p className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">Result (checked on PostgreSQL)</p>
-          <div className="overflow-x-auto rounded-lg border border-surface-border">
+          <div className="overflow-x-auto rounded border border-surface-border">
             <table className="w-full text-left text-xs">
               <thead className="bg-surface-soft text-ink-muted"><tr>{e.columns.map((c) => <th key={c} scope="col" className="px-2 py-1 font-mono font-semibold">{c}</th>)}</tr></thead>
               <tbody>{e.rows.map((r, i) => <tr key={i} className="border-t border-surface-border">{r.map((c, j) => <td key={j} className="px-2 py-1 font-mono text-ink">{c === null ? <span className="text-ink-faint">NULL</span> : String(c)}</td>)}</tr>)}</tbody>
@@ -46,15 +46,15 @@ function SnippetView({ s }: { s: Snippet }) {
 function FollowUpItem({ f, n }: { f: FollowUp; n: number }) {
   const [hint, setHint] = useState(false), [answer, setAnswer] = useState(false);
   return (
-    <li className="space-y-1.5 rounded-lg border border-surface-border p-3">
+    <li className="space-y-1.5 rounded border border-surface-border p-3">
       <p className="text-sm font-medium text-ink"><span className="text-ink-faint">Follow-up {n}.</span> {f.q}</p>
       <div className="flex flex-wrap gap-1.5">
         <button type="button" className={btn} aria-expanded={hint} onClick={() => setHint(true)} disabled={hint}>{hint ? "Hint shown" : `Show hint for follow-up ${n}`}</button>
         <button type="button" className={btn} aria-expanded={answer} onClick={() => setAnswer(true)} disabled={answer}>{answer ? "Answer shown" : `Show answer to follow-up ${n}`}</button>
       </div>
-      {hint && <p className="rounded-md bg-accent-dim p-2 text-sm text-ink"><span className="font-semibold">Hint: </span>{f.hint}</p>}
+      {hint && <p className="rounded bg-accent-dim p-2 text-sm text-ink"><span className="font-semibold">Hint: </span>{f.hint}</p>}
       {answer && (
-        <div className="space-y-2 rounded-md bg-surface-soft p-2 text-sm text-ink">
+        <div className="space-y-2 rounded bg-surface-soft p-2 text-sm text-ink">
           <p>{f.answer}</p>
           {f.snippet && <SnippetView s={f.snippet} />}
         </div>
@@ -77,17 +77,17 @@ function Walk({ q }: { q: Question }) {
           {STAGES.map((s, i) => (
             <li key={s}>
               <button type="button" onClick={() => go(i)} aria-current={stage === i ? "step" : undefined}
-                className={`rounded-full px-2.5 py-1 text-xs font-medium ${stage === i ? "bg-accent text-white" : i < stage ? "bg-accent-dim text-accent" : "bg-surface-soft text-ink-muted hover:text-ink"}`}><span aria-hidden>{i + 1}. </span>{s}</button>
+                className={`rounded px-2.5 py-1 text-xs font-medium ${stage === i ? "chamfer chamfer-sm bg-ink text-surface" : i < stage ? "bg-surface-soft text-ink" : "bg-surface-soft text-ink-muted hover:text-ink"}`}><span aria-hidden>{i + 1}. </span>{s}</button>
             </li>
           ))}
         </ol>
       </nav>
       <p role="status" aria-live="polite" className="text-xs text-ink-muted" data-testid="interview-stage">Stage {stage + 1} of {STAGES.length}: {STAGES[stage]}</p>
 
-      <section aria-label={`${STAGES[stage]} stage`} className="space-y-3 rounded-xl border border-surface-border bg-surface-raised p-4">
+      <section aria-label={`${STAGES[stage]} stage`} className="space-y-3 rounded border border-surface-border bg-surface-raised p-4">
         {stage === 0 && (
           <>
-            <blockquote className="whitespace-pre-line border-l-4 border-accent pl-3 text-sm text-ink">{q.prompt}</blockquote>
+            <blockquote className="whitespace-pre-line border-l-4 border-ink pl-3 text-sm text-ink">{q.prompt}</blockquote>
             <div>
               <h3 className="text-sm font-semibold text-ink">Questions you could ask the interviewer</h3>
               <p className="text-xs text-ink-muted">Ask these aloud before you write anything. Clarifying is part of the answer.</p>
@@ -100,7 +100,7 @@ function Walk({ q }: { q: Question }) {
           <>
             <h3 className="text-sm font-semibold text-ink">Hints, one at a time</h3>
             <p className="text-xs text-ink-muted">The first hint names the idea. None of them gives the answer. {hints} of {q.hints.length} shown.</p>
-            {hints > 0 && <ol className="space-y-1.5" aria-label="Revealed hints">{q.hints.slice(0, hints).map((h, i) => <li key={i} className="rounded-md bg-accent-dim p-2 text-sm text-ink"><span className="font-semibold">Hint {i + 1}. </span>{h}</li>)}</ol>}
+            {hints > 0 && <ol className="space-y-1.5" aria-label="Revealed hints">{q.hints.slice(0, hints).map((h, i) => <li key={i} className="rounded bg-accent-dim p-2 text-sm text-ink"><span className="font-semibold">Hint {i + 1}. </span>{h}</li>)}</ol>}
             <button type="button" className={primaryBtn} disabled={hints >= q.hints.length} onClick={() => setHints(hints + 1)}>{hints >= q.hints.length ? "No more hints" : `Reveal hint ${hints + 1}`}</button>
           </>
         )}
@@ -121,7 +121,7 @@ function Walk({ q }: { q: Question }) {
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="rounded-md border border-warn/50 bg-warn-dim p-2 text-xs font-semibold text-ink" role="note">One good answer, not the only one.</p>
+                <p className="rounded border border-warn/50 bg-warn-dim p-2 text-xs font-semibold text-ink" role="note">One good answer, not the only one.</p>
                 <p className="text-sm text-ink">{q.answer.text}</p>
                 {q.answer.snippets.map((s) => <SnippetView key={s.title} s={s} />)}
                 {q.answer.snippets.length > 0 && <p className="text-[11px] text-ink-faint">The outputs above were checked by running the code (Python) or the query (PostgreSQL); this page does not run anything.</p>}
@@ -129,7 +129,7 @@ function Walk({ q }: { q: Question }) {
                   <h4 className="text-sm font-semibold text-ink">Common pitfalls</h4>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">{q.pitfalls.map((p) => <li key={p}>{p}</li>)}</ul>
                 </div>
-                {q.link && <p className="text-sm text-ink-muted">See it in action: <Link className="font-semibold text-accent underline-offset-2 hover:underline" to={q.link.to}>{q.link.label}</Link></p>}
+                {q.link && <p className="text-sm text-ink-muted">See it in action: <Link className="font-semibold text-ink underline-offset-2 hover:underline" to={q.link.to}>{q.link.label}</Link></p>}
               </div>
             )}
           </>
@@ -202,8 +202,8 @@ export function InterviewLab({ preset }: { preset?: string }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-display text-lg font-bold text-ink">{q.title}</h2>
-        <span className="rounded-full bg-accent-dim px-2 py-0.5 text-[11px] font-semibold text-accent">{CATEGORY_LABEL[q.category]}</span>
-        <span className="rounded-full bg-surface-soft px-2 py-0.5 text-[11px] font-semibold text-ink-muted">{q.level}</span>
+        <span className="rounded bg-surface-soft px-2 py-0.5 text-[11px] font-semibold text-ink">{CATEGORY_LABEL[q.category]}</span>
+        <span className="rounded bg-surface-soft px-2 py-0.5 text-[11px] font-semibold text-ink-muted">{q.level}</span>
         <span className="ml-auto flex gap-1.5">
           <button type="button" className={btn} onClick={() => choose(list[index - 1].id)} disabled={index <= 0}>Previous question</button>
           <button type="button" className={btn} onClick={() => choose(list[index + 1].id)} disabled={index < 0 || index >= list.length - 1}>Next question</button>

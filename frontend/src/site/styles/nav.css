@@ -53,3 +53,35 @@
 :root[data-df-motion="reduce"] :is(.nav-backdrop, .nav-drawer, .search-backdrop, .search-panel) {
   transition: none !important;
 }
+
+/*
+ * Phase 4B shell: the group numeral in the sidebar and the drawer is an aria-hidden span that sits BESIDE the button (not inside
+ * it), so neither the accessible name ("Learn") nor the button's text changes in any tool. Mono, tabular, faint; the active or
+ * open group's numeral takes ink.
+ */
+.nav-num {
+  position: absolute;
+  left: 0.5rem;
+  top: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  min-width: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgb(var(--color-ink-faint));
+}
+.nav-num--rail { height: 40px; }
+.nav-num--drawer { height: 44px; left: 0.75rem; }
+.nav-num--center { left: 0; right: 0; justify-content: center; }
+.nav-num[data-lit="true"] { color: rgb(var(--color-ink)); }
+
+/* Native checkboxes, radios and range inputs take the ink colour instead of the browser's blue (a control state is not an earned state). */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: rgb(var(--color-ink));
+}

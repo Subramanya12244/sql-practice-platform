@@ -133,7 +133,7 @@ ${title}
 }
 await writeFile(join(out, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 // Content-Security-Policy. Inline scripts are allowed only by hash; data scripts are JSON and never run.
-// Outside origins: jsdelivr (Pyodide, Monaco), Google Fonts, Supabase, GitHub API (portfolio push),
+// Outside origins: jsdelivr (Pyodide, Monaco), Supabase, GitHub API (portfolio push),
 // Cloudflare Web Analytics. 'wasm-unsafe-eval' lets PGlite and Pyodide compile WebAssembly.
 if (inlineHashes.size > 5) throw new Error(`Unexpected inline scripts: ${inlineHashes.size} distinct (page data must stay JSON)`);
 const supabase = (process.env.VITE_SUPABASE_URL || loadEnv("production", root, "VITE_").VITE_SUPABASE_URL || "").replace(/\/$/, "");
@@ -141,8 +141,8 @@ const supa = supabase ? new URL(supabase).origin : "";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'wasm-unsafe-eval' ${[...inlineHashes].join(" ")} https://cdn.jsdelivr.net https://static.cloudflareinsights.com`,
-  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
-  "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "font-src 'self' data: https://cdn.jsdelivr.net",
   "img-src 'self' data: blob: https:",
   `connect-src 'self' https://cdn.jsdelivr.net https://api.github.com https://cloudflareinsights.com${supa ? ` ${supa} ${supa.replace(/^https/, "wss")}` : ""}`,
   "worker-src 'self' blob:",

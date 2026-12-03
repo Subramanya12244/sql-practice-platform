@@ -11,7 +11,7 @@ export function WorkspaceLink({ id, className = "" }: { id: string; className?: 
     <Link
       to={workspaceUrl(id)}
       data-testid="open-in-workspace"
-      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm font-medium text-ink underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink ${className}`}
     >
       <PanelsTopLeft className="h-4 w-4" aria-hidden /> Open in workspace
     </Link>

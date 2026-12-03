@@ -11,7 +11,7 @@ import { runPythonTask } from "../lib/tasks";
 import { pct, presetRange } from "../lib/adminAnalytics";
 import { Button, Card, Difficulty } from "./ui";
 
-const INPUT = "max-w-full rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-accent";
+const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";
 const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-ink-faint";
 const td = "px-3 py-2 text-sm text-ink";
 
@@ -104,7 +104,7 @@ export function AdminContent() {
           <Button size="sm" onClick={() => void qualityCheck()} disabled={checks?.running}>{checks?.running ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FlaskConical className="h-4 w-4" aria-hidden />} Run quality check</Button>
         </span>
       </div>
-      {err && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>}
+      {err && <p role="alert" className="rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>}
 
       {checks && (
         <Card pad="sm" as="section" aria-label="Quality check">
@@ -209,7 +209,7 @@ function OverrideEditor({ row, onClose, onSaved }: { row: Row; onClose: () => vo
         </div>
         <div className="min-w-0 space-y-2 text-xs">
           <p className="font-semibold uppercase tracking-wider text-ink-faint">Reference solution</p>
-          <pre className="max-h-56 overflow-auto rounded-lg bg-surface-overlay p-2 font-mono text-ink">{reference ?? "Loading…"}</pre>
+          <pre className="max-h-56 overflow-auto rounded bg-surface-overlay p-2 font-mono text-ink">{reference ?? "Loading…"}</pre>
           <p className="font-semibold uppercase tracking-wider text-ink-faint">Versions</p>
           {versions.length ? <ul className="space-y-0.5">{versions.map((v) => <li key={v.version} className="text-ink-muted">v{v.version} · {new Date(v.changed_at).toLocaleString()} · {v.data.disabled ? "disabled" : "enabled"}{v.data.title ? ` · "${String(v.data.title)}"` : ""}{v.data.difficulty ? ` · ${String(v.data.difficulty)}` : ""}</li>)}</ul> : <p className="text-ink-muted">No changes yet.</p>}
         </div>

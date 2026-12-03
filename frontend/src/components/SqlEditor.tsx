@@ -17,6 +17,8 @@ import { useTheme } from "../contexts/ThemeContext";
 import type { ResultTarget, RunScope, TableSchema } from "../types";
 import { useMonacoLoad } from "../site/lib/monacoLoad";
 import { EditorFallback, EditorLoading } from "../site/components/EditorFallback";
+import { FORGE_EDITOR_OPTIONS, remeasureWhenFontsReady } from "../site/lib/monacoTheme";
+import { buttonClass } from "../site/components/ui";
 
 const SQL_KEYWORDS = [
   "SELECT",
@@ -272,6 +274,7 @@ export function SqlEditor({
       },
     );
     registerCompletions();
+    if (themes) remeasureWhenFontsReady(monaco as unknown as typeof import("monaco-editor"));
   };
 
   useEffect(() => {
@@ -348,17 +351,17 @@ export function SqlEditor({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-surface-overlay/40 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-xs font-semibold uppercase tracking-wider text-ink-faint 2xl:inline">
+          <span className="hidden font-mono text-xs text-ink-faint 2xl:inline">
             SQL Editor
           </span>
-          <div className="flex items-center gap-1 rounded-lg border border-surface-border bg-surface p-0.5">
+          <div className="flex items-center border border-[color:var(--color-border-strong)] p-0.5">
             <button
               type="button"
-              className={`rounded-md px-2 py-1 text-[11px] transition-all duration-fast ${
+              className={`px-2 py-1 text-[11px] transition-colors duration-fast ${
                 resultTarget === "same"
-                  ? "bg-accent-dim text-accent shadow-panel font-medium"
+                  ? "bg-ink font-semibold text-surface"
                   : "text-ink-muted hover:text-ink"
               }`}
               onClick={() => onResultTargetChange("same")}
@@ -368,9 +371,9 @@ export function SqlEditor({
             </button>
             <button
               type="button"
-              className={`rounded-md px-2 py-1 text-[11px] transition-all duration-fast ${
+              className={`px-2 py-1 text-[11px] transition-colors duration-fast ${
                 resultTarget === "new"
-                  ? "bg-accent-dim text-accent shadow-panel font-medium"
+                  ? "bg-ink font-semibold text-surface"
                   : "text-ink-muted hover:text-ink"
               }`}
               onClick={() => onResultTargetChange("new")}
@@ -384,26 +387,26 @@ export function SqlEditor({
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" className="btn-secondary transition-all duration-fast active:scale-95" onClick={formatSql} title="Format SQL" aria-label="Format SQL">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={formatSql} title="Format SQL" aria-label="Format SQL">
             <AlignLeft className="h-3.5 w-3.5" />
             <span className="hidden 2xl:inline">Format</span>
           </button>
-          <button type="button" className="btn-secondary transition-all duration-fast active:scale-95" onClick={toggleComment} title="Comment or uncomment lines (⌘/Ctrl+/)" aria-label="Toggle comment">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={toggleComment} title="Comment or uncomment lines (⌘/Ctrl+/)" aria-label="Toggle comment">
             <MessageSquareCode className="h-3.5 w-3.5" />
           </button>
-          <button type="button" className="btn-secondary transition-all duration-fast active:scale-95" onClick={copySql} title="Copy" aria-label="Copy SQL">
-            {copied ? <Check className="h-3.5 w-3.5 animate-pop text-success" /> : <Copy className="h-3.5 w-3.5" />}
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={copySql} title="Copy" aria-label="Copy SQL">
+            {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
-          <button type="button" className="btn-secondary transition-all duration-fast active:scale-95" onClick={clearSql} title="Clear" aria-label="Clear editor">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={clearSql} title="Clear" aria-label="Clear editor">
             <Eraser className="h-3.5 w-3.5" />
           </button>
-          <button type="button" className="btn-secondary transition-all duration-fast active:scale-95" onClick={resetSql} title="Reset to the starter query" aria-label="Reset to the starter query">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={resetSql} title="Reset to the starter query" aria-label="Reset to the starter query">
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden 2xl:inline">Reset</span>
           </button>
           <button
             type="button"
-            className="btn-secondary transition-all duration-fast active:scale-[0.97]"
+            className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")}
             onClick={runSelection}
             disabled={running || !hasSelection}
             title="Run selected SQL only"
@@ -414,7 +417,7 @@ export function SqlEditor({
           </button>
           <button
             type="button"
-            className="btn-primary transition-all duration-fast active:scale-[0.97]"
+            className={buttonClass("primary", "sm", "!min-h-[32px] !px-3 text-xs")}
             onClick={runAll}
             disabled={running || !value.trim()}
             title="Run the entire editor contents"
@@ -425,7 +428,7 @@ export function SqlEditor({
           {onSubmit && (
             <button
               type="button"
-              className="btn-secondary border-accent/40 text-accent transition-all duration-fast hover:bg-accent-dim active:scale-[0.97]"
+              className={buttonClass("secondary", "sm", "!min-h-[32px] !px-3 text-xs")}
               onClick={onSubmit}
               disabled={submitting || !value.trim()}
             >
@@ -487,6 +490,8 @@ export function SqlEditor({
             },
             wordBasedSuggestions: "off",
             parameterHints: { enabled: false },
+            // Site practice screens: the mono face and nothing that animates while typing. Last, so it wins over the keys above.
+            ...(themes ? FORGE_EDITOR_OPTIONS : {}),
           }}
         />
         )}

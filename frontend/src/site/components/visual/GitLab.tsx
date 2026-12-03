@@ -6,9 +6,9 @@ import {
   runScript, shortId, startFrame, stepFrame, writeFile, type AreaRow, type AreaState, type Choice, type CompareOutcome, type CompareVariant, type Frame, type Repo,
 } from "../../lib/visual/git";
 
-const btn = "inline-flex min-h-8 items-center justify-center rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 disabled:opacity-40";
-const primaryBtn = "inline-flex min-h-8 items-center justify-center rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 disabled:opacity-40";
-const LANE_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#8b5cf6"];
+const btn = "inline-flex min-h-8 items-center justify-center rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 disabled:opacity-40";
+const primaryBtn = "inline-flex min-h-8 items-center justify-center rounded chamfer chamfer-sm bg-ink px-3 py-1 text-xs font-semibold text-surface transition-opacity hover:opacity-90 focus-visible:outline-2 disabled:opacity-40";
+const LANE_COLORS = ["rgb(var(--color-secondary))", "rgb(var(--color-success))", "rgb(var(--color-warn))", "rgb(var(--color-accent))", "rgb(var(--color-info))", "rgb(var(--color-hot))"];
 const ROW_H = 40, LANE_W = 24, PAD = 14;
 
 // ── Commit graph (SVG) ───────────────────────────────────────────────────
@@ -17,7 +17,7 @@ const ROW_H = 40, LANE_W = 24, PAD = 14;
 export function GitGraph({ repo, highlight, showOld, label }: { repo: Repo; highlight?: ReadonlySet<string>; showOld?: boolean; label?: string }) {
   const reduced = useReducedMotion();
   const g = useMemo(() => layoutGraph(repo, { includeUnreachable: showOld }), [repo, showOld]);
-  if (!g.nodes.length) return <p className="rounded-lg border border-dashed border-surface-border p-3 text-center text-xs text-ink-muted">{repo.initialized ? "No commits yet: the branch exists only as a name." : "No repository yet."}</p>;
+  if (!g.nodes.length) return <p className="rounded border border-dashed border-surface-border p-3 text-center text-xs text-ink-muted">{repo.initialized ? "No commits yet: the branch exists only as a name." : "No repository yet."}</p>;
   const labelX = PAD + Math.max(1, g.lanes) * LANE_W + 6;
   const width = labelX + 300, height = g.rows * ROW_H + PAD * 2;
   const x = (lane: number) => PAD + lane * LANE_W, y = (row: number) => PAD + row * ROW_H + 12;
@@ -45,8 +45,8 @@ export function GitGraph({ repo, highlight, showOld, label }: { repo: Repo; high
             {n.refs.map((ref) => {
               const w = ref.length * 6.3 + 10, at = cursor;
               cursor += w + 4;
-              const fill = ref.startsWith("HEAD") ? "#4f46e5" : ref.startsWith("tag:") ? "#b45309" : "#047857";
-              return <g key={ref}><rect x={at} y={cy - 17} width={w} height={14} rx={7} fill={fill} /><text x={at + 5} y={cy - 7} fontSize={10} fontWeight={600} fill="#fff">{ref}</text></g>;
+              const fill = ref.startsWith("HEAD") ? "rgb(var(--color-ink))" : ref.startsWith("tag:") ? "rgb(var(--color-warn))" : "rgb(var(--color-success))";
+              return <g key={ref}><rect x={at} y={cy - 17} width={w} height={14} rx={2} fill={fill} /><text x={at + 5} y={cy - 7} fontSize={10} fontWeight={600} fill="rgb(var(--color-surface))">{ref}</text></g>;
             })}
             <text x={labelX} y={cy + 8} fontSize={11} className="fill-current font-mono text-ink">
               <tspan className="text-ink-muted">{n.short}</tspan> {n.message.length > 38 ? `${n.message.slice(0, 37)}…` : n.message}{n.orphan ? " (old)" : ""}
@@ -79,7 +79,7 @@ export function AreasPanel({ repo }: { repo: Repo }) {
   const picked = rows.find((r) => r.path === sel) ?? null;
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-lg border border-surface-border">
+      <div className="overflow-x-auto rounded border border-surface-border">
         <table className="w-full text-left text-xs">
           <caption className="sr-only">The three areas of Git: working tree, staging area and repository. Each cell shows the short id of the file's text in that area.</caption>
           <thead className="bg-surface-soft text-[10px] uppercase tracking-wider text-ink-faint">
@@ -104,7 +104,7 @@ export function AreasPanel({ repo }: { repo: Repo }) {
       {picked && (
         <div className="grid gap-2 sm:grid-cols-3" aria-label={`Text of ${picked.path} in each area`}>
           {([["Working tree", picked.work], ["Staging area", picked.index], ["Repository", picked.head]] as const).map(([title, text]) => (
-            <div key={title} className="min-w-0 rounded-lg border border-surface-border p-2">
+            <div key={title} className="min-w-0 rounded border border-surface-border p-2">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">{title}</p>
               <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-ink">{text === undefined ? "(no such file here)" : text === "" ? "(empty file)" : text}</pre>
             </div>
@@ -175,15 +175,15 @@ function Playground({ preset }: { preset?: string }) {
       <div role="group" aria-label="Guided scenarios" className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <button key={p.id} type="button" aria-pressed={scenario === p.id} onClick={() => pick(p.id)}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${scenario === p.id ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{p.label}</button>
+            className={`rounded px-2.5 py-1 text-xs font-medium ${scenario === p.id ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{p.label}</button>
         ))}
-        <button type="button" aria-pressed={scenario === "blank"} onClick={() => pick("blank")} className={`rounded-full px-2.5 py-1 text-xs font-medium ${scenario === "blank" ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>Blank repository</button>
+        <button type="button" aria-pressed={scenario === "blank"} onClick={() => pick("blank")} className={`rounded px-2.5 py-1 text-xs font-medium ${scenario === "blank" ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>Blank repository</button>
       </div>
       {current && <p className="text-sm text-ink-muted">{current.teaches}.</p>}
       <VisualShell
         left={(
           <>
-            <div className={`rounded-lg border p-2 text-sm ${frame.ok ? "border-surface-border bg-surface-soft" : "border-warn/50 bg-warn-dim"}`} role="status" aria-live="polite" data-testid="git-step">
+            <div className={`rounded border p-2 text-sm ${frame.ok ? "border-surface-border bg-surface-soft" : "border-warn/50 bg-warn-dim"}`} role="status" aria-live="polite" data-testid="git-step">
               <p className="font-semibold text-ink">{frame.cmd ? <>Step {pb.index}: <code className="font-mono text-xs">{frame.cmd}</code></> : "Starting point"}</p>
               <p className="text-ink-muted">{frame.why}</p>
               {frame.changes.length > 0 && frame.cmd && (
@@ -194,7 +194,7 @@ function Playground({ preset }: { preset?: string }) {
               )}
               {typed && <p className="mt-1 text-[11px] text-ink-faint">Typing at an earlier step replaces the steps that came after it.</p>}
             </div>
-            <div ref={logRef} role="log" aria-label="Terminal transcript" tabIndex={0} className="max-h-72 overflow-auto rounded-lg border border-surface-border bg-surface p-2 font-mono text-xs focus-visible:outline-2">
+            <div ref={logRef} role="log" aria-label="Terminal transcript" tabIndex={0} className="max-h-72 overflow-auto rounded border border-surface-border bg-surface p-2 font-mono text-xs focus-visible:outline-2">
               {frames.slice(0, pb.index + 1).filter((f) => f.cmd).map((f, i, all) => (
                 <div key={i} className={i === all.length - 1 ? "rounded bg-accent-dim px-1" : "px-1"}>
                   <p className={f.ok ? "text-ink" : "text-danger"}><span className="text-ink-faint">$</span> {f.cmd}</p>
@@ -207,21 +207,21 @@ function Playground({ preset }: { preset?: string }) {
               <label htmlFor="git-cmd" className="sr-only">Git command</label>
               <span aria-hidden className="py-1.5 font-mono text-xs text-ink-faint">$</span>
               <input id="git-cmd" value={line} onChange={(e) => setLine(e.target.value)} onKeyDown={onKey} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder='git status   (Up and Down recall earlier commands)'
-                className="min-w-0 flex-1 rounded-lg border border-surface-border bg-surface px-2 py-1.5 font-mono text-xs text-ink focus-visible:outline-2" />
+                className="min-w-0 flex-1 rounded border border-surface-border bg-surface px-2 py-1.5 font-mono text-xs text-ink focus-visible:outline-2" />
               <button type="submit" className={primaryBtn}>Run</button>
             </form>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick commands">
               {["git status", "git log --oneline --graph --all", "git branch -v", "help"].map((c) => <button key={c} type="button" className={btn} onClick={() => submit(c)}><code>{c}</code></button>)}
             </div>
-            <details className="rounded-lg border border-surface-border p-2 text-xs">
+            <details className="rounded border border-surface-border p-2 text-xs">
               <summary className="cursor-pointer font-medium text-ink">Edit a file by hand</summary>
               <div className="mt-2 space-y-1.5">
                 <label className="block text-ink-muted">File
-                  <input list="git-files" value={editing.path} onChange={(e) => { const p = e.target.value; setEditing({ path: p, text: repo.work[p] ?? editing.text }); }} className="mt-0.5 w-full rounded-md border border-surface-border bg-surface px-1.5 py-1 font-mono text-xs text-ink" placeholder="notes.txt" />
+                  <input list="git-files" value={editing.path} onChange={(e) => { const p = e.target.value; setEditing({ path: p, text: repo.work[p] ?? editing.text }); }} className="mt-0.5 w-full rounded border border-surface-border bg-surface px-1.5 py-1 font-mono text-xs text-ink" placeholder="notes.txt" />
                   <datalist id="git-files">{files.map((f) => <option key={f} value={f} />)}</datalist>
                 </label>
                 <label className="block text-ink-muted">Text
-                  <textarea value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} rows={4} className="mt-0.5 w-full rounded-md border border-surface-border bg-surface px-1.5 py-1 font-mono text-xs text-ink" />
+                  <textarea value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} rows={4} className="mt-0.5 w-full rounded border border-surface-border bg-surface px-1.5 py-1 font-mono text-xs text-ink" />
                 </label>
                 <button type="button" className={primaryBtn} disabled={!editing.path.trim()} onClick={saveEdit}>Save to working tree</button>
                 <p className="text-ink-faint">Saving only changes the working tree. Git sees it as modified or untracked until you add and commit.</p>
@@ -238,7 +238,7 @@ function Playground({ preset }: { preset?: string }) {
         )}
         bottom={<PlaybackBar pb={pb} labels={frames.map((f) => f.cmd || "Start")} />}
       />
-      <details className="rounded-lg border border-surface-border p-2 text-xs">
+      <details className="rounded border border-surface-border p-2 text-xs">
         <summary className="cursor-pointer font-medium text-ink">What the lab supports, and what it does not</summary>
         <p className="mt-2 font-medium text-ink">Supported</p>
         <ul className="list-disc pl-4 text-ink-muted">{SUPPORTED_COMMANDS.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
@@ -255,7 +255,7 @@ const yesNo = (b: boolean) => (b ? "Yes" : "No");
 
 function OutcomeCard({ o, startTip, rebased }: { o: CompareOutcome; startTip: string; rebased: boolean }) {
   return (
-    <section aria-label={o.title} className="min-w-0 space-y-2 rounded-xl border border-surface-border bg-surface-raised p-3">
+    <section aria-label={o.title} className="min-w-0 space-y-2 rounded border border-surface-border bg-surface-raised p-3">
       <h3 className="font-display text-sm font-bold text-ink">{o.title}</h3>
       <ol className="space-y-0.5 font-mono text-[11px] text-ink-muted">{o.steps.map((s, i) => <li key={i}><span className="text-ink-faint">$</span> {s}</li>)}</ol>
       <GitGraph repo={o.repo} showOld={rebased} label={`after ${o.title}`} />
@@ -291,7 +291,7 @@ function MergeVsRebase() {
           <label key={v} className="inline-flex items-center gap-1.5"><input type="radio" name="cmp-variant" checked={variant === v} onChange={() => setVariant(v)} /> {l}</label>
         ))}
       </fieldset>
-      <details className="rounded-lg border border-surface-border p-2 text-xs">
+      <details className="rounded border border-surface-border p-2 text-xs">
         <summary className="cursor-pointer font-medium text-ink">Starting repository (shared by both runs)</summary>
         <ol className="mt-1 space-y-0.5 font-mono text-[11px] text-ink-muted">{c.startSteps.map((s, i) => <li key={i}><span className="text-ink-faint">$</span> {s}</li>)}</ol>
         <div className="mt-2"><GitGraph repo={c.start} label="at the start" /></div>
@@ -300,16 +300,16 @@ function MergeVsRebase() {
         <OutcomeCard o={c.merge} startTip={c.start.branches.main} rebased={false} />
         <OutcomeCard o={c.rebase} startTip={c.start.branches.main} rebased />
       </div>
-      <p className={`rounded-lg border p-2 text-xs ${c.sameFinalFiles ? "border-surface-border bg-surface-soft text-ink-muted" : "border-warn/50 bg-warn-dim text-ink"}`} role="status">
+      <p className={`rounded border p-2 text-xs ${c.sameFinalFiles ? "border-surface-border bg-surface-soft text-ink-muted" : "border-warn/50 bg-warn-dim text-ink"}`} role="status">
         Final files on main are {c.sameFinalFiles ? "identical in both runs (same tree id), only the history differs." : "different in the two runs: each conflict is resolved separately, so merge resolved the clash once and rebase resolved it again for every replayed commit that touched the line."}
       </p>
       <div className="grid gap-3 text-xs sm:grid-cols-2">
-        <div className="rounded-lg border border-surface-border p-3"><h4 className="font-semibold text-ink">Merge fits when</h4>
+        <div className="rounded border border-surface-border p-3"><h4 className="font-semibold text-ink">Merge fits when</h4>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-muted"><li>The branch is shared or already pushed: merge never rewrites existing commits.</li><li>You want the history to show that work happened on a branch and when it joined.</li><li>You want to resolve a conflict once, not per commit.</li></ul></div>
-        <div className="rounded-lg border border-surface-border p-3"><h4 className="font-semibold text-ink">Rebase fits when</h4>
+        <div className="rounded border border-surface-border p-3"><h4 className="font-semibold text-ink">Rebase fits when</h4>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-muted"><li>The branch is private and unpublished, and you want it to start from the latest main.</li><li>You want a linear history that is easy to read and bisect.</li><li>You are tidying your own commits before review.</li></ul></div>
       </div>
-      <div role="note" className="rounded-lg border border-danger/50 bg-danger-dim p-3 text-xs text-ink">
+      <div role="note" className="rounded border border-danger/50 bg-danger-dim p-3 text-xs text-ink">
         <p className="font-semibold">Never rebase history that other people already have.</p>
         <p className="mt-0.5 text-ink-muted">Rebasing gives your commits new ids. A teammate who still has the old ones now holds commits that no longer match yours, and the next pull or push brings both versions back as duplicates. Rebase only commits that exist on your machine alone.</p>
       </div>
@@ -333,15 +333,15 @@ function ConflictFile({ path, text, onChange, onStage, repo }: { path: string; t
   const segs = parseConflicts(text);
   const problems = markerProblems(text);
   return (
-    <section aria-label={`Conflicted file ${path}`} className="space-y-2 rounded-xl border border-surface-border bg-surface-raised p-3">
+    <section aria-label={`Conflicted file ${path}`} className="space-y-2 rounded border border-surface-border bg-surface-raised p-3">
       <h3 className="font-mono text-sm font-semibold text-ink">{path}</h3>
-      <div className="rounded-lg border border-surface-border bg-surface p-2 font-mono text-xs">
+      <div className="rounded border border-surface-border bg-surface p-2 font-mono text-xs">
         {segs.length === 0 && <p className="text-ink-faint">(empty file)</p>}
         {segs.map((s, i) => s.kind === "text" ? (
           <pre key={i} className="whitespace-pre-wrap break-words text-ink">{s.lines.join("\n")}</pre>
         ) : (
-          <div key={i} className="my-1.5 space-y-1 rounded-md border border-warn/50 p-1.5">
-            <div className="rounded bg-accent-dim p-1"><p className="text-[10px] font-semibold uppercase text-accent">Ours (current branch, {s.oursLabel || "HEAD"})</p><pre className="whitespace-pre-wrap break-words text-ink">{s.ours.join("\n") || "(nothing)"}</pre></div>
+          <div key={i} className="my-1.5 space-y-1 rounded border border-warn/50 p-1.5">
+            <div className="rounded bg-surface-soft p-1"><p className="font-mono text-[10px] font-semibold uppercase text-ink">Ours (current branch, {s.oursLabel || "HEAD"})</p><pre className="whitespace-pre-wrap break-words text-ink">{s.ours.join("\n") || "(nothing)"}</pre></div>
             <div className="rounded bg-secondary-dim p-1"><p className="text-[10px] font-semibold uppercase text-secondary">Theirs ({s.theirsLabel || "other side"})</p><pre className="whitespace-pre-wrap break-words text-ink">{s.theirs.join("\n") || "(nothing)"}</pre></div>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Resolve conflict ${s.index + 1}`}>
               {(["ours", "theirs", "both"] as Choice[]).map((c) => <button key={c} type="button" className={btn} onClick={() => onChange(resolveBlock(text, s.index, c))}>{c === "ours" ? "Keep ours" : c === "theirs" ? "Keep theirs" : "Keep both"}</button>)}
@@ -350,7 +350,7 @@ function ConflictFile({ path, text, onChange, onStage, repo }: { path: string; t
         ))}
       </div>
       <label className="block text-xs text-ink-muted">Or edit the file text yourself (delete the marker lines)
-        <textarea value={text} onChange={(e) => onChange(e.target.value)} rows={Math.min(12, Math.max(4, text.split("\n").length + 1))} spellCheck={false} className="mt-0.5 w-full rounded-md border border-surface-border bg-surface px-1.5 py-1 font-mono text-xs text-ink" />
+        <textarea value={text} onChange={(e) => onChange(e.target.value)} rows={Math.min(12, Math.max(4, text.split("\n").length + 1))} spellCheck={false} className="mt-0.5 w-full rounded border border-surface-border bg-surface px-1.5 py-1 font-mono text-xs text-ink" />
       </label>
       <p role="status" aria-live="polite" className={`text-xs ${problems.length ? "text-danger" : "text-success"}`}>
         {problems.length ? `${problems.length} conflict marker line${problems.length === 1 ? "" : "s"} still in the file: ${problems.slice(0, 3).map((p) => `line ${p.line} (${p.text.slice(0, 12)})`).join(", ")}. Remove them first.` : "No conflict markers remain. The file is ready to be staged."}
@@ -383,20 +383,20 @@ function ConflictLab() {
     <div className="space-y-3">
       <p className="text-sm text-ink-muted">Two branches changed the same line of <code>settings.txt</code>. Resolve it as you would in an editor, then let Git finish. <ProvenanceBadge p="simulated" /></p>
       <div role="group" aria-label="Conflict scenario" className="flex flex-wrap gap-1.5">
-        {(["merge", "rebase"] as ConflictKind[]).map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-full px-2.5 py-1 text-xs font-medium ${kind === k ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{k === "merge" ? "Merge conflict" : "Rebase conflict"}</button>)}
+        {(["merge", "rebase"] as ConflictKind[]).map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded px-2.5 py-1 text-xs font-medium ${kind === k ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{k === "merge" ? "Merge conflict" : "Rebase conflict"}</button>)}
         <button type="button" className={btn} onClick={() => { setState({ repo: initial.repo, log: initial.cmds }); setDrafts({}); }}>Start over</button>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="min-w-0 space-y-3">
-          <p className="rounded-lg border border-surface-border bg-surface-soft p-2 text-sm text-ink" role="status" aria-live="polite" data-testid="conflict-context">{contextLine} {unmerged.length ? `${unmerged.length} file${unmerged.length === 1 ? "" : "s"} still need${unmerged.length === 1 ? "s" : ""} a decision.` : op ? "All files are staged. Finish the operation." : ""}</p>
+          <p className="rounded border border-surface-border bg-surface-soft p-2 text-sm text-ink" role="status" aria-live="polite" data-testid="conflict-context">{contextLine} {unmerged.length ? `${unmerged.length} file${unmerged.length === 1 ? "" : "s"} still need${unmerged.length === 1 ? "s" : ""} a decision.` : op ? "All files are staged. Finish the operation." : ""}</p>
           {unmerged.map((p) => <ConflictFile key={`${op?.kind === "rebase" ? op.current : "m"}:${p}`} path={p} repo={repo} text={drafts[p] ?? repo.work[p] ?? ""} onChange={(t) => setDrafts((d) => ({ ...d, [p]: t }))} onStage={() => stage(p)} />)}
           {op && unmerged.length === 0 && <button type="button" className={primaryBtn} onClick={() => exec(finish)}>{op.kind === "rebase" ? "Continue the rebase (git rebase --continue)" : "Complete the merge (git commit)"}</button>}
           {op && <button type="button" className={btn} onClick={() => exec(op.kind === "rebase" ? "git rebase --abort" : "git merge --abort")}>Abort and go back ({op.kind === "rebase" ? "git rebase --abort" : "git merge --abort"})</button>}
-          {!op && <p className="rounded-lg border border-success/50 bg-success-dim p-2 text-sm text-ink" role="status">The {log.some((f) => f.cmd.includes("abort")) ? "operation was aborted: the repository is back where it started" : "conflict is resolved and Git finished the operation"}. <code className="font-mono text-xs">settings.txt</code> now reads: <span className="font-mono text-xs">{(repo.work["settings.txt"] ?? "").trim().split("\n").join(" / ")}</span></p>}
+          {!op && <p className="rounded border border-success/50 bg-success-dim p-2 text-sm text-ink" role="status">The {log.some((f) => f.cmd.includes("abort")) ? "operation was aborted: the repository is back where it started" : "conflict is resolved and Git finished the operation"}. <code className="font-mono text-xs">settings.txt</code> now reads: <span className="font-mono text-xs">{(repo.work["settings.txt"] ?? "").trim().split("\n").join(" / ")}</span></p>}
         </div>
         <div className="min-w-0 space-y-3">
           <GitGraph repo={repo} label="during conflict resolution" />
-          <div role="log" aria-label="Commands run" className="max-h-56 overflow-auto rounded-lg border border-surface-border bg-surface p-2 font-mono text-xs">
+          <div role="log" aria-label="Commands run" className="max-h-56 overflow-auto rounded border border-surface-border bg-surface p-2 font-mono text-xs">
             {log.map((f, i) => <div key={i}><p className={f.ok ? "text-ink" : "text-warn"}><span className="text-ink-faint">$</span> {f.cmd}</p>{f.output && <pre className="whitespace-pre-wrap break-words text-ink-muted">{f.output}</pre>}</div>)}
           </div>
         </div>
@@ -426,7 +426,7 @@ export function GitLab({ preset }: { preset?: string }) {
       <div role="tablist" aria-label="Git lab sections" className="flex flex-wrap gap-1.5">
         {TABS.map(([id, label]) => (
           <button key={id} id={`git-tab-${id}`} role="tab" type="button" aria-selected={tab === id} aria-controls={`git-panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={onTabKey}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${tab === id ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>
+            className={`rounded px-3 py-1 text-xs font-semibold ${tab === id ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{label}</button>
         ))}
       </div>
       <div role="tabpanel" id={`git-panel-${tab}`} aria-labelledby={`git-tab-${tab}`}>

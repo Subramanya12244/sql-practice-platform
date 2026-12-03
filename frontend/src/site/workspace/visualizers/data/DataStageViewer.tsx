@@ -11,7 +11,7 @@ import { PandasBeatView } from "../../../components/visual/PandasBeatView";
 import { NumpyBeatView } from "../../../components/visual/NumpyBeatView";
 import type { VisualizerProps } from "../../types";
 
-const box = "rounded-xl border border-surface-border bg-surface-raised p-3";
+const box = "rounded border border-surface-border bg-surface-raised p-3";
 const h = "mb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint";
 
 function GroupBlocks({ snap, reducedMotion }: { snap: DataSnap; reducedMotion: boolean }) {
@@ -20,7 +20,7 @@ function GroupBlocks({ snap, reducedMotion }: { snap: DataSnap; reducedMotion: b
       <p className="text-xs text-ink-muted">{snap.ngroups} group{snap.ngroups === 1 ? "" : "s"} by {snap.by?.join(", ") || "the key"}{snap.srcRows != null ? ` from ${snap.srcRows} rows` : ""}. Showing {snap.groups?.length ?? 0}.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {(snap.groups ?? []).map((g, i) => (
-          <div key={i} className="min-w-0 rounded-lg border border-surface-border p-2">
+          <div key={i} className="min-w-0 rounded border border-surface-border p-2">
             <p className="mb-1 text-xs font-semibold text-ink">group {g.key} <span className="font-normal text-ink-faint">· {g.size} row{g.size === 1 ? "" : "s"}</span></p>
             <DataFrameView snap={g.snap} reducedMotion={reducedMotion} />
           </div>
@@ -85,7 +85,7 @@ function StageBody({ st, an, reducedMotion, explain = true }: { st: DataStage; a
         {st.kind !== "change" && st.code !== st.expr && <p className="mt-1 text-[11px] text-ink-faint">This step: <code>{st.code}</code></p>}
         {st.stmt !== st.expr && <p className="mt-0.5 text-[11px] text-ink-faint">Statement: <code>{st.stmt}</code></p>}
       </div>
-      {st.error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger"><span className="font-semibold">{st.error.type}: </span>{st.error.msg}</p>}
+      {st.error && <p role="alert" className="rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger"><span className="font-semibold">{st.error.type}: </span>{st.error.msg}</p>}
       {explain && <p className="text-sm text-ink" data-explanation>{an.explanation}</p>}
       <Facts st={st} an={an} />
       {an.nd?.broadcast && <div className={box}><p className={h}>Broadcasting</p><BroadcastView table={an.nd.broadcast} names={names} errorText={st.error?.msg} check={crossCheckBroadcast(an.nd.broadcast, st.error ? { errorText: st.error.msg } : { resultShape: st.output?.shape })} /></div>}
@@ -171,7 +171,7 @@ export function DataStageViewer({ model, step, onStepChange, reducedMotion, host
       )}
       {data.seeds.seeds.length > 0 && <p className="text-xs text-ink-muted">Random numbers are seeded with {data.seeds.seeds.join(", ")}, so every run gives the same values.</p>}
       {data.seeds.unseeded && <p role="note" className="text-xs text-warn">Random numbers are used without a seed: the values change on every run. Use <code>np.random.seed(42)</code> or <code>np.random.default_rng(42)</code> for repeatable output.</p>}
-      {!data.ok && data.error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">The program stopped with {data.error.type}{data.error.line ? ` on line ${data.error.line}` : ""}: {data.error.msg}</p>}
+      {!data.ok && data.error && <p role="alert" className="rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">The program stopped with {data.error.type}{data.error.line ? ` on line ${data.error.line}` : ""}: {data.error.msg}</p>}
       {data.stdout && <details className="text-xs"><summary className="cursor-pointer text-ink-muted">Program output</summary><pre className="mt-1 overflow-x-auto rounded bg-surface-soft p-2 text-ink">{data.stdout}</pre></details>}
       {!data.consistent && <p role="alert" className="text-xs text-danger">A derived number disagreed with the real result: {data.failedChecks.join(" | ")}</p>}
       {data.notes.length > 0 && <ul className="list-inside list-disc text-[11px] text-ink-faint">{data.notes.map((n) => <li key={n}>{n}</li>)}</ul>}

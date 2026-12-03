@@ -12,7 +12,7 @@ export function PlainEditor({ value, onChange, onRun, label, rows = 12 }: { valu
   };
   return (
     <textarea aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} rows={rows} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-      className="block w-full resize-y rounded-lg border border-surface-border bg-surface p-3 font-mono text-[13px] leading-relaxed text-ink focus-visible:outline-2" />
+      className="block w-full resize-y rounded border border-surface-border bg-surface p-3 font-mono text-[13px] leading-relaxed text-ink focus-visible:outline-2" />
   );
 }
 

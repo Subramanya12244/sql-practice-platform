@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, Circle, FlaskConical, Loader2, Timer, Trophy, XCircle } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
-import { Badge, Button, Card, Container, Difficulty, PageHeader, SegmentedProgress, Skeleton, StatCard } from "../components/ui";
+import { Badge, Button, Card, Container, Difficulty, PageHeader, SegmentedProgress, Skeleton } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { Seo } from "../lib/seo";
 import { completeExercise, useProgress } from "../lib/progress";
 import { loadExercise, type PyExercise } from "../lib/pyExercises";
@@ -89,7 +90,7 @@ export function PythonAssessmentPage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Card pad="md" as="section" aria-label="Start an assessment">
             <label className="flex items-center gap-2 text-sm text-ink">Time limit
-              <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-ink">
+              <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="rounded border border-surface-border bg-surface px-2 py-1.5 text-ink">
                 {[30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} minutes</option>)}
               </select>
             </label>
@@ -106,7 +107,7 @@ export function PythonAssessmentPage() {
           <Card pad="md" as="section" aria-label="Past assessments">
             {result && (
               <div className="mb-4 space-y-3">
-                <p className="flex items-center gap-2 font-semibold text-ink"><Trophy className="h-4 w-4 animate-pop text-accent" aria-hidden /> {result.solved} of {result.total} solved in {Math.round(result.usedSec / 60)} min</p>
+                <p className="flex items-center gap-2 font-semibold text-ink"><Trophy className="h-4 w-4 animate-pop text-ink-muted" aria-hidden /> {result.solved} of {result.total} solved in {Math.round(result.usedSec / 60)} min</p>
                 <div className="stagger grid grid-cols-3 gap-2">
                   <StatCard label="Score" value={`${Math.round((result.solved / Math.max(1, result.total)) * 100)}%`} />
                   <StatCard label="Time" value={`${Math.round(result.usedSec / 60)} min`} hint={`of ${result.durationMin}`} />
@@ -115,7 +116,7 @@ export function PythonAssessmentPage() {
                 <ul className="space-y-1 text-sm">
                   {result.problems.map((p) => { const e = title(p.slug); return (
                     <li key={p.slug} className="flex items-center gap-2">{p.passed ? <CheckCircle2 className="h-4 w-4 text-success" aria-label="Passed" /> : <XCircle className="h-4 w-4 text-danger" aria-label="Not passed" />}
-                      <Link to={`/practice/python/${p.slug}`} className="truncate text-ink hover:text-accent">{e ? `${e.code} ${e.title}` : p.slug}</Link>
+                      <Link to={`/practice/python/${p.slug}`} className="truncate text-ink hover:text-ink">{e ? `${e.code} ${e.title}` : p.slug}</Link>
                       <Badge tone={p.passed ? "success" : "danger"} className="ml-auto shrink-0">{p.passed ? "Passed" : "Not passed"}</Badge><span className="shrink-0 text-xs text-ink-faint">{p.checks} check{p.checks === 1 ? "" : "s"}</span>
                       {p.log && p.log.length > 0 && <ProblemLog log={p.log} />}</li>
                   ); })}
@@ -178,7 +179,7 @@ function Running({ active, left, onUpdate, onFinish }: { active: Active; left: n
   const body = ex ? splitHints(ex.body).body.replace(/\n## Why it matters[\s\S]*$/, "") : "";
   return (
     <div className="space-y-4">
-      <div className="sticky top-16 z-10 space-y-3 rounded-card border border-surface-border bg-surface-raised p-3 shadow-panel">
+      <div className="sticky top-16 z-10 space-y-3 rounded-card border border-surface-border bg-surface-raised p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-semibold text-ink">Python assessment · <span className="font-normal text-ink-muted">Problem {i + 1} of {active.slugs.length}</span></span>
           <span className="text-xs text-ink-muted">{active.slugs.filter((s) => active.passed[s]).length} of {active.slugs.length} passed</span>
@@ -199,7 +200,7 @@ function Running({ active, left, onUpdate, onFinish }: { active: Active; left: n
       {!ex ? <Skeleton className="h-96" /> : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <article key={slug} className="min-w-0 animate-fade-in">
-            <div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-surface-soft px-2 py-0.5 font-mono text-xs text-ink-muted">{ex.code}</span><h2 className="font-display text-xl font-bold text-ink">{ex.title}</h2><Difficulty level={ex.difficulty} /></div>
+            <div className="flex flex-wrap items-center gap-2"><span className="rounded bg-surface-soft px-2 py-0.5 font-mono text-xs text-ink-muted">{ex.code}</span><h2 className="font-display text-xl font-bold text-ink">{ex.title}</h2><Difficulty level={ex.difficulty} /></div>
             <Markdown source={body} className="mt-3 text-sm" />
           </article>
           <div className="min-w-0 space-y-3">
@@ -214,7 +215,7 @@ function Running({ active, left, onUpdate, onFinish }: { active: Active; left: n
               </div>
             </Card>
             {msg && (
-              <div role="status" className={`rounded-lg px-3 py-2 text-sm ${msg.ok ? "bg-success-dim text-success" : msg.kind === "limit" ? "bg-warn-dim text-warn" : "bg-danger-dim text-danger"}`}>
+              <div role="status" className={`rounded px-3 py-2 text-sm ${msg.ok ? "bg-success-dim text-success" : msg.kind === "limit" ? "bg-warn-dim text-warn" : "bg-danger-dim text-danger"}`}>
                 <p className="font-medium">{msg.kind === "limit" ? "Resource limit: " : ""}{msg.text}</p>
                 {(msg.visible || msg.hidden) && (
                   <ul className="mt-1 space-y-0.5 text-xs" aria-label="Test results">
@@ -251,7 +252,7 @@ function AssessmentStatsRow({ history }: { history: AssessmentResult[] }) {
   return (
     <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4" aria-label="Assessment statistics">
       {[["Taken", String(st.taken)], ["Average score", `${st.averageScore}%`], ["Best score", `${st.bestScore}%`], ["Checks per solve", st.checksPerSolve != null ? String(st.checksPerSolve) : "—"]].map(([k, v]) => (
-        <div key={k} className="rounded-lg bg-surface-overlay px-2 py-1.5"><dt className="text-ink-faint">{k}</dt><dd className="font-semibold tabular-nums text-ink">{v}</dd></div>
+        <div key={k} className="rounded bg-surface-overlay px-2 py-1.5"><dt className="text-ink-faint">{k}</dt><dd className="font-semibold tabular-nums text-ink">{v}</dd></div>
       ))}
     </dl>
   );

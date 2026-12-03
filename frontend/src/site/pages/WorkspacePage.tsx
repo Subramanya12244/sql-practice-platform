@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Container, PageHeader } from "../components/ui";
+import { RowCount } from "../components/ledger";
 import { Seo } from "../lib/seo";
 import { EmbeddedExercise } from "../workspace";
 import { exerciseWorkspaceDomain, WORKSPACE_EXERCISES, type WorkspaceDomain } from "../lib/visual/dailyVisual";
@@ -51,15 +52,23 @@ export function WorkspacePage() {
       ) : (
         <>
           <PageHeader eyebrow="Practice" title="Exercise workspace" intro="One place to read the problem, write code, run it, see what happens inside, and check your answer. Open any exercise from its page with Open in workspace, or start with one of these." />
-          <ul className="grid gap-3 pb-10 sm:grid-cols-2" aria-label="Starter exercises">
-            {starters.map((s) => (
-              <li key={s.id} className="rounded-xl border border-surface-border bg-surface-raised p-4">
-                <Link to={workspaceUrl(s.id)} className="font-semibold text-accent hover:underline">{s.label}</Link>
-                <p className="mt-1 text-sm text-ink-muted">{s.note}</p>
-                <p className="mt-1 text-xs text-ink-faint">{DOMAIN_LABEL[s.id.startsWith("sql:") ? "sql" : s.id.startsWith("py:") ? "python" : (exerciseWorkspaceDomain(s.id.slice(6, 10), s.id.slice(11)) ?? "python")]}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="pb-10">
+            <ul className="rule-heavy" aria-label="Starter exercises">
+              {starters.map((s) => {
+                const domain = DOMAIN_LABEL[s.id.startsWith("sql:") ? "sql" : s.id.startsWith("py:") ? "python" : (exerciseWorkspaceDomain(s.id.slice(6, 10), s.id.slice(11)) ?? "python")];
+                return (
+                  <li key={s.id} className="rule-b-row grid items-baseline gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_6rem]">
+                    <div className="min-w-0">
+                      <Link to={workspaceUrl(s.id)} className="font-semibold text-ink underline decoration-ink-faint underline-offset-4 hover:decoration-ink">{s.label}</Link>
+                      <p className="mt-1 text-sm text-ink-muted">{s.note}</p>
+                    </div>
+                    <p className="font-mono text-xs uppercase tracking-wider text-ink-faint sm:text-right">{domain}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            <RowCount count={starters.length} noun="starter" className="mt-3" />
+          </div>
         </>
       )}
     </Container>

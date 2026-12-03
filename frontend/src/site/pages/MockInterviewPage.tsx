@@ -4,7 +4,8 @@ import { CheckCircle2, Circle, Clock, Flag, Timer, XCircle } from "lucide-react"
 import { usePage } from "../SiteApp";
 import { InlineMarkdown, Markdown } from "../components/Markdown";
 import { SchemaPanel } from "../components/SchemaPanel";
-import { Badge, Button, Card, Container, Difficulty, PageHeader, RadioCard, SegmentedProgress, Skeleton, StatCard } from "../components/ui";
+import { Badge, Button, Card, Container, Difficulty, PageHeader, RadioCard, SegmentedProgress, Skeleton } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { loadQuestion } from "../lib/data";
 import { getProgress, recordMock, useProgress } from "../lib/progress";
@@ -184,7 +185,7 @@ function MockRunner({ session, onChange }: { session: MockSession; onChange: (s:
 
   return (
     <div className="pt-6">
-      <div className="sticky top-14 z-30 -mx-4 flex flex-wrap items-center gap-3 border-b border-surface-border bg-surface/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-card sm:border">
+      <div className="sticky top-14 z-30 -mx-4 flex flex-wrap items-center gap-3 border-b border-surface-border bg-surface/95 px-4 py-3 sm:mx-0 sm:rounded-card sm:border">
         <span role="timer" aria-live="off" aria-label={`${Math.floor(left / 60)} minutes left`}>
           <Badge tone={left < 300 ? "warn" : "neutral"} className="px-3 py-1 font-mono text-base font-bold"><Clock className="h-4 w-4" aria-hidden /> {formatClock(left)}</Badge>
         </span>
@@ -194,7 +195,7 @@ function MockRunner({ session, onChange }: { session: MockSession; onChange: (s:
             const Icon = r?.correct ? CheckCircle2 : r?.attempts ? XCircle : Circle;
             return (
               <button key={s} type="button" onClick={() => go(i)} aria-current={i === session.current ? "step" : undefined}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm ${i === session.current ? "bg-accent-dim font-semibold text-accent" : "text-ink-muted hover:bg-hover/5"}`}>
+                className={`inline-flex items-center gap-1 rounded px-2.5 py-1.5 text-sm ${i === session.current ? "bg-surface-soft font-semibold text-ink" : "text-ink-muted hover:bg-hover/5"}`}>
                 <Icon className={`h-3.5 w-3.5 ${r?.correct ? "text-success" : r?.attempts ? "text-warn" : ""}`} aria-hidden /> {i + 1}
               </button>
             );
@@ -216,7 +217,7 @@ function MockRunner({ session, onChange }: { session: MockSession; onChange: (s:
             <div className="mt-2"><Difficulty level={q.difficulty} /></div>
             <Markdown source={q.problem} className="mt-4" />
             {q.objective && (
-              <p className="mt-4 rounded-lg border-l-4 border-accent bg-accent-dim px-4 py-3 text-sm text-ink">
+              <p className="mt-4 rounded border-l-4 border-ink bg-surface-soft px-4 py-3 text-sm text-ink">
                 <strong>Task:</strong> <InlineMarkdown source={q.objective} />
               </p>
             )}
@@ -230,9 +231,9 @@ function MockRunner({ session, onChange }: { session: MockSession; onChange: (s:
             <div className="mt-3 flex justify-between text-sm">
               <button type="button" disabled={session.current === 0} onClick={() => go(session.current - 1)} className="text-ink-muted hover:text-ink disabled:opacity-40">← Previous</button>
               {session.current < session.slugs.length - 1 ? (
-                <button type="button" onClick={() => go(session.current + 1)} className="font-medium text-accent hover:underline">Next question →</button>
+                <button type="button" onClick={() => go(session.current + 1)} className="font-medium text-ink underline underline-offset-2">Next question →</button>
               ) : (
-                <button type="button" onClick={() => finish(session)} className="font-medium text-accent hover:underline">Finish interview</button>
+                <button type="button" onClick={() => finish(session)} className="font-medium text-ink underline underline-offset-2">Finish interview</button>
               )}
             </div>
           </div>
@@ -262,7 +263,7 @@ function MockSummary({ session, onAgain }: { session: MockSession; onAgain: () =
             <li key={slug} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
               {r?.correct ? <CheckCircle2 className="h-4 w-4 text-success" aria-label="Solved" /> : <XCircle className="h-4 w-4 text-danger" aria-label="Not solved" />}
               <span className="text-ink-faint">{i + 1}.</span>
-              <Link to={`/questions/${slug}`} className="font-medium text-ink hover:text-accent">{meta?.title ?? slug}</Link>
+              <Link to={`/questions/${slug}`} className="font-medium text-ink hover:text-ink">{meta?.title ?? slug}</Link>
               {meta && <Difficulty level={meta.difficulty} />}
               <Badge tone={r?.correct ? "success" : "danger"}>{r?.correct ? "Solved" : "Not solved"}</Badge>
               <span className="ml-auto text-ink-faint">
@@ -313,23 +314,23 @@ function ReportSections({ session }: { session: MockSession }) {
           <h2 className="font-display text-lg font-bold text-ink">What to revise</h2>
           <ul className="mt-2 space-y-2 text-sm">
             {r.revision.map((a) => (
-              <li key={a.topic} className="rounded-lg border border-surface-border p-3">
+              <li key={a.topic} className="rounded border border-surface-border p-3">
                 <p className="font-medium text-ink">{a.label}</p>
-                <p className="text-ink-muted">Not solved: {a.missed.map((m, i) => <span key={m.slug}>{i ? ", " : ""}<Link to={`/questions/${m.slug}`} className="text-accent hover:underline">{m.title}</Link></span>)}</p>
-                <p className="mt-1 text-xs"><Link to={`/topics/${a.topic}`} className="text-accent hover:underline">Practise {a.label}</Link></p>
+                <p className="text-ink-muted">Not solved: {a.missed.map((m, i) => <span key={m.slug}>{i ? ", " : ""}<Link to={`/questions/${m.slug}`} className="text-ink hover:underline">{m.title}</Link></span>)}</p>
+                <p className="mt-1 text-xs"><Link to={`/topics/${a.topic}`} className="text-ink hover:underline">Practise {a.label}</Link></p>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-ink-muted">Missed questions are added to your <Link to="/mistakes" className="text-accent hover:underline">mistake notebook</Link> and come back in the <Link to="/review" className="text-accent hover:underline">review queue</Link> tomorrow.</p>
+          <p className="mt-2 text-xs text-ink-muted">Missed questions are added to your <Link to="/mistakes" className="text-ink hover:underline">mistake notebook</Link> and come back in the <Link to="/review" className="text-ink hover:underline">review queue</Link> tomorrow.</p>
         </section>
       )}
 
       {r.quality.length > 0 && (
         <section aria-label="Query quality notes">
-          <h2 className="font-display text-lg font-bold text-ink">Notes on your queries <span className="ml-1 rounded-full bg-warn-dim px-2 py-0.5 text-[11px] font-semibold text-warn">Heuristic</span></h2>
+          <h2 className="font-display text-lg font-bold text-ink">Notes on your queries <span className="ml-1 rounded bg-warn-dim px-2 py-0.5 text-[11px] font-semibold text-warn">Heuristic</span></h2>
           <p className="mt-1 text-xs text-ink-muted">Rules applied to the text of your last query for each question. They never change your score, and a rule can be wrong for your case.</p>
           <ul className="mt-2 space-y-2 text-sm">
-            {r.quality.map((n, i) => <li key={i} className="rounded-lg border border-surface-border p-3"><span className="font-medium text-ink">{n.question}.</span> <span className="text-ink-muted">{n.text}</span></li>)}
+            {r.quality.map((n, i) => <li key={i} className="rounded border border-surface-border p-3"><span className="font-medium text-ink">{n.question}.</span> <span className="text-ink-muted">{n.text}</span></li>)}
           </ul>
         </section>
       )}

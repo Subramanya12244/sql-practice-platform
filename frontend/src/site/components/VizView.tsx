@@ -17,20 +17,20 @@ import { buildGraphs, type GraphResult } from "../lib/queryGraph";
 const QueryDiagrams = lazy(() => import("./QueryDiagram"));
 
 const CLAUSE_COLOR: Record<string, string> = {
-  from: "bg-sky-500/15", where: "bg-amber-500/20", "group by": "bg-emerald-500/15", having: "bg-rose-500/15",
-  window: "bg-violet-500/15", select: "bg-indigo-500/15", distinct: "bg-indigo-500/15", "order by": "bg-teal-500/15", limit: "bg-slate-500/15",
+  from: "bg-secondary-dim", where: "bg-warn-dim", "group by": "bg-success-dim", having: "bg-danger-dim",
+  window: "bg-info-dim", select: "bg-surface-soft", distinct: "bg-surface-soft", "order by": "bg-info-dim", limit: "bg-surface-soft",
 };
 
 type Source = Provenance | "plan" | "estimated";
 const BADGE: Record<Source, { label: string; title: string; cls: string }> = {
   executed: { label: "Executed", title: "Real rows from running a valid query built only from your own clauses. Shows what this logical stage produces, not how PostgreSQL physically ran your query.", cls: "bg-success-dim text-success" },
-  parsed: { label: "Parsed", title: "Derived from the query text only; nothing was run for this.", cls: "bg-accent-dim text-accent" },
+  parsed: { label: "Parsed", title: "Derived from the query text only; nothing was run for this.", cls: "bg-surface-soft text-ink" },
   plan: { label: "Plan · EXPLAIN", title: "PostgreSQL's chosen execution plan for your query.", cls: "bg-warn-dim text-warn" },
   estimated: { label: "Estimated", title: "Row counts and costs are the planner's estimates, not measurements.", cls: "bg-surface-soft text-ink-muted" },
 };
 export function SourceBadge({ s }: { s: Source }) {
   const b = BADGE[s];
-  return <span title={b.title} className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${b.cls}`}>{b.label}</span>;
+  return <span title={b.title} className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${b.cls}`}>{b.label}</span>;
 }
 
 function clauseRange(v: Visualization, stage: Stage): [number, number] | undefined {
@@ -40,9 +40,9 @@ function clauseRange(v: Visualization, stage: Stage): [number, number] | undefin
 }
 
 export function HighlightedSql({ sql, range, clause }: { sql: string; range?: [number, number]; clause?: string }) {
-  if (!range) return <pre className="overflow-x-auto rounded-lg bg-surface-soft p-3 font-mono text-xs text-ink">{sql}</pre>;
+  if (!range) return <pre className="overflow-x-auto rounded bg-surface-soft p-3 font-mono text-xs text-ink">{sql}</pre>;
   return (
-    <pre className="overflow-x-auto rounded-lg bg-surface-soft p-3 font-mono text-xs text-ink-muted">
+    <pre className="overflow-x-auto rounded bg-surface-soft p-3 font-mono text-xs text-ink-muted">
       {sql.slice(0, range[0])}
       <mark className={`rounded px-0.5 text-ink ${CLAUSE_COLOR[clause ?? ""] ?? "bg-accent-dim"}`}>{sql.slice(range[0], range[1])}</mark>
       {sql.slice(range[1])}
@@ -64,8 +64,8 @@ export function StageView({ s }: { s: Stage }) {
       const dropPct = Math.round((dropped / inCount) * 100);
       const retainPct = 100 - dropPct;
       transformIndicator = (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs">
-          <span className="font-semibold text-amber-700 dark:text-amber-300">
+        <div className="flex flex-wrap items-center gap-2 rounded border border-warn/50 bg-warn-dim px-3 py-2 text-xs">
+          <span className="font-semibold text-warn">
             {dropPct}% filtered out
           </span>
           <span className="text-ink-muted">
@@ -77,8 +77,8 @@ export function StageView({ s }: { s: Stage }) {
       const added = outCount - inCount;
       const mult = (outCount / inCount).toFixed(1);
       transformIndicator = (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-accent/25 bg-accent-dim px-3 py-2 text-xs">
-          <span className="font-semibold text-accent">
+        <div className="flex flex-wrap items-center gap-2 rounded border border-ink/25 bg-accent-dim px-3 py-2 text-xs">
+          <span className="font-semibold text-ink">
             +{added.toLocaleString()} rows added
           </span>
           <span className="text-ink-muted">
@@ -88,7 +88,7 @@ export function StageView({ s }: { s: Stage }) {
       );
     } else {
       transformIndicator = (
-        <div className="flex items-center gap-2 rounded-lg border border-surface-border bg-surface-soft px-3 py-2 text-xs text-ink-muted">
+        <div className="flex items-center gap-2 rounded border border-surface-border bg-surface-soft px-3 py-2 text-xs text-ink-muted">
           <span className="font-medium text-ink">100% rows retained</span>
           <span>(all {outCount.toLocaleString()} rows pass to next stage)</span>
         </div>
@@ -102,8 +102,8 @@ export function StageView({ s }: { s: Stage }) {
       {(hasIn || hasOut) && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            {hasIn && <span className="rounded-lg bg-surface-soft px-2.5 py-1">in: <strong>{inCount.toLocaleString()}</strong> rows</span>}
-            {hasOut && <span className="rounded-lg bg-accent-dim px-2.5 py-1 text-accent">out: <strong>{outCount.toLocaleString()}</strong> rows</span>}
+            {hasIn && <span className="rounded bg-surface-soft px-2.5 py-1">in: <strong>{inCount.toLocaleString()}</strong> rows</span>}
+            {hasOut && <span className="rounded bg-accent-dim px-2.5 py-1 text-accent-muted">out: <strong>{outCount.toLocaleString()}</strong> rows</span>}
           </div>
           {transformIndicator}
         </div>
@@ -123,7 +123,7 @@ export function StageView({ s }: { s: Stage }) {
                 {j.on ? <span className="font-normal text-ink-muted"> ON {j.on}</span> : null}
               </p>
               {j.matchedPairs !== undefined && (
-                <span className="rounded-full bg-surface-soft px-2 py-0.5 text-xs font-mono text-ink">
+                <span className="rounded bg-surface-soft px-2 py-0.5 text-xs font-mono text-ink">
                   {j.matchedPairs.toLocaleString()} matched pairs
                 </span>
               )}
@@ -138,7 +138,7 @@ export function StageView({ s }: { s: Stage }) {
                   ["Unmatched left", j.unmatchedLeft],
                   ["Unmatched right", j.unmatchedRight],
                 ].map(([k, val]) => (
-                  <div key={String(k)} className="rounded-lg bg-surface-soft p-2">
+                  <div key={String(k)} className="rounded bg-surface-soft p-2">
                     <p className="text-[11px] text-ink-faint">{k}</p>
                     <p className="font-mono text-ink">{typeof val === "number" ? val.toLocaleString() : (val ?? "—")}</p>
                   </div>
@@ -147,19 +147,19 @@ export function StageView({ s }: { s: Stage }) {
             )}
 
             {hasFanOut && (
-              <p className="rounded-md border border-accent/20 bg-accent-dim/40 px-2.5 py-1.5 text-xs text-ink">
+              <p className="rounded border border-ink/20 bg-accent-dim/40 px-2.5 py-1.5 text-xs text-ink">
                 <strong>Fan-out detected:</strong> Matching pairs ({j.matchedPairs?.toLocaleString()}) exceed left input rows ({j.leftRows?.toLocaleString()}). One or more left rows matched multiple right rows.
               </p>
             )}
 
             {hasLeftUnmatched && (
-              <p className={`rounded-md border px-2.5 py-1.5 text-xs ${isLeftJoin ? "border-surface-border bg-surface-soft text-ink-muted" : "border-amber-500/25 bg-amber-500/10 text-amber-900 dark:text-amber-200"}`}>
+              <p className={`rounded border px-2.5 py-1.5 text-xs ${isLeftJoin ? "border-surface-border bg-surface-soft text-ink-muted" : "border-warn/50 bg-warn-dim text-ink"}`}>
                 <strong>Unmatched left rows:</strong> {j.unmatchedLeft?.toLocaleString()} rows had no matching key in {j.right}. {isLeftJoin ? "Preserved with NULL right columns because this is a LEFT JOIN." : "Dropped from the result set because this is an INNER JOIN."}
               </p>
             )}
 
             {hasRightUnmatched && (
-              <p className={`rounded-md border px-2.5 py-1.5 text-xs ${isRightJoin ? "border-surface-border bg-surface-soft text-ink-muted" : "border-surface-border bg-surface-soft text-ink-muted"}`}>
+              <p className={`rounded border px-2.5 py-1.5 text-xs ${isRightJoin ? "border-surface-border bg-surface-soft text-ink-muted" : "border-surface-border bg-surface-soft text-ink-muted"}`}>
                 <strong>Unmatched right rows:</strong> {j.unmatchedRight?.toLocaleString()} rows in {j.right} had no matching left key. {isRightJoin ? "Preserved with NULL left columns." : "Dropped from the result set."}
               </p>
             )}
@@ -309,14 +309,14 @@ export function VizView({ sql, dataset = "northwind", onDone, onClause }: {
   return (
     <div className="space-y-4">
       {v.volatile && (
-        <p className="rounded-lg border border-warn/30 bg-warn-dim px-3 py-2 text-xs text-ink">
+        <p className="rounded border border-warn/30 bg-warn-dim px-3 py-2 text-xs text-ink">
           Your query uses {v.volatile.join(", ")}, which return different values on each run. Intermediate rows aren't shown because re-running parts of the query wouldn't reproduce your result — the explanation and plan still apply.
         </p>
       )}
       <div role="tablist" className="flex flex-wrap gap-2 text-sm">
         {([["logical", "Logical steps"], ["flow", "Flow diagram"], ["rel", "Relationships"], ["structure", "Structure"], ["plan", "Execution plan"]] as const).map(([t, label]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t !== "logical") onClause?.(null); }}
-            className={`rounded-lg px-3 py-1.5 ${tab === t ? "bg-accent text-white" : "border border-surface-border text-ink-muted"}`}>
+            className={`rounded px-3 py-1.5 ${tab === t ? "bg-ink text-surface" : "border border-surface-border text-ink-muted"}`}>
             {label}
           </button>
         ))}
@@ -324,7 +324,7 @@ export function VizView({ sql, dataset = "northwind", onDone, onClause }: {
 
       {(tab === "flow" || tab === "rel") && (
         !graphs ? <p className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Parsing…</p>
-          : !graphs.ok ? <p role="status" className="rounded-lg border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink-muted">{graphs.reason}</p>
+          : !graphs.ok ? <p role="status" className="rounded border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink-muted">{graphs.reason}</p>
             : (
               <div className="space-y-2">
                 <p className="text-xs text-ink-faint">{tab === "flow" ? `${graphs.statement}. ${graphs.notes[0]} Click a box to highlight its clause.` : "Tables this query reads, with each join's type and columns. PK/FK markers come from the database catalog; dashed lines are foreign keys the query doesn't join on."}</p>
@@ -346,7 +346,7 @@ export function VizView({ sql, dataset = "northwind", onDone, onClause }: {
               {stages.map((x, i) => (
                 <li key={i} className="flex items-center gap-1">
                   <button type="button" onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${i === step ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>
+                    className={`rounded px-2.5 py-1 text-xs font-medium ${i === step ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>
                     {x.clause.toUpperCase()}
                   </button>
                   {i < stages.length - 1 && <span className="text-ink-faint" aria-hidden>→</span>}
@@ -385,7 +385,7 @@ export function VizView({ sql, dataset = "northwind", onDone, onClause }: {
           </p>
           {st.tables.length > 0 && <p className="text-ink-muted">Tables: {st.tables.map((t) => <code key={t.name + (t.alias ?? "")} className="mr-2 text-ink">{t.name}{t.alias ? ` ${t.alias}` : ""}</code>)}</p>}
           {st.joins.length > 0 && (
-            <ul className="space-y-1">{st.joins.map((j, i) => <li key={i}><span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-xs">{j.type}</span> <code>{j.table}</code>{j.on && <span className="text-ink-muted"> ON {j.on}</span>}</li>)}</ul>
+            <ul className="space-y-1">{st.joins.map((j, i) => <li key={i}><span className="rounded bg-secondary-dim px-1.5 py-0.5 font-mono text-xs">{j.type}</span> <code>{j.table}</code>{j.on && <span className="text-ink-muted"> ON {j.on}</span>}</li>)}</ul>
           )}
           {st.ctes.length > 0 && (
             <div>
@@ -408,7 +408,7 @@ export function VizView({ sql, dataset = "northwind", onDone, onClause }: {
               <ol className="mt-1 space-y-2">
                 {st.branches.map((b, i) => (
                   <li key={i}>
-                    {b.op && <p className="my-1 text-center font-mono text-xs font-bold text-accent">{b.op}</p>}
+                    {b.op && <p className="my-1 text-center font-mono text-xs font-bold text-ink">{b.op}</p>}
                     <pre className="overflow-x-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{b.sql}</pre>
                     {counts.branches[i] !== undefined && <p className="mt-0.5 text-xs text-ink-muted">{counts.branches[i]} rows <SourceBadge s="executed" /></p>}
                   </li>
@@ -425,9 +425,9 @@ export function VizView({ sql, dataset = "northwind", onDone, onClause }: {
 
       {tab === "plan" && (
         <div className="space-y-3 text-sm">
-          <p className="flex flex-wrap items-center gap-2 text-ink-muted"><SourceBadge s="plan" /> <SourceBadge s="estimated" /> How PostgreSQL chose to run your query on this data. Costs and row counts are estimates. <Link to="/notes/query-optimization" className="text-accent underline">Reading plans</Link></p>
+          <p className="flex flex-wrap items-center gap-2 text-ink-muted"><SourceBadge s="plan" /> <SourceBadge s="estimated" /> How PostgreSQL chose to run your query on this data. Costs and row counts are estimates. <Link to="/notes/query-optimization" className="text-ink underline">Reading plans</Link></p>
           {plan?.node ? <PlanTree plan={plan.node} /> : <p className="text-danger">{plan?.error}</p>}
-          <button type="button" onClick={runAnalyze} className="rounded-lg border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink">Run EXPLAIN ANALYZE (actual timings)</button>
+          <button type="button" onClick={runAnalyze} className="rounded border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink">Run EXPLAIN ANALYZE (actual timings)</button>
           {analyzed && (
             <div>
               <p className="mb-1 text-xs text-ink-faint">Actual run {analyzed.ms !== undefined && `· ${analyzed.ms} ms in this browser`} <SourceBadge s="executed" /></p>

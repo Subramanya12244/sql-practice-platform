@@ -10,7 +10,7 @@ function RailBase({ labels, titles, index, onSeek }: { labels: string[]; titles:
       {labels.map((label, i) => (
         <li key={i} className="vizc-rail-item">
           <button type="button" onClick={() => onSeek(i)} aria-current={i === index ? "step" : undefined} title={titles[i]} data-state={i < index ? "done" : i === index ? "active" : "todo"}
-            className={`vizc-step rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide ${i === index ? "bg-accent text-white" : i < index ? "bg-accent-dim text-ink" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>
+            className={`vizc-step rounded px-2.5 py-1 text-xs font-semibold tracking-wide ${i === index ? "chamfer chamfer-sm bg-ink text-surface" : i < index ? "bg-accent-dim text-ink" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>
             {label}
           </button>
           {i < labels.length - 1 && <span className="vizc-rail-arrow text-ink-faint" aria-hidden>→</span>}

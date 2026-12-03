@@ -8,7 +8,7 @@ import { Button, Skeleton, Tabs } from "../ui";
 import { HelpTooltip } from "../../help/HelpTooltip";
 
 const SchemaFlow = lazy(() => import("../SchemaFlow"));
-const INPUT = "rounded-lg border border-surface-border bg-surface px-2 py-1 text-sm text-ink";
+const INPUT = "rounded border border-surface-border bg-surface px-2 py-1 text-sm text-ink";
 type Tab = "design" | "exercises" | "indexes";
 
 function hash(s: string) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h).toString(36); }
@@ -76,7 +76,7 @@ function Designer({ schema, setSchema, exId, setExId }: { schema: Schema; setSch
             {docId && <button type="button" onClick={() => { deleteDoc("schema", docId); setSaved(listDocs("schema")); setDocId(undefined); }} className="text-xs text-ink-muted hover:text-danger">Delete</button>}
           </span>
         </div>
-        {exercise && <p className="rounded-lg bg-accent-dim px-3 py-2 text-sm text-ink"><strong>{exercise.title}.</strong> {exercise.prompt}</p>}
+        {exercise && <p className="rounded bg-accent-dim px-3 py-2 text-sm text-ink"><strong>{exercise.title}.</strong> {exercise.prompt}</p>}
 
         {schema.tables.map((t, i) => (
           <fieldset key={i} className="rounded-card border border-surface-border bg-surface-raised p-3">
@@ -100,7 +100,7 @@ function Designer({ schema, setSchema, exId, setExId }: { schema: Schema; setSch
                   </tr>))}</tbody>
               </table>
             </div>
-            <button type="button" onClick={() => setTable(i, (x) => ({ ...x, columns: [...x.columns, newColumn(`column_${x.columns.length + 1}`)] }))} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"><Plus className="h-3 w-3" aria-hidden /> Add column</button>
+            <button type="button" onClick={() => setTable(i, (x) => ({ ...x, columns: [...x.columns, newColumn(`column_${x.columns.length + 1}`)] }))} className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-ink underline underline-offset-2"><Plus className="h-3 w-3" aria-hidden /> Add column</button>
           </fieldset>
         ))}
         <Button variant="secondary" onClick={() => { setSchema({ tables: [...schema.tables, { name: `table_${schema.tables.length + 1}`, columns: [{ ...newColumn("id"), pk: true }], indexes: [] }] }); setCheck(null); }}><Plus className="h-4 w-4" aria-hidden /> Add table</Button>
@@ -109,7 +109,7 @@ function Designer({ schema, setSchema, exId, setExId }: { schema: Schema; setSch
         {exercise && (
           <div className="space-y-2">
             <Button onClick={() => setCheck(checkDesign(exercise, schema))}>Check my design</Button>
-            {check && <div role="status" className={`rounded-lg px-3 py-2 text-sm ${check.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{check.ok ? <><p className="font-medium"><CheckCircle2 className="mr-1 inline h-4 w-4" aria-hidden />That works.</p><p className="mt-1 text-ink">{exercise.explain}</p></> : <ul className="list-disc pl-4">{check.messages.map((m) => <li key={m}>{m}</li>)}</ul>}</div>}
+            {check && <div role="status" className={`rounded px-3 py-2 text-sm ${check.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{check.ok ? <><p className="font-medium"><CheckCircle2 className="mr-1 inline h-4 w-4" aria-hidden />That works.</p><p className="mt-1 text-ink">{exercise.explain}</p></> : <ul className="list-disc pl-4">{check.messages.map((m) => <li key={m}>{m}</li>)}</ul>}</div>}
           </div>
         )}
       </div>
@@ -121,7 +121,7 @@ function Designer({ schema, setSchema, exId, setExId }: { schema: Schema; setSch
         {rels.length > 0 && <ul aria-label="Relationships" className="space-y-1 text-xs text-ink-muted">{rels.map((r, i) => <li key={i}><span className="mr-1 rounded bg-surface-soft px-1.5 py-0.5 font-mono text-ink">{r.cardinality}</span>{r.text}</li>)}</ul>}
         <div>
           <div className="flex items-center justify-between"><h2 className="text-sm font-semibold text-ink">PostgreSQL</h2><Button size="sm" onClick={() => void create()} disabled={!ddl || db.status === "busy"}>Create in database</Button></div>
-          <pre tabIndex={0} className="mt-1 max-h-60 overflow-auto rounded-lg bg-surface-soft p-2 font-mono text-xs text-ink">{ddl || "-- Fix the problems on the left to generate SQL."}</pre>
+          <pre tabIndex={0} className="mt-1 max-h-60 overflow-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{ddl || "-- Fix the problems on the left to generate SQL."}</pre>
           {db.text && <p role={db.status === "error" ? "alert" : "status"} className={`mt-1 text-xs ${db.status === "error" ? "text-danger" : "text-ink-muted"}`}>{db.text}</p>}
           {orphan && <p className="mt-1 text-xs text-ink-muted">{orphan}</p>}
         </div>
@@ -147,7 +147,7 @@ function ExerciseCard({ e }: { e: PickExercise | DecomposeExercise }) {
   const [reveal, setReveal] = useState(false);
   return (
     <section aria-label={e.title} className="rounded-card border border-surface-border bg-surface-raised p-4">
-      <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink"><span className="rounded-full bg-accent-dim px-2 py-0.5 text-[11px] text-accent">{e.concept}</span>{e.title}</h2>
+      <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink"><span className="rounded bg-surface-soft px-2 py-0.5 text-[11px] text-ink">{e.concept}</span>{e.title}</h2>
       <p className="mt-1 text-sm text-ink-muted">{e.prompt}</p>
       {e.kind === "pick-columns" ? (
         <>
@@ -165,8 +165,8 @@ function ExerciseCard({ e }: { e: PickExercise | DecomposeExercise }) {
         <Button size="sm" onClick={() => setRes(e.kind === "pick-columns" ? checkPick(e, picked) : checkDecompose(e, text))}>Check</Button>
         <button type="button" onClick={() => setReveal((v) => !v)} className="text-xs text-ink-muted hover:text-ink">{reveal ? "Hide" : "Show"} the worked solution</button>
       </div>
-      {res && <div role="status" className={`mt-2 rounded-lg px-3 py-2 text-sm ${res.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{res.ok ? <><p className="font-medium">Correct.</p><p className="mt-1 text-ink">{e.explain}</p></> : <ul className="list-disc pl-4">{res.messages.map((m) => <li key={m}>{m}</li>)}</ul>}</div>}
-      {reveal && <div className="mt-2 rounded-lg border border-surface-border p-2 text-xs text-ink-muted"><p className="font-medium text-ink">Worked solution</p>{e.kind === "pick-columns" ? <p>{e.answer.join(", ")}. {e.explain}</p> : <><pre className="mt-1 font-mono text-ink">{e.solution.map((p) => p.join(", ")).join("\n")}</pre><p className="mt-1">{e.explain}</p></>}</div>}
+      {res && <div role="status" className={`mt-2 rounded px-3 py-2 text-sm ${res.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{res.ok ? <><p className="font-medium">Correct.</p><p className="mt-1 text-ink">{e.explain}</p></> : <ul className="list-disc pl-4">{res.messages.map((m) => <li key={m}>{m}</li>)}</ul>}</div>}
+      {reveal && <div className="mt-2 rounded border border-surface-border p-2 text-xs text-ink-muted"><p className="font-medium text-ink">Worked solution</p>{e.kind === "pick-columns" ? <p>{e.answer.join(", ")}. {e.explain}</p> : <><pre className="mt-1 font-mono text-ink">{e.solution.map((p) => p.join(", ")).join("\n")}</pre><p className="mt-1">{e.explain}</p></>}</div>}
     </section>
   );
 }
@@ -191,13 +191,13 @@ function IndexDemo() {
   return (
     <section aria-label="Index demonstration" className="max-w-3xl space-y-3">
       <p className="text-sm text-ink-muted">An index is a sorted lookup structure on one or more columns. Without it PostgreSQL may have to read every row; with it, it can jump to the matching rows. This demo builds a 40,000 row table and asks PostgreSQL how it would run the same query before and after creating an index.</p>
-      <pre className="rounded-lg bg-surface-soft p-2 font-mono text-xs text-ink">{INDEX_DEMO.query};{"\n"}-- then: {INDEX_DEMO.createIndex};</pre>
+      <pre className="rounded bg-surface-soft p-2 font-mono text-xs text-ink">{INDEX_DEMO.query};{"\n"}-- then: {INDEX_DEMO.createIndex};</pre>
       <Button onClick={() => void run()} disabled={state.status === "busy"}>Run the demo</Button>
       {state.status === "busy" && <p role="status" className="text-sm text-ink-muted">{state.msg}</p>}
       {state.status === "error" && <p role="alert" className="text-sm text-danger">The demo could not run: {state.msg}</p>}
       {state.status === "done" && (
         <div className="grid gap-3 sm:grid-cols-2" role="status">
-          {[["Before the index", state.before], ["After the index", state.after]].map(([t, plan]) => <div key={t as string} className="rounded-lg border border-surface-border p-3"><p className="text-xs font-semibold text-ink-faint">{t as string}</p><p className="mt-1 font-mono text-sm text-ink">{(plan as string[]).join(" > ") || "unknown"}</p></div>)}
+          {[["Before the index", state.before], ["After the index", state.after]].map(([t, plan]) => <div key={t as string} className="rounded border border-surface-border p-3"><p className="text-xs font-semibold text-ink-faint">{t as string}</p><p className="mt-1 font-mono text-sm text-ink">{(plan as string[]).join(" > ") || "unknown"}</p></div>)}
           <p className="text-xs text-ink-muted sm:col-span-2">This is the planner's choice on this data. Indexes also cost space and slow down writes, so add them for columns you filter or join on often, not everywhere. Seeing a different plan is evidence for this query on this table, not a rule for every query.</p>
         </div>
       )}

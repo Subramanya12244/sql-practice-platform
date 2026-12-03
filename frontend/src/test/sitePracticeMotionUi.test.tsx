@@ -7,7 +7,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { QuestionSummary } from "../site/types";
-import { PracticeQuestionCard, QuestionGrid, TopicProgress } from "../site/components/practice-motion/QuestionListMotion";
+import { PracticeQuestionRow, QuestionGrid, TopicProgress } from "../site/components/practice-motion/QuestionListMotion";
 import { ResultArrival, VerdictFlash } from "../site/components/practice-motion/SqlRunFx";
 import { PyGotRows, PyTestResult } from "../site/components/practice-motion/PyResult";
 import { EditorSkeleton } from "../site/components/practice-motion/EditorSkeleton";
@@ -34,9 +34,9 @@ afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
 const q = (n: number): QuestionSummary => ({ number: n, slug: `q${n}-x`, title: `Question ${n}`, topic: "t", topicLabel: "Topic", difficulty: "Easy", concepts: [], hadMistakes: false, watchOutFor: "", takeaway: "", problemShort: "Short text" });
 const wrap = (ui: React.ReactElement) => <MemoryRouter>{ui}</MemoryRouter>;
 
-describe("PracticeQuestionCard", () => {
+describe("PracticeQuestionRow (a ruled ledger row, Phase 4B)", () => {
   it("is a real link with the same content, a written solved state and no hidden content", () => {
-    const html = renderToString(wrap(<PracticeQuestionCard q={q(7)} solved />));
+    const html = renderToString(wrap(<PracticeQuestionRow q={q(7)} solved />));
     expect(html).toContain('href="/questions/q7-x"');
     expect(html).toContain("Question 7");
     expect(html).toContain("Short text");
@@ -45,19 +45,28 @@ describe("PracticeQuestionCard", () => {
     expect(html).not.toContain("data-fresh");
     expect(html).not.toMatch(/opacity:\s*0(?![.\d])|visibility:\s*hidden|display:\s*none/);
   });
-  it("an unsolved card says Open and has no tick", () => {
-    const html = renderToString(wrap(<PracticeQuestionCard q={q(8)} />));
-    expect(html).toContain("Open");
+  it("an unsolved row has no stamp; every row shows its number, concept in mono and difficulty as a glyph with the word", () => {
+    const html = renderToString(wrap(<PracticeQuestionRow q={{ ...q(8), concepts: ["GROUP BY", "HAVING"], difficulty: "Medium" }} />));
     expect(html).not.toContain("Solved");
+    expect(html).not.toContain("solved-stamp");
+    expect(html).toContain("GROUP BY · HAVING");
+    expect(html).toContain(">08<");
+    expect(html).toContain("Medium"); // the word, not only bars
+    expect(html).toContain('data-on="2"'); // two of three bars
+  });
+  it("a solved row carries the ember stamp as an image named Solved, never colour alone", () => {
+    const html = renderToString(wrap(<PracticeQuestionRow q={q(9)} solved />));
+    expect(html).toContain('data-testid="solved-stamp"');
+    expect(html).toContain('role="img"');
   });
   it("marks a fresh solve for the one-shot animation only when told to", () => {
-    const { container } = render(wrap(<PracticeQuestionCard q={q(9)} solved fresh />));
+    const { container } = render(wrap(<PracticeQuestionRow q={q(9)} solved fresh />));
     expect(container.querySelector("[data-qcard]")).toHaveAttribute("data-fresh", "true");
   });
 });
 
 describe("QuestionGrid: one delegated pointer handler for all cards", () => {
-  const grid = (n = 150) => render(wrap(<QuestionGrid>{() => <div>{Array.from({ length: n }, (_, i) => <PracticeQuestionCard key={i} q={q(i + 1)} />)}</div>}</QuestionGrid>));
+  const grid = (n = 150) => render(wrap(<QuestionGrid>{() => <div>{Array.from({ length: n }, (_, i) => <PracticeQuestionRow key={i} q={q(i + 1)} />)}</div>}</QuestionGrid>));
   const move = (el: Element, type = "mouse") => fireEvent.pointerMove(el, { pointerType: type, clientX: 40, clientY: 10 });
 
   it("with 150 cards only the grid listens (no listener is added per card)", async () => {
@@ -70,20 +79,18 @@ describe("QuestionGrid: one delegated pointer handler for all cards", () => {
     expect(pm.filter(([, el]) => el.classList?.contains("pm-grid"))).toHaveLength(1);
     expect(pm.filter(([, el]) => el.hasAttribute?.("data-qcard"))).toHaveLength(0);
   });
-  it("mouse over a card gives it the pointer pose and writes tilt variables; leaving resets it", async () => {
+  it("mouse over a row marks it (data-pm) and leaving clears it; no tilt variables are written any more", async () => {
     const { container } = grid(5);
     await act(async () => {});
     expect(container.querySelector(".pm-grid")).toHaveAttribute("data-depth", "on");
     const card = container.querySelector("[data-qcard='2']") as HTMLElement;
-    vi.spyOn(card, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 100, height: 50, right: 100, bottom: 50, x: 0, y: 0, toJSON: () => ({}) });
-    await act(async () => { move(card); await new Promise((r) => requestAnimationFrame(() => r(null))); });
+    await act(async () => { move(card); });
     expect(card.dataset.pm).toBe("pointer");
-    expect(card.style.getPropertyValue("--pm-ry")).toMatch(/deg$/);
+    expect(card.getAttribute("style") ?? "").not.toContain("--pm-r");
     fireEvent.pointerLeave(container.querySelector(".pm-grid")!);
     expect(card.dataset.pm).toBe("idle");
-    expect(card.style.getPropertyValue("--pm-ry")).toBe("");
   });
-  it("touch and pen never tilt", async () => {
+  it("touch and pen never mark a row", async () => {
     const { container } = grid(3);
     await act(async () => {});
     const card = container.querySelector("[data-qcard='1']") as HTMLElement;
@@ -108,10 +115,10 @@ describe("QuestionGrid: one delegated pointer handler for all cards", () => {
     move(card);
     expect(card.dataset.pm).toBe("idle");
   });
-  it("keyboard focus needs no JavaScript state: the card is a link in tab order and the focus pose is CSS", () => {
+  it("keyboard focus needs no JavaScript state: the row is a link in tab order and the focus look is CSS (underline and the 2 px rule)", () => {
     const css = readFileSync(join(__dirname, "..", "site", "components", "practice-motion", "practiceMotion.css"), "utf8");
-    expect(css).toMatch(/\.pm-card:focus-visible\s*{[^}]*transform:\s*translateY\(-3px\)/);
-    expect(css).toMatch(/\.pm-card:focus-visible::after\s*{\s*opacity:\s*1/);
+    expect(css).toMatch(/\.pq-row:focus-visible \.pq-title\s*{[^}]*text-decoration:\s*underline/);
+    expect(css).toMatch(/\.pq-row:focus-visible::before\s*{\s*transform:\s*scaleY\(1\)/);
     const { container } = grid(2);
     expect((container.querySelector("[data-qcard]") as HTMLAnchorElement).tabIndex).toBe(0);
   });
@@ -122,7 +129,7 @@ describe("QuestionGrid: newly solved questions", () => {
   afterEach(() => vi.useRealTimers());
   it("a question solved since the list was last shown is reported once; the first visit celebrates nothing", async () => {
     const seen: number[][] = [];
-    const ui = (<QuestionGrid onFresh={(n) => seen.push(n)}>{(fresh) => <div>{[1, 2, 3].map((n) => <PracticeQuestionCard key={n} q={q(n)} fresh={fresh.has(n)} />)}</div>}</QuestionGrid>);
+    const ui = (<QuestionGrid onFresh={(n) => seen.push(n)}>{(fresh) => <div>{[1, 2, 3].map((n) => <PracticeQuestionRow key={n} q={q(n)} fresh={fresh.has(n)} />)}</div>}</QuestionGrid>);
     // First visit: nothing stored, nothing celebrated.
     recordAttempt(1, "select 1", true);
     const first = render(wrap(ui));

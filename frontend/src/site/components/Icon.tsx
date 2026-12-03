@@ -41,8 +41,8 @@ export function Icon({ icon: Glyph, size = "button", label, className = "", stro
 /** An icon on a tinted rounded tile: the shape every card icon takes. */
 export function IconTile({ icon, tone = "accent", size = "card", className = "" }: { icon: LucideIcon; tone?: "accent" | "success" | "warn" | "info" | "secondary" | "neutral"; size?: IconSize; className?: string }) {
   const tones = {
-    accent: "bg-accent-dim text-accent", success: "bg-success-dim text-success", warn: "bg-warn-dim text-warn",
+    accent: "bg-surface-soft text-ink", success: "bg-success-dim text-success", warn: "bg-warn-dim text-warn",
     info: "bg-info-dim text-info", secondary: "bg-secondary-dim text-secondary", neutral: "bg-surface-soft text-ink-muted",
   } as const;
-  return <span className={`inline-flex shrink-0 items-center justify-center rounded-xl p-2.5 ${tones[tone]} ${className}`}><Icon icon={icon} size={size} /></span>;
+  return <span className={`inline-flex shrink-0 items-center justify-center rounded p-2.5 ${tones[tone]} ${className}`}><Icon icon={icon} size={size} /></span>;
 }

@@ -3,10 +3,10 @@ import { PlaybackBar, ProvenanceBadge, VisualShell, usePlayback } from "./Playba
 import { useReducedMotion } from "../../lib/visual/motion";
 import * as S from "../../lib/visual/stats";
 
-const card = "rounded-xl border border-surface-border bg-surface-raised p-3";
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
-const num = "w-20 rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs tabular-nums text-ink";
-const chip = (on: boolean) => `rounded-lg border px-2 py-1 text-xs font-medium ${on ? "border-accent bg-accent/10 text-ink" : "border-surface-border text-ink-muted hover:text-ink"}`;
+const card = "rounded border border-surface-border bg-surface-raised p-3";
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const num = "w-20 rounded border border-surface-border bg-surface px-1.5 py-1 text-xs tabular-nums text-ink";
+const chip = (on: boolean) => `rounded border px-2 py-1 text-xs font-medium ${on ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted hover:text-ink"}`;
 const f = (v: number | null | undefined, d = 4) => (v === null || v === undefined || !Number.isFinite(v) ? "n/a" : String(Math.round(v * 10 ** d) / 10 ** d));
 const pf = (p: number) => (p < 0.0001 ? "< 0.0001" : f(p, 4));
 
@@ -14,7 +14,7 @@ function Slider({ label, value, min, max, step, onChange, fmt }: { label: string
   return (
     <label className="block text-xs text-ink-muted">
       <span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-ink">{fmt ? fmt(value) : value}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-valuetext={`${label} ${fmt ? fmt(value) : value}`} className="w-full accent-[var(--color-accent,#6366f1)]" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-valuetext={`${label} ${fmt ? fmt(value) : value}`} className="w-full accent-[var(--color-accent,rgb(var(--color-secondary)))]" />
     </label>
   );
 }
@@ -88,11 +88,11 @@ function DistributionsSection({ seed, mode }: { seed: number; mode?: string }) {
           <div className="mb-1 flex items-center gap-2"><h3 className="text-sm font-semibold text-ink">{spec.discrete ? "Probability mass function" : "Probability density function"}</h3><ProvenanceBadge p="executed" /></div>
           <Plot xd={[lo, hi]} yd={[0, yMax]} label={`${spec.label} ${spec.discrete ? "mass" : "density"} plot. Mean ${f(dist.mean, 2)}, median ${f(dist.median, 2)}.`} xLabel="value">
             {(sx, sy) => <>
-              {spec.discrete ? pts.map((p) => <rect key={p.x} x={sx(p.x) - 3} y={sy(p.y)} width={6} height={Math.max(0, sy(0) - sy(p.y))} fill="#6366f1" opacity={0.75} />) : <><path d={`${pathOf(pts, sx, sy)}L${sx(pts[pts.length - 1].x)},${sy(0)}L${sx(pts[0].x)},${sy(0)}Z`} fill="#6366f1" opacity={0.15} /><path d={pathOf(pts, sx, sy)} fill="none" stroke="#6366f1" strokeWidth={2} /></>}
-              <line x1={sx(dist.mean)} x2={sx(dist.mean)} y1={8} y2={sy(0)} stroke="#ef4444" strokeDasharray="4 3" /><line x1={sx(dist.median)} x2={sx(dist.median)} y1={8} y2={sy(0)} stroke="#14b8a6" strokeDasharray="2 3" />
+              {spec.discrete ? pts.map((p) => <rect key={p.x} x={sx(p.x) - 3} y={sy(p.y)} width={6} height={Math.max(0, sy(0) - sy(p.y))} fill="rgb(var(--color-secondary))" opacity={0.75} />) : <><path d={`${pathOf(pts, sx, sy)}L${sx(pts[pts.length - 1].x)},${sy(0)}L${sx(pts[0].x)},${sy(0)}Z`} fill="rgb(var(--color-secondary))" opacity={0.15} /><path d={pathOf(pts, sx, sy)} fill="none" stroke="rgb(var(--color-secondary))" strokeWidth={2} /></>}
+              <line x1={sx(dist.mean)} x2={sx(dist.mean)} y1={8} y2={sy(0)} stroke="rgb(var(--color-danger))" strokeDasharray="4 3" /><line x1={sx(dist.median)} x2={sx(dist.median)} y1={8} y2={sy(0)} stroke="rgb(var(--color-success))" strokeDasharray="2 3" />
             </>}
           </Plot>
-          <p className="text-xs text-ink-faint"><span className="text-[#ef4444]">Red dashed</span> = mean, <span className="text-[#14b8a6]">teal dotted</span> = median.</p>
+          <p className="text-xs text-ink-faint"><span className="text-danger">Red dashed</span> = mean, <span className="text-success">green dotted</span> = median.</p>
         </div>
         <div className={card}>
           <div className="mb-1 flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-ink">Move a point, add an outlier</h3><ProvenanceBadge p="simulated" /></div>
@@ -101,8 +101,8 @@ function DistributionsSection({ seed, mode }: { seed: number; mode?: string }) {
           <label className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted"><input type="checkbox" checked={outlier} onChange={(e) => setOutlier(e.target.checked)} />Add an outlier at {f(outlierValue, 1)} (the mean plus 7 standard deviations)</label>
           <Plot xd={xd} yd={[0, Math.max(3, ...stack.map((s) => s.level + 1)) + 0.5]} h={140} label={`Dot plot of ${data.length} values. Mean ${f(now.mean, 2)}, median ${f(now.median, 2)}.`}>
             {(sx, sy) => <>
-              {stack.map((s, i) => <circle key={i} cx={sx(s.v)} cy={sy(s.level + 0.5)} r={4} fill="#6366f1" />)}
-              <line x1={sx(now.mean)} x2={sx(now.mean)} y1={8} y2={sy(0)} stroke="#ef4444" strokeWidth={2} /><line x1={sx(now.median)} x2={sx(now.median)} y1={8} y2={sy(0)} stroke="#14b8a6" strokeWidth={2} strokeDasharray="3 3" />
+              {stack.map((s, i) => <circle key={i} cx={sx(s.v)} cy={sy(s.level + 0.5)} r={4} fill="rgb(var(--color-secondary))" />)}
+              <line x1={sx(now.mean)} x2={sx(now.mean)} y1={8} y2={sy(0)} stroke="rgb(var(--color-danger))" strokeWidth={2} /><line x1={sx(now.median)} x2={sx(now.median)} y1={8} y2={sy(0)} stroke="rgb(var(--color-success))" strokeWidth={2} strokeDasharray="3 3" />
             </>}
           </Plot>
           <div role="status" aria-live="polite" className="space-y-0.5 text-sm text-ink">
@@ -136,10 +136,10 @@ function SummarySection({ seed, mode }: { seed: number; mode?: string }) {
     <VisualShell
       left={<div className={`${card} space-y-2`}>
         <label className="block text-xs font-semibold text-ink">Your data (numbers separated by commas)
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="mt-1 w-full rounded-md border border-surface-border bg-surface p-1.5 text-sm font-normal text-ink" aria-describedby="sum-err" /></label>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="mt-1 w-full rounded border border-surface-border bg-surface p-1.5 text-sm font-normal text-ink" aria-describedby="sum-err" /></label>
         <p id="sum-err" role="status" className="text-xs text-danger">{bad.length ? `Could not read: ${bad.join(", ")}. Those items are ignored.` : ""}{!values.length ? "Enter at least one number." : ""}</p>
         <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-ink">Step by step</h3><ProvenanceBadge p="executed" /></div>
-        {step && <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink"><p className="font-semibold">{step.title}</p><p className="text-ink-muted">{step.text}</p>
+        {step && <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink"><p className="font-semibold">{step.title}</p><p className="text-ink-muted">{step.text}</p>
           {step.rows && <table className="mt-1 text-xs tabular-nums"><thead><tr><th className="pr-3 text-left">x</th><th className="pr-3 text-left">x - mean</th>{pb.index >= 5 && <th className="text-left">(x - mean)^2</th>}</tr></thead><tbody>{step.rows.map((r, i) => <tr key={i}><td className="pr-3">{f(r.x)}</td><td className="pr-3">{f(r.dev)}</td>{pb.index >= 5 && <td>{f(r.sq)}</td>}</tr>)}</tbody></table>}
         </div>}
         <PlaybackBar pb={pb} labels={steps.map((s) => s.title)} />
@@ -158,7 +158,7 @@ function SummarySection({ seed, mode }: { seed: number; mode?: string }) {
             <tbody><tr><th className="text-left font-normal text-ink-muted">Variance</th><td>{f(d.varPop)}</td><td>{f(d.varSample)}</td></tr><tr><th className="text-left font-normal text-ink-muted">Standard deviation</th><td>{f(d.sdPop)}</td><td>{f(d.sdSample)}</td></tr></tbody></table>
           <p className="mt-1 text-xs text-ink-muted">Use the population version when your data is every value you care about. Use the sample version when the data is a sample and you want to estimate the spread of the population.</p>
           <Plot xd={[Math.min(...values), Math.max(...values) + (Math.max(...values) === Math.min(...values) ? 1 : 0)]} yd={[0, 3]} h={110} label={`Dot plot with mean ${f(d.mean, 2)} and median ${f(d.median, 2)}`}>
-            {(sx, sy) => <>{values.map((v, i) => <circle key={i} cx={sx(v)} cy={sy(1 + (values.slice(0, i).filter((u) => u === v).length) * 0.6)} r={4} fill="#6366f1" />)}<line x1={sx(d.mean)} x2={sx(d.mean)} y1={6} y2={sy(0)} stroke="#ef4444" strokeWidth={2} /><line x1={sx(d.median)} x2={sx(d.median)} y1={6} y2={sy(0)} stroke="#14b8a6" strokeWidth={2} strokeDasharray="3 3" /></>}
+            {(sx, sy) => <>{values.map((v, i) => <circle key={i} cx={sx(v)} cy={sy(1 + (values.slice(0, i).filter((u) => u === v).length) * 0.6)} r={4} fill="rgb(var(--color-secondary))" />)}<line x1={sx(d.mean)} x2={sx(d.mean)} y1={6} y2={sy(0)} stroke="rgb(var(--color-danger))" strokeWidth={2} /><line x1={sx(d.median)} x2={sx(d.median)} y1={6} y2={sy(0)} stroke="rgb(var(--color-success))" strokeWidth={2} strokeDasharray="3 3" /></>}
           </Plot>
         </div>}
         <div className={card}>
@@ -200,7 +200,7 @@ function LlnView({ seed }: { seed: number }) {
       left={<div className={`${card} space-y-2`}>
         <label className="block text-xs text-ink-muted">Experiment<select value={kind} onChange={(e) => setKind(e.target.value as S.EventKind)} className={`${sel} mt-0.5 w-full`}>{S.EVENTS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}</select></label>
         <p className="text-sm text-ink-muted">Theory: {ev.describe} = {f(ev.theory, 4)}. Each frame shows the running proportion after more trials.</p>
-        <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">After <strong>{cp.n}</strong> trials: {cp.hits} hits, proportion <strong className="tabular-nums">{f(cp.proportion)}</strong>, distance from theory {f(cp.error)}.{pb.index === sim.checkpoints.length - 1 ? " With many trials the proportion settles near the theoretical probability: the law of large numbers. Early values wander, and a short streak is not a sign that the next trial is due." : ""}</div>
+        <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">After <strong>{cp.n}</strong> trials: {cp.hits} hits, proportion <strong className="tabular-nums">{f(cp.proportion)}</strong>, distance from theory {f(cp.error)}.{pb.index === sim.checkpoints.length - 1 ? " With many trials the proportion settles near the theoretical probability: the law of large numbers. Early values wander, and a short streak is not a sign that the next trial is due." : ""}</div>
         <PlaybackBar pb={pb} labels={sim.checkpoints.map((c) => `${c.n} trials`)} />
         <div className="flex items-center gap-2"><ProvenanceBadge p="simulated" /></div>
         <SeedNote seed={seed} />
@@ -208,9 +208,9 @@ function LlnView({ seed }: { seed: number }) {
       right={<div className={card}>
         <Plot xd={[0, sim.checkpoints.length - 1]} yd={[0, Math.max(0.6, ev.theory * 2, ...shown.map((c) => c.proportion))]} ticks={Math.min(6, sim.checkpoints.length)} label={`Running proportion converging to ${f(ev.theory, 3)}. Latest ${f(cp.proportion, 3)} after ${cp.n} trials.`} xLabel="checkpoint (trials: 1, 2, 5, 10 ... 5000)">
           {(sx, sy) => <>
-            <line x1={sx(0)} x2={sx(sim.checkpoints.length - 1)} y1={sy(ev.theory)} y2={sy(ev.theory)} stroke="#14b8a6" strokeDasharray="4 3" />
-            <path d={pathOf(shown.map((c, i) => ({ x: i, y: c.proportion })), sx, sy)} fill="none" stroke="#6366f1" strokeWidth={2} />
-            {shown.map((c, i) => <circle key={i} cx={sx(i)} cy={sy(c.proportion)} r={i === pb.index ? 5 : 3} fill="#6366f1" />)}
+            <line x1={sx(0)} x2={sx(sim.checkpoints.length - 1)} y1={sy(ev.theory)} y2={sy(ev.theory)} stroke="rgb(var(--color-success))" strokeDasharray="4 3" />
+            <path d={pathOf(shown.map((c, i) => ({ x: i, y: c.proportion })), sx, sy)} fill="none" stroke="rgb(var(--color-secondary))" strokeWidth={2} />
+            {shown.map((c, i) => <circle key={i} cx={sx(i)} cy={sy(c.proportion)} r={i === pb.index ? 5 : 3} fill="rgb(var(--color-secondary))" />)}
           </>}
         </Plot>
         <TextEq><table className="tabular-nums"><thead><tr><th className="pr-3 text-left">trials</th><th className="pr-3 text-left">hits</th><th className="pr-3 text-left">proportion</th><th className="text-left">error</th></tr></thead><tbody>{shown.map((c) => <tr key={c.n}><td className="pr-3">{c.n}</td><td className="pr-3">{c.hits}</td><td className="pr-3">{f(c.proportion)}</td><td>{f(c.error)}</td></tr>)}</tbody></table></TextEq>
@@ -230,7 +230,7 @@ function ConditionalView() {
         <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-ink">Two fair dice: all 36 outcomes</h3><ProvenanceBadge p="executed" /></div>
         <label className="block text-xs text-ink-muted">Event A<select value={a} onChange={(e) => setA(e.target.value)} className={`${sel} mt-0.5 w-full`}>{S.DICE_EVENTS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}</select></label>
         <label className="block text-xs text-ink-muted">Given event B<select value={b} onChange={(e) => setB(e.target.value)} className={`${sel} mt-0.5 w-full`}>{S.DICE_EVENTS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}</select></label>
-        <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">
+        <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">
           <p>P(A) = {c.a}/36 = {f(c.pA)}. P(B) = {c.b}/36 = {f(c.pB)}. P(A and B) = {c.both}/36 = {f(c.pAandB)}.</p>
           <p className="font-semibold">P(A | B) = P(A and B) / P(B) = {c.both}/{c.b} = {f(c.pAgivenB)}</p>
           <p className="text-ink-muted">{c.independent ? `P(A and B) = P(A) x P(B), so A and B are independent: knowing B does not change the chance of A.` : `P(A and B) is not P(A) x P(B) (${f(c.pA * c.pB)}), so the events are not independent: knowing B changes the chance of A.`}</p>
@@ -238,7 +238,7 @@ function ConditionalView() {
       </div>}
       right={<div className={card}>
         <table className="mx-auto border-collapse text-xs" aria-label="Outcomes of two dice. Rows are the first die, columns the second."><thead><tr><th className="p-1 text-ink-faint">1st \ 2nd</th>{[1, 2, 3, 4, 5, 6].map((y) => <th key={y} className="p-1 text-ink-muted">{y}</th>)}</tr></thead>
-          <tbody>{[1, 2, 3, 4, 5, 6].map((x) => <tr key={x}><th className="p-1 text-ink-muted">{x}</th>{[1, 2, 3, 4, 5, 6].map((y) => { const ia = A.test(x, y), ib = B.test(x, y); return <td key={y} title={`${x},${y}${ia ? " in A" : ""}${ib ? " in B" : ""}`} className={`h-8 w-8 border border-surface-border text-center ${ia && ib ? "bg-accent text-white" : ib ? "bg-warn-dim text-ink" : ia ? "bg-success-dim text-ink" : "text-ink-faint"}`}>{ia && ib ? "AB" : ib ? "B" : ia ? "A" : "."}</td>; })}</tr>)}</tbody></table>
+          <tbody>{[1, 2, 3, 4, 5, 6].map((x) => <tr key={x}><th className="p-1 text-ink-muted">{x}</th>{[1, 2, 3, 4, 5, 6].map((y) => { const ia = A.test(x, y), ib = B.test(x, y); return <td key={y} title={`${x},${y}${ia ? " in A" : ""}${ib ? " in B" : ""}`} className={`h-8 w-8 border border-surface-border text-center ${ia && ib ? "bg-ink text-surface" : ib ? "bg-warn-dim text-ink" : ia ? "bg-success-dim text-ink" : "text-ink-faint"}`}>{ia && ib ? "AB" : ib ? "B" : ia ? "A" : "."}</td>; })}</tr>)}</tbody></table>
         <p className="mt-2 text-xs text-ink-muted">A = green, B = amber, both = blue. Conditioning on B means keeping only the B and AB cells and asking what share of them are AB.</p>
       </div>}
       bottom={null}
@@ -258,7 +258,7 @@ function BayesView() {
         <Slider label="Prevalence: share of people who are sick" value={prev} min={0.001} max={0.5} step={0.001} onChange={setPrev} fmt={pct} />
         <Slider label="Sensitivity: P(positive | sick)" value={sens} min={0.5} max={0.999} step={0.001} onChange={setSens} fmt={pct} />
         <Slider label="Specificity: P(negative | healthy)" value={spec} min={0.5} max={0.999} step={0.001} onChange={setSpec} fmt={pct} />
-        <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">Out of {t.positives.toFixed(0)} people who test positive, only <strong>{f(t.truePositive, 1)}</strong> are sick: P(sick | positive) = {f(t.truePositive, 1)} / {f(t.positives, 1)} = <strong>{pct(t.ppv)}</strong>. Bayes' formula gives the same: {f(sens, 3)} x {f(prev, 3)} / ({f(sens, 3)} x {f(prev, 3)} + {f(1 - spec, 3)} x {f(1 - prev, 3)}) = {pct(t.ppvBayes)}.</p>
+        <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">Out of {t.positives.toFixed(0)} people who test positive, only <strong>{f(t.truePositive, 1)}</strong> are sick: P(sick | positive) = {f(t.truePositive, 1)} / {f(t.positives, 1)} = <strong>{pct(t.ppv)}</strong>. Bayes' formula gives the same: {f(sens, 3)} x {f(prev, 3)} / ({f(sens, 3)} x {f(prev, 3)} + {f(1 - spec, 3)} x {f(1 - prev, 3)}) = {pct(t.ppvBayes)}.</p>
       </div>}
       right={<div className={card}>
         <table className="w-full text-sm tabular-nums" aria-label="Natural frequency table out of 10,000 people"><caption className="pb-1 text-left font-semibold text-ink">Out of 10,000 people</caption>
@@ -302,7 +302,7 @@ function SamplingSection({ seed, mode }: { seed: number; mode?: string }) {
         <Slider label="Sample size n" value={n} min={1} max={100} step={1} onChange={setN} />
         <p className="text-xs text-ink-muted">A population of 10,000 values with known parameters: mean {f(res.popMean, 2)}, standard deviation {f(res.popSd, 2)}, skewness {f(res.skewOfPop, 2)}. Each frame adds more samples (with replacement); every sample contributes its mean.</p>
         <Plot xd={[lo, hi]} yd={[0, Math.max(...popH.counts)]} h={120} label={`Histogram of the population, skewness ${f(res.skewOfPop, 2)}`}>
-          {(sx, sy) => <>{popH.counts.map((c, i) => <rect key={i} x={sx(popH.edges[i])} y={sy(c)} width={Math.max(1, sx(popH.edges[i + 1]) - sx(popH.edges[i]) - 1)} height={sy(0) - sy(c)} fill="#8b5cf6" opacity={0.7} />)}</>}
+          {(sx, sy) => <>{popH.counts.map((c, i) => <rect key={i} x={sx(popH.edges[i])} y={sy(c)} width={Math.max(1, sx(popH.edges[i + 1]) - sx(popH.edges[i]) - 1)} height={sy(0) - sy(c)} fill="rgb(var(--color-hot))" opacity={0.7} />)}</>}
         </Plot>
         <PlaybackBar pb={pb} labels={FRAMES.map((x) => `${x} samples`)} />
         <div className="flex gap-2"><ProvenanceBadge p="simulated" /></div>
@@ -312,19 +312,19 @@ function SamplingSection({ seed, mode }: { seed: number; mode?: string }) {
         <h3 className="text-sm font-semibold text-ink">Sampling distribution of the mean ({k} sample{k > 1 ? "s" : ""} of n = {n})</h3>
         <Plot xd={[mh.edges[0], mh.edges[30]]} yd={[0, maxC * 1.1]} label={`Histogram of ${k} sample means with the normal curve predicted by the central limit theorem. Standard error observed ${f(sampleSe, 3)}, theory ${f(res.theoreticalSe, 3)}.`}>
           {(sx, sy) => <>
-            {hk.counts.map((c, i) => <rect key={i} x={sx(hk.edges[i])} y={sy(c)} width={Math.max(1, sx(hk.edges[i + 1]) - sx(hk.edges[i]) - 1)} height={sy(0) - sy(c)} fill="#6366f1" opacity={0.75} />)}
-            <path d={pathOf(cs.map((p) => ({ x: p.x, y: curve(p.x) })), sx, sy)} fill="none" stroke="#ef4444" strokeWidth={2} />
-            <line x1={sx(res.popMean)} x2={sx(res.popMean)} y1={8} y2={sy(0)} stroke="#14b8a6" strokeDasharray="4 3" />
+            {hk.counts.map((c, i) => <rect key={i} x={sx(hk.edges[i])} y={sy(c)} width={Math.max(1, sx(hk.edges[i + 1]) - sx(hk.edges[i]) - 1)} height={sy(0) - sy(c)} fill="rgb(var(--color-secondary))" opacity={0.75} />)}
+            <path d={pathOf(cs.map((p) => ({ x: p.x, y: curve(p.x) })), sx, sy)} fill="none" stroke="rgb(var(--color-danger))" strokeWidth={2} />
+            <line x1={sx(res.popMean)} x2={sx(res.popMean)} y1={8} y2={sy(0)} stroke="rgb(var(--color-success))" strokeDasharray="4 3" />
           </>}
         </Plot>
-        <p className="text-xs text-ink-faint">Red curve: normal with the population mean and standard error sigma / sqrt(n). Teal dashed: population mean.</p>
+        <p className="text-xs text-ink-faint">Red curve: normal with the population mean and standard error sigma / sqrt(n). Green dashed: population mean.</p>
         <table className="w-full text-sm tabular-nums" aria-label="Standard error comparison"><tbody>
           <tr><th className="text-left font-normal text-ink-muted">Standard error from the {k} means</th><td>{f(sampleSe, 3)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">Theory: sigma / sqrt(n) = {f(res.popSd, 2)} / {f(Math.sqrt(n), 3)}</th><td>{f(res.theoreticalSe, 3)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">Mean of the sample means (population mean {f(res.popMean, 2)})</th><td>{f(S.mean(means), 3)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">Skewness of the sample means (population {f(res.skewOfPop, 2)})</th><td>{f(S.skewness(means), 3)}</td></tr>
         </tbody></table>
-        <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">{k} sample means: standard error {f(sampleSe, 3)} against theory {f(res.theoreticalSe, 3)}. {n < 5 && kind === "skewed" ? "With a small n the means still inherit the skew of the population." : "The sample means are close to symmetric and bell-shaped even though the population is not: the central limit theorem."} Larger n shrinks the standard error by sqrt(n): four times the data, half the error.</p>
+        <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">{k} sample means: standard error {f(sampleSe, 3)} against theory {f(res.theoreticalSe, 3)}. {n < 5 && kind === "skewed" ? "With a small n the means still inherit the skew of the population." : "The sample means are close to symmetric and bell-shaped even though the population is not: the central limit theorem."} Larger n shrinks the standard error by sqrt(n): four times the data, half the error.</p>
         <TextEq><p>Histogram counts of the {k} means (30 bins from {f(mh.edges[0], 2)} to {f(mh.edges[30], 2)}): {hk.counts.join(", ")}.</p></TextEq>
       </div>}
       bottom={null}
@@ -368,11 +368,11 @@ function IntervalView() {
         <Plot xd={[lo, hi]} yd={[0, 3]} h={130} label={`z interval ${f(z.lo, 2)} to ${f(z.hi, 2)}, t interval ${f(t.lo, 2)} to ${f(t.hi, 2)}`}>
           {(sx, sy) => <>
             <line x1={sx(xbar)} x2={sx(xbar)} y1={6} y2={sy(0)} stroke="currentColor" strokeDasharray="3 3" />
-            <line x1={sx(z.lo)} x2={sx(z.hi)} y1={sy(2)} y2={sy(2)} stroke="#6366f1" strokeWidth={4} /><text x={sx(z.hi) + 4} y={sy(2) + 3} fontSize={10} fill="currentColor">z</text>
-            <line x1={sx(t.lo)} x2={sx(t.hi)} y1={sy(1)} y2={sy(1)} stroke="#f59e0b" strokeWidth={4} /><text x={sx(t.hi) + 4} y={sy(1) + 3} fontSize={10} fill="currentColor">t</text>
+            <line x1={sx(z.lo)} x2={sx(z.hi)} y1={sy(2)} y2={sy(2)} stroke="rgb(var(--color-secondary))" strokeWidth={4} /><text x={sx(z.hi) + 4} y={sy(2) + 3} fontSize={10} fill="currentColor">z</text>
+            <line x1={sx(t.lo)} x2={sx(t.hi)} y1={sy(1)} y2={sy(1)} stroke="rgb(var(--color-warn))" strokeWidth={4} /><text x={sx(t.hi) + 4} y={sy(1) + 3} fontSize={10} fill="currentColor">t</text>
           </>}
         </Plot>
-        <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">The t interval is {f(t.margin / z.margin, 3)} times as wide as the z interval for n = {n}. {n < 30 ? "With a small sample the extra width pays for estimating sigma." : "With a large sample the two nearly coincide."} A {Math.round(conf * 100)}% confidence level describes the method: in repeated sampling about {Math.round(conf * 100)}% of intervals built this way contain the true mean. It is not a {Math.round(conf * 100)}% chance for this one interval.</p>
+        <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">The t interval is {f(t.margin / z.margin, 3)} times as wide as the z interval for n = {n}. {n < 30 ? "With a small sample the extra width pays for estimating sigma." : "With a large sample the two nearly coincide."} A {Math.round(conf * 100)}% confidence level describes the method: in repeated sampling about {Math.round(conf * 100)}% of intervals built this way contain the true mean. It is not a {Math.round(conf * 100)}% chance for this one interval.</p>
       </div>}
       bottom={null}
     />
@@ -394,7 +394,7 @@ function CoverageView({ seed }: { seed: number }) {
         <label className="block text-xs text-ink-muted">Interval type<select value={method} onChange={(e) => setMethod(e.target.value as "z" | "t")} className={`${sel} mt-0.5 w-full`}><option value="t">t interval (sigma estimated from each sample)</option><option value="z">z interval (true sigma known)</option></select></label>
         <Slider label="Sample size n" value={n} min={3} max={100} step={1} onChange={setN} />
         <Slider label="Confidence level" value={conf} min={0.5} max={0.99} step={0.01} onChange={setConf} fmt={(v) => `${Math.round(v * 100)}%`} />
-        <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">After {k} sample{k > 1 ? "s" : ""}: <strong>{covered} of {k}</strong> intervals contain the true mean {f(sim.trueMean, 2)} ({f((covered / k) * 100, 0)}%). Nominal level {Math.round(conf * 100)}%.{k === 100 ? ` All 100: ${sim.covered} cover it. Expect about ${Math.round(conf * 100)} on average; any single run varies by a few.${pop === "skewed" && n < 30 ? " With a skewed population and a small n the real coverage falls below the nominal level." : ""}` : ""}</div>
+        <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">After {k} sample{k > 1 ? "s" : ""}: <strong>{covered} of {k}</strong> intervals contain the true mean {f(sim.trueMean, 2)} ({f((covered / k) * 100, 0)}%). Nominal level {Math.round(conf * 100)}%.{k === 100 ? ` All 100: ${sim.covered} cover it. Expect about ${Math.round(conf * 100)} on average; any single run varies by a few.${pop === "skewed" && n < 30 ? " With a skewed population and a small n the real coverage falls below the nominal level." : ""}` : ""}</div>
         <PlaybackBar pb={pb} labels={sim.intervals.map((_, i) => `${i + 1} intervals`)} />
         <button type="button" className={chip(false)} onClick={() => pb.dispatch({ type: "seek", index: 99 })}>Show all 100</button>
         <SeedNote seed={seed} />
@@ -402,11 +402,11 @@ function CoverageView({ seed }: { seed: number }) {
       right={<div className={card}>
         <Plot xd={[lo, hi]} yd={[0, 100]} h={H} label={`${k} confidence intervals as horizontal lines; ${covered} contain the true mean ${f(sim.trueMean, 1)}; the others are drawn in red.`}>
           {(sx, sy) => <>
-            <line x1={sx(sim.trueMean)} x2={sx(sim.trueMean)} y1={8} y2={sy(0)} stroke="#14b8a6" strokeWidth={2} />
-            {shown.map((iv, i) => <line key={i} x1={sx(iv.lo)} x2={sx(iv.hi)} y1={sy(i + 0.5)} y2={sy(i + 0.5)} stroke={iv.covers ? "#6366f1" : "#ef4444"} strokeWidth={2} />)}
+            <line x1={sx(sim.trueMean)} x2={sx(sim.trueMean)} y1={8} y2={sy(0)} stroke="rgb(var(--color-success))" strokeWidth={2} />
+            {shown.map((iv, i) => <line key={i} x1={sx(iv.lo)} x2={sx(iv.hi)} y1={sy(i + 0.5)} y2={sy(i + 0.5)} stroke={iv.covers ? "rgb(var(--color-secondary))" : "rgb(var(--color-danger))"} strokeWidth={2} />)}
           </>}
         </Plot>
-        <p className="text-xs text-ink-faint">Teal line: the true mean. Blue intervals contain it, red intervals miss it.</p>
+        <p className="text-xs text-ink-faint">Green line: the true mean. Blue intervals contain it, red intervals miss it.</p>
         <TextEq><p>Missed the true mean: samples {shown.map((iv, i) => (iv.covers ? null : i + 1)).filter(Boolean).join(", ") || "none so far"}.</p></TextEq>
       </div>}
       bottom={null}
@@ -440,11 +440,11 @@ function NullPlot({ r, alpha, upto }: { r: S.TestResult; alpha: number; upto: nu
   return (
     <Plot xd={[lo, hi]} yd={[0, yMax]} label={`Null distribution (${r.kind === "z" ? "standard normal" : r.kind === "t" ? `Student t, ${f(r.df, 2)} df` : `chi-square, ${r.df} df`}). Test statistic ${f(r.stat, 3)}, p-value ${pf(r.p)}.`} xLabel="test statistic under H0">
       {(sx, sy) => <>
-        {upto >= 4 && rej.map(([a, b], i) => <path key={`r${i}`} d={areaOf(pdf, a, b, sx, sy)} fill="#f59e0b" opacity={0.28} />)}
-        {upto >= 3 && regions.map(([a, b], i) => <path key={`p${i}`} d={areaOf(pdf, Math.max(a, lo), Math.min(b, hi), sx, sy)} fill="#ef4444" opacity={0.5} />)}
-        <path d={pathOf(pts.map((p) => ({ x: p.x, y: Math.min(p.y, yMax) })), sx, sy)} fill="none" stroke="#6366f1" strokeWidth={2} />
-        {upto >= 4 && crit.map((c, i) => <line key={`c${i}`} x1={sx(c)} x2={sx(c)} y1={8} y2={sy(0)} stroke="#f59e0b" strokeDasharray="4 3" />)}
-        {upto >= 2 && <><line x1={sx(sx0)} x2={sx(sx0)} y1={8} y2={sy(0)} stroke="#ef4444" strokeWidth={2} /><text x={sx(sx0)} y={16} textAnchor={sx0 > (lo + hi) / 2 ? "end" : "start"} dx={sx0 > (lo + hi) / 2 ? -4 : 4} fontSize={11} fill="currentColor">{r.kind === "chi2" ? "chi2" : r.kind} = {f(r.stat, 3)}</text></>}
+        {upto >= 4 && rej.map(([a, b], i) => <path key={`r${i}`} d={areaOf(pdf, a, b, sx, sy)} fill="rgb(var(--color-warn))" opacity={0.28} />)}
+        {upto >= 3 && regions.map(([a, b], i) => <path key={`p${i}`} d={areaOf(pdf, Math.max(a, lo), Math.min(b, hi), sx, sy)} fill="rgb(var(--color-danger))" opacity={0.5} />)}
+        <path d={pathOf(pts.map((p) => ({ x: p.x, y: Math.min(p.y, yMax) })), sx, sy)} fill="none" stroke="rgb(var(--color-secondary))" strokeWidth={2} />
+        {upto >= 4 && crit.map((c, i) => <line key={`c${i}`} x1={sx(c)} x2={sx(c)} y1={8} y2={sy(0)} stroke="rgb(var(--color-warn))" strokeDasharray="4 3" />)}
+        {upto >= 2 && <><line x1={sx(sx0)} x2={sx(sx0)} y1={8} y2={sy(0)} stroke="rgb(var(--color-danger))" strokeWidth={2} /><text x={sx(sx0)} y={16} textAnchor={sx0 > (lo + hi) / 2 ? "end" : "start"} dx={sx0 > (lo + hi) / 2 ? -4 : 4} fontSize={11} fill="currentColor">{r.kind === "chi2" ? "chi2" : r.kind} = {f(r.stat, 3)}</text></>}
       </>}
     </Plot>
   );
@@ -473,8 +473,8 @@ function TestView({ sub }: { sub: string }) {
     <VisualShell
       left={<div className={`${card} space-y-2`}>
         <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-ink">{TEST_MODES.find(([k]) => k === sub)![1]} test</h3><ProvenanceBadge p="executed" /></div>
-        {(sub === "z" || sub === "t" || sub === "welch") && <label className="block text-xs font-semibold text-ink">{sub === "welch" ? "Group A values" : "Sample values"}<textarea value={textA} onChange={(e) => setTextA(e.target.value)} rows={2} className="mt-1 w-full rounded-md border border-surface-border bg-surface p-1.5 text-sm font-normal text-ink" /></label>}
-        {sub === "welch" && <label className="block text-xs font-semibold text-ink">Group B values<textarea value={textB} onChange={(e) => setTextB(e.target.value)} rows={2} className="mt-1 w-full rounded-md border border-surface-border bg-surface p-1.5 text-sm font-normal text-ink" /></label>}
+        {(sub === "z" || sub === "t" || sub === "welch") && <label className="block text-xs font-semibold text-ink">{sub === "welch" ? "Group A values" : "Sample values"}<textarea value={textA} onChange={(e) => setTextA(e.target.value)} rows={2} className="mt-1 w-full rounded border border-surface-border bg-surface p-1.5 text-sm font-normal text-ink" /></label>}
+        {sub === "welch" && <label className="block text-xs font-semibold text-ink">Group B values<textarea value={textB} onChange={(e) => setTextB(e.target.value)} rows={2} className="mt-1 w-full rounded border border-surface-border bg-surface p-1.5 text-sm font-normal text-ink" /></label>}
         {(sub === "z" || sub === "t") && <Slider label="Hypothesised mean mu0 (H0)" value={mu0} min={0} max={20} step={0.1} onChange={setMu0} />}
         {sub === "z" && <Slider label="Known population sigma" value={sigma} min={0.5} max={6} step={0.1} onChange={setSigma} />}
         {alt1 && <label className="block text-xs text-ink-muted">Alternative hypothesis<select value={alt} onChange={(e) => setAlt(e.target.value as S.Alt)} className={`${sel} mt-0.5 w-full`}><option value="two-sided">two-sided (differs)</option><option value="greater">one-sided: greater</option><option value="less">one-sided: less</option></select></label>}
@@ -489,7 +489,7 @@ function TestView({ sub }: { sub: string }) {
       right={r ? <div className={`${card} space-y-2`}>
         <NullPlot r={r} alpha={alpha} upto={pb.index} />
         <p className="text-xs text-ink-faint">{pb.index >= 2 ? "Red line: the observed test statistic. " : ""}{pb.index >= 3 ? "Red area: the p-value, the probability under H0 of a statistic at least this extreme. " : ""}{pb.index >= 4 ? "Amber area: the rejection region at alpha." : ""}</p>
-        <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">
+        <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">
           <p className="font-semibold">{labels[pb.index]}</p>
           {pb.index < 4 ? <p className="text-ink-muted">{r.steps[pb.index]}</p> : <p>p-value = {pf(r.p)} {r.p < alpha ? "<" : ">="} alpha = {alpha}, so <strong>{decision}</strong>. {r.p < alpha ? "The data would be unusual if H0 were true." : "The data are not unusual enough under H0; that is not proof that H0 is true."}{effectText ? ` Effect size: ${effectText}.` : ""}{r.ci ? ` 95% interval for the ${sub === "welch" ? "difference in means" : "mean"}: [${f(r.ci[0], 3)}, ${f(r.ci[1], 3)}].` : ""}</p>}
         </div>
@@ -526,10 +526,10 @@ function PowerView({ seed }: { seed: number }) {
       right={<div className={`${card} space-y-2`}>
         <Plot xd={[lo, hi]} yd={[0, 0.45]} label={`Null distribution centred at 0 and alternative centred at ${f(shift, 2)}, with critical values at plus and minus ${f(zc, 2)}. Power ${f(sim.powerExact, 3)}.`} xLabel="standardised mean (z scale)">
           {(sx, sy) => <>
-            <path d={areaOf(pdf0, lo, -zc, sx, sy) + areaOf(pdf0, zc, hi, sx, sy)} fill="#ef4444" opacity={0.45} />
-            <path d={areaOf(pdf1, -zc, zc, sx, sy)} fill="#f59e0b" opacity={0.4} />
-            <path d={areaOf(pdf1, zc, hi, sx, sy)} fill="#14b8a6" opacity={0.35} />
-            <path d={pathOf(pts(pdf0), sx, sy)} fill="none" stroke="#6366f1" strokeWidth={2} /><path d={pathOf(pts(pdf1), sx, sy)} fill="none" stroke="#0ea5e9" strokeWidth={2} strokeDasharray="5 3" />
+            <path d={areaOf(pdf0, lo, -zc, sx, sy) + areaOf(pdf0, zc, hi, sx, sy)} fill="rgb(var(--color-danger))" opacity={0.45} />
+            <path d={areaOf(pdf1, -zc, zc, sx, sy)} fill="rgb(var(--color-warn))" opacity={0.4} />
+            <path d={areaOf(pdf1, zc, hi, sx, sy)} fill="rgb(var(--color-success))" opacity={0.35} />
+            <path d={pathOf(pts(pdf0), sx, sy)} fill="none" stroke="rgb(var(--color-secondary))" strokeWidth={2} /><path d={pathOf(pts(pdf1), sx, sy)} fill="none" stroke="rgb(var(--color-info))" strokeWidth={2} strokeDasharray="5 3" />
             {[-zc, zc].map((c) => <line key={c} x1={sx(c)} x2={sx(c)} y1={8} y2={sy(0)} stroke="currentColor" strokeDasharray="3 3" />)}
           </>}
         </Plot>
@@ -538,7 +538,7 @@ function PowerView({ seed }: { seed: number }) {
           <tr><th className="text-left font-normal text-ink-muted">Type I error rate</th><td>{f(sim.typeIExact, 3)} (= alpha)</td><td>{f(sim.typeIRate, 3)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">Power (1 - Type II)</th><td>{f(sim.powerExact, 3)}</td><td>{f(sim.powerSim, 3)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">Type II error rate</th><td>{f(1 - sim.powerExact, 3)}</td><td>{f(sim.typeIISim, 3)}</td></tr></tbody></table>
-        <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">With the null true, {f(sim.typeIRate * 100, 1)}% of {sim.reps} simulated tests rejected: Type I errors, close to alpha = {f(alpha * 100, 1)}%. With the shift real, the test rejected {f(sim.powerSim * 100, 1)}% of the time (power) and missed it {f(sim.typeIISim * 100, 1)}% of the time (Type II). {delta === 0 ? "With no real shift, power equals alpha: every rejection is a false positive." : sim.powerExact < 0.8 ? "Power is below the usual 80% target: raise n, hope for a larger effect, or accept a higher alpha." : "Power is at or above the usual 80% target."} Lowering alpha reduces Type I errors and raises Type II errors.</p>
+        <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">With the null true, {f(sim.typeIRate * 100, 1)}% of {sim.reps} simulated tests rejected: Type I errors, close to alpha = {f(alpha * 100, 1)}%. With the shift real, the test rejected {f(sim.powerSim * 100, 1)}% of the time (power) and missed it {f(sim.typeIISim * 100, 1)}% of the time (Type II). {delta === 0 ? "With no real shift, power equals alpha: every rejection is a false positive." : sim.powerExact < 0.8 ? "Power is below the usual 80% target: raise n, hope for a larger effect, or accept a higher alpha." : "Power is at or above the usual 80% target."} Lowering alpha reduces Type I errors and raises Type II errors.</p>
       </div>}
       bottom={null}
     />
@@ -586,9 +586,9 @@ function RelationshipsSection({ mode }: { mode?: string }) {
         <div className="flex flex-wrap gap-1" role="group" aria-label="Data set">{S.RELATION_SETS.map((s) => <button key={s.id} type="button" aria-pressed={s.id === setId} className={chip(s.id === setId)} onClick={() => choose(s.id)}>{s.label}</button>)}</div>
         <p className="text-sm text-ink-muted">{meta.note}</p>
         <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-ink">Points</h3><ProvenanceBadge p="executed" /><span className="text-xs text-ink-faint">{setId === "causation" ? "fixture simulated with a seed" : "start data simulated with a seed"}; statistics are computed from the points shown</span></div>
-        <div className="max-h-52 overflow-auto rounded-lg border border-surface-border">
+        <div className="max-h-52 overflow-auto rounded border border-surface-border">
           <table className="w-full text-xs"><thead className="sticky top-0 bg-surface-raised"><tr className="text-left text-ink-muted"><th className="p-1">#</th><th className="p-1">{meta.xLabel}</th><th className="p-1">{meta.yLabel}</th><th className="p-1"><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>{pts.map((p, i) => <tr key={i} className={selected === i ? "bg-accent/10" : ""}><td className="p-1 text-ink-muted">{i + 1}</td>
+            <tbody>{pts.map((p, i) => <tr key={i} className={selected === i ? "bg-surface-soft" : ""}><td className="p-1 text-ink-muted">{i + 1}</td>
               <td className="p-1"><input type="number" aria-label={`Point ${i + 1} x`} value={p.x} step="any" onChange={(e) => move(i, Number(e.target.value), p.y)} className={num} /></td>
               <td className="p-1"><input type="number" aria-label={`Point ${i + 1} y`} value={p.y} step="any" onChange={(e) => move(i, p.x, Number(e.target.value))} className={num} /></td>
               <td className="p-1 whitespace-nowrap"><button type="button" className={chip(selected === i)} aria-pressed={selected === i} onClick={() => setSelected(selected === i ? null : i)}>{selected === i ? "Selected" : "Select"}</button>{setId !== "causation" && n > 3 && <button type="button" className={`${chip(false)} ml-1`} aria-label={`Delete point ${i + 1}`} onClick={() => { setPts((q) => q.filter((_, k) => k !== i)); setSelected(null); }}>x</button>}</td></tr>)}</tbody></table>
@@ -609,16 +609,16 @@ function RelationshipsSection({ mode }: { mode?: string }) {
                 <line x1={L} x2={W - R} y1={sy(ylo)} y2={sy(ylo)} stroke="currentColor" opacity={0.5} /><line x1={L} x2={L} y1={T} y2={sy(ylo)} stroke="currentColor" opacity={0.5} />
                 {[xlo, xhi].map((x, i) => <text key={i} x={sx(x)} y={h - 14} textAnchor={i ? "end" : "start"} fontSize={10} fill="currentColor">{f(x, 1)}</text>)}{[ylo, yhi].map((y, i) => <text key={i} x={L - 4} y={sy(y) + 3} textAnchor="end" fontSize={10} fill="currentColor">{f(y, 1)}</text>)}
                 <text x={(L + W - R) / 2} y={h - 2} textAnchor="middle" fontSize={10} fill="currentColor">{meta.xLabel}</text>
-                {fit && <line x1={sx(xlo)} x2={sx(xhi)} y1={sy(fit.intercept + fit.slope * xlo)} y2={sy(fit.intercept + fit.slope * xhi)} stroke="#ef4444" strokeWidth={2} />}
-                {without && selected !== null && <line x1={sx(xlo)} x2={sx(xhi)} y1={sy(without.fit.intercept + without.fit.slope * xlo)} y2={sy(without.fit.intercept + without.fit.slope * xhi)} stroke="#14b8a6" strokeWidth={2} strokeDasharray="5 3" />}
-                {fit && showResid && pts.map((p, i) => <line key={`e${i}`} x1={sx(p.x)} x2={sx(p.x)} y1={sy(p.y)} y2={sy(fit.fitted[i])} stroke="#f59e0b" />)}
-                {pts.map((p, i) => <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={selected === i ? 7 : 5} fill={selected === i ? "#f59e0b" : "#6366f1"} stroke="white" strokeWidth={1} tabIndex={0} role="button" className="cursor-grab outline-offset-2 focus-visible:outline focus-visible:outline-2"
+                {fit && <line x1={sx(xlo)} x2={sx(xhi)} y1={sy(fit.intercept + fit.slope * xlo)} y2={sy(fit.intercept + fit.slope * xhi)} stroke="rgb(var(--color-danger))" strokeWidth={2} />}
+                {without && selected !== null && <line x1={sx(xlo)} x2={sx(xhi)} y1={sy(without.fit.intercept + without.fit.slope * xlo)} y2={sy(without.fit.intercept + without.fit.slope * xhi)} stroke="rgb(var(--color-success))" strokeWidth={2} strokeDasharray="5 3" />}
+                {fit && showResid && pts.map((p, i) => <line key={`e${i}`} x1={sx(p.x)} x2={sx(p.x)} y1={sy(p.y)} y2={sy(fit.fitted[i])} stroke="rgb(var(--color-warn))" />)}
+                {pts.map((p, i) => <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={selected === i ? 7 : 5} fill={selected === i ? "rgb(var(--color-warn))" : "rgb(var(--color-secondary))"} stroke="white" strokeWidth={1} tabIndex={0} role="button" className="cursor-grab outline-offset-2 focus-visible:outline focus-visible:outline-2"
                   aria-label={`Point ${i + 1}: ${meta.xLabel} ${f(p.x, 2)}, ${meta.yLabel} ${f(p.y, 2)}. Arrow keys move it, Enter selects it${setId !== "causation" ? ", Delete removes it" : ""}.`}
                   onPointerDown={(e) => { e.preventDefault(); dragging.current = i; setSelected(i); (e.target as Element).setPointerCapture?.(e.pointerId); }} onKeyDown={(e) => key(i, e)} onFocus={() => setSelected(i)} />)}
               </>;
             })()}
           </svg>
-          <p className="text-xs text-ink-faint"><span className="text-[#ef4444]">Red</span>: least-squares line.{without ? <> <span className="text-[#14b8a6]">Teal dashed</span>: the line without the selected point.</> : ""} Amber ticks (when shown): residuals.</p>
+          <p className="text-xs text-ink-faint"><span className="text-danger">Red</span>: least-squares line.{without ? <> <span className="text-success">Green dashed</span>: the line without the selected point.</> : ""} Amber ticks (when shown): residuals.</p>
         </div>
         <div className={`${card} space-y-2`}>
           {fit ? <>
@@ -628,18 +628,18 @@ function RelationshipsSection({ mode }: { mode?: string }) {
               <tr><th className="text-left font-normal text-ink-muted">Slope</th><td>{f(fit.slope, 3)}</td><th className="text-left font-normal text-ink-muted">Intercept</th><td>{f(fit.intercept, 3)}</td></tr>
               <tr><th className="text-left font-normal text-ink-muted">R squared</th><td>{f(fit.r2, 3)}</td><th className="text-left font-normal text-ink-muted">Residual sd</th><td>{f(fit.sRes, 3)}</td></tr>
             </tbody></table>
-            <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">{n} points: r = {f(r, 3)} ({strength(r)} {r >= 0 ? "positive" : "negative"} linear association), rho = {f(rho, 3)}. Line: y = {f(fit.intercept, 2)} + {f(fit.slope, 2)} x, so each extra unit of x goes with {f(fit.slope, 2)} units of y on average. R squared = {f(fit.r2, 3)}: the line accounts for {f(fit.r2 * 100, 1)}% of the variation in y.
+            <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">{n} points: r = {f(r, 3)} ({strength(r)} {r >= 0 ? "positive" : "negative"} linear association), rho = {f(rho, 3)}. Line: y = {f(fit.intercept, 2)} + {f(fit.slope, 2)} x, so each extra unit of x goes with {f(fit.slope, 2)} units of y on average. R squared = {f(fit.r2, 3)}: the line accounts for {f(fit.r2 * 100, 1)}% of the variation in y.
               {without && selected !== null ? ` Without point ${selected + 1}: r = ${f(without.r, 3)}, rho = ${f(without.rho, 3)}, slope = ${f(without.fit.slope, 3)}, R squared = ${f(without.fit.r2, 3)}. Removing it changes the slope by ${f(without.fit.slope - fit.slope, 3)} and Pearson r by ${f(without.r - r, 3)}, Spearman rho by ${f(without.rho - rho, 3)}.` : ""}</p>
           </> : <p className="text-sm text-ink-muted">Need at least 3 points with some variation in both x and y.</p>}
           {showResid && fit && <>
             <Plot xd={[xlo, xhi]} yd={[Math.min(...fit.residuals, 0), Math.max(...fit.residuals, 0.001)]} h={150} label="Residual plot: residuals against x. A pattern means the line is the wrong shape; a random cloud around zero is what a good fit looks like.">
-              {(sx, sy) => <><line x1={sx(xlo)} x2={sx(xhi)} y1={sy(0)} y2={sy(0)} stroke="currentColor" strokeDasharray="3 3" />{pts.map((p, i) => <circle key={i} cx={sx(p.x)} cy={sy(fit.residuals[i])} r={3.5} fill="#f59e0b" />)}</>}
+              {(sx, sy) => <><line x1={sx(xlo)} x2={sx(xhi)} y1={sy(0)} y2={sy(0)} stroke="currentColor" strokeDasharray="3 3" />{pts.map((p, i) => <circle key={i} cx={sx(p.x)} cy={sy(fit.residuals[i])} r={3.5} fill="rgb(var(--color-warn))" />)}</>}
             </Plot>
             <p className="text-xs text-ink-muted">Residual = actual y minus the line's y. They sum to 0 ({f(S.sum(fit.residuals), 6)}). A curve or a funnel shape in this plot warns that linearity or constant spread fails. Largest residual: {f(Math.max(...fit.residuals.map(Math.abs)), 2)} at point {fit.residuals.map(Math.abs).indexOf(Math.max(...fit.residuals.map(Math.abs))) + 1}.</p>
           </>}
-          {partial !== null && <div className="rounded-lg border border-warn/50 bg-warn-dim p-2 text-sm text-ink" role="note"><p className="font-semibold">Correlation is not causation</p>
+          {partial !== null && <div className="rounded border border-warn/50 bg-warn-dim p-2 text-sm text-ink" role="note"><p className="font-semibold">Correlation is not causation</p>
             <p>Ice cream sales and drownings move together (r = {f(r, 2)}). Neither causes the other: hot weather raises both, a confounder. In this fixture, temperature was built in as the common cause. After removing what temperature explains from each series, the correlation falls to {f(partial, 2)}. Other explanations to rule out before claiming a cause: reverse causation, coincidence, and a lurking third variable. Only a well-designed experiment, or careful causal analysis, supports "X causes Y".</p></div>}
-          {setId === "outlier" && <p className="text-xs text-ink-muted">Select the last point (x = 16) and compare the red and dashed teal lines. Spearman uses ranks, so a single wild value moves it far less than Pearson.</p>}
+          {setId === "outlier" && <p className="text-xs text-ink-muted">Select the last point (x = 16) and compare the red and dashed green lines. Spearman uses ranks, so a single wild value moves it far less than Pearson.</p>}
         </div>
       </div>}
       bottom={null}

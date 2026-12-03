@@ -1,77 +1,133 @@
 /*
- * Project Lab (Phase 4): the horizontal gallery and the interactive pipeline.
- * Rules: server HTML is the final layout (nothing hidden here); transform and opacity only; below 768 px the gallery is a plain
- * vertical stack; the strip scrolls natively (snap proximity, never mandatory, no wheel handling); reduced motion (system or the
- * in-app switch, <html data-df-motion="reduce">) removes movement and keeps every piece of information.
+ * Project Lab (Phase 4B, the forged ledger): the ruled list, the plates rack, and the pipeline drawing.
+ * Colours come from the tokens only (no literal hues). No glow, no shadow, no gradient decoration; the one gradient use is the
+ * 1 px ruled grid of a drawing sheet, which is a ruling, not a fill. Corners are cut (chamfer), never rounded.
+ * Rules: server HTML is the final layout (nothing is hidden here except the rail markers, which are decoration that exists only
+ * while the one-time scene shows them); transform and opacity only for motion; below 768 px the plates are a plain vertical stack
+ * with no sideways scroll; the rack scrolls natively (snap proximity, never mandatory, no wheel handling); reduced motion (system
+ * or the in-app switch, <html data-df-motion="reduce">) removes movement and keeps every piece of information.
  */
 
-/* ── Gallery strip ────────────────────────────────────────────────────────── */
-.pl-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
-.pl-strip:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 4px; border-radius: 12px; }
+/* ── Ruled list ───────────────────────────────────────────────────────────── */
+.pl-row { transition: background-color 140ms ease-out; }
+.pl-row:hover, .pl-row:focus-within { background-color: rgb(var(--color-surface-raised)); }
+.pl-row__body { transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) {
+  .pl-row:hover .pl-row__body { transform: translateX(4px); }
+}
+.pl-row:focus-within .pl-row__body { transform: translateX(4px); }
+.pl-row__link { text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.pl-row:hover .pl-row__link, .pl-row:focus-within .pl-row__link,
+.pl-plate:hover .pl-row__link, .pl-plate:focus-within .pl-row__link { text-decoration-line: underline; }
+
+.pl-status__glyph { flex: none; }
+
+/* The task rail: one mark per task on a rule. Shape is the task type, filled means done (ember is earned), a heavy danger stroke means failing. */
+.pl-mini { display: block; max-height: 22px; overflow: visible; }
+.pl-mini__line { stroke: rgb(var(--color-ink-faint)); stroke-width: 1; }
+.pl-mini__mark { fill: rgb(var(--color-surface)); stroke: rgb(var(--color-ink-muted)); stroke-width: 1.5; }
+.pl-mini__mark.is-ring { stroke-dasharray: 2 2; }
+.pl-mini__mark.is-done { fill: rgb(var(--color-accent)); stroke: rgb(var(--color-accent)); stroke-dasharray: none; }
+.pl-mini__mark.is-failed { stroke: rgb(var(--color-danger)); stroke-width: 2.6; }
+
+/* ── Plates rack ──────────────────────────────────────────────────────────── */
+.pl-rack > ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+.pl-rack:focus-visible { outline: 2px solid rgb(var(--color-ink)); outline-offset: 4px; }
 .pl-gallery__buttons { display: none; }
 .pl-gallery__btn {
-  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 999px;
-  border: 1px solid var(--color-border); background: rgb(var(--color-surface-raised)); color: rgb(var(--color-ink));
-  transition: opacity 140ms ease-out, border-color 140ms ease-out;
+  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+  border: 1px solid var(--color-border-strong); --edge: var(--color-border-strong); background: transparent; color: rgb(var(--color-ink));
+  transition: opacity 140ms ease-out, background-color 140ms ease-out;
 }
-.pl-gallery__btn:hover:not(:disabled) { border-color: rgb(var(--color-accent) / 0.6); }
-.pl-gallery__btn:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; }
+.pl-gallery__btn:hover:not(:disabled) { background: rgb(var(--color-surface-soft)); }
 .pl-gallery__btn:disabled { opacity: 0.35; cursor: default; }
 
 @media (min-width: 768px) {
   .pl-gallery__buttons { display: flex; gap: 0.5rem; }
   .pl-gallery__buttons[data-visible="false"] { visibility: hidden; }
-  .pl-strip {
-    display: flex; gap: 1rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: thin;
-    /* room for the lift, the shadow and the focus ring, which the scroll container would otherwise clip */
-    padding: 0.75rem 1rem 1.25rem; margin-inline: -1rem; margin-top: 0;
-    --pl-fade-l: 0rem; --pl-fade-r: 0rem;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--pl-fade-l), #000 calc(100% - var(--pl-fade-r)), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 var(--pl-fade-l), #000 calc(100% - var(--pl-fade-r)), transparent 100%);
+  .pl-rack {
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding-inline: 0; scrollbar-width: thin;
+    /* a little room so the plates' edges are not flush with the scroll box */
+    padding-bottom: 0.75rem;
   }
-  .pl-strip[data-more-left="true"] { --pl-fade-l: 1rem; }
-  .pl-strip[data-more-right="true"] { --pl-fade-r: 1rem; }
-  .pl-strip > li { flex: 0 0 min(22rem, 80%); scroll-snap-align: start; min-width: 0; }
-  .pl-strip[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
-  .pl-strip[data-dragging="true"] .pl-card { transform: none !important; transition: none !important; }
-  .pl-strip[data-dragging="true"] .df-depth-layer { transform: none !important; }
+  .pl-rack > ul { display: flex; gap: 1.5rem; width: max-content; min-width: 100%; }
+  .pl-rack > ul > li { flex: 0 0 var(--plate-w, 40rem); flex: 0 0 min(var(--plate-w, 40rem), calc(100cqw - 3rem)); scroll-snap-align: start; min-width: 0; }
+  .pl-rack[data-dragging="true"] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+}
+@media (min-width: 768px) {
+  .pl-gallery { container-type: inline-size; }
 }
 
-/* ── Card ─────────────────────────────────────────────────────────────────── */
-.pl-card { transition: transform var(--motion-base, 180ms) var(--cine-ease-out, ease-out), border-color 140ms ease-out, box-shadow 140ms ease-out; }
-.pl-card:hover, .pl-card:focus-within { border-color: rgb(var(--color-accent) / 0.45); box-shadow: var(--shadow-glow); }
-.pl-card[data-depth-state="pointer"] { transition-duration: 90ms, 140ms, 140ms; }
-.pl-mini { display: block; max-height: 22px; overflow: visible; }
-.pl-mini__line { stroke: rgb(var(--color-ink-faint)); stroke-width: 1.5; opacity: 0.55; }
-.pl-mini__mark { fill: rgb(var(--color-surface-raised)); stroke: rgb(var(--color-accent)); stroke-width: 1.6; }
-.pl-mini__mark[data-type="python"] { stroke: rgb(var(--color-brand)); }
-.pl-mini__mark[data-type="decision"] { stroke: rgb(var(--color-brand-ember)); }
-.pl-mini__mark[data-type="checklist"] { stroke: rgb(var(--color-ink-muted)); stroke-dasharray: 2 2; }
-.pl-mini__mark.is-done { fill: rgb(var(--color-success)); stroke: rgb(var(--color-success)); stroke-dasharray: none; }
-.pl-mini__mark.is-failed { stroke: rgb(var(--color-danger)); stroke-width: 2.4; }
+/* ── Plate ────────────────────────────────────────────────────────────────── */
+.pl-plate { --edge: var(--color-border); transition: border-color 160ms ease-out; }
+.pl-plate:hover, .pl-plate:focus-within { border-color: var(--color-border-strong); --edge: var(--color-border-strong); }
+.pl-plate__svg { display: block; width: 100%; height: auto; margin-inline: auto; }
+.pl-plate__line { fill: none; stroke: rgb(var(--color-ink-muted)); stroke-width: 1.25; }
+.pl-plate__head { fill: rgb(var(--color-ink-muted)); }
+.pl-plate__box { fill: rgb(var(--color-surface-raised)); stroke: rgb(var(--color-ink) / 0.7); stroke-width: 1.25; }
+.pl-plate__cue { fill: none; stroke: rgb(var(--color-ink) / 0.7); }
+.pl-plate__node[data-kind="source"] :is(.pl-plate__box, .pl-plate__cue) { stroke: rgb(var(--color-steel)); }
+.pl-plate__num { fill: rgb(var(--color-ink)); font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; }
+.pl-plate__node[data-done="true"] .pl-plate__box { fill: rgb(var(--color-accent)); stroke: rgb(var(--color-accent)); }
+.pl-plate__node[data-done="true"] .pl-plate__num { fill: rgb(var(--color-on-accent)); }
+.pl-plate__tick { fill: none; stroke: rgb(var(--color-on-accent)); stroke-width: 1.75; }
+.pl-plate__parts { list-style: none; margin: 0; padding: 0; font-size: 0.78rem; line-height: 1.55; column-gap: 1.5rem; }
+.pl-plate__parts li { break-inside: avoid; }
+@media (min-width: 560px) { .pl-plate__parts { columns: 2; } }
 
-/* ── Pipeline ─────────────────────────────────────────────────────────────── */
-.pl-pipe__scroll { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding-bottom: 0.25rem; scrollbar-width: thin; border-radius: 10px; background: rgb(var(--color-surface) / 0.5); }
+/* The ruled grid of a drawing sheet: 1 px hairlines, 24 px apart, scrolling with the content. */
+.pl-grid, .pl-plate__sheet, .pl-pipe__scroll {
+  background-color: rgb(var(--color-surface));
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: local;
+}
+.pl-plate__sheet { border: 1px solid var(--color-border); padding: 0.75rem; }
+
+/* ── Pipeline drawing (project page) ──────────────────────────────────────── */
+.pl-pipe { --edge: var(--color-border); }
+.pl-pipe__scroll { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.5rem; scrollbar-width: thin; border: 1px solid var(--color-border); }
 .pl-pipe__svg { display: block; max-width: none; height: auto; overflow: visible; }
-.pl-pipe .df-pnode__label, .pl-pipe .df-pnode__kind { pointer-events: none; }
-.pl-head { fill: rgb(var(--color-ink-faint)); opacity: 0.7; transition: opacity var(--cine-settle, 320ms) var(--cine-ease-out, ease-out), fill var(--cine-settle, 320ms) var(--cine-ease-out, ease-out); }
-.pl-edge[data-lit="true"] .pl-head { fill: rgb(var(--color-accent)); opacity: 1; }
-.pl-done circle { fill: rgb(var(--color-success)); }
-.pl-done path { fill: none; stroke: rgb(var(--color-surface)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.pl-pipe__panel { min-height: 4.25rem; border-radius: 10px; border: 1px solid var(--color-border); background: rgb(var(--color-surface) / 0.5); padding: 0.6rem 0.8rem; }
-.pl-pipe__list li[data-current="true"] { background: rgb(var(--color-accent) / 0.1); border-radius: 6px; }
-.pl-pipe__list li { padding: 0.15rem 0.25rem; }
+
+.pl-node { cursor: pointer; outline: none; }
+.pl-node__box { fill: rgb(var(--color-surface-raised)); stroke: rgb(var(--color-ink) / 0.7); stroke-width: 1.5; transition: stroke 140ms ease-out, fill 140ms ease-out; }
+.pl-node__cue { fill: none; stroke: rgb(var(--color-ink) / 0.7); pointer-events: none; }
+.pl-node[data-kind="source"] :is(.pl-node__box, .pl-node__cue) { stroke: rgb(var(--color-steel)); }
+.pl-node__label { fill: rgb(var(--color-ink)); font: 600 13px var(--font-sans); pointer-events: none; }
+.pl-node__kind { fill: rgb(var(--color-ink-muted)); font: 500 10px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+@media (hover: hover) { .pl-node:hover .pl-node__box { stroke: rgb(var(--color-ink)); } }
+.pl-node[aria-pressed="true"] .pl-node__box, .pl-node[data-active="true"] .pl-node__box { stroke: rgb(var(--color-ink)); stroke-width: 2; fill: rgb(var(--color-surface-soft)); }
+.pl-node:focus-visible .pl-node__box { stroke: rgb(var(--color-ink)); stroke-width: 3.5; }
+
+.pl-pipe .df-pedge { stroke: rgb(var(--color-ink-muted)); stroke-width: 1.5; opacity: 1; }
+.pl-pipe .df-pedge[data-active="true"] { stroke: rgb(var(--color-ink)); stroke-width: 2.25; }
+.pl-head { fill: rgb(var(--color-ink-muted)); transition: fill 140ms ease-out; }
+.pl-edge[data-lit="true"] .pl-head { fill: rgb(var(--color-ink)); }
+
+/* Row markers: one per edge, shown only while the once-only scene runs them along the edges. Never part of the layout. */
+.pl-rail { fill: rgb(var(--color-ink)); stroke: rgb(var(--color-surface)); stroke-width: 1.5; visibility: hidden; pointer-events: none; }
+
+.pl-done rect { fill: rgb(var(--color-accent)); }
+.pl-done path { fill: none; stroke: rgb(var(--color-on-accent)); stroke-width: 1.75; stroke-linecap: square; }
+.pl-pipe__panel { min-height: 4.25rem; border-left: 2px solid rgb(var(--color-ink)); padding: 0.25rem 0 0.25rem 0.9rem; }
+.pl-pipe__list li { padding: 0.2rem 0.25rem; border-top: 1px solid var(--color-border); }
+.pl-pipe__list li[data-current="true"] { background-color: rgb(var(--color-surface-soft)); }
 
 /* ── Reduced motion ───────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .pl-card, .pl-gallery__btn, .pl-head { transition: none !important; }
-  .pl-strip { scroll-behavior: auto; }
+  .pl-row, .pl-row__body, .pl-plate, .pl-gallery__btn, .pl-head, .pl-node__box { transition: none !important; }
+  .pl-row__body { transform: none !important; }
+  .pl-rack { scroll-behavior: auto; }
 }
-:root[data-df-motion="reduce"] :is(.pl-card, .pl-gallery__btn, .pl-head) { transition: none !important; }
-:root[data-df-motion="reduce"] .pl-strip { scroll-behavior: auto; }
+:root[data-df-motion="reduce"] :is(.pl-row, .pl-row__body, .pl-plate, .pl-gallery__btn, .pl-head, .pl-node__box) { transition: none !important; }
+:root[data-df-motion="reduce"] .pl-row__body { transform: none !important; }
+:root[data-df-motion="reduce"] .pl-rack { scroll-behavior: auto; }
 
 @media print {
-  .pl-strip { display: grid; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-  .pl-gallery__buttons { display: none; }
+  .pl-rack > ul { display: grid; width: auto; }
+  .pl-rack { overflow: visible; }
+  .pl-gallery__buttons, .pl-rail { display: none; }
 }

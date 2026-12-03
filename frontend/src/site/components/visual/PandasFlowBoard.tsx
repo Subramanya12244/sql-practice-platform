@@ -18,11 +18,11 @@ const TONE_CLASS: Record<Tone, string> = {
   normal: "border-surface-border bg-surface-soft text-ink",
   kept: "border-success/40 bg-success-dim text-ink",
   removed: "border-dashed border-danger/50 bg-danger-dim text-ink-muted",
-  matched: "border-accent/50 bg-accent-dim text-ink",
+  matched: "border-[color:var(--color-border-strong)] bg-accent-dim text-ink",
   unmatched: "border-warn/50 bg-warn-dim text-ink",
   dup: "border-dashed border-warn/50 bg-warn-dim text-ink-muted",
-  group: "border-accent/40 bg-surface-raised text-ink",
-  new: "border-accent/50 bg-accent-dim text-ink",
+  group: "border-[color:var(--color-border-strong)] bg-surface-raised text-ink",
+  new: "border-[color:var(--color-border-strong)] bg-accent-dim text-ink",
   used: "border-info/40 bg-info-dim text-ink",
   nan: "border-warn/50 bg-warn-dim text-ink",
 };
@@ -67,7 +67,7 @@ const FlowCardView = memo(function FlowCardView({ card, pos, i, n, picks, animat
   return (
     <div role="listitem" style={style} data-card={card.label} data-tone={pos.tone} data-lane={pos.lane} data-faded={pos.fade ? "true" : undefined} data-verdict={pos.verdict ? String(pos.verdict.value) : undefined} data-group={pos.group} aria-hidden={pos.show ? undefined : true}
       aria-label={`${text} (${TONE_WORD[pos.tone]}${pos.verdict ? `, ${pos.verdict.text}` : ""}${pos.badge ? `, ${pos.badge}` : ""})`} title={`${text}${pos.badge ? `\n${pos.badge}` : ""}`}>
-      <div className={`flex h-full items-center gap-1.5 rounded-md border px-1.5 text-[11px] leading-none ${animated ? "transition-colors" : ""} ${TONE_CLASS[pos.tone]}`}
+      <div className={`flex h-full items-center gap-1.5 rounded border px-1.5 text-[11px] leading-none ${animated ? "transition-colors" : ""} ${TONE_CLASS[pos.tone]}`}
         style={{ ...(animated ? { transitionDuration: `${MOTION.base}ms` } : {}), ...(accent ? { borderLeft: `3px solid ${accent}` } : {}) }}>
         {glyph && !pos.verdict && <span aria-hidden className="shrink-0 text-[10px]">{glyph}</span>}
         {card.head !== undefined ? (
@@ -111,15 +111,15 @@ function Board({ board, phase, animated, label, width, links }: { board: FlowBoa
             <div key={i} className="min-w-0 px-[9px]">
               <p className="flex items-baseline justify-between gap-2 truncate text-[11px] font-bold uppercase tracking-wider text-ink">
                 <span className="truncate">{l.label}</span>
-                {l.count ? <span className="shrink-0 font-mono text-[11px] font-semibold normal-case tracking-normal text-accent" data-testid="lane-count">{l.count}</span> : null}
+                {l.count ? <span className="shrink-0 font-mono text-[11px] font-semibold normal-case tracking-normal text-ink" data-testid="lane-count">{l.count}</span> : null}
               </p>
               <div className="mt-0.5 grid gap-1.5 border-b border-surface-border px-1.5 pb-0.5" style={{ gridTemplateColumns: `repeat(${picks[i].length}, minmax(0, 1fr))` }}>
-                {picks[i].map((j) => <span key={j} className={`truncate font-mono text-[10px] ${l.focus.includes(l.cols[j]) ? "font-semibold text-accent" : "text-ink-faint"}`}>{l.cols[j]}</span>)}
+                {picks[i].map((j) => <span key={j} className={`truncate font-mono text-[10px] ${l.focus.includes(l.cols[j]) ? "font-bold text-ink" : "text-ink-faint"}`}>{l.cols[j]}</span>)}
               </div>
             </div>
           ))}
         </div>
-        <div className="max-h-[min(56vh,560px)] overflow-y-auto overflow-x-hidden rounded-lg border border-surface-border bg-surface">
+        <div className="max-h-[min(56vh,560px)] overflow-y-auto overflow-x-hidden rounded border border-surface-border bg-surface">
           <div role="list" aria-label={label} data-testid="flow-board" data-phase={phase} className="relative" style={{ height }}>
             {board.lanes.map((l, i) => (
               <div key={i} aria-hidden className={`absolute bottom-0 top-0 ${i > 0 ? "border-l border-surface-border" : ""} ${i % 2 ? "bg-surface-soft/30" : ""}`} style={{ left: `${(i * 100) / n}%`, width: `${100 / n}%` }}>

@@ -8,9 +8,9 @@ import {
   type Agg, type CfRule, type CleanOp, type Cells, type ExcelTab, type LookupTrace, type PivotField, type PivotSpec, type Val,
 } from "../../lib/visual/excel";
 
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
 const label = "text-[10px] font-semibold uppercase tracking-wider text-ink-faint";
-const chip = (on: boolean) => `rounded-full px-2.5 py-1 text-xs font-medium ${on ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`;
+const chip = (on: boolean) => `rounded px-2.5 py-1 text-xs font-medium ${on ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`;
 /** Accent colour at a given strength, from the theme's RGB triplet token, so it works in light and dark. */
 const accentAt = (a: number): CSSProperties => ({ backgroundColor: `rgb(var(--color-accent) / ${a.toFixed(2)})` });
 
@@ -35,7 +35,7 @@ function Grid({ cells, values, formats, selected, onSelect, onEdit, marks, name,
     focusNext.current = true; onSelect(addrOf(c, r));
   };
   return (
-    <div className="max-w-full overflow-x-auto rounded-lg border border-surface-border">
+    <div className="max-w-full overflow-x-auto rounded border border-surface-border">
       <table role="grid" aria-label={name} className="border-collapse text-xs"
         onKeyDown={(e) => {
           const k = e.key;
@@ -57,7 +57,7 @@ function Grid({ cells, values, formats, selected, onSelect, onEdit, marks, name,
                   <td key={a} id={`xl-${a}`} ref={(el) => { refs.current[a] = el; }} role="gridcell" aria-selected={on} tabIndex={on ? 0 : -1}
                     aria-label={`${a}${cells[a] && isFormula(cells[a]) ? ` formula ${cells[a]}` : ""} value ${display(v, formats?.[a]) || "empty"}`}
                     onClick={() => onSelect(a)} onFocus={() => { if (!on) onSelect(a); }} style={m?.style}
-                    className={`relative h-7 max-w-[11rem] cursor-cell truncate border border-surface-border px-1.5 ${isNum ? "text-right tabular-nums" : "text-left"} ${err ? "font-semibold text-danger" : "text-ink"} ${m?.cls ?? ""} ${on ? "outline outline-2 -outline-offset-2 outline-accent" : ""}`}>
+                    className={`relative h-7 max-w-[11rem] cursor-cell truncate border border-surface-border px-1.5 ${isNum ? "text-right tabular-nums" : "text-left"} ${err ? "font-semibold text-danger" : "text-ink"} ${m?.cls ?? ""} ${on ? "outline outline-2 -outline-offset-2 outline-ink" : ""}`}>
                     {display(v, formats?.[a])}
                     {m?.badge && <span className="pointer-events-none absolute right-0 top-0 rounded-bl bg-warn px-0.5 text-[9px] font-bold leading-3 text-surface">{m.badge}</span>}
                   </td>
@@ -92,7 +92,7 @@ function LookupDemo({ lookups }: { lookups: LookupTrace[] }) {
   const seen = new Map(upto.map((p) => [p.i, p.verdict]));
   const last = pb.index >= lk.probes.length - 1;
   return (
-    <section aria-label="Lookup demonstration" className="space-y-2 rounded-lg border border-surface-border p-2">
+    <section aria-label="Lookup demonstration" className="space-y-2 rounded border border-surface-border p-2">
       <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-ink">How the lookup scans</h3><ProvenanceBadge p="simulated" />
         {lookups.length > 1 && <select aria-label="Which lookup" className={sel} value={which} onChange={(e) => { setWhich(Number(e.target.value)); pb.dispatch({ type: "restart" }); }}>{lookups.map((l, i) => <option key={i} value={i}>{l.fn}: {l.text}</option>)}</select>}</div>
       <p className="font-mono text-xs text-ink">{lk.text}</p>
@@ -152,7 +152,7 @@ function GridLab({ presetId }: { presetId: string }) {
             onKeyDown={(e) => { if (e.key === "Enter") { commit(); (document.getElementById(`xl-${selected}`) as HTMLElement | null)?.focus(); } if (e.key === "Escape") { setDraft(cells[selected] ?? ""); (document.getElementById(`xl-${selected}`) as HTMLElement | null)?.focus(); } }}
             className={`${sel} mt-0.5 block w-full font-mono ${flash}`} /></label>
         <label className="text-xs text-ink-muted">Copy to<input aria-label="Copy formula to" value={copyTo} onChange={(e) => setCopyTo(e.target.value.toUpperCase())} placeholder="F3" className={`${sel} mt-0.5 block w-16 font-mono`} /></label>
-        <button type="button" className="h-7 rounded-md border border-surface-border px-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40" disabled={!parseAddr(copyTo) || !parseAddr(selected)}
+        <button type="button" className="h-7 rounded border border-surface-border px-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40" disabled={!parseAddr(copyTo) || !parseAddr(selected)}
           onClick={() => { const next = copyCell(cells, selected, copyTo); setCells(next); setNote(`Copied ${selected} to ${copyTo}: ${next[copyTo]}. Relative references moved; $ references stayed.`); }}>Copy</button>
       </div>
       <p role="status" aria-live="polite" className="min-h-4 text-xs text-ink-muted">{note}</p>
@@ -161,7 +161,7 @@ function GridLab({ presetId }: { presetId: string }) {
           <div className="space-y-2">
             <Grid name="Sheet" cells={cells} values={values} formats={book.formats} selected={selected} onSelect={select} onEdit={() => bar.current?.focus()} marks={marks} cols={dims.cols} rows={dims.rows} />
             <p className="text-xs text-ink-faint"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-accent-dim align-middle" /> precedents (cells the selected formula reads) <span className="ml-3 mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-warn-dim align-middle" /> cells that recalculate if {selected} changes, numbered in order</p>
-            {circular.size > 0 && <p role="alert" className="rounded-lg border border-danger/50 bg-danger-dim p-2 text-xs text-ink">Circular reference involving {[...circular].join(", ")}. Excel warns and shows 0; this lab marks the cells #CIRC! and never iterates.</p>}
+            {circular.size > 0 && <p role="alert" className="rounded border border-danger/50 bg-danger-dim p-2 text-xs text-ink">Circular reference involving {[...circular].join(", ")}. Excel warns and shows 0; this lab marks the cells #CIRC! and never iterates.</p>}
           </div>
         )}
         right={(
@@ -169,7 +169,7 @@ function GridLab({ presetId }: { presetId: string }) {
             <section aria-label="Formula evaluation" className="space-y-2">
               <div className="flex items-center gap-2"><h3 className="text-sm font-semibold text-ink">Evaluate formula: {selected}</h3><ProvenanceBadge p="simulated" /></div>
               {!trace ? <p className="text-sm text-ink-muted">{selected} holds {cells[selected] === undefined ? "nothing" : "a plain value"}. Select a cell that starts with = to step through its evaluation.</p> : trace.syntaxError ? (
-                <p role="alert" className="rounded-lg border border-danger/50 bg-danger-dim p-2 text-sm text-ink">Excel would refuse this formula: {trace.syntaxError}.</p>
+                <p role="alert" className="rounded border border-danger/50 bg-danger-dim p-2 text-sm text-ink">Excel would refuse this formula: {trace.syntaxError}.</p>
               ) : (
                 <>
                   <p className="break-all font-mono text-sm text-ink">{trace.formula}</p>
@@ -182,13 +182,13 @@ function GridLab({ presetId }: { presetId: string }) {
                     ))}
                   </ol>
                   <PlaybackBar pb={pb} labels={trace.steps.map((s) => `${s.text} = ${s.value}`)} />
-                  <p role="status" aria-live="polite" className="rounded-lg border border-surface-border bg-surface-soft p-2 text-xs text-ink-muted">
+                  <p role="status" aria-live="polite" className="rounded border border-surface-border bg-surface-soft p-2 text-xs text-ink-muted">
                     {cur ? <>Step {pb.index + 1}: <code className="text-ink">{cur.text}</code> evaluates to <strong className="text-ink">{cur.value}</strong>.{cur.note ? ` ${cur.note}` : ""}</> : "No sub-expressions: the formula is a constant."}
                     {pb.index === trace.steps.length - 1 && <> Final result of {selected}: <strong className="text-ink">{display(sv, book.formats?.[selected]) || "(empty)"}</strong>.</>}
                   </p>
                 </>
               )}
-              {isErr(sv) && <p role="alert" className="rounded-lg border border-danger/50 bg-danger-dim p-2 text-xs text-ink"><strong>{sv.error}</strong>: {ERROR_HELP[sv.error]}</p>}
+              {isErr(sv) && <p role="alert" className="rounded border border-danger/50 bg-danger-dim p-2 text-xs text-ink"><strong>{sv.error}</strong>: {ERROR_HELP[sv.error]}</p>}
             </section>
             <section aria-label="Dependencies" className="space-y-1 text-xs text-ink-muted">
               <p><span className={label}>Precedents</span> {pre.length ? pre.slice(0, 24).join(", ") + (pre.length > 24 ? ` and ${pre.length - 24} more` : "") : "none (a value, or a formula with no references)"}</p>
@@ -229,24 +229,24 @@ function PivotLab() {
     const on = pick?.r === r && pick?.c === c;
     return <td key={c} className={`border border-surface-border p-0 ${total ? "bg-surface-soft font-semibold" : ""}`}>
       <button type="button" aria-pressed={on} disabled={v === null} aria-label={`${r === "\u0000" ? "All rows" : r || "All"} by ${c === "\u0000" ? "all columns" : c || "all"}: ${fmt(v) || "blank"}`} onClick={() => setPick({ r, c })}
-        className={`block h-7 w-full min-w-[3.5rem] px-2 text-right tabular-nums text-ink disabled:cursor-default ${on ? "bg-accent-dim outline outline-2 -outline-offset-2 outline-accent" : "hover:bg-surface-soft"}`}>{fmt(v)}</button></td>;
+        className={`block h-7 w-full min-w-[3.5rem] px-2 text-right tabular-nums text-ink disabled:cursor-default ${on ? "bg-accent-dim outline outline-2 -outline-offset-2 outline-ink" : "hover:bg-surface-soft"}`}>{fmt(v)}</button></td>;
   };
   return (
     <div className="space-y-3">
       <p className="text-sm text-ink-muted">A PivotTable groups rows of source data. Choose which fields become Rows and Columns, what to aggregate, and which items to keep. Click any number to see the source rows behind it. <ProvenanceBadge p="simulated" /></p>
-      <fieldset className="grid grid-cols-2 gap-2 rounded-lg border border-surface-border p-2 sm:grid-cols-4"><legend className="px-1 text-xs font-semibold text-ink">PivotTable fields</legend>
+      <fieldset className="grid grid-cols-2 gap-2 rounded border border-surface-border p-2 sm:grid-cols-4"><legend className="px-1 text-xs font-semibold text-ink">PivotTable fields</legend>
         {fieldSel("Rows", rows, setRows)}{fieldSel("Columns", cols, setCols)}
         <label className="text-xs text-ink-muted">Values<select className={`${sel} mt-0.5 block w-full`} value={value} onChange={(e) => { setValue(e.target.value as PivotSpec["value"]); setPick(null); }}>{PIVOT_VALUE_FIELDS.map((f) => <option key={f}>{f}</option>)}</select></label>
         <label className="text-xs text-ink-muted">Summarize by<select className={`${sel} mt-0.5 block w-full`} value={agg} onChange={(e) => { setAgg(e.target.value as Agg); setPick(null); }}>{AGGS.map((a) => <option key={a} value={a}>{a === "average" ? "Average" : a[0].toUpperCase() + a.slice(1)}</option>)}</select></label>
       </fieldset>
-      <details className="rounded-lg border border-surface-border p-2 text-xs">
+      <details className="rounded border border-surface-border p-2 text-xs">
         <summary className="cursor-pointer font-semibold text-ink">Filters ({SALES.length - p.filtered.length} of {SALES.length} rows hidden)</summary>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">{PIVOT_FIELDS.map((f) => (
           <fieldset key={f} className="space-x-2"><legend className={label}>{f}</legend>
             {fieldValues(SALES, f).map((v) => <label key={v} className="inline-flex items-center gap-1 text-ink-muted"><input type="checkbox" checked={(filters[f] ?? [v]).includes(v)} onChange={() => { toggle(f, v); setPick(null); }} />{v}</label>)}</fieldset>
         ))}</div>
       </details>
-      <div className="max-w-full overflow-x-auto rounded-lg border border-surface-border">
+      <div className="max-w-full overflow-x-auto rounded border border-surface-border">
         <table aria-label="PivotTable" className="w-full border-collapse text-xs">
           <thead><tr><th className="border border-surface-border bg-surface-soft px-2 py-1 text-left text-ink-faint">{agg === "average" ? "Average" : agg[0].toUpperCase() + agg.slice(1)} of {value}{cols ? ` by ${cols}` : ""}</th>
             {p.colKeys.map((c) => <th key={c} scope="col" className="border border-surface-border bg-surface-soft px-2 py-1 text-right font-medium text-ink">{c || value}</th>)}
@@ -270,7 +270,7 @@ function PivotLab() {
       <section aria-label="Source rows" className="space-y-1">
         {sourceOf ? (<>
           <p role="status" aria-live="polite" className="text-xs text-ink-muted"><strong className="text-ink">{sourceOf.source.length}</strong> source row{sourceOf.source.length === 1 ? "" : "s"} feed this cell, giving {fmt(sourceOf.value)}.</p>
-          <div className="max-w-full overflow-x-auto rounded-lg border border-surface-border"><table className="w-full border-collapse text-xs" aria-label="Rows behind the selected pivot cell">
+          <div className="max-w-full overflow-x-auto rounded border border-surface-border"><table className="w-full border-collapse text-xs" aria-label="Rows behind the selected pivot cell">
             <thead><tr>{["#", "Date", "Region", "Product", "Rep", "Qty", "Amount"].map((h) => <th key={h} className="border border-surface-border bg-surface-soft px-2 py-1 text-left text-ink-faint">{h}</th>)}</tr></thead>
             <tbody>{sourceOf.source.map((i) => { const s = SALES[i]; return <tr key={i}><td className="border border-surface-border px-2 text-ink-faint">{i + 1}</td><td className="border border-surface-border px-2 text-ink">{s.Date}</td><td className="border border-surface-border px-2 text-ink">{s.Region}</td><td className="border border-surface-border px-2 text-ink">{s.Product}</td><td className="border border-surface-border px-2 text-ink">{s.Rep}</td><td className="border border-surface-border px-2 text-right text-ink">{s.Qty}</td><td className="border border-surface-border px-2 text-right text-ink">{s.Amount}</td></tr>; })}</tbody></table></div>
         </>) : <p className="text-xs text-ink-faint">Click a number in the PivotTable to list the source rows that were summarised into it.</p>}
@@ -298,7 +298,7 @@ function FormatLab() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-ink-muted">A conditional formatting rule is a test applied to every cell of a range. Cells that pass get the format; the stored values never change. <ProvenanceBadge p="simulated" /></p>
-      <fieldset className="grid grid-cols-2 gap-2 rounded-lg border border-surface-border p-2 sm:grid-cols-4"><legend className="px-1 text-xs font-semibold text-ink">Rule</legend>
+      <fieldset className="grid grid-cols-2 gap-2 rounded border border-surface-border p-2 sm:grid-cols-4"><legend className="px-1 text-xs font-semibold text-ink">Rule</legend>
         <label className="text-xs text-ink-muted">Highlight cells that are<select aria-label="Rule type" className={`${sel} mt-0.5 block w-full`} value={kind} onChange={(e) => setKind(e.target.value as RuleKind)}>
           <option value="gt">Greater than</option><option value="lt">Less than</option><option value="between">Between</option><option value="contains">Text contains</option><option value="top">Top N</option><option value="bottom">Bottom N</option><option value="duplicates">Duplicate values</option><option value="scale">Colour scale</option></select></label>
         <label className="text-xs text-ink-muted">Applies to range<input aria-label="Range" className={`${sel} mt-0.5 block w-full font-mono`} value={range} onChange={(e) => setRange(e.target.value)} /></label>
@@ -327,7 +327,7 @@ function CleanLab() {
   const cols = after.cols;
   const op = (kind: "trim" | "proper" | "upper" | "lower" | "value" | "date"): CleanOp => ({ kind, col });
   const Table = ({ t, name, mark }: { t: typeof MESSY; name: string; mark?: Set<string> }) => (
-    <div className="min-w-0 max-w-full overflow-x-auto rounded-lg border border-surface-border">
+    <div className="min-w-0 max-w-full overflow-x-auto rounded border border-surface-border">
       <table aria-label={name} className="w-full border-collapse text-xs">
         <thead><tr>{t.cols.map((c) => <th key={c} scope="col" className="border border-surface-border bg-surface-soft px-2 py-1 text-left font-medium text-ink-faint">{c}</th>)}</tr></thead>
         <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={`whitespace-pre border border-surface-border px-2 py-0.5 ${typeof v === "number" ? "text-right tabular-nums" : ""} ${mark?.has(`${i},${j}`) ? "bg-success-dim" : ""} text-ink`}><span title={typeof v === "string" ? JSON.stringify(v) : undefined}>{typeof v === "string" ? `"${v}"` : v}</span></td>)}</tr>)}</tbody>
@@ -337,7 +337,7 @@ function CleanLab() {
   return (
     <div className="space-y-3">
       <p className="text-sm text-ink-muted">Apply cleaning steps in order. Text is shown in quotes so hidden spaces are visible; numbers are right-aligned, so a text number is easy to spot. <ProvenanceBadge p="simulated" /></p>
-      <fieldset className="space-y-2 rounded-lg border border-surface-border p-2"><legend className="px-1 text-xs font-semibold text-ink">Operations</legend>
+      <fieldset className="space-y-2 rounded border border-surface-border p-2"><legend className="px-1 text-xs font-semibold text-ink">Operations</legend>
         <div className="flex flex-wrap items-end gap-1.5">
           <label className="text-xs text-ink-muted">Column<select aria-label="Column" className={`${sel} mt-0.5 block`} value={cols.includes(col) ? col : cols[0]} onChange={(e) => setCol(e.target.value)}>{cols.map((c) => <option key={c}>{c}</option>)}</select></label>
           {(["trim", "proper", "upper", "lower", "value", "date"] as const).map((k) => <button key={k} type="button" className={chip(false)} onClick={() => add(op(k))}>{k === "date" ? "Date text to date" : k === "value" ? "VALUE" : k.toUpperCase()}</button>)}
@@ -361,7 +361,7 @@ function CleanLab() {
         <div className="min-w-0 space-y-1"><h3 className="text-sm font-semibold text-ink">Before ({MESSY.rows.length} rows)</h3><Table t={MESSY} name="Before cleaning" /></div>
         <div className="min-w-0 space-y-1"><h3 className="text-sm font-semibold text-ink">After ({after.rows.length} rows)</h3><Table t={after} name="After cleaning" mark={ops.length ? lastChange : undefined} />{ops.length > 0 && <p className="text-xs text-ink-faint">Green: cells changed by the last step.</p>}</div>
       </div>
-      <p role="status" aria-live="polite" className="rounded-lg border border-surface-border bg-surface-soft p-2 text-xs text-ink-muted">
+      <p role="status" aria-live="polite" className="rounded border border-surface-border bg-surface-soft p-2 text-xs text-ink-muted">
         Problems found, before {"→"} after: extra spaces {qb.spaces} {"→"} {qa.spaces}; text numbers {qb.textNumbers} {"→"} {qa.textNumbers}; text dates {qb.textDates} {"→"} {qa.textDates}; duplicate rows {qb.duplicates} {"→"} {qa.duplicates}. Duplicates only match once spaces and case agree, so clean first, then remove duplicates.
       </p>
     </div>
@@ -399,7 +399,7 @@ export function ExcelLab({ preset }: { preset?: string }) {
         {tab === "format" && <FormatLab />}
         {tab === "clean" && <CleanLab />}
       </div>
-      <details className="rounded-lg border border-surface-border p-2 text-xs text-ink-muted">
+      <details className="rounded border border-surface-border p-2 text-xs text-ink-muted">
         <summary className="cursor-pointer font-semibold text-ink">What this lab does not support</summary>
         <ul className="mt-1 list-disc space-y-0.5 pl-5">{UNSUPPORTED.map((u) => <li key={u}>{u}</li>)}</ul>
         <p className="mt-2"><span className="font-semibold text-ink">Supported functions ({SUPPORTED_FUNCTIONS.length}):</span> {SUPPORTED_FUNCTIONS.join(", ")}.</p>

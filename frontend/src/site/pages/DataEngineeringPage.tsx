@@ -55,10 +55,10 @@ export function DataEngineeringPage() {
       />
 
       {/* ── Conceptual Learning Progression Roadmap ── */}
-      <section aria-labelledby="roadmap-heading" className="mb-6 rounded-card border border-surface-border bg-surface-raised p-5 shadow-panel">
+      <section aria-labelledby="roadmap-heading" className="mb-6 rounded-card border border-surface-border bg-surface-raised p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">Career Progression Blueprint</p>
+            <p className="text-xs font-semibold font-mono uppercase tracking-wider text-ink-muted">Career Progression Blueprint</p>
             <h2 id="roadmap-heading" className="font-display text-lg font-bold text-ink">
               Data Engineering Learning Roadmap
             </h2>
@@ -111,10 +111,10 @@ export function DataEngineeringPage() {
               badge: "Production",
             },
           ].map((st) => (
-            <div key={st.step} className="flex flex-col justify-between rounded-lg border border-surface-border bg-surface/60 p-3.5 transition hover:border-accent/40">
+            <div key={st.step} className="flex flex-col justify-between rounded border border-surface-border bg-surface/60 p-3.5 transition hover:border-ink/45">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-dim font-mono text-[10px] font-bold text-accent">
+                  <span className="flex h-5 w-5 items-center justify-center rounded bg-surface-soft font-mono text-[10px] font-bold text-ink">
                     {st.step}
                   </span>
                   <Badge tone={st.step === 1 ? "accent" : "neutral"}>{st.badge}</Badge>
@@ -124,7 +124,7 @@ export function DataEngineeringPage() {
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5 pt-2 border-t border-surface-border/60">
                 {st.tracks.map((tid) => (
-                  <a key={tid} href={`#${tid}`} className="text-[11px] font-medium text-accent hover:underline">
+                  <a key={tid} href={`#${tid}`} className="text-[11px] font-medium text-ink hover:underline">
                     {tid === "sql" ? "SQL" : tid === "python" ? "Python" : tid === "etl" ? "ETL" : tid === "warehouse" ? "Warehouse" : tid === "spark" ? "Spark" : tid === "airflow" ? "Airflow" : tid === "dbt" ? "dbt" : "Cloud"} ↓
                   </a>
                 ))}
@@ -144,23 +144,25 @@ export function DataEngineeringPage() {
         </div>
       </Card>
 
-      <nav aria-label="Tracks" className="mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[{ id: "sql", title: SQL_TRACK.title, n: sqlNotes.length, read: sqlRead, hrs: hours(sqlNotes) }, ...tracks.map(({ t, tn, read, hrs }) => ({ id: t.id, title: t.title, n: tn.length, read, hrs }))].map((x) => {
-          const pct = x.n ? Math.round((100 * x.read) / x.n) : 0;
-          return (
-            <a key={x.id} href={`#${x.id}`} className="group rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel transition duration-fast hover:-translate-y-0.5 hover:border-accent/40">
-              <span className="flex items-start justify-between gap-2">
-                <span className="font-semibold text-ink group-hover:text-accent">{x.title}</span>
-                {pct === 100 ? <Badge tone="success">Done</Badge> : pct > 0 ? <Badge tone="accent">{pct}%</Badge> : null}
-              </span>
-              <span className="mt-1 flex items-center gap-3 text-xs text-ink-faint">
-                <span>{x.n} topics</span>
-                {x.hrs && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden /> ~{x.hrs} h</span>}
-              </span>
-              <ProgressBar className="mt-3" value={x.read} max={x.n || 1} label={`${x.title} progress`} />
-            </a>
-          );
-        })}
+      <nav aria-label="Tracks" className="mb-10">
+        <ul className="border-t-[3px] border-ink">
+          {[{ id: "sql", title: SQL_TRACK.title, n: sqlNotes.length, read: sqlRead, hrs: hours(sqlNotes) }, ...tracks.map(({ t, tn, read, hrs }) => ({ id: t.id, title: t.title, n: tn.length, read, hrs }))].map((x) => {
+            const pct = x.n ? Math.round((100 * x.read) / x.n) : 0;
+            return (
+              <li key={x.id} className="rule-b-row">
+                <a href={`#${x.id}`} className="grid items-center gap-x-6 gap-y-1 py-3 hover:bg-hover/5 sm:grid-cols-[minmax(0,1fr)_9rem_8rem]">
+                  <span className="font-semibold text-ink underline decoration-ink-faint underline-offset-4">{x.title}</span>
+                  <span className="font-mono text-xs tabular-nums text-ink-faint">{x.n} topics{x.hrs ? ` · ~${x.hrs} h` : ""}</span>
+                  <span className="flex items-center gap-2">
+                    <ProgressBar className="flex-1" value={x.read} max={x.n || 1} label={`${x.title} progress`} />
+                    <span className="w-12 text-right font-mono text-xs tabular-nums text-ink-muted">{pct === 100 ? "done" : `${pct}%`}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="row-count mt-2">({tracks.length + 1} tracks)</p>
       </nav>
 
       <Card as="section" className="mb-6 scroll-mt-24" >
@@ -201,7 +203,7 @@ export function DataEngineeringPage() {
                 const isNext = next?.topic.slug === topic.slug;
                 const body = (
                   <>
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${done ? "bg-success text-white" : isNext ? "bg-accent text-white" : "bg-surface-soft text-ink-muted"}`} aria-hidden>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-bold ${done ? "bg-success text-surface" : isNext ? "bg-ink text-surface" : "bg-surface-soft text-ink-muted"}`} aria-hidden>
                       {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}
                     </span>
                     <span className="min-w-0">
@@ -215,8 +217,8 @@ export function DataEngineeringPage() {
                 return (
                   <li key={topic.slug}>
                     {note ? (
-                      <Link to={`/notes/${topic.slug}`} className={`flex items-center gap-3 rounded-lg border px-3 py-2 transition-colors duration-fast hover:border-accent/40 ${isNext ? "border-accent/40 bg-accent-dim" : "border-surface-border"}`}>{body}</Link>
-                    ) : <div className="flex items-center gap-3 rounded-lg border border-dashed border-surface-border px-3 py-2 opacity-70">{body}</div>}
+                      <Link to={`/notes/${topic.slug}`} className={`flex items-center gap-3 rounded border px-3 py-2 transition-colors duration-fast hover:border-ink/45 ${isNext ? "border-[color:var(--color-border-strong)] bg-accent-dim" : "border-surface-border"}`}>{body}</Link>
+                    ) : <div className="flex items-center gap-3 rounded border border-dashed border-surface-border px-3 py-2 opacity-70">{body}</div>}
                   </li>
                 );
               })}

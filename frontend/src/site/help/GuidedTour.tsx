@@ -126,7 +126,7 @@ export default function GuidedTour({ tour, onExit, onNavigate }: { tour: HelpTou
       {/* Dim layer with a hole. Without a target, dim everything. */}
       <div
         aria-hidden
-        className="absolute rounded-xl transition-all duration-200 ease-out motion-reduce:transition-none"
+        className="absolute rounded transition-all duration-200 ease-out motion-reduce:transition-none"
         style={rect && inView
           ? { top: rect.top - PAD, left: rect.left - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2, boxShadow: "0 0 0 9999px rgba(2,6,23,0.6)", outline: "2px solid rgb(var(--color-accent))", outlineOffset: 0 }
           : { top: 0, left: 0, width: 0, height: 0, boxShadow: "0 0 0 9999px rgba(2,6,23,0.6)" }}
@@ -143,23 +143,23 @@ export default function GuidedTour({ tour, onExit, onNavigate }: { tour: HelpTou
         className="pointer-events-auto absolute max-h-[70vh] overflow-y-auto rounded-card border border-surface-border bg-surface-raised p-4 text-sm text-ink shadow-soft outline-none animate-scale-in"
       >
         <div className="flex items-center gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent" aria-live="polite">Step {i + 1} of {tour.steps.length}</p>
+          <p className="text-xs font-semibold font-mono uppercase tracking-wider text-ink-muted" aria-live="polite">Step {i + 1} of {tour.steps.length}</p>
           <button type="button" onClick={() => exit("skipped")} aria-label="Skip tour" className="ml-auto rounded p-1 text-ink-faint hover:text-ink"><X className="h-4 w-4" aria-hidden /></button>
         </div>
-        <div role="progressbar" aria-label="Tour progress" aria-valuemin={1} aria-valuemax={tour.steps.length} aria-valuenow={i + 1} className="mt-2 h-1 overflow-hidden rounded-full bg-surface-soft">
-          <div className="h-full rounded-full bg-accent transition-all duration-200 motion-reduce:transition-none" style={{ width: `${((i + 1) / tour.steps.length) * 100}%` }} />
+        <div role="progressbar" aria-label="Tour progress" aria-valuemin={1} aria-valuemax={tour.steps.length} aria-valuenow={i + 1} className="mt-2 h-1 overflow-hidden bg-surface-soft">
+          <div className="h-full bg-accent transition-all duration-200 motion-reduce:transition-none" style={{ width: `${((i + 1) / tour.steps.length) * 100}%` }} />
         </div>
         <h2 id={titleId} className="mt-3 font-display text-base font-bold text-ink">{step.title}</h2>
         <p id={bodyId} className="mt-1 leading-relaxed text-ink-muted">{step.body}</p>
-        {step.how && <p className="mt-2 rounded-lg bg-accent-dim px-3 py-2 leading-relaxed text-ink"><span className="font-semibold text-accent">Try it: </span>{step.how}</p>}
+        {step.how && <p className="mt-2 rounded bg-surface-soft px-3 py-2 leading-relaxed text-ink"><span className="font-bold text-ink">Try it: </span>{step.how}</p>}
         {!(rect && inView) && step.target && <p className="mt-2 text-xs text-ink-faint">This part is not on screen right now. It may be hidden at this window size, still loading, or only appear once you have some data. The step still applies when you see it.</p>}
         <div className="mt-4 flex items-center gap-2">
-          <button type="button" onClick={() => exit("skipped")} className="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-faint hover:text-ink">Skip</button>
+          <button type="button" onClick={() => exit("skipped")} className="rounded px-2 py-1.5 text-xs font-medium text-ink-faint hover:text-ink">Skip</button>
           <span className="ml-auto flex gap-2">
-            <button type="button" onClick={prev} disabled={i === 0} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-surface-border px-3 text-sm text-ink-muted hover:text-ink disabled:opacity-40">
+            <button type="button" onClick={prev} disabled={i === 0} className="inline-flex min-h-[36px] items-center gap-1 rounded border border-surface-border px-3 text-sm text-ink-muted hover:text-ink disabled:opacity-40">
               <ChevronLeft className="h-4 w-4" aria-hidden /> Previous
             </button>
-            <button type="button" onClick={next} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-accent px-3 text-sm font-semibold text-on-accent hover:brightness-110">
+            <button type="button" onClick={next} className="inline-flex min-h-[36px] items-center gap-1 rounded chamfer chamfer-sm bg-ink px-3 text-sm font-semibold text-surface hover:bg-ink/85">
               {last ? "Finish" : "Next"} {!last && <ChevronRight className="h-4 w-4" aria-hidden />}
             </button>
           </span>

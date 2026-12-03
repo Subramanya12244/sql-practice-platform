@@ -6,7 +6,7 @@ export function HelpSettings() {
   const help = useHelpOptional();
   const progress = useHelpProgress();
   const finished = Object.values(progress.tours).filter((t) => t.status === "done").length;
-  const btn = "min-h-[36px] rounded-lg border border-surface-border px-3 text-sm text-ink-muted hover:border-accent/40 hover:text-ink";
+  const btn = "min-h-[36px] rounded border border-surface-border px-3 text-sm text-ink-muted hover:border-ink/45 hover:text-ink";
   return (
     <div className="flex flex-wrap items-center gap-3 text-ink">
       <button type="button" className={btn} onClick={() => help?.replayWelcome()}>Replay welcome tour</button>

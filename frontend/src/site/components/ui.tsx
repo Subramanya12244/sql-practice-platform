@@ -4,18 +4,20 @@ import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type Com
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import type { QuestionSummary } from "../types";
+import { SchemaEyebrow } from "./ledger/SchemaEyebrow";
+import { chamferClass } from "./ledger/ChamferBox";
 
 const DIFF_STYLE: Record<string, string> = {
   Easy: "bg-success-dim text-success",
   Medium: "bg-warn-dim text-warn",
   Hard: "bg-danger-dim text-danger",
   Advanced: "bg-danger-dim text-danger",
-  Expert: "bg-accent-dim text-accent",
+  Expert: "bg-secondary-dim text-secondary",
 };
 
 export function Difficulty({ level }: { level: string }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${DIFF_STYLE[level] ?? "bg-surface-soft text-ink-muted"}`}>
+    <span className={`chamfer chamfer-sm inline-flex items-center px-2 py-0.5 font-mono text-[11px] font-semibold ${DIFF_STYLE[level] ?? "bg-surface-soft text-ink-muted"}`}>
       {level}
     </span>
   );
@@ -36,7 +38,7 @@ export function Container({ children, className = "", wide = false }: { children
 export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: ReactNode }) {
   return (
     <header className="pb-6 pt-10 sm:pt-14">
-      {eyebrow && <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent"><span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-accent to-secondary" aria-hidden />{eyebrow}</p>}
+      {eyebrow && <SchemaEyebrow className="mb-2">{eyebrow}</SchemaEyebrow>}
       <h1 className="font-display text-h1 text-ink">{title}</h1>
       {intro && <div className="mt-3 max-w-3xl text-base leading-relaxed text-ink-muted">{intro}</div>}
     </header>
@@ -69,33 +71,27 @@ export function QuestionCard({ q, solved }: { q: QuestionSummary; solved?: boole
   return (
     <Link
       to={`/questions/${q.slug}`}
-      className="group flex flex-col gap-2 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-base ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-glow active:scale-[0.99]"
+      className="group flex flex-col gap-2 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-base ease-out hover:border-ink/50 active:scale-[0.99]"
     >
       <div className="flex items-center gap-2 text-xs text-ink-faint">
         <span className="font-mono">Q{String(q.number).padStart(2, "0")}</span>
         <span>·</span>
         <span>{q.topicLabel}</span>
         <span className="ml-auto flex items-center gap-1.5">
-          {q.isNew && <span className="rounded bg-accent-dim px-1.5 text-[10px] font-semibold uppercase text-accent">New</span>}
+          {q.isNew && <span className="border border-ink/40 px-1.5 text-[10px] font-semibold uppercase text-ink">New</span>}
           {q.hadMistakes && <AlertTriangle className="h-3.5 w-3.5 text-warn" aria-label="Common trap" />}
           {solved && <CheckCircle2 className="h-3.5 w-3.5 animate-pop text-success" aria-label="Solved" />}
           <Difficulty level={q.difficulty} />
         </span>
       </div>
-      <h3 className="font-semibold text-ink transition-colors duration-fast group-hover:text-accent">{q.title}</h3>
+      <h3 className="font-semibold text-ink transition-colors duration-fast group-hover:underline">{q.title}</h3>
       {q.problemShort && <p className="line-clamp-2 text-sm text-ink-muted"><InlineMarkdown source={q.problemShort} /></p>}
     </Link>
   );
 }
 
 export function Skeleton({ className = "", shimmer = false }: { className?: string; shimmer?: boolean }) {
-  if (shimmer) {
-    return (
-      <div className={`relative overflow-hidden rounded-lg bg-surface-soft ${className}`}>
-        <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-surface-raised/40 to-transparent" />
-      </div>
-    );
-  }
+  void shimmer; // the shimmer gradient was removed with the rest of the decorative gradients: every skeleton is a flat pulse
   return <div className={`animate-pulse rounded-lg bg-surface-soft ${className}`} />;
 }
 
@@ -105,12 +101,13 @@ export function Skeleton({ className = "", shimmer = false }: { className?: stri
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const BTN_BASE =
-  "inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow,transform,filter] duration-fast ease-out active:scale-[0.98] active:duration-instant disabled:pointer-events-none disabled:opacity-50";
+  "chamfer chamfer-edge inline-flex select-none items-center justify-center gap-2 rounded-control font-semibold [--chamfer:6px] transition-[background-color,border-color,color,transform,filter] duration-fast ease-out active:scale-[0.98] active:duration-instant disabled:pointer-events-none disabled:opacity-50";
 const BTN_VARIANT: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent shadow-glow hover:-translate-y-px hover:brightness-110",
-  secondary: "border border-surface-border bg-surface-raised text-ink hover:border-accent/40 hover:bg-surface-overlay active:bg-surface-overlay/80",
-  ghost: "text-ink-muted hover:bg-hover/5 hover:text-ink active:bg-hover/10",
-  danger: "bg-danger text-on-accent hover:brightness-110 shadow-soft",
+  // Bone on charcoal (charcoal on paper). Ember is not an action colour: it marks rows you changed or earned.
+  primary: "bg-ink text-surface [--edge:rgb(var(--color-ink))] hover:bg-ink/85",
+  secondary: "border border-[color:var(--color-border-strong)] bg-transparent text-ink [--edge:var(--color-border-strong)] hover:bg-hover/10 active:bg-hover/15",
+  ghost: "text-ink-muted [--edge:transparent] hover:bg-hover/10 hover:text-ink active:bg-hover/15",
+  danger: "bg-danger text-on-accent [--edge:rgb(var(--color-danger))] hover:brightness-110",
 };
 const BTN_SIZE = { sm: "min-h-[36px] px-3 text-sm", md: "min-h-[42px] px-4 text-sm", lg: "min-h-[48px] px-5 text-base" };
 
@@ -127,9 +124,10 @@ export function ButtonLink({ to, variant = "primary", size = "md", className = "
 }
 
 const CARD_PAD = { none: "", sm: "p-4", md: "p-5" };
-export function Card({ children, className = "", as: Tag = "div", interactive = false, pad = "md", "aria-label": label, "aria-labelledby": labelledBy, "data-help": help }: { children: ReactNode; className?: string; as?: "div" | "section" | "article" | "li"; interactive?: boolean; pad?: keyof typeof CARD_PAD; "aria-label"?: string; "aria-labelledby"?: string; "data-help"?: string }) {
+/** A raised hairline panel with one cut corner. `chamfer={false}` for a panel whose popovers or tooltips must escape its edge (a clip-path clips them). */
+export function Card({ children, className = "", as: Tag = "div", interactive = false, pad = "md", chamfer = true, "aria-label": label, "aria-labelledby": labelledBy, "data-help": help }: { children: ReactNode; className?: string; as?: "div" | "section" | "article" | "li"; interactive?: boolean; pad?: keyof typeof CARD_PAD; chamfer?: boolean; "aria-label"?: string; "aria-labelledby"?: string; "data-help"?: string }) {
   return (
-    <Tag aria-label={label} aria-labelledby={labelledBy} data-help={help} className={`rounded-card border border-surface-border bg-surface-raised ${CARD_PAD[pad]} shadow-panel ${interactive ? "transition-[transform,border-color,box-shadow] duration-base ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-glow active:translate-y-0 active:duration-instant" : ""} ${className}`}>
+    <Tag aria-label={label} aria-labelledby={labelledBy} data-help={help} className={`${chamfer ? chamferClass("tr", "md", true) : ""} rounded-card border border-surface-border bg-surface-raised ${CARD_PAD[pad]} ${interactive ? "transition-[border-color] duration-base ease-out hover:border-ink/45 [--edge:var(--color-border)] hover:[--edge:rgb(var(--color-ink)/0.45)]" : ""} ${className}`}>
       {children}
     </Tag>
   );
@@ -137,7 +135,7 @@ export function Card({ children, className = "", as: Tag = "div", interactive = 
 
 const BADGE_TONE = {
   neutral: "bg-surface-soft text-ink-muted",
-  accent: "bg-accent-dim text-accent",
+  accent: "bg-surface-overlay text-ink",
   secondary: "bg-secondary-dim text-secondary",
   success: "bg-success-dim text-success",
   warn: "bg-warn-dim text-warn",
@@ -145,18 +143,18 @@ const BADGE_TONE = {
   info: "bg-info-dim text-info",
 };
 export function Badge({ tone = "neutral", children, className = "" }: { tone?: keyof typeof BADGE_TONE; children: ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${BADGE_TONE[tone]} ${className}`}>{children}</span>;
+  return <span className={`${chamferClass("tr", "sm")} inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[11px] font-semibold ${BADGE_TONE[tone]} ${className}`}>{children}</span>;
 }
 
 /** value/max with an accessible label; the bar fills with a short transition (reduced-motion safe). */
 export function ProgressBar({ value, max = 100, label, tone = "accent", className = "" }: { value: number; max?: number; label: string; tone?: "accent" | "secondary" | "success"; className?: string }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const fill = { accent: "bg-gradient-to-r from-accent to-accent-muted", secondary: "bg-secondary", success: "bg-success" }[tone];
+  const fill = { accent: "bg-accent", secondary: "bg-secondary", success: "bg-success" }[tone];
   // The value that arrives from storage just after the page loads snaps into place; a change after that (a task passes) animates.
   const settled = useSettled();
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className={`h-2 overflow-hidden rounded-full bg-surface-soft ${className}`}>
-      <div className={`h-full rounded-full ${fill} ${settled ? "transition-[width] duration-slow ease-out" : ""}`} style={{ width: `${pct}%` }} />
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className={`h-1.5 overflow-hidden bg-surface-soft ${className}`}>
+      <div className={`h-full ${fill} ${settled ? "transition-[width] duration-slow ease-out" : ""}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -170,7 +168,7 @@ export function ProgressRing({ value, max = 100, size = 72, label, children }: {
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }} role="img" aria-label={`${label}: ${Math.round(pct * 100)}%`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="6" className="stroke-surface-soft" />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="6" strokeLinecap="round" className={`stroke-accent ${settled ? "transition-[stroke-dashoffset] duration-slow ease-out" : ""}`}
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="6" strokeLinecap="butt" className={`stroke-accent ${settled ? "transition-[stroke-dashoffset] duration-slow ease-out" : ""}`}
           strokeDasharray={c} strokeDashoffset={c * (1 - pct)} />
       </svg>
       <span className="absolute text-center">{children}</span>
@@ -186,9 +184,9 @@ export function StatCard({ label, value, hint, icon: Icon, trend }: { label: str
     <Card pad="sm">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wider text-ink-faint">{label}</p>
-        {Icon && <span className="rounded-lg bg-accent-dim p-1.5 text-accent"><Icon className="h-4 w-4" /></span>}
+        {Icon && <Icon className="h-4 w-4 text-ink-faint" />}
       </div>
-      <p className="mt-2 font-display text-2xl font-bold tabular-nums text-ink">{typeof value === "number" ? <CountUp value={value} /> : value}</p>
+      <p className="mt-2 font-mono text-2xl font-medium tabular-nums text-ink">{typeof value === "number" ? <CountUp value={value} /> : value}</p>
       {(hint || trend) && (
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
           {trend && TrendIcon && <span className={`inline-flex items-center gap-0.5 font-medium ${trendTone}`}><TrendIcon className="h-3 w-3" aria-hidden />{trend.label}</span>}
@@ -228,7 +226,7 @@ export function SegmentedProgress({ done, total, label, className = "" }: { done
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} className={`flex gap-1 ${className}`}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className="relative h-2 flex-1 overflow-hidden rounded-full bg-surface-soft"><span className={`absolute inset-0 origin-left rounded-full bg-accent ${settled ? "transition-transform duration-slow ease-out" : ""} ${i < done ? "scale-x-100" : "scale-x-0"}`} style={settled ? { transitionDelay: `${Math.min(i, 6) * 20}ms` } : undefined} /></span>
+        <span key={i} className="relative h-1.5 flex-1 overflow-hidden bg-surface-soft"><span className={`absolute inset-0 origin-left bg-accent ${settled ? "transition-transform duration-slow ease-out" : ""} ${i < done ? "scale-x-100" : "scale-x-0"}`} style={settled ? { transitionDelay: `${Math.min(i, 6) * 20}ms` } : undefined} /></span>
       ))}
     </div>
   );
@@ -236,12 +234,12 @@ export function SegmentedProgress({ done, total, label, className = "" }: { done
 
 /** A whole-card radio option (assessments, choices). Wrap a group in role="radiogroup". */
 export function RadioCard({ name, value, checked, onChange, title, description, disabled, tone }: { name: string; value: string; checked: boolean; onChange: (value: string) => void; title: ReactNode; description?: ReactNode; disabled?: boolean; tone?: "success" | "danger" }) {
-  const ring = tone === "success" ? "border-success bg-success-dim" : tone === "danger" ? "border-danger bg-danger-dim" : checked ? "border-accent bg-accent-dim" : "border-surface-border bg-surface-raised hover:border-accent/40";
+  const ring = tone === "success" ? "border-success bg-success-dim" : tone === "danger" ? "border-danger bg-danger-dim" : checked ? "border-ink bg-surface-overlay" : "border-surface-border bg-surface-raised hover:border-ink/40";
   return (
-    <label className={`flex cursor-pointer items-start gap-3 rounded-card border p-4 transition duration-fast ease-out active:scale-[0.99] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${ring} ${disabled ? "cursor-default opacity-80" : ""}`}>
+    <label className={`flex cursor-pointer items-start gap-3 rounded-card border p-4 transition duration-fast ease-out active:scale-[0.99] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink ${ring} ${disabled ? "cursor-default opacity-80" : ""}`}>
       <input type="radio" className="sr-only" name={name} value={value} checked={checked} disabled={disabled} onChange={() => onChange(value)} />
-      <span aria-hidden className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${checked ? "border-accent" : "border-ink-faint"}`}>
-        {checked && <span className="h-2 w-2 animate-pop rounded-full bg-accent" />}
+      <span aria-hidden className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${checked ? "border-ink" : "border-ink-faint"}`}>
+        {checked && <span className="h-2 w-2 animate-pop rounded-full bg-ink" />}
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-medium text-ink">{title}</span>
@@ -260,8 +258,8 @@ export function SwitchRow({ label, description, checked, onChange, disabled }: {
         {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
       </div>
       <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-fast disabled:opacity-50 ${checked ? "bg-accent" : "bg-surface-soft"}`}>
-        <span className={`inline-block h-5 w-5 rounded-full bg-surface-raised shadow-panel transition-transform duration-base ease-out ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-sm transition-colors duration-fast disabled:opacity-50 ${checked ? "bg-ink" : "bg-surface-soft"}`}>
+        <span className={`inline-block h-5 w-5 rounded-sm bg-surface-raised shadow-panel transition-transform duration-base ease-out ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
       </button>
     </div>
   );
@@ -282,7 +280,7 @@ export function SectionHeader({ title, action, id, description }: { title: strin
 export function EmptyState({ icon: Icon, title, children, action }: { icon?: ComponentType<{ className?: string }>; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex animate-fade-in flex-col items-center rounded-card border border-dashed border-surface-border bg-surface-raised/50 px-6 py-10 text-center">
-      {Icon && <span className="mb-3 rounded-2xl bg-accent-dim p-3 text-accent"><Icon className="h-6 w-6" /></span>}
+      {Icon && <Icon className="mb-3 h-6 w-6 text-ink-faint" />}
       <p className="font-semibold text-ink">{title}</p>
       {children && <div className="mt-1 max-w-md text-sm text-ink-muted">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
@@ -352,7 +350,7 @@ export function Disclosure({ header, children, defaultOpen = false, className = 
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
-    <div className={`rounded-card border bg-surface-raised shadow-panel transition-colors duration-base ease-out ${open ? "border-accent/30" : "border-surface-border"} ${className}`}>
+    <div className={`rounded-card border bg-surface-raised shadow-panel transition-colors duration-base ease-out ${open ? "border-ink/30" : "border-surface-border"} ${className}`}>
       <button type="button" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen((v) => !v)}
         className={`relative flex w-full items-start gap-3 rounded-card p-4 pr-11 text-left transition-colors duration-fast ease-out hover:bg-hover/5 ${headerClassName}`}>
         <span className="min-w-0 flex-1">{header}</span>

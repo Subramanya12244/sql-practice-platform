@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, Circle, Clock, Flame, Layers, PlayCircle, RotateCcw, Sparkles, Target } from "lucide-react";
-import { Badge, Button, ButtonLink, Card, ProgressRing, SectionHeader, StatCard } from "../ui";
+import { CheckCircle2, Circle, PlayCircle, RotateCcw } from "lucide-react";
+import { Button, ButtonLink } from "../ui";
+import { HeatBar, RowCount, Rule, SchemaEyebrow } from "../ledger";
+import { RouteMap } from "../daily-motion/RouteMap";
 import { CountUp } from "../Motion";
 import { InlineMarkdown } from "../Markdown";
 import {
@@ -16,19 +18,31 @@ import { STREAK_RULE, setDailyPath, streakOf } from "../../lib/progress";
 import { useMasteredIds, useToday, type DailyView } from "../../lib/useDaily";
 import { HelpTooltip } from "../../help/HelpTooltip";
 import "../daily-motion/hover.css";
+import "../daily-motion/route.css";
 
 const hours = (min: number) => (min >= 60 ? `${Math.round(min / 6) / 10} h` : `${min} min`);
-
-const STATUS_TONE: Record<DayStatus, "neutral" | "accent" | "success" | "warn"> = {
-  available: "neutral", "in-progress": "accent", completed: "success", revision: "warn",
-};
 
 export function StatusIcon({ status, current }: { status: DayStatus; current?: boolean }) {
   const base = "h-5 w-5 shrink-0";
   if (status === "completed") return <CheckCircle2 className={`${base} text-success`} aria-hidden />;
   if (status === "revision") return <RotateCcw className={`${base} text-warn`} aria-hidden />;
-  if (status === "in-progress") return <PlayCircle className={`${base} text-accent`} aria-hidden />;
-  return <Circle className={`${base} ${current ? "text-accent" : "text-ink-faint"}`} aria-hidden />;
+  if (status === "in-progress") return <PlayCircle className={`${base} text-ink`} aria-hidden />;
+  return <Circle className={`${base} ${current ? "text-ink" : "text-ink-faint"}`} aria-hidden />;
+}
+
+/** A section of the page: a heavy rule, a heading line, an optional note. No box. */
+function Part({ id, title, note, aside, help, children, className = "" }: { id: string; title: string; note?: React.ReactNode; aside?: React.ReactNode; help?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section id={id === "your-path-h" ? "your-path" : undefined} aria-labelledby={id} data-help={help} className={className}>
+      <Rule weight="heavy" />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-3">
+        <h2 id={id} className="font-display text-xl font-bold text-ink">{title}</h2>
+        {aside}
+      </div>
+      {note && <p className="mt-1 max-w-3xl text-sm leading-relaxed text-ink-muted">{note}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
 }
 
 // ── Path ─────────────────────────────────────────────────────────────────
@@ -36,30 +50,21 @@ export function PathPanel({ view, preview, onPreview }: { view: DailyView; previ
   const { path, state } = view;
   const commonDone = sequenceFor(undefined).filter((d) => isDone(state, d.id)).length;
   return (
-    <Card>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-display text-lg font-bold text-ink">Your path</h2>
-          <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-            Days 1–90 are the same for everyone: Python, SQL, NumPy, pandas and statistics ({commonDone} of 90 done).
-            From day 91 you follow one of two paths. Choose now or later; you can switch, and work you have done is kept.
-          </p>
-        </div>
-        {path && <Badge tone="accent">Following: {PATHS.find((p) => p.id === path)?.title}</Badge>}
-      </div>
-      <div data-help="daily-path" className="mt-4 grid gap-3 sm:grid-cols-2">
+    <Part id="your-path-h" title="Your path" help="daily-path-panel"
+      aside={path ? <p className="font-mono text-xs text-ink"><span aria-hidden="true">◆ </span>Following: {PATHS.find((p) => p.id === path)?.title}</p> : undefined}
+      note={<>Days 1–90 are the same for everyone: Python, SQL, NumPy, pandas and statistics ({commonDone} of 90 done). From day 91 you follow one of two paths. Choose now or later; you can switch, and work you have done is kept.</>}>
+      <div data-help="daily-path" className="grid gap-x-12 gap-y-8 md:grid-cols-2">
         {PATHS.map((p) => {
           const days = BRANCH_DAYS[p.id];
           const done = days.filter((d) => isDone(state, d.id)).length;
           const chosen = path === p.id;
           return (
-            <div key={p.id} className={`rounded-xl border p-4 transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-base ease-out ${chosen ? "border-accent bg-accent-dim" : preview === p.id ? "border-accent/50 bg-surface-soft" : "border-surface-border bg-surface-soft/50 hover:border-accent/40"}`}>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-ink">{p.title} path</h3>
-                <span className="text-xs text-ink-faint">Days 91–180 · {done}/90 done</span>
-              </div>
-              <p className="mt-1 text-sm text-ink-muted">{p.summary}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+            <div key={p.id} className="border-t border-surface-border pt-4" data-chosen={chosen ? "true" : undefined}>
+              <p className="font-mono text-xs text-ink-faint">Days 91–180 · {done}/90 done</p>
+              <h3 className="mt-1 font-serif text-[2rem] font-normal leading-tight text-ink">{p.title} path</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{p.summary}</p>
+              <HeatBar className="mt-3" value={done} max={90} label={`${p.title} path: ${done} of 90 days completed`} />
+              <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" variant={chosen ? "secondary" : "primary"} disabled={chosen} onClick={() => setDailyPath(p.id)}>{chosen ? "Your path" : path ? "Switch to this path" : "Choose this path"}</Button>
                 <Button size="sm" variant="ghost" onClick={() => onPreview(preview === p.id ? undefined : p.id)}>{preview === p.id ? "Hide preview" : "Preview roadmap"}</Button>
               </div>
@@ -67,11 +72,20 @@ export function PathPanel({ view, preview, onPreview }: { view: DailyView; previ
           );
         })}
       </div>
-    </Card>
+    </Part>
   );
 }
 
-// ── Overview ─────────────────────────────────────────────────────────────
+// ── Overview and the route map ──────────────────────────────────────────
+function Reading({ figure, label, children }: { figure: React.ReactNode; label: string; children?: React.ReactNode }) {
+  return (
+    <div className="min-w-0 lg:border-l border-surface-border lg:pl-4 lg:first:border-l-0 lg:first:pl-0">
+      <dt className="font-mono text-[0.6875rem] text-ink-faint">{label}</dt>
+      <dd className="mt-0.5 font-mono text-xl tabular-nums text-ink">{figure}{children}</dd>
+    </div>
+  );
+}
+
 export function ProgrammeOverview({ view }: { view: DailyView }) {
   const { state, seq, progress } = view;
   const masteredIds = useMasteredIds(state);
@@ -82,27 +96,25 @@ export function ProgrammeOverview({ view }: { view: DailyView }) {
   const totalMin = seq.reduce((s, d) => s + d.minutes, 0);
   const authored = seq.filter((d) => isAuthored(d.id)).length;
   return (
-    <section data-help="daily-overview" aria-labelledby="overview" className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_1fr]">
-      <Card className="flex items-center gap-5">
-        <ProgressRing value={stats.percent} size={112} label="Programme completion">
-          <span className="block font-display text-2xl font-bold text-ink"><CountUp value={stats.percent} format={(n) => `${Math.round(n)}%`} /></span>
-          <span className="block text-[11px] text-ink-faint">complete</span>
-        </ProgressRing>
-        <div>
-          <h2 id="overview" className="font-display text-lg font-bold text-ink">{CURRICULUM.programme.title}</h2>
-          <p className="text-sm text-ink-muted">{state.path ? `${seq.length} days · ${PATHS.find((p) => p.id === state.path)?.title} path` : "90 common days, then choose a path (180 days in all)"}</p>
-          <p className="mt-1 text-sm text-ink-muted">About {hours(totalMin)} of study in total, around 2 hours a day.</p>
-          <p className="mt-1 text-xs text-ink-faint">{authored} of {seq.length} lessons are written so far; the rest show their topics and prerequisites.</p>
-        </div>
-      </Card>
-      <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatCard icon={Target} label="Current day" value={stats.current ? `Day ${stats.current.day}` : "Done"} hint={stats.phase?.title ?? "Programme finished"} />
-        <StatCard icon={CheckCircle2} label="Completed" value={<CountUp value={stats.completed} />} hint={`${stats.remaining} remaining`} />
-        <StatCard icon={Flame} label="Learning streak" value={<>{streak} {streak === 1 ? "day" : "days"}</>} hint={<>One missed day does not break it <HelpTooltip id="streak" label="What is the learning streak?" /></>} />
-        <StatCard icon={Clock} label="Study time left" value={hours(stats.remainingMinutes)} hint="At the planned pace" />
-        <StatCard icon={Layers} label="Phase" value={<span className="text-base">{stats.phase?.title ?? "Finished"}</span>} hint={stats.phase ? `Days ${stats.phase.firstDay}–${stats.phase.lastDay}` : undefined} />
-        <StatCard icon={Sparkles} label="Mastered" value={<CountUp value={stats.mastered} />} hint="Check 80%+, required exercises passed, revision done" />
+    <section data-help="daily-overview" aria-labelledby="overview">
+      <Rule weight="heavy" />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 pt-3">
+        <h2 id="overview" className="font-display text-xl font-bold text-ink">{CURRICULUM.programme.title}</h2>
+        <SchemaEyebrow table="programme" column="day" type="1..180" />
       </div>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">
+        {state.path ? `${seq.length} days · ${PATHS.find((p) => p.id === state.path)?.title} path` : "90 common days, then choose a path (180 days in all)"}. About {hours(totalMin)} of study in total, around 2 hours a day. {authored} of {seq.length} lessons are written so far; the rest show their topics and prerequisites.
+      </p>
+      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-surface-border py-4 sm:grid-cols-3 lg:grid-cols-6" aria-label="Programme readings">
+        <Reading label="complete" figure={<><CountUp value={stats.percent} format={(n) => `${Math.round(n)}%`} /></>} />
+        <Reading label="current day" figure={stats.current ? `Day ${stats.current.day}` : "Done"} />
+        <Reading label="completed" figure={<CountUp value={stats.completed} />}><span className="text-xs text-ink-muted"> · {stats.remaining} left</span></Reading>
+        <Reading label="mastered" figure={<CountUp value={stats.mastered} />} />
+        <Reading label="learning streak" figure={<>{streak} {streak === 1 ? "day" : "days"}</>}><span className="ml-1 align-middle font-sans text-xs"><HelpTooltip id="streak" label="What is the learning streak?" /></span></Reading>
+        <Reading label="study time left" figure={hours(stats.remainingMinutes)} />
+      </dl>
+      <p className="mt-2 font-mono text-xs text-ink-faint">{stats.phase ? `Phase: ${stats.phase.title} · Days ${stats.phase.firstDay}–${stats.phase.lastDay}` : "Programme finished"} · One missed day does not break the streak. Mastered: check 80%+, required exercises passed, revision done.</p>
+      <div className="mt-8"><RouteMap view={view} /></div>
     </section>
   );
 }
@@ -124,10 +136,11 @@ export function TodayCard({ view }: { view: DailyView }) {
 
   if (!day) {
     return (
-      <Card className="border-success/40 bg-success-dim">
-        <h2 className="font-display text-xl font-bold text-ink">Programme complete</h2>
+      <section data-help="daily-today" aria-labelledby="today">
+        <Rule weight="heavy" />
+        <h2 id="today" className="mt-3 font-serif text-[2.25rem] font-normal leading-tight text-ink">Programme complete</h2>
         <p className="mt-1 text-sm text-ink-muted">You have completed every day on your path. Use the revision schedule to keep the material fresh.</p>
-      </Card>
+      </section>
     );
   }
   const authored = isAuthored(day.id);
@@ -137,38 +150,37 @@ export function TodayCard({ view }: { view: DailyView }) {
   const unmet = prerequisitesOf(day).filter((p) => !isDone(state, p.id));
   const phase = PHASE_BY_ID.get(day.phase);
   return (
-    <section data-help="daily-today" aria-labelledby="today" className="relative overflow-hidden rounded-card border border-accent/40 bg-surface-raised p-6 shadow-glow">
-      <div className="hero-gradient pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-      <div className="relative">
-        <p className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-          <span className="df-pulse h-2 w-2 rounded-full bg-accent" aria-hidden /> Today's learning
-        </p>
-        <h2 id="today" className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">Day {day.day}: {day.title}</h2>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-          <Badge tone="accent">{phase?.title}</Badge>
-          <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" aria-hidden /> about {hours(day.minutes)}</span>
-          {day.kind !== "lesson" && <Badge tone="secondary">{day.kind}</Badge>}
-          <Badge tone={authored ? "success" : "neutral"}>{authored ? "Lesson ready" : "Lesson in preparation"}</Badge>
+    <section data-help="daily-today" aria-labelledby="today">
+      <Rule weight="heavy" />
+      <div className="grid gap-x-10 gap-y-4 pt-4 lg:grid-cols-[10rem_minmax(0,1fr)]">
+        <div aria-hidden="true">
+          <p className="font-mono text-[0.6875rem] text-ink-faint">today.day  int</p>
+          <p className="font-mono text-[3.5rem] leading-none tracking-tight text-ink tabular-nums">{day.day}</p>
+          <p className="mt-1 font-mono text-xs text-ink-muted">of {seq.length < 180 ? "180" : seq.length}</p>
         </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div>
-            <h3 className="text-sm font-semibold text-ink">{objectives.length ? "By the end of today you can" : "Topics"}</h3>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink-muted">
-              {(objectives.length ? objectives : day.topics).map((t) => <li key={t}><InlineMarkdown source={t} /></li>)}
-            </ul>
-          </div>
-          {unmet.length > 0 && (
-            <div className="rounded-xl border border-warn/40 bg-warn-dim p-3 text-sm">
-              <p className="flex items-center gap-1.5 font-semibold text-warn"><AlertCircle className="h-4 w-4" aria-hidden /> Not finished yet</p>
-              <p className="mt-1 text-ink-muted">This day builds on: {unmet.map((p, i) => <span key={p.id}>{i ? ", " : ""}<Link className="text-accent underline-offset-2 hover:underline" to={dayHref(p)}>Day {p.day}</Link></span>)}. You can still start.</p>
+        <div className="min-w-0">
+          <p className="font-mono text-xs text-ink-muted">Today's learning · {phase?.title} · about {hours(day.minutes)}{day.kind !== "lesson" ? ` · ${day.kind}` : ""} · {authored ? "Lesson ready" : "Lesson in preparation"}</p>
+          <h2 id="today" className="mt-2 font-serif text-[clamp(2rem,1.4rem+2.4vw,3.25rem)] font-normal leading-[1.05] tracking-tight text-ink">Day {day.day}: {day.title}</h2>
+          <div className="mt-5 grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="font-mono text-xs text-ink-faint">{objectives.length ? "By the end of today you can" : "Topics"}</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink-muted">
+                {(objectives.length ? objectives : day.topics).map((t) => <li key={t}><InlineMarkdown source={t} /></li>)}
+              </ul>
             </div>
-          )}
+            {unmet.length > 0 && (
+              <div className="border-l-2 border-warn pl-4 text-sm">
+                <p className="font-semibold text-ink">Not finished yet</p>
+                <p className="mt-1 text-ink-muted">This day builds on: {unmet.map((p, i) => <span key={p.id}>{i ? ", " : ""}<Link className="text-ink underline underline-offset-2" to={dayHref(p)}>Day {p.day}</Link></span>)}. You can still start.</p>
+              </div>
+            )}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <ButtonLink to={dayHref(day)} size="lg">{continuing ? "Continue learning" : authored ? "Start learning" : "View day"} <span aria-hidden="true">→</span></ButtonLink>
+            {nextReady && <ButtonLink to={dayHref(nextReady)} variant="secondary" size="lg">Next ready lesson: Day {nextReady.day}</ButtonLink>}
+          </div>
+          {!authored && <p className="mt-3 text-xs text-ink-faint">This lesson is not written yet. Its topics and prerequisites are shown so you can plan and revise.{nextReady ? " Jump to the next lesson that is ready, or revisit finished days." : ""}</p>}
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <ButtonLink to={dayHref(day)} size="lg">{continuing ? "Continue learning" : authored ? "Start learning" : "View day"} <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
-          {nextReady && <ButtonLink to={dayHref(nextReady)} variant="secondary" size="lg">Next ready lesson: Day {nextReady.day}</ButtonLink>}
-        </div>
-        {!authored && <p className="mt-3 text-xs text-ink-faint">This lesson is not written yet. Its topics and prerequisites are shown so you can plan and revise.{nextReady ? " Jump to the next lesson that is ready, or revisit finished days." : ""}</p>}
       </div>
     </section>
   );
@@ -183,34 +195,40 @@ export function RevisionPanel({ view }: { view: DailyView }) {
   const weak = Object.entries(state.days).filter(([, r]) => r.completedAt && r.check && r.check.last < 0.6).map(([id]) => id);
   const ids = [...new Set([...due, ...weak])];
   const upcoming = Object.entries(revisions).filter(([k, r]) => k.startsWith("day:") && state.days[k.slice(4)]?.completedAt && r.due > today).sort((a, b) => a[1].due.localeCompare(b[1].due)).slice(0, 3);
+  const all = sequenceFor(state.path).concat(BRANCH_DAYS.analyst, BRANCH_DAYS.engineer);
   return (
     <section id="revision" data-help="daily-revision" aria-labelledby="rev-h">
-      <SectionHeader id="rev-h" title="Revision schedule" description="Completed days come back at growing gaps (1, 3, 7, 14, 30 days). A clean knowledge check moves a day up a step." />
-      <Card>
+      <Rule weight="heavy" />
+      <h2 id="rev-h" className="pt-3 font-display text-xl font-bold text-ink">Revision schedule</h2>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">Completed days come back at growing gaps (1, 3, 7, 14, 30 days). A clean knowledge check moves a day up a step.</p>
+      <div className="mt-4">
         {ids.length === 0 ? (
           <p className="text-sm text-ink-muted">{Object.values(state.days).some((r) => r.completedAt) ? "Nothing is due for revision today." : "Finish a day to start its revision schedule."}</p>
         ) : (
-          <ul className="divide-y divide-surface-border">
+          <ul>
             {ids.map((id) => {
-              const d = sequenceFor(state.path).concat(BRANCH_DAYS.analyst, BRANCH_DAYS.engineer).find((x) => x.id === id);
+              const d = all.find((x) => x.id === id);
               if (!d) return null;
               return (
-                <li key={id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <span><span className="text-ink-faint">Day {d.day}</span> <span className="font-medium text-ink">{d.title}</span></span>
-                  <Link to={dayHref(d)} className="inline-flex items-center gap-1 font-medium text-accent hover:underline">Revise <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>
+                <li key={id} className="flex items-baseline justify-between gap-3 border-t border-surface-border py-2 text-sm">
+                  <span><span className="font-mono text-xs text-ink-faint">Day {d.day}</span> <span className="font-medium text-ink">{d.title}</span></span>
+                  <Link to={dayHref(d)} className="font-medium text-ink underline underline-offset-4">Revise <span aria-hidden="true">→</span></Link>
                 </li>
               );
             })}
           </ul>
         )}
-        {upcoming.length > 0 && <p className="mt-3 text-xs text-ink-faint">Next reviews: {upcoming.map(([k, r]) => `Day ${sequenceFor(state.path).concat(BRANCH_DAYS.analyst, BRANCH_DAYS.engineer).find((d) => d.id === k.slice(4))?.day} on ${r.due}`).join(" · ")}</p>}
-        <p className="mt-3 text-xs text-ink-faint">Questions and exercises you solved have their own schedule in the <Link className="text-accent hover:underline" to="/review">revision queue</Link>.</p>
-      </Card>
+        <RowCount className="mt-2" count={ids.length} noun="day" />
+        {upcoming.length > 0 && <p className="mt-3 font-mono text-xs text-ink-faint">Next reviews: {upcoming.map(([k, r]) => `Day ${all.find((d) => d.id === k.slice(4))?.day} on ${r.due}`).join(" · ")}</p>}
+        <p className="mt-3 text-xs text-ink-faint">Questions and exercises you solved have their own schedule in the <Link className="text-ink underline underline-offset-2" to="/review">revision queue</Link>.</p>
+      </div>
     </section>
   );
 }
 
 // ── Roadmap ──────────────────────────────────────────────────────────────
+const STATUS_TEXT: Record<DayStatus, string> = { available: "text-ink-faint", "in-progress": "text-ink", completed: "text-success", revision: "text-warn" };
+
 function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView; today: string; isCurrent: boolean }) {
   const { state, revisions } = view;
   const status = dayStatus(state.days[day.id], revisions[`day:${day.id}`], today);
@@ -218,53 +236,51 @@ function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView
   const unmet = prerequisitesOf(day).filter((p) => !isDone(state, p.id));
   const first = unmet[0];
   return (
-    <li className="relative">
+    <li className="relative border-t border-surface-border first:border-t-0">
       <Link to={dayHref(day)} aria-current={isCurrent ? "step" : undefined}
-        className={`df-hov group flex items-center gap-3 rounded-xl px-2 py-2 transition-transform duration-fast ease-out hover:translate-x-0.5 ${isCurrent ? "bg-accent-dim" : ""}`}>
-        <span className={`relative z-10 rounded-full bg-surface-raised ${isCurrent ? "df-pulse" : ""}`}><StatusIcon status={status} current={isCurrent} /></span>
-        <span className="w-14 shrink-0 text-xs font-semibold text-ink-faint">Day {day.day}</span>
-        <span className="min-w-0 flex-1">
-          <span className={`block truncate text-sm font-medium ${status === "completed" ? "text-ink-muted" : "text-ink"} group-hover:text-accent`}>{day.title}</span>
+        className={`df-hov group grid grid-cols-[1.5rem_3rem_minmax(0,1fr)] items-baseline gap-x-3 px-2 py-2 sm:grid-cols-[1.5rem_3rem_minmax(0,1fr)_auto] ${isCurrent ? "border-l-2 border-ink" : ""}`}>
+        <span className="self-center"><StatusIcon status={status} current={isCurrent} /></span>
+        <span className="font-mono text-xs text-ink-faint tabular-nums">Day {day.day}</span>
+        <span className="min-w-0">
+          <span className={`block truncate text-sm ${isCurrent ? "font-bold" : "font-medium"} ${status === "completed" ? "text-ink-muted" : "text-ink"} group-hover:underline`}>{day.title}</span>
           {first && status !== "completed" && !(unmet.length === 1 && first.day === day.day - 1) && <span className="block truncate text-[11px] text-warn">Needs Day {first.day}{unmet.length > 1 ? ` and ${unmet.length - 1} more` : ""} first</span>}
         </span>
-        <span className="hidden shrink-0 items-center gap-1.5 sm:inline-flex">
-          {day.kind !== "lesson" && <Badge tone="secondary">{day.kind}</Badge>}
-          {!ready && <Badge>Lesson in preparation</Badge>}
-          {(status !== "available" || ready) && <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>}
+        <span className="hidden shrink-0 items-center gap-3 font-mono text-[11px] sm:inline-flex">
+          {day.kind !== "lesson" && <span className="text-ink-muted">{day.kind}</span>}
+          {!ready && <span className="text-ink-faint">Lesson in preparation</span>}
+          {(status !== "available" || ready) && <span className={STATUS_TEXT[status]}>{STATUS_LABEL[status]}</span>}
         </span>
       </Link>
     </li>
   );
 }
 
-function PhaseCard({ phase, view, today, defaultOpen, currentId }: { phase: PhaseMeta; view: DailyView; today: string; defaultOpen: boolean; currentId?: string }) {
+function PhaseRow({ phase, view, today, defaultOpen, currentId }: { phase: PhaseMeta; view: DailyView; today: string; defaultOpen: boolean; currentId?: string }) {
   const [open, setOpen] = useState(defaultOpen);
   const days = CURRICULUM.days.filter((d) => d.phase === phase.id);
   const done = days.filter((d) => isDone(view.state, d.id)).length;
   const ready = days.filter((d) => isAuthored(d.id)).length;
   return (
-    <Card pad="none" className="overflow-hidden">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="df-hov flex w-full items-center gap-4 p-4 text-left">
-        <ProgressRing value={done} max={days.length} size={48} label={`${phase.title} progress`}>
-          <span className="text-[10px] font-bold text-ink">{done}/{days.length}</span>
-        </ProgressRing>
-        <span className="min-w-0 flex-1">
+    <div className="border-t border-surface-border">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="df-hov relative grid w-full gap-x-6 gap-y-1 px-2 py-4 pr-10 text-left md:grid-cols-[minmax(0,1fr)_13rem]">
+        <span className="min-w-0">
           <span className="block font-semibold text-ink">{phase.title}</span>
-          <span className="block text-xs text-ink-faint">Days {phase.firstDay}–{phase.lastDay} · {ready === days.length ? "all lessons ready" : `${ready} of ${days.length} lessons ready`}</span>
+          <span className="block font-mono text-xs text-ink-faint">Days {phase.firstDay}–{phase.lastDay} · {ready === days.length ? "all lessons ready" : `${ready} of ${days.length} lessons ready`}</span>
           <span className="mt-1 block text-sm text-ink-muted">{phase.summary}</span>
         </span>
-        <ChevronDown className={`h-5 w-5 shrink-0 text-ink-faint transition-transform duration-base ease-out ${open ? "rotate-180 text-accent" : ""}`} aria-hidden />
+        <span className="block self-center"><HeatBar value={done} max={days.length} label={`${phase.title} progress`} showValue valueText={`${done}/${days.length}`} /></span>
+        <span aria-hidden="true" className="absolute right-3 top-4 font-mono text-ink-muted">{open ? "−" : "+"}</span>
       </button>
       <div className="collapse-grid" data-open={open ? "true" : "false"}>
         <div>
           {open && (
-            <ol className="df-timeline stagger border-t border-surface-border px-3 py-3">
+            <ol className="stagger px-1 pb-3">
               {days.map((d) => <DayRow key={d.id} day={d} view={view} today={today} isCurrent={d.id === currentId} />)}
             </ol>
           )}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -280,32 +296,36 @@ export function Roadmap({ view, previewPath }: { view: DailyView; previewPath?: 
   const cur = currentDay(view.seq, view.state);
   return (
     <section data-help="daily-roadmap" aria-labelledby="roadmap-h">
-      <SectionHeader id="roadmap-h" title={previewPath ? `Preview: ${PATHS.find((p) => p.id === previewPath)?.title} roadmap` : "Day-by-day roadmap"}
-        description="Open any day at any time. Days whose earlier topics are unfinished say so, and nothing is locked." />
-      <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted" aria-label="Status legend">
+      <Rule weight="heavy" />
+      <h2 id="roadmap-h" className="pt-3 font-display text-xl font-bold text-ink">{previewPath ? `Preview: ${PATHS.find((p) => p.id === previewPath)?.title} roadmap` : "Day-by-day roadmap"}</h2>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">Open any day at any time. Days whose earlier topics are unfinished say so, and nothing is locked.</p>
+      <ul className="mb-3 mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-ink-muted" aria-label="Status legend">
         {LEGEND.map((l) => <li key={l.status} className="inline-flex items-center gap-1.5"><StatusIcon status={l.status} /> {l.text}</li>)}
       </ul>
-      {!shown && <p className="mb-3 rounded-xl border border-surface-border bg-surface-soft p-3 text-sm text-ink-muted">The roadmap shows the 90 common days. Choose a path above (or preview one) to see days 91–180.</p>}
-      <div className="space-y-3">
+      {!shown && <p className="mb-3 border-l-2 border-surface-border pl-3 text-sm text-ink-muted">The roadmap shows the 90 common days. Choose a path above (or preview one) to see days 91–180.</p>}
+      <div className="border-b border-surface-border">
         {phases.map((p) => (
-          <PhaseCard key={`${p.id}-${previewPath ?? ""}`} phase={p} view={view} today={today} currentId={previewPath ? undefined : cur?.id}
+          <PhaseRow key={`${p.id}-${previewPath ?? ""}`} phase={p} view={view} today={today} currentId={previewPath ? undefined : cur?.id}
             defaultOpen={previewPath ? p.firstDay === 91 : cur?.phase === p.id} />
         ))}
       </div>
+      <RowCount className="mt-2" count={phases.length} noun="phase" />
     </section>
   );
 }
 
 // ── Calendar ─────────────────────────────────────────────────────────────
+// Every state has a mark as well as a fill: a tick, a letter, a ring, a dot, so colour is never the only cue.
 const CELL: Record<CalendarKind, string> = {
-  completed: "bg-success text-on-accent",
-  active: "bg-success/40 text-ink",
-  revision: "bg-warn/70 text-ink",
-  today: "bg-accent text-on-accent ring-2 ring-accent/50 df-pulse",
-  upcoming: "border border-dashed border-surface-border text-ink-faint",
+  completed: "bg-heat-3 text-on-accent",
+  active: "bg-heat-2/50 text-ink",
+  revision: "bg-heat-4 text-on-accent",
+  today: "bg-surface-raised text-ink outline outline-2 -outline-offset-2 outline-ink",
+  upcoming: "border border-dashed border-[color:var(--color-border-strong)] text-ink-muted",
   future: "border border-surface-border text-ink-faint",
-  missed: "bg-surface-soft text-ink-faint",
+  missed: "text-ink-faint",
 };
+const MARK: Record<CalendarKind, string> = { completed: "✓", active: "·", revision: "R", today: "▸", upcoming: "", future: "", missed: "" };
 const CAL_LEGEND: { kind: CalendarKind; text: string }[] = [
   { kind: "completed", text: "Day completed" }, { kind: "active", text: "Studied" }, { kind: "today", text: "Today" },
   { kind: "revision", text: "Revision" }, { kind: "upcoming", text: "Upcoming" }, { kind: "missed", text: "No activity (no penalty)" },
@@ -319,28 +339,30 @@ export function LearningCalendar({ view }: { view: DailyView }) {
   const offset = (lead + 6) % 7; // weeks start on Monday
   return (
     <section data-help="daily-calendar" aria-labelledby="cal-h">
-      <SectionHeader id="cal-h" title="Learning calendar" description="Your last four weeks and the next two. Missing a day changes nothing: your place and progress are kept, and upcoming lessons simply wait." />
-      <Card>
-        <div className="mx-auto max-w-md"><div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-ink-faint" aria-hidden>
+      <Rule weight="heavy" />
+      <h2 id="cal-h" className="pt-3 font-display text-xl font-bold text-ink">Learning calendar</h2>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">Your last four weeks and the next two. Missing a day changes nothing: your place and progress are kept, and upcoming lessons simply wait.</p>
+      <div className="mt-4 max-w-lg">
+        <div className="grid grid-cols-7 gap-1 text-center font-mono text-[10px] text-ink-faint" aria-hidden>
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{d}</span>)}
         </div>
-        <div className="mt-1.5 grid grid-cols-7 gap-1.5" role="list" aria-label="Calendar">
+        <div className="mt-1 grid grid-cols-7 gap-1" role="list" aria-label="Calendar">
           {Array.from({ length: offset }, (_, i) => <span key={`b${i}`} />)}
-          {cells.map((c, i) => {
+          {cells.map((c) => {
             const label = [c.date, c.kind === "missed" ? "no activity" : c.kind, c.completed.length ? `completed ${c.completed.length}` : "", c.planned ? `planned: Day ${c.planned.day} ${c.planned.title}` : "", c.revisions.length ? `${c.revisions.length} revision due` : ""].filter(Boolean).join(", ");
             return (
-              <span key={c.date} role="listitem" title={label} aria-label={label} style={{ ["--i" as string]: i }}
-                className={`df-cell flex aspect-square items-center justify-center rounded-lg text-xs font-semibold ${CELL[c.kind]}`}>
+              <span key={c.date} role="listitem" title={label} aria-label={label}
+                className={`relative flex aspect-square items-center justify-center font-mono text-xs font-semibold tabular-nums ${CELL[c.kind]}`}>
                 {Number(c.date.slice(8))}
+                {MARK[c.kind] && <span aria-hidden="true" className="absolute right-0.5 top-0 text-[9px] leading-none">{MARK[c.kind]}</span>}
               </span>
             );
           })}
         </div>
-        </div>
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-          {CAL_LEGEND.map((l) => <li key={l.kind} className="inline-flex items-center gap-1.5"><span className={`inline-block h-3 w-3 rounded ${CELL[l.kind].split(" ").filter((c) => c.startsWith("bg-") || c.startsWith("border")).join(" ")}`} /> {l.text}</li>)}
-        </ul>
-      </Card>
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-ink-muted">
+        {CAL_LEGEND.map((l) => <li key={l.kind} className="inline-flex items-center gap-1.5"><span className={`relative inline-block h-3.5 w-3.5 ${CELL[l.kind]}`}><span aria-hidden="true" className="absolute inset-0 text-center text-[9px] leading-[14px]">{MARK[l.kind]}</span></span> {l.text}</li>)}
+      </ul>
     </section>
   );
 }

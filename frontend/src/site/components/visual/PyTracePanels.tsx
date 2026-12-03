@@ -11,8 +11,8 @@ import { PYTHON_LIMITATIONS } from "../../workspace/adapters/python/limitations"
  * the branch and loop view, the error diagnosis and the "not supported" list exist once (pyStepper, pyBranches, pyDiagnose and the
  * Python adapter's limitations). Nothing here records or infers steps: it reads one recorded trace.
  */
-const btn = "rounded-lg border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
-const card = "rounded-lg border border-surface-border p-2";
+const btn = "rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
+const card = "rounded border border-surface-border p-2";
 
 export function BranchStatsTable({ stats }: { stats: BranchStat[] }) {
   if (!stats.length) return null;
@@ -110,7 +110,7 @@ export function BranchPanel({ trace, code, source, i }: { trace: Trace; code: st
           {!branch && loops.length === 0 && exits.length === 0 && <p className="text-ink-faint">The marked line is not a condition or inside a loop.</p>}
           {branch && (
             <div className="rounded border border-surface-border p-1.5" data-testid="branch-card" data-outcome={branch.outcome}>
-              <p><code className="font-semibold">{branch.kind} {branch.text}</code> <span className={`ml-1 rounded px-1 ${branch.outcome === "true" ? "bg-accent-dim text-accent" : branch.outcome === "false" ? "bg-warn-dim text-ink" : "bg-surface-soft text-ink-faint"}`}>{branch.kind === "for" ? (branch.outcome === "true" ? "next item" : branch.outcome === "false" ? "no items left" : "unknown") : branch.outcome === "true" ? "True" : branch.outcome === "false" ? "False" : "unknown"}</span></p>
+              <p><code className="font-semibold">{branch.kind} {branch.text}</code> <span className={`ml-1 rounded px-1 ${branch.outcome === "true" ? "bg-surface-soft text-ink" : branch.outcome === "false" ? "bg-warn-dim text-ink" : "bg-surface-soft text-ink-faint"}`}>{branch.kind === "for" ? (branch.outcome === "true" ? "next item" : branch.outcome === "false" ? "no items left" : "unknown") : branch.outcome === "true" ? "True" : branch.outcome === "false" ? "False" : "unknown"}</span></p>
               {branch.operands.length > 0 && <p className="text-ink-muted">Values now: {branch.operands.map((o) => `${o.name} = ${o.value}`).join(", ")}</p>}
               <p>{branch.summary}</p>
               <p className="text-ink-faint">{branch.evidence}</p>
@@ -140,7 +140,7 @@ export function BranchPanel({ trace, code, source, i }: { trace: Trace; code: st
 /** What the tracer cannot do, from the Python adapter's own list (one list, shown wherever a trace is). */
 export function TraceLimitations() {
   return (
-    <details className="rounded-lg border border-surface-border p-2 text-xs text-ink-muted" data-testid="trace-limitations">
+    <details className="rounded border border-surface-border p-2 text-xs text-ink-muted" data-testid="trace-limitations">
       <summary className="cursor-pointer font-medium text-ink">Not supported here</summary>
       <ul className="mt-1 list-disc space-y-0.5 pl-5">{PYTHON_LIMITATIONS.map((l, k) => <li key={k}>{l}</li>)}</ul>
     </details>

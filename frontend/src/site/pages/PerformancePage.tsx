@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, Clock, Flame, Target, Timer, Trophy } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, ProgressBar, SectionHeader, Skeleton, StatCard } from "../components/ui";
+import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, ProgressBar, SectionHeader, Skeleton } from "../components/ui";
+import { StatCard } from "../components/Figure";
 import { Seo } from "../lib/seo";
 import { STREAK_RULE, longestStreakOf, streakOf, today, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
@@ -29,12 +30,12 @@ function TopicList({ title, rows, empty, compact = false }: { title: string; row
       <h3 className="text-sm font-semibold text-ink">{title} <span className="font-normal text-ink-faint">({rows.length})</span></h3>
       {!rows.length ? <p className="mt-2 text-sm text-ink-muted">{empty}</p> : compact ? (
         <ul className="mt-2 flex flex-wrap gap-1.5">
-          {rows.map((r) => <li key={`${r.kind}:${r.topic}`} className="rounded-full border border-surface-border px-2.5 py-0.5 text-xs text-ink-muted" title={`${r.total} ${r.kind === "sql" ? "questions" : "problems"}`}>{r.label} <span className="text-ink-faint">· {r.kind === "sql" ? "SQL" : "Py"}</span></li>)}
+          {rows.map((r) => <li key={`${r.kind}:${r.topic}`} className="rounded border border-surface-border px-2.5 py-0.5 text-xs text-ink-muted" title={`${r.total} ${r.kind === "sql" ? "questions" : "problems"}`}>{r.label} <span className="text-ink-faint">· {r.kind === "sql" ? "SQL" : "Py"}</span></li>)}
         </ul>
       ) : (
         <ul className="mt-2 space-y-2">
           {rows.map((r) => (
-            <li key={`${r.kind}:${r.topic}`} className="rounded-lg border border-surface-border p-2.5">
+            <li key={`${r.kind}:${r.topic}`} className="rounded border border-surface-border p-2.5">
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate font-medium text-ink">{r.label} <span className="text-xs font-normal text-ink-faint">· {r.kind === "sql" ? "SQL" : "Python"}</span></span>
                 <span className="shrink-0 text-xs tabular-nums text-ink-muted">{r.solved}/{r.total}</span>
@@ -166,7 +167,7 @@ export function PerformancePage() {
                   <li key={x.id}><Card pad="md" className={x.severity === "warn" ? "border-warn/40" : ""}>
                     <p className="text-sm font-medium text-ink">{x.text}</p>
                     <p className="mt-0.5 text-xs text-ink-muted"><span className="font-medium">Based on: </span>{x.evidence}</p>
-                    {x.action && <Link to={x.action.path} className="mt-1.5 inline-block text-xs font-medium text-accent hover:underline">{x.action.label}</Link>}
+                    {x.action && <Link to={x.action.path} className="mt-1.5 inline-block text-xs font-medium text-ink hover:underline">{x.action.label}</Link>}
                   </Card></li>
                 ))}
               </ul>
@@ -188,7 +189,7 @@ export function PerformancePage() {
                 {calc.recs.map((r) => (
                   <li key={r.path}><Card pad="md" interactive>
                     <div className="flex items-center gap-2"><Badge tone={r.kind === "sql" ? "accent" : "neutral"}>{r.kind === "sql" ? "SQL" : "Python"}</Badge><span className="text-xs text-ink-faint">{r.difficulty}</span></div>
-                    <Link to={r.path} className="mt-1 block font-semibold text-ink hover:text-accent">{r.title}</Link>
+                    <Link to={r.path} className="mt-1 block font-semibold text-ink hover:text-ink">{r.title}</Link>
                     <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Why: </span>{r.reason}</p>
                   </Card></li>
                 ))}
@@ -221,7 +222,7 @@ export function PerformancePage() {
             </div>
             <p className="mt-2 text-xs text-ink-faint">Solves from before the timer existed count toward "Solved" and strength but have no recorded time.</p>
           </section>
-          <p className="text-xs text-ink-faint">Looking for solved-question totals, XP and reports? See <Link to="/progress" className="text-accent hover:underline">Progress</Link>.</p>
+          <p className="text-xs text-ink-faint">Looking for solved-question totals, XP and reports? See <Link to="/progress" className="text-ink hover:underline">Progress</Link>.</p>
         </div>
       )}
     </Container>

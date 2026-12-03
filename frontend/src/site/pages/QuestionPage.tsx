@@ -7,7 +7,7 @@ import { WorkspaceLink } from "../components/WorkspaceLink";
 import { ClassicStaleNotice } from "../components/visual/classic/ClassicStaleNotice";
 import { lastSuccessful, sameSql, vizSource, type VizPin } from "../lib/visual/classic/vizSource";
 import { addSession, getExecs, getSessions, highlightInEditor, type ExecRecord, type VizSession } from "../lib/vizHistory";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { HintLadder } from "../components/HintLadder";
 import { SolveTimer } from "../components/SolveTimer";
@@ -15,7 +15,9 @@ import { SessionHistory } from "../components/SessionHistory";
 import { Comments, CommunitySolutions } from "../components/Community";
 import { usePage } from "../SiteApp";
 import { InlineMarkdown, Markdown } from "../components/Markdown";
-import { Chip, Container, Difficulty } from "../components/ui";
+import { Container, buttonClass } from "../components/ui";
+import { SchemaEyebrow } from "../components/ledger";
+import { DifficultyGlyph, SolvedStamp } from "../components/practice-motion/Glyphs";
 import { ShareButton } from "../components/ShareButton";
 import { SchemaPanel } from "../components/SchemaPanel";
 import { SITE_NAME, Seo, breadcrumbs, canonical, clip, faqPage } from "../lib/seo";
@@ -33,7 +35,7 @@ type Tab = "description" | "hints" | "visualize" | "history" | "solution" | "dis
 function Section({ id, title, children, first }: { id: string; title: string; children: React.ReactNode; first?: boolean }) {
   return (
     <section aria-labelledby={id} className={first ? "" : "mt-8"}>
-      <h2 id={id} className="mb-3 font-display text-lg font-bold text-ink">{title}</h2>
+      <h2 id={id} className="mb-3 border-t border-surface-border pt-3 font-display text-lg font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -51,9 +53,9 @@ function Panel({ id, active, children, moved = false }: { id: Tab; active: Tab; 
 function PrevNext({ q, dir }: { q?: { slug: string; number: number; title: string }; dir: "prev" | "next" }) {
   const Icon = dir === "prev" ? ArrowLeft : ArrowRight;
   const label = dir === "prev" ? "Previous question" : "Next question";
-  if (!q) return <span className="rounded-lg p-2 text-ink-faint opacity-40"><Icon className="h-4 w-4" aria-hidden /></span>;
+  if (!q) return <span className="p-2 text-ink-faint opacity-40"><Icon className="h-4 w-4" aria-hidden /></span>;
   return (
-    <Link to={`/questions/${q.slug}`} className="rounded-lg border border-surface-border p-2 text-ink-muted hover:bg-hover/5 hover:text-ink" aria-label={`${label}: Q${q.number} ${q.title}`} title={`Q${q.number} ${q.title}`}>
+    <Link to={`/questions/${q.slug}`} className="border border-surface-border p-2 text-ink-muted hover:bg-hover/5 hover:text-ink" aria-label={`${label}: Q${q.number} ${q.title}`} title={`Q${q.number} ${q.title}`}>
       <Icon className="h-4 w-4" aria-hidden />
     </Link>
   );
@@ -189,23 +191,23 @@ export function QuestionPage() {
 
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <nav aria-label="Breadcrumb" className="w-full text-xs text-ink-faint">
-          <Link to="/questions" className="hover:text-ink">Questions</Link>
-          <span className="mx-1.5">/</span>
+          <Link to="/questions" className="font-mono hover:text-ink">questions</Link>
+          <span className="mx-1.5 font-mono">/</span>
           <Link to={`/topics/${q.topic}`} className="hover:text-ink">{q.topicLabel}</Link>
         </nav>
         <h1 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
           <span className="mr-2 font-mono text-ink-faint">Q{String(q.number).padStart(2, "0")}</span>
           {q.title}
         </h1>
-        <Difficulty level={q.difficulty} />
+        <DifficultyGlyph level={q.difficulty} />
         <WorkspaceLink id={`sql:${q.slug}`} />
         {solved && (
-          <span className="inline-flex items-center gap-1 text-sm font-medium text-success">
-            <CheckCircle2 className="h-4 w-4" aria-hidden /> Solved
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wide text-accent-muted">
+            <SolvedStamp /> Solved
           </span>
         )}
         {!override?.disabled && <TimerSlot><SolveTimer meta={{ kind: "sql", ref: `sql:${q.number}`, difficulty: q.difficulty, topic: q.topic }} /></TimerSlot>}
-        <a href="#editor" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white lg:hidden">Jump to the editor</a>
+        <a href="#editor" className={`${buttonClass("primary", "sm")} lg:hidden`}>Jump to the editor</a>
         <nav className="ml-auto flex items-center gap-1" aria-label="Question navigation">
           <PrevNext q={prev} dir="prev" />
           <PrevNext q={next} dir="next" />
@@ -214,8 +216,8 @@ export function QuestionPage() {
 
       {/* Laptop and up: a fixed-height workspace where each side scrolls on its own. */}
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-9.75rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <section className="flex min-h-0 flex-col overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel" aria-label="Question">
-          <div role="tablist" aria-label="Question sections" className="scroll-fade-x flex shrink-0 gap-0.5 overflow-x-auto border-b border-surface-border px-2 pt-2">
+        <section className="flex min-h-0 flex-col overflow-hidden border border-surface-border bg-surface" aria-label="Question">
+          <div role="tablist" aria-label="Question sections" className="scroll-fade-x flex shrink-0 gap-0.5 overflow-x-auto border-b border-surface-border px-2">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -225,8 +227,8 @@ export function QuestionPage() {
                 aria-selected={tab === t.id}
                 aria-controls={`panel-${t.id}`}
                 onClick={() => goTab(t.id)}
-                className={`relative whitespace-nowrap rounded-t-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
-                  tab === t.id ? "border-b-2 border-accent text-accent" : "text-ink-muted hover:text-ink"
+                className={`relative whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[13px] font-medium transition-colors ${
+                  tab === t.id ? "border-ink font-semibold text-ink" : "border-transparent text-ink-muted hover:text-ink"
                 }`}
               >
                 {t.label}
@@ -238,36 +240,35 @@ export function QuestionPage() {
           {/* Every panel stays in the HTML (search engines read it); only the active one is shown. */}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
             <Panel id="description" active={tab} moved={tabMoved}>
-              <div className="flex flex-wrap gap-1.5">
-                {q.concepts.slice(0, 6).map((c) => <Chip key={c}>{c}</Chip>)}
-              </div>
+              <p className="font-mono text-xs text-ink-muted" aria-label="Concepts">{q.concepts.slice(0, 6).join(" · ")}</p>
               <Markdown source={q.problem} className="mt-4 text-ink" />
               {q.objective && (
-                <p className="mt-4 rounded-lg border-l-4 border-accent bg-accent-dim px-4 py-3 text-sm text-ink">
-                  <strong>Task:</strong> <InlineMarkdown source={q.objective} />
-                </p>
+                <div className="mt-4 border-y border-surface-border py-3 text-sm text-ink">
+                  <SchemaEyebrow className="mb-1">Task</SchemaEyebrow>
+                  <p><strong className="sr-only">Task:</strong> <InlineMarkdown source={q.objective} /></p>
+                </div>
               )}
               <p className="mt-4 text-sm text-ink-muted">
                 <strong className="text-ink">Tables:</strong>{" "}
                 {q.tables.map((t, i) => (
                   <span key={t}>
-                    <code className="font-mono text-accent">{t}</code>
+                    <code className="font-mono text-ink">{t}</code>
                     {i < q.tables.length - 1 ? ", " : ""}
                   </span>
                 ))}
               </p>
               {q.expectedOutput && (
                 <div className="mt-6">
-                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">Expected output</h2>
+                  <SchemaEyebrow as="h2" className="mb-2">Expected output</SchemaEyebrow>
                   <Markdown source={q.expectedOutput} className="text-sm" />
                 </div>
               )}
               {((data.notes?.length ?? 0) > 0 || (data.patterns?.length ?? 0) > 0) && (
-                <div className="mt-6 rounded-lg border border-surface-border bg-surface px-4 py-3 text-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Learn the concepts</p>
+                <div className="mt-6 border-t border-surface-border pt-3 text-sm">
+                  <SchemaEyebrow>Learn the concepts</SchemaEyebrow>
                   <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                    {data.notes?.map((n) => <Link key={n.slug} to={`/notes/${n.slug}`} className="text-accent hover:underline">{n.title}</Link>)}
-                    {data.patterns?.map((p) => <Link key={p.slug} to={`/patterns/${p.slug}`} className="text-accent hover:underline">Pattern: {p.title}</Link>)}
+                    {data.notes?.map((n) => <Link key={n.slug} to={`/notes/${n.slug}`} className="pq-link">{n.title}</Link>)}
+                    {data.patterns?.map((p) => <Link key={p.slug} to={`/patterns/${p.slug}`} className="pq-link">Pattern: {p.title}</Link>)}
                   </p>
                 </div>
               )}
@@ -278,7 +279,7 @@ export function QuestionPage() {
               )}
               <p className="mt-6 text-sm text-ink-muted">
                 Stuck? Try the{" "}
-                <button type="button" className="font-medium text-accent underline" onClick={() => goTab("hints")}>hints</button>{" "}
+                <button type="button" className="pq-link font-medium" onClick={() => goTab("hints")}>hints</button>{" "}
                 before the solution.
               </p>
             </Panel>
@@ -300,11 +301,11 @@ export function QuestionPage() {
                   <ClassicStaleNotice status={viz.status} reason={viz.reason} />
                   {execs.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <button type="button" onClick={() => pinTo(execs[0].sql)} className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-white">
+                      <button type="button" onClick={() => pinTo(execs[0].sql)} className={buttonClass("primary", "sm")}>
                         {viz.sql ? "Visualize my latest query" : "Visualize my query"}
                       </button>
                       {viz.sql && viz.lastSuccessfulSql && !sameSql(viz.sql, viz.lastSuccessfulSql) && (
-                        <button type="button" onClick={() => pinTo(viz.lastSuccessfulSql!)} className="rounded-lg border border-surface-border px-3 py-1.5 font-medium text-ink-muted hover:text-ink">
+                        <button type="button" onClick={() => pinTo(viz.lastSuccessfulSql!)} className={buttonClass("secondary", "sm")}>
                           Show my last successful run
                         </button>
                       )}
@@ -337,13 +338,13 @@ export function QuestionPage() {
                     {!execs.length && <p className="mt-1 text-ink-muted">Nothing yet — runs and submits for this question appear here.</p>}
                     <ul className="mt-2 space-y-2">
                       {execs.slice(0, 20).map((e, i) => (
-                        <li key={i} className="rounded-lg border border-surface-border p-2">
+                        <li key={i} className="border-b border-surface-border py-2">
                           <p className="flex flex-wrap items-center gap-2 text-xs">
                             <span className={e.kind === "submit" ? (e.correct ? "font-semibold text-success" : "font-semibold text-danger") : e.ok ? "text-ink-muted" : "text-danger"}>
-                              {e.kind === "submit" ? <span className="inline-flex items-center gap-1"><Icon icon={e.correct ? Check : X} size="inline" />submit</span> : e.ok ? `run · ${e.rows ?? 0} rows` : "run · error"}
+                              {e.kind === "submit" ? <span className="inline-flex items-center gap-1"><Icon icon={e.correct ? Check : X} size="inline" />submit</span> : e.ok ? `run · ${e.rows ?? 0} ${e.rows === 1 ? "row" : "rows"}` : "run · error"}
                             </span>
                             <span className="text-ink-faint">attempt {e.attempt} · {new Date(e.at).toLocaleString()}</span>
-                            <button type="button" onClick={() => visualizeNow(e.sql)} className="ml-auto text-accent hover:underline">Visualize</button>
+                            <button type="button" onClick={() => visualizeNow(e.sql)} className="pq-link ml-auto">Visualize</button>
                           </p>
                           <code className="mt-1 block truncate text-xs text-ink">{e.sql.replace(/\s+/g, " ")}</code>
                         </li>
@@ -355,12 +356,12 @@ export function QuestionPage() {
                     {!sessions.length && <p className="mt-1 text-ink-muted">Visualizations you open are saved here, linked to the attempt they came from.</p>}
                     <ul className="mt-2 space-y-2">
                       {sessions.map((s) => (
-                        <li key={s.id} className="rounded-lg border border-surface-border p-2">
+                        <li key={s.id} className="border-b border-surface-border py-2">
                           <p className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                             <span className="font-medium text-ink">{s.structure}</span>
                             <span>attempt {s.attempt} · {new Date(s.at).toLocaleString()}</span>
                             {s.planRoot && <span>plan: {s.planRoot}{s.planCost !== undefined ? ` (cost ${s.planCost.toFixed(1)})` : ""}</span>}
-                            <button type="button" onClick={() => visualizeNow(s.sql)} className="ml-auto text-accent hover:underline">Reopen</button>
+                            <button type="button" onClick={() => visualizeNow(s.sql)} className="pq-link ml-auto">Reopen</button>
                           </p>
                           <code className="mt-1 block truncate text-xs text-ink">{s.sql.replace(/\s+/g, " ")}</code>
                         </li>
@@ -373,14 +374,14 @@ export function QuestionPage() {
 
             <Panel id="solution" active={tab} moved={tabMoved}>
               <Section id="approach" title="Approach" first>
-                <details className="rounded-card border border-surface-border bg-surface p-4">
+                <details className="border border-surface-border bg-surface-raised p-4">
                   <summary className="cursor-pointer font-medium text-ink">Show the approach</summary>
                   <Markdown source={q.approach} className="mt-3 text-sm" />
                 </details>
               </Section>
               <Section id="solution-sql" title="Solution">
                 <details
-                  className="rounded-card border border-surface-border bg-surface p-4"
+                  className="border border-surface-border bg-surface-raised p-4"
                   onToggle={(e) => {
                     if ((e.currentTarget as HTMLDetailsElement).open) {
                       markRevealed(q.number);
@@ -395,7 +396,7 @@ export function QuestionPage() {
               </Section>
               {q.hadMistakes && q.myMistakes.length > 0 && (
                 <Section id="real-mistakes" title="Mistakes made while solving this">
-                  <div className="rounded-card border border-warn/30 bg-warn-dim p-4">
+                  <div className="border border-warn/40 bg-warn-dim p-4">
                     <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-warn">
                       <AlertTriangle className="h-4 w-4" aria-hidden /> Real first-attempt errors — learn from them
                     </p>
@@ -407,7 +408,7 @@ export function QuestionPage() {
               )}
               {q.takeaway && (
                 <Section id="takeaway" title="Key takeaway">
-                  <p className="rounded-card border border-accent/30 bg-accent-dim p-4 text-ink"><InlineMarkdown source={q.takeaway} /></p>
+                  <p className="border-y border-surface-border py-3 text-ink"><InlineMarkdown source={q.takeaway} /></p>
                 </Section>
               )}
               <CommunitySolutions number={q.number} />
@@ -420,14 +421,14 @@ export function QuestionPage() {
                   <ul className="grid gap-2 sm:grid-cols-2">
                     {related.map((r) => r && (
                       <li key={r.slug}>
-                        <Link to={`/questions/${r.slug}`} className="text-accent hover:underline">Q{r.number} · {r.title}</Link>
+                        <Link to={`/questions/${r.slug}`} className="pq-link">Q{r.number} · {r.title}</Link>
                       </li>
                     ))}
                   </ul>
                 </Section>
               )}
               {topic && (
-                <p className="mt-6 text-sm"><Link to={`/topics/${topic.slug}`} className="text-accent hover:underline">All {topic.label} questions →</Link></p>
+                <p className="mt-6 text-sm"><Link to={`/topics/${topic.slug}`} className="pq-link">All {topic.label} questions →</Link></p>
               )}
             </Panel>
 
@@ -449,7 +450,7 @@ export function QuestionPage() {
 
         <div ref={panelRef} id="editor" className="flex min-h-0 scroll-mt-16 flex-col gap-3 lg:overflow-y-auto">
           {override?.disabled ? (
-            <p role="status" className="rounded-card border border-warn/40 bg-warn-dim p-4 text-sm text-ink">This question is temporarily unavailable while it is being reviewed. <Link to="/questions" className="text-accent hover:underline">Choose another question</Link>.</p>
+            <p role="status" className="border border-warn/40 bg-warn-dim p-4 text-sm text-ink">This question is temporarily unavailable while it is being reviewed. <Link to="/questions" className="pq-link">Choose another question</Link>.</p>
           ) : mounted ? (
             <Suspense fallback={<EditorSkeleton />}>
               <PracticePanel question={q} fill onRan={onRan} onSolved={(r) => {
@@ -461,25 +462,26 @@ export function QuestionPage() {
             <EditorSkeleton />
           )}
           <div className="flex shrink-0 flex-wrap gap-2 text-xs">
-            <Link to={`/ai-tutor?q=${q.slug}`} className="rounded-lg border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Open in query helper</Link>
-            <Link to={`/study-notes?add=${q.slug}`} className="rounded-lg border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Study notes (PDF)</Link>
-            <button type="button" className={`rounded-lg border px-2.5 py-1.5 hover:text-ink ${vizFresh ? "border-accent/50 bg-accent-dim text-accent" : "border-surface-border text-ink-muted"}`}
+            <Link to={`/ai-tutor?q=${q.slug}`} className="border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Open in query helper</Link>
+            <Link to={`/study-notes?add=${q.slug}`} className="border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Study notes (PDF)</Link>
+            <button type="button" className={`border px-2.5 py-1.5 hover:text-ink ${vizFresh ? "border-accent text-ink" : "border-surface-border text-ink-muted"}`}
               onClick={() => { setVizStarted(true); setVizPin(null); goTab("visualize"); }}>
               Visualize ↗ tab
             </button>
             {solved && (
-              <button type="button" className="rounded-lg border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink"
+              <button type="button" className="border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink"
                 onClick={() => { sendTo({ tool: "compare", a: progress.questions[q.number]?.lastSql ?? "", b: q.solution, labelA: "Your query", labelB: "Reference solution" }); navigate("/solution-comparison"); }}>
                 Compare with the reference
               </button>
             )}
           </div>
           {(justSolved || solved) && (
-            <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-card border border-success/30 bg-success-dim px-4 py-3 text-sm text-ink">
-              <span className="font-semibold text-success">{justSolved ? "Nice — solved!" : "You solved this one."}</span>
+            <div className="flex shrink-0 flex-wrap items-center gap-3 border-y border-surface-border px-1 py-3 text-sm text-ink">
+              <SolvedStamp />
+              <span className="font-semibold text-ink">{justSolved ? "Nice — solved!" : "You solved this one."}</span>
               <ShareButton kind="question" title={q.title} number={q.number} />
               {next && (
-                <Link to={`/questions/${next.slug}`} className="ml-auto inline-flex items-center gap-1 font-medium text-accent hover:underline">
+                <Link to={`/questions/${next.slug}`} className="pq-link ml-auto inline-flex items-center gap-1 font-medium">
                   Next question <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               )}

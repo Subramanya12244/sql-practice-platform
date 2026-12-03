@@ -82,7 +82,7 @@ export function useSolveTimer(meta: OpenMeta) {
   };
 }
 
-const btn = "inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover/10 hover:text-ink focus-visible:outline-2";
+const btn = "inline-flex h-7 w-7 items-center justify-center rounded text-ink-muted transition-colors hover:bg-hover/10 hover:text-ink focus-visible:outline-2";
 
 /** Compact timer pill for a challenge header: elapsed time, optional target, pause/resume, finish. */
 export function SolveTimer({ meta, className = "" }: { meta: OpenMeta; className?: string }) {
@@ -97,14 +97,14 @@ export function SolveTimer({ meta, className = "" }: { meta: OpenMeta; className
   if (!t.active) {
     const f = t.finished;
     return (
-      <div className={`inline-flex flex-wrap items-center gap-2 rounded-lg border border-surface-border bg-surface-raised px-2.5 py-1 text-xs ${className}`} role="group" aria-label={`${label} solve timer`}>
+      <div className={`inline-flex flex-wrap items-center gap-2 rounded border border-surface-border bg-surface-raised px-2.5 py-1 text-xs ${className}`} role="group" aria-label={`${label} solve timer`}>
         <Timer className="h-3.5 w-3.5 text-ink-faint" aria-hidden />
         {f ? (
           <span role="status" className={f.status === "solved" ? "font-medium text-success" : "text-ink-muted"}>
             {f.status === "solved" ? `Solved in ${formatDuration(f.activeSec)}` : `Session ended · ${formatDuration(f.activeSec)} · not solved`}
           </span>
         ) : <span className="text-ink-faint">Timer ready</span>}
-        <button type="button" onClick={t.restart} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-accent hover:underline">
+        <button type="button" onClick={t.restart} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-ink underline underline-offset-2">
           <RotateCcw className="h-3 w-3" aria-hidden /> New attempt
         </button>
       </div>
@@ -118,8 +118,8 @@ export function SolveTimer({ meta, className = "" }: { meta: OpenMeta; className
   const mins = Math.round(target / 60);
   const options = [...new Set([...(mins > 0 ? [mins] : []), ...TARGET_MINUTES])].sort((a, b) => a - b);
   return (
-    <div className={`inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-surface-border bg-surface-raised px-2 py-0.5 text-xs ${className}`} role="group" aria-label={`${label} solve timer`}>
-      <Timer className={`h-3.5 w-3.5 ${running ? "text-accent" : "text-ink-faint"}`} aria-hidden />
+    <div className={`inline-flex flex-wrap items-center gap-1.5 rounded border border-surface-border bg-surface-raised px-2 py-0.5 text-xs ${className}`} role="group" aria-label={`${label} solve timer`}>
+      <Timer className={`h-3.5 w-3.5 ${running ? "text-ink" : "text-ink-faint"}`} aria-hidden />
       <span role="timer" aria-live="off" aria-label={`Elapsed time ${formatClock(t.seconds)}`} className="font-mono text-sm font-semibold tabular-nums text-ink">{formatClock(t.seconds)}</span>
       <label className="inline-flex items-center gap-1 text-ink-faint">
         <span aria-hidden>Goal</span>
@@ -128,7 +128,7 @@ export function SolveTimer({ meta, className = "" }: { meta: OpenMeta; className
           value={mins}
           onChange={(e) => t.setTarget(Number(e.target.value) * 60)}
           title="A guide for how long you want to spend, not a limit. Remembered for your next challenges."
-          className="rounded-md border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink"
+          className="rounded border border-surface-border bg-surface px-1 py-0.5 text-xs text-ink"
         >
           <option value={0}>None</option>
           {options.map((m) => <option key={m} value={m}>{m} min</option>)}
@@ -140,8 +140,8 @@ export function SolveTimer({ meta, className = "" }: { meta: OpenMeta; className
       {confirm ? (
         <span className="inline-flex items-center gap-1" role="group" aria-label="Confirm finish">
           <span className="text-ink-muted">End without solving?</span>
-          <button type="button" onClick={() => { t.finish(); setConfirm(false); }} className="rounded-md bg-surface-soft px-1.5 py-0.5 font-medium text-ink hover:bg-surface-overlay">End</button>
-          <button type="button" onClick={() => setConfirm(false)} className="rounded-md px-1.5 py-0.5 text-ink-muted hover:text-ink">Keep going</button>
+          <button type="button" onClick={() => { t.finish(); setConfirm(false); }} className="rounded bg-surface-soft px-1.5 py-0.5 font-medium text-ink hover:bg-surface-overlay">End</button>
+          <button type="button" onClick={() => setConfirm(false)} className="rounded px-1.5 py-0.5 text-ink-muted hover:text-ink">Keep going</button>
         </span>
       ) : (
         <>

@@ -74,7 +74,7 @@ export function HelpTooltip({ id, label, className = "" }: { id: string; label: 
         onMouseLeave={() => { if (!pinned) setOpen(false); }}
         onFocus={() => setOpen(true)}
         onBlur={(e) => { if (!pinned && !pop.current?.contains(e.relatedTarget as Node)) setOpen(false); }}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-ink-faint transition-colors duration-fast hover:text-accent focus-visible:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+        className="inline-flex h-5 w-5 items-center justify-center rounded text-ink-faint transition-colors duration-fast hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
       >
         <CircleHelp className="h-4 w-4" aria-hidden />
       </button>
@@ -96,7 +96,7 @@ export function HelpTooltip({ id, label, className = "" }: { id: string; label: 
               {entry.more && <p className="mt-1.5 text-ink-muted">{entry.more}</p>}
               {entry.section && help && (
                 <button type="button" onClick={() => { setOpen(false); setPinned(false); help.openHelp({ sectionId: entry.section, topicId: entry.id }); }}
-                  className="mt-2 text-xs font-semibold text-accent hover:underline">
+                  className="mt-2 text-xs font-semibold text-ink underline underline-offset-2">
                   Open full help
                 </button>
               )}

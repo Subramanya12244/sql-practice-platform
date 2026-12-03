@@ -1,0 +1,67 @@
+/*
+ * Self-hosted fonts (Phase 4B). Replaces the render-blocking Google Fonts stylesheet on the public site.
+ *
+ *   Instrument Serif 400   display only (page titles, big headlines). SIL OFL 1.1, licence in ../fonts/. One weight, no italic.
+ *   Inter 400-700          UI and prose. One variable file, weight axis cut to 400-700.
+ *   JetBrains Mono 400-700 data, numbers, SQL. One variable file, weight axis cut to 400-700.
+ *
+ * Each file is the Latin subset (the same unicode-range Google serves as "latin"); anything outside it falls back per glyph.
+ * font-display: swap, and every face has a size-adjusted local fallback ("<Family> Fallback") so the swap moves no line:
+ * size-adjust matches the average advance width, and the three overrides match the web font's ascent, descent and line gap
+ * (numbers measured from the font files against Arial, Courier New and Times New Roman; see PHASE4B_DESIGN_SYSTEM.md).
+ * Only Instrument Serif is preloaded (site.html): it sets the largest text on the page.
+ *
+ * Vite turns the url() values into hashed files under /assets (cached immutable by public/_headers).
+ */
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/instrument-serif-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Size-adjusted fallbacks. Metric-compatible system faces (Arial, Liberation Sans, Arimo; Courier New, Liberation Mono; Times
+ * New Roman, Liberation Serif) share the metrics of the face named first. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Arimo"), local("Helvetica");
+  size-adjust: 107.34%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono"), local("Cousine"), local("Menlo");
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"), local("Times");
+  size-adjust: 84.31%;
+  ascent-override: 117.42%;
+  descent-override: 36.77%;
+  line-gap-override: 0%;
+}

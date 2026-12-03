@@ -9,7 +9,8 @@ import { revisionQueue, splitQueue } from "../lib/revision";
 import { getProjectProgress, loadAllProjects, projectStatus } from "../lib/projects";
 import { useAuth } from "../lib/auth";
 import { accountsEnabled, getSupabase } from "../lib/supabase";
-import { Card, ProgressBar, SectionHeader, StatCard } from "./ui";
+import { Card, ProgressBar, SectionHeader } from "./ui";
+import { StatCard } from "./Figure";
 
 const n = (v: number | null, suffix = "") => (v === null ? "—" : `${v}${suffix}`);
 
@@ -86,10 +87,10 @@ export function LearningAnalytics() {
               </ul>
             ))}
           </div>
-          {weakest.length > 0 && <p className="mt-3 text-xs text-ink-muted">Lowest SQL accuracy: {weakest.map((t, i) => <span key={t.label}>{i ? ", " : ""}<strong className="text-ink">{t.label}</strong> {t.accuracy}%</span>)}. <Link to="/review" className="text-accent hover:underline">Revise</Link></p>}
+          {weakest.length > 0 && <p className="mt-3 text-xs text-ink-muted">Lowest SQL accuracy: {weakest.map((t, i) => <span key={t.label}>{i ? ", " : ""}<strong className="text-ink">{t.label}</strong> {t.accuracy}%</span>)}. <Link to="/review" className="text-ink hover:underline">Revise</Link></p>}
         </Card>
       </div>
-      <details className="mt-4 rounded-card border border-surface-border bg-surface-raised p-4 text-sm shadow-panel">
+      <details className="mt-4 rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
         <summary className="cursor-pointer font-semibold text-ink">Accuracy by SQL topic</summary>
         <table className="mt-2 w-full text-sm"><thead><tr className="text-left text-xs text-ink-faint"><th className="py-1 font-medium">Topic</th><th className="py-1 font-medium">Solved</th><th className="py-1 font-medium">Submits</th><th className="py-1 text-right font-medium">Accuracy</th></tr></thead>
           <tbody>{a.sql.topics.map((t) => <tr key={t.label} className="border-t border-surface-border"><td className="py-1 text-ink">{t.label}</td><td className="py-1 tabular-nums text-ink-muted">{t.solved}/{t.total}</td><td className="py-1 tabular-nums text-ink-muted">{t.submits}</td><td className={`py-1 text-right tabular-nums ${t.accuracy !== null && t.accuracy < 50 ? "text-danger" : "text-ink"}`}>{n(t.accuracy, "%")}</td></tr>)}</tbody>

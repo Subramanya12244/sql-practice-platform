@@ -5,7 +5,7 @@ import { exportProgress, importProgress, inspectImport, resetProgress, type Impo
 import { getActiveSync } from "../lib/progressSync";
 import { download } from "../lib/datasets";
 
-const panel = "mt-3 w-full rounded-lg border border-surface-border bg-surface p-4 text-sm text-ink";
+const panel = "mt-3 w-full rounded border border-surface-border bg-surface p-4 text-sm text-ink";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -122,7 +122,7 @@ export function ResetProgress({ children, className }: { children: ReactNode; cl
               {scope === "account" && (
                 <label className="block">
                   <span className="text-ink-muted">Type DELETE to confirm.</span>
-                  <input value={typed} onChange={(e) => setTyped(e.target.value)} className="mt-1 block w-40 rounded-lg border border-surface-border bg-surface px-2 py-1 text-ink focus:border-accent focus:outline-none" autoComplete="off" />
+                  <input value={typed} onChange={(e) => setTyped(e.target.value)} className="mt-1 block w-40 rounded border border-surface-border bg-surface px-2 py-1 text-ink focus:border-ink focus:outline-none" autoComplete="off" />
                 </label>
               )}
             </fieldset>

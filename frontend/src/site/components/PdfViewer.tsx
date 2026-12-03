@@ -64,13 +64,13 @@ export default function PdfViewer({ blob }: { blob: Blob }) {
     return () => el?.removeEventListener("keydown", onKey);
   });
 
-  if (err) return <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>;
+  if (err) return <p role="alert" className="rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>;
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 text-sm" role="toolbar" aria-label="PDF preview controls">
         <Button size="sm" variant="secondary" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="Previous page"><ChevronLeft className="h-4 w-4" aria-hidden /></Button>
         <label className="flex items-center gap-1 text-ink-muted">Page
-          <input type="number" min={1} max={n || 1} value={page} onChange={(e) => go(Number(e.target.value) || 1)} className="w-14 rounded-lg border border-surface-border bg-surface px-1.5 py-1 text-ink" aria-label="Page number" />
+          <input type="number" min={1} max={n || 1} value={page} onChange={(e) => go(Number(e.target.value) || 1)} className="w-14 rounded border border-surface-border bg-surface px-1.5 py-1 text-ink" aria-label="Page number" />
           of <span className="tabular-nums text-ink" data-testid="pdf-page-count">{n || "…"}</span>
         </label>
         <Button size="sm" variant="secondary" onClick={() => go(page + 1)} disabled={!n || page >= n} aria-label="Next page"><ChevronRight className="h-4 w-4" aria-hidden /></Button>
@@ -81,8 +81,8 @@ export default function PdfViewer({ blob }: { blob: Blob }) {
         <Button size="sm" variant="ghost" onClick={() => setZoom("fit")} aria-label="Fit to width"><Maximize className="h-4 w-4" aria-hidden /></Button>
         {(rendering || !doc) && <Loader2 className="h-4 w-4 animate-spin text-ink-faint" aria-label="Rendering" />}
       </div>
-      <div ref={box} tabIndex={0} aria-label={`PDF page ${page} of ${n}`} className="mt-2 max-h-[80vh] overflow-auto rounded-lg border border-surface-border bg-surface-soft p-3 focus-visible:outline-2">
-        <canvas ref={canvas} className="mx-auto block bg-white shadow-panel" />
+      <div ref={box} tabIndex={0} aria-label={`PDF page ${page} of ${n}`} className="mt-2 max-h-[80vh] overflow-auto rounded border border-surface-border bg-surface-soft p-3 focus-visible:outline-2">
+        <canvas ref={canvas} className="mx-auto block bg-white" />
       </div>
     </div>
   );

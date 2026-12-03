@@ -60,7 +60,7 @@ export function SchemaPage() {
       <h2 data-help="schema-tables" className="mt-12 font-display text-xl font-bold text-ink">Tables</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {schema.map((t) => (
-          <section key={t.name} id={t.name} className="overflow-hidden rounded-card border border-surface-border bg-surface-raised shadow-panel">
+          <section key={t.name} id={t.name} className="overflow-hidden rounded-card border border-surface-border bg-surface-raised">
             <h3 className="border-b border-surface-border px-4 py-2.5 font-mono font-semibold text-ink">{t.name}</h3>
             <table className="w-full text-sm">
               <thead className="sr-only">
@@ -74,7 +74,7 @@ export function SchemaPage() {
                     <td className="px-4 py-1.5 text-right text-xs">
                       {c.pk && <span className="font-semibold text-warn">PK</span>}
                       {c.fk && (
-                        <a href={`#${c.fk.table}`} className="ml-2 text-accent hover:underline">FK → {c.fk.table}</a>
+                        <a href={`#${c.fk.table}`} className="ml-2 text-ink hover:underline">FK → {c.fk.table}</a>
                       )}
                     </td>
                   </tr>
@@ -85,7 +85,7 @@ export function SchemaPage() {
         ))}
       </div>
       <p className="mt-8 text-sm text-ink-muted">
-        Ready to query it? <Link to="/questions" className="font-medium text-accent hover:underline">Pick a practice question</Link>.
+        Ready to query it? <Link to="/questions" className="font-medium text-ink hover:underline">Pick a practice question</Link>.
       </p>
     </Container>
   );

@@ -1,10 +1,10 @@
-// Pure logic behind the /dashboard bubbles and stats and the /daily journey: arming rule, count and fill maths, concept rows,
-// bubble sizing, journey milestones and segments. Progress definitions are not tested here (they live in their own tests);
+// Pure logic behind the /dashboard ledger and the /daily route map: arming rule, count and fill maths, concept rows,
+// the heat strip and skill steps, journey milestones and segments. Progress definitions are not tested here (they live in their own tests);
 // these tests check that the new code arranges them faithfully.
 import { describe, expect, it } from "vitest";
 import { shouldArm } from "../site/components/dash/useFirstView";
 import { countProgress, fillScale } from "../site/components/dash/DashMotion";
-import { conceptBubbleSize, conceptPill, conceptRows, skillBubbleSize, skillKind, skillPill } from "../site/components/dash/dashModel";
+import { cellLevel, conceptRows, dayText, monthLabels, skillStep, stripSummary, stripWeeks } from "../site/components/dash/dashModel";
 import { STATUS_WORDS, journeyMilestones, journeyShare, segmentAfter } from "../site/components/daily-motion/journeyModel";
 import { BRANCH_DAYS, CURRICULUM, phasesFor, sequenceFor } from "../site/lib/daily";
 import { currentDay, type DailyState } from "../site/lib/dailyProgress";
@@ -62,29 +62,58 @@ describe("concept rows and bubbles", () => {
   it("empty progress gives zeros, never NaN", () => {
     const empty = conceptRows([], { questions: {} });
     expect(empty.every((r) => r.read === 0 && r.solved === 0 && r.notes === 0)).toBe(true);
-    expect(conceptPill(empty[0])).toBe(empty[0].label);
   });
-  it("pill text carries the progress so it reads without hover", () => {
-    expect(conceptPill(rows[0])).toBe(`${first.label} · 1/2`);
-    expect(skillPill({ label: "SQL", done: 3, total: 12 })).toBe("SQL · 3/12");
-    expect(skillPill({ label: "Spark", done: 0, total: 0 })).toBe("Spark");
+});
+
+// Changed on purpose in Phase 4B: the dashboard's topic and skill bubbles are gone (a ledger of ruled rows replaces them), so the
+// bubble sizing and pill tests are replaced by tests of the skill step glyph and the heat strip.
+describe("skill steps", () => {
+  it("the five statuses are the steps 0 to 4 of the mastery glyph, in order", () => {
+    expect(["not-assessed", "started", "practicing", "completed", "mastered"].map((s) => skillStep(s as never))).toEqual([0, 1, 2, 3, 4]);
   });
-  it("size grows with progress", () => {
-    expect(skillBubbleSize("not-assessed")).toBe("sm");
-    expect(skillBubbleSize("started")).toBe("md");
-    expect(skillBubbleSize("practicing")).toBe("md");
-    expect(skillBubbleSize("completed")).toBe("lg");
-    expect(skillBubbleSize("mastered")).toBe("lg");
-    expect(conceptBubbleSize({ read: 0, notes: 4 })).toBe("sm");
-    expect(conceptBubbleSize({ read: 2, notes: 4 })).toBe("md");
-    expect(conceptBubbleSize({ read: 4, notes: 4 })).toBe("lg");
-    expect(conceptBubbleSize({ read: 0, notes: 0 })).toBe("sm");
+});
+
+describe("heat strip", () => {
+  it("steps: 0, 1, 2 to 3, 4 to 6, 7 or more; garbage is 0", () => {
+    expect([0, 1, 2, 3, 4, 6, 7, 40].map(cellLevel)).toEqual([0, 1, 2, 2, 3, 3, 4, 4]);
+    expect([-1, NaN, Infinity].map((n) => cellLevel(n))).toEqual([0, 0, 0]);
   });
-  it("every skill id has a kind", () => {
-    expect(skillKind("sql")).toBe("sql");
-    expect(skillKind("python")).toBe("python");
-    expect(skillKind("spark")).toBe("data-engineering");
-    expect(skillKind("unknown-skill")).toBe("neutral");
+  // 2026-12-02 is a Wednesday.
+  const weeks = stripWeeks({ "2026-12-02": 9, "2026-11-30": 2 }, ["2026-11-30", "2026-12-02", "2026-06-01"], "2026-12-02");
+  it("26 Monday-first weeks ending with the week of today; days after today are future and empty", () => {
+    expect(weeks).toHaveLength(26);
+    expect(weeks.every((w) => w.days.length === 7)).toBe(true);
+    const last = weeks[25];
+    expect(last.start).toBe("2026-11-30");
+    expect(last.days[2]).toMatchObject({ day: "2026-12-02", count: 9, level: 4, future: false });
+    expect(last.days[3]).toMatchObject({ day: "2026-12-03", count: null, level: 0, future: true });
+    expect(weeks[0].start).toBe("2026-06-08");
+  });
+  it("a day with a kept count uses it; an active day without one is step 1 and read out as active; the rest is empty", () => {
+    expect(weeks[25].days[0]).toMatchObject({ count: 2, level: 2, active: true });
+    expect(weeks[25].days[1]).toMatchObject({ count: null, level: 0, active: false });
+    expect(weeks.flatMap((w) => w.days).find((d) => d.day === "2026-06-01")).toBeUndefined(); // before the first column
+    const w = stripWeeks({}, ["2026-10-14"], "2026-12-02").flatMap((x) => x.days).find((d) => d.day === "2026-10-14")!;
+    expect(w).toMatchObject({ count: null, active: true, level: 1 });
+    expect(dayText(w)).toBe("2026-10-14: active");
+    expect(dayText(weeks[25].days[2])).toBe("2026-12-02: 9 actions");
+    expect(dayText(weeks[25].days[1])).toBe("2026-12-01: no activity");
+    expect(dayText(weeks[25].days[3])).toBe("2026-12-03: not yet");
+  });
+  it("summary: kept counts add up, every active day counts, the busiest day is named", () => {
+    expect(stripSummary(weeks)).toMatchObject({ total: 11, activeDays: 2, busiest: { day: "2026-12-02", count: 9 } });
+    expect(stripSummary(weeks).byWeekday).toEqual([2, 0, 9, 0, 0, 0, 0]);
+    expect(stripSummary(stripWeeks(undefined, undefined, "2026-12-02"))).toMatchObject({ total: 0, activeDays: 0, busiest: null });
+  });
+  it("empty progress gives an empty strip, never NaN", () => {
+    const empty = stripWeeks(undefined, [], "2026-12-02");
+    expect(empty.flatMap((w) => w.days).every((d) => d.level === 0 && !d.active)).toBe(true);
+  });
+  it("month labels sit over the first column of each month", () => {
+    const labels = monthLabels(weeks);
+    expect(labels).toHaveLength(26);
+    expect(labels[0]).toBe("Jun");
+    expect(labels.filter(Boolean)).toEqual(["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]);
   });
 });
 

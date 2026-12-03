@@ -23,7 +23,7 @@ function InputTable({ title, label, count, distinct, sample }: { title: string; 
       {!sample.columns.length ? (
         <p className="text-xs text-ink-faint">Rows unavailable for this input.</p>
       ) : (
-        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-surface-border">
+        <div tabIndex={0} className="overflow-x-auto rounded border border-surface-border">
           <table className="min-w-full text-xs">
             <thead className="bg-surface-soft">
               <tr>
@@ -55,11 +55,11 @@ function Compat({ data }: { data: SetOpData }) {
     <section aria-label="Column compatibility" className="space-y-1">
       <h4 className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink">
         Compatibility check
-        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${data.compat.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{data.compat.ok ? "Compatible" : "Rejected by PostgreSQL"}</span>
+        <span className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${data.compat.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{data.compat.ok ? "Compatible" : "Rejected by PostgreSQL"}</span>
       </h4>
-      {!data.compat.ok && data.error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 font-mono text-xs text-ink">{data.error}</p>}
+      {!data.compat.ok && data.error && <p role="alert" className="rounded border border-danger/30 bg-danger-dim px-3 py-2 font-mono text-xs text-ink">{data.error}</p>}
       {pairs.length > 0 && (
-        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-surface-border">
+        <div tabIndex={0} className="overflow-x-auto rounded border border-surface-border">
           <table className="min-w-full text-xs">
             <caption className="sr-only">Column pairing: position, output name from the left input, and the column type on each side</caption>
             <thead className="bg-surface-soft">
@@ -97,7 +97,7 @@ export function SetOpView({ data }: { data: SetOpData }) {
         <ProvenanceBadge p="executed" />
         <span className="text-[11px] text-ink-faint">Real rows from running each input and the operation in this browser; the plan may combine them differently.</span>
       </div>
-      <p className="rounded-lg bg-surface-soft px-3 py-2 text-xs text-ink-muted"><strong className="text-ink">Duplicate rule.</strong> {data.rule}</p>
+      <p className="rounded bg-surface-soft px-3 py-2 text-xs text-ink-muted"><strong className="text-ink">Duplicate rule.</strong> {data.rule}</p>
 
       <Compat data={data} />
 

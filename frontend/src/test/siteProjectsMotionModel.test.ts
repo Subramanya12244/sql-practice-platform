@@ -3,7 +3,7 @@
 // described in words. Runs against the real project content.
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadAllProjects, type Project } from "../site/lib/projects";
-import { backEdges, describeFlow, fallbackFlow, kindOf, layoutFlow, nodeWidth, parseFlow, projectFlow, relatedTasks, taskMix, NODE_H } from "../site/components/projects-motion/pipelineModel";
+import { PLATE_LAYOUT, backEdges, backPath, describeFlow, fallbackFlow, forwardPath, kindOf, layoutFlow, nodeWidth, parseFlow, plateLabel, plateWidthRem, projectFlow, relatedTasks, stageOrder, taskMix, NODE_H } from "../site/components/projects-motion/pipelineModel";
 
 let projects: Project[];
 beforeAll(async () => { projects = await loadAllProjects(); });
@@ -106,5 +106,46 @@ describe("text equivalent", () => {
   });
   it("task mix wording", () => {
     expect(taskMix([{ type: "sql" }, { type: "sql" }, { type: "python" }, { type: "checklist" }])).toBe("4 steps: 2 SQL · 1 Python · 1 manual");
+  });
+});
+
+describe("plates and ruled edges (Phase 4B)", () => {
+  it("a plate is numbered Plate NN and its width is proportional to the task count", () => {
+    expect(plateLabel(7)).toBe("Plate 07");
+    expect(plateLabel(12)).toBe("Plate 12");
+    expect(plateWidthRem(8) / 8).toBeCloseTo(plateWidthRem(7) / 7, 5);
+    expect(plateWidthRem(9)).toBeGreaterThan(plateWidthRem(7));
+    expect(plateWidthRem(0)).toBeGreaterThan(0);
+  });
+  it("the plate layout of every project fits its canvas without overlap and is as tall as at most the plate's drawing area", () => {
+    for (const p of projects) {
+      const lay = layoutFlow(projectFlow(p), PLATE_LAYOUT);
+      expect(lay.nodes).toHaveLength(parseFlow(p.body)!.nodes.length);
+      for (const n of lay.nodes) { expect(n.x + n.w).toBeLessThanOrEqual(lay.width); expect(n.y + n.h).toBeLessThanOrEqual(lay.height); }
+      for (let i = 0; i < lay.nodes.length; i++) for (let j = i + 1; j < lay.nodes.length; j++) {
+        const a = lay.nodes[i], b = lay.nodes[j];
+        expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, `${p.slug}: ${a.id} / ${b.id}`).toBe(false);
+      }
+      expect(lay.height, p.slug).toBeLessThanOrEqual(260);
+      expect(stageOrder(lay)).toHaveLength(lay.nodes.length);
+    }
+  });
+  it("edges are ruled lines with 45 degree bends: only M, H, V and L commands, never a curve", () => {
+    for (const p of projects) for (const lay of [layoutFlow(projectFlow(p)), layoutFlow(projectFlow(p), PLATE_LAYOUT)]) {
+      for (const e of lay.edges) expect(e.d, `${p.slug} ${e.key}`).toMatch(/^[MHVL0-9 .\-]+$/);
+    }
+    expect(forwardPath(0, 10, 100, 10, 40)).toBe("M 0 10 H 92");
+    const bent = forwardPath(0, 10, 100, 50, 40);
+    expect(bent).toContain("L"); // the bend
+    expect(bent).not.toMatch(/C/);
+    expect(backPath(100, 50, 20, 50, 30)).toMatch(/^M 100 50 V /);
+  });
+  it("stage order is reading order and matches the text list numbering", () => {
+    for (const p of projects) {
+      const lay = layoutFlow(projectFlow(p));
+      const order = stageOrder(lay);
+      const layers = order.map((id) => lay.nodes.find((n) => n.id === id)!.layer);
+      expect([...layers].sort((a, b) => a - b)).toEqual(layers);
+    }
   });
 });

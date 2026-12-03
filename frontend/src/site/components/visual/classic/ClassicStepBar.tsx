@@ -76,7 +76,7 @@ export function ClassicStepBar({ pb, label, watch, root }: {
   return (
     <div ref={bar} role="toolbar" aria-label="Step bar" hidden={!away} data-testid="classic-step-bar" data-step-index={index} className="vizc-bar">
       <button type="button" className="vizc-bar-btn" aria-label="Step bar: back" title="Previous step" disabled={index === 0} onClick={() => dispatch({ type: "prev" })}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-      <button type="button" className="vizc-bar-btn bg-accent text-on-accent" aria-label={playing ? "Step bar: stop" : "Step bar: auto-run"} title={playing ? "Pause" : "Play"} disabled={count === 0} onClick={() => dispatch({ type: "toggle" })}>
+      <button type="button" className="vizc-bar-btn bg-ink text-surface" aria-label={playing ? "Step bar: stop" : "Step bar: auto-run"} title={playing ? "Pause" : "Play"} disabled={count === 0} onClick={() => dispatch({ type: "toggle" })}>
         {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
       </button>
       <button type="button" className="vizc-bar-btn" aria-label="Step bar: forward" title="Next step" disabled={index >= count - 1} onClick={() => dispatch({ type: "next" })}><ChevronRight className="h-4 w-4" aria-hidden /></button>

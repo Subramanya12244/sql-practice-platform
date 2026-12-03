@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { PlaybackBar, ProvenanceBadge, VisualShell, usePlayback } from "./Playback";
 import { DEFAULT_OPTIONS, SCENARIOS, backoffSchedule, runScenario, type ApiFrame, type Options, type ScenarioId } from "../../lib/visual/apiSim";
 
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
 const json = (v: unknown) => JSON.stringify(v, null, 2);
 
 function Kv({ title, data }: { title: string; data: Record<string, string> | undefined }) {
@@ -15,13 +15,13 @@ function FrameDetail({ f }: { f: ApiFrame }) {
   const status = f.res?.status;
   return (
     <div className="space-y-2">
-      <div className={`rounded-lg border p-2 text-sm ${f.phase === "error" ? "border-danger/50 bg-danger-dim" : f.phase === "wait" || f.phase === "retry" ? "border-warn/50 bg-warn-dim" : "border-surface-border bg-surface-soft"}`} role="status" aria-live="polite">
+      <div className={`rounded border p-2 text-sm ${f.phase === "error" ? "border-danger/50 bg-danger-dim" : f.phase === "wait" || f.phase === "retry" ? "border-warn/50 bg-warn-dim" : "border-surface-border bg-surface-soft"}`} role="status" aria-live="polite">
         <p className="font-semibold text-ink">{f.title}</p>
         <p className="text-ink-muted">{f.detail}</p>
         <p className="mt-1 text-xs tabular-nums text-ink-faint">Virtual time {f.at} ms</p>
       </div>
       {f.req && (
-        <div className="rounded-lg border border-surface-border p-2">
+        <div className="rounded border border-surface-border p-2">
           <p className="font-mono text-xs font-semibold text-ink">{f.req.method} {f.req.url}</p>
           <Kv title="Query parameters" data={f.req.query} />
           <Kv title="Headers" data={f.req.headers} />
@@ -29,7 +29,7 @@ function FrameDetail({ f }: { f: ApiFrame }) {
         </div>
       )}
       {f.res && (
-        <div className="rounded-lg border border-surface-border p-2">
+        <div className="rounded border border-surface-border p-2">
           <p className={`font-mono text-xs font-semibold ${status && status >= 400 ? "text-danger" : status === 0 ? "text-warn" : "text-success"}`}>{f.res.timedOut ? "No response (timed out)" : `${status} ${f.res.statusText}`} <span className="font-normal text-ink-faint">· {f.res.ms} ms</span></p>
           <Kv title="Headers" data={f.res.headers} />
           {f.res.body !== undefined && <pre className="max-h-48 overflow-auto font-mono text-xs text-ink">{json(f.res.body)}</pre>}
@@ -54,13 +54,13 @@ export function ApiStudio() {
       <div role="tablist" aria-label="Scenario" className="flex flex-wrap gap-1.5">
         {SCENARIOS.map((s) => (
           <button key={s.id} role="tab" aria-selected={s.id === id} type="button" onClick={() => { setId(s.id); pb.dispatch({ type: "restart" }); }}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.id === id ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{s.label}</button>
+            className={`rounded px-2.5 py-1 text-xs font-medium ${s.id === id ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`}>{s.label}</button>
         ))}
       </div>
       <p className="text-sm text-ink-muted">{sc.teaches} <ProvenanceBadge p="simulated" /></p>
       <VisualShell
         left={(
-          <fieldset className="grid grid-cols-2 gap-2 rounded-lg border border-surface-border p-2 text-xs">
+          <fieldset className="grid grid-cols-2 gap-2 rounded border border-surface-border p-2 text-xs">
             <legend className="px-1 font-semibold text-ink">Client settings</legend>
             <label className="text-ink-muted">Credentials<select className={`${sel} mt-0.5 w-full`} value={o.token} onChange={(e) => set("token", e.target.value as Options["token"])}>
               <option value="valid">Valid token</option><option value="missing">No token</option><option value="expired">Expired token</option><option value="readonly">Read-only token</option></select></label>

@@ -16,7 +16,7 @@ const tablesOf = (e: GuidedExercise) => e.inputs.map((i) => i.match(/^(\w+)\(/)?
 
 function Result({ r }: { r: { columns: string[]; rows: unknown[][] } }) {
   return (
-    <div className="max-h-56 overflow-auto rounded-lg border border-surface-border">
+    <div className="max-h-56 overflow-auto rounded border border-surface-border">
       <table className="w-full text-left text-xs">
         <thead className="bg-surface-overlay text-ink-faint"><tr>{r.columns.map((c) => <th key={c} scope="col" className="px-2 py-1 font-medium">{c}</th>)}</tr></thead>
         <tbody>{r.rows.slice(0, 50).map((row, i) => <tr key={i} className="border-t border-surface-border">{row.map((v, j) => <td key={j} className="px-2 py-1 font-mono text-ink">{v === null ? <span className="text-ink-faint">null</span> : String(v)}</td>)}</tr>)}</tbody>
@@ -53,7 +53,7 @@ export function GuidedWorkspace({ items, storageKey, groupBy }: { items: GuidedE
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{g}</p>
             <ul className="mt-1 space-y-1">
               {list.map((i) => (
-                <li key={i.id}><button type="button" onClick={() => setParams({ e: i.id })} aria-current={i.id === current.id} className={`flex w-full items-start gap-2 rounded-lg border px-2 py-1.5 text-left text-sm ${i.id === current.id ? "border-accent bg-accent-dim text-ink" : "border-surface-border text-ink-muted hover:border-accent"}`}>
+                <li key={i.id}><button type="button" onClick={() => setParams({ e: i.id })} aria-current={i.id === current.id} className={`flex w-full items-start gap-2 rounded border px-2 py-1.5 text-left text-sm ${i.id === current.id ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted hover:border-ink/45"}`}>
                   {mounted && done[i.id] ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Completed" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden />}<span>{i.title}</span>
                 </button></li>
               ))}
@@ -133,7 +133,7 @@ function ExerciseView({ e, passed, onPass }: { e: GuidedExercise; passed: boolea
       <div className="grid gap-3 text-sm sm:grid-cols-2">
         <section aria-label="Requirements"><h3 className="font-semibold text-ink">Requirements</h3><ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-muted">{e.requirements.map((r) => <li key={r}>{r}</li>)}</ul></section>
         <section aria-label="Input data"><h3 className="font-semibold text-ink">Input</h3><ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-muted">{e.inputs.map((r) => <li key={r}>{r}</li>)}</ul>
-          {isSql && <p className="mt-1 flex flex-wrap gap-1.5">{tablesOf(e).map((t) => <button key={t} type="button" onClick={() => void look(t)} className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-0.5 font-mono text-xs text-ink hover:border-accent"><Table2 className="h-3 w-3" aria-hidden />{t}</button>)}</p>}</section>
+          {isSql && <p className="mt-1 flex flex-wrap gap-1.5">{tablesOf(e).map((t) => <button key={t} type="button" onClick={() => void look(t)} className="inline-flex items-center gap-1 rounded border border-surface-border px-2 py-0.5 font-mono text-xs text-ink hover:border-ink/45"><Table2 className="h-3 w-3" aria-hidden />{t}</button>)}</p>}</section>
         <section aria-label="Expected output"><h3 className="font-semibold text-ink">Expected</h3><p className="mt-1 text-ink-muted">{e.expected}</p></section>
         <section aria-label="Constraints and evaluation"><h3 className="font-semibold text-ink">Constraints</h3><ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-muted">{e.constraints.map((r) => <li key={r}>{r}</li>)}</ul><h3 className="mt-2 font-semibold text-ink">How it is judged</h3><ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-muted">{e.criteria.map((r) => <li key={r}>{r}</li>)}</ul></section>
       </div>
@@ -149,9 +149,9 @@ function ExerciseView({ e, passed, onPass }: { e: GuidedExercise; passed: boolea
         {isSql && <p className="mt-1 text-xs text-ink-faint">Run shows the result of your last statement and rolls everything back, so the data resets each time.</p>}
       </div>
 
-      {out && <p role="status" className={`rounded-lg px-3 py-2 text-sm font-medium ${out.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{out.text}</p>}
+      {out && <p role="status" className={`rounded px-3 py-2 text-sm font-medium ${out.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{out.text}</p>}
       {preview && <Result r={preview} />}
-      {stdout !== null && <pre tabIndex={0} className="max-h-48 overflow-auto rounded-lg bg-surface-soft p-2 font-mono text-xs text-ink">{stdout}</pre>}
+      {stdout !== null && <pre tabIndex={0} className="max-h-48 overflow-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{stdout}</pre>}
 
       {before && (
         <section aria-label="Data quality score" className="rounded-card border border-surface-border bg-surface-raised p-3">
@@ -165,14 +165,14 @@ function ExerciseView({ e, passed, onPass }: { e: GuidedExercise; passed: boolea
       )}
 
       <section aria-label="Hints">
-        {e.hints.slice(0, hints).map((h, i) => <p key={i} className="mb-1 rounded-lg bg-surface-overlay px-3 py-2 text-sm text-ink"><Lightbulb className="mr-1.5 inline h-3.5 w-3.5 text-warn" aria-hidden />{h}</p>)}
-        {hints < e.hints.length && <button type="button" onClick={() => setHints(hints + 1)} className="text-sm font-medium text-accent hover:underline">Show hint {hints + 1} of {e.hints.length}</button>}
+        {e.hints.slice(0, hints).map((h, i) => <p key={i} className="mb-1 rounded bg-surface-overlay px-3 py-2 text-sm text-ink"><Lightbulb className="mr-1.5 inline h-3.5 w-3.5 text-warn" aria-hidden />{h}</p>)}
+        {hints < e.hints.length && <button type="button" onClick={() => setHints(hints + 1)} className="text-sm font-medium text-ink underline underline-offset-2">Show hint {hints + 1} of {e.hints.length}</button>}
       </section>
 
       {passed && <section aria-label="Explanation" className="rounded-card border border-success/30 bg-success-dim p-3 text-sm text-ink"><h3 className="font-semibold">Why this works</h3><p className="mt-1">{e.explanation}</p></section>}
-      {!passed && <p className="text-xs text-ink-faint">{checks >= 3 ? <button type="button" onClick={() => setShowSolution((v) => !v)} className="text-accent hover:underline">{showSolution ? "Hide" : "Show"} a worked solution</button> : "A worked solution unlocks after three checks."}</p>}
-      {!passed && showSolution && <pre tabIndex={0} className="max-h-60 overflow-auto rounded-lg bg-surface-soft p-2 font-mono text-xs text-ink">{e.task.solution}</pre>}
-      <p className="text-xs text-ink-faint">Your progress is saved on this device. <Link to="/data-engineering" className="text-accent hover:underline">More data engineering</Link></p>
+      {!passed && <p className="text-xs text-ink-faint">{checks >= 3 ? <button type="button" onClick={() => setShowSolution((v) => !v)} className="text-ink underline underline-offset-2">{showSolution ? "Hide" : "Show"} a worked solution</button> : "A worked solution unlocks after three checks."}</p>}
+      {!passed && showSolution && <pre tabIndex={0} className="max-h-60 overflow-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{e.task.solution}</pre>}
+      <p className="text-xs text-ink-faint">Your progress is saved on this device. <Link to="/data-engineering" className="text-ink hover:underline">More data engineering</Link></p>
     </article>
   );
 }

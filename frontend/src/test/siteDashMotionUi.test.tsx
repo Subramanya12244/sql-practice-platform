@@ -9,10 +9,9 @@ import { StaticRouter } from "react-router-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DashCount, DashFill } from "../site/components/dash/DashMotion";
 import { DashStatDeck } from "../site/components/dash/DashStatDeck";
-import { TopicBubbles } from "../site/components/dash/TopicBubbles";
-import { LearningJourney } from "../site/components/daily-motion/LearningJourney";
-import { skillRows } from "../site/lib/skills";
-import { conceptRows } from "../site/components/dash/dashModel";
+import { HeatStrip } from "../site/components/dash/HeatStrip";
+import { stripWeeks } from "../site/components/dash/dashModel";
+import { RouteMap } from "../site/components/daily-motion/RouteMap";
 import { EMPTY_DAILY, type DailyState } from "../site/lib/dailyProgress";
 import { sequenceFor } from "../site/lib/daily";
 import type { DailyView } from "../site/lib/useDaily";
@@ -170,24 +169,59 @@ describe("dashboard components: server HTML", () => {
     expect(screen.getByText("1", { selector: ".sr-only" })).toBeInTheDocument();
     expect(document.body.textContent).toContain(" day");
   });
-  it("topic bubbles: every skill and concept pill and its detail text are in the server HTML", () => {
-    const skills = skillRows(EMPTY_DAILY, new Set());
-    const concepts = conceptRows([], { questions: {} });
-    const html = renderToString(<StaticRouter location="/dashboard"><TopicBubbles skills={skills} concepts={concepts} /></StaticRouter>).replace(/<!-- -->/g, "");
-    for (const s of skills) { expect(html).toContain(s.label); expect(html).toContain(`Open ${s.label}`); }
-    for (const c of concepts) expect(html).toContain(c.label);
-    expect(html).toContain('aria-expanded="false"');
+  // Changed on purpose in Phase 4B: the topic bubbles are replaced by the skill ledger and the heat strip.
+  it("heat strip: server HTML is the neutral final layout (26 empty columns, seven ruled rows), nothing hidden", () => {
+    const html = renderToString(<HeatStrip weeks={null} today={null} />);
+    expect((html.match(/class="df-day"/g) ?? []).length).toBe(26 * 7);
+    for (const d of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) expect(html).toContain(d);
+    expect(html).toContain("Reading your activity");
+    expect(html).toContain("(0 active days)");
     noHidden(html);
+  });
+  it("heat strip: after mount every day is in words in a table, the grid is decorative, the totals and legend are printed", () => {
+    const weeks = stripWeeks({ "2026-12-02": 9, "2026-11-30": 2 }, ["2026-11-30", "2026-12-02", "2026-10-14"], "2026-12-02");
+    const { container } = render(<HeatStrip weeks={weeks} today="2026-12-02" />);
+    expect(container.querySelector(".df-strip")!.getAttribute("aria-hidden")).toBe("true");
+    const rows = container.querySelectorAll("table tbody tr");
+    expect(rows).toHaveLength(26);
+    expect(rows[25].textContent).toContain("2026-11-30");
+    expect(rows[25].textContent).toContain("9");
+    expect(rows[25].textContent).toContain("-"); // days after today
+    expect(container.querySelector("table")!.textContent).toContain("active");
+    expect(screen.getByTestId("strip-summary").textContent).toBe("3 active days · 11 actions · busiest 2026-12-02 (9)");
+    expect(container.querySelector('.df-day[data-today="true"]')).not.toBeNull();
+    expect(container.textContent).toContain("7 or more");
+    expect(container.textContent).toContain("(3 active days)");
+  });
+  it("heat strip: no activity says so and still ends with (0 active days)", () => {
+    const { container } = render(<HeatStrip weeks={stripWeeks({}, [], "2026-12-02")} today="2026-12-02" />);
+    expect(screen.getByTestId("strip-summary").textContent).toBe("No activity in 26 weeks");
+    expect(container.textContent).toContain("(0 active days)");
+  });
+  it("heat strip: below the fold it arms once and plays once; reduced motion never arms", () => {
+    const weeks = stripWeeks({}, [], "2026-12-02");
+    const { container, unmount } = render(<HeatStrip weeks={weeks} today="2026-12-02" />);
+    const strip = container.querySelector(".df-strip") as HTMLElement;
+    expect(strip.dataset.fv).toBe("armed");
+    act(() => FakeIO.all[0].fire());
+    expect(strip.dataset.fv).toBe("played");
+    unmount();
+    reduced = true; FakeIO.all = [];
+    const r2 = render(<HeatStrip weeks={weeks} today="2026-12-02" />);
+    expect((r2.container.querySelector(".df-strip") as HTMLElement).dataset.fv).toBe("static");
+    expect(FakeIO.all).toHaveLength(0);
   });
 });
 
 const view = (state: DailyState): DailyView => ({ progress: {} as DailyView["progress"], state, path: state.path, seq: sequenceFor(state.path), revisions: {} });
 
-describe("LearningJourney", () => {
-  it("server HTML: every milestone as an ordered list item with title, days, status in words, a link, and drawn segments", () => {
-    const html = renderToString(<StaticRouter location="/daily"><LearningJourney view={view(EMPTY_DAILY)} /></StaticRouter>);
+// Changed on purpose in Phase 4B: the /daily learning journey (a card per phase) is now the route map (one track, a station per phase,
+// a tick per day), so these tests follow it: same facts (every phase, days, status in words, a link, the current step), new markup.
+describe("RouteMap", () => {
+  it("server HTML: every phase as a station in an ordered list with its name, days, status in words, a link and a lit rail", () => {
+    const html = renderToString(<StaticRouter location="/daily"><RouteMap view={view(EMPTY_DAILY)} /></StaticRouter>);
     expect(html).toContain("<ol");
-    expect((html.match(/class="dj-item/g) ?? []).length).toBe(9); // 8 common phases + the "choose your path" step
+    expect((html.match(/class="rm-station/g) ?? []).length).toBe(9); // 8 common phases + the "choose your path" fork
     expect(html).toContain("Python fundamentals");
     expect(html).toContain("Statistics foundations");
     expect(html).toContain("In progress: you are here");
@@ -196,30 +230,42 @@ describe("LearningJourney", () => {
     expect(html).toContain('href="/daily/day/1"');
     expect(html).toContain("Choose your path");
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain("dj-seg__base");
+    expect(html).toContain("rm-rail__lit");
     noHidden(html);
   });
-  it("the decorative path is hidden from assistive tech; the list carries the meaning", () => {
-    const html = renderToString(<StaticRouter location="/daily"><LearningJourney view={view(EMPTY_DAILY)} /></StaticRouter>);
-    expect(html).toMatch(/<svg class="dj-seg"[^>]*aria-hidden="true"/);
-    expect(html).toMatch(/<span class="dj-node" aria-hidden="true"/);
+  it("the track and the ticks are decorative: ticks are skipped by keyboard and assistive technology, the list carries the meaning", () => {
+    const html = renderToString(<StaticRouter location="/daily"><RouteMap view={view(EMPTY_DAILY)} /></StaticRouter>);
+    expect(html).toMatch(/<span class="rm-rail" aria-hidden="true"/);
+    expect(html).toMatch(/<div class="rm-ticks" aria-hidden="true"/);
+    expect(html).toMatch(/<a tabindex="-1" class="rm-tick"/);
+    expect(html.replace(/<!-- -->/g, "")).toContain("You are here: Day 1");
   });
-  it("armed items below the fold each reveal once; reduced motion leaves them all static", () => {
-    const { container, unmount } = render(<MemoryRouter><LearningJourney view={view(EMPTY_DAILY)} /></MemoryRouter>);
-    const items = [...container.querySelectorAll<HTMLElement>(".dj-item[data-fv]")];
-    expect(items.length).toBe(8); // the fork item is plain
+  it("a tick per day: the first phase has 15, the current day is marked, height steps with the state", () => {
+    const { container } = render(<MemoryRouter><RouteMap view={view({ days: { d001: { completedAt: "2026-01-02T00:00:00.000Z" }, d002: { theory: "2026-01-02T00:00:00.000Z" } } } as unknown as DailyState)} /></MemoryRouter>);
+    const first = container.querySelector(".rm-station")!;
+    const ticks = [...first.querySelectorAll<HTMLElement>(".rm-tick")];
+    expect(ticks).toHaveLength(15);
+    expect(ticks[0].dataset.step).toBe("4"); // completed
+    expect(ticks[1].dataset.step).toBe("2"); // in progress
+    expect(ticks[2].dataset.step).toBe("0");
+    expect(first.querySelectorAll('[data-current="true"]')).toHaveLength(1);
+  });
+  it("armed stations below the fold each draw once; reduced motion leaves them all static", () => {
+    const { container, unmount } = render(<MemoryRouter><RouteMap view={view(EMPTY_DAILY)} /></MemoryRouter>);
+    const items = [...container.querySelectorAll<HTMLElement>(".rm-station[data-fv]")];
+    expect(items.length).toBe(8); // the fork station is plain
     expect(items.every((i) => i.dataset.fv === "armed")).toBe(true);
     act(() => FakeIO.all[0].fire());
     expect(items[0].dataset.fv).toBe("played");
     expect(items[1].dataset.fv).toBe("armed");
     unmount();
     reduced = true; FakeIO.all = [];
-    const r2 = render(<MemoryRouter><LearningJourney view={view(EMPTY_DAILY)} /></MemoryRouter>);
-    expect([...r2.container.querySelectorAll<HTMLElement>(".dj-item[data-fv]")].every((i) => i.dataset.fv === "static")).toBe(true);
+    const r2 = render(<MemoryRouter><RouteMap view={view(EMPTY_DAILY)} /></MemoryRouter>);
+    expect([...r2.container.querySelectorAll<HTMLElement>(".rm-station[data-fv]")].every((i) => i.dataset.fv === "static")).toBe(true);
     expect(FakeIO.all).toHaveLength(0);
   });
-  it("after choosing a path the fork step goes and that path's milestones appear", () => {
-    const { container } = render(<MemoryRouter><LearningJourney view={view({ days: {}, path: "analyst" } as DailyState)} /></MemoryRouter>);
+  it("after choosing a path the fork goes and that path's stations appear", () => {
+    const { container } = render(<MemoryRouter><RouteMap view={view({ days: {}, path: "analyst" } as DailyState)} /></MemoryRouter>);
     expect(container.textContent).not.toContain("Choose your path");
     expect(container.textContent).toContain("Excel for analysis");
     expect(container.textContent).not.toContain("ETL and incremental loading");
@@ -228,7 +274,7 @@ describe("LearningJourney", () => {
 
 describe("stylesheets", () => {
   const read = (p: string) => readFileSync(join(__dirname, "..", "site", "components", p), "utf8");
-  for (const f of ["dash/dash.css", "daily-motion/journey.css"]) {
+  for (const f of ["dash/dash.css", "daily-motion/route.css"]) {
     it(`${f}: the starting pose exists only under data-fv="armed", animates transform/opacity/clip-path only, honours reduced motion and print`, () => {
       const css = read(f);
       for (const m of css.matchAll(/(opacity:\s*0[;\s}])/g)) {

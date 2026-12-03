@@ -26,7 +26,8 @@ test("entrances finish within 400 ms and nothing loops once the page has loaded"
   for (const path of ROUTES) {
     await page.goto(path);
     const a = await animations(page);
-    expect(a.settleMs, `${path} entrance`).toBeLessThanOrEqual(400);
+    // The home page is a scene: its result set builds and one row is struck (cinematic hero tier, 1200 ms at most). Every other route keeps 400 ms.
+    expect(a.settleMs, `${path} entrance`).toBeLessThanOrEqual(path === "/" ? 1200 : 400);
     expect(a.cueMs, `${path} repeating cue`).toBeLessThanOrEqual(5000);
     await page.waitForTimeout(1500); // a lab's loading skeleton pulses until its editor has loaded; after that nothing loops
     expect((await animations(page)).infinite, `${path} still looping`).toEqual([]);
@@ -92,13 +93,13 @@ test("accordions open and close from the keyboard, with the chevron following", 
   await expect(page.getByRole("link", { name: /\bDay 1\b/ }).first()).toBeVisible();
   await page.keyboard.press("Space");
   await expect(header).toHaveAttribute("aria-expanded", "false");
-  const chevron = header.locator("svg").last();
-  await expect(chevron).not.toHaveClass(/rotate-180/);
+  // the Phase 4B ledger rows have no chevron icon: the panel the button controls must follow the state instead
+  await expect(page.locator(`#${await header.getAttribute("aria-controls")}`)).toBeHidden();
 });
 
 test("reduced motion: entrances, reveals and the page transition are switched off", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/learn");
+  await page.goto("/daily");
   const dur = await page.locator(".stagger > *").first().evaluate((el) => Number.parseFloat(getComputedStyle(el).animationDuration));
   expect(dur).toBeLessThan(0.001); // seconds: 0.01 ms
   await page.goto("/");
@@ -116,8 +117,8 @@ test("progress from storage appears at once; only a change while you are here an
       localStorage.setItem("sqlp.public.progress", JSON.stringify({ version: 1, questions: { 1: { attempts: 1, solvedAt: "2026-01-01" } }, activeDays: [], cards: {} }));
     } catch { /* ignore */ }
   });
-  await page.goto("/learn");
-  const bar = page.locator('#practice [role="progressbar"] > div').first();
+  await page.goto("/progress");
+  const bar = page.locator('[role="progressbar"][aria-label="SQL Easy completed"] > div').first();
   await expect(bar).toBeVisible();
   const width = await bar.evaluate((el) => (el as HTMLElement).style.width);
   expect(width).not.toBe("0%");

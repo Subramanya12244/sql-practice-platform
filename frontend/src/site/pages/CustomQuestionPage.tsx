@@ -22,7 +22,7 @@ export function CustomQuestionPage() {
       <Seo title={c ? `${c.title} — SQL question` : "SQL question"} description={c?.objective ?? "A DataForge SQL practice question."} path="/questions/custom" noindex />
       <nav aria-label="Breadcrumb" className="text-sm text-ink-faint"><Link to="/questions" className="hover:text-ink">Questions</Link></nav>
       {c === undefined ? <Skeleton className="mt-4 h-96" /> : c === null ? (
-        <div className="mt-6"><EmptyState title="Question not found">It may have been unpublished. <Link to="/questions" className="text-accent hover:underline">See all questions</Link>.</EmptyState></div>
+        <div className="mt-6"><EmptyState title="Question not found">It may have been unpublished. <Link to="/questions" className="text-ink hover:underline">See all questions</Link>.</EmptyState></div>
       ) : (
         <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <article className="min-w-0 space-y-4">
@@ -33,12 +33,12 @@ export function CustomQuestionPage() {
             </div>
             {c.scenario && <Markdown source={c.scenario} className="text-sm" />}
             <Markdown source={c.problem} className="text-sm" />
-            <p className="rounded-lg border-l-2 border-accent bg-surface-raised px-3 py-2 text-sm text-ink"><strong>Objective:</strong> {c.objective}</p>
+            <p className="rounded border-l-2 border-ink bg-surface-raised px-3 py-2 text-sm text-ink"><strong>Objective:</strong> {c.objective}</p>
             {c.expected_output && <><h2 className="text-sm font-semibold text-ink">Expected output</h2><Markdown source={c.expected_output} className="text-sm" /></>}
             {c.hints.length > 0 && (
               <section className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm" aria-label="Hints">
                 {showHints > 0 && <ol className="list-decimal space-y-1 pl-5">{c.hints.slice(0, showHints).map((h, i) => <li key={i}>{h}</li>)}</ol>}
-                {showHints < c.hints.length && <button type="button" className="mt-1 text-accent hover:underline" onClick={() => setShowHints((n) => n + 1)}>Show hint {showHints + 1} of {c.hints.length}</button>}
+                {showHints < c.hints.length && <button type="button" className="mt-1 text-ink underline underline-offset-2" onClick={() => setShowHints((n) => n + 1)}>Show hint {showHints + 1} of {c.hints.length}</button>}
               </section>
             )}
           </article>

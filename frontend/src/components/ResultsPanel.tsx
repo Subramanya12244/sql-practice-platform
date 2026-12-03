@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  CheckCircle2,
+  Check,
   ChevronDown,
   ChevronUp,
   Copy,
@@ -12,6 +12,8 @@ import {
 import type { ExecuteResult, ResultTab, SubmitResult } from "../types";
 import { useToast } from "./Toast";
 import { applyResultView, nextSort, type ResultView } from "../utils/resultView";
+import { Null, RowCount, SchemaEyebrow } from "../site/components/ledger";
+import { columnGlyph, verdictText } from "../site/components/practice-motion/logic";
 
 interface Props {
   tabs: ResultTab[];
@@ -102,11 +104,8 @@ function ResultBody({
     <>
       {result?.success && (
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-2 text-xs text-ink-muted">
-            <CheckCircle2 className="h-3.5 w-3.5 text-accent" />
+          <span className="flex items-center gap-2 font-mono text-xs text-ink-muted">
             {`${result.execution_time_ms ?? "—"} ms`}
-              <span className="text-ink-faint">|</span>
-            {`${result.row_count ?? 0} rows`}
             {result.truncated && <span className="text-warn">(truncated)</span>}
             {(view.filter || view.sortCol !== null) && <span className="text-ink-faint">· showing {rows.length}</span>}
           </span>
@@ -117,7 +116,7 @@ function ResultBody({
                 onChange={(e) => setView((v) => ({ ...v, filter: e.target.value }))}
                 placeholder="Filter rows…"
                 aria-label="Filter result rows"
-                className="w-36 rounded-md border border-surface-border bg-surface px-2 py-1 text-xs text-ink outline-none focus:border-accent"
+                className="w-36 border border-[color:var(--color-border-strong)] bg-surface px-2 py-1 text-xs text-ink outline-none focus:border-ink"
               />
             )}
             <button type="button" className="btn-secondary" onClick={copyAll}>
@@ -137,57 +136,57 @@ function ResultBody({
       )}
 
       {loading && (
-        <div className="space-y-2">
-          <div className="h-4 w-48 animate-pulse rounded bg-surface-overlay" />
-          <div className="h-40 animate-pulse rounded bg-surface-overlay" />
+        <div className="space-y-2" role="status" aria-label="Running the query">
+          <p className="font-mono text-xs text-ink-muted">running…</p>
+          <div className="h-40 bg-surface-overlay" />
         </div>
       )}
 
-      {submitResult && (
-        <div
-          className={`mb-3 animate-scale-in rounded-md border px-3 py-2 text-sm ${
-            submitResult.correct
-              ? "border-accent/40 bg-accent-dim text-accent"
-              : "border-danger/40 bg-danger-dim text-danger"
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-medium">
-              {submitResult.correct ? "✅ " : "❌ "}
-              {submitResult.message}
+      {submitResult && (() => {
+        const v = verdictText(submitResult);
+        const ok = submitResult.correct;
+        return (
+          <div className={`mb-3 border-l-2 py-1 pl-3 text-sm ${ok ? "border-success" : "border-danger"}`} data-testid="verdict">
+            <p className="pm-verdict" data-kind={v.kind}>
+              {ok ? <Check className="h-4 w-4" aria-hidden /> : <X className="h-4 w-4" aria-hidden />}
+              <span>{v.text}</span>
             </p>
-            {(submitResult.execution_time_ms != null || submitResult.your_row_count != null) && (
-              <span className="text-xs opacity-80 tabular-nums">
-                {submitResult.execution_time_ms != null && `${submitResult.execution_time_ms} ms`}
-                {submitResult.execution_time_ms != null && submitResult.your_row_count != null && " · "}
-                {submitResult.your_row_count != null && `${submitResult.your_row_count} rows`}
-                {submitResult.expected_row_count != null && ` (exp ${submitResult.expected_row_count})`}
-              </span>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+              <p className="font-medium text-ink">{submitResult.message}</p>
+              {(submitResult.execution_time_ms != null || submitResult.your_row_count != null) && (
+                <span className="font-mono text-xs text-ink-muted tabular-nums">
+                  {submitResult.execution_time_ms != null && `${submitResult.execution_time_ms} ms`}
+                  {submitResult.execution_time_ms != null && submitResult.your_row_count != null && " · "}
+                  {submitResult.your_row_count != null && `${submitResult.your_row_count} rows`}
+                  {submitResult.expected_row_count != null && ` (exp ${submitResult.expected_row_count})`}
+                </span>
+              )}
+            </div>
+            {submitResult.feedback?.length > 0 && (
+              <ul className="mt-2 space-y-0.5 text-ink">
+                {submitResult.feedback.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            )}
+            {submitResult.level_changed && submitResult.suggested_difficulty && (
+              <p className="mt-2 text-warn">
+                Difficulty updated → {submitResult.suggested_difficulty}
+              </p>
             )}
           </div>
-          {submitResult.feedback?.length > 0 && (
-            <ul className="mt-2 space-y-0.5 text-ink">
-              {submitResult.feedback.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          )}
-          {submitResult.level_changed && submitResult.suggested_difficulty && (
-            <p className="mt-2 text-warn">
-              Difficulty updated → {submitResult.suggested_difficulty}
-            </p>
-          )}
-        </div>
-      )}
+        );
+      })()}
 
       {!loading && !result && !submitResult && (
-        <div className="flex h-full items-center justify-center text-sm text-ink-faint">
-          Run a query to see results here.
+        <div className="flex h-full flex-col items-center justify-center gap-1 text-sm text-ink-faint">
+          <p>Run a query to see results here.</p>
+          <RowCount count={0} />
         </div>
       )}
 
       {result && !result.success && (
-        <div className="animate-fade-in rounded-md border border-danger/40 bg-danger-dim px-3 py-3 text-sm text-danger">
+        <div className="animate-fade-in border-l-2 border-danger bg-danger-dim px-3 py-3 text-sm text-danger">
           <div className="mb-1 flex items-center gap-2 font-medium">
             <XCircle className="h-4 w-4" />
             {result.error_type === "TIMEOUT"
@@ -204,33 +203,37 @@ function ResultBody({
 
       {result?.success && (
         <>
-          <p className="mb-2 text-xs text-accent">{result.message}</p>
-          <div key={`${result.execution_time_ms}-${result.row_count}-${result.columns.join(",")}`} tabIndex={0} className="animate-fade-in overflow-auto rounded-md border border-surface-border">
+          <p className="mb-2 text-xs text-ink-muted">{result.message}</p>
+          <div key={`${result.execution_time_ms}-${result.row_count}-${result.columns.join(",")}`} tabIndex={0} aria-label="Query result rows" className="animate-fade-in overflow-auto border-y border-[color:var(--color-border-strong)]">
             <table className="min-w-full border-collapse text-left text-sm">
               <thead className="sticky top-0 bg-surface-overlay">
                 <tr>
                   <th className="border-b border-surface-border px-2 py-1.5 font-mono text-[11px] text-ink-faint">
                     #
                   </th>
-                  {result.columns.map((col, ci) => (
+                  {result.columns.map((col, ci) => {
+                    const t = columnGlyph(result.rows, ci);
+                    return (
                     <th
                       key={`${col}-${ci}`}
                       aria-sort={view.sortCol === ci ? (view.dir === "asc" ? "ascending" : "descending") : "none"}
-                      className="border-b border-surface-border px-3 py-1.5 font-mono text-xs font-semibold text-ink"
+                      className="border-b border-[color:var(--color-border-strong)] px-3 py-1.5 font-mono text-xs font-semibold text-ink"
                     >
-                      <button type="button" className="inline-flex items-center gap-1 hover:text-accent" onClick={() => setView((v) => nextSort(v, ci))} title="Sort by this column">
+                      <button type="button" className="inline-flex items-center gap-1.5 hover:underline" onClick={() => setView((v) => nextSort(v, ci))} title={t.type ? `Sort by this column (${t.type})` : "Sort by this column"}>
+                        {t.glyph && <span aria-hidden className="font-normal text-ink-faint">{t.glyph}</span>}
                         {col}
                         {view.sortCol === ci && (view.dir === "asc" ? <ChevronUp className="h-3 w-3" aria-hidden /> : <ChevronDown className="h-3 w-3" aria-hidden />)}
                       </button>
                     </th>
-                  ))}
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row, ri) => (
                   <tr
                     key={ri}
-                    className="odd:bg-surface even:bg-surface-raised/40 hover:bg-surface-overlay/50"
+                    className="hover:bg-surface-overlay/60"
                   >
                     <td className="border-b border-surface-border px-2 py-1 font-mono text-[11px] text-ink-faint">
                       {ri + 1}
@@ -242,12 +245,12 @@ function ResultBody({
                         <td
                           key={key}
                           className={`cursor-pointer border-b border-surface-border px-3 py-1 font-mono text-xs ${
-                            isNull ? "italic text-ink-faint" : "text-ink"
-                          } ${copiedCell === key ? "bg-accent-dim" : ""}`}
+                            isNull ? "text-ink-faint" : "text-ink"
+                          } ${copiedCell === key ? "bg-hover/10" : ""}`}
                           title="Click to copy"
                           onClick={() => void copyCell(cell, key)}
                         >
-                          {cellDisplay(cell)}
+                          {isNull ? <Null /> : cellDisplay(cell)}
                         </td>
                       );
                     })}
@@ -259,13 +262,14 @@ function ResultBody({
                       colSpan={result.columns.length + 1}
                       className="px-3 py-6 text-center text-ink-faint"
                     >
-                      {result.rows.length ? "No rows match the filter." : "Query returned 0 rows."}
+                      {result.rows.length ? "No rows match the filter." : "No rows returned."}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+          <RowCount count={rows.length} className="mt-2" />
         </>
       )}
     </>
@@ -299,9 +303,7 @@ export function ResultsPanel({
     <div className="flex h-full min-h-0 flex-col bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-surface-overlay/30 px-2 py-1.5 sm:px-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h3 className="shrink-0 text-xs font-semibold uppercase tracking-wider text-ink-faint">
-            Results
-          </h3>
+          <SchemaEyebrow as="h3" className="shrink-0">Results</SchemaEyebrow>
           {tabs.length > 0 && (
             <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
               {tabs.map((tab) => {
@@ -311,9 +313,9 @@ export function ResultsPanel({
                     key={tab.id}
                     type="button"
                     onClick={() => onSelectTab(tab.id)}
-                    className={`group flex max-w-[160px] items-center gap-1 rounded-md px-2 py-1 text-xs transition ${
+                    className={`group flex max-w-[160px] items-center gap-1 px-2 py-1 text-xs transition ${
                       isActive
-                        ? "bg-accent-dim text-accent"
+                        ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]"
                         : "text-ink-muted hover:bg-surface-overlay hover:text-ink"
                     }`}
                     title={tab.sql.slice(0, 120)}

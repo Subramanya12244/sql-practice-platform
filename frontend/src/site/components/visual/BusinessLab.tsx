@@ -4,20 +4,20 @@ import { PlaybackBar, ProvenanceBadge, VisualShell, usePlayback } from "./Playba
 import { useReducedMotion } from "../../lib/visual/motion";
 import * as B from "../../lib/visual/business";
 
-const card = "rounded-xl border border-surface-border bg-surface-raised p-3";
-const sel = "rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
-const chip = (on: boolean) => `rounded-lg border px-2 py-1 text-xs font-medium ${on ? "border-accent bg-accent/10 text-ink" : "border-surface-border text-ink-muted hover:text-ink"}`;
+const card = "rounded border border-surface-border bg-surface-raised p-3";
+const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
+const chip = (on: boolean) => `rounded border px-2 py-1 text-xs font-medium ${on ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted hover:text-ink"}`;
 const money = (v: number) => `${v < 0 ? "-" : ""}$${Math.round(Math.abs(v)).toLocaleString("en-US")}`;
 const money2 = (v: number) => `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pct = (v: number | null, d = 1) => (v === null || !Number.isFinite(v) ? "n/a" : `${(v * 100).toFixed(d)}%`);
 const signed = (v: number, fmt: (x: number) => string) => `${v >= 0 ? "+" : "-"}${fmt(Math.abs(v))}`;
-const COLORS = { up: "#14b8a6", down: "#ef4444", total: "#6366f1" };
+const COLORS = { up: "rgb(var(--color-success))", down: "rgb(var(--color-danger))", total: "rgb(var(--color-secondary))" };
 
 function Slider({ label, value, min, max, step, onChange, fmt }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; fmt?: (v: number) => string }) {
   return (
     <label className="block text-xs text-ink-muted">
       <span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-ink">{fmt ? fmt(value) : value}</span></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-valuetext={`${label} ${fmt ? fmt(value) : value}`} className="w-full accent-[var(--color-accent,#6366f1)]" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-valuetext={`${label} ${fmt ? fmt(value) : value}`} className="w-full accent-[var(--color-accent,rgb(var(--color-secondary)))]" />
     </label>
   );
 }
@@ -39,7 +39,7 @@ function TreeView({ node, depth = 0 }: { node: B.TreeNode; depth?: number }) {
   const fmt = KPI_FMT[{ gp: "grossProfit", rev: "revenue", vis: "visitors", conv: "conversion", aov: "aov", gm: "grossMargin" }[node.id]!];
   return (
     <li className="space-y-1">
-      <div className="rounded-lg border border-surface-border bg-surface-soft px-2 py-1 text-sm"><span className="font-semibold text-ink">{node.label}</span> <span className="tabular-nums text-ink">{fmt(node.value)}</span>{node.formula && <span className="block text-xs text-ink-muted">= {node.formula}</span>}</div>
+      <div className="rounded border border-surface-border bg-surface-soft px-2 py-1 text-sm"><span className="font-semibold text-ink">{node.label}</span> <span className="tabular-nums text-ink">{fmt(node.value)}</span>{node.formula && <span className="block text-xs text-ink-muted">= {node.formula}</span>}</div>
       {node.children && <ul className="ml-3 space-y-1 border-l border-surface-border pl-2" style={{ marginLeft: depth ? 8 : 12 }}>{node.children.map((c) => <TreeView key={c.id} node={c} depth={depth + 1} />)}</ul>}
     </li>
   );
@@ -77,7 +77,7 @@ function KpiSection({ mode }: { mode?: string }) {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="list" aria-label="KPI tiles">
             {cmp.changes.filter((c) => ["revenue", "orders", "aov", "grossMargin", "conversion", "grossProfit"].includes(c.key)).map((c) => {
               const isRate = c.key === "grossMargin" || c.key === "conversion";
-              return <div key={c.key} role="listitem" className="rounded-lg border border-surface-border p-2"><p className="text-xs text-ink-muted">{KPI_LABEL[c.key]}</p><p className="text-lg font-semibold tabular-nums text-ink">{KPI_FMT[c.key](c.current)}</p>
+              return <div key={c.key} role="listitem" className="rounded border border-surface-border p-2"><p className="text-xs text-ink-muted">{KPI_LABEL[c.key]}</p><p className="text-lg font-semibold tabular-nums text-ink">{KPI_FMT[c.key](c.current)}</p>
                 <p className="text-xs text-ink-muted">{c.change === null ? "no earlier period" : isRate ? `${c.change >= 0 ? "up" : "down"} ${Math.abs(c.change * 100).toFixed(2)} points` : `${c.change >= 0 ? "up" : "down"} ${pct(Math.abs(c.pct ?? 0))} (${signed(c.change, KPI_FMT[c.key])})`} {c.change !== null && `vs ${B.periodLabel(kind, index - 1)}`}</p></div>;
             })}
           </div>
@@ -96,7 +96,7 @@ function KpiSection({ mode }: { mode?: string }) {
         <div className={card}>
           <h3 className="mb-1 text-sm font-semibold text-ink">Revenue by month</h3>
           <Chart label={`Monthly revenue, ${where}: ${trend.map((t) => `${t.month} ${money(t.revenue)}`).join(", ")}`} h={180}>
-            <LineChart data={trend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={48} /><Tooltip /><Line dataKey="revenue" stroke="#6366f1" dot isAnimationActive={false} /></LineChart>
+            <LineChart data={trend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={48} /><Tooltip /><Line dataKey="revenue" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
           </Chart>
         </div>
       </div>}
@@ -147,7 +147,7 @@ function VarianceSection({ mode }: { mode?: string }) {
         <div className="flex flex-wrap gap-1" role="group" aria-label="Comparison">{[["budget", "Budget vs actual"], ["period", "Quarter vs previous quarter"]].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} className={chip(view === k)} onClick={() => setView(k)}>{l}</button>)}</div>
         <label className="block text-xs text-ink-muted">Quarter (actual)<select value={view === "period" && q === 0 ? 1 : q} onChange={(e) => setQ(Number(e.target.value))} className={`${sel} mt-0.5 w-full`}>{[0, 1, 2, 3].filter((i) => view === "budget" || i > 0).map((i) => <option key={i} value={i}>Q{i + 1} 2025</option>)}</select></label>
         <div className="flex gap-1" role="group" aria-label="Measure">{[["revenue", "Revenue"], ["profit", "Gross profit"]].map(([k, l]) => <button key={k} type="button" aria-pressed={target === k} className={chip(target === k)} onClick={() => setTarget(k as "revenue" | "profit")}>{l}</button>)}</div>
-        <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">
+        <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">
           {pb.index === 0 && <p>{cur.label} {line ? "revenue" : "gross profit"}: <strong>{money(cur.value)}</strong>. Step through to see what moved it.</p>}
           {pb.index > 0 && pb.index < bars.length - 1 && <><p><strong>{cur.label} effect: {signed(cur.value, money)}</strong> ({cur.value >= 0 ? "favourable" : "unfavourable"}). Running total {money(cur.end)}.</p><p className="text-xs text-ink-muted">{notes[cur.label]}</p></>}
           {pb.index === bars.length - 1 && <p>{cur.label}: <strong>{money(cur.value)}</strong>. Start {money(start)} + effects {signed(B_sum(effects), money)} = {money(end)}. Total variance {signed(total, money)} ({pct(start ? total / start : null)} versus {baseName}). Unexplained remainder: {Math.abs(resid).toFixed(6)}.</p>}
@@ -158,7 +158,7 @@ function VarianceSection({ mode }: { mode?: string }) {
       right={<div className="space-y-3">
         <div className={card}>
           <WaterfallChart bars={bars} shown={pb.index + 1} label={`Waterfall from ${bars[0].label} ${money(start)} to ${bars[bars.length - 1].label} ${money(end)}: ${effects.map(([l, v]) => `${l} ${signed(v, money)}`).join(", ")}.`} />
-          <p className="text-xs text-ink-faint">Blue: totals. Teal: increases. Red: decreases. The last bar equals the first bar plus every effect.</p>
+          <p className="text-xs text-ink-faint">Blue: totals. Green: increases. Red: decreases. The last bar equals the first bar plus every effect.</p>
         </div>
         <div className={card}>
           <table className="w-full text-xs tabular-nums" aria-label="Product lines"><caption className="pb-1 text-left text-sm font-semibold text-ink">By product: {baseName} versus actual</caption>
@@ -197,7 +197,7 @@ function CohortSection() {
           <div className="overflow-x-auto">
             <table className="border-collapse text-[11px] tabular-nums" aria-label="Cohort retention heatmap"><thead><tr><th className="p-1 text-left text-ink-muted">Cohort</th><th className="p-1 text-ink-muted">Size</th>{Array.from({ length: 12 }, (_, k) => <th key={k} className="p-1 text-ink-muted">M{k}</th>)}</tr></thead>
               <tbody>{rows.map((r) => <tr key={r.cohort}><th className="p-1 text-left font-normal text-ink-muted">{B.MONTH_NAMES[r.cohort]}</th><td className="p-1 text-center">{r.size}</td>
-                {r.rates.map((v, k) => <td key={k} className="p-0">{v === null ? <span className="block h-7 w-9" aria-label="not yet observable" /> : <button type="button" aria-label={`${B.MONTH_NAMES[r.cohort]} cohort month ${k}: ${r.active[k]} of ${r.size}, ${pct(v)}`} aria-pressed={cell[0] === r.cohort && cell[1] === k} onClick={() => setCell([r.cohort, k])} className={`block h-7 w-9 border text-center ${cell[0] === r.cohort && cell[1] === k ? "border-accent outline outline-2" : "border-surface-bg"} text-ink`} style={{ background: `rgba(99,102,241,${0.08 + 0.8 * v})` }}>{Math.round(v * 100)}</button>}</td>)}</tr>)}</tbody></table>
+                {r.rates.map((v, k) => <td key={k} className="p-0">{v === null ? <span className="block h-7 w-9" aria-label="not yet observable" /> : <button type="button" aria-label={`${B.MONTH_NAMES[r.cohort]} cohort month ${k}: ${r.active[k]} of ${r.size}, ${pct(v)}`} aria-pressed={cell[0] === r.cohort && cell[1] === k} onClick={() => setCell([r.cohort, k])} className={`block h-7 w-9 border text-center ${cell[0] === r.cohort && cell[1] === k ? "border-ink outline outline-2" : "border-surface-bg"} text-ink`} style={{ background: `rgba(99,102,241,${0.08 + 0.8 * v})` }}>{Math.round(v * 100)}</button>}</td>)}</tr>)}</tbody></table>
           </div>
           <p className="mt-1 text-xs text-ink-faint">Cells show percent. Darker means more of the cohort came back. Blank cells are in the future of the data.</p>
         </div>
@@ -206,13 +206,13 @@ function CohortSection() {
         <div className={`${card} space-y-2`}>
           <h3 className="text-sm font-semibold text-ink">How one cell is computed</h3>
           <p className="text-xs text-ink-muted">{det.label}</p>
-          <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">{steps[pb.index]}</div>
+          <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">{steps[pb.index]}</div>
           <PlaybackBar pb={pb} labels={["Define the cohort", "List the members", "Count who returned", "Divide"]} />
         </div>
         <div className={card}>
           <h3 className="mb-1 text-sm font-semibold text-ink">Average retention by age</h3>
           <Chart label={`Retention by months since first order: ${curve.map((c) => `month ${c.age} ${pct(c.rate)} (${c.eligible} customers observable)`).join("; ")}`} h={170}>
-            <LineChart data={curve.map((c) => ({ age: `M${c.age}`, retention: Math.round(c.rate * 1000) / 10 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={36} unit="%" /><Tooltip /><Line dataKey="retention" stroke="#6366f1" dot isAnimationActive={false} /></LineChart>
+            <LineChart data={curve.map((c) => ({ age: `M${c.age}`, retention: Math.round(c.rate * 1000) / 10 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={36} unit="%" /><Tooltip /><Line dataKey="retention" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
           </Chart>
           <TextEq><table className="tabular-nums"><thead><tr><th className="pr-3 text-left">age</th><th className="pr-3 text-left">retention</th><th className="text-left">customers observable</th></tr></thead><tbody>{curve.map((c) => <tr key={c.age}><td className="pr-3">M{c.age}</td><td className="pr-3">{pct(c.rate)}</td><td>{c.eligible}</td></tr>)}</tbody></table><p>Recent cohorts are left out of later points because they have not reached that age yet. Without this the curve would fall for the wrong reason.</p></TextEq>
         </div>
@@ -244,13 +244,13 @@ function FunnelSection() {
         <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-ink">Funnel</h3><ProvenanceBadge p="executed" /><span className="text-xs text-ink-faint">visits and purchases from the sample business; middle steps from fixture rates</span></div>
         <label className="block text-xs text-ink-muted">Period<select value={span} onChange={(e) => setSpan(e.target.value)} className={`${sel} mt-0.5 w-full`}><option value="year">Whole year</option>{[0, 1, 2, 3].map((q) => <option key={q} value={q}>Q{q + 1}</option>)}</select></label>
         <label className="block text-xs text-ink-muted">Channel<select value={channel} onChange={(e) => setChannel(e.target.value)} className={`${sel} mt-0.5 w-full`}><option value="">All channels</option>{B.CHANNELS.map((c) => <option key={c}>{c}</option>)}</select></label>
-        <div role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">{s.stepRate === null ? <p><strong>{s.count.toLocaleString("en-US")}</strong> visits: the top of the funnel, 100%.</p> : <p><strong>{s.name}</strong>: {s.count.toLocaleString("en-US")}. Of {steps[pb.index - 1].count.toLocaleString("en-US")} at the previous step, {pct(s.stepRate)} continued (step conversion) and {s.dropped!.toLocaleString("en-US")} ({pct(s.dropRate)}) dropped off. {pct(s.cumulative, 2)} of all visits reached this step.</p>}</div>
+        <div role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">{s.stepRate === null ? <p><strong>{s.count.toLocaleString("en-US")}</strong> visits: the top of the funnel, 100%.</p> : <p><strong>{s.name}</strong>: {s.count.toLocaleString("en-US")}. Of {steps[pb.index - 1].count.toLocaleString("en-US")} at the previous step, {pct(s.stepRate)} continued (step conversion) and {s.dropped!.toLocaleString("en-US")} ({pct(s.dropRate)}) dropped off. {pct(s.cumulative, 2)} of all visits reached this step.</p>}</div>
         <PlaybackBar pb={pb} labels={steps.map((x) => x.name)} />
         <p className="text-xs text-ink-muted">Biggest drop-off: <strong>{worst.name}</strong> (only {pct(worst.stepRate)} continue). The lowest step rate is a candidate bottleneck, not proof of one: check volume and cost of fixing it first.</p>
       </div>}
       right={<div className="space-y-3">
         <div className={card}>
-          <div className="space-y-1" role="list" aria-label="Funnel steps">{steps.map((x, i) => <div key={x.name} role="listitem" className={i === pb.index ? "rounded outline outline-2 outline-accent" : ""}><div className="flex justify-between text-xs text-ink-muted"><span>{x.name}</span><span className="tabular-nums">{x.count.toLocaleString("en-US")}{x.stepRate !== null && ` (${pct(x.stepRate)} of previous)`}</span></div><div className="h-5 rounded bg-surface-soft"><div className="h-5 rounded bg-accent" style={{ width: `${Math.max(1, x.cumulative * 100)}%` }} /></div></div>)}</div>
+          <div className="space-y-1" role="list" aria-label="Funnel steps">{steps.map((x, i) => <div key={x.name} role="listitem" className={i === pb.index ? "rounded outline outline-2 outline-ink" : ""}><div className="flex justify-between text-xs text-ink-muted"><span>{x.name}</span><span className="tabular-nums">{x.count.toLocaleString("en-US")}{x.stepRate !== null && ` (${pct(x.stepRate)} of previous)`}</span></div><div className="h-5 rounded bg-surface-soft"><div className="h-5 rounded bg-accent" style={{ width: `${Math.max(1, x.cumulative * 100)}%` }} /></div></div>)}</div>
           <p className="mt-2 text-sm text-ink tabular-nums" role="status">Step rates {steps.slice(1).map((x) => pct(x.stepRate)).join(" x ")} = overall conversion {pct(steps[4].cumulative, 2)}. Orders / visitors from the KPI view: {pct(k.conversion, 2)}.</p>
         </div>
         <div className={`${card} space-y-2`}>
@@ -258,7 +258,7 @@ function FunnelSection() {
           <p className="text-xs text-ink-muted">A scenario, not a forecast: the other step rates stay as they are and the average order value is held at {money2(k.aov)}.</p>
           <label className="block text-xs text-ink-muted">Step to change<select value={wi} onChange={(e) => setWi(Number(e.target.value))} className={`${sel} mt-0.5 w-full`}>{steps.slice(1).map((x, i) => <option key={x.name} value={i + 1}>{steps[i].name} to {x.name} (now {pct(x.stepRate)})</option>)}</select></label>
           <Slider label="New step conversion" value={Math.round(nr * 1000) / 1000} min={0.01} max={1} step={0.005} onChange={setRate} fmt={(v) => pct(v)} />
-          <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">Purchases change from {steps[4].count} to {what.purchases.toFixed(1)} ({signed(what.deltaOrders, (v) => v.toFixed(1))}), overall conversion from {pct(steps[4].cumulative, 2)} to {pct(what.overall, 2)}, revenue {signed(what.deltaRevenue, money)} on this period's traffic.</p>
+          <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">Purchases change from {steps[4].count} to {what.purchases.toFixed(1)} ({signed(what.deltaOrders, (v) => v.toFixed(1))}), overall conversion from {pct(steps[4].cumulative, 2)} to {pct(what.overall, 2)}, revenue {signed(what.deltaRevenue, money)} on this period's traffic.</p>
         </div>
       </div>}
       bottom={null}
@@ -293,9 +293,9 @@ function RfmSection() {
       right={<div className="space-y-3">
         <div className={card}>
           <table className="w-full text-xs tabular-nums" aria-label="Segment summary"><thead><tr className="text-left text-ink-muted"><th>Segment</th><th>Customers</th><th>Revenue</th><th>Share</th><th>AOV</th></tr></thead>
-            <tbody>{seg.map((s) => <tr key={s.segment} className={pick === s.segment ? "bg-accent/10" : ""}><th className="text-left font-normal"><button type="button" aria-pressed={pick === s.segment} className="underline decoration-dotted" onClick={() => setPick(pick === s.segment ? "" : s.segment)}>{s.segment}</button></th><td>{s.customers}</td><td>{money(s.revenue)}</td><td>{pct(s.share)}</td><td>{money2(s.aov)}</td></tr>)}
+            <tbody>{seg.map((s) => <tr key={s.segment} className={pick === s.segment ? "bg-surface-soft" : ""}><th className="text-left font-normal"><button type="button" aria-pressed={pick === s.segment} className="underline decoration-dotted" onClick={() => setPick(pick === s.segment ? "" : s.segment)}>{s.segment}</button></th><td>{s.customers}</td><td>{money(s.revenue)}</td><td>{pct(s.share)}</td><td>{money2(s.aov)}</td></tr>)}
               <tr className="font-semibold"><th className="text-left">Total</th><td>{seg.reduce((a, s) => a + s.customers, 0)}</td><td>{money(seg.reduce((a, s) => a + s.revenue, 0))}</td><td>{pct(seg.reduce((a, s) => a + s.share, 0))}</td><td /></tr></tbody></table>
-          <div className="mt-2 flex h-5 overflow-hidden rounded" role="img" aria-label={`Share of revenue by segment: ${seg.map((s) => `${s.segment} ${pct(s.share)}`).join(", ")}`}>{seg.map((s, i) => <div key={s.segment} title={s.segment} style={{ width: `${s.share * 100}%`, background: ["#6366f1", "#14b8a6", "#f59e0b", "#0ea5e9", "#ef4444"][i % 5] }} />)}</div>
+          <div className="mt-2 flex h-5 overflow-hidden rounded" role="img" aria-label={`Share of revenue by segment: ${seg.map((s) => `${s.segment} ${pct(s.share)}`).join(", ")}`}>{seg.map((s, i) => <div key={s.segment} title={s.segment} style={{ width: `${s.share * 100}%`, background: ["rgb(var(--color-secondary))", "rgb(var(--color-success))", "rgb(var(--color-warn))", "rgb(var(--color-info))", "rgb(var(--color-danger))"][i % 5] }} />)}</div>
           <p className="mt-1 text-xs text-ink-muted" role="status">{seg[0].customers} champions ({pct(seg[0].customers / rows.length)} of customers) bring {pct(seg[0].share)} of revenue: a small group carries much of the money.{pick ? ` Showing ${pick} customers below.` : " Select a segment name to list its customers."}</p>
         </div>
         <div className={card}>
@@ -331,7 +331,7 @@ function ChurnSection() {
         <div className={card}>
           <h3 className="mb-1 text-sm font-semibold text-ink">Still active by customer age</h3>
           <Chart label={`Share of subscribers still active by months since start: ${surv.map((s) => `month ${s.age} ${pct(s.rate)} of ${s.eligible} observable`).join("; ")}`} h={170}>
-            <LineChart data={surv.map((s) => ({ age: `M${s.age}`, active: Math.round(s.rate * 1000) / 10 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={36} unit="%" domain={[0, 100]} /><Tooltip /><Line dataKey="active" stroke="#6366f1" dot isAnimationActive={false} /></LineChart>
+            <LineChart data={surv.map((s) => ({ age: `M${s.age}`, active: Math.round(s.rate * 1000) / 10 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={36} unit="%" domain={[0, 100]} /><Tooltip /><Line dataKey="active" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
           </Chart>
           <TextEq><p>Only subscribers old enough to be observed at each age count, so later points use fewer subscribers.</p><ul className="list-disc pl-4">{surv.map((s) => <li key={s.age}>Month {s.age}: {s.stillActive} of {s.eligible} still active ({pct(s.rate)}).</li>)}</ul></TextEq>
         </div>
@@ -346,8 +346,8 @@ function ChurnSection() {
           <tr className="font-semibold"><th className="text-left">LTV = gross profit x lifetime</th><td>{money2(ltv.ltv)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">LTV to CAC ratio</th><td>{ltv.ltvToCac?.toFixed(2)}</td></tr>
           <tr><th className="text-left font-normal text-ink-muted">Payback on CAC</th><td>{ltv.paybackMonths?.toFixed(1)} months</td></tr></tbody></table>
-        <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">With CAC {money(cac)}, each customer returns {money2(ltv.ltv)} of gross profit over a modelled {ltv.expectedLifetime.toFixed(1)} months: LTV to CAC {ltv.ltvToCac?.toFixed(2)}. {ltv.ltvToCac! < 1 ? "Acquiring a customer costs more than they return: the channel loses money." : ltv.ltvToCac! < 3 ? "It pays back, but with a thin cushion (3 or more is a common rule of thumb, not a law)." : "A comfortable cushion under these assumptions."}</p>
-        <div className="rounded-lg border border-warn/50 bg-warn-dim p-2 text-xs text-ink" role="note"><strong>The lifetime trap.</strong> Averaging the tenure of customers who already churned gives {ltv.naiveTenure.toFixed(1)} months, far below the {ltv.expectedLifetime.toFixed(1)} months from the churn rate, because it ignores everyone still active (a146). Churn also fell with age here, so a blended rate hides that new customers leave faster than old ones.</div>
+        <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">With CAC {money(cac)}, each customer returns {money2(ltv.ltv)} of gross profit over a modelled {ltv.expectedLifetime.toFixed(1)} months: LTV to CAC {ltv.ltvToCac?.toFixed(2)}. {ltv.ltvToCac! < 1 ? "Acquiring a customer costs more than they return: the channel loses money." : ltv.ltvToCac! < 3 ? "It pays back, but with a thin cushion (3 or more is a common rule of thumb, not a law)." : "A comfortable cushion under these assumptions."}</p>
+        <div className="rounded border border-warn/50 bg-warn-dim p-2 text-xs text-ink" role="note"><strong>The lifetime trap.</strong> Averaging the tenure of customers who already churned gives {ltv.naiveTenure.toFixed(1)} months, far below the {ltv.expectedLifetime.toFixed(1)} months from the churn rate, because it ignores everyone still active (a146). Churn also fell with age here, so a blended rate hides that new customers leave faster than old ones.</div>
       </div>}
       bottom={null}
     />
@@ -359,7 +359,7 @@ function ChurnSection() {
 // ---------------------------------------------------------------------------------------------------------------------
 
 function Assumptions({ items }: { items: [string, string][] }) {
-  return <div className="rounded-lg border border-warn/50 bg-warn-dim p-2 text-xs text-ink" role="note" aria-label="Assumptions"><p className="font-semibold">Assumptions (change them, they are not facts)</p><ul className="mt-0.5 list-disc pl-4">{items.map(([k, v]) => <li key={k}><strong>{k}:</strong> {v}</li>)}</ul></div>;
+  return <div className="rounded border border-warn/50 bg-warn-dim p-2 text-xs text-ink" role="note" aria-label="Assumptions"><p className="font-semibold">Assumptions (change them, they are not facts)</p><ul className="mt-0.5 list-disc pl-4">{items.map(([k, v]) => <li key={k}><strong>{k}:</strong> {v}</li>)}</ul></div>;
 }
 const verdictClass = (v: string) => (v === "adopt" || v === "scale" ? "border-success/40 bg-success-dim" : v === "reject" || v === "stop" ? "border-danger/40 bg-danger-dim" : "border-warn/50 bg-warn-dim");
 
@@ -390,12 +390,12 @@ function DiscountView() {
             <tr className="font-semibold"><th className="text-left">Gross profit</th><td>{money(r.baseProfit)}</td><td>{money(r.newProfit)} ({signed(r.profitChangePct, (v) => pct(v))})</td></tr></tbody></table>
           <p className="mt-1 text-xs text-ink-muted">Unit margin {pct(r.margin)}. Break-even rule d / (m - d): the volume must rise by {Number.isFinite(r.breakEvenVolumeRise) ? pct(r.breakEvenVolumeRise) : "more than is possible"}; the model gives {pct(r.volumeRise)}. Break-even elasticity: {r.breakEvenElasticity === null ? "none" : r.breakEvenElasticity.toFixed(2)}.</p>
         </div>
-        <div role="status" aria-live="polite" className={`rounded-xl border p-3 text-sm text-ink ${verdictClass(rec.verdict)}`}><p className="font-semibold">Recommendation: {rec.verdict}</p><p>{rec.text}</p></div>
+        <div role="status" aria-live="polite" className={`rounded border p-3 text-sm text-ink ${verdictClass(rec.verdict)}`}><p className="font-semibold">Recommendation: {rec.verdict}</p><p>{rec.text}</p></div>
         <div className={card}>
           <table className="w-full text-xs tabular-nums" aria-label="Sensitivity of gross profit change to elasticity and discount"><caption className="pb-1 text-left text-sm font-semibold text-ink">Sensitivity: gross profit change</caption>
             <thead><tr className="text-left text-ink-muted"><th>Elasticity</th>{ds.map((x) => <th key={x}>{pct(x, 0)} off</th>)}</tr></thead>
             <tbody>{sens.map((row) => <tr key={row.elasticity}><th className="text-left font-normal">{row.elasticity.toFixed(1)}</th>{row.cells.map((c) => <td key={c.discount} className={c.profitChangePct >= 0 ? "text-success" : "text-danger"}>{signed(c.profitChangePct, (v) => pct(v))}</td>)}</tr>)}</tbody></table>
-          <p className="text-xs text-ink-faint">Positive (teal text, with a plus sign) means the discount raises gross profit under that assumption. The sign is always written out, not only coloured.</p>
+          <p className="text-xs text-ink-faint">Positive (green text, with a plus sign) means the discount raises gross profit under that assumption. The sign is always written out, not only coloured.</p>
         </div>
       </div>}
       bottom={null}
@@ -430,7 +430,7 @@ function CampaignView() {
             <tr className="font-semibold"><th className="text-left">ROI ((revenue x margin - spend) / spend)</th><td>{pct(r.roiAttributed)}</td><td>{pct(r.roiIncremental)}</td></tr></tbody></table>
           <p className="mt-1 text-xs text-ink-muted">CAC on incremental customers: {r.cac === null ? "undefined (no incremental conversions)" : money2(r.cac)}. Break-even incremental conversion rate: {pct(r.breakEvenIncrementalRate, 2)}; this campaign has {pct(treated - baseline, 2)}.</p>
         </div>
-        <div role="status" aria-live="polite" className={`rounded-xl border p-3 text-sm text-ink ${verdictClass(rec.verdict)}`}><p className="font-semibold">Recommendation: {rec.verdict === "test" ? "run a holdout test before deciding" : rec.verdict}</p><p>{rec.text}</p></div>
+        <div role="status" aria-live="polite" className={`rounded border p-3 text-sm text-ink ${verdictClass(rec.verdict)}`}><p className="font-semibold">Recommendation: {rec.verdict === "test" ? "run a holdout test before deciding" : rec.verdict}</p><p>{rec.text}</p></div>
         <div className={card}>
           <table className="w-full text-xs tabular-nums" aria-label="Sensitivity of incremental ROI to the holdout baseline and margin"><caption className="pb-1 text-left text-sm font-semibold text-ink">Sensitivity: incremental ROI</caption>
             <thead><tr className="text-left text-ink-muted"><th>Holdout conversion</th>{ms.map((m) => <th key={m}>Margin {pct(m, 0)}</th>)}</tr></thead>
@@ -463,11 +463,11 @@ function ForecastSection() {
         <label className="block text-xs text-ink-muted">Method<select value={method} onChange={(e) => setMethod(e.target.value as B.ForecastMethod)} className={`${sel} mt-0.5 w-full`}><option value="naive">Naive: repeat the last value</option><option value="moving-average">Moving average</option><option value="seasonal-naive">Seasonal naive: same month last year</option></select></label>
         {method === "moving-average" && <Slider label="Window (months)" value={window} min={2} max={9} step={1} onChange={setWindow} />}
         <p className="text-xs text-ink-muted">Train on months 1 to 18, forecast months 19 to 24 and compare with what happened (a152). A forecast is an estimate: it needs an error measure and a naive benchmark, and should be shown with its error.</p>
-        <p role="status" aria-live="polite" className="rounded-lg bg-surface-soft p-2 text-sm text-ink">{method}: MAE {money(res.mae)}, MAPE {pct(res.mape)}, RMSE {money(res.rmse)}. The naive benchmark has MAE {money(bench.mae)}. {method === "naive" ? "This is the benchmark." : res.mae < bench.mae ? `It beats the benchmark by ${pct(1 - res.mae / bench.mae, 0)} on MAE.` : "It does not beat the naive benchmark, so it adds no value on this series."}</p>
+        <p role="status" aria-live="polite" className="rounded bg-surface-soft p-2 text-sm text-ink">{method}: MAE {money(res.mae)}, MAPE {pct(res.mape)}, RMSE {money(res.rmse)}. The naive benchmark has MAE {money(bench.mae)}. {method === "naive" ? "This is the benchmark." : res.mae < bench.mae ? `It beats the benchmark by ${pct(1 - res.mae / bench.mae, 0)} on MAE.` : "It does not beat the naive benchmark, so it adds no value on this series."}</p>
       </div>}
       right={<div className={card}>
         <Chart label={`Monthly revenue for 24 months and the ${method} forecast of the last 6 months. Forecast values: ${res.forecast.map((v, i) => `month ${19 + i} ${money(v)} versus actual ${money(res.actual[i])}`).join("; ")}.`} h={240}>
-          <LineChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" tick={{ fontSize: 9 }} interval={1} /><YAxis tick={{ fontSize: 10 }} width={48} /><Tooltip /><Line dataKey="actual" stroke="#6366f1" dot={false} isAnimationActive={false} /><Line dataKey="forecast" stroke="#f59e0b" strokeDasharray="4 3" dot isAnimationActive={false} connectNulls /></LineChart>
+          <LineChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" tick={{ fontSize: 9 }} interval={1} /><YAxis tick={{ fontSize: 10 }} width={48} /><Tooltip /><Line dataKey="actual" stroke="rgb(var(--color-secondary))" dot={false} isAnimationActive={false} /><Line dataKey="forecast" stroke="rgb(var(--color-warn))" strokeDasharray="4 3" dot isAnimationActive={false} connectNulls /></LineChart>
         </Chart>
         <TextEq title="Forecast and errors"><table className="tabular-nums"><thead><tr><th className="pr-3 text-left">Month</th><th className="pr-3 text-left">Actual</th><th className="pr-3 text-left">Forecast</th><th className="text-left">Error</th></tr></thead><tbody>{res.actual.map((a, i) => <tr key={i}><td className="pr-3">{19 + i}</td><td className="pr-3">{money(a)}</td><td className="pr-3">{money(res.forecast[i])}</td><td>{signed(res.errors[i], money)}</td></tr>)}</tbody></table></TextEq>
       </div>}

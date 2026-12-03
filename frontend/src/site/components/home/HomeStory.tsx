@@ -1,89 +1,37 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { SplitText } from "../anim";
+import { SchemaEyebrow } from "../ledger";
 import { CINEMATIC_EASE, peekGsap, useGsapContext } from "../../lib/anim";
 import { revealOnScroll } from "./scrollReveal";
-import { MARK_ROWS } from "../../../brandGeometry.js";
+import { CountryChart, JoinDiagram, RawTape, RowStrips, TraceColumn } from "./StoryArt";
+import { DrawRule, HomeHead, useDrawState } from "./HomeParts";
 import { STORY_STEPS, type StoryKind } from "./homeData";
 import "./home.css";
 
-/** Eyebrow, a split-text heading that rises when it scrolls in (once), and an optional intro line. */
-export function HomeSectionHead({ id, eyebrow, title, intro }: { id: string; eyebrow: string; title: string; intro?: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useGsapContext(ref, (kit, ctx) => {
-    const el = ref.current;
-    if (!el) return;
-    ctx.add(() => revealOnScroll(kit, el.querySelectorAll("[data-split-piece]"), el, { y: 0, yPercent: 105, stagger: 0.04 }));
-  }, []);
-  return (
-    <div ref={ref} id={id} className="home-head">
-      <p className="text-label uppercase text-accent">{eyebrow}</p>
-      <SplitText as="h2" text={title} mask className="font-display text-h2 text-ink sm:text-h1" />
-      {intro ? <p className="home-head__intro">{intro}</p> : null}
-    </div>
-  );
-}
+const ART: Record<StoryKind, () => ReactNode> = {
+  rows: () => <RawTape />,
+  query: () => <RowStrips />,
+  clean: () => <TraceColumn />,
+  model: () => <JoinDiagram />,
+  insight: () => <CountryChart />,
+};
 
-const BAR_H = 14;
-const row = (i: number) => 8 + i * 22;
-
-/** Decorative drawing for one step: the same five rows, treated differently at each stage. aria-hidden. */
-function StepArt({ kind }: { kind: StoryKind }) {
-  const rows = [0, 1, 2, 3, 4];
-  let body: ReactNode;
-  if (kind === "rows") {
-    const w = [196, 142, 180, 112, 164];
-    const dx = [0, 18, 6, 30, 12];
-    body = rows.map((i) => <rect key={i} data-art="" className="home-art-bar" x={12 + dx[i]} y={row(i)} width={w[i]} height={BAR_H} rx="3" />);
-  } else if (kind === "query") {
-    body = (
-      <>
-        <text data-art="" className="home-art-label" x="12" y="124">WHERE total &gt; 100</text>
-        {rows.map((i) => <rect key={i} data-art="" className={i === 1 || i === 3 ? "home-art-bar home-art-bar--dim" : "home-art-bar home-art-bar--accent"} x="12" y={row(i)} width="216" height={BAR_H} rx="3" />)}
-      </>
-    );
-  } else if (kind === "clean") {
-    body = rows.map((i) => (
-      <g key={i} data-art="">
-        <rect className="home-art-bar home-art-bar--brand" x="12" y={row(i)} width="190" height={BAR_H} rx="3" />
-        <circle className="home-art-ok" cx="220" cy={row(i) + BAR_H / 2} r="5" />
-      </g>
-    ));
-  } else if (kind === "model") {
-    body = (
-      <>
-        {[0, 1, 2].map((i) => <rect key={i} data-art="" className="home-art-bar home-art-bar--secondary" x="12" y={row(i + 1)} width="104" height={BAR_H} rx="3" />)}
-        {[0, 1].map((i) => <rect key={i} data-art="" className="home-art-bar home-art-bar--accent" x="156" y={row(i + 1.5)} width="72" height={BAR_H} rx="3" />)}
-        <path data-art="" className="home-art-line" d="M116 66H156" />
-        <text data-art="" className="home-art-label" x="12" y="14">FACT</text>
-        <text data-art="" className="home-art-label" x="156" y="30">DIM</text>
-      </>
-    );
-  } else {
-    body = (
-      <g data-art="" transform="translate(52 -6) scale(2.1)">
-        {MARK_ROWS.map((d) => <path key={d} className="home-art-mark-row" d={d} />)}
-      </g>
-    );
-  }
-  return (
-    <div className="home-step__art" aria-hidden>
-      <svg viewBox="0 0 240 132" focusable="false">{body}</svg>
-    </div>
-  );
-}
+const q = (el: Element, sel: string) => [...el.querySelectorAll<HTMLElement>(sel)];
 
 /**
- * The scroll story: raw rows to a learned skill, five steps. Native scrolling only, no pin. After hydration (and never under
- * reduced motion) GSAP + ScrollTrigger scrub the spine as you scroll, mark each step reached/active, and bring each step in
- * once. Server HTML shows the full spine and every step in place.
+ * The five-step story, one ledger rule down the index margin and five different compositions beside it (a paper tape, row strips
+ * being filtered, a trace column, a fact joined to a dimension, a chart), all drawn from the same Northwind rows.
+ * Server HTML and reduced motion show every composition in its finished state. After hydration, when GSAP arrives, each composition
+ * plays once as it scrolls in (nothing loops, nothing is pinned), and the copy comes in tied to the scroll position.
  */
 export function HomeStory() {
   const root = useRef<HTMLElement>(null);
-  // Safety nets for the page's scroll scenes (this section loads first; they cover the whole home page): the page above the
-  // scenes changes height after hydration (progress cards arrive from storage), so positions are re-measured when the document
-  // resizes, and re-evaluated when a scroll ends (a keyboard End or Home jump). Both are no-ops until GSAP has loaded.
+  const list = useRef<HTMLDivElement>(null);
+  const spine = useDrawState(list, 0.05);
+
+  // The page above this section changes height after hydration (progress arrives from storage), so scene positions are re-measured when
+  // the document resizes and re-evaluated when a scroll ends (a keyboard End or Home jump). Both are no-ops until GSAP has loaded.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => peekGsap()?.ScrollTrigger.refresh(), 200); }) : null;
@@ -92,48 +40,68 @@ export function HomeStory() {
     window.addEventListener("scrollend", onEnd);
     return () => { clearTimeout(timer); ro?.disconnect(); window.removeEventListener("scrollend", onEnd); };
   }, []);
+
   useGsapContext(root, (kit, ctx) => {
-    const { gsap, ScrollTrigger } = kit;
+    const { gsap } = kit;
     const el = root.current;
     if (!el) return;
-    const list = el.querySelector<HTMLElement>(".home-story__list");
-    const fill = el.querySelector<HTMLElement>(".home-story__fill");
-    if (list && fill) {
-      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: CINEMATIC_EASE.linear, scrollTrigger: { trigger: list, start: "top 65%", end: "bottom 65%", scrub: true } });
-    }
-    el.querySelectorAll<HTMLElement>(".home-step").forEach((step) => {
-      ScrollTrigger.create({
-        trigger: step, start: "top 60%", end: "bottom 60%",
-        onToggle: (self) => { step.dataset.active = self.isActive ? "true" : "false"; },
-        onEnter: () => { step.dataset.reached = "true"; },
-        onEnterBack: () => { step.dataset.reached = "true"; },
-      });
-      const copy = step.querySelector<HTMLElement>(".home-step__copy");
-      const art = step.querySelectorAll<SVGElement>("[data-art]");
-      if (copy) ctx.add(() => revealOnScroll(kit, copy, step, { y: 28 }));
-      if (art.length) ctx.add(() => revealOnScroll(kit, art, step, { y: 0, x: -22, stagger: 0.06 }, { start: "top 85%", end: "top 55%" }));
+    const ease = CINEMATIC_EASE.out;
+    const timeline = (step: Element) => gsap.timeline({ defaults: { ease }, scrollTrigger: { trigger: step, start: "top 70%", once: true } });
+    el.querySelectorAll<HTMLElement>(".hm-step").forEach((step) => {
+      const kind = step.dataset.kind as StoryKind;
+      const copy = step.querySelector<HTMLElement>(".hm-step__copy");
+      if (copy) ctx.add(() => revealOnScroll(kit, copy, step, { y: 24 }));
+      if (kind === "rows") {
+        timeline(step).from(q(step, '[data-s="line"]'), { opacity: 0, x: -16, duration: 0.4, stagger: 0.09 });
+      } else if (kind === "query") {
+        const out = q(step, ".is-out");
+        timeline(step)
+          .from(q(step, ".hm-strips__bar"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.035 })
+          .from(out, { opacity: 1, duration: 0.6, stagger: 0.025 }, ">0.35");
+      } else if (kind === "clean") {
+        const rows = q(step, '[data-s="trace"]');
+        const tl = timeline(step);
+        tl.set(rows, { attr: { "data-now": "false" } }, 0);
+        rows.forEach((row, i) => {
+          const at = i * 0.55;
+          tl.from(row.querySelector(".hm-trace__code"), { opacity: 0, x: -10, duration: 0.3 }, at)
+            .from(row.querySelector(".hm-trace__val"), { opacity: 0, duration: 0.3 }, at + 0.28)
+            .set(row, { attr: { "data-now": "true" } }, at);
+          if (i < rows.length - 1) tl.set(row, { attr: { "data-now": "false" } }, at + 0.55);
+        });
+      } else if (kind === "model") {
+        timeline(step)
+          .from(q(step, '[data-s="fact"]'), { opacity: 0, x: -14, duration: 0.35, stagger: 0.12 })
+          .from(q(step, '[data-s="dim"]'), { opacity: 0, x: 14, duration: 0.35, stagger: 0.07 }, "<0.1")
+          .from(q(step, '[data-s="wire"]'), { scaleX: 0, svgOrigin: "0 0", duration: 0.6, stagger: 0.16 }, ">0.1");
+      } else if (kind === "insight") {
+        timeline(step)
+          .from(q(step, ".hm-chart__n, .hm-chart__unit"), { opacity: 0, y: 12, duration: 0.5, stagger: 0.1 })
+          .from(q(step, ".hm-chart__bar"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.7, stagger: 0.09 }, "<0.2")
+          .from(q(step, ".hm-chart__v, .hm-chart__k"), { opacity: 0, duration: 0.4, stagger: 0.05 }, "<0.3");
+      }
     });
-  }, []);
+  }, [], { pauseWhenInactive: false }); // one-shot, scroll-triggered timelines: nothing free-running to pause
 
   return (
-    <section ref={root} aria-labelledby="home-story" className="home-story">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <HomeSectionHead id="home-story" eyebrow="The path" title="From raw rows to a learned skill" intro="Five steps, each one a real place on the site. Scroll down the line or jump straight in." />
-        <div className="home-story__list">
-          <div className="home-story__spine" aria-hidden><span className="home-story__fill" /></div>
-          <ol className="home-story__steps" aria-label="From raw rows to a learned skill">
-          {STORY_STEPS.map((s, i) => (
-            <li key={s.kind} className="home-step" data-kind={s.kind}>
-              <span className="home-step__dot" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
-              <div className="home-step__copy">
-                <p className="home-step__kicker">{s.step}</p>
-                <h3 className="home-step__title">{s.title}</h3>
-                <p className="home-step__body">{s.body}</p>
-                <Link to={s.to} className="home-step__cta">{s.cta} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-              </div>
-              <StepArt kind={s.kind} />
-            </li>
-          ))}
+    <section ref={root} aria-labelledby="home-story" className="hm-section hm-story">
+      <div className="hm-wrap">
+        <DrawRule />
+        <HomeHead id="home-story" eyebrow={<SchemaEyebrow>rows to answer</SchemaEyebrow>} title="From raw rows to an answer you can defend" intro="Five steps, each one a real place on the site. Every picture below is drawn from the same Northwind rows." />
+        <div ref={list} className="hm-story__list">
+          <span className="hm-story__spine" data-draw={spine} aria-hidden />
+          <ol className="hm-story__steps" aria-label="From raw rows to an answer you can defend">
+            {STORY_STEPS.map((s, i) => (
+              <li key={s.kind} className="hm-step hm-grid" data-kind={s.kind}>
+                <div className="hm-step__key hm-margin"><SchemaEyebrow section={i + 1}>{s.part}</SchemaEyebrow></div>
+                <div className="hm-step__copy">
+                  <h3 className="hm-step__title">{s.title}</h3>
+                  <p className="hm-step__body">{s.body}</p>
+                  <Link to={s.to} className="hm-link">{s.cta} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+                </div>
+                <div className="hm-step__art">{ART[s.kind]()}</div>
+              </li>
+            ))}
           </ol>
         </div>
       </div>

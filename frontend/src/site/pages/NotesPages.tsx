@@ -18,7 +18,7 @@ export { noteStatus };
 
 function StatusIcon({ s }: { s: ReturnType<typeof noteStatus> }) {
   if (s === "learned") return <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-label="Learned" />;
-  if (s === "read") return <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-label="Read" />;
+  if (s === "read") return <CheckCircle2 className="h-4 w-4 shrink-0 text-ink-muted" aria-label="Read" />;
   return <Circle className="h-4 w-4 shrink-0 text-ink-faint" aria-label="Not read" />;
 }
 
@@ -47,7 +47,7 @@ export function NotesIndexPage() {
       <label className="relative mb-6 block max-w-md">
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-faint" aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter notes…" aria-label="Filter notes"
-          className="w-full rounded-lg border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-ink" />
+          className="w-full rounded border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-ink" />
       </label>
       {NOTE_CATEGORIES.map((c) => {
         const group = shown.filter((n) => n.category === c.slug);
@@ -59,22 +59,22 @@ export function NotesIndexPage() {
               <h2 id={`cat-${c.slug}`} className="font-display text-xl font-bold text-ink">{c.label}</h2>
               <span className="text-xs text-ink-faint">{done}/{group.length} read</span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-soft" aria-hidden>
+            <div className="mt-2 h-1.5 overflow-hidden bg-surface-soft" aria-hidden>
               <div className="h-full bg-accent" style={{ width: `${(100 * done) / group.length}%` }} />
             </div>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-3">
               {group.map((n) => (
-                <li key={n.slug}>
-                  <Link to={`/notes/${n.slug}`} className="flex h-full gap-3 rounded-card border border-surface-border bg-surface-raised p-3 hover:border-accent/40">
+                <li key={n.slug} className="rule-b-row">
+                  <Link to={`/notes/${n.slug}`} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 hover:bg-hover/5 sm:grid-cols-[1.25rem_minmax(0,1fr)_8rem_4.5rem]">
                     <StatusIcon s={noteStatus(n, progress)} />
-                    <span className="min-w-0">
-                      <span className="block font-medium text-ink">{n.title}</span>
-                      <span className="mt-1 flex items-center gap-2"><LevelBadge level={n.difficulty} /><Minutes n={n.minutes} /></span>
-                    </span>
+                    <span className="min-w-0 font-medium text-ink">{n.title}<span className="mt-1 block sm:hidden"><LevelBadge level={n.difficulty} /></span></span>
+                    <span className="hidden sm:block"><LevelBadge level={n.difficulty} /></span>
+                    <span className="justify-self-end font-mono text-xs tabular-nums text-ink-faint"><Minutes n={n.minutes} /></span>
                   </Link>
                 </li>
               ))}
             </ul>
+            <p className="row-count mt-2">({group.length} {group.length === 1 ? "note" : "notes"})</p>
           </section>
         );
       })}
@@ -163,7 +163,7 @@ export function NotePage() {
             <ul className="mt-2 space-y-1 border-l border-surface-border">
               {toc.map((t) => (
                 <li key={t.id}>
-                  <a href={`#${t.id}`} className={`-ml-px block border-l-2 py-0.5 pl-3 ${active === t.id ? "border-accent text-accent" : "border-transparent text-ink-muted hover:text-ink"}`}>
+                  <a href={`#${t.id}`} className={`-ml-px block border-l-2 py-0.5 pl-3 ${active === t.id ? "border-ink text-ink underline underline-offset-2" : "border-transparent text-ink-muted hover:text-ink"}`}>
                     {t.text}
                   </a>
                 </li>
@@ -186,11 +186,11 @@ export function NotePage() {
             <BookmarkButton itemKey={`note:${n.slug}`} label="note" />
           </div>
           {prereqs.length > 0 && (
-            <p className="mt-4 rounded-lg border border-surface-border bg-surface-raised px-4 py-2 text-sm text-ink-muted">
+            <p className="mt-4 rounded border border-surface-border bg-surface-raised px-4 py-2 text-sm text-ink-muted">
               <strong className="text-ink">Before this:</strong>{" "}
               {prereqs.map((p, i) => (
                 <span key={p.slug}>
-                  <Link to={`/notes/${p.slug}`} className="text-accent underline">{p.title}</Link>
+                  <Link to={`/notes/${p.slug}`} className="text-ink underline">{p.title}</Link>
                   {progress.read?.[p.slug] ? <Icon icon={Check} size="inline" label="Read" className="ml-1 inline text-success" /> : null}
                   {i < prereqs.length - 1 ? ", " : ""}
                 </span>
@@ -204,12 +204,12 @@ export function NotePage() {
             <button
               type="button"
               onClick={() => markNoteRead(n.slug, !isRead)}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold ${isRead ? "border border-success/40 text-success" : "bg-accent text-white"}`}
+              className={`rounded px-4 py-2 text-sm font-semibold ${isRead ? "border border-success/40 text-success" : "bg-ink text-surface"}`}
             >
               {isRead ? <span className="inline-flex items-center gap-1.5"><Icon icon={Check} size="inline" />Marked as read</span> : "Mark as read"}
             </button>
             {questions[0] && (
-              <Link to={`/questions/${questions[0].slug}`} className="text-sm font-medium text-accent hover:underline">
+              <Link to={`/questions/${questions[0].slug}`} className="text-sm font-medium text-ink hover:underline">
                 Practice it: Q{questions[0].number} {questions[0].title} →
               </Link>
             )}
@@ -221,7 +221,7 @@ export function NotePage() {
               <ul className="mt-2 space-y-1 text-sm">
                 {hands.map((l) => (
                   <li key={l.to}>
-                    <Link to={l.to} className="font-medium text-accent hover:underline">{l.title}</Link>
+                    <Link to={l.to} className="font-medium text-ink hover:underline">{l.title}</Link>
                     <span className="ml-2 text-xs text-ink-muted">{l.kind}{l.meta ? ` · ${l.meta}` : ""}</span>
                   </li>
                 ))}
@@ -230,8 +230,8 @@ export function NotePage() {
           )}
 
           <nav className="mt-8 flex justify-between gap-4 text-sm" aria-label="Notes in this category">
-            {prev ? <Link to={`/notes/${prev.slug}`} className="inline-flex items-center gap-1 text-accent hover:underline"><ChevronLeft className="h-4 w-4" aria-hidden /> {prev.title}</Link> : <span />}
-            {next && <Link to={`/notes/${next.slug}`} className="inline-flex items-center gap-1 text-accent hover:underline">{next.title} <ChevronRight className="h-4 w-4" aria-hidden /></Link>}
+            {prev ? <Link to={`/notes/${prev.slug}`} className="inline-flex items-center gap-1 text-ink hover:underline"><ChevronLeft className="h-4 w-4" aria-hidden /> {prev.title}</Link> : <span />}
+            {next && <Link to={`/notes/${next.slug}`} className="inline-flex items-center gap-1 text-ink hover:underline">{next.title} <ChevronRight className="h-4 w-4" aria-hidden /></Link>}
           </nav>
         </article>
 

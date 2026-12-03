@@ -110,7 +110,7 @@ export function ExerciseWorkspace(props: ExerciseWorkspaceProps) {
       <div className="space-y-2">
         {/* w-0 min-w-full: the tab strip scrolls inside the page width instead of widening the page on a phone. */}
         <div className="w-0 min-w-full"><Tabs<TabId> label="Workspace sections" tabs={TAB_IDS.map((id) => ({ id, label: TAB_LABEL[id] }))} value={tab} onChange={setTab} /></div>
-        <div role="tabpanel" aria-label={TAB_LABEL[tab]} className="min-w-0 rounded-xl border border-surface-border bg-surface-raised p-3">{nodes[tab]}</div>
+        <div role="tabpanel" aria-label={TAB_LABEL[tab]} className="min-w-0 rounded border border-surface-border bg-surface-raised p-3">{nodes[tab]}</div>
       </div>
     );
   } else if (layout === "stack") {
@@ -136,7 +136,7 @@ export function ExerciseWorkspace(props: ExerciseWorkspaceProps) {
 
 function NotAvailable({ reason, domain }: { reason: string; domain: string }) {
   return (
-    <div role="status" data-testid="adapter-missing" className="rounded-lg border border-surface-border bg-surface-soft p-4 text-sm text-ink-muted">
+    <div role="status" data-testid="adapter-missing" className="rounded border border-surface-border bg-surface-soft p-4 text-sm text-ink-muted">
       <p className="font-medium text-ink">{domain} practice is not available here</p>
       <p className="mt-1">{reason} You can still read the problem and open the hints, but code cannot be run or checked in this build.</p>
     </div>

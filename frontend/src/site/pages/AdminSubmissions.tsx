@@ -38,7 +38,7 @@ const PAGE = 50;
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
 const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-ink-faint";
 const td = "px-3 py-2 text-sm text-ink";
-const input = "rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-ink";
+const input = "rounded border border-surface-border bg-surface px-2 py-1.5 text-ink";
 
 /** Ticked / total across every checklist task in a submission. */
 export function checklistCompletion(c: Record<string, boolean[]> | null | undefined): { done: number; total: number } {
@@ -140,7 +140,7 @@ export function AdminSubmissions({ name, users, onChange }: { name: (id: string 
           {STATUSES.map((s) => <option key={s}>{s}</option>)}
         </select>
         <label className="flex items-center gap-1 text-ink-muted">From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={input} /></label>
-        <button type="button" className="rounded-lg border border-surface-border px-3 py-1.5"
+        <button type="button" className="rounded border border-surface-border px-3 py-1.5"
           onClick={() => downloadCsv("dataforge-submissions.csv", toCsv(shown.map((r) => ({ ...r, user: name(r.user_id), project: titles[r.project_slug] ?? r.project_slug, checklist_done: `${checklistCompletion(r.checklist).done}/${checklistCompletion(r.checklist).total}`, reviewer: r.reviewed_by ? name(r.reviewed_by) : "" })), ["created_at", "user", "project", "status", "repo_url", "checklist_done", "review_comment", "reviewer", "reviewed_at"]))}>
           Export CSV
         </button>
@@ -162,7 +162,7 @@ export function AdminSubmissions({ name, users, onChange }: { name: (id: string 
                   <td className={td}>{c.total ? `${c.done}/${c.total}` : "—"}</td>
                   <td className={td}>{r.status}</td>
                   <td className={td}>{r.reviewed_by ? `${name(r.reviewed_by)}, ${fmt(r.reviewed_at)}` : "—"}</td>
-                  <td className={td}><button type="button" className="text-xs text-accent underline" onClick={() => void openRow(r)}>Review</button></td>
+                  <td className={td}><button type="button" className="text-xs text-ink underline underline-offset-2" onClick={() => void openRow(r)}>Review</button></td>
                 </tr>
               );
             })}
@@ -172,12 +172,12 @@ export function AdminSubmissions({ name, users, onChange }: { name: (id: string 
       </div>
 
       <div className="mt-3 flex gap-3 text-sm">
-        <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded-lg border border-surface-border px-3 py-1.5 disabled:opacity-50">Newer</button>
-        <button type="button" disabled={!hasMore} onClick={() => setPage((p) => p + 1)} className="rounded-lg border border-surface-border px-3 py-1.5 disabled:opacity-50">Older</button>
+        <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded border border-surface-border px-3 py-1.5 disabled:opacity-50">Newer</button>
+        <button type="button" disabled={!hasMore} onClick={() => setPage((p) => p + 1)} className="rounded border border-surface-border px-3 py-1.5 disabled:opacity-50">Older</button>
       </div>
 
       {open && (
-        <section aria-label="Submission detail" className="mt-4 rounded-card border border-surface-border bg-surface-raised p-4 shadow-panel">
+        <section aria-label="Submission detail" className="mt-4 rounded-card border border-surface-border bg-surface-raised p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-lg font-bold text-ink">{titles[open.project_slug] ?? open.project_slug} · {name(open.user_id)}</h3>
             <button type="button" className="text-xs text-ink-muted underline" onClick={() => setOpen(null)}>Close</button>
@@ -186,7 +186,7 @@ export function AdminSubmissions({ name, users, onChange }: { name: (id: string 
             <dt className="text-ink-faint">Status</dt><dd className="text-ink">{open.status}</dd>
             <dt className="text-ink-faint">Submitted</dt><dd className="text-ink">{fmt(open.created_at)}</dd>
             <dt className="text-ink-faint">Repository</dt>
-            <dd className="break-all">{open.repo_url ? <a className="text-accent underline" href={open.repo_url} target="_blank" rel="noopener noreferrer nofollow">{open.repo_url}</a> : <span className="text-ink-muted">No link</span>}</dd>
+            <dd className="break-all">{open.repo_url ? <a className="text-ink underline" href={open.repo_url} target="_blank" rel="noopener noreferrer nofollow">{open.repo_url}</a> : <span className="text-ink-muted">No link</span>}</dd>
             <dt className="text-ink-faint">Notes</dt><dd className="whitespace-pre-wrap text-ink">{open.notes || <span className="text-ink-muted">None</span>}</dd>
             <dt className="text-ink-faint">Checklist</dt>
             <dd className="text-ink">
@@ -200,7 +200,7 @@ export function AdminSubmissions({ name, users, onChange }: { name: (id: string 
           <textarea id="review-comment" value={comment} maxLength={4000} onChange={(e) => setComment(e.target.value)} rows={3} className={`${input} mt-1 w-full`} />
           <div className="mt-2 flex flex-wrap gap-2">
             {ACTIONS.map((a) => (
-              <button key={a.status} type="button" disabled={busy} onClick={() => void review(a.status)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50 ${a.tone}`}>{a.label}</button>
+              <button key={a.status} type="button" disabled={busy} onClick={() => void review(a.status)} className={`rounded px-3 py-1.5 text-sm font-semibold disabled:opacity-50 ${a.tone}`}>{a.label}</button>
             ))}
           </div>
 

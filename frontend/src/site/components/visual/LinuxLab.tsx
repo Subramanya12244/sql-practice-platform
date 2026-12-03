@@ -7,8 +7,8 @@ import {
 } from "../../lib/visual/linux";
 
 const label = "text-[10px] font-semibold uppercase tracking-wider text-ink-faint";
-const chip = (on: boolean) => `rounded-full px-2.5 py-1 text-xs font-medium ${on ? "bg-accent text-white" : "bg-surface-soft text-ink-muted hover:text-ink"}`;
-const btn = "h-7 rounded-md border border-surface-border px-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
+const chip = (on: boolean) => `rounded px-2.5 py-1 text-xs font-medium ${on ? "chamfer chamfer-sm bg-ink text-surface" : "bg-surface-soft text-ink-muted hover:text-ink"}`;
+const btn = "h-7 rounded border border-surface-border px-2 text-xs font-medium text-ink-muted hover:text-ink disabled:opacity-40";
 
 interface Entry { cwd: string; line: string; chunks: Chunk[]; status: number }
 const tabFor = (id: string) => (id === "processes" ? "procs" : id === "permissions" ? "perms" : id === "pipes" ? "pipeline" : "files") as "pipeline" | "files" | "perms" | "procs";
@@ -24,7 +24,7 @@ function clip(t: string | null, n = 10): { text: string; more: number } {
 function StageCard({ f, state, last }: { f: Frame; state: "done" | "current" | "pending"; last: boolean }) {
   const inp = clip(f.stdin), outp = clip(f.stdout);
   return (
-    <li aria-current={state === "current" ? "step" : undefined} className={`min-w-0 space-y-1 rounded-lg border p-2 text-xs ${state === "current" ? "border-accent bg-accent-dim" : state === "done" ? "border-surface-border bg-surface-soft" : "border-surface-border opacity-50"}`}>
+    <li aria-current={state === "current" ? "step" : undefined} className={`min-w-0 space-y-1 rounded border p-2 text-xs ${state === "current" ? "border-ink bg-surface-soft" : state === "done" ? "border-surface-border bg-surface-soft" : "border-surface-border opacity-50"}`}>
       <p className="break-all font-mono font-semibold text-ink">{f.stage + 1}. {f.cmd}</p>
       {state === "pending" ? <p className="text-ink-faint">Not run yet.</p> : (
         <>
@@ -50,7 +50,7 @@ function PipelineView({ frames, text }: { frames: Frame[]; text: string }) {
         {frames.map((f, i) => <StageCard key={i} f={f} last={i === frames.length - 1} state={i < pb.index ? "done" : i === pb.index ? "current" : "pending"} />)}
       </ol>
       <PlaybackBar pb={pb} labels={frames.map((f) => f.cmd)} />
-      <p role="status" aria-live="polite" className="rounded-lg border border-surface-border bg-surface-soft p-2 text-xs text-ink-muted">
+      <p role="status" aria-live="polite" className="rounded border border-surface-border bg-surface-soft p-2 text-xs text-ink-muted">
         Stage {pb.index + 1} of {frames.length}: <code className="text-ink">{cur.cmd}</code> {cur.stdin === null ? "reads its arguments" : `receives ${cur.stdin.split("\n").filter(Boolean).length} line(s)`} and {cur.redirect ? `writes to ${cur.redirect.slice(2)}` : `produces ${cur.stdout.split("\n").filter(Boolean).length} line(s)`}. {frames.length > 1 ? "A real shell starts all stages at once and streams between them; this view runs them one after another to show each hand-over." : ""}
       </p>
     </div>
@@ -65,7 +65,7 @@ function PermissionPanel({ s, path }: { s: Session; path: string }) {
     <section aria-label="Permission bits" className="space-y-2">
       <p className="break-all font-mono text-xs text-ink-muted">{path}</p>
       <p className="font-mono text-lg tracking-wider text-ink" aria-label={`Mode ${t}, octal ${e.octal}`}>
-        <span className="text-ink-faint">{t[0]}</span><span className="text-accent">{t.slice(1, 4)}</span><span className="text-success">{t.slice(4, 7)}</span><span className="text-warn">{t.slice(7, 10)}</span>
+        <span className="text-ink-faint">{t[0]}</span><span className="text-secondary">{t.slice(1, 4)}</span><span className="text-success">{t.slice(4, 7)}</span><span className="text-warn">{t.slice(7, 10)}</span>
         <span className="ml-3 text-sm text-ink-muted">octal {e.octal}</span>
       </p>
       <p className="text-xs text-ink-muted">Owner {n.owner}, group {n.group}. First character: <code>{t[0]}</code> = {n.kind === "dir" ? "directory" : "regular file"}.</p>
@@ -150,13 +150,13 @@ export function LinuxLab({ preset }: { preset?: string }) {
       </div>
       <p className="text-sm text-ink-muted">{p.blurb}</p>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Try these commands">
-        {p.try.map((c) => <button key={c} type="button" className="max-w-full truncate rounded-md border border-surface-border bg-surface-soft px-2 py-1 font-mono text-[11px] text-ink-muted hover:text-ink" title={c} onClick={() => run(c)}>{c}</button>)}
+        {p.try.map((c) => <button key={c} type="button" className="max-w-full truncate rounded border border-surface-border bg-surface-soft px-2 py-1 font-mono text-[11px] text-ink-muted hover:text-ink" title={c} onClick={() => run(c)}>{c}</button>)}
       </div>
 
       <VisualShell
         left={(
           <div className="space-y-2">
-            <div ref={logRef} role="log" aria-label="Terminal output" aria-live="polite" tabIndex={0} className="h-72 overflow-auto rounded-lg border border-surface-border bg-surface-soft p-2 font-mono text-xs">
+            <div ref={logRef} role="log" aria-label="Terminal output" aria-live="polite" tabIndex={0} className="h-72 overflow-auto rounded border border-surface-border bg-surface-soft p-2 font-mono text-xs">
               {entries.length === 0 && <p className="text-ink-faint">Type a command below, or press one of the suggestions. Try <code>help</code>.</p>}
               {entries.map((e, i) => (
                 <div key={i} className="mb-1.5">
@@ -168,7 +168,7 @@ export function LinuxLab({ preset }: { preset?: string }) {
             <form onSubmit={submit} className="flex items-center gap-1.5" aria-label="Command line">
               <span aria-hidden className="shrink-0 font-mono text-xs text-success">{prompt}</span>
               <input ref={inputRef} aria-label="Command" value={input} onChange={(e) => { setInput(e.target.value); setHist(null); }} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off"
-                className="min-w-0 flex-1 rounded-md border border-surface-border bg-surface px-2 py-1.5 font-mono text-xs text-ink focus-visible:outline-2" />
+                className="min-w-0 flex-1 rounded border border-surface-border bg-surface px-2 py-1.5 font-mono text-xs text-ink focus-visible:outline-2" />
               <button type="submit" className={btn}>Run</button>
             </form>
             <p className="text-[11px] text-ink-faint">Up and Down arrows recall earlier commands. Ctrl+L clears. Exit status of the last command: <span className="font-mono">{s.status}</span>. Working directory <span className="break-all font-mono">{s.cwd}</span>.</p>
@@ -185,7 +185,7 @@ export function LinuxLab({ preset }: { preset?: string }) {
               {tab === "files" && (
                 <div className="space-y-2">
                   <section aria-label="Directory tree"><h3 className="text-sm font-semibold text-ink">Directory tree</h3>
-                    <ul className="max-h-56 overflow-auto rounded-lg border border-surface-border p-1 font-mono text-xs">
+                    <ul className="max-h-56 overflow-auto rounded border border-surface-border p-1 font-mono text-xs">
                       {tree.map((r) => (
                         <li key={r.path} style={{ paddingLeft: r.depth * 12 }}>
                           <button type="button" aria-pressed={sel === r.path} onClick={() => setSel(r.path)} className={`w-full rounded px-1 text-left ${sel === r.path ? "bg-accent-dim" : "hover:bg-surface-soft"} ${r.path === s.cwd ? "font-bold" : ""} ${r.denied ? "text-danger" : "text-ink"}`}>
@@ -196,8 +196,8 @@ export function LinuxLab({ preset }: { preset?: string }) {
                   </section>
                   <section aria-label="File contents"><h3 className="text-sm font-semibold text-ink">File contents</h3>
                     <p className="break-all font-mono text-[11px] text-ink-faint">{sel}</p>
-                    {file.ok ? <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-surface-border bg-surface-soft p-2 font-mono text-xs text-ink">{file.text || "(empty file)"}</pre>
-                      : <p role="alert" className="rounded-lg border border-danger/50 bg-danger-dim p-2 text-xs text-ink">{file.error}{file.error === "Permission denied" ? ": you are not allowed to read this, exactly as cat would report." : "."}</p>}
+                    {file.ok ? <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded border border-surface-border bg-surface-soft p-2 font-mono text-xs text-ink">{file.text || "(empty file)"}</pre>
+                      : <p role="alert" className="rounded border border-danger/50 bg-danger-dim p-2 text-xs text-ink">{file.error}{file.error === "Permission denied" ? ": you are not allowed to read this, exactly as cat would report." : "."}</p>}
                   </section>
                 </div>
               )}
@@ -213,20 +213,20 @@ export function LinuxLab({ preset }: { preset?: string }) {
           </div>
         )}
         bottom={(
-          <section aria-label="Challenge" className="space-y-2 rounded-lg border border-surface-border p-2">
+          <section aria-label="Challenge" className="space-y-2 rounded border border-surface-border p-2">
             <div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold text-ink">Challenge</h3>
-              <select aria-label="Choose a challenge" className="rounded-md border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink" value={challengeId ?? ""} onChange={(e) => { setChallengeId(e.target.value || undefined); setVerdict(null); }}>
+              <select aria-label="Choose a challenge" className="rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink" value={challengeId ?? ""} onChange={(e) => { setChallengeId(e.target.value || undefined); setVerdict(null); }}>
                 <option value="">(none)</option>{CHALLENGES.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></div>
             {challenge ? (<>
               <p className="text-sm text-ink-muted">{challenge.goal}</p>
               <details className="text-xs text-ink-muted"><summary className="cursor-pointer text-ink">Hint</summary><p className="mt-1">{challenge.hint}</p></details>
               <button type="button" className={btn} onClick={check}>Check my answer</button>
-              {verdict && <p role="status" aria-live="polite" className={`rounded-lg border p-2 text-xs text-ink ${verdict.ok ? "border-success/40 bg-success-dim" : "border-warn/50 bg-warn-dim"}`}><strong>{verdict.ok ? "Done. " : "Not yet. "}</strong>{verdict.message}</p>}
+              {verdict && <p role="status" aria-live="polite" className={`rounded border p-2 text-xs text-ink ${verdict.ok ? "border-success/40 bg-success-dim" : "border-warn/50 bg-warn-dim"}`}><strong>{verdict.ok ? "Done. " : "Not yet. "}</strong>{verdict.message}</p>}
             </>) : <p className="text-xs text-ink-faint">Pick a challenge for a goal with an automatic check. The check reads the virtual file system and your last command's output.</p>}
           </section>
         )}
       />
-      <details className="rounded-lg border border-surface-border p-2 text-xs text-ink-muted">
+      <details className="rounded border border-surface-border p-2 text-xs text-ink-muted">
         <summary className="cursor-pointer font-semibold text-ink">What is not supported</summary>
         <ul className="mt-1 list-disc space-y-0.5 pl-5">{UNSUPPORTED.map((u) => <li key={u}>{u}</li>)}</ul>
         <p className="mt-2">Type <code>help</code> for the commands and syntax that do work, and <code>man &lt;command&gt;</code> for its supported options. A flag that is not implemented says so instead of pretending to work.</p>

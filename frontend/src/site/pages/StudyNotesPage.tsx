@@ -16,7 +16,7 @@ import type { FontReport } from "../lib/notes/pdf.worker";
 const PdfViewer = lazy(() => import("../components/PdfViewer"));
 
 const MAX_ITEMS = 60;
-const INPUT = "max-w-full rounded-lg border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 const DE = new Set(["ETL Pipeline Development", "Data Processing and Transformation", "File Handling and Data Formats"]);
 const groupOf = (n: StoredNote) => (n.kind === "sql" ? "SQL" : n.topics.some((t) => DE.has(t)) ? "Data Engineering" : n.kind === "mixed" ? "Mixed" : "Python");
 const catLabel = (slug: string) => PY_CATEGORIES.find((c) => c.slug === slug)?.label ?? slug;
@@ -136,7 +136,7 @@ export function StudyNotesPage() {
       <PageHeader eyebrow="Study notes" title="Visual Learning Notes" intro="Pick problems you have completed and download a PDF study guide: real schema diagrams, query-flow and logic diagrams drawn from the code, highlighted code, explanations and expected output." />
       <Tabs label="Study notes view" value={tab} onChange={setTab} tabs={[{ id: "create", label: "Create notes" }, { id: "library", label: `My Study Notes${notes ? ` (${notes.length})` : ""}` }]} />
       {err && (
-        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">
           <span>{err}</span>
           {failed && picked.length > 0 && <Button size="sm" variant="secondary" onClick={() => { setPreview(null); void generate(null); }}><RotateCcw className="h-4 w-4" aria-hidden /> Try again</Button>}
         </div>
@@ -160,9 +160,9 @@ export function StudyNotesPage() {
               <span className="text-ink-muted">{picked.length} selected (max {MAX_ITEMS})</span>
             </div>
             {mounted && !rows.length ? (
-              <div className="mt-3"><EmptyState icon={BookOpen} title={status === "completed" ? "No completed problems here yet" : "Nothing matches"}>{status === "completed" ? <>Solve some {kind === "sql" ? <Link to="/questions" className="text-accent underline">SQL questions</Link> : <Link to="/practice/python" className="text-accent underline">Python problems</Link>} first, or switch Status to All problems.</> : "Change the filters."}</EmptyState></div>
+              <div className="mt-3"><EmptyState icon={BookOpen} title={status === "completed" ? "No completed problems here yet" : "Nothing matches"}>{status === "completed" ? <>Solve some {kind === "sql" ? <Link to="/questions" className="text-ink underline">SQL questions</Link> : <Link to="/practice/python" className="text-ink underline">Python problems</Link>} first, or switch Status to All problems.</> : "Change the filters."}</EmptyState></div>
             ) : (
-              <ul className="mt-3 max-h-[420px] divide-y divide-surface-border overflow-y-auto rounded-lg border border-surface-border">
+              <ul className="mt-3 max-h-[420px] divide-y divide-surface-border overflow-y-auto rounded border border-surface-border">
                 {rows.map((r) => (
                   <li key={r.sel.key}>
                     <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-surface-overlay">
@@ -199,9 +199,9 @@ export function StudyNotesPage() {
                         setOpts(getPresetOptions(p.id as NotesPreset, opts.title));
                         setPdf(null);
                       }}
-                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      className={`rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
                         active
-                          ? "border-accent bg-accent-dim text-accent shadow-sm"
+                          ? "border-ink bg-surface-soft text-ink shadow-sm"
                           : "border-surface-border bg-surface-soft text-ink-muted hover:border-surface-border-strong hover:text-ink"
                       }`}
                       title={p.desc}
@@ -288,7 +288,7 @@ export function StudyNotesPage() {
                   <ul className="divide-y divide-surface-border overflow-hidden rounded-card border border-surface-border bg-surface-raised">
                     {list.map((n) => (
                       <li key={n.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-                        <FileText className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+                        <FileText className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium text-ink">{n.title}</span>
                           <span className="block truncate text-xs text-ink-muted">{n.where === "device" ? "this browser · " : ""}{new Date(n.created_at).toLocaleString()} · {n.refs.length} problem{n.refs.length === 1 ? "" : "s"} · {n.pages} pages · {n.topics.join(", ")}</span>
