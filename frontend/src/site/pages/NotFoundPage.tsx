@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Container, buttonClass } from "../components/ui";
 import { RowCount } from "../components/ledger";
@@ -5,7 +6,10 @@ import { Seo } from "../lib/seo";
 
 /** The 404 reads as the failed query it is: the error line, the heading, then the empty result set. */
 export function NotFoundPage() {
-  const inDaily = /^\/daily(\/|$)/.test(useLocation().pathname);
+  // The static 404 page is prerendered without knowing the address, so the Daily wording is applied after mount to keep hydration identical.
+  const { pathname } = useLocation();
+  const [inDaily, setInDaily] = useState(false);
+  useEffect(() => setInDaily(/^\/daily(\/|$)/.test(pathname)), [pathname]);
   return (
     <Container className="max-w-2xl py-20">
       <Seo title="Page not found" description="This page does not exist." path="/404" noindex />
