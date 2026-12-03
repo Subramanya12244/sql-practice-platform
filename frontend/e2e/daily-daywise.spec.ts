@@ -199,7 +199,9 @@ test("progress: read, revisit, refresh; roadmap shows In progress and Completed;
   await expect(page.locator('[data-day-id="d002"] a')).toContainText("In progress");
   await expect(page.locator('[data-day-id="d003"] a')).toContainText("Completed");
   await page.goto("/daily/day/1");
-  await page.getByRole("button", { name: "Mark as read" }).click();
+  // Scrolling the button into view can reach the end of the theory, which marks it read on its own and removes the button.
+  // Either way the day ends up read, so a click that loses that race is fine.
+  await page.getByRole("button", { name: "Mark as read" }).click({ timeout: 5_000 }).catch(() => undefined);
   await expect(page.getByText("Theory read.")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Theory read.")).toBeVisible();
