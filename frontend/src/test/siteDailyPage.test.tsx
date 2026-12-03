@@ -95,7 +95,8 @@ describe("Daily lesson page", () => {
     expect(findDay("analyst", 120)?.id).toBe("a120");
     expect(findDay("engineer", 120)?.id).toBe("e120");
     lesson("analyst", "120");
-    expect(screen.getByText(/Analyst|Data Analyst/)).toBeInTheDocument();
+    // The header names the path, and (no path chosen) the path notice names it too.
+    expect(screen.getAllByText(/Analyst|Data Analyst/).length).toBeGreaterThan(0);
   });
 
   it.skipIf(!AUTHORED_IDS.has("d001"))("renders an authored lesson with the seven steps and keeps completion locked until the work is done", async () => {
