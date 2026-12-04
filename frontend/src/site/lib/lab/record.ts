@@ -1,0 +1,35 @@
+/**
+ * Phase 6 evidence recording (contract: lib/lab/contract.ts). Writes ONLY through lib/learning/events.ts appendEvent.
+ * Rules: an idle (blocked or never run) stage records nothing; a runtime failure (engine did not start) records nothing,
+ * so it never counts as an attempt; a passed or failed stage records one "attempt" event with ok, rows (n) and seconds.
+ */
+import type { LabItemRef, StageResult } from "./contract";
+import { LAB_REF } from "./contract";
+import { appendEvent, type NewEvent } from "../learning/events";
+
+export const pipeRef = (pipelineId: string, stage: StageResult["stage"]): LabItemRef => `pipe:${pipelineId}#${stage}`;
+
+/** The event a stage result produces, or null when it must not count. Pure. */
+export function stageEvent(ref: string, r: StageResult, sid?: string): NewEvent | null {
+  if (!LAB_REF.test(ref)) throw new Error(`Not a lab item ref: ${ref}`);
+  if (r.status !== "passed" && r.status !== "failed") return null;
+  if (r.error?.phase === "runtime") return null;
+  return {
+    ref,
+    t: "attempt",
+    ok: r.status === "passed",
+    ...(r.error?.kind ? { kind: r.error.kind } : {}),
+    ...(r.rows !== null ? { n: r.rows } : {}),
+    sec: Math.max(0, Math.round(r.durationMs / 1000)),
+    ...(sid ? { sid } : {}),
+  };
+}
+
+export function recordStages(pipelineId: string, results: StageResult[], sid?: string): number {
+  let n = 0;
+  for (const r of results) {
+    const e = stageEvent(pipeRef(pipelineId, r.stage), r, sid);
+    if (e && appendEvent(e)) n++;
+  }
+  return n;
+}
