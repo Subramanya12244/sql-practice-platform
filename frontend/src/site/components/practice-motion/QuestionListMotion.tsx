@@ -69,7 +69,7 @@ export function QuestionGrid({ children, onFresh }: { children: (fresh: Readonly
   // Row under the pointer: delegated, mouse only, one attribute written on the one row.
   useEffect(() => {
     const el = root.current;
-    if (!el || !gate.canAnimate) return;
+    if (!el || !gate.canAnimate || !gate.fx.hover) return; // the Motion Studio "hover" switch
     let active: HTMLElement | null = null;
     const clear = (row: HTMLElement | null) => { if (row) row.dataset.pm = "idle"; };
     const onMove = (e: PointerEvent) => {
@@ -91,7 +91,7 @@ export function QuestionGrid({ children, onFresh }: { children: (fresh: Readonly
       clear(active);
       delete el.dataset.depth;
     };
-  }, [gate.canAnimate]);
+  }, [gate.canAnimate, gate.fx.hover]);
 
   // Below-the-fold topic progress bars start empty (JS, after hydration) and fill once as they scroll into view: one observer.
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useCallback, useRef, type RefObject } from "react";
 import { EASE } from "../../lib/motion";
 import { canAnimateNow } from "../../lib/anim/motionGate";
+import { getMotionConfig } from "../../lib/motion-studio/config";
 import { NAV_MOTION, flipDeltas } from "../../lib/navMotion";
 import { useIsoLayoutEffect } from "./useIsoLayoutEffect";
 
@@ -17,7 +18,8 @@ type Snapshot = { tops: Map<HTMLElement, number>; ghost: HTMLElement | null; gho
  * Usage: call `before(list, opening)` in the click handler, right before the state setter; pass the state that the click
  * changes as `dep`. A second click mid-flight is fine: the snapshot is taken from where the rows are drawn right now, and the
  * running animations are cancelled and replaced.
- * Reduced motion, low-end devices and a missing Web Animations API: `before` does nothing, the change is instant.
+ * Reduced motion, low-end devices and a missing Web Animations API: `before` does nothing, the change is instant. Durations follow
+ * the Motion Studio speed.
  */
 export function useDisclosureMotion(root: RefObject<HTMLElement>, dep: unknown) {
   const snap = useRef<Snapshot | null>(null);
@@ -49,7 +51,8 @@ export function useDisclosureMotion(root: RefObject<HTMLElement>, dep: unknown) 
     if (!el) return;
     const after = new Map<HTMLElement, number>();
     s.tops.forEach((_, n) => { if (n.isConnected) after.set(n, n.getBoundingClientRect().top); });
-    const opts: KeyframeAnimationOptions = { duration: NAV_MOTION.group, easing: EASE.out, fill: "backwards" };
+    const groupMs = getMotionConfig().dur(NAV_MOTION.group) || NAV_MOTION.group; // speed-scaled (Studio); the plain value only if the choice changed mid-flight
+    const opts: KeyframeAnimationOptions = { duration: groupMs, easing: EASE.out, fill: "backwards" };
     flipDeltas(s.tops, after).forEach((d, n) => {
       running.current.push(n.animate([{ transform: `translate3d(0, ${d}px, 0)` }, { transform: "translate3d(0, 0, 0)" }], opts));
     });
@@ -64,7 +67,7 @@ export function useDisclosureMotion(root: RefObject<HTMLElement>, dep: unknown) 
       g.setAttribute("inert", "");
       g.removeAttribute("hidden");
       document.body.appendChild(g);
-      const a = g.animate([{ opacity: 1, transform: "translate3d(0, 0, 0)" }, { opacity: 0, transform: "translate3d(0, -4px, 0)" }], { ...opts, duration: NAV_MOTION.group, fill: "forwards" });
+      const a = g.animate([{ opacity: 1, transform: "translate3d(0, 0, 0)" }, { opacity: 0, transform: "translate3d(0, -4px, 0)" }], { ...opts, fill: "forwards" });
       const done = () => g.remove();
       a.onfinish = done;
       a.oncancel = done;

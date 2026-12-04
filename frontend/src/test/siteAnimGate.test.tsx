@@ -1,9 +1,10 @@
-// The reduced-motion gate: system setting, the in-app switch, low-end hints, first render static, and later changes followed.
+// The reduced-motion gate: system setting, the Motion Studio Reduced profile (the old in-app switch), low-end hints, first render static,
+// and later changes followed. Phase 4D change (intentional): the OS setting can no longer be overridden by the old in-app "full" value.
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MOTION_ATTR, canAnimateNow, isLowEndHints, isMotionReduced, useReducedMotionGate } from "../site/lib/anim/motionGate";
-import { readMotionPref, writeMotionPref } from "../site/lib/visual/motion";
+import { readMotionPref, shouldReduce, writeMotionPref } from "../site/lib/visual/motion";
 
 type Listener = () => void;
 function mockMatchMedia(initial: boolean) {
@@ -62,7 +63,7 @@ describe("motion gate", () => {
     expect(document.documentElement.getAttribute(MOTION_ATTR)).toBe("reduce");
   });
 
-  it("the in-app Reduce motion switch turns it off, follows changes live, and 'full' overrides the system", () => {
+  it("the in-app Reduce motion switch (now the Reduced profile) turns it off and follows changes live; 'full' no longer overrides the system", () => {
     const mm = mockMatchMedia(false);
     vi.spyOn(navigator, "hardwareConcurrency", "get").mockReturnValue(8);
     render(<Probe />);
@@ -74,16 +75,23 @@ describe("motion gate", () => {
     expect(gateNow().canAnimate).toBe(true);
     act(() => mm.set(true));
     expect(gateNow().canAnimate).toBe(false);
+    // Changed on purpose: "full" used to switch motion back on against the OS setting. The OS setting always wins now.
     act(() => writeMotionPref("full"));
-    expect(gateNow().canAnimate).toBe(true);
+    expect(gateNow().canAnimate).toBe(false);
+    expect(shouldReduce("full", true)).toBe(true);
+    expect(shouldReduce("system", false)).toBe(false);
+    expect(shouldReduce("reduce", false)).toBe(true);
   });
 
-  it("the in-app choice is stored additively in its own localStorage key, not in the synced Progress object", () => {
+  it("the choice is stored additively in its own localStorage keys (Motion Studio JSON plus the legacy key), not in the synced Progress object", () => {
     writeMotionPref("reduce");
     expect(readMotionPref()).toBe("reduce");
-    const keys = Object.keys(localStorage);
-    expect(keys).toEqual(["sqlp.visual.reduceMotion"]);
+    expect(Object.keys(localStorage).sort()).toEqual(["sqlp.motionStudio.prev", "sqlp.motionStudio.v1", "sqlp.visual.reduceMotion"]);
     expect(localStorage.getItem("sqlp.visual.reduceMotion")).toBe("reduce");
+    expect(JSON.parse(localStorage.getItem("sqlp.motionStudio.v1")!).profile).toBe("reduced");
+    writeMotionPref("system");
+    expect(localStorage.getItem("sqlp.visual.reduceMotion")).toBeNull();
+    expect(readMotionPref()).toBe("system");
   });
 
   it("a low-end device gets the static experience", () => {

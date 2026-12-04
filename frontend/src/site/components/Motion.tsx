@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
 import { MOTION } from "../lib/motion";
+import { getMotionConfig } from "../lib/motion-studio/config";
 
-/** True when the visitor asked for reduced motion. Safe on the server (returns false). */
+/** True when motion must stay off: the OS setting, the Reduced Motion profile or a low-end device (Motion Studio). Safe on the server (returns false). */
 export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return typeof window !== "undefined" && getMotionConfig().reduced;
 }
 
 /**
@@ -30,7 +31,7 @@ export function Reveal({ children, as: Tag = "div", className = "" }: { children
   const [state, setState] = useState<"idle" | "pending" | "in">("idle");
   useEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
+    if (!el || !getMotionConfig().fx.scrollReveal || typeof IntersectionObserver === "undefined") return; // the Motion Studio "scroll reveal" switch (off when reduced too)
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return; // already on screen
     setState("pending");
     const io = new IntersectionObserver(
@@ -50,6 +51,13 @@ export function Reveal({ children, as: Tag = "div", className = "" }: { children
   return <Tag ref={ref} className={`${cls} ${className}`}>{children}</Tag>;
 }
 
+/** Writes into React's own text node (not `textContent`, which would replace it): a later React render, for instance after the Motion Studio switch turns off, still updates what is on screen. */
+function setText(el: HTMLElement, text: string) {
+  const n = el.firstChild;
+  if (n && n.nodeType === 3) n.nodeValue = text;
+  else el.textContent = text;
+}
+
 /**
  * A number that counts to its new value when it changes after mount (e.g. progress loaded
  * from storage). The first render shows the real value, so SSR and hydration match.
@@ -61,21 +69,25 @@ export function CountUp({ value, duration = MOTION.slow + 120, format = (n: numb
   const from = useRef(value);
   const fmt = useRef(format);
   fmt.current = format;
+  const latest = useRef(value);
+  latest.current = value; // the cleanup below must snap to the CURRENT value, not the one its effect started with
   useEffect(() => {
     const start = from.current;
     from.current = value;
     const el = ref.current;
-    if (!el || start === value || prefersReducedMotion() || !Number.isFinite(value) || !Number.isFinite(start)) return;
+    const cfg = getMotionConfig();
+    if (!el || start === value || !cfg.fx.countUp || !Number.isFinite(value) || !Number.isFinite(start)) return; // the Motion Studio "count-up" switch (off when reduced too)
     let raf = 0;
     const t0 = performance.now();
+    const total = Math.max(1, cfg.dur(duration)); // follows the Motion Studio speed
     const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / duration);
+      const p = Math.min(1, (t - t0) / total);
       const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt.current(Math.round(start + (value - start) * eased));
+      setText(el, fmt.current(Math.round(start + (value - start) * eased)));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); el.textContent = fmt.current(value); };
+    return () => { cancelAnimationFrame(raf); setText(el, fmt.current(latest.current)); };
   }, [value, duration]);
   return <span ref={ref}>{format(value)}</span>;
 }

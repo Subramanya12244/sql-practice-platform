@@ -4,7 +4,8 @@
  *   "load"   an intro: runs once the library is ready, but only if that happens within `introWindowMs` of mount; later than that
  *            the text has long been read and is left alone (no late flash of hiding and showing).
  *   "scroll" plays once when the block reaches 85% of the viewport (ScrollTrigger, no pinning, native scroll untouched).
- * Reduced motion, low-end devices and unmount: the text stays (or returns to) its final state.
+ * Gated by the Motion Studio "scroll reveal" switch (both triggers: it is the reveal family) and by reduced motion; with either off,
+ * on low-end devices and on unmount the text stays (or returns to) its final state. Durations follow the Studio speed.
  */
 import { useEffect, useRef, type RefObject } from "react";
 import { CINEMATIC_EASE, CINEMATIC_LIMITS, sec } from "./tokens";
@@ -30,5 +31,5 @@ export function useSplitReveal(root: RefObject<HTMLElement | null>, opts: { trig
       stagger: each,
       ...(trigger === "scroll" ? { scrollTrigger: { trigger: el, start: "top 85%", once: true } } : {}),
     });
-  }, [trigger, introWindowMs, mask]);
+  }, [trigger, introWindowMs, mask], { effect: "scrollReveal" });
 }

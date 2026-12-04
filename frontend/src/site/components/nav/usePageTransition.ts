@@ -1,5 +1,5 @@
 import { useRef, type RefObject } from "react";
-import { canAnimateNow } from "../../lib/anim/motionGate";
+import { getMotionConfig } from "../../lib/motion-studio/config";
 import { PAGE_KEYFRAMES, PAGE_TIMING, shouldPlayPageTransition } from "../../lib/navMotion";
 import { useIsoLayoutEffect } from "./useIsoLayoutEffect";
 
@@ -11,7 +11,8 @@ import { useIsoLayoutEffect } from "./useIsoLayoutEffect";
  *   page is never animated while the new one is still loading.
  * - It never blocks anything: no pointer-events change, no focus change, no scroll change. A new navigation cancels the
  *   running one and starts its own; unmount cancels it. `fill: backwards` leaves nothing behind when it ends.
- * - Not on the first load, not when motion is reduced (system, in-app switch, low-end device), not without WAAPI.
+ * - Not on the first load, not when motion is reduced (system, Reduced profile, low-end device), not when the Motion Studio
+ *   "page transitions" switch is off, not without WAAPI. The duration follows the Studio speed (Slow 1.6x, Fast 0.65x).
  */
 export function usePageTransition(ref: RefObject<HTMLElement>, contentKey: string): void {
   const prevKey = useRef<string | null>(null);
@@ -23,9 +24,10 @@ export function usePageTransition(ref: RefObject<HTMLElement>, contentKey: strin
     running.current?.cancel();
     running.current = null;
     if (!el) return;
-    const play = shouldPlayPageTransition({ prevKey: prev, nextKey: contentKey, reduced: !canAnimateNow(), supported: typeof el.animate === "function" });
+    const cfg = getMotionConfig();
+    const play = shouldPlayPageTransition({ prevKey: prev, nextKey: contentKey, reduced: !cfg.fx.pageTransitions, supported: typeof el.animate === "function" });
     if (!play) return;
-    running.current = el.animate(PAGE_KEYFRAMES, PAGE_TIMING);
+    running.current = el.animate(PAGE_KEYFRAMES, { ...PAGE_TIMING, duration: cfg.dur(Number(PAGE_TIMING.duration)) });
   }, [ref, contentKey]);
   useIsoLayoutEffect(() => () => { running.current?.cancel(); running.current = null; }, []);
 }

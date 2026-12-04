@@ -13,7 +13,7 @@ describe("cinematic tier", () => {
   it("leaves the everyday MOTION tokens exactly as they were", () => {
     expect(MOTION).toEqual({ instant: 100, fast: 140, base: 180, enter: 220, slow: 280 });
     expect(EASE.out).toBe("cubic-bezier(0.22, 1, 0.36, 1)");
-    for (const [k, v] of Object.entries(MOTION)) expect(siteCss).toContain(`--motion-${k}: ${v}ms;`);
+    for (const [k, v] of Object.entries(MOTION)) expect(siteCss).toContain(`--motion-${k}: calc(${v}ms * var(--motion-scale, 1));`);
   });
 
   it("every cinematic speed is slower than the slowest everyday speed, and the scale is ordered", () => {
@@ -24,7 +24,7 @@ describe("cinematic tier", () => {
   });
 
   it("styles/anim.css custom properties equal the TypeScript tokens", () => {
-    for (const [name, value] of Object.entries(CINEMATIC)) expect(animCss, name).toContain(`--cine-${name}: ${value}ms;`);
+    for (const [name, value] of Object.entries(CINEMATIC)) expect(animCss, name).toContain(`--cine-${name}: calc(${value}ms * var(--motion-scale, 1));`);
     expect(animCss).toContain(`--df-persp: ${CINEMATIC_LIMITS.tiltPerspectivePx}px;`);
     expect(animCss).toContain(`--df-lift: ${CINEMATIC_LIMITS.focusLiftPx}px;`);
   });

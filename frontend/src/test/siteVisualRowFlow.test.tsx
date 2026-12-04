@@ -126,7 +126,7 @@ describe("MotionToggle", () => {
     mockMatchMedia(true);
     render(<Harness />);
     await waitFor(() => expect(screen.getByTestId("rowflow").getAttribute("data-reduced")).toBe("true"));
-    expect((screen.getByLabelText("Animations") as HTMLSelectElement).value).toBe("system");
+    expect((screen.getByLabelText("Animations") as HTMLSelectElement).value).toBe("profile"); // Motion Studio: the first option is now the profile (it names the system setting when that is what reduces motion)
   });
 });
 
