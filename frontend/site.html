@@ -13,20 +13,46 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (function () {
+        var d = document.documentElement;
         try {
           var stored = localStorage.getItem("sqlp.theme") || "dark";
           var dark =
             stored === "dark" ||
             (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.classList.toggle("dark", dark);
-          document.documentElement.classList.toggle("light", !dark);
-          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          d.classList.toggle("dark", dark);
+          d.classList.toggle("light", !dark);
+          d.style.colorScheme = dark ? "dark" : "light";
           var tc = document.querySelector('meta[name="theme-color"]');
           if (tc) tc.setAttribute("content", dark ? "#11100f" : "#f6f2ea");
         } catch (e) {
-          document.documentElement.classList.add("dark");
+          d.classList.add("dark");
         }
+        // Theme Studio: a saved theme (or a font choice) paints from the CSS cached by the last visit. Anything missing, malformed,
+        // from another version or for a different theme is ignored and the lines above stand (the default look, no extra CSS).
+        try {
+          var prefs = JSON.parse(localStorage.getItem("sqlp.themeStudio.v1") || "null");
+          var cache = localStorage.getItem("sqlp.themeStudio.css");
+          if (!prefs || prefs.version !== 1 || !cache || cache.length > 60000 || cache.indexOf("/*df{") !== 0) return;
+          var end = cache.indexOf("}*/");
+          var head = JSON.parse(cache.slice(4, end + 1));
+          var css = cache.slice(end + 3);
+          if (head.v !== 1 || head.id !== prefs.activeId || /@|url\(|expression|\\/i.test(css)) return;
+          var style = document.createElement("style");
+          style.id = "df-theme-vars";
+          style.textContent = css;
+          document.head.appendChild(style);
+          if (head.mode === "dark" || head.mode === "light") {
+            d.classList.toggle("dark", head.mode === "dark");
+            d.classList.toggle("light", head.mode === "light");
+            d.style.colorScheme = head.mode;
+            d.dataset.theme = head.mode;
+            if (typeof head.bg === "string" && /^#[0-9a-f]{6}$/i.test(head.bg) && tc) tc.setAttribute("content", head.bg);
+          }
+          d.dataset.dfThemeId = String(head.id).slice(0, 48);
+        } catch (e) {}
       })();
+      // Motion Studio: profile, speed and effect attributes before first paint (source: lib/motion-studio/prepaint.ts, pasted verbatim; a unit test keeps them equal).
+      (function(){try{var w=window,d=document.documentElement,n=navigator;function g(k){try{return w.localStorage.getItem(k)}catch(e){return null}}function q(m){try{return!!w.matchMedia(m).matches}catch(e){return false}}var C=["scrollReveal","hover","pageTransitions","scrollStory","countUp"],K=["scroll-reveal","hover","page-transitions","scroll-story","count-up"],E={minimal:[0,1,1,0,0],balanced:[1,1,1,1,1],expressive:[1,1,1,1,1],reduced:[0,0,0,0,0]},S={slow:1.6,normal:1,fast:.65},p,s,f=null,i,v,o=null;try{o=JSON.parse(g("sqlp.motionStudio.v1"))}catch(e){}if(o&&o.version===1&&E.hasOwnProperty(o.profile)&&S.hasOwnProperty(o.speed)&&o.effects&&typeof o.effects==="object"){f=[];for(i=0;i<5;i++){v=o.effects[C[i]];if(typeof v!=="boolean"){f=null;break}f.push(v?1:0)}if(f){p=o.profile;s=o.speed}}if(!f){p=g("sqlp.visual.reduceMotion")==="reduce"?"reduced":"balanced";s="normal";f=E[p]}var low=!!(n.connection&&n.connection.saveData===true)||(n.deviceMemory>0&&n.deviceMemory<=2)||(n.hardwareConcurrency>0&&n.hardwareConcurrency<=2),red=q("(prefers-reduced-motion: reduce)")||p==="reduced"||low,fine=!q("(hover: none) and (pointer: coarse)");d.setAttribute("data-df-profile",p);d.setAttribute("data-df-speed",s);d.setAttribute("data-df-motion",red?"reduce":"full");for(i=0;i<5;i++)d.setAttribute("data-df-fx-"+K[i],(!red&&f[i]&&(fine||i!==1))?"on":"off");d.style.setProperty("--motion-scale",String(S[s]));}catch(e){}})();
     </script>
     <!-- Fonts are self-hosted (src/site/styles/fonts.css, font-display: swap, size-adjusted fallbacks), so there is no render-blocking
          stylesheet request. Only the display serif is preloaded: it sets the largest text on the page. -->

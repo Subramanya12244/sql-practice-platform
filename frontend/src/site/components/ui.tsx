@@ -104,7 +104,7 @@ const BTN_BASE =
   "chamfer chamfer-edge inline-flex select-none items-center justify-center gap-2 rounded-control font-semibold [--chamfer:6px] transition-[background-color,border-color,color,transform,filter] duration-fast ease-out active:scale-[0.98] active:duration-instant disabled:pointer-events-none disabled:opacity-50";
 const BTN_VARIANT: Record<Variant, string> = {
   // Bone on charcoal (charcoal on paper). Ember is not an action colour: it marks rows you changed or earned.
-  primary: "bg-ink text-surface [--edge:rgb(var(--color-ink))] hover:bg-ink/85",
+  primary: "bg-cta text-on-cta [--edge:rgb(var(--color-cta))] hover:bg-cta/85",
   secondary: "border border-[color:var(--color-border-strong)] bg-transparent text-ink [--edge:var(--color-border-strong)] hover:bg-hover/10 active:bg-hover/15",
   ghost: "text-ink-muted [--edge:transparent] hover:bg-hover/10 hover:text-ink active:bg-hover/15",
   danger: "bg-danger text-on-accent [--edge:rgb(var(--color-danger))] hover:brightness-110",

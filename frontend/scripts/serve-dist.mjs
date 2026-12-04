@@ -67,13 +67,20 @@ async function resolveFile(pathname) {
   return null;
 }
 
-const [rules, redirects] = await Promise.all([loadHeaderRules(), loadRedirects()]);
+let [rules, redirects] = await Promise.all([loadHeaderRules(), loadRedirects()]);
+// A rebuild rewrites _headers (the inline-script CSP hashes change). Re-read it when its mtime changes so a long-lived server
+// never serves a build with the previous build's hashes (that looks like "the page is blank, CSP blocked the bootstrap").
+const headersFile = join(root, "_headers");
+const mtimeOf = async () => { try { return (await stat(headersFile)).mtimeMs; } catch { return 0; } };
+let headersMtime = await mtimeOf();
 
 const server = createServer(async (req, res) => {
   try {
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { Allow: "GET, HEAD" }).end(); return; }
     const url = new URL(req.url ?? "/", "http://localhost");
     const pathname = url.pathname;
+    const mt = await mtimeOf();
+    if (mt !== headersMtime) { headersMtime = mt; rules = await loadHeaderRules(); }
     const redirect = redirects.get(pathname);
     if (redirect) { res.writeHead(redirect.status, { Location: redirect.to + url.search }).end(); return; }
     if (pathname.length > 1 && pathname.endsWith("/")) { res.writeHead(308, { Location: pathname.replace(/\/+$/, "") + url.search }).end(); return; }

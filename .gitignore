@@ -56,3 +56,7 @@ projects/*
 test-results/
 playwright-report/
 .venv-daily/
+
+# Private build outputs (DF_DIST=dist-site-<name>)
+dist-site-*/
+frontend/dist-site-*/

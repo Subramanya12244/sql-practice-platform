@@ -9,8 +9,10 @@ import { Resvg } from "@resvg/resvg-js";
 import { BRAND_COLORS, MARK_PATH, WORDMARK, lockupMetrics } from "../src/brandGeometry.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const out = join(root, "dist-site");
-const ssrOut = join(root, "dist-site-server");
+// DF_DIST lets a private or parallel build write to its own directory (never the deployed dist-site); the default is unchanged.
+const distName = process.env.DF_DIST || "dist-site";
+const out = join(root, distName);
+const ssrOut = join(root, `${distName}-server`);
 const config = join(root, "vite.site.config.ts");
 const siteUrl = (process.env.VITE_SITE_URL || "https://dataforge.dataforge-learn.workers.dev").replace(/\/$/, "");
 const attr = (v) => String(v).replace(/[^A-Za-z0-9_\-.:=]/g, "");
@@ -24,7 +26,7 @@ const beacon = process.env.VITE_CF_BEACON
 
 console.log("[build-site] Starting Vite client and SSR bundles...");
 const buildStart = Date.now();
-await build({ root, configFile: config, logLevel: "warn" });
+await build({ root, configFile: config, logLevel: "warn", build: { outDir: out, emptyOutDir: true } });
 await build({
   root,
   configFile: config,
@@ -158,4 +160,4 @@ await writeFile(headersFile, headers.replace("\n/*\n", `\n/*\n  Content-Security
 await rm(join(out, "site.html"));
 await rm(ssrOut, { recursive: true, force: true });
 
-console.log(`Prerendered ${paths.length} pages (${indexable.length} in sitemap) → dist-site/`);
+console.log(`Prerendered ${paths.length} pages (${indexable.length} in sitemap) → ${distName}/`);

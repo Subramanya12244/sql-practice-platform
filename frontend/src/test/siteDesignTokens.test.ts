@@ -107,12 +107,13 @@ describe("fonts: self-hosted, size-adjusted, one preload, no render-blocking req
 
   it("Tailwind and site.css put the fallback second in every stack", () => {
     const f = tailwind.theme.extend.fontFamily as Record<string, string[]>;
-    expect(f.sans.slice(0, 2)).toEqual(['"Inter"', '"Inter Fallback"']);
-    expect(f.mono.slice(0, 2)).toEqual(['"JetBrains Mono"', '"JetBrains Mono Fallback"']);
-    expect(f.serif.slice(0, 2)).toEqual(['"Instrument Serif"', '"Instrument Serif Fallback"']);
-    expect(f.display.slice(0, 2)).toEqual(['"Inter"', '"Inter Fallback"']); // font-display stays the UI heading face; the serif is font-serif
+    // Theme Studio: each Tailwind family reads the Studio variable and falls back to the same stack, fallback face second.
+    expect(f.sans[0]).toMatch(/^var\(--font-body, "Inter", "Inter Fallback"/);
+    expect(f.mono[0]).toMatch(/^var\(--font-code, "JetBrains Mono", "JetBrains Mono Fallback"/);
+    expect(f.display[0]).toMatch(/^var\(--font-body, "Inter", "Inter Fallback"/); // font-display stays the UI heading face; the serif is font-serif
+    expect(f.serif[0]).toMatch(/^var\(--font-heading, "Instrument Serif", "Instrument Serif Fallback"/);
     expect(siteCss).toMatch(/--font-serif: "Instrument Serif", "Instrument Serif Fallback"/);
-    expect(siteCss).toMatch(/body \{\s*font-family: var\(--font-sans\);/);
+    expect(siteCss).toMatch(/body \{\s*font-family: var\(--font-body\);/);
   });
 
   it("the serif sizes are one weight, never synthesised bold, never tighter than the serif can take", () => {

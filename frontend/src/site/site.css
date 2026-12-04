@@ -9,6 +9,7 @@
  */
 @import "./styles/fonts.css";
 @import "./styles/ledger.css";
+@import "./styles/tokens.css";
 
 :root,
 html.light {
@@ -132,18 +133,18 @@ html.dark {
 
 /* The base stylesheet names Inter without the size-adjusted fallback; point it at the metric-matched stack. */
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
 }
 /* Type scale: the display and H1 sizes are set in the serif (one weight, so never bold; never below 28 px). The small label is mono. */
 html .text-display,
 html .text-h1 {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-weight: 400;
   letter-spacing: -0.012em; /* the serif is already narrow; the sans tracking of these sizes would crush it */
   font-synthesis-weight: none;
 }
 html .text-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
 }
 .font-serif {
   font-synthesis-weight: none;
@@ -244,7 +245,7 @@ body,
   color: rgb(var(--color-ink));
 }
 .prose-site code {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 0.88em;
   padding: 0.1em 0.35em;
   border-radius: var(--radius);
@@ -383,13 +384,13 @@ body,
 /* Staggered children: each direct child fades up 45ms after the previous (capped at 10). */
 /* Defined here, not only in tailwind.config.js: Tailwind drops keyframes whose animate-*
  * utility is unused, and .stagger references this one directly. */
-/* Motion tokens. src/site/lib/motion.ts and tailwind.config.js hold the same numbers (a test keeps them equal). */
+/* Motion tokens. src/site/lib/motion.ts and tailwind.config.js hold the same numbers (a test keeps them equal); Motion Studio scales them with --motion-scale. */
 :root {
-  --motion-instant: 100ms;
-  --motion-fast: 140ms;
-  --motion-base: 180ms;
-  --motion-enter: 220ms;
-  --motion-slow: 280ms;
+  --motion-instant: calc(100ms * var(--motion-scale, 1));
+  --motion-fast: calc(140ms * var(--motion-scale, 1));
+  --motion-base: calc(180ms * var(--motion-scale, 1));
+  --motion-enter: calc(220ms * var(--motion-scale, 1));
+  --motion-slow: calc(280ms * var(--motion-scale, 1));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
