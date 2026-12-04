@@ -57,11 +57,13 @@ export function Bubble({ label, detail, kind = "neutral", size = "md", icon, def
   return (
     <span ref={root} className={`df-bubble ${className}`} data-kind={kind} data-size={size} data-enhanced={enhanced ? "true" : "false"} data-open={open ? "true" : "false"}
       onPointerEnter={(e) => { if (mouseOnly(e)) setPeek(true); }}
-      onPointerLeave={(e) => { if (mouseOnly(e)) setPeek(false); }}>
+      onPointerLeave={(e) => { if (mouseOnly(e)) setPeek(false); }}
+      // Focus is tracked on the whole bubble, not only its button: the detail holds a link, and Tab from the button must be able to reach it.
+      // Closing on the button's blur hid the link before focus got there, so focus fell to the page body (every second Tab stop).
+      onFocus={(e) => { try { if ((e.target as HTMLElement).matches(":focus-visible")) setPeek(true); } catch { setPeek(true); /* engine without :focus-visible: treat focus as keyboard focus */ } }}
+      onBlur={(e) => { if (!root.current?.contains(e.relatedTarget as Node | null)) setPeek(false); }}>
       <button type="button" className="df-bubble__btn" aria-expanded={open} aria-controls={id} onKeyDown={onKeyDown}
-        onClick={() => { setPinned((p) => !p); setPeek(false); }}
-        onFocus={(e) => { try { if (e.currentTarget.matches(":focus-visible")) setPeek(true); } catch { setPeek(true); /* engine without :focus-visible: treat focus as keyboard focus */ } }}
-        onBlur={() => setPeek(false)}>
+        onClick={() => { setPinned((p) => !p); setPeek(false); }}>
         {icon}<span>{label}</span>
       </button>
       <span id={id} ref={detailRef} className="df-bubble__detail" role="group" aria-label={`${label}: details`}>{detail}</span>

@@ -25,6 +25,20 @@ describe("createScene pause and resume", () => {
     expect(notStarted.play).toHaveBeenCalled();
     expect(finishedSet.play).not.toHaveBeenCalled();
   });
+
+  // Phase 4D (BL-1): a completed zero-duration tween reports progress() 0 but totalProgress() 1. Playing it restarts it, which put
+  // the home headline back at its hidden start state after scrolling down and up again.
+  it("leaves a completed zero-duration tween alone (progress 0, totalProgress 1)", () => {
+    const done = { ...tween(0), totalProgress: () => 1 };
+    const pending = { ...tween(0), totalProgress: () => 0 };
+    const kit = { gsap: { context: (fn: (s: unknown) => void) => { const ctx = { data: [done, pending], revert: vi.fn() }; fn(ctx); return ctx; } }, ScrollTrigger: { getAll: () => [] } } as unknown as GsapKit;
+    const scene = createScene(kit, () => {}, null);
+    scene.pause(); scene.resume();
+    expect(done.pause).not.toHaveBeenCalled();
+    expect(done.play).not.toHaveBeenCalled();
+    expect(pending.pause).toHaveBeenCalled();
+    expect(pending.play).toHaveBeenCalled();
+  });
 });
 
 describe("PipelineNode transforms", () => {

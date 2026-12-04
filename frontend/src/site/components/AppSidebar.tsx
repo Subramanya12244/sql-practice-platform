@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { NavLink } from "react-router-dom";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { NAV_GROUPS, activeGroup } from "../lib/navigation";
+import { NAV_GROUPS, activeGroup, activeItem } from "../lib/navigation";
+import { nextRovingIndex } from "../lib/navFocus";
 import { Icon } from "./Icon";
 import { chamferClass } from "./ledger";
 import { useDisclosureMotion } from "./nav/useDisclosureMotion";
@@ -16,14 +17,19 @@ const COLLAPSE_KEY = "df.sidebar.collapsed";
  * Groups are disclosure sections. Groups are disclosure sections; the group that holds the
  * current page starts open. That is derived from the URL only, so the prerendered HTML and
  * the first client render match. The collapsed (icon-only) preference is read after hydration.
+ *
+ * Keyboard: after hydration the list is one tab stop (roving tabindex) and Arrow Up/Down, Home and End move between the
+ * visible rows; Tab leaves the list. Before hydration every row is tabbable, as plain links are.
  */
 export function AppSidebar({ pathname }: { pathname: string }) {
   const current = activeGroup(pathname);
+  const here = activeItem(pathname);
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(current ? [current] : []));
   // Phase 4B (home): on "/" the rail starts collapsed because the landing page is full-bleed. A stored choice wins everywhere, and the
   // toggle still expands it. `pathname` is known on the server, so the prerendered HTML and the first client render agree.
   const [choice, setChoice] = useState<boolean | null>(null);
   const collapsed = choice ?? pathname === "/";
+  const [rove, setRove] = useState<string | null>(null);
 
   useEffect(() => {
     try { const v = localStorage.getItem(COLLAPSE_KEY); if (v === "1" || v === "0") setChoice(v === "1"); } catch { /* storage unavailable */ }
@@ -50,8 +56,36 @@ export function AppSidebar({ pathname }: { pathname: string }) {
     });
   };
 
+  // ── Roving focus ────────────────────────────────────────────────────────
+  const asideRef = useRef<HTMLElement>(null);
+  const rows = (): HTMLElement[] => Array.from(asideRef.current?.querySelectorAll<HTMLElement>("[data-nav-row]") ?? []).filter((el) => !el.closest("[hidden]"));
+  const hereTo = here?.item.to;
+  useEffect(() => { setRove(hereTo ? `l:${hereTo}` : current ? `g:${current}` : "g:home"); }, [hereTo, current]);
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const list = rows();
+    const at = list.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    const to = nextRovingIndex(at, list.length, e.key);
+    if (to === null) return;
+    e.preventDefault();
+    const el = list[to];
+    el?.focus();
+    setRove(el?.dataset.navKey ?? null);
+  };
+  // The roving stop must always be a row that is on screen: a collapsed group hides its links.
+  const stopValid = (key: string | null) => key !== null && (key.startsWith("g:") || key === "c:toggle" || NAV_GROUPS.some((g) => !collapsed && openGroups.has(g.id) && g.items!.some((n) => `l:${n.to}` === key)));
+  const stop = stopValid(rove) ? rove : `g:${current ?? "home"}`;
+  const tab = (key: string): { tabIndex?: number; "data-nav-key": string; onFocus: () => void } => ({
+    "data-nav-key": key,
+    tabIndex: rove === null ? undefined : key === stop ? 0 : -1,
+    onFocus: () => setRove(key),
+  });
+
   return (
     <aside
+      ref={asideRef}
+      onKeyDown={onKeyDown}
       className={`sticky top-16 hidden h-[calc(100vh-4rem)] shrink-0 flex-col border-r border-surface-border bg-surface transition-[width] duration-base ease-out lg:flex ${collapsed ? "w-16" : "w-60"}`}
       aria-label="Sidebar"
     >
@@ -70,6 +104,8 @@ export function AppSidebar({ pathname }: { pathname: string }) {
                   data-active={isActive ? "true" : "false"}
                   aria-expanded={isOpen}
                   aria-controls={listId}
+                  data-nav-row=""
+                  {...tab(`g:${g.id}`)}
                   title={collapsed ? g.label : undefined}
                   onClick={(e) => (collapsed ? (toggleCollapsed(), setOpenGroups((s) => new Set(s).add(g.id))) : toggleGroup(g.id, e.currentTarget.parentElement?.querySelector<HTMLElement>("[data-group-list]") ?? null))}
                   className={`nav-group-num group flex min-h-[40px] w-full items-center gap-2 ${collapsed ? "px-2" : "pl-9 pr-2"} text-sm transition-colors duration-fast ${isActive ? "font-bold text-ink" : "font-medium text-ink-muted hover:bg-hover/5 hover:text-ink"} ${collapsed ? "justify-center" : ""}`}
@@ -84,6 +120,8 @@ export function AppSidebar({ pathname }: { pathname: string }) {
                         to={n.to}
                         end
                         title={n.desc}
+                        data-nav-row=""
+                        {...tab(`l:${n.to}`)}
                         className={({ isActive: here }) =>
                           `-ml-px block border-l-2 px-3 py-1.5 text-sm transition-colors duration-fast ${here ? `${chamferClass("tl", "sm")} border-ink font-bold text-ink` : "border-transparent text-ink-muted hover:bg-hover/5 hover:text-ink"}`
                         }
@@ -102,6 +140,8 @@ export function AppSidebar({ pathname }: { pathname: string }) {
         <button
           type="button"
           onClick={toggleCollapsed}
+          data-nav-row=""
+          {...tab("c:toggle")}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className={`flex min-h-[40px] w-full items-center gap-2.5 px-2.5 font-mono text-xs text-ink-faint transition-colors duration-fast hover:bg-hover/5 hover:text-ink ${collapsed ? "justify-center" : ""}`}

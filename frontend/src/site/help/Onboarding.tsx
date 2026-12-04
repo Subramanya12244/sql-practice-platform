@@ -60,6 +60,16 @@ export default function Onboarding({ onSkip, onDone }: { onSkip: () => void; onD
   const s = screens[i];
   const last = i === screens.length - 1;
 
+  // The card takes focus when it appears and nothing "opened" it, so on dismissal focus would drop to <body> (a keyboard user loses
+  // their place). Give it back to whatever had it, else to the page's main region. Does nothing if focus already went elsewhere.
+  useEffect(() => {
+    const before = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    return () => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const target = before?.isConnected ? before : document.querySelector<HTMLElement>("main");
+      target?.focus?.({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => { card.current?.focus({ preventScroll: true }); }, [i]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && card.current?.contains(document.activeElement)) { e.preventDefault(); onSkip(); } };
