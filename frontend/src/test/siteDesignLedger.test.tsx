@@ -162,10 +162,12 @@ describe("ChamferBox and chamferClass", () => {
 });
 
 describe("ui.tsx variants (Button, Card, Badge, ProgressBar) follow the ledger rules", () => {
-  it("the primary button is bone on charcoal (bg-ink text-surface), never ember, with no glow", () => {
+  it("the primary button is the call-to-action colour (bg-cta text-on-cta: bone on charcoal until a Studio theme sets its primary), never ember, with no glow", () => {
+    // Changed on purpose (Theme Studio): the primary button reads --color-cta so a learner's primary colour reaches it. The default token
+    // is the ink colour, so with default prefs the button is unchanged.
     const c = buttonClass("primary");
-    expect(c).toContain("bg-ink");
-    expect(c).toContain("text-surface");
+    expect(c).toContain("bg-cta");
+    expect(c).toContain("text-on-cta");
     expect(c).not.toMatch(/bg-accent|shadow-glow/);
     expect(c).toContain("chamfer");
     expect(c).not.toContain("rounded-xl");

@@ -26,3 +26,10 @@ export const STAGGER = { stepMs: 30, maxItems: 6 } as const;
 
 /** The longest a staggered list can take to finish: its last delay plus one item's duration. */
 export const staggerSettleMs = MOTION.enter + STAGGER.stepMs * (STAGGER.maxItems - 1);
+
+/**
+ * Speed (Motion Studio). The numbers above are the Normal speed. `--motion-scale` on <html> (Slow 1.6, Normal 1, Fast 0.65)
+ * multiplies every CSS duration (`--motion-*` and the Tailwind `duration-*` classes read it: styles/tokens.css); JavaScript
+ * animations multiply by `dur()` from `lib/motion-studio` (0 when motion is reduced) or `sec()`/`secMs()` for GSAP. Never
+ * write a literal duration in a component: take one of these and scale it.
+ */

@@ -1,0 +1,92 @@
+/*
+ * Studio tokens (Theme Studio and Motion Studio). Imported by site.css.
+ *
+ * site.css holds the forged-ledger colours (charcoal and bone, paper) and the shape and rule tokens. This file adds only the
+ * names the Studios need on top of them, each with a value that reproduces what the site already renders, so with the default
+ * preferences nothing changes. A saved theme overrides these through ONE style element (#df-theme-vars, lib/theme/apply.ts).
+ *
+ *  - Colours are "R G B" triples (so `rgb(var(--x) / 0.5)` and Tailwind `bg-x/50` work).
+ *  - Shape tokens (radius, chamfer, rules) are NOT here and are never themed: the ledger's cut corner is the shape language.
+ *  - Components read tokens (Tailwind classes or var()), never literals.
+ */
+
+:root,
+html.light {
+  /* The action fill (Button primary): the ink colour on the page colour, exactly the ledger's bone-on-charcoal / charcoal-on-bone.
+     A saved theme replaces it with its own primary colour. Not ember: ember means "earned or changed". */
+  --color-cta: var(--color-ink);
+  --color-on-cta: var(--color-surface);
+  --color-primary: var(--color-cta);
+  /* Focus is the 2 px ink ring set in site.css; this names it for the Studio controls. */
+  --color-focus: var(--color-ink);
+  /* A selected row or option: steel at a low alpha (ember is not selection). */
+  --color-selected: var(--color-steel);
+  /* Code (the Studio previews and the editor fallback): the same values as the Monaco forge-light palette (lib/monacoTheme.ts). */
+  --color-code-bg: 252 250 245;
+  --color-code-fg: 28 25 22;
+  --color-code-keyword: 62 88 104;
+  --color-code-string: 146 78 8;
+  --color-code-number: 24 108 60;
+  --color-code-comment: 82 76 66;
+  --shadow-overlay: var(--shadow-soft);
+}
+
+html.dark {
+  --color-code-bg: 17 16 15;
+  --color-code-fg: 238 232 220;
+  --color-code-keyword: 132 156 172;
+  --color-code-string: 228 178 76;
+  --color-code-number: 112 196 142;
+  --color-code-comment: 176 168 154;
+}
+
+:root {
+  /* Type. The defaults are the self-hosted faces with their size-adjusted fallbacks (styles/fonts.css), so the default page loads
+     nothing new. The Studio swaps the three families, the weights, the scale and the code size, and every choice is a self-hosted
+     or system face (no request to a font host). */
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+  --font-code: var(--font-mono);
+  /* Root size multiplier (html font-size = 100% x scale). 1 is the browser default. */
+  --font-scale: 1;
+  /* Editor font size in the Studio previews. */
+  --code-size: 14px;
+
+  /* Motion Studio sets this on <html> (slow 1.6, normal 1, fast 0.65). The --motion-* durations in site.css and the Tailwind
+     duration-* classes multiply by it. */
+  --motion-scale: 1;
+}
+
+html { font-size: calc(100% * var(--font-scale, 1)); }
+
+/* Range slider (components/studio/Slider). Square, flat: the ledger has no pills. The filled part is --df-range-pct. */
+.df-range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+.df-range:disabled { cursor: not-allowed; opacity: 0.5; }
+.df-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(to right, rgb(var(--color-ink)) var(--df-range-pct, 0%), rgb(var(--color-surface-soft)) var(--df-range-pct, 0%));
+}
+.df-range::-moz-range-track { height: 6px; background: rgb(var(--color-surface-soft)); }
+.df-range::-moz-range-progress { height: 6px; background: rgb(var(--color-ink)); }
+.df-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -6px;
+  height: 18px;
+  width: 10px;
+  border: 2px solid rgb(var(--color-surface));
+  background: rgb(var(--color-ink));
+}
+.df-range::-moz-range-thumb {
+  height: 14px;
+  width: 6px;
+  border: 2px solid rgb(var(--color-surface));
+  border-radius: 0;
+  background: rgb(var(--color-ink));
+}

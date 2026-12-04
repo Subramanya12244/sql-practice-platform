@@ -9,7 +9,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { BRAND_COLORS, MARK_PATH, WORDMARK, lockupMetrics } from "../src/brandGeometry.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-// DF_DIST lets parallel builds (several agents) write to private directories; default is unchanged.
+// DF_DIST lets a private or parallel build write to its own directory (never the deployed dist-site); the default is unchanged.
 const distName = process.env.DF_DIST || "dist-site";
 const out = join(root, distName);
 const ssrOut = join(root, `${distName}-server`);

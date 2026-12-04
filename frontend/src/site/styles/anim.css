@@ -4,14 +4,16 @@
  *
  * Rules: transform and opacity only; nothing loops; every state is readable without JavaScript (server HTML is the final
  * layout); hover effects are gated by (hover: hover) so touch never sticks; focus-visible gets the same state as hover.
- * Reduced motion (system setting OR the in-app switch, which sets <html data-df-motion="reduce">) removes movement; the
- * information stays.
+ * Reduced motion (system setting OR the Reduced Motion profile, which sets <html data-df-motion="reduce">) removes movement; the
+ * information stays. Motion Studio: every duration here is multiplied by --motion-scale (set on <html>: Slow 1.6, Normal 1,
+ * Fast 0.65), and each effect has an on/off attribute on <html> (data-df-fx-hover, data-df-fx-scroll-reveal, ...) that this file
+ * honours for the rules it holds.
  */
 :root {
-  --cine-settle: 320ms;
-  --cine-reveal: 600ms;
-  --cine-scene: 900ms;
-  --cine-hero: 1200ms;
+  --cine-settle: calc(320ms * var(--motion-scale, 1));
+  --cine-reveal: calc(600ms * var(--motion-scale, 1));
+  --cine-scene: calc(900ms * var(--motion-scale, 1));
+  --cine-hero: calc(1200ms * var(--motion-scale, 1));
   --cine-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
   --cine-ease-in-out: cubic-bezier(0.455, 0.03, 0.515, 0.955);
   --df-persp: 900px;
@@ -139,6 +141,13 @@ a.df-sticker:active, button.df-sticker:active { transform: rotate(0deg) scale(0.
 :root[data-df-motion="reduce"] :is(.df-bubble__btn:hover, .df-bubble__btn:focus-visible) { transform: none !important; }
 :root[data-df-motion="reduce"] :is(a.df-sticker:hover, button.df-sticker:hover, a.df-sticker:focus-visible, button.df-sticker:focus-visible) { transform: rotate(var(--df-rot)) !important; }
 :root[data-df-motion="reduce"] :is(.df-pnode:hover .df-pnode__lift, .df-pnode:focus-visible .df-pnode__lift) { transform: none !important; }
+
+/* ── Motion Studio: hover animations off ─────────────────────────────────────────────────────────────────────────────────
+ * The "hover animations" switch removes DECORATIVE hover and focus movement (lift, scale, rotate); colour,
+ * border and focus ring changes stay, so state is still visible. The Tailwind catch-all covers utility-driven lifts anywhere on the
+ * page (hover:-translate-y-*, hover:scale-*, group-hover:...) without editing each component. */
+html[data-df-fx-hover="off"] :is([class*="hover:-translate-"], [class*="hover:translate-"], [class*="hover:scale-"], [class*="hover:rotate-"]):hover { transform: none !important; }
+html[data-df-fx-hover="off"] .group:hover :is([class*="group-hover:-translate-"], [class*="group-hover:translate-"], [class*="group-hover:scale-"], [class*="group-hover:rotate-"]) { transform: none !important; }
 
 @media print {
   .df-bubble[data-enhanced="true"] .df-bubble__detail { position: static; opacity: 1; visibility: visible; transform: none; }

@@ -5,8 +5,8 @@
  *   useGsapContext(root, ({ gsap, ScrollTrigger }) => { gsap.from(".card", { opacity: 0, y: 24 }); ... }, []);
  *
  * What it guarantees:
- *  - Nothing runs until after mount, and only when `useReducedMotionGate().canAnimate` (so the server HTML and first render are
- *    the final static layout, and reduced-motion visitors never download GSAP).
+ *  - Nothing runs until after mount, and only when `useReducedMotionGate().canAnimate` and the scene's Motion Studio effect is on
+ *    (so the server HTML and first render are the final static layout, and reduced-motion visitors never download GSAP).
  *  - On unmount, when a dependency changes, or when motion is switched off: `ctx.revert()` (every tween and timeline created
  *    inside is killed and inline styles go back to the static state) and every ScrollTrigger whose trigger lives inside the
  *    scope is killed.
@@ -17,6 +17,7 @@
 import { useEffect, useRef, type DependencyList, type RefObject } from "react";
 import { loadGsap, type GsapCore, type GsapKit } from "./gsapLoader";
 import { useReducedMotionGate, type MotionGate } from "./motionGate";
+import type { MotionEffectKey } from "../motion-studio/types";
 import { useInViewActive } from "./visibility";
 
 type Ctx = ReturnType<GsapCore["context"]>;
@@ -77,6 +78,12 @@ export type GsapContextOptions = {
   enabled?: boolean;
   /** Pause free-running tweens while off screen, tab hidden or heavy work. Default true. */
   pauseWhenInactive?: boolean;
+  /**
+   * The Motion Studio switch this scene belongs to. The scene only runs while that effect is on (and motion is not reduced).
+   * Default "scrollStory" (scrubbed and pinned scenes); a plain scroll-in reveal passes "scrollReveal". `false` opts out
+   * (a scene that must run whenever motion is allowed at all). The scene is rebuilt when the effect or the speed changes.
+   */
+  effect?: MotionEffectKey | false;
 };
 
 /** See the file comment. `deps` re-creates the scene when they change (like useEffect deps). Returns the gate. */
@@ -87,16 +94,19 @@ export function useGsapContext(
   options: GsapContextOptions = {},
 ): MotionGate {
   const gate = useReducedMotionGate();
-  const { enabled = true, pauseWhenInactive = true } = options;
+  const { enabled = true, pauseWhenInactive = true, effect = "scrollStory" } = options;
   const setupRef = useRef(setup);
   setupRef.current = setup;
   const sceneRef = useRef<Scene | null>(null);
   const active = useInViewActive(scope, { rootMargin: "100px 0px" });
   const activeRef = useRef(active);
   activeRef.current = active;
+  const speedRef = useRef(gate.speedScale);
+  speedRef.current = gate.speedScale;
   const pauseRef = useRef(pauseWhenInactive);
   pauseRef.current = pauseWhenInactive;
-  const run = enabled && gate.canAnimate;
+  const effectOn = effect === false ? true : gate.fx[effect];
+  const run = enabled && gate.canAnimate && effectOn;
 
   useEffect(() => {
     if (!run) return;
@@ -104,6 +114,9 @@ export function useGsapContext(
     let scene: Scene | null = null;
     void loadGsap().then((kit) => {
       if (cancelled || !kit) return;
+      // Motion Studio speed for time-based tweens: one global time scale (Slow 1.6 -> 1/1.6), set before the scene is built. Scrubbed
+      // tweens follow the scroll position, not the clock, so they are not affected. Normal speed sets 1, which is GSAP's default.
+      (kit.gsap as unknown as { globalTimeline?: { timeScale?: (v: number) => unknown } }).globalTimeline?.timeScale?.(1 / (speedRef.current || 1));
       scene = createScene(kit, (k, c) => setupRef.current(k, c), scope.current);
       sceneRef.current = scene;
       if (pauseRef.current && !activeRef.current) scene.pause();
@@ -115,7 +128,7 @@ export function useGsapContext(
     };
     // `deps` is the caller's own list; scope is a stable ref object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run, scope, ...deps]);
+  }, [run, scope, gate.speedScale, ...deps]);
 
   useEffect(() => {
     const scene = sceneRef.current;

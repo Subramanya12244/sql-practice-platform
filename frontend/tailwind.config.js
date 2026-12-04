@@ -64,6 +64,20 @@ export default {
           3: "rgb(var(--heat-3, 255 111 49) / <alpha-value>)",
           4: "rgb(var(--heat-4, 255 190 120) / <alpha-value>)",
         },
+        // Studio tokens (styles/tokens.css): the action fill, selection, the code palette. Defaults reproduce the ledger look; a saved theme overrides them.
+        cta: "rgb(var(--color-cta, 28 25 22) / <alpha-value>)",
+        "on-cta": "rgb(var(--color-on-cta, 246 242 234) / <alpha-value>)",
+        primary: "rgb(var(--color-primary, 28 25 22) / <alpha-value>)",
+        focus: "rgb(var(--color-focus, 28 25 22) / <alpha-value>)",
+        selected: "rgb(var(--color-selected, 62 88 104) / <alpha-value>)",
+        code: {
+          bg: "rgb(var(--color-code-bg, 17 16 15) / <alpha-value>)",
+          fg: "rgb(var(--color-code-fg, 238 232 220) / <alpha-value>)",
+          keyword: "rgb(var(--color-code-keyword, 132 156 172) / <alpha-value>)",
+          string: "rgb(var(--color-code-string, 228 178 76) / <alpha-value>)",
+          number: "rgb(var(--color-code-number, 112 196 142) / <alpha-value>)",
+          comment: "rgb(var(--color-code-comment, 176 168 154) / <alpha-value>)",
+        },
         // The logo mark (see BrandMark.tsx). One-line revert to the old blue mark is in site.css.
         mark: {
           DEFAULT: "rgb(var(--color-mark, var(--color-brand)) / <alpha-value>)",
@@ -72,11 +86,12 @@ export default {
       },
       fontFamily: {
         // Self-hosted on the public site (src/site/styles/fonts.css). The "... Fallback" faces are size-adjusted local fonts, so the swap moves nothing.
-        sans: ['"Inter"', '"Inter Fallback"', "system-ui", "-apple-system", "sans-serif"],
-        mono: ['"JetBrains Mono"', '"JetBrains Mono Fallback"', "ui-monospace", "SFMono-Regular", "monospace"],
+        // Each reads the Studio variable (styles/tokens.css) and falls back to the same stack, so the local workspace, which never loads site.css, is unchanged.
+        sans: ['var(--font-body, "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif)'],
+        mono: ['var(--font-code, "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, monospace)'],
         // font-display stays the UI heading face (Inter, bold card and section titles). The serif is font-serif, and text-display / text-h1 pick it up in site.css.
-        display: ['"Inter"', '"Inter Fallback"', "system-ui", "sans-serif"],
-        serif: ['"Instrument Serif"', '"Instrument Serif Fallback"', "Georgia", "serif"],
+        display: ['var(--font-body, "Inter", "Inter Fallback", system-ui, sans-serif)'],
+        serif: ['var(--font-heading, "Instrument Serif", "Instrument Serif Fallback", Georgia, serif)'],
       },
       // Type scale: one place for size, leading, tracking and weight. Use text-display, text-h1 ... text-label instead of ad-hoc sizes.
       fontSize: {
@@ -93,6 +108,7 @@ export default {
         panel: "var(--shadow-panel)",
         soft: "var(--shadow-soft)",
         glow: "var(--shadow-glow)",
+        overlay: "var(--shadow-overlay, var(--shadow-soft))",
       },
       // Radii read CSS variables. site.css sets every one to 0 to 2 px (Phase 4B: the chamfer, not the curve, is the shape language);
       // the fallbacks are Tailwind's own sizes, so the local workspace, which never loads site.css, keeps its look.
@@ -110,11 +126,11 @@ export default {
       },
       // Motion system (src/site/lib/motion.ts holds the same numbers; a test keeps them equal). Keep animations to transform/opacity.
       transitionDuration: {
-        instant: "100ms", // press feedback
-        fast: "140ms", // hover and focus colour, small toggles
-        base: "180ms", // card lift, dropdowns, accordions, tab indicator
-        enter: "220ms", // content arriving: lists, reveals, modals
-        slow: "280ms", // progress fills, complex visual changes
+        instant: "var(--motion-instant, 100ms)", // press feedback
+        fast: "var(--motion-fast, 140ms)", // hover and focus colour, small toggles
+        base: "var(--motion-base, 180ms)", // card lift, dropdowns, accordions, tab indicator
+        enter: "var(--motion-enter, 220ms)", // content arriving: lists, reveals, modals
+        slow: "var(--motion-slow, 280ms)", // progress fills, complex visual changes
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.22, 1, 0.36, 1)", // decelerate: things arriving

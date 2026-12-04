@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isMotionReduced } from "../../lib/anim/motionGate";
+import { getMotionConfig } from "../../lib/motion-studio/config";
 import { useIsoLayoutEffect } from "./useIsoLayoutEffect";
 
 /**
@@ -33,7 +34,7 @@ export function usePresence(open: boolean, exitMs: number): { mounted: boolean; 
       if (isMotionReduced() || exitMs <= 0) setExiting(false);
       else {
         setExiting(true);
-        timer.current = window.setTimeout(() => setExiting(false), exitMs + 40);
+        timer.current = window.setTimeout(() => setExiting(false), getMotionConfig().dur(exitMs) + 40); // the CSS exit runs at the Studio speed too
       }
     }
     return () => { window.clearTimeout(timer.current); cancelAnimationFrame(frame.current); };

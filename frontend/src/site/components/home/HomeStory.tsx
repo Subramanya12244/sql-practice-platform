@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { SchemaEyebrow } from "../ledger";
 import { CINEMATIC_EASE, peekGsap, useGsapContext } from "../../lib/anim";
+import { useMotionConfig } from "../../lib/motion-studio/config";
 import { revealOnScroll } from "./scrollReveal";
 import { CountryChart, JoinDiagram, RawTape, RowStrips, TraceColumn } from "./StoryArt";
 import { DrawRule, HomeHead, useDrawState } from "./HomeParts";
@@ -41,6 +42,9 @@ export function HomeStory() {
     return () => { clearTimeout(timer); ro?.disconnect(); window.removeEventListener("scrollend", onEnd); };
   }, []);
 
+  // Two Motion Studio switches share this scene: "scroll reveal" (the copy comes in tied to the scroll position) and "scroll storytelling"
+  // (each composition plays once as it scrolls in). The scene runs while either is on and builds only the parts that are on.
+  const { fx } = useMotionConfig();
   useGsapContext(root, (kit, ctx) => {
     const { gsap } = kit;
     const el = root.current;
@@ -50,7 +54,8 @@ export function HomeStory() {
     el.querySelectorAll<HTMLElement>(".hm-step").forEach((step) => {
       const kind = step.dataset.kind as StoryKind;
       const copy = step.querySelector<HTMLElement>(".hm-step__copy");
-      if (copy) ctx.add(() => revealOnScroll(kit, copy, step, { y: 24 }));
+      if (copy && fx.scrollReveal) ctx.add(() => revealOnScroll(kit, copy, step, { y: 24 }));
+      if (!fx.scrollStory) return;
       if (kind === "rows") {
         timeline(step).from(q(step, '[data-s="line"]'), { opacity: 0, x: -16, duration: 0.4, stagger: 0.09 });
       } else if (kind === "query") {
@@ -81,7 +86,7 @@ export function HomeStory() {
           .from(q(step, ".hm-chart__v, .hm-chart__k"), { opacity: 0, duration: 0.4, stagger: 0.05 }, "<0.3");
       }
     });
-  }, [], { pauseWhenInactive: false }); // one-shot, scroll-triggered timelines: nothing free-running to pause
+  }, [fx.scrollReveal, fx.scrollStory], { effect: false, enabled: fx.scrollReveal || fx.scrollStory, pauseWhenInactive: false }); // one-shot, scroll-triggered timelines: nothing free-running to pause
 
   return (
     <section ref={root} aria-labelledby="home-story" className="hm-section hm-story">

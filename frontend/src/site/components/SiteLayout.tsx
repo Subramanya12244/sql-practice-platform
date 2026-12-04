@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, Github, LogOut, Menu, Moon, Search, Settings, Shield, Sun, UserRound, X } from "lucide-react";
+import { Bell, ChevronDown, Github, LogOut, Menu, Moon, Palette, Search, Settings, Shield, Sun, UserRound, X } from "lucide-react";
 import { BrandLogo } from "../../components/BrandMark";
 import { BRAND } from "../../brand";
-import { NAV_GROUPS, activeGroup, breadcrumbFor } from "../lib/navigation";
+import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup, breadcrumbFor } from "../lib/navigation";
 import { AppSidebar } from "./AppSidebar";
 import { prefersReducedMotion } from "./Motion";
 import { SearchDialog } from "./SearchDialog";
@@ -65,7 +65,14 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
  * rendered and CSS (`dark:`) picks one; markup is identical on server and client.
  */
 function ThemeButton() {
-  const { resolved, setPreference } = useTheme();
+  const { resolved, setPreference, isOriginal, themeName } = useTheme();
+  // A saved Theme Studio theme brings its own light or dark, so a quick flip would do nothing: open the Studio instead.
+  if (!isOriginal) {
+    return (
+      <Link to="/settings/theme" aria-label={`Theme: ${themeName}. Open Theme Studio`} title={`Theme: ${themeName}. Open Theme Studio`}
+        className="p-2 text-ink-muted transition-colors duration-fast hover:bg-hover/5 hover:text-ink"><Palette className="h-4 w-4" aria-hidden /></Link>
+    );
+  }
   const toggle = () => {
     const root = document.documentElement;
     if (!prefersReducedMotion()) {
@@ -271,6 +278,7 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
               <div data-flip className="mt-2 flex items-center justify-between gap-2 border-t border-surface-border pt-3">
                 {account}
                 <span className="flex items-center gap-1">
+                  {APPEARANCE_LINKS.map((a) => <NavLink key={a.id} to={a.to} onClick={() => setOpen(false)} className="px-2 py-2.5 font-mono text-xs text-ink-muted hover:bg-hover/5 hover:text-ink">{a.label}</NavLink>)}
                   <NavLink to="/settings" onClick={() => setOpen(false)} aria-label="Settings" className="p-2.5 text-ink-muted hover:bg-hover/5"><Settings className="h-4 w-4" /></NavLink>
                   <ThemeButton />
                 </span>

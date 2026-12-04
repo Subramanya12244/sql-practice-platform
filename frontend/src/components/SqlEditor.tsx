@@ -18,6 +18,7 @@ import type { ResultTarget, RunScope, TableSchema } from "../types";
 import { useMonacoLoad } from "../site/lib/monacoLoad";
 import { EditorFallback, EditorLoading } from "../site/components/EditorFallback";
 import { FORGE_EDITOR_OPTIONS, remeasureWhenFontsReady } from "../site/lib/monacoTheme";
+import { remeasureWhenReady, useEditorAppearance } from "../site/lib/theme/useTheme";
 import { buttonClass } from "../site/components/ui";
 
 const SQL_KEYWORDS = [
@@ -146,10 +147,22 @@ export function SqlEditor({
   const monacoLoad = useMonacoLoad();
   const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const themeName = theme === "dark" ? themes?.dark ?? "vs-dark" : themes?.light ?? "vs";
+  // Public site (`themes` given): the editor follows the Theme Studio colours and code font (the forge themes while nothing is customised).
+  // The local app keeps vs / vs-dark.
+  const appearance = useEditorAppearance();
+  const themeName = themes ? appearance.theme.name : theme === "dark" ? "vs-dark" : "vs";
+  // The wrapper applies `theme` before a newly generated theme exists, so give it the first name and switch in the effect below.
+  const firstThemeName = useRef(themeName).current;
+  const studioFont = themes ? appearance : null;
   useEffect(() => {
-    monacoRef.current?.editor.setTheme(themeName);
-  }, [themeName]);
+    const m = monacoRef.current;
+    if (!m) return;
+    if (themes) appearance.theme.define(m);
+    m.editor.setTheme(themeName);
+  }, [themeName, themes, appearance.theme]);
+  const codeFamily = studioFont?.fontFamily;
+  const codeWeight = studioFont?.fontWeight;
+  useEffect(() => remeasureWhenReady(monacoRef.current, { theme: appearance.theme, fontFamily: codeFamily, fontWeight: codeWeight }), [codeFamily, codeWeight, appearance.theme]);
 
   const getSelectionSql = useCallback(() => {
     const box = fallbackRef.current;
@@ -275,6 +288,7 @@ export function SqlEditor({
     );
     registerCompletions();
     if (themes) remeasureWhenFontsReady(monaco as unknown as typeof import("monaco-editor"));
+    if (studioFont) remeasureWhenReady(monaco, studioFont);
   };
 
   useEffect(() => {
@@ -455,8 +469,8 @@ export function SqlEditor({
         <Editor
           height="100%"
           defaultLanguage="sql"
-          theme={themeName}
-          beforeMount={themes ? (m) => themes.define(m as unknown as typeof import("monaco-editor")) : undefined}
+          theme={firstThemeName}
+          beforeMount={themes ? (m) => { themes.define(m as unknown as typeof import("monaco-editor")); appearance.theme.define(m as unknown as typeof import("monaco-editor")); } : undefined}
           value={value}
           onChange={(v) => onChange(v ?? "")}
           onMount={handleMount}
@@ -492,6 +506,8 @@ export function SqlEditor({
             parameterHints: { enabled: false },
             // Site practice screens: the mono face and nothing that animates while typing. Last, so it wins over the keys above.
             ...(themes ? FORGE_EDITOR_OPTIONS : {}),
+            // A saved Studio theme (or font choice) sets the code font, weight and size; otherwise the editor is exactly as it was.
+            ...(studioFont?.fontFamily ? { fontFamily: studioFont.fontFamily, fontWeight: studioFont.fontWeight, fontSize: studioFont.fontSize ?? 14 } : {}),
           }}
         />
         )}

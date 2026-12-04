@@ -10,17 +10,18 @@ import { EASE, MOTION, STAGGER, staggerSettleMs } from "../site/lib/motion";
 
 const css = readFileSync(join(__dirname, "..", "site", "site.css"), "utf8");
 const ui = readFileSync(join(__dirname, "..", "site", "components", "ui.tsx"), "utf8");
-const ms = (v: unknown) => Number(String(v).replace("ms", ""));
+// Motion Studio: the CSS tokens are `calc(Nms * var(--motion-scale, 1))` and the Tailwind durations read those variables with the same fallback.
+const ms = (v: unknown) => Number(/(\d+)ms/.exec(String(v))![1]);
 
 describe("motion tokens agree everywhere", () => {
   it("Tailwind durations equal lib/motion", () => {
     const d = (tailwind.theme!.extend as { transitionDuration: Record<string, string> }).transitionDuration;
-    for (const k of Object.keys(MOTION) as (keyof typeof MOTION)[]) expect(ms(d[k]), k).toBe(MOTION[k]);
+    for (const k of Object.keys(MOTION) as (keyof typeof MOTION)[]) { expect(d[k], k).toMatch(new RegExp(`^var\\(--motion-${k}, \\d+ms\\)$`)); expect(ms(d[k]), k).toBe(MOTION[k]); }
     expect(Object.keys(d).sort()).toEqual(Object.keys(MOTION).sort());
   });
 
   it("site.css custom properties equal lib/motion", () => {
-    for (const [name, value] of Object.entries(MOTION)) expect(css, name).toContain(`--motion-${name}: ${value}ms;`);
+    for (const [name, value] of Object.entries(MOTION)) expect(css, name).toContain(`--motion-${name}: calc(${value}ms * var(--motion-scale, 1));`);
     expect(css).toContain(`--ease-out: ${EASE.out};`);
     expect(css).toContain(`--ease-in-out: ${EASE.inOut};`);
   });

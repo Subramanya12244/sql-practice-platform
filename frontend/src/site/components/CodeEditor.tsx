@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import Editor from "@monaco-editor/react";
-import { useTheme } from "../../contexts/ThemeContext";
-import { FORGE_EDITOR_OPTIONS, FORGE_THEMES, defineForgeThemes, remeasureWhenFontsReady } from "../lib/monacoTheme";
+import { FORGE_EDITOR_OPTIONS, remeasureWhenFontsReady } from "../lib/monacoTheme";
+import { remeasureWhenReady, useEditorAppearance } from "../lib/theme/useTheme";
 import { PY_BUILTINS, PY_KEYWORDS, PY_MODULES, pyLocalNames } from "../lib/workspace";
 import { useMonacoLoad } from "../lib/monacoLoad";
 import { EditorFallback, EditorLoading } from "./EditorFallback";
@@ -50,7 +50,9 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
   errorLine?: number | null;
   errorMessage?: string;
 }) {
-  const { resolved } = useTheme();
+  const appearance = useEditorAppearance();
+  // The wrapper applies `theme` on every change before a newly generated theme exists, so hand it the first name and switch in the effect below.
+  const firstTheme = useRef(appearance.theme.name).current;
   // Monaco comes from a CDN: wait for it with a time limit, then offer a plain textarea and a Retry instead of "Loading..." forever.
   const monacoLoad = useMonacoLoad();
   // Monaco keeps the command from mount time; read the latest handler through a ref.
@@ -65,6 +67,14 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
       ? [{ severity: m.monaco.MarkerSeverity.Error, message: errorMessage ?? "Error", startLineNumber: errorLine, startColumn: model.getLineFirstNonWhitespaceColumn(errorLine) || 1, endLineNumber: errorLine, endColumn: model.getLineMaxColumn(errorLine) }]
       : []);
   }, [errorLine, errorMessage]);
+  useEffect(() => {
+    const m = ed.current?.monaco;
+    if (!m) return;
+    appearance.theme.define(m);
+    m.editor.setTheme(appearance.theme.name);
+  }, [appearance.theme]);
+  const { fontFamily, fontWeight } = appearance;
+  useEffect(() => remeasureWhenReady(ed.current?.monaco, { theme: appearance.theme, fontFamily, fontWeight }), [fontFamily, fontWeight, appearance.theme]);
   if (monacoLoad.status !== "ready") {
     return (
       <div className="overflow-hidden border border-surface-border">
@@ -80,12 +90,13 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
         height={height}
         defaultLanguage={language}
         value={value}
-        theme={resolved === "dark" ? FORGE_THEMES.dark : FORGE_THEMES.light}
-        beforeMount={(m) => { defineForgeThemes(m); if (language === "python") registerPython(m); }}
+        theme={firstTheme}
+        beforeMount={(m) => { appearance.theme.define(m); if (language === "python") registerPython(m); }}
         onChange={(v) => onChange(v ?? "")}
         onMount={(editor, monaco) => {
           ed.current = { editor, monaco };
           remeasureWhenFontsReady(monaco);
+          remeasureWhenReady(monaco, appearance);
           editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.());
         }}
         options={{
@@ -103,6 +114,8 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
           bracketPairColorization: { enabled: true },
           matchBrackets: "always",
           ...FORGE_EDITOR_OPTIONS,
+          // A saved Studio theme (or font choice) sets the code font, weight and size; the default keeps the ledger editor exactly as it is.
+          ...(appearance.fontFamily ? { fontFamily: appearance.fontFamily, fontWeight: appearance.fontWeight, fontSize: appearance.fontSize ?? 13 } : {}),
         }}
       />
     </div>
