@@ -381,34 +381,6 @@ export function PythonExercisePage() {
               {(ex.time || ex.space) && <p className="mt-2 text-xs text-ink-muted">Expected complexity: {ex.time && <>time <code>{ex.time}</code></>}{ex.time && ex.space && ", "}{ex.space && <>space <code>{ex.space}</code></>}</p>}
             </section>
           )}
-          {history.length > 0 && (
-            <div className="text-sm">
-              <SchemaEyebrow>Execution history</SchemaEyebrow>
-              <ul className="mt-1 space-y-0.5">
-                {history.slice(0, 8).map((h, i) => (
-                  <li key={i} className="text-xs text-ink-muted">
-                    {h.code && (
-                      <button
-                        type="button"
-                        className="pq-link mr-1.5"
-                        onClick={() => {
-                          if (confirm("Replace solution.py with this version?")) {
-                            setRestoreCode({ name: "solution.py", content: h.code!, ts: Date.now() });
-                          }
-                        }}
-                      >
-                        Restore
-                      </button>
-                    )}
-                    <span className={h.ok ? "text-success" : "text-danger"}>
-                      {h.kind === "check" ? (h.ok ? <span className="inline-flex items-center gap-1"><Icon icon={Check} size="inline" />passed</span> : <span className="inline-flex items-center gap-1"><Icon icon={X} size="inline" />failed</span>) : h.ok ? "ran" : "error"}
-                    </span>{" "}
-                    · {new Date(h.at).toLocaleTimeString()} · {h.message.slice(0, 80)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </article>
 
         <div id="workspace" className="min-w-0 scroll-mt-20 space-y-4 lg:sticky lg:top-20 lg:self-start">
@@ -445,6 +417,36 @@ export function PythonExercisePage() {
             externalCode={restoreCode}
             height={600}
           />
+
+          {/* Below the editor, not above it: a Run adds a line here, and above the editor it pushed the editor down on stacked layouts. */}
+          {history.length > 0 && (
+            <div className="text-sm">
+              <SchemaEyebrow>Execution history</SchemaEyebrow>
+              <ul className="mt-1 space-y-0.5">
+                {history.slice(0, 8).map((h, i) => (
+                  <li key={i} className="text-xs text-ink-muted">
+                    {h.code && (
+                      <button
+                        type="button"
+                        className="pq-link mr-1.5"
+                        onClick={() => {
+                          if (confirm("Replace solution.py with this version?")) {
+                            setRestoreCode({ name: "solution.py", content: h.code!, ts: Date.now() });
+                          }
+                        }}
+                      >
+                        Restore
+                      </button>
+                    )}
+                    <span className={h.ok ? "text-success" : "text-danger"}>
+                      {h.kind === "check" ? (h.ok ? <span className="inline-flex items-center gap-1"><Icon icon={Check} size="inline" />passed</span> : <span className="inline-flex items-center gap-1"><Icon icon={X} size="inline" />failed</span>) : h.ok ? "ran" : "error"}
+                    </span>{" "}
+                    · {new Date(h.at).toLocaleTimeString()} · {h.message.slice(0, 80)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {mounted && lastCode && (
             <PyExplainBox code={lastCode} topic={ex.category || ex.title} prompt={ex.title} />

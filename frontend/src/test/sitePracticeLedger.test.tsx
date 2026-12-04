@@ -50,6 +50,21 @@ describe("ResultsPanel in the ledger register", () => {
     expect(screen.getByTestId("row-count")).toHaveTextContent("(3 rows)");
     expect(screen.getByText("#", { selector: "th" })).toBeInTheDocument(); // the index column keeps its exact header
   });
+  it("numeric columns are right aligned with tabular digits and text columns stay left (a column of figures reads down)", () => {
+    const nums = { ...tab, result: { ...result, rows: [[10, "a"], [20, null], [30, "c"]] } };
+    wrap(<ResultsPanel tabs={[nums]} activeTabId="1" onSelectTab={() => {}} onCloseTab={() => {}} />);
+    const th = (name: string) => screen.getByRole("columnheader", { name: new RegExp(name) });
+    expect(th("id")).toHaveClass("text-right");
+    expect(th("name")).not.toHaveClass("text-right");
+    expect(screen.getByText("20", { selector: "td" })).toHaveClass("text-right", "tabular-nums");
+    expect(screen.getByText("c", { selector: "td" })).not.toHaveClass("text-right");
+  });
+  it("a column of numeric strings (Postgres numeric) is right aligned too; a mixed column is not", () => {
+    const strs = { ...tab, result: { ...result, columns: ["price", "mix"], rows: [["18.00", "7"], ["9.5", "x"]] } };
+    wrap(<ResultsPanel tabs={[strs]} activeTabId="1" onSelectTab={() => {}} onCloseTab={() => {}} />);
+    expect(screen.getByRole("columnheader", { name: /price/ })).toHaveClass("text-right");
+    expect(screen.getByRole("columnheader", { name: /mix/ })).not.toHaveClass("text-right");
+  });
   it("an empty result says (0 rows)", () => {
     wrap(<ResultsPanel tabs={[]} activeTabId={null} onSelectTab={() => {}} onCloseTab={() => {}} />);
     expect(screen.getByTestId("row-count")).toHaveTextContent("(0 rows)");

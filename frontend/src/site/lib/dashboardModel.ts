@@ -111,3 +111,11 @@ export function projectActivity(projects: ProjectMeta[], tasks: { slug: string; 
   const notStarted = rows.filter((r) => r.status === "Not started").map((r) => r.meta).sort((a, b) => (LEVEL_RANK[a.level] ?? 0) - (LEVEL_RANK[b.level] ?? 0));
   return { current: rows.filter((r) => CURRENT.includes(r.status)), completed: rows.filter((r) => r.status === "Completed"), next: notStarted[0], total: rows.length };
 }
+
+/**
+ * What the Projects panel shows before the browser has read the learner's progress (the server render). The project total is
+ * known at build time, so only the completed count waits for the browser: the page no longer prints "0 of 0 completed".
+ */
+export function projectsBeforeMount(projects: ProjectMeta[], tasks: { slug: string }[]): ProjectActivity {
+  return { current: [], completed: [], total: projects.filter((m) => tasks.some((x) => x.slug === m.slug)).length };
+}

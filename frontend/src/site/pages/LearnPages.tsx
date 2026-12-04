@@ -25,7 +25,7 @@ import { dailyResume } from "../lib/dailyResume";
 import { useDaily, useMasteredIds } from "../lib/useDaily";
 import { dueRevisions } from "../lib/dailyProgress";
 import { skillRows } from "../lib/skills";
-import { dueStat, nextActions, projectActivity, revisionSummary } from "../lib/dashboardModel";
+import { dueStat, nextActions, projectActivity, projectsBeforeMount, revisionSummary } from "../lib/dashboardModel";
 import { buildNotebook } from "../lib/mistakes";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { getProjectProgress } from "../lib/projects";
@@ -297,7 +297,7 @@ function LearnDashboard() {
   // One "due" total for the reading, the action and the revision section.
   const revision = revisionSummary({ dueQuestions: due, dueCards, dueLessons, notebook });
   const dueCard = dueStat(revision);
-  const projects = useMemo(() => (mounted ? projectActivity(data.projects ?? [], data.projectTasks ?? [], getProjectProgress) : { current: [], completed: [], total: 0 }), [mounted, data.projects, data.projectTasks]);
+  const projects = useMemo(() => (mounted ? projectActivity(data.projects ?? [], data.projectTasks ?? [], getProjectProgress) : projectsBeforeMount(data.projects ?? [], data.projectTasks ?? [])), [mounted, data.projects, data.projectTasks]);
   const skills = useMemo(() => skillRows(dailyView.state, masteredIds, {
     sql: { label: "questions solved", value: sqlSolved, max: data.index.length },
     python: { label: "exercises passed", value: pyDone, max: pyTotal },

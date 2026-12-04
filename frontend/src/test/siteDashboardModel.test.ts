@@ -3,7 +3,7 @@ import { CURRICULUM, sequenceFor } from "../site/lib/daily";
 import type { DailyState } from "../site/lib/dailyProgress";
 import { dailyResume } from "../site/lib/dailyResume";
 import { SKILLS, lessonsOf, skillRows, skillStatus } from "../site/lib/skills";
-import { nextActions, projectActivity, revisionSummary } from "../site/lib/dashboardModel";
+import { nextActions, projectActivity, projectsBeforeMount, revisionSummary } from "../site/lib/dashboardModel";
 import type { NotebookRow } from "../site/lib/mistakes";
 import type { ProjectMeta } from "../site/lib/projects";
 
@@ -124,5 +124,11 @@ describe("project activity", () => {
     expect(a.completed.map((r) => r.meta.slug)).toEqual(["b"]);
     expect(a.next?.slug).toBe("c"); // "d" has no task list, so it is not counted
     expect(a.total).toBe(3);
+  });
+
+  it("before the browser has read progress the total is known and nothing is current or completed (no \"0 of 0\")", () => {
+    const a = projectsBeforeMount([meta("a", "Beginner"), meta("b", "Intermediate"), meta("c", "Advanced"), meta("d", "Beginner")], tasks);
+    expect(a).toEqual({ current: [], completed: [], total: 3 }); // "d" has no task list, the same rule as projectActivity
+    expect(a.total).toBe(projectActivity([meta("a", "Beginner"), meta("b", "Intermediate"), meta("c", "Advanced"), meta("d", "Beginner")], tasks, progress).total);
   });
 });

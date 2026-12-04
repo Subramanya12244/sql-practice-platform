@@ -1,28 +1,64 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-// Mermaid is large and only needed on project pages, so it is loaded on demand.
+/** An `R G B` token from the site's CSS variables as `#rrggbb` (mermaid derives its other colours from these). Falls back when the page has no tokens (the legacy app). */
+function token(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const parts = getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).map(Number);
+  if (parts.length < 3 || parts.some((n) => !Number.isFinite(n))) return fallback;
+  return `#${parts.slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
+const isDark = () => (typeof document === "undefined" ? true : !document.documentElement.classList.contains("light"));
+
+// Mermaid is large and only needed on project pages, so it is loaded on demand. Its colours follow the site's theme tokens (charcoal or paper), so the diagram is not a dark box on the paper theme.
 async function loadMermaid() {
   const { default: mermaid } = await import("mermaid");
+  const dark = isDark();
+  const raised = token("--color-surface-raised", dark ? "#191715" : "#fcfaf5");
+  const overlay = token("--color-surface-overlay", dark ? "#221f1c" : "#eee9de");
+  const edge = token("--color-ink-faint", dark ? "#9c9486" : "#645d52");
   mermaid.initialize({
     startOnLoad: false,
-    theme: "dark",
+    // "base" takes every colour from the variables below; the stock light theme paints entities lavender, which is not in the palette.
+    theme: "base",
     securityLevel: "strict",
     themeVariables: {
-      background: "#151b23",
-      primaryColor: "#1c242e",
-      primaryBorderColor: "#2a3544",
-      primaryTextColor: "#e6edf3",
-      lineColor: "#3ecf8e",
+      darkMode: dark,
+      background: raised,
+      mainBkg: raised,
+      primaryColor: overlay,
+      secondaryColor: overlay,
+      tertiaryColor: raised,
+      primaryBorderColor: edge,
+      nodeBorder: edge,
+      primaryTextColor: token("--color-ink", dark ? "#eee8dc" : "#1c1916"),
+      lineColor: token("--color-ink-muted", dark ? "#b0a89a" : "#524c42"),
+      attributeBackgroundColorOdd: raised,
+      attributeBackgroundColorEven: overlay,
     },
   });
   return mermaid;
+}
+
+/** Re-render when the learner switches theme: the class on <html> is the theme. */
+function useThemeKey(): string {
+  const [key, setKey] = useState(() => (isDark() ? "dark" : "light"));
+  useEffect(() => {
+    const sync = () => setKey(isDark() ? "dark" : "light");
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
+  return key;
 }
 
 export function ErDiagram({ source }: { source: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const rawId = useId();
-  const id = `er-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`;
+  const themeKey = useThemeKey();
+  const id = `er-${rawId.replace(/[^a-zA-Z0-9]/g, "")}-${themeKey}`;
 
   useEffect(() => {
     let cancelled = false;

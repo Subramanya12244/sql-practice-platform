@@ -486,7 +486,8 @@ export function PythonWorkspace({
     >
       {/* Top Workspace Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-3 py-2 text-xs">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {/* A fixed flex-basis and no inner wrap: whether the controls on the right wrap under this group no longer depends on the length of the status text, so a Run (which changes the text) cannot re-wrap the toolbar and shift the editor. */}
+        <div className="flex min-w-0 flex-[1_1_14rem] flex-nowrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
@@ -501,25 +502,25 @@ export function PythonWorkspace({
             <Folder className="h-4 w-4 text-ink-muted" />
             <span className="hidden sm:inline">Workspace</span>
           </span>
-          {lastMs !== null && <span className="font-mono tabular-nums text-ink-muted">{lastMs} ms</span>}
+          {lastMs !== null && <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-ink-muted">{lastMs} ms</span>}
           {busy ? (
-            <span className="inline-flex items-center gap-1 font-mono text-ink-muted">
+            <span className="inline-flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap font-mono text-ink-muted">
               <Loader2 className="h-3 w-3 animate-spin" />
               <span>{isPythonWarmed() ? "Running" : "Starting Python"}</span>
             </span>
           ) : runtimeStatus === "ready" ? (
-            <span className="inline-flex items-center gap-1.5 font-mono text-ink-muted"><span className="h-2 w-2 rounded-full bg-success" aria-hidden />Ready</span>
+            <span className="inline-flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap font-mono text-ink-muted"><span className="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden />Ready</span>
           ) : runtimeStatus === "failed" ? (
-            <span className="font-mono text-danger">Python did not start</span>
+            <span className="min-w-0 truncate font-mono text-danger">Python did not start</span>
           ) : runtimeStatus === "restarting" ? (
-            <span className="font-mono text-ink-muted">Restarting</span>
+            <span className="min-w-0 truncate font-mono text-ink-muted">Restarting</span>
           ) : (
-            <span className="font-mono text-ink-muted">Python 3.13</span>
+            <span className="min-w-0 truncate font-mono text-ink-muted">Python 3.13</span>
           )}
           <HelpTooltip id="pyodide" label="What is Pyodide and where does my code run?" />
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <div className="flex min-w-0 flex-none flex-wrap items-center gap-1.5">
           <IconButton label="Copy file code" onClick={copyCode} className="h-8 w-8">
             {copied ? <Check className="h-3.5 w-3.5 animate-pop text-success" /> : <Copy className="h-3.5 w-3.5" />}
           </IconButton>
