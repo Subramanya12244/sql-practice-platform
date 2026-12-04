@@ -32,6 +32,23 @@ function cellDisplay(value: unknown): string {
   return String(value);
 }
 
+const NUMERIC = /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/;
+/** A column is numeric when every non-null value is a number or a numeric string (Postgres returns numeric and bigint as text). */
+function numericColumns(columns: string[], rows: unknown[][]): boolean[] {
+  return columns.map((_, ci) => {
+    let seen = false;
+    for (const r of rows) {
+      const v = r[ci];
+      if (v === null || v === undefined) continue;
+      seen = true;
+      if (typeof v === "number" || typeof v === "bigint") continue;
+      if (typeof v === "string" && NUMERIC.test(v)) continue;
+      return false;
+    }
+    return seen;
+  });
+}
+
 function ResultBody({
   result,
   submitResult,
@@ -45,6 +62,8 @@ function ResultBody({
   const [copiedCell, setCopiedCell] = useState<string | null>(null);
   const [view, setView] = useState<ResultView>({ sortCol: null, dir: "asc", filter: "" });
   const rows = useMemo(() => (result?.success ? applyResultView(result.rows, view) : []), [result, view]);
+  // Numbers line up on the right (tabular digits), the usual way to read a column of figures; text stays left.
+  const numeric = useMemo(() => (result?.success ? numericColumns(result.columns, result.rows) : []), [result]);
 
   const csv = useMemo(() => {
     if (!result?.success || !result.columns.length) return "";
@@ -217,7 +236,7 @@ function ResultBody({
                     <th
                       key={`${col}-${ci}`}
                       aria-sort={view.sortCol === ci ? (view.dir === "asc" ? "ascending" : "descending") : "none"}
-                      className="border-b border-[color:var(--color-border-strong)] px-3 py-1.5 font-mono text-xs font-semibold text-ink"
+                      className={`border-b border-[color:var(--color-border-strong)] px-3 py-1.5 font-mono text-xs font-semibold text-ink ${numeric[ci] ? "text-right" : ""}`}
                     >
                       <button type="button" className="inline-flex items-center gap-1.5 hover:underline" onClick={() => setView((v) => nextSort(v, ci))} title={t.type ? `Sort by this column (${t.type})` : "Sort by this column"}>
                         {t.glyph && <span aria-hidden className="font-normal text-ink-faint">{t.glyph}</span>}
@@ -246,7 +265,7 @@ function ResultBody({
                           key={key}
                           className={`cursor-pointer border-b border-surface-border px-3 py-1 font-mono text-xs ${
                             isNull ? "text-ink-faint" : "text-ink"
-                          } ${copiedCell === key ? "bg-hover/10" : ""}`}
+                          } ${numeric[ci] ? "text-right tabular-nums" : ""} ${copiedCell === key ? "bg-hover/10" : ""}`}
                           title="Click to copy"
                           onClick={() => void copyCell(cell, key)}
                         >

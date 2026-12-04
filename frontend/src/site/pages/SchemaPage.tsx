@@ -42,7 +42,7 @@ export function SchemaPage() {
         {!mounted ? <Skeleton className="h-[560px]" /> : view === "interactive" ? (
           <Suspense fallback={<Skeleton className="h-[560px]" />}><SchemaFlow schema={schema} /></Suspense>
         ) : (
-          <div className="rounded-card border border-surface-border bg-[#151b23] p-4">
+          <div className="rounded-card border border-surface-border bg-surface-raised p-4">
             <Suspense fallback={<Skeleton className="h-[480px]" />}><ErDiagram source={erDiagramSource(schema)} /></Suspense>
           </div>
         )}
