@@ -48,6 +48,7 @@ mask_email('bob')  ->  None
 ## Hints
 
 - Use rpartition('@') to separate local part and domain.
+- Return `None` unless the value is a string containing an `@`. Split at the last `@` into local part and domain, return `None` again if either is empty, then build the result from the local part's first character, the mask text and the domain.
 - Check the type and that both parts are non-empty before formatting.
 
 ## Why it matters

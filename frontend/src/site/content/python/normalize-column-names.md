@@ -50,6 +50,7 @@ normalize_columns([])  ->  []
 ## Hints
 
 - `str.strip()` and `str.lower()` handle case and padding.
+- Process each name in order: strip and lowercase it, treat hyphens and dots like spaces, then split on whitespace and join the pieces with one underscore so runs collapse. Strip any leftover underscores from both ends. An empty input list gives an empty output list.
 - Replace `-` and `.` with spaces first, then `'_'.join(s.split())` collapses runs.
 
 ## Why it matters

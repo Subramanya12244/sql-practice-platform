@@ -45,7 +45,8 @@ missing_fields([{'id': 1, 'email': ''}, {'id': 2, 'email': 'a@b.c'}], ['email'])
 
 ## Hints
 
-- Check r.get(f) in (None, '').
+- Use `.get` so an absent field reads as `None`, then treat both `None` and the empty string as missing.
+- For each record, build the sorted list of required fields whose value is absent, `None` or an empty string. Add an entry keyed by the record's id only when that list is not empty.
 - Only add records whose missing list is non-empty.
 
 ## Why it matters

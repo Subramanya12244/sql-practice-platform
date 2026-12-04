@@ -47,6 +47,7 @@ validators={'price': positive}  records=[{'price':5},{'price':-1}]  ->  {1: ['pr
 ## Hints
 
 - Loop over sorted(validators) so messages come out ordered.
+- Number the records with `enumerate`. For each record, loop over the validator field names in sorted order, call each validator on `record.get(field)` inside a `try` that catches `ValueError`, and collect `'field: message'` strings. Add the record's index to the result only if it collected any.
 - Use str(e) to get the exception message.
 
 ## Why it matters

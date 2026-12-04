@@ -47,6 +47,7 @@ p = Peekable([1, 2]); p.peek()  ->  1; next(p)  ->  1; list(p)  ->  [2]
 ## Hints
 
 - Buffer at most one item.
+- Store `iter(iterable)` and one buffer slot that starts as the sentinel. `peek` fills the slot from `next()` only when it is empty, re-raising `StopIteration` unless a default was passed. `__next__` returns and clears the slot when it is full and otherwise pulls from the iterator, and `__bool__` can be built on `peek` with a default.
 - Use a private sentinel to tell 'nothing buffered' from a buffered None.
 
 ## Why it matters

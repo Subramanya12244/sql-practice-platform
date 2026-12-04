@@ -46,6 +46,7 @@ cast_rows([{'id': '1', 'amt': '2.5'}, {'id': 'x', 'amt': '1'}], {'id': int, 'amt
 ## Hints
 
 - Call the type as a function: int('5').
+- For each row, build the converted dict for every schema field inside one `try`, so the first missing field or failed conversion abandons the whole row. A row that succeeds goes into the good list, and a row that raises adds one to the bad count. Return both.
 - Catch KeyError, ValueError and TypeError for the whole row.
 
 ## Why it matters

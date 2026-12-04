@@ -50,6 +50,7 @@ page_params(3, 500, max_page_size=100)  ->  {"limit": 100, "offset": 200}
 ## Hints
 
 - A bare `*` in the signature makes every parameter after it keyword-only.
+- Validate first, raising `ValueError` when either `page` or `page_size` is below 1. Then cap the page size at the maximum to get the limit, and compute the offset from that limit and the page number.
 - Compute the offset from the capped limit, not from the requested page size.
 
 ## Why it matters

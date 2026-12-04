@@ -47,6 +47,7 @@ list of (sku, revenue).
 ## Hints
 
 - First aggregate revenue per sku into a dict.
+- Accumulate quantity times price per sku in a dict. Then take the first `k` entries under the ordering revenue descending, sku ascending (a heap helper or a plain sort both work), and round each revenue only when you build the output tuples.
 - A heap selection with key (-revenue, sku) handles both the ordering and the tie-break.
 
 ## Why it matters

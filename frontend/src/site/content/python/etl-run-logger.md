@@ -47,6 +47,7 @@ steps [('extract', lambda _: [1,2,3]), ('load', lambda rows: rows)]  ->  logs 's
 ## Hints
 
 - Call clock() before and after each step.
+- Start with an empty `data` value and loop over the steps. Read the clock, then call the step on that value inside `try/except Exception`. On failure log the ERROR line with the exception class name and give up with no result at once. On success read the clock again and log name, `len` of the result and the rounded elapsed time; after the last step hand back the final output.
 - Catch Exception, log, and return early.
 
 ## Why it matters

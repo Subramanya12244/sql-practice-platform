@@ -46,6 +46,7 @@ pages {None: ([1,2],'c1'), 'c1': ([2,3],None)}  ->  ([{'id':1},{'id':2},{'id':3}
 ## Hints
 
 - Keep a set of seen ids and a set of seen cursors.
+- Loop until a page ends the chain. Before each fetch, raise `RuntimeError` if the page count has already reached `max_pages`. After the fetch, append only the records whose id is not in the seen-id set. Then read `next_cursor`: `None` returns `(records, pages)`, a cursor you have already seen raises `RuntimeError`, and any other one is remembered for the next round.
 - Count pages before each call to enforce the limit.
 
 ## Why it matters

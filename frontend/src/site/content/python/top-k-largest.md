@@ -45,7 +45,8 @@ top_k([5, 1, 9, 3, 9], 2)  ->  [9, 9]
 
 ## Hints
 
-- `sorted(nums, reverse=True)[:k]` — guard k ≤ 0 first.
+- Sort the values in descending order, then cut the list down to its first `k` items; guard against `k <= 0` first.
+- Return an empty list when `k` is not positive. Otherwise order all the values from largest to smallest and keep the first `k`; if `k` is larger than the list, keeping the first `k` just gives every value.
 - Slicing past the end is safe and returns everything.
 
 ## Why it matters

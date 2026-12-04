@@ -167,7 +167,8 @@ describe("MistakeNotebookPage (module)", () => {
     const left = await screen.findByRole("region", { name: /LEFT JOIN/ });
     expect(within(left).getByText(/JOIN · 3/)).toBeInTheDocument();
     expect(within(left).getByText(/3 failed attempts · 1 run error/)).toBeInTheDocument();
-    expect(within(left).getByRole("link", { name: /Retry/ })).toHaveAttribute("href", "/questions/q1");
+    // Phase 5: Retry opens the problem in a revision session (/review?item=...) instead of the plain question page.
+    expect(within(left).getByRole("link", { name: /Retry/ })).toHaveAttribute("href", "/review?item=sql%3A1");
 
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "solved" } });
     expect(screen.queryByRole("region", { name: /LEFT JOIN/ })).not.toBeInTheDocument();

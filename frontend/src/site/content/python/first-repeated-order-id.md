@@ -47,6 +47,7 @@ first_repeat(['A1'])  ->  None
 ## Hints
 
 - Track ids you've seen in a set.
+- Scan the ids in order with a set of the ids seen so far: return an id at once if it is already in the set, otherwise add it. If the scan ends without a return, the answer is `None`.
 - Return as soon as you meet one that is already in the set.
 
 ## Why it matters

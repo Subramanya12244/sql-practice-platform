@@ -46,6 +46,7 @@ deep_merge({'db': {'host': 'a', 'port': 1}}, {'db': {'port': 2}})  ->  {'db': {'
 ## Hints
 
 - Copy base, then loop over override.
+- Start from a deep copy of `base` so no input is touched. For each key in `override`, when both the current value and the override value are dicts, replace the entry with a recursive merge of the two; otherwise store a copy of the override value.
 - Recurse only when both sides are dicts.
 
 ## Why it matters

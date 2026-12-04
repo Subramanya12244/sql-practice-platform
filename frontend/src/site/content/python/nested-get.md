@@ -47,6 +47,7 @@ get_path({'a': 1}, 'a.b', 'x')  ->  'x'
 ## Hints
 
 - Split the path on '.', walk one key at a time.
+- Split the path on dots and walk down from the data dict. At each key, return `default` at once if the current node is not a dict or lacks the key; otherwise step into it. After the last key, the node you hold is the answer.
 - Check `isinstance(node, dict)` and `key in node` at each step.
 
 ## Why it matters

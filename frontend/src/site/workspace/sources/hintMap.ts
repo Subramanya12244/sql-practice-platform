@@ -15,6 +15,23 @@ export function leaksSolution(hint: string, solution: string | undefined): boole
   return norm(hint).includes(s);
 }
 
+/**
+ * Replace literals and selected column names with blanks, keeping the clause structure: the shape of an answer without the answer.
+ * (Lives here so the converters and the legacy ladder share it without importing each other.)
+ */
+export function solutionSkeleton(sql: string): string {
+  return sql
+    .replace(/--.*$/gm, "")
+    .replace(/'(?:[^']|'')*'/g, "'___'")
+    .replace(/\b\d+(\.\d+)?\b/g, "__")
+    .replace(/\bSELECT\b([\s\S]*?)\bFROM\b/gi, (_m, cols: string) => {
+      const n = cols.split(",").length;
+      return `SELECT ${Array.from({ length: n }, () => "___").join(", ")}\nFROM`;
+    })
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 const lines = (items: string[]) => (items.length === 1 ? items[0] : items.map((h) => `- ${h}`).join("\n"));
 
 /**
@@ -30,6 +47,15 @@ export function distributeHints(authored: string[], solution?: string): Hint[] {
   if (h.length >= 3) add(3, "Partial structure", lines(h.slice(1, -1)));
   if (h.length >= 2) add(4, "Detailed hint", h[h.length - 1]);
   return out;
+}
+
+/**
+ * Ladder level of the k-th (1-based) of n authored hints, matching `distributeHints`: the first is level 2, the last of two or more is
+ * level 4, those between are level 3. Used where a page shows the authored list as a flat list but must record a ladder level.
+ */
+export function levelOfAuthoredHint(k: number, n: number): HintLevel {
+  if (k <= 1) return 2;
+  return k >= n ? 4 : 3;
 }
 
 /** Level 1: which ideas the exercise needs. */

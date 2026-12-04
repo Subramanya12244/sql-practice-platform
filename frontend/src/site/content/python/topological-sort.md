@@ -46,6 +46,7 @@ topo_order({'deploy': ['build', 'test'], 'test': ['build'], 'build': []})  ->  [
 ## Hints
 
 - Count unmet dependencies per task; start with those at zero.
+- Collect every task, including ones that appear only as a dependency. Count unmet dependencies per task (each distinct dependency once) and record which tasks depend on each one. Seed a heap with the zero-count tasks, then repeatedly pop the smallest, append it, lower its dependents' counts and push those that reach zero. Raise `ValueError` if fewer tasks came out than exist.
 - A heap gives the smallest ready task; leftovers mean a cycle.
 
 ## Why it matters

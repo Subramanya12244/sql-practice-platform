@@ -46,7 +46,8 @@ parse_duration('2d')  ->  172800
 
 ## Hints
 
-- One anchored regex with optional groups enforces order and uniqueness: `(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?`.
+- One anchored pattern with four optional groups, in the order d, h, m, s, enforces both the order and the uniqueness of the units.
+- Describe the whole format as one pattern whose four parts (days, hours, minutes, seconds) are each optional and come in that order, and require it to match the full string, so wrong order and repeated units fail. Raise `ValueError` when the match fails or no part matched. Treat missing parts as 0 and combine the four into seconds.
 - Reject a match where every group is None.
 
 ## Why it matters

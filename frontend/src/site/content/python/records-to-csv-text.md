@@ -46,6 +46,7 @@ to_csv([{'id': 1, 'name': 'Ana'}], ['id', 'name'])  ->  'id,name\n1,Ana\n'
 ## Hints
 
 - Write into io.StringIO.
+- Write into an in-memory text buffer using a `DictWriter` set up with the field names, newline line endings and a setting that ignores extra keys. Write the header, then all the records, and return the buffer's contents. Missing fields come out empty without extra work.
 - DictWriter takes lineterminator and extrasaction arguments.
 
 ## Why it matters

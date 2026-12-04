@@ -49,6 +49,7 @@ daily_changes([("d1", 10), ("d2", 14), ("d3", None)])
 ## Hints
 
 - `zip(points, points[1:])` gives (previous, current) pairs.
+- Pair each point with the one before it, so every pair gives the current date and both values. For each pair build a dict with the current date and a change that is `None` when either value is `None`, otherwise current minus previous. With fewer than two points there are no pairs, so the empty list comes for free.
 - Compare with `is None`, not truthiness: 0 is a real value.
 
 ## Why it matters

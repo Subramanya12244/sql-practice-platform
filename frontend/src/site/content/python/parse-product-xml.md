@@ -46,6 +46,7 @@ parse_products('<c><product sku="A1"><name>Pen</name><price>1.5</price></product
 ## Hints
 
 - ET.fromstring gives the root; root.findall('product') gives items.
+- Parse the text and loop over the product elements. Read the sku from the attribute and the name from the child text. Give the price its own `try/except`: converting a missing or non-numeric text to `float` fails, and that case should store `None`.
 - Use findtext for child text with a default.
 
 ## Why it matters

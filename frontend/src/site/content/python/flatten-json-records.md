@@ -51,6 +51,7 @@ flatten_json('[{"a": {"b": null}}]')  ->  [{"a.b": None}]
 ## Hints
 
 - Recurse when the value `isinstance(v, dict)`, passing the prefix down.
+- Write a nested helper that walks a dict with the key prefix built so far. For each item build the dotted key (no separator before the first level), recurse when the value is a dict, and otherwise store the value under that key in one shared output dict. `flatten_json` then parses the text and applies `flatten` to each element.
 - `json.loads` turns `null` into `None`.
 
 ## Why it matters

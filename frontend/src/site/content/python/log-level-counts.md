@@ -45,7 +45,8 @@ level_counts(['2024-05-01 12:00:03 ERROR db down', '2024-05-01 12:00:04 INFO ok'
 
 ## Hints
 
-- Match `^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} (INFO|WARNING|ERROR|DEBUG)\b`.
+- Anchor a pattern at the start of the line: a date, a time, then one of the four level names captured as a group.
+- Compile one anchored pattern with a capture group for the level and apply it to every line. Count the captured level of each matching line with a `Counter`. Then sort the items by count descending and level name ascending, and turn the result back into a dict.
 - Sort `Counter.items()` with a key of (-count, level).
 
 ## Why it matters

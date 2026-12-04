@@ -7,7 +7,7 @@
  * whichever screen the learner used. Nothing is recorded on open, run, visualize, hint or reveal:
  *   recordAttempt  graded Submit finished -> `recordDailyCheck` (the only call that can mark an exercise passed)
  *   recordRun      a Run finished        -> an activity event only (`python_executed` / `sql_executed`)
- *   recordHint     a hint opened         -> nothing is stored (the in-page ladder never stored hints either); the host is told
+ *   recordHint     a hint opened         -> only a hint event (lib/learning/hintRecord.ts); no Daily record changes; the host is told
  *   recordReveal   solution opened       -> nothing is stored; the host is told
  *
  * This file also decides which Daily exercises the workspace can really run (`dailyEmbedDecision`). Exercises it cannot run keep
@@ -17,6 +17,7 @@ import type { Exercise } from "../lib/daily";
 import { DAY_BY_ID } from "../lib/daily";
 import { recordDailyCheck, trackDailyRun, type DailyKind } from "../lib/dailyExercise";
 import { classifyPyMistake } from "../lib/mistakes";
+import { emitHintEventFor } from "../lib/learning/hintRecord";
 import { hasAdapterSource } from "./registry";
 import { dailyExerciseToExercise } from "./sources/daily";
 import type { Domain, ExerciseDef, ProgressPort } from "./types";
@@ -57,7 +58,9 @@ export function createDailyPort(opts: DailyPortOptions = {}): ProgressPort {
       if (passed) opts.onPass?.(ex); else opts.onFail?.(ex);
     },
     recordHint(ex, level) {
-      if (ex.source.kind === "daily") opts.onHint?.(ex, level);
+      if (ex.source.kind !== "daily") return;
+      emitHintEventFor(ex, level);
+      opts.onHint?.(ex, level);
     },
     recordReveal(ex) {
       if (ex.source.kind === "daily") opts.onReveal?.(ex);

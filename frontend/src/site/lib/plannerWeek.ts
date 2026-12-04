@@ -1,11 +1,14 @@
 /**
  * Planner v2: this week's target against real practice, a short focus schedule for weak topics,
  * project milestones, and optional reminders. Everything is derived from the learner's records:
- * practice time comes from timed sessions, weak topics from the shared mastery scorer, project
+ * practice time comes from timed sessions, weak topics from the learner model (`isWeak`, the recommender's weak.recent-failure), project
  * progress from passed checks. Wording never shames a quiet week; rest days are normal.
  */
 import { addDays } from "./revision";
-import { secondsPerDay, type TopicRow } from "./solveAnalytics";
+import { secondsPerDay } from "./solveAnalytics";
+import { topicTitle } from "./learning/topics";
+import { weakTopics } from "./learning/weak";
+import type { Topic, TopicMastery } from "./learning/contract";
 import type { ProjectState } from "./learningInsights";
 import type { PlanSettings } from "./career";
 import type { SolveSession } from "./solveSessions";
@@ -62,17 +65,26 @@ export function weekProgress(sessions: SolveSession[], plan: Pick<PlanSettings, 
 export interface FocusSlot { day: string; label: string; path: string; minutes: number; why: string }
 
 /**
- * Up to `max` short sessions on the weakest topics, on the remaining days of this week (today first),
- * spread two days apart so they do not pile up. Nothing is scheduled when no topic needs practice.
+ * Up to `max` short sessions on the weakest topics, on the remaining days of this week (today first), spread two days apart so
+ * they do not pile up. "Weakest" is the learner model's own definition (`weakTopics`: weak.recent-failure, worst recent success
+ * first), the same list the recommender and the dashboard use. Nothing is scheduled when no topic is weak, and a topic with too
+ * little evidence is never called weak. `models` is empty until the model has loaded (after mount), so nothing is scheduled then.
  */
-export function focusSchedule(rows: TopicRow[], today: string, max = 3, minutes = 25): FocusSlot[] {
-  const weak = rows.filter((r) => r.level === "needs-practice").sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, max);
+export function focusSchedule(models: readonly TopicMastery[], topics: readonly Topic[], today: string, max = 3, minutes = 25): FocusSlot[] {
+  const byId = new Map(topics.map((t) => [t.id, t]));
+  const weak = weakTopics(models).filter((m) => byId.has(m.topic)).slice(0, max);
   const end = addDays(weekStart(today), 6);
   const out: FocusSlot[] = [];
   let day = today;
-  for (const r of weak) {
+  for (const m of weak) {
     if (day > end) break;
-    out.push({ day, label: r.label, path: r.kind === "sql" ? `/topics/${r.topic}` : "/practice/python", minutes, why: r.reasons[0] ?? "Needs practice." });
+    const t = byId.get(m.topic)!;
+    const s = m.signals;
+    out.push({
+      day, label: topicTitle(t), minutes,
+      path: t.domain === "sql" && t.sources.sqlTopic ? `/topics/${t.sources.sqlTopic}` : "/practice/python",
+      why: `Recent success ${Math.round(s.recentSuccess! * 100)}% over ${s.attempts} graded attempts; ${s.incorrect} were incorrect.`,
+    });
     day = addDays(day, 2);
   }
   return out;

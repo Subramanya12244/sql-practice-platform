@@ -22,6 +22,7 @@ import { ShareButton } from "../components/ShareButton";
 import { SchemaPanel } from "../components/SchemaPanel";
 import { SITE_NAME, Seo, breadcrumbs, canonical, clip, faqPage } from "../lib/seo";
 import { getProgress, markRevealed, recordHint, useProgress } from "../lib/progress";
+import { SOLUTION_LEVEL, stageOfLevel } from "../lib/learning/hintStages";
 import { overrideKey, useContent } from "../lib/contentOverrides";
 import { track } from "../lib/activity";
 import { EditorSkeleton } from "../components/practice-motion/EditorSkeleton";
@@ -70,6 +71,9 @@ export function QuestionPage() {
   const override = content.overrides.get(overrideKey("sql", q.number));
   const [justSolved, setJustSolved] = useState(false);
   const [tab, setTab] = useState<Tab>("description");
+  // The approach and the solution are rendered only after the learner opens them, so neither is in the prerendered HTML or the DOM before then.
+  const [approachOpen, setApproachOpen] = useState(false);
+  const [solutionOpen, setSolutionOpen] = useState(false);
   // Motion state (practice-motion): the learner has changed tab at least once, and a successful run has not been visualized yet.
   const [tabMoved, setTabMoved] = useState(false);
   const [vizFresh, setVizFresh] = useState(false);
@@ -136,6 +140,8 @@ export function QuestionPage() {
   useEffect(() => {
     setJustSolved(false);
     setTab("description");
+    setApproachOpen(false);
+    setSolutionOpen(false);
   }, [q.number]);
 
   const pos = data.index.findIndex((x) => x.number === q.number);
@@ -237,7 +243,7 @@ export function QuestionPage() {
             ))}
           </div>
 
-          {/* Every panel stays in the HTML (search engines read it); only the active one is shown. */}
+          {/* Every panel stays in the HTML (search engines read it); only the active one is shown. The approach and the solution are the exception: they are rendered only once opened. */}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
             <Panel id="description" active={tab} moved={tabMoved}>
               <p className="font-mono text-xs text-ink-muted" aria-label="Concepts">{q.concepts.slice(0, 6).join(" · ")}</p>
@@ -374,24 +380,31 @@ export function QuestionPage() {
 
             <Panel id="solution" active={tab} moved={tabMoved}>
               <Section id="approach" title="Approach" first>
-                <details className="border border-surface-border bg-surface-raised p-4">
+                <details key={`approach-${q.number}`} className="border border-surface-border bg-surface-raised p-4" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setApproachOpen(true); }}>
                   <summary className="cursor-pointer font-medium text-ink">Show the approach</summary>
-                  <Markdown source={q.approach} className="mt-3 text-sm" />
+                  {approachOpen && <Markdown source={q.approach} className="mt-3 text-sm" />}
                 </details>
               </Section>
               <Section id="solution-sql" title="Solution">
                 <details
+                  key={`solution-${q.number}`}
                   className="border border-surface-border bg-surface-raised p-4"
                   onToggle={(e) => {
                     if ((e.currentTarget as HTMLDetailsElement).open) {
+                      setSolutionOpen(true);
+                      // Both are no-ops once the question is solved: looking afterwards changes nothing that was earned.
                       markRevealed(q.number);
-                      recordHint(q.number, 5);
+                      recordHint(q.number, SOLUTION_LEVEL, stageOfLevel(SOLUTION_LEVEL));
                     }
                   }}
                 >
                   <summary className="cursor-pointer font-medium text-ink">Reveal the solution</summary>
-                  <Markdown source={"```sql\n" + q.solution + "\n```"} className="mt-3 text-sm" />
-                  {q.why && <Markdown source={q.why} className="mt-4 text-sm" />}
+                  {solutionOpen && (
+                    <>
+                      <Markdown source={"```sql\n" + q.solution + "\n```"} className="mt-3 text-sm" />
+                      {q.why && <Markdown source={q.why} className="mt-4 text-sm" />}
+                    </>
+                  )}
                 </details>
               </Section>
               {q.hadMistakes && q.myMistakes.length > 0 && (

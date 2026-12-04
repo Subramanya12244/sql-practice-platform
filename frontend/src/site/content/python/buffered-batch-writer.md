@@ -46,6 +46,7 @@ with BatchWriter(sink, 2) as w: for r in range(5): w.write(r)  ->  sink called w
 ## Hints
 
 - Pass a copy of the buffer to sink, then reset it.
+- `write` appends to the buffer and calls `flush` once the buffer reaches `size`. `flush` does nothing when the buffer is empty; otherwise it swaps in a new empty list, passes the old one to `sink`, and adds one to `batches` and the batch length to `written`. `__enter__` returns `self`, and `__exit__` flushes only when `exc_type` is `None`.
 - __exit__ receives exc_type; return False so exceptions propagate.
 
 ## Why it matters

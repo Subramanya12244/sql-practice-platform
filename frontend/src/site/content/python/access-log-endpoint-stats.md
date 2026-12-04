@@ -46,6 +46,7 @@ tuple (dict, int).
 ## Hints
 
 - One regex with groups for method, path, status and ms.
+- Read the file line by line: skip blank lines, count a line that does not match the anchored regex as malformed, and for a match build the `METHOD /path` key from the method and the path without its query. Then update that key's request count, its error count (status 500 or above) and its largest latency, converting status and milliseconds to `int`.
 - path.split('?')[0] drops the query string.
 
 ## Why it matters

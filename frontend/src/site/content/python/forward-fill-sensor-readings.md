@@ -48,6 +48,7 @@ ffill([{'device':'d','ts':1,'value':20},{'device':'d','ts':2,'value':None}], 5)
 ## Hints
 
 - Track last value and last timestamp in a dict keyed by device.
+- Sort the readings by device then timestamp and work on a copy of each one. Remember the last real `(ts, value)` per device. A real value updates that memory and gets `filled` as `False`. A `None` takes the remembered value with `filled` as `True` only if the device has one and the time since it is within `max_gap`; otherwise it stays `None` with `filled` as `False`.
 - Only real readings update the last timestamp.
 
 ## Why it matters

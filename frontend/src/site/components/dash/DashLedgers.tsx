@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { HeatBar, HeatGlyph, RowCount, Rule, SchemaEyebrow } from "../ledger";
 import { SKILL_STATUS_LABEL, type SkillRow } from "../../lib/skills";
-import type { NextAction, ProjectActivity, RevisionSummary } from "../../lib/dashboardModel";
 import { skillStep, SKILL_STEPS, type ConceptRow } from "./dashModel";
 import "./dash.css";
 
@@ -22,44 +20,11 @@ export function Sheet({ id, title, aside, note, help, children, className = "" }
   );
 }
 
-const asideLink = "font-mono text-xs font-semibold text-ink underline underline-offset-4 hover:text-ink-muted";
-
-// ── Next actions: the first is one wide line, the rest are ruled rows ───────────────────────────────────────────────────
-export function NextActions({ actions }: { actions: NextAction[] }) {
-  return (
-    <Sheet id="next-actions" title="What to do next" help="learn-next" note="From your lessons, revision, mistakes and projects. Each line says which fact it comes from.">
-      <ol className="df-rows">
-        {actions.map((a, i) => (
-          <li key={a.id}>
-            {i === 0 ? (
-              <Link to={a.to} className="df-nextline focus-visible:outline-offset-4">
-                <span className="min-w-0">
-                  <span className="df-readout__key block" aria-hidden="true">next.{a.kind}  action</span>
-                  <span className="df-nextline__title mt-1 block">{a.title}</span>
-                  <span className="mt-1 block text-sm text-ink-muted">{a.detail}</span>
-                </span>
-                <span className="df-nextline__go chamfer chamfer-sm" aria-hidden="true">Go <ArrowRight className="h-4 w-4" /></span>
-              </Link>
-            ) : (
-              <Link to={a.to} className="df-linkrow focus-visible:outline-offset-4">
-                <span className="df-linkrow__title">{a.title}</span>
-                <span className="df-linkrow__aside" aria-hidden="true">{a.kind} →</span>
-                <span className="df-linkrow__sub">{a.detail}</span>
-              </Link>
-            )}
-          </li>
-        ))}
-      </ol>
-      <RowCount className="mt-2" count={actions.length} noun="action" />
-    </Sheet>
-  );
-}
-
 // ── Skill mastery: a ledger of rows ────────────────────────────────────────────────────────────────────────────────────
 export function SkillLedger({ rows }: { rows: SkillRow[] }) {
   return (
     <Sheet id="skill-mastery" title="Skill mastery" help="learn-skills" aside={<SchemaEyebrow table="skills" column="status" type="text" />}
-      note="From completed lessons and graded practice. Nothing is shown that you have not done.">
+      note="Daily Learning lesson progress by skill. Topic mastery, from graded attempts, is under What you have learned.">
       <ul className="df-rows">
         {rows.map((r) => (
           <li key={r.id} className="df-row df-skill">
@@ -83,95 +48,14 @@ export function SkillLedger({ rows }: { rows: SkillRow[] }) {
 }
 
 // ── Revision and mistakes ──────────────────────────────────────────────────────────────────────────────────────────────
-function Group({ title, children, count, noun }: { title: string; children: ReactNode; count?: number; noun?: string }) {
+// ── Group: a captioned block inside a sheet ──
+export function Group({ title, children, count, noun }: { title: string; children: ReactNode; count?: number; noun?: string }) {
   return (
     <div className="min-w-0">
       <p className="df-readout__key">{title}</p>
       <div className="mt-1">{children}</div>
       {count !== undefined && <RowCount className="mt-1" count={count} noun={noun} />}
     </div>
-  );
-}
-
-export function RevisionLedger({ summary }: { summary: RevisionSummary }) {
-  const { pending, repeated, weakTopics, corrected } = summary;
-  const nothing = pending.total === 0 && repeated.length === 0 && weakTopics.length === 0 && corrected.length === 0;
-  return (
-    <Sheet id="revision-mistakes" title="Revision and mistakes" help="learn-revision" aside={<Link to="/mistakes" className={asideLink}>Mistake notebook</Link>}>
-      {nothing ? (
-        <div>
-          <p className="font-semibold text-ink">Nothing to revise yet</p>
-          <p className="mt-1 max-w-2xl text-sm text-ink-muted">Solved questions, lessons and flashcards come back here on a spaced schedule, and mistakes you make are collected for you.</p>
-          <RowCount className="mt-2" count={0} />
-        </div>
-      ) : (
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <Group title="revision.pending  count" count={3} noun="queue">
-            {pending.total === 0 ? <p className="text-sm text-ink-muted">Nothing due.</p> : (
-              <ul className="df-rows">
-                {([["Questions", pending.questions, "/review"], ["Flashcards", pending.cards, "/flashcards"], ["Lessons", pending.lessons, "/daily"]] as const).map(([label, n, to]) => (
-                  <li key={label}><Link to={to} className="df-linkrow"><span className="df-linkrow__title">{label}</span><span className="df-linkrow__aside text-base text-ink">{n}</span></Link></li>
-                ))}
-              </ul>
-            )}
-          </Group>
-          <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            <Group title="mistakes.repeated  count" count={repeated.length} noun="pattern">
-              {repeated.length === 0 ? <p className="text-sm text-ink-muted">No pattern yet.</p> : (
-                <ul className="df-rows">{repeated.map((m) => <li key={`${m.kind}-${m.category}`} className="df-linkrow"><span className="df-linkrow__title font-medium">{m.label}</span><span className="df-linkrow__aside">{m.count}× on {m.questions} challenges</span></li>)}</ul>
-              )}
-            </Group>
-            <Group title="topics.open  count" count={weakTopics.length} noun="topic">
-              {weakTopics.length === 0 ? <p className="text-sm text-ink-muted">None open.</p> : (
-                <ul className="df-rows">{weakTopics.map((t) => <li key={t.topic} className="df-linkrow"><span className="df-linkrow__title font-medium">{t.label}</span><span className="df-linkrow__aside">{t.open} open</span></li>)}</ul>
-              )}
-            </Group>
-            <Group title="mistakes.corrected  recent" count={corrected.length} noun="row">
-              {corrected.length === 0 ? <p className="text-sm text-ink-muted">Nothing corrected yet.</p> : (
-                <ul className="df-rows">{corrected.map((r) => <li key={r.ref}><Link to={r.path} className="df-linkrow"><span className="df-linkrow__title font-medium">{r.title}</span></Link></li>)}</ul>
-              )}
-            </Group>
-          </div>
-        </div>
-      )}
-    </Sheet>
-  );
-}
-
-// ── Projects ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-export function ProjectsLedger({ activity }: { activity: ProjectActivity }) {
-  const rows = activity.current.length + Math.min(2, activity.completed.length) + (activity.current.length === 0 && activity.next ? 1 : 0);
-  return (
-    <Sheet id="project-activity" title="Projects" help="learn-projects" aside={<Link to="/projects-lab" className={asideLink}>All</Link>} note={`${activity.completed.length} of ${activity.total} completed`}>
-      {activity.current.length === 0 && !activity.next && activity.completed.length === 0 ? (
-        <p className="text-sm text-ink-muted">Guided projects appear here as you start them.</p>
-      ) : (
-        <ul className="df-rows">
-          {activity.current.slice(0, 2).map((r) => (
-            <li key={r.meta.slug}>
-              <Link to={`/projects-lab/${r.meta.slug}`} className="df-linkrow">
-                <span className="df-linkrow__title">{r.meta.title}</span>
-                <span className="df-linkrow__aside">{r.status}</span>
-                {r.total > 0 && <span className="df-linkrow__sub"><HeatBar className="my-1" value={r.passed} max={r.total} label={`${r.meta.title}: checks passed`} showValue valueText={`${r.passed}/${r.total}`} />{r.passed} of {r.total} automated checks passed</span>}
-              </Link>
-            </li>
-          ))}
-          {activity.current.length === 0 && activity.next && (
-            <li>
-              <Link to={`/projects-lab/${activity.next.slug}`} className="df-linkrow">
-                <span className="df-linkrow__title">{activity.next.title}</span>
-                <span className="df-linkrow__aside">suggested next</span>
-                <span className="df-linkrow__sub">{activity.next.level} · checked automatically</span>
-              </Link>
-            </li>
-          )}
-          {activity.completed.slice(0, 2).map((r) => (
-            <li key={r.meta.slug}><Link to={`/projects-lab/${r.meta.slug}`} className="df-linkrow"><span className="df-linkrow__title">{r.meta.title}</span><span className="df-linkrow__aside">completed ✓</span></Link></li>
-          ))}
-        </ul>
-      )}
-      <RowCount className="mt-2" count={rows} />
-    </Sheet>
   );
 }
 
@@ -257,4 +141,14 @@ export function ModulesIndex({ modules }: { modules: { to: string; label: string
 export const DIFF_STEP: Record<string, number> = { Easy: 1, Medium: 2, Hard: 3 };
 export function DiffMark({ level }: { level: string }) {
   return <HeatGlyph level={DIFF_STEP[level] ?? 0} max={3} label={level} showLabel />;
+}
+
+/** What a learner-model sheet shows until the browser has computed the model: a fixed-height ruled body (screen readers hear one line). */
+export function Waiting({ kind }: { kind: "learned" | "struggling" | "next" }) {
+  return (
+    <div className={`df-ph df-ph--${kind}`} aria-busy="true">
+      <p className="sr-only">Reading your progress.</p>
+      {[0, 1, 2].map((i) => <div key={i} className="df-ph__row" aria-hidden="true" />)}
+    </div>
+  );
 }

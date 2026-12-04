@@ -19,6 +19,8 @@ import { classifyPyMistake, classifySqlMistake, dailyMistake } from "../lib/mist
 import { explainError } from "../lib/errorHelp";
 import { noteAttempt, noteExecution, noteHint } from "../lib/solveSessions";
 import { MAX_DRAFT_CHARS, withId } from "../lib/dailyProgress";
+import { emitHintEventFor } from "../lib/learning/hintRecord";
+import { stageOfLevel } from "../lib/learning/hintStages";
 
 /** The store functions the port may call. Injectable so tests can prove nothing else is touched. */
 export interface ProgressDeps {
@@ -74,8 +76,9 @@ export function createProgressPort(deps: ProgressDeps = STORES): ProgressPort {
 
     recordHint(ex, level) {
       const s = ex.source;
-      if (s.kind === "sql-question") deps.recordHint(s.number, level);
-      else if (s.kind === "python-exercise") deps.noteHint(`py:${s.slug}`, level);
+      // The store keeps the ladder LEVEL (QuestionProgress.hintLevel, SolveSession.hints); the hint event carries the STAGE (1..4).
+      if (s.kind === "sql-question") deps.recordHint(s.number, level, stageOfLevel(level)); // progress.recordHint writes the event itself
+      else if (s.kind === "python-exercise") { deps.noteHint(`py:${s.slug}`, level); emitHintEventFor(ex, level); }
     },
 
     recordReveal(ex) {

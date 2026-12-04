@@ -45,7 +45,8 @@ inventory_2024-01-02.json [{'sku':'A','qty':1}], inventory_2024-01-01.json [{'sk
 
 ## Hints
 
-- Sort paths by re.search(r'\d{4}-\d{2}-\d{2}', p).group().
+- The sort key is the `YYYY-MM-DD` part of each file name, found with a regular-expression search.
+- Write a small key function that pulls the date out of a file name and sort the paths with it. In that order, try to load each file; on a parse error record the path as skipped and move on. Otherwise set each sku to its qty so later files overwrite earlier ones. Finally write the dict with sorted keys and return the skipped paths.
 - Catch ValueError (JSONDecodeError) per file.
 
 ## Why it matters

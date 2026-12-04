@@ -47,6 +47,7 @@ percent_change(0, 5)  ->  None
 ## Hints
 
 - Handle old == 0 before dividing.
+- Rule out the undefined case first: return `None` when `old` is 0. Otherwise compute the difference over the old value, scale it to a percentage, and round to 1 decimal as the last step.
 - Multiply by 100 before rounding.
 
 ## Why it matters

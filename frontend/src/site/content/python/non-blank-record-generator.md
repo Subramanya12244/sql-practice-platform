@@ -46,6 +46,7 @@ list(iter_records(['# hdr', 'A1 | 5', '', 'B2|0']))  ->  [['A1', '5'], ['B2', '0
 ## Hints
 
 - Loop over lines and yield instead of appending.
+- Make the function a generator that loops over `lines` and strips each line. Use `continue` when the stripped line is empty or starts with `#`; otherwise split it on the pipe, strip each field and `yield` that list. Because it yields as it goes, it never needs the whole input.
 - Strip each line before checking blank or '#'.
 
 ## Why it matters

@@ -46,6 +46,7 @@ running_totals([3, 1, 4])  ->  [3, 4, 8]
 ## Hints
 
 - Keep a total variable and append it each step.
+- Start with an empty output list and a total of 0. For each number, add it to the total and append the new total, so each output item is the previous total plus one input.
 - `itertools.accumulate` does the same thing.
 
 ## Why it matters

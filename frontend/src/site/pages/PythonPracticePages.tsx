@@ -21,6 +21,8 @@ import { PythonWorkspace } from "../components/PythonWorkspace";
 import { SolveTimer } from "../components/SolveTimer";
 import { SessionHistory } from "../components/SessionHistory";
 import { noteAttempt, noteExecution, noteHint } from "../lib/solveSessions";
+import { emitHintEvent } from "../lib/learning/hintRecord";
+import { levelOfAuthoredHint } from "../workspace/sources/hintMap";
 import { TimerSlot } from "../components/practice-motion/TimerSlot";
 import { useBecameTrue } from "../components/practice-motion/useBecameTrue";
 import "../components/practice-motion/practiceMotion.css";
@@ -355,7 +357,7 @@ export function PythonExercisePage() {
               <SchemaEyebrow as="h2">Hints</SchemaEyebrow>
               {hintsShown > 0 && <ol aria-live="polite" className="mt-2 list-decimal space-y-1 pl-5 text-ink">{hints.slice(0, hintsShown).map((h, i) => <li key={i} className="pm-arrive"><Markdown source={h} className="inline" /></li>)}</ol>}
               {hintsShown < hints.length
-                ? <Button variant="ghost" size="sm" className="mt-2" onClick={() => { noteHint(`py:${ex.slug}`, hintsShown + 1); setHintsShown((n) => n + 1); }}>Show hint {hintsShown + 1} of {hints.length}</Button>
+                ? <Button variant="ghost" size="sm" className="mt-2" onClick={() => { const level = levelOfAuthoredHint(hintsShown + 1, hints.length); noteHint(`py:${ex.slug}`, level); emitHintEvent(`py:${ex.slug}`, level); setHintsShown((n) => n + 1); }}>Show hint {hintsShown + 1} of {hints.length}</Button>
                 : <p className="mt-2 text-xs text-ink-faint">That's every hint.</p>}
             </section>
           )}
@@ -405,7 +407,7 @@ export function PythonExercisePage() {
               setLastCode(c);
               track("python_submitted", key(ex.slug), { passed: res.ok, hidden_failed: /fails a hidden test/.test(res.message) });
               log({ at: new Date().toISOString(), kind: "check", ok: res.ok, message: res.message, code: c.slice(0, 4000) });
-              recordPyAttempt(ex.slug, res.ok);
+              recordPyAttempt(ex.slug, res.ok, undefined, c);
               noteAttempt(`py:${ex.slug}`, res.ok, Date.now(), recordSession); // same grader verdict
               if (!res.ok) recordMistake({ ref: `py:${ex.slug}`, kind: "python", topic: ex.category || "other", category: classifyPyMistake(`${res.message}\n${res.output ?? ""}`), graded: true });
               if (res.ok) completeExercise(key(ex.slug));

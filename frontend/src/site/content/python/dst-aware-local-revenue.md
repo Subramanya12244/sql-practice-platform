@@ -48,7 +48,7 @@ daily_local_revenue([{'store': 'NYC', 'ts': '2024-03-10T03:30:00Z', 'amount': 10
 
 ## Hints
 
-- Parse with datetime.fromisoformat(ts.replace('Z', '+00:00')).
+- Normalise a trailing `Z` to an explicit UTC offset, then parse the timestamp with `datetime.fromisoformat`.
 - Sort each store's schedule once; bisect_right on the effective instants finds the active offset.
 - local = utc + timedelta(minutes=offset); key on local.date().isoformat().
 

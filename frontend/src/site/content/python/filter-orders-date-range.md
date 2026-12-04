@@ -46,6 +46,7 @@ orders_between([{'id': 1, 'order_date': '2024-01-31'}, {'id': 2, 'order_date': '
 ## Hints
 
 - ISO dates sort the same as text.
+- Go through the orders in input order and keep one only when its `order_date` is present and lies between `start` and `end`, both ends included. Because the dates are zero-padded ISO strings, comparing them as text gives the right order.
 - Use a chained comparison start <= d <= end.
 
 ## Why it matters

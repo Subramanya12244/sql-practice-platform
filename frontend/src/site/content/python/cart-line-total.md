@@ -47,7 +47,7 @@ cart_total([{'price': 2.5, 'qty': 4}, {'price': 1.99, 'qty': 1}])  ->  11.99
 
 - Keep a running total in a loop.
 - Round once at the end, not per line.
-- Money: add and multiply with `Decimal(str(value))` and round once at the end with `quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`; float sums drift and `round(1.005, 2)` gives `1.0`.
+- Wrap each value with `Decimal(str(...))`, add price times qty for items with a positive qty, and call `quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)` once on the total before converting to float; `round(1.005, 2)` returns 1.0, so rounding a float can land on the wrong cent.
 
 ## Why it matters
 

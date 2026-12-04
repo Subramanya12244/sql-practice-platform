@@ -17,7 +17,8 @@ import { track } from "./activity";
 import { MAX_DRAFT_CHARS, withId } from "./dailyProgress";
 import { explainError } from "./errorHelp";
 import { classifySqlMistake, dailyMistake } from "./mistakes";
-import { completeExercise, markMistakeSolved, recordMistake, updateDay } from "./progress";
+import { appendEvent } from "./learning/events";
+import { completeExercise, isWriteBlocked, markMistakeSolved, recordMistake, updateDay } from "./progress";
 
 export type DailyKind = "python" | "sql";
 
@@ -56,6 +57,10 @@ export interface DailyCheck {
  * Daily exercise passed.
  */
 export function recordDailyCheck({ dayId, exId, kind, ok, code, pyCategory = "wrong-output", sqlErrorText = "" }: DailyCheck) {
+  // Event log: a double fire inside the dedupe window is one check (nothing below runs twice). `null` is also what a protected record
+  // (newer or unreadable) returns: then the pass or failure is still recorded in the session exactly as before.
+  const stored = appendEvent({ ref: `daily:${dayId}#${exId}`, t: "check", ok, ...(!ok && kind === "python" ? { kind: pyCategory } : {}), payload: code });
+  if (!stored && !isWriteBlocked()) return;
   track(kind === "python" ? "python_submitted" : "sql_submitted", dailyActivityRef(dayId, exId), { passed: ok });
   const mistake = dailyMistake(dayId, exId, kind);
   if (ok) {

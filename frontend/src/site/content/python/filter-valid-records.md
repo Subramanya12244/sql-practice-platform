@@ -48,6 +48,7 @@ valid_amounts([{"id": 1, "amount": 10}, {"id": 2, "amount": -5}, {"id": 3}])  ->
 ## Hints
 
 - `row.get('amount')` returns `None` when the key is missing.
+- One comprehension over the rows does it: produce `(id, amount)` for each row that passes a condition made of two tests joined by `and`. The presence test must come first, so a `None` is never compared with 0.
 - Check `is not None` before comparing with `> 0`.
 
 ## Why it matters

@@ -46,7 +46,8 @@ apply_scd2([], [{'key': 1, 'attrs': {'city': 'Oslo'}}], '2024-01-01')  ->  [{'ke
 
 ## Hints
 
-- Copy rows first (copy.deepcopy).
+- Deep-copy the rows first so the inputs stay unmodified.
+- Deep-copy the rows and index the ones marked current by key. For each change, look up the current row and skip the change when the attrs match. Otherwise close that row if there is one, append a new current row valid from `as_of` with a copy of the change's attrs, and register it as current. Sort by key then `valid_from` at the end.
 - Index current rows by key to find what each change compares against.
 
 ## Why it matters

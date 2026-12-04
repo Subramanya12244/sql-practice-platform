@@ -46,6 +46,7 @@ rows status: 'shipped', ' Shipped', 'pending'  ->  {'shipped': 2, 'pending': 1}
 ## Hints
 
 - Open with newline='' for the csv module.
+- Open the file with `newline=''`, read it with `csv.DictReader` and keep a dict of counts. For each row normalise the status (a missing value counts as empty, then strip and lowercase), use `'unknown'` if nothing is left, and add one to that status's count.
 - row.get('status') or '' then strip/lower.
 
 ## Why it matters

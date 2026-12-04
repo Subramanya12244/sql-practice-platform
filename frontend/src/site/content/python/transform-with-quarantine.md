@@ -46,6 +46,7 @@ run_transform([{'p':'1'},{'p':'x'}], lambda r: float(r['p']), 0.5)  ->  ([1.0], 
 ## Hints
 
 - type(e).__name__ gives the exception class name.
+- Loop over the records and call the transform inside `try/except Exception`. On success append the result; on failure append a quarantine entry holding the original record and a message made of the exception class name and its text. After the loop, check the failure ratio only when there are records, raise `RuntimeError` if it is above the limit, and otherwise return both lists.
 - Check the ratio once after the loop.
 
 ## Why it matters

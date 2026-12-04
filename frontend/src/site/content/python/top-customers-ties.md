@@ -46,6 +46,7 @@ top_customers([('a', 5), ('b', 3), ('c', 3), ('a', 1)], 2)  ->  [('a', 6), ('b',
 ## Hints
 
 - Total per customer first.
+- Sum the amounts per customer, then sort the totals by descending total and then name. If there are `n` customers or fewer, return the whole ranked list. Otherwise take the total at rank `n` as a cutoff and keep every ranked entry whose total is at least that cutoff.
 - Find the nth total, then keep everyone ≥ it.
 
 ## Why it matters

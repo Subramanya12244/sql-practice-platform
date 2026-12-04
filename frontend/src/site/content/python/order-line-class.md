@@ -47,6 +47,7 @@ o=Order('A1'); o.add_line('X',2,1.5); o.add_line('X',1,1.5); o.total -> 4.5
 ## Hints
 
 - Store lines in a dict keyed by sku.
+- Keep `order_id` and a dict from sku to a `[qty, unit_price]` pair. `add_line` validates first (a positive non-bool int quantity and a non-negative price, raising `ValueError`), then either checks that the price matches and adds to the quantity, or creates the entry. `total` sums quantity times price and rounds, and `to_dict` lists the lines sorted by sku with the total.
 - isinstance(True, int) is True, so check bool explicitly.
 
 ## Why it matters

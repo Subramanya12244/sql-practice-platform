@@ -46,6 +46,7 @@ format_skus([42, ' 7 ', 'abc'])  ->  ['SKU-00042', 'SKU-00007']
 ## Hints
 
 - int(' 7 ') works because int strips whitespace.
+- For each value, try to convert it with `int` and skip it when that raises `TypeError` or `ValueError`. Skip negative numbers too, then format the rest as the prefix plus the zero-padded number, appending them in input order.
 - Use f'{n:05d}' for padding and try/except for bad values.
 
 ## Why it matters

@@ -48,6 +48,7 @@ safe_divide('a', 2)  ->  None
 ## Hints
 
 - List the exceptions in a tuple: `except (ZeroDivisionError, TypeError):`.
+- Put the division inside a `try` and list the two expected failures, a zero divisor and a wrong type, in one `except` that returns `None`. Nothing else needs a branch, because the success path just returns the quotient.
 - Avoid a bare `except:`, which hides real bugs.
 
 ## Why it matters

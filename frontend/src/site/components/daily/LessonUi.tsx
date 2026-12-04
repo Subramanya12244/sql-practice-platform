@@ -20,6 +20,8 @@ import { track } from "../../lib/activity";
 import { LessonVisual } from "../visual/LessonVisual";
 import { runPython, PY_TIMEOUT_MS } from "../../lib/pyRunner";
 import { runQuery, submitQuery } from "../../lib/browserDb";
+import { emitHintEvent } from "../../lib/learning/hintRecord";
+import { levelOfAuthoredHint } from "../../workspace/sources/hintMap";
 
 const CodeEditor = lazy(() => import("../CodeEditor"));
 const fence = (lang: string, code: string) => `\`\`\`${lang}\n${code}\n\`\`\``;
@@ -277,7 +279,7 @@ function GradedExercise({ dayId, ex, guided, rec, index }: { dayId: string; ex: 
         <Button size="sm" variant="secondary" onClick={run} disabled={busy}><Play className="h-4 w-4" aria-hidden /> Run</Button>
         <Button size="sm" onClick={check} disabled={busy}><Check className="h-4 w-4" aria-hidden /> Check answer</Button>
         {guided && ex.hints && (
-          <Button size="sm" variant="ghost" onClick={() => setHints((h) => Math.min(ex.hints!.length, h + 1))} disabled={hints >= ex.hints.length}><Lightbulb className="h-4 w-4" aria-hidden /> {hints === 0 ? "Show a hint" : hints < ex.hints.length ? "Next hint" : "No more hints"}</Button>
+          <Button size="sm" variant="ghost" onClick={() => { emitHintEvent(`daily:${dayId}#${ex.id}`, levelOfAuthoredHint(hints + 1, ex.hints!.length)); setHints((h) => Math.min(ex.hints!.length, h + 1)); }} disabled={hints >= ex.hints.length}><Lightbulb className="h-4 w-4" aria-hidden /> {hints === 0 ? "Show a hint" : hints < ex.hints.length ? "Next hint" : "No more hints"}</Button>
         )}
         <Button size="sm" variant="ghost" onClick={() => setCode(ex.starter)} disabled={code === ex.starter}><RotateCcw className="h-4 w-4" aria-hidden /> Start over</Button>
       </div>

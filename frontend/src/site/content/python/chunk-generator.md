@@ -50,6 +50,7 @@ list(chunked([], 3))  ->  []
 ## Hints
 
 - `itertools.islice(it, size)` takes the next batch from an iterator.
+- Check `size` before anything else and turn the input into an iterator once. Then repeat: take up to `size` items from that same iterator into a list, stop when the list is empty, and otherwise `yield` it.
 - Stop when a batch comes back empty.
 
 ## Why it matters

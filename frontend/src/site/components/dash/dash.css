@@ -92,6 +92,28 @@ a.df-readout-link:hover .df-readout__label { text-decoration: underline; text-un
 .df-concept { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: 0.125rem 1rem; align-items: center; }
 .df-concept__meta { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.6875rem; color: rgb(var(--color-ink-muted)); }
 
+/* ── The three questions (Phase 5): domain ledgers of topics, one reason line per row ── */
+.df-domain + .df-domain { margin-top: 2rem; }
+.df-domain__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem; padding-bottom: 0.5rem; }
+.df-domain__name { font-family: var(--font-sans); font-weight: 700; font-size: 1rem; color: rgb(var(--color-ink)); }
+.df-domain__counts { font-family: var(--font-mono); font-size: 0.6875rem; color: rgb(var(--color-ink-muted)); }
+.df-topic { display: grid; gap: 0.125rem 1.25rem; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 0.625rem 0; border-top: 1px solid var(--color-border); }
+.df-topic__name { font-weight: 600; color: rgb(var(--color-ink)); overflow-wrap: anywhere; }
+a.df-topic__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.df-topic__reason { grid-column: 1 / -1; font-size: 0.75rem; line-height: 1.45; color: rgb(var(--color-ink-muted)); }
+@media (min-width: 640px) {
+  .df-topic--wide { grid-template-columns: minmax(0, 12rem) 9.5rem minmax(0, 1fr); }
+  .df-topic--wide .df-topic__reason { grid-column: auto; }
+}
+.df-more { margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: rgb(var(--color-ink)); text-decoration: underline; text-underline-offset: 4px; min-height: 2.25rem; }
+.df-more:hover { color: rgb(var(--color-ink-muted)); }
+.df-ph { border-top: 1px solid var(--color-border); }
+.df-ph__row { height: 2.5rem; border-bottom: 1px solid var(--color-border); }
+.df-ph--learned { min-height: 17rem; }
+.df-ph--struggling { min-height: 12rem; }
+.df-ph--next { min-height: 12rem; }
+.df-mono-key { font-family: var(--font-mono); font-size: 0.6875rem; color: rgb(var(--color-ink-faint)); }
+
 /* The next action: one wide line */
 .df-nextline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem 1.5rem; padding: 1.25rem 0; border-top: 1px solid var(--color-border); color: inherit; text-decoration: none; }
 .df-nextline__title { font-family: var(--font-sans); font-weight: 700; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.2; color: rgb(var(--color-ink)); }

@@ -279,7 +279,7 @@ describe("progress port", () => {
     const port = createProgressPort(d as unknown as ProgressDeps);
     port.recordHint(sql, 2);
     port.recordReveal(sql);
-    expect(d.recordHint).toHaveBeenCalledWith(sql.source.kind === "sql-question" && sql.source.number, 2);
+    expect(d.recordHint).toHaveBeenCalledWith(sql.source.kind === "sql-question" && sql.source.number, 2, 2); // (number, level, stage)
     expect(d.markRevealed).toHaveBeenCalledTimes(1);
   });
   it("Python: pass goes to recordPyAttempt and completeExercise; failure to recordMistake with a classified category", () => {
@@ -338,7 +338,8 @@ describe("workspace code owns no progress store", () => {
     const text = readFileSync(resolve(ROOT, "src/site/workspace/progressPort.ts"), "utf8");
     const specs = [...text.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort();
     // "./dailyPort" is the Daily lesson's own port over the same existing stores (lib/dailyExercise); the default port delegates Daily exercises to it.
-    expect(specs).toEqual(["../lib/dailyProgress", "../lib/errorHelp", "../lib/mistakes", "../lib/progress", "../lib/pyPractice", "../lib/solveSessions", "./dailyPort", "./types"]);
+    // "../lib/learning/hintRecord" and "hintStages" (Phase 5): the hint event for Python and Daily hints, and the stage passed to progress.recordHint.
+    expect(specs).toEqual(["../lib/dailyProgress", "../lib/errorHelp", "../lib/learning/hintRecord", "../lib/learning/hintStages", "../lib/mistakes", "../lib/progress", "../lib/pyPractice", "../lib/solveSessions", "./dailyPort", "./types"]);
   });
   it("no workspace file writes browser storage or defines a store of its own", () => {
     const offenders = src.filter((f) => /localStorage|sessionStorage|indexedDB|setProgressSink|createStore\(/.test(readFileSync(f, "utf8")));

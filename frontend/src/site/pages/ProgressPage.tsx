@@ -9,40 +9,15 @@ import { PracticeNext } from "./ReviewPage";
 import { Seo } from "../lib/seo";
 import { exportProgress, streak, today as todayKey, useProgress } from "../lib/progress";
 import { ImportProgress, ResetProgress } from "../components/ProgressDataControls";
-import { personalReportHtml, pyMastery, sqlMastery, sqlRevision } from "../lib/extras";
-import { MASTERY_LABEL, type MasteryLevel, type TopicRow } from "../lib/solveAnalytics";
+import { personalReportHtml, sqlRevision } from "../lib/extras";
+import { useLearnerModel } from "../lib/learning/index";
+import { STATE_LABEL } from "../lib/dashboardModel";
+import type { DomainBlock } from "../lib/learnerView";
+import { TopicStrength } from "../components/dash/LearnerLazy";
 import { accuracy, overview, readStats, type PyStat } from "../lib/pyPractice";
 import { activeMinutes, formatMinutes, summarizeMinutes } from "../lib/activity";
 import { useAuth } from "../lib/auth";
 import { LearningAnalytics } from "../components/LearningAnalytics";
-
-const TONE: Record<MasteryLevel, string> = { "not-started": "text-ink-faint", "needs-practice": "text-warn", developing: "text-ink", strong: "text-success" };
-
-/** Same scorer and labels as the Analytics page (lib/solveAnalytics.ts). */
-function MasteryList({ title, rows, link }: { title: string; rows: TopicRow[]; link?: (t: string) => string }) {
-  return (
-    <section aria-label={title}>
-      <h3 className="text-sm font-semibold text-ink">{title}</h3>
-      <ul className="mt-2 space-y-2">
-        {rows.map((t) => {
-          const body = (
-            <>
-              <div className="flex justify-between gap-2 text-sm">
-                <span className="truncate font-medium text-ink">{t.label}</span>
-                <span className="shrink-0 text-xs"><span className={`font-semibold ${TONE[t.level]}`}>{MASTERY_LABEL[t.level]}</span> <span className="text-ink-faint">· {t.solved}/{t.total}</span></span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden bg-surface-soft" role="img" aria-label={`${t.label}: ${MASTERY_LABEL[t.level]}, strength ${t.score ?? 0} out of 100`}>
-                <div className={`h-full ${t.level === "strong" ? "bg-success" : t.level === "needs-practice" ? "bg-secondary" : "bg-accent"}`} style={{ width: `${t.score ?? 0}%` }} />
-              </div>
-            </>
-          );
-          return <li key={t.topic}>{link ? <Link to={link(t.topic)} className="block rounded p-2 hover:bg-hover/5">{body}</Link> : <div className="p-2">{body}</div>}</li>;
-        })}
-      </ul>
-      <p className="mt-2 text-[11px] text-ink-faint">Why a topic is rated this way: <Link to="/analytics#strength" className="text-ink hover:underline">Performance analytics</Link>.</p>
-    </section>
-  );
-}
 
 export function ProgressPage() {
   const { data } = usePage();
@@ -68,11 +43,15 @@ export function ProgressPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); setPyStats(readStats()); }, []);
   const exercises = data.exercises ?? [];
-  const sqlRows = sqlMastery(data.index, progress);
-  const pyRows = pyMastery(exercises, progress, mounted ? pyStats : {});
+  // Topic mastery is the shared learner model (the same states and reasons as the dashboard), not a page-local scorer.
+  const model = useLearnerModel();
+  const reportRows = (blocks: DomainBlock[], domains: string[]) => blocks.filter((b) => domains.includes(b.domain)).flatMap((b) => b.lines.map((l) => ({ label: b.domain === "sql" || b.domain === "python" ? l.label : `${b.label}: ${l.label}`, solved: l.solved, total: l.items, level: STATE_LABEL[l.state] })));
 
   /** Self-contained HTML file the learner can open, print or save as PDF. */
-  function downloadReport() {
+  async function downloadReport() {
+    // The ledger rows come from the lazy view module (already loaded once the topic ledger is on screen).
+    const { domainBlocks } = await import("../lib/learnerView");
+    const blocks = model.ready && !model.failed ? domainBlocks(model.models, model.topics) : [];
     const today = todayKey();
     const t = summarizeMinutes(activeMinutes(), today);
     const o = overview(exercises, progress.lessons, pyStats);
@@ -81,7 +60,7 @@ export function ProgressPage() {
       sql: { solved: solvedNums.size, total: data.index.length, independent: Object.values(progress.questions).filter((q) => q.solvedAt && !q.assisted && !q.revealed).length },
       python: { solved: o.solved, total: o.total, accuracy: accuracy({ attempts: Object.values(pyStats).reduce((x, y) => x + y.attempts, 0), passes: Object.values(pyStats).reduce((x, y) => x + y.passes, 0) }) },
       activeTime: { today: formatMinutes(t.todayMin), week: formatMinutes(t.weekMin), total: formatMinutes(t.totalMin) },
-      streak: days, sqlTopics: sqlRows.map((r) => ({ ...r, level: MASTERY_LABEL[r.level] })), pyTopics: pyRows.map((r) => ({ ...r, level: MASTERY_LABEL[r.level] })),
+      streak: days, sqlTopics: reportRows(blocks, ["sql"]), pyTopics: reportRows(blocks, ["python", "pandas", "numpy"]),
       revise: [...sqlRevision(data.index, progress, 10).map((r) => ({ title: `Q${r.q.number} ${r.q.title}`, reason: r.reason })), ...o.revise.map((e) => ({ title: `${e.code} ${e.title}`, reason: "Python: failed checks" }))],
       mocks: [...(progress.mocks ?? [])].reverse().slice(0, 10).map((m) => ({ date: m.date.slice(0, 10), solved: m.solved, total: m.total })),
     });
@@ -138,12 +117,9 @@ export function ProgressPage() {
 
       <section data-help="progress-mastery" className="mt-12" aria-labelledby="mastery">
         <SectionHeader id="mastery" title="Topic mastery"
-          description="The level comes from your solves: harder questions count more, and recent results, few attempts per solve and solves without hints count in your favour. Strong needs a score of 70 or more over at least 3 solves."
-          action={<Button variant="secondary" onClick={downloadReport} disabled={!mounted}><FileText className="h-4 w-4" aria-hidden /> Download report</Button>} />
-        <div className="grid gap-4 md:grid-cols-2">
-          <Card><MasteryList title="SQL topics" rows={sqlRows} link={(t) => `/topics/${t}`} /></Card>
-          <Card><MasteryList title="Python categories" rows={pyRows} /></Card>
-        </div>
+          description="Six states, from not started to mastered, computed from your graded attempts. Reading a lesson never counts, and every row gives the reason for its state. The same model feeds the dashboard."
+          action={<Button variant="secondary" onClick={downloadReport} disabled={!mounted || !model.ready || model.failed}><FileText className="h-4 w-4" aria-hidden /> Download report</Button>} />
+        <TopicStrength model={model} all />
       </section>
 
       <section data-help="progress-backup" className="mt-12" aria-labelledby="backup">

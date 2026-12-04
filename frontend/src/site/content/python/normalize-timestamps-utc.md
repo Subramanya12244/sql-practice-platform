@@ -47,6 +47,7 @@ to_utc(['2024-03-01T10:00:00+02:00', 0, 'bad'])  ->  ['2024-03-01T08:00:00Z', '1
 ## Hints
 
 - datetime.fromisoformat handles offsets; replace a trailing 'Z' with '+00:00' first.
+- Handle each value by its type and use `None` whenever parsing fails. `None` stays `None`; numbers and digit-only strings are epoch seconds; any other string goes through ISO parsing after a trailing `Z` is turned into an offset, and gets UTC attached if it is naive. Convert the result to UTC and format it with `strftime` in the required pattern.
 - Attach timezone.utc to naive values, then astimezone(timezone.utc).
 
 ## Why it matters

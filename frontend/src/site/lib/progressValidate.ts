@@ -4,6 +4,8 @@
  * Optional fields may be missing; when present they must have the right shape. Nothing is coerced or repaired:
  * a record that fails is rejected whole, so a bad file never half-applies.
  */
+import { EVENT_CAP, pruneEvents, sanitizeEvents, validateEvents } from "./learning/events";
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const isStr = (v: unknown): v is string => typeof v === "string";
@@ -27,6 +29,20 @@ function questionOk(q: unknown): boolean {
 
 const mockOk = (m: unknown) => isObj(m) && isStr(m.date) && isNum(m.solved) && isNum(m.total) && isNum(m.usedSec) && isNum(m.durationMin);
 const idObj = (x: unknown) => isObj(x) && isStr(x.id);
+
+/**
+ * The record as `read()` should use it: when only `events` is malformed, the bad events are dropped one by one (or the whole field
+ * when it is not an array) instead of rejecting the record. Nothing else is touched. Returns the same object when nothing changed;
+ * `dropped` says whether anything was removed (the caller keeps a backup of the raw text first).
+ */
+export function dropBadEvents(x: unknown): { value: unknown; dropped: boolean } {
+  if (!isObj(x) || x.events === undefined || validateEvents(x.events) !== null) return { value: x, dropped: false };
+  const clean = sanitizeEvents(x.events);
+  const events = clean.length > EVENT_CAP * 2 ? pruneEvents(clean) : clean;
+  const { events: _bad, ...rest } = x;
+  void _bad;
+  return { value: events.length ? { ...rest, events } : rest, dropped: true };
+}
 
 export function validateProgress(x: unknown): string | null {
   if (!isObj(x)) return "That is not a progress record.";
@@ -54,6 +70,7 @@ export function validateProgress(x: unknown): string | null {
   if (!optional(x.sessions, (v) => Array.isArray(v) && v.every(idObj))) return "The \"sessions\" section is damaged.";
   if (!optional(x.mistakes, (v) => record(v, isObj))) return "The \"mistakes\" section is damaged.";
   if (!optional(x.daily, (v) => isObj(v) && record(v.days, isObj))) return "The \"daily\" section is damaged.";
+  if (x.events !== undefined && validateEvents(x.events) === null) return "The \"events\" section is damaged (an attempt record is malformed or duplicated), so nothing was imported.";
   return null;
 }
 

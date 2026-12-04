@@ -47,6 +47,7 @@ difference([3, 3], [])  ->  [3, 3]
 ## Hints
 
 - Turn b into a set for fast membership tests.
+- Checking `x in b` on a list rescans `b` for every item of `a`. Turn `b` into a set once, then filter `a` in a single pass so its order and duplicates are untouched.
 - Loop over a, so its order and duplicates are kept.
 
 ## Why it matters

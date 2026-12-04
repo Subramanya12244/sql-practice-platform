@@ -2,6 +2,7 @@ import { mergeRevision } from "./revision";
 import { mergeSessions } from "./solveSessions";
 import { mergeMistakes } from "./mistakes";
 import { mergeDaily } from "./dailyProgress";
+import { mergeEvents, sanitizeEvents } from "./learning/events";
 import type { Progress, QuestionProgress } from "./progress";
 
 /** Supabase needs an email per account; plain usernames map to this synthetic domain. */
@@ -49,6 +50,13 @@ export interface RemoteState {
   sessions?: Progress["sessions"];
   mistakes?: Progress["mistakes"];
   daily?: Progress["daily"];
+  /** Attempt event log (Phase 5). Union-merged by id; see lib/learning/events.ts. */
+  events?: Progress["events"];
+  /**
+   * Per-topic results of mock interviews, keyed by the mock's date to the minute. The mock_sessions table has no column
+   * for them, so without this a second device would see the mock total but not its topic breakdown. Last 20 mocks.
+   */
+  mockTopics?: Record<string, NonNullable<NonNullable<Progress["mocks"]>[number]["topics"]>>;
   /** Per-question evidence that has no column on the progress table. */
   qmeta?: Record<string, Pick<QuestionProgress, "practiced" | "imported" | "hintLevel" | "assisted" | "startedAt" | "solveSec" | "errorKinds" | "lastSql">>;
 }
@@ -100,16 +108,18 @@ export function mergeProgress(local: Progress, rows: ProgressRow[], state: Remot
   }
 
   const seen = new Set<string>();
-  const allMocks = [
+  const allMocks = ([
     ...(local.mocks ?? []),
     ...mocks.map((m) => ({ date: m.created_at, solved: m.solved, total: m.total, usedSec: m.used_sec, durationMin: m.duration_min })),
-  ]
+  ] as NonNullable<Progress["mocks"]>)
     .filter((m) => {
       const key = `${m.date.slice(0, 16)}|${m.solved}|${m.total}|${m.usedSec}`;
       return seen.has(key) ? false : (seen.add(key), true);
     })
     .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(-50);
+    .slice(-50)
+    // Rows from the account carry no topic breakdown; restore it from the state blob when this device has none.
+    .map((m) => (m.topics || !state.mockTopics?.[m.date.slice(0, 16)] ? m : { ...m, topics: state.mockTopics[m.date.slice(0, 16)] }));
 
   return {
     ...local,
@@ -131,6 +141,9 @@ export function mergeProgress(local: Progress, rows: ProgressRow[], state: Remot
     sessions: mergeSessions(local.sessions, state.sessions),
     mistakes: mergeMistakes(local.mistakes, state.mistakes),
     daily: mergeDaily(local.daily, state.daily),
+    // Union by id, never overwritten. Absent on both sides stays absent (old records are untouched).
+    // Account data is untrusted: a malformed remote event is dropped, it must never make the local record unreadable.
+    ...(local.events?.length || state.events?.length ? { events: mergeEvents(local.events, sanitizeEvents(state.events)) } : {}),
   };
 }
 
@@ -176,7 +189,8 @@ export function progressToRows(p: Progress): ProgressRow[] {
 export const progressToState = (p: Progress): RemoteState => ({
   activeDays: p.activeDays, cards: p.cards, lessons: p.lessons,
   bookmarks: p.bookmarks, read: p.read, dailyGoal: p.dailyGoal, dayCounts: p.dayCounts,
-  plan: p.plan, answers: p.answers, portfolio: p.portfolio, reviews: p.reviews, revision: p.revision, revisionMarks: p.revisionMarks, sessions: p.sessions, mistakes: p.mistakes, daily: p.daily,
+  plan: p.plan, answers: p.answers, portfolio: p.portfolio, reviews: p.reviews, revision: p.revision, revisionMarks: p.revisionMarks, sessions: p.sessions, mistakes: p.mistakes, daily: p.daily, events: p.events,
+  mockTopics: mockTopicsOf(p),
   qmeta: Object.fromEntries(
     Object.entries(p.questions)
       .filter(([, q]) => q.practiced || q.imported || q.hintLevel || q.errorKinds || q.lastSql)
@@ -185,6 +199,11 @@ export const progressToState = (p: Progress): RemoteState => ({
         lastSql: q.lastSql ? q.lastSql.slice(0, 8000) : undefined }]),
   ),
 });
+
+function mockTopicsOf(p: Progress): RemoteState["mockTopics"] {
+  const withTopics = (p.mocks ?? []).filter((m) => m.topics?.length).slice(-20);
+  return withTopics.length ? Object.fromEntries(withTopics.map((m) => [m.date.slice(0, 16), m.topics!])) : undefined;
+}
 
 export const mockToRow = (m: NonNullable<Progress["mocks"]>[number]): MockRow => ({
   created_at: m.date, solved: m.solved, total: m.total, used_sec: m.usedSec, duration_min: m.durationMin,

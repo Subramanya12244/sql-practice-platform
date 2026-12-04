@@ -46,6 +46,7 @@ window_max([1, 3, -1, -3, 5, 3, 6, 7], 3)  ->  [3, 3, 5, 5, 6, 7]
 ## Hints
 
 - Keep indices in a deque with decreasing values.
+- Raise `ValueError` for `k < 1` first. Keep a deque of indices whose values are in decreasing order: for each new element, drop smaller-or-equal values from the back, append the new index, and drop the front index if it has left the window. From index `k - 1` on, the front index holds the current window's maximum.
 - Drop indices that have left the window from the front.
 
 ## Why it matters

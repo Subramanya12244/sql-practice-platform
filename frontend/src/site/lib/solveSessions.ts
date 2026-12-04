@@ -241,16 +241,16 @@ export function setTarget(ref: string, sec: number) {
 }
 
 /** Active time, hints and goal of the open session for a challenge, for the revision schedule. */
-export function activeTiming(ref: string, now = Date.now()): { sec: number; hints: number; targetSec: number } | null {
+export function activeTiming(ref: string, now = Date.now()): { sec: number; hints: number; targetSec: number; difficulty: string } | null {
   const s = readStore()[ref];
   if (!s) return null;
-  return { sec: elapsedSec(s, now), hints: s.hints, targetSec: s.targetSec || DEFAULT_TARGET_SEC[s.difficulty] || 600 };
+  return { sec: elapsedSec(s, now), hints: s.hints, targetSec: s.targetSec || DEFAULT_TARGET_SEC[s.difficulty] || 600, difficulty: s.difficulty };
 }
 
 /** Count a run of the editor. Nothing happens if no session is open for this challenge. */
 export const noteExecution = (ref: string) => update(ref, (s) => ({ ...s, executions: s.executions + 1 }));
 
-/** Highest hint level reached (SQL ladder) or hints revealed so far (Python). */
+/** Highest hint LEVEL (1 to 5, lib/learning/hintStages.ts) reached. Same meaning for SQL and Python; never decreases. */
 export const noteHint = (ref: string, level: number) => update(ref, (s) => ({ ...s, hints: Math.max(s.hints, level) }));
 
 /**

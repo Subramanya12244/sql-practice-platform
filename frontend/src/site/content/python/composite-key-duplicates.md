@@ -47,6 +47,7 @@ list of lists of ids.
 ## Hints
 
 - A tuple of normalised values is hashable and works as a dict key.
+- Write a normaliser that strips and lowercases strings and leaves other values unchanged. For every transaction build the tuple of its normalised key fields and group the ids in a dict by that tuple. Keep the groups with more than one id, sort each group, then sort the groups by their first id.
 - Group ids per key, then keep groups with len > 1.
 
 ## Why it matters

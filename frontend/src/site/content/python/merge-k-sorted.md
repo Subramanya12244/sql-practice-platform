@@ -47,6 +47,7 @@ list(merge_sorted([1, 4], [2, 3], []))  ->  [1, 2, 3, 4]
 ## Hints
 
 - Push (value, source_index, iterator) for each first item.
+- Seed a heap with one `(value, source index, iterator)` entry for each iterable that has a first value, so equal values compare by source index. Then loop while the heap is not empty: look at the smallest entry, yield its value, and replace that entry with the same source's next value, or remove the entry when the source is exhausted.
 - Pop the smallest, yield it, push that source's next value.
 
 ## Why it matters

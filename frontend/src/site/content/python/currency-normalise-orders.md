@@ -49,7 +49,7 @@ to_eur([{'id':1,'amount':100,'currency':'USD','date':'2024-01-05'}], rates)  -> 
 
 - Sort each currency's rates by date and keep the dates in a separate list.
 - bisect_right on the dates finds the latest rate on or before the order date.
-- Money: add and multiply with `Decimal(str(value))` and round once at the end with `quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`; float sums drift and `round(1.005, 2)` gives `1.0`.
+- Multiply `Decimal(str(amount))` by `Decimal(str(rate))` and quantize that product to cents with `ROUND_HALF_UP` once per order, then convert to float for `amount_eur`; `round(2.675, 2)` returns 2.67, while half-up rounding of 2.675 gives 2.68.
 
 ## Why it matters
 

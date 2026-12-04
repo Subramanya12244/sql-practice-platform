@@ -52,7 +52,7 @@ books 2024-01-05 10 / books 2024-02-01 5 / toys 2024-02-03 7
 ## Hints
 
 - Add a `month` column with `pd.to_datetime(...).dt.strftime("%Y-%m")`.
-- `pivot_table(index="category", columns="month", values="revenue", aggfunc="sum", fill_value=0)`.
+- A pivot table over category and month that sums revenue and fills empty cells with 0 gives the wide shape; then make sure the month columns are in ascending order.
 - Set `columns.name = None` and `reset_index()` to get a plain frame.
 
 ## Why it matters

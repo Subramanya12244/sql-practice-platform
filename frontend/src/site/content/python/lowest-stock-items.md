@@ -46,6 +46,7 @@ lowest_stock([{'sku': 'a', 'stock': 5}, {'sku': 'b', 'stock': 1}, {'sku': 'c', '
 ## Hints
 
 - heapq.nsmallest accepts a key function.
+- Return an empty list first when `k` is not positive. Otherwise select the `k` items with the smallest `(stock, sku)` pair, with a heap helper or a sort, and return only their sku values in that order.
 - Use a tuple key (stock, sku) for ties.
 
 ## Why it matters

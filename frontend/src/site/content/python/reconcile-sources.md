@@ -46,6 +46,7 @@ reconcile([{'id': 1, 'v': 5}], [{'id': 1, 'v': 6}, {'id': 2, 'v': 1}], 'id')  ->
 ## Hints
 
 - Index each side by key, checking for duplicates.
+- Index each side by key with a helper that raises `ValueError` on a repeated key. `missing` and `extra` are sorted differences of the two key sets. For each sorted key present on both sides, compare the union of field names (without the key field) using `.get` so an absent field reads as `None`, and add the key to `changed` only if some field differs.
 - Compare the union of field names for keys present on both sides.
 
 ## Why it matters

@@ -50,6 +50,7 @@ aggregate([{"c": "a", "amt": 5}, {"c": "a", "amt": 3}, {"c": "b", "amt": None}],
 ## Hints
 
 - Initialise each group with `{'count': 0, 'total': 0}`.
+- For each row, skip it if the `key` field is absent. Otherwise find or create that group's record with a count of 0 and a total of 0, add one to the count, and add the value to the total only when it is not `None`.
 - `collections.defaultdict` saves the existence check.
 
 ## Why it matters

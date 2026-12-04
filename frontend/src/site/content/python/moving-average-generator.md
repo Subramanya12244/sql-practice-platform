@@ -46,6 +46,7 @@ list(moving_average([1, 2, 3, 4], 2))  ->  [1.5, 2.5, 3.5]
 ## Hints
 
 - Keep a deque(maxlen=n) and a running total.
+- Keep a deque of the current values and a running total. For each new value, append it and add it to the total; if the deque is now longer than `n`, pop the oldest value from the left and subtract it. `yield` the rounded total divided by `n` only when the deque holds exactly `n` values.
 - Subtract the value that falls out of the window.
 
 ## Why it matters

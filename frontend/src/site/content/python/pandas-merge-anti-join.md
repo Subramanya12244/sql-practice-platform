@@ -52,6 +52,7 @@ orphan_orders  ->  (2, 99, 7.0)
 ## Hints
 
 - `customers.drop_duplicates('customer_id')` before merging prevents row fan-out.
+- Write `enrich` first: de-duplicate customers to `customer_id` and `name`, left-merge onto orders, then fill the missing names. For `orphan_orders`, merge orders with the distinct customer ids and keep only the rows found in orders alone, then select the original columns and reset the index.
 - Anti-join: `merge(..., how='left', indicator=True)` then keep `_merge == 'left_only'`, or use `~isin`.
 
 ## Why it matters

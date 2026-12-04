@@ -46,7 +46,8 @@ list of dicts.
 
 ## Hints
 
-- ET.fromstring(...).findall('order') then order.findall('item').
+- Parse the text with `ElementTree`, find the order elements, and inside each one find its item elements.
+- Parse the text, loop over the order elements in document order, and loop over each order's item elements. Convert quantity and price inside `try/except`, skip the item if that fails, and otherwise count it and add quantity times price. Build each result from the id and customer attributes (a missing one reads as `None`), the item count and the rounded total.
 - Use .get('qty') and convert inside try/except.
 
 ## Why it matters

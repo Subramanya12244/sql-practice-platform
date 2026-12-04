@@ -46,6 +46,7 @@ count_nonempty(io.StringIO('a\n\n  \nb\n'))  ->  2
 ## Hints
 
 - Iterating a file yields one line at a time.
+- Iterate `f` directly, so it works for any file-like object, and count the lines whose text is still non-empty after stripping whitespace.
 - `line.strip()` is empty for whitespace-only lines.
 
 ## Why it matters

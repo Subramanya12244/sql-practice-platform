@@ -46,6 +46,7 @@ hms(3725)  ->  '01:02:05'
 ## Hints
 
 - `divmod(seconds, 3600)` gives hours and the remainder.
+- Split the seconds in two steps: whole hours and a remainder, then whole minutes and seconds from that remainder. Hours are not reduced modulo 24, so they can exceed 24. Format all three parts with the same two-digit padding.
 - `f'{h:02d}'` pads to two digits.
 
 ## Why it matters

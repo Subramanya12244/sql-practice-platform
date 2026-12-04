@@ -46,6 +46,7 @@ validate([{'id': 't1', 'amount': 5, 'currency': 'USD'}, {'id': 't2', 'amount': -
 ## Hints
 
 - Write the checks as a list of (test, message) pairs.
+- Work out each record's label (the id when it is a non-empty string, else `?`) and list the checks in the required order: id, amount is a number, amount is positive, currency. Report the first check that fails, prefixed with the label, and treat a record with no failure as valid. Combine the number test into the positivity check so it never compares a non-number.
 - Use `.get()` so missing keys don't raise.
 
 ## Why it matters

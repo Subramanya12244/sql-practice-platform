@@ -46,6 +46,7 @@ m = RunningMedian(); m.add(5); m.add(1); m.median()  ->  3.0
 ## Hints
 
 - A max-heap (negated values) for the lower half, a min-heap for the upper half.
+- `add` is a short rebalance: insert into one heap, move one value across so every value in the lower half is at most every value in the upper half, then fix the sizes so they differ by at most one. `median` reads the top of the larger heap, or averages the two tops when the sizes are equal, and raises `ValueError` when nothing was added.
 - Keep their sizes within one of each other.
 
 ## Why it matters

@@ -2,11 +2,17 @@
  * The learning dashboard's questions, answered from existing progress: what to do next, what needs revising, where the
  * projects stand. Pure functions over data the app already keeps (Daily Learning, revision, Mistake Notebook, projects).
  * No second progress system, no estimates, and no AI: each line says which fact it comes from.
+ *
+ * Phase 5: the bottom half of this file (`learnerView`) arranges the learner model (lib/learning) for the three questions the
+ * dashboard answers: what have I learned, what am I struggling with, what should I do next. It scores nothing: mastery states,
+ * recommendations and due items come from the engine; the only rules here are which rows to show and in what order, and they
+ * are the constants below (`STRUGGLE`, `IMPROVE`), each with a rule id.
  */
-import { dayHref, isAuthored } from "./daily";
+import { CURRICULUM, dayHref, isAuthored } from "./daily";
 import type { dailyResume } from "./dailyResume";
 import { improvement, recurring, type NotebookRow } from "./mistakes";
 import { projectStatus, type Project, type ProjectMeta, type ProjectProgress, type ProjectStatus } from "./projects";
+import type { Domain, DueItem, MasteryState } from "./learning/contract";
 
 export interface NextAction {
   id: string;
@@ -118,4 +124,47 @@ export function projectActivity(projects: ProjectMeta[], tasks: { slug: string; 
  */
 export function projectsBeforeMount(projects: ProjectMeta[], tasks: { slug: string }[]): ProjectActivity {
   return { current: [], completed: [], total: projects.filter((m) => tasks.some((x) => x.slug === m.slug)).length };
+}
+
+/**
+ * Which topics the "struggling" list shows. A view rule, not a second scorer: it never changes a mastery state.
+ *  struggle.failing    : `isWeak(signals)` from lib/learning/weak.ts, the one definition of weak that the recommender, /analytics,
+ *                        /progress and the planner use (WEAK_RULE: recent success 40% or lower over 5 or more graded attempts,
+ *                        trend not 20 points better). Any state: weak is about recent results.
+ *  struggle.repeated   : a mistake category repeated (the engine's `repeatedMistakes`)
+ *  struggle.revision   : revisions are due now in the topic (`dueNow`, the count of `dueItems`)
+ * The last two need `minAttempts` graded attempts and a state that is not yet proficient ("not enough evidence" otherwise).
+ */
+export const STRUGGLE = { minAttempts: 3, limit: 5, skip: ["not-started", "proficient", "mastered"] as MasteryState[] } as const;
+export type StruggleRule = "struggle.failing" | "struggle.repeated" | "struggle.revision";
+
+/** A topic counts as improved when recent success beats earlier success by at least this share (0.15 = 15 points). */
+export const IMPROVE = { minTrend: 0.15, limit: 4 } as const;
+
+// ── Small pieces of the Phase 5 view that the entry chunk needs (the rest is lib/learnerView.ts, loaded after mount) ──
+export const DOMAIN_LABEL: Record<Domain, string> = { sql: "SQL", python: "Python", pandas: "Pandas", numpy: "NumPy" };
+export const STATE_LABEL: Record<MasteryState, string> = {
+  "not-started": "Not started", learning: "Learning", practising: "Practising", improving: "Improving", proficient: "Proficient", mastered: "Mastered",
+};
+
+/** "11 SQL · 2 Python" for the Due reading from the engine's due items; "Nothing due" when empty. */
+export function dueHint(due: Pick<DueItem, "domain">[]): string {
+  if (due.length === 0) return "Nothing due";
+  return (Object.keys(DOMAIN_LABEL) as Domain[]).map((d) => [d, due.filter((x) => x.domain === d).length] as const).filter(([, n]) => n > 0).map(([d, n]) => `${n} ${DOMAIN_LABEL[d]}`).join(" · ");
+}
+
+/**
+ * Daily Learning and project continuation are not driven by topic evidence, so the recommendation engine does not produce them.
+ * `nextActions` still does; the dashboard keeps only those two kinds from it (revision and mistakes are the Struggling section).
+ */
+export const pathActions = (actions: NextAction[]): NextAction[] => actions.filter((a) => a.kind === "daily" || a.kind === "project");
+
+/**
+ * The length of one Daily Learning programme (the common days plus one branch), from the curriculum that is bundled at build
+ * time, so the server-rendered placeholder can name it. Null when the two branches differ (the placeholder then names no number).
+ */
+export function programmeLength(days: { path: string }[] = CURRICULUM.days): number | null {
+  const common = days.filter((d) => d.path === "common").length;
+  const lens = new Set(["analyst", "engineer"].map((p) => common + days.filter((d) => d.path === p).length));
+  return lens.size === 1 ? [...lens][0] : null;
 }

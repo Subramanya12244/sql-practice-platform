@@ -46,6 +46,7 @@ daily_uniques([('d1', 'u1'), ('d1', 'u1'), ('d1', 'u2'), ('d2', 'u1')])  ->  {'d
 ## Hints
 
 - Keep a set of users per date.
+- Build a dict from date to a set of users: for each event make sure the date has a set and add the user to it, so repeat visits collapse. In a second step turn each set into its size.
 - Convert sets to their lengths at the end.
 
 ## Why it matters

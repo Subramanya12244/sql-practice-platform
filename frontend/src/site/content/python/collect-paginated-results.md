@@ -46,6 +46,7 @@ collect_all({'p1': {'items': [1, 2], 'next': 'p2'}, 'p2': {'items': [3], 'next':
 ## Hints
 
 - Loop while the token is not None.
+- Start with an empty item list and a set of seen tokens, and loop while the token is not `None`. Each round: raise if the token was already seen, remember it, fetch that page from the dict, add its items (an absent items key means none) and move on to the page's `next` token. Return the items at the end.
 - Keep a set of tokens already fetched.
 
 ## Why it matters

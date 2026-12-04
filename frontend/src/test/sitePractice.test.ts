@@ -19,12 +19,10 @@ const topics: Topic[] = ["a", "b", "c"].map((s) => ({ slug: s, label: s.toUpperC
 const P = (questions: Progress["questions"]): Progress => ({ version: 1, questions, activeDays: [], cards: {} });
 
 describe("insights", () => {
-  it("ranks a struggled-with topic weakest and recommends its unsolved questions first", () => {
+  it("counts per topic and recommends unsolved questions, topics in label order when there is no learner model", () => {
     const p = P({ 1: { attempts: 5, solvedAt: "2026-01-01T00:00:00Z" }, 4: { attempts: 1, solvedAt: "2026-01-01T00:00:00Z" }, 5: { attempts: 1, solvedAt: "2026-01-01T00:00:00Z" } });
     const scores = topicScores(index, topics, p);
-    const a = scores.find((s) => s.topic === "a")!;
-    const b = scores.find((s) => s.topic === "b")!;
-    expect(a.weakness).toBeGreaterThan(b.weakness);
+    expect(scores.map((s) => [s.topic, s.solved, s.total, s.attempts])).toEqual([["a", 1, 3, 5], ["b", 2, 2, 2], ["c", 0, 1, 0]]);
     expect(practiceNext(index, topics, p, 2).map((x) => x.number)).toEqual([3, 6]);
   });
   it("puts solved questions in the review queue after 3 days", () => {

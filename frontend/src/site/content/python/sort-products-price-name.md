@@ -46,6 +46,7 @@ sort_products([{'name': 'b', 'price': 2}, {'name': 'A', 'price': 2}, {'name': 'c
 ## Hints
 
 - A key can return a tuple.
+- Use one `sorted` call with a key function that returns a tuple. The first item flags a `None` price so those products go last, the second is the price (a stand-in number for `None`), and the third is the lowercased name for the tie-break.
 - Put (price is None) first in the tuple so None sorts last.
 
 ## Why it matters

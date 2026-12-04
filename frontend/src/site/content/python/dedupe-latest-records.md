@@ -46,6 +46,7 @@ latest_per_id([{'id': 1, 'updated_at': '2024-01-01T10:00:00', 'v': 'a'}, {'id': 
 ## Hints
 
 - `datetime.fromisoformat` parses the timestamps.
+- Keep a dict from id to a `(parsed time, record)` pair and walk the records in input order. Store a record when its id is new or its time is greater than or equal to the stored one, so a tie goes to the later record. Return the stored records in sorted id order.
 - Replace the stored record when the new one is newer or equal.
 
 ## Why it matters

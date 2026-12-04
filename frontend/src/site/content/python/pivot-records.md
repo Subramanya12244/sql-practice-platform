@@ -46,6 +46,7 @@ pivot([('jan', 'tea', 3), ('jan', 'coffee', 2), ('feb', 'tea', 1)])  ->  {'colum
 ## Hints
 
 - Accumulate into a dict keyed by (row, column).
+- Make one pass over the records: add each value into a dict keyed by `(row, column)` and collect the set of row keys and the set of column keys. Sort the columns, then for each sorted row build a list over those columns, using the summed value when that pair was seen and `fill` when it was not.
 - Build each row by looking up every column with a default.
 
 ## Why it matters

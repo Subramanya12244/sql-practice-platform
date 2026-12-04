@@ -7,7 +7,8 @@
  * `python_submitted` learning event, so the server keeps the full attempt history.
  */
 import { getExerciseStage, PY_STAGES, type PyExerciseMeta } from "./pyExercises";
-import { schedulePython } from "./progress";
+import { isWriteBlocked, schedulePython, sessionFactsFor } from "./progress";
+import { appendEvent } from "./learning/events";
 
 export const PY_CATEGORIES = [
   { slug: "fundamentals", label: "Python Fundamentals for Data Engineering", short: "Fundamentals" },
@@ -34,7 +35,20 @@ const BUS = new Set<() => void>();
 export function readStats(): Record<string, PyStat> {
   try { return JSON.parse(localStorage.getItem(STATS) ?? "{}"); } catch { return {}; }
 }
-export function recordPyAttempt(slug: string, ok: boolean, at = new Date().toISOString()) {
+/**
+ * `code` (the submitted source) lets the event log tell a double click (same code, same verdict, inside 2 s: one attempt)
+ * from a quick real retry with other code. Without it, the stored log decides (item, verdict, session inside the window): a double
+ * fire of a pass OR of a failed check is one attempt (M-12; before, a failure with no code counted twice because it was given a
+ * unique payload). A genuine second failed check with no code inside 2 s is taken as the same check: callers that can, pass the
+ * code. On a protected record nothing is stored, so there is nothing to compare and a double fire counts twice there.
+ */
+export function recordPyAttempt(slug: string, ok: boolean, at = new Date().toISOString(), code?: string) {
+  // Event log (syncs with the account, unlike sqlp.py.stats). A double fire inside the dedupe window is one check.
+  const ref = pyKey(slug);
+  const stored = appendEvent({ ref, t: "attempt", ok, at, ...sessionFactsFor(ref), payload: code });
+  // `null` is a duplicate OR a protected record (newer or unreadable): a duplicate stops here, a protected record still updates the
+  // in-session stats, activity and revision exactly as before (nothing reaches storage then).
+  if (!stored && !isWriteBlocked()) return;
   const all = readStats();
   const s = all[slug] ?? { attempts: 0, passes: 0, lastAt: at, lastOk: false };
   // Revision schedule: failed checks since the last pass decide whether a pass was "slow".

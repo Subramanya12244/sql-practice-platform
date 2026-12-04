@@ -2,56 +2,22 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, Clock, Flame, Target, Timer, Trophy } from "lucide-react";
 import { usePage } from "../SiteApp";
-import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, ProgressBar, SectionHeader, Skeleton } from "../components/ui";
+import { Badge, ButtonLink, Card, Container, EmptyState, ErrorState, PageHeader, SectionHeader, Skeleton } from "../components/ui";
 import { StatCard } from "../components/Figure";
 import { Seo } from "../lib/seo";
 import { STREAK_RULE, longestStreakOf, streakOf, today, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
-import { dueQuestions } from "../lib/insights";
 import { formatDuration } from "../lib/solveSessions";
-import { groupMastery, heatmap, overall, streaks, topicRows, weeklySeconds, type MasteryLevel, type TopicRow } from "../lib/solveAnalytics";
-import { generateInsights, recommendations, type ProjectState } from "../lib/learningInsights";
-import { getProjectProgress, projectState as projectStateOf } from "../lib/projects";
+import { heatmap, overall, streaks, topicRows, weeklySeconds } from "../lib/solveAnalytics";
+import { generateInsights } from "../lib/learningInsights";
+import { useLearnerModel } from "../lib/learning/index";
+import { STATE_LABEL } from "../lib/dashboardModel";
+import { RecommendedCards, TopicStrength } from "../components/dash/LearnerLazy";
 import { HelpTooltip } from "../help/HelpTooltip";
 
-const LEVEL: Record<MasteryLevel, { label: string; tone: "success" | "accent" | "warn" | "neutral" }> = {
-  strong: { label: "Strong", tone: "success" },
-  developing: { label: "Developing", tone: "accent" },
-  "needs-practice": { label: "Needs practice", tone: "warn" },
-  "not-started": { label: "Not started", tone: "neutral" },
-};
 const CELL = ["bg-surface-soft", "bg-accent/25", "bg-accent/50", "bg-accent/75", "bg-accent"];
 const n = (v: number | null, f: (x: number) => string = String) => (v === null ? "—" : f(v));
 const hours = (sec: number) => (sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`);
-
-function TopicList({ title, rows, empty, compact = false }: { title: string; rows: TopicRow[]; empty: string; compact?: boolean }) {
-  return (
-    <Card pad="md" as="section" aria-label={title}>
-      <h3 className="text-sm font-semibold text-ink">{title} <span className="font-normal text-ink-faint">({rows.length})</span></h3>
-      {!rows.length ? <p className="mt-2 text-sm text-ink-muted">{empty}</p> : compact ? (
-        <ul className="mt-2 flex flex-wrap gap-1.5">
-          {rows.map((r) => <li key={`${r.kind}:${r.topic}`} className="rounded border border-surface-border px-2.5 py-0.5 text-xs text-ink-muted" title={`${r.total} ${r.kind === "sql" ? "questions" : "problems"}`}>{r.label} <span className="text-ink-faint">· {r.kind === "sql" ? "SQL" : "Py"}</span></li>)}
-        </ul>
-      ) : (
-        <ul className="mt-2 space-y-2">
-          {rows.map((r) => (
-            <li key={`${r.kind}:${r.topic}`} className="rounded border border-surface-border p-2.5">
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="min-w-0 truncate font-medium text-ink">{r.label} <span className="text-xs font-normal text-ink-faint">· {r.kind === "sql" ? "SQL" : "Python"}</span></span>
-                <span className="shrink-0 text-xs tabular-nums text-ink-muted">{r.solved}/{r.total}</span>
-              </div>
-              {r.score !== null && <ProgressBar className="mt-1.5" value={r.score} label={`${r.label} strength ${r.score} out of 100`} tone={r.level === "strong" ? "success" : r.level === "needs-practice" ? "secondary" : "accent"} />}
-              <details className="mt-1.5 text-xs text-ink-muted">
-                <summary className="cursor-pointer text-ink-faint hover:text-ink">Why {r.level === "strong" ? "strong" : r.level === "needs-practice" ? "needs practice" : r.level === "not-started" ? "not started" : "developing"}?</summary>
-                <ul className="mt-1 list-disc space-y-0.5 pl-4">{r.reasons.map((t, i) => <li key={i}>{t}</li>)}</ul>
-              </details>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
 
 function Heatmap({ sessions }: { sessions: ReturnType<typeof useProgress>["sessions"] }) {
   const t = today();
@@ -112,22 +78,18 @@ export function PerformancePage() {
   const index = data.index ?? [];
   const exercises = data.exercises ?? [];
 
+  // Topic strength, the weak/foundation/strength insights and the recommendations are the shared learner model (the same as the dashboard and /progress).
+  const model = useLearnerModel();
   const calc = useMemo(() => {
     if (!mounted || !index.length) return null;
     const inputs = { index, exercises, progress, pyStats, sessions };
     const rows = topicRows(inputs);
-    const inputs2 = { ...inputs, today: today() };
-    const projectState: Record<string, ProjectState> = {};
-    for (const p of data.projects ?? []) {
-      const prog = getProjectProgress(p.slug);
-      projectState[p.slug] = projectStateOf({ tasks: data.projectTasks?.find((x) => x.slug === p.slug)?.tasks ?? [] }, prog);
-    }
     return {
-      o: overall(sessions), rows, groups: groupMastery(rows),
-      insights: generateInsights(inputs2),
-      recs: recommendations({ ...inputs2, dueSql: dueQuestions(index, progress, today()), projects: data.projects ?? [], projectState }),
+      o: overall(sessions), rows,
+      insights: generateInsights({ ...inputs, today: today(), models: model.models }),
     };
-  }, [mounted, index, exercises, progress, pyStats, sessions, data.projects, data.projectTasks]);
+  }, [mounted, index, exercises, progress, pyStats, sessions, model.models]);
+  const stateOf = useMemo(() => new Map(model.models.map((m) => [m.topic, m])), [model.models]);
 
   return (
     <Container>
@@ -174,30 +136,15 @@ export function PerformancePage() {
             </section>
           )}
 
-          <section data-help="analytics-strength" aria-labelledby="strength"><SectionHeader id="strength" title="Topic strength" description="Based on what you completed (harder questions count more), recent results, attempts per solve and hints used. Speed is never part of it." action={<HelpTooltip id="topic-strength" label="How is topic strength worked out?" />} />
-            <div className="grid items-start gap-4 lg:grid-cols-2">
-              <TopicList title="Strong topics" rows={calc.groups.strong} empty="None yet. Solving a few questions in a topic without hints makes it strong." />
-              <TopicList title="Needs practice" rows={calc.groups.needsPractice} empty="Nothing is struggling right now." />
-              <TopicList title="Developing" rows={calc.groups.developing} empty="No topics in progress." />
-              <TopicList title="Not started" rows={calc.groups.notStarted} empty="You have touched every topic." compact />
-            </div>
+          <section data-help="analytics-strength" aria-labelledby="strength"><SectionHeader id="strength" title="Topic strength" description="Six states from your graded attempts: reading a lesson never counts, and every row says why. The same model as the dashboard and Progress." action={<HelpTooltip id="topic-strength" label="How is topic strength worked out?" />} />
+            <TopicStrength model={model} />
           </section>
 
-          <section data-help="analytics-recommended" aria-labelledby="recs"><SectionHeader id="recs" title="Recommended next" description="Chosen from weak topics, missed questions, due revisions, the Python stage you are in, and a project or mock interview when you are ready." />
-            {calc.recs.length ? (
-              <ul className="grid gap-3 md:grid-cols-2">
-                {calc.recs.map((r) => (
-                  <li key={r.path}><Card pad="md" interactive>
-                    <div className="flex items-center gap-2"><Badge tone={r.kind === "sql" ? "accent" : "neutral"}>{r.kind === "sql" ? "SQL" : "Python"}</Badge><span className="text-xs text-ink-faint">{r.difficulty}</span></div>
-                    <Link to={r.path} className="mt-1 block font-semibold text-ink hover:text-ink">{r.title}</Link>
-                    <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Why: </span>{r.reason}</p>
-                  </Card></li>
-                ))}
-              </ul>
-            ) : <p className="text-sm text-ink-muted">You are caught up. Pick any topic to keep going.</p>}
+          <section data-help="analytics-recommended" aria-labelledby="recs"><SectionHeader id="recs" title="Recommended next" description="Chosen by documented rules from weak topics, unresolved mistakes, due revisions and topics ready for harder work. Each line says why." />
+            <RecommendedCards model={model} />
           </section>
 
-          <section data-help="analytics-by-topic" aria-labelledby="bytopic"><SectionHeader id="bytopic" title="By topic" description="Time and results per curriculum topic (SQL topics and Python categories)." />
+          <section data-help="analytics-by-topic" aria-labelledby="bytopic"><SectionHeader id="bytopic" title="By topic" description="Time per curriculum topic (SQL topics and Python categories); solved counts and strength come from the topic model." />
             <div className="overflow-x-auto rounded-card border border-surface-border">
               <table className="w-full min-w-[34rem] text-left text-sm">
                 <caption className="sr-only">Practice time and results by topic</caption>
@@ -207,16 +154,19 @@ export function PerformancePage() {
                   <th scope="col" className="px-3 py-2 font-medium">Avg solve</th><th scope="col" className="px-3 py-2 font-medium">Strength</th>
                 </tr></thead>
                 <tbody>
-                  {calc.rows.map((r) => (
+                  {calc.rows.map((r) => {
+                    const m = stateOf.get(`${r.kind}:${r.topic}`);
+                    return (
                     <tr key={`${r.kind}:${r.topic}`} className="border-t border-surface-border">
                       <th scope="row" className="px-3 py-2 font-medium text-ink">{r.label} <span className="text-xs font-normal text-ink-faint">{r.kind === "sql" ? "SQL" : "Python"}</span></th>
-                      <td className="px-3 py-2 tabular-nums">{r.solved}/{r.total}</td>
+                      <td className="px-3 py-2 tabular-nums">{m ? `${m.signals.solved}/${m.signals.items}` : `${r.solved}/${r.total}`}</td>
                       <td className="px-3 py-2 tabular-nums">{r.sessions || "—"}</td>
                       <td className="px-3 py-2 tabular-nums">{r.activeSec ? formatDuration(r.activeSec) : "—"}</td>
                       <td className="px-3 py-2 tabular-nums">{n(r.avgSolveSec, formatDuration)}</td>
-                      <td className="px-3 py-2"><Badge tone={LEVEL[r.level].tone}>{LEVEL[r.level].label}</Badge></td>
+                      <td className="px-3 py-2">{m ? <Badge tone="neutral">{STATE_LABEL[m.state]}</Badge> : "—"}</td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

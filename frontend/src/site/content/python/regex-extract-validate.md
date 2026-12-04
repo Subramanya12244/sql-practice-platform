@@ -52,8 +52,9 @@ is_iso_date("2023-02-29")  ->  False
 
 ## Hints
 
-- Pattern: `[\\w.%+-]+@[\\w-]+(?:\\.[\\w-]+)*\\.[A-Za-z]{2,}`.
-- Use `re.fullmatch` for the date shape, then `datetime.date(y, m, d)` inside try/except for validity.
+- Describe an email as a local part, an `@`, domain labels separated by dots and a last label of 2 or more letters; `re.findall` returns every match.
+- For `extract_emails`, return `[]` for empty input, find all matches with one pattern, lowercase each, and keep it only if it has not been seen, which preserves first-seen order. For `is_iso_date`, reject empty input and anything that does not fully match the digit shape, then convert the three parts to integers and let building a `date` decide whether it is real.
+- Use `re.fullmatch` for the date shape, then build a `date` from the three integer parts inside try/except to check it is real.
 
 ## Why it matters
 

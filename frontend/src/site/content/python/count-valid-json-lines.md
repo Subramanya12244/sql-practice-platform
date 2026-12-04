@@ -46,6 +46,7 @@ file lines: '{"a":1}', 'oops', '[1]'  ->  (1, 2)
 ## Hints
 
 - Iterate the file object line by line.
+- Keep two counters and loop over the lines, skipping blank ones first. Try `json.loads` on the rest: a decode error means invalid, and a successful parse is valid only when the result is a dict (a list or a number is invalid). Return both counters as a tuple.
 - json.loads raises json.JSONDecodeError on bad input.
 
 ## Why it matters

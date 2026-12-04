@@ -1,0 +1,1508 @@
+{
+  "version": 1,
+  "items": {
+    "sql:q02-category-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Revenue per category is not stored anywhere: it is built from order lines, which reach a category only through products. Each line's revenue is price times quantity after discount, and those amounts are summed per category."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Chain `categories` to `products` on `category_id` and on to `order_details` on `product_id`. Group by category, sum the net line amount (price times quantity times one minus discount), round the sum, and sort from highest to lowest."
+        }
+      ]
+    },
+    "sql:q03-top-10-customers-by-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Customer revenue is built from order lines, which reach a customer only through orders. After summing per customer, sorting and cutting the list gives the ten best."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Chain `customers`, `orders` on `customer_id` and `order_details` on `order_id`. Group by customer, sum the net line amount, round it, sort from highest to lowest and keep ten rows."
+        }
+      ]
+    },
+    "sql:q04-top-5-employees-by-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Employee revenue is built from order lines, which reach an employee only through orders. After summing per employee, sorting and cutting the list gives the top five."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Chain `employees`, `orders` on `employee_id` and `order_details` on `order_id`. Group by employee, sum the net line amount, round it, sort from highest to lowest and keep five rows."
+        }
+      ]
+    },
+    "sql:q07-employees-above-average-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "'Above average' compares each employee's total with the average of all employee totals, so the totals must exist as a table before they can be averaged. That is an aggregate of an aggregate."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Put the per-employee revenue (employees joined to `orders` and `order_details`, grouped by employee) in a CTE. The main query reads the CTE and filters with a scalar subquery that returns the `AVG` of the CTE's total column. Sort by total, highest first."
+        }
+      ]
+    },
+    "sql:q09-top-categories-by-number-of-orders": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Category reach is the number of different orders that contain the category, not the number of order lines. Joining down to order lines repeats an order once per line, so the count has to ignore repeats."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `categories` to `products`, `order_details` and `orders` along their key columns, and group by category. Count distinct order ids per category rather than rows, sort by that count from highest to lowest, and keep five rows."
+        }
+      ]
+    },
+    "sql:q10-customers-purchasing-from-most-categories": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Breadth means how many different categories a customer has bought from, which is a distinct count of a column that lives two joins away from the customer. Customers with the same breadth need a tie-break so the top ten is stable."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Chain `customers`, `orders`, `order_details` and `products` on their keys, group by customer, and count distinct `category_id`. Sort by that count (highest first) with the customer id as tie-break, then keep ten rows."
+        }
+      ]
+    },
+    "sql:q11-revenue-by-shipper": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Shippers do not connect to order lines directly. Orders carry the shipper in one column, and order lines belong to orders, so revenue per shipper has to travel through orders."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `shippers` to `orders` where `ship_via` equals `shipper_id`, then to `order_details` on `order_id`. Group by shipper, sum the net line amount, round it and sort from highest to lowest."
+        }
+      ]
+    },
+    "sql:q12-employees-by-unique-customers-served": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Breadth of customers served is a distinct count: an employee can sell to the same customer many times, but that customer counts once."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `employees` to `orders` on `employee_id`, group by employee and `COUNT(DISTINCT customer_id)`. Sort by that count, highest first. No order lines are needed."
+        }
+      ]
+    },
+    "sql:q13-products-sold-above-category-average-quantity": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Each product is judged against its own category, not the whole catalogue. That needs two levels of totals: quantity per product first, then the average of those product totals per category."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A first CTE joins `products` to `order_details` on `product_id` and sums `quantity` per product while keeping `category_id`. A second CTE averages those totals per `category_id`. The final SELECT joins the two CTEs on `category_id` and a WHERE compares each product total with its category average."
+        }
+      ]
+    },
+    "sql:q14-highest-revenue-product-per-category": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The best seller is decided inside each category, so the winner is the top row of a per-category ranking rather than one global maximum. Products that tie on revenue must both stay in the result, which affects which ranking function fits."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Total the revenue per product first (join `products` to `order_details`, keep `category_id`). Rank those totals with a window function partitioned by `category_id` and ordered by revenue from highest to lowest. Filter on the rank in an outer query, because a window result cannot be used in the WHERE of the SELECT that computes it."
+        }
+      ]
+    },
+    "sql:q16-customers-above-average-revenue-correlated-subquery": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The company-wide average that each customer is compared with is an average of per-customer totals, and the comparison happens after grouping. A condition on a grouped value belongs in HAVING, with the average supplied by a nested query."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Group `customers`, `orders` and `order_details` by customer for the total revenue. In HAVING, compare that total with a subquery that averages the per-customer totals, where the inner subquery in turn groups `orders` and `order_details` by `customer_id`. Sort by total, highest first."
+        }
+      ]
+    },
+    "sql:q17-employees-above-average-revenue-correlated-subquery": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The average that each employee's total is compared with is an average of per-employee totals, and the comparison happens after grouping. A condition on a grouped value belongs in HAVING, with the average supplied by a nested query."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Group `employees`, `orders` and `order_details` by employee for the total revenue. In HAVING, compare that total with a subquery that averages the per-employee totals, where the inner subquery groups `orders` and `order_details` by `employee_id`. Sort by total, highest first."
+        }
+      ]
+    },
+    "sql:q18-customer-revenue-above-employee-average": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "'Above average' is relative to each employee's own customers, so the average changes from one employee to the next. That is a comparison of every row with an aggregate over its own group, which a correlated subquery can express."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A CTE totals revenue per (`employee_id`, `customer_id`) from `orders` and `order_details`. The outer query reads that CTE and keeps rows whose revenue is greater than a scalar subquery that averages the same CTE for the same `employee_id` as the outer row. Sort by employee, then by revenue from highest to lowest."
+        }
+      ]
+    },
+    "sql:q19-customers-above-average-revenue-using-cte": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Two named steps make the logic readable: one holds the customer totals, the other holds a single overall figure. The final query only has to compare each customer row with that one row."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "The first CTE totals revenue per customer from `customers`, `orders` and `order_details`. The second CTE holds only the `AVG` of that total. Select from both together (no join key is needed), filter with a WHERE comparison and sort by total, highest first."
+        }
+      ]
+    },
+    "sql:q21-employees-above-average-revenue-using-multiple-ctes": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The filter is not in WHERE but in the join: each employee row is joined to a one-row average on the condition that their total is bigger. The join condition is a comparison, not an equality."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "The first CTE totals revenue per employee from `employees`, `orders` and `order_details`. The second CTE holds only the `AVG` of that total. Join them with `ON` using a comparison of the employee's total with that average instead of a key, and sort by total, highest first."
+        }
+      ]
+    },
+    "sql:q23-best-customer-per-employee": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "'Best customer' is judged within each employee, so customers are ranked inside each employee's own group and the top one is kept. If two customers tie for first, neither may be dropped."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A first CTE sums revenue per (`employee_id`, `customer_id`) from `orders` and `order_details`. A second CTE ranks those rows with a window function partitioned by `employee_id` and ordered by revenue descending, using a ranking function that gives tied rows the same rank. The outer query keeps rank 1 and joins `employees` and `customers` for the names."
+        }
+      ]
+    },
+    "sql:q24-highest-revenue-product-per-category-cte-window-function": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Think of it as two passes: total revenue per product, then a ranking that restarts for every category. Only the products ranked first are kept, and the category name is fetched with a join at the end."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Pass one: revenue per product from `products` and `order_details`, keeping `category_id`. Pass two: `RANK()` over a window partitioned by `category_id` and ordered by revenue descending. Keep rank 1 and join `categories` for `category_name`; RANK gives tied products the same number, so ties stay."
+        }
+      ]
+    },
+    "sql:q27-products-and-total-quantity-sold": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Products that were never ordered must stay in the list, so the product table has to be the preserved side of the join. Their sum is NULL, which would show as a blank rather than 0."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `order_details` onto `products` on `product_id`, group by product id and name, and wrap `SUM(quantity)` in `COALESCE(..., 0)`. Sort by the total, highest first."
+        }
+      ]
+    },
+    "sql:q30-products-never-ordered-join-key-filter": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Products that never sold are the ones with no matching row in the order lines. After an outer join, a missing match shows up as NULL in the other table's key."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `order_details` onto `products` on `product_id`, then keep only the rows where the order-line key is NULL. Select just the product id and name."
+        }
+      ]
+    },
+    "sql:q31-customers-and-total-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every customer must appear, including those who never ordered, so customers is the preserved side of a chain of joins that ends at the order lines. Revenue for a customer without orders must display as 0."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `customers` to `orders` and then to `order_details`. Group by customer, sum the net line amount, round it and `COALESCE` it to 0."
+        }
+      ]
+    },
+    "sql:q32-customers-and-distinct-products-purchased": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A distinct count of products per customer, with customers who bought nothing shown as 0, needs a chain of outer joins and a count that ignores the NULL rows. COUNT of a column skips NULLs, COUNT(*) does not."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` from `customers` through `orders` and `order_details` to `products`, group by customer, and `COUNT(DISTINCT product_id)` from the products side. Customers without orders then count 0 without any COALESCE."
+        }
+      ]
+    },
+    "sql:q33-customers-and-total-orders-shipped": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The 'shipped' condition decides which orders are counted, not which customers are shown. Place it in the wrong clause and customers whose orders never shipped disappear."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `orders` to `customers` with two conditions in the ON clause: matching customer and `shipped_date IS NOT NULL`. Putting the shipped test in WHERE would remove customers with no shipped order. Group by customer and count the order ids."
+        }
+      ]
+    },
+    "sql:q34-employees-and-customers-served": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The number of customers served is a distinct count of customer ids among an employee's orders, since an employee can sell to the same customer many times. Employees with no orders must still be listed."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `orders` onto `employees` on `employee_id`, group by employee, and `COUNT(DISTINCT customer_id)`. Build the display name by joining first and last name with a space, and sort by the count, highest first."
+        }
+      ]
+    },
+    "sql:q35-categories-and-number-of-products": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A category with no products must still appear with a count of 0. COUNT of a column ignores NULLs, so counting a column from the products side gives 0 for an empty category."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `products` onto `categories` on `category_id`, group by category and `COUNT(product_id)`. Counting the product column rather than `*` is what makes an empty category show 0."
+        }
+      ]
+    },
+    "sql:q36-suppliers-and-number-of-products": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every supplier must be listed, even one with no products, so suppliers is the side that must keep all its rows. COUNT of a column on the other side shows 0 for the unmatched rows."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `products` onto `suppliers` on `supplier_id`, group by supplier and `COUNT(product_id)`. Show the company name as the supplier name."
+        }
+      ]
+    },
+    "sql:q37-employees-and-total-revenue-generated": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every employee must appear, including the one with no orders, so employees is the preserved table in a chain of left joins down to the order lines. A missing revenue has to display as 0."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `employees` to `orders` and to `order_details`, group by employee, and sum the net line amount. Round the sum and `COALESCE` it to 0, then build the display name from first and last name."
+        }
+      ]
+    },
+    "sql:q38-shippers-and-total-orders-handled": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every shipping company must be listed, including any that handled no orders. The link between the two tables is a differently named column, so the join condition must match them up."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `orders` onto `shippers` where `ship_via` equals `shipper_id`, group by shipper and `COUNT(order_id)`."
+        }
+      ]
+    },
+    "sql:q39-categories-and-total-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Categories with no sales must still be listed, so categories is the preserved side of the joins that reach the order lines through products. Their revenue sum is NULL and has to be turned into 0."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`LEFT JOIN` `categories` to `products` on `category_id`, then to `order_details` on `product_id`. Group by category, sum the net line amount, round and `COALESCE` to 0."
+        }
+      ]
+    },
+    "sql:q40-customers-and-average-order-value": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Customers with no orders must still appear, and their average must show 0, so the customers table has to be the preserved side of the joins. The average is taken over order totals, not over order lines."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "First compute one revenue total per order from `order_details`. Then `LEFT JOIN` from `customers` to `orders` and onward to those order totals on the order id. Group by customer, average the order totals, round, and `COALESCE` the missing average of customers with no orders to 0."
+        }
+      ]
+    },
+    "sql:q42-products-and-suppliers": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The report is about products, so the products table must keep all its rows even without a supplier. In a RIGHT JOIN that means writing products after the join keyword."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `FROM suppliers RIGHT JOIN products` on `supplier_id` and select the product name and the supplier's company name. A product without a supplier would show NULL for the supplier."
+        }
+      ]
+    },
+    "sql:q43-employees-and-orders": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The report is about orders, so orders must keep all their rows even if the employee is missing. In a RIGHT JOIN, that means writing orders after the join keyword."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `FROM employees RIGHT JOIN orders` on `employee_id` and select the order id and the employee's full name with `CONCAT`. CONCAT treats a missing name as empty text, so an order without an employee shows a blank name instead of NULL."
+        }
+      ]
+    },
+    "sql:q44-products-and-total-quantity-sold-right-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A RIGHT JOIN keeps all rows of the table written after it, so for 'every product' the products table has to be written second. Unsold products produce a NULL sum."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `FROM order_details RIGHT JOIN products` on `product_id`, group by product name and id, and sum `quantity`. Wrap the sum in `COALESCE(..., 0)` so unsold products show 0."
+        }
+      ]
+    },
+    "sql:q45-customers-and-total-revenue-right-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "With RIGHT JOINs the table that must keep all its rows goes on the right of every join in the chain. Customers are the preserved side here, and the order lines are the last thing joined in."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Start from `order_details`, `RIGHT JOIN` `orders` on `order_id`, then `RIGHT JOIN` `customers` on `customer_id`. Group by customer, sum the net line amount, round it and `COALESCE` to 0."
+        }
+      ]
+    },
+    "sql:q46-employees-and-total-orders": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The count of orders per employee must not be inflated by anything and must be 0 for employees with no orders. With a RIGHT JOIN the employees table goes on the right."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `FROM orders RIGHT JOIN employees` on `employee_id`, group by employee and `COUNT(DISTINCT order_id)`. COUNT of a column from the orders side ignores the NULL row, so an employee without orders shows 0. Build the display name with `CONCAT`."
+        }
+      ]
+    },
+    "sql:q47-categories-and-products": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The report is about products, so products must keep all their rows even without a matching category. In a RIGHT JOIN that means writing products after the join keyword."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `FROM categories RIGHT JOIN products` on `category_id` and select the product name and the category name. A product with no category would show NULL for the category name."
+        }
+      ]
+    },
+    "sql:q48-suppliers-and-total-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Suppliers sit two joins away from the order lines, and every supplier must remain even if none of its products was sold. Written with RIGHT JOINs, suppliers must be on the right of the last join."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Start from `order_details`, `RIGHT JOIN` `products` on `product_id`, then `RIGHT JOIN` `suppliers` on `supplier_id`. Group by supplier, sum the net line amount, round and `COALESCE` to 0."
+        }
+      ]
+    },
+    "sql:q49-customers-and-average-order-value-right-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "This is the same report as the LEFT JOIN version, but the table whose rows must all survive has to sit on the right of each join. Read a RIGHT JOIN as 'keep every row of the table written after it'."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A CTE builds one revenue total per order, grouped by order and customer, by right-joining `orders` onto `order_details` so orders without lines are kept. The outer query right-joins `customers` onto that CTE on `customer_id`, which keeps every customer. Average the order totals per customer, round, and `COALESCE` the missing average to 0."
+        }
+      ]
+    },
+    "sql:q50-top-customer-s-by-revenue-tie-safe-interview-level": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "To find the top customer with ties you cannot rely on LIMIT 1, which would pick one winner arbitrarily. Compute each customer's total, find the maximum total, then keep every customer whose total reaches it."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A first CTE totals revenue per customer by joining `customers`, `orders` and `order_details`, grouping by customer, rounding and defaulting to 0. A second CTE holds only the `MAX` of that total. Cross join that single row onto the totals and keep the customers whose total reaches the maximum."
+        }
+      ]
+    },
+    "sql:q52-products-and-categories-full-outer-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A FULL OUTER JOIN keeps unmatched rows from both tables, so it can show products without a category and categories without products at once. It is the right tool even when one of those cases does not occur in the data."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`FULL OUTER JOIN` `products` and `categories` on `category_id` and select just the two names. In this dataset every product has a category and every category has products, so you will see no NULL rows."
+        }
+      ]
+    },
+    "sql:q53-employees-and-orders-full-outer-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Three groups of rows are wanted: employees with orders, employees without orders, and orders without an employee. A FULL OUTER JOIN produces all three from one query."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`FULL OUTER JOIN` `orders` and `employees` on `employee_id` and select the employee's full name and the order id. In this data one employee has no orders and one order has no employee, so expect one row more than the number of orders."
+        }
+      ]
+    },
+    "sql:q54-suppliers-and-products-full-outer-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A FULL OUTER JOIN between suppliers and products shows suppliers with no products and products with no supplier, besides the normal matches. Which rows are NULL on which side is how you read the result."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`FULL OUTER JOIN` `suppliers` and `products` on `supplier_id` and select the supplier name and the product name. In this dataset every supplier has products and every product has a supplier, so you will see no NULL rows."
+        }
+      ]
+    },
+    "sql:q55-customers-and-total-orders-full-outer-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A FULL OUTER JOIN keeps unmatched rows from both sides, so customers with no orders appear alongside matched ones. The count must be taken from a column of the orders side, otherwise a customer with no orders would count as 1."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`FULL OUTER JOIN` `customers` to `orders` on `customer_id`. Group by the customer id and name and `COUNT` the order id column (not `*`), so a customer without orders gets 0. Orders that match no customer, if any exist, fall into one group with NULL customer fields."
+        }
+      ]
+    },
+    "sql:q56-products-and-total-revenue-full-outer-join": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The report needs three kinds of row: sold products, products never sold, and order lines that point to a product that does not exist. A FULL OUTER JOIN between products and order lines keeps all three, and the missing revenue must show as 0."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`FULL OUTER JOIN` `products` to `order_details` on `product_id`, then group by product name and id. Sum the net line amounts, round the sum, and `COALESCE` it to 0 so a product with no lines shows 0 instead of NULL."
+        }
+      ]
+    },
+    "sql:q57-employees-and-total-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Employees, orders and order lines each may be missing a counterpart, so every join in the chain must stay a FULL OUTER JOIN or unmatched rows disappear. Joining the name with || makes it NULL when a part is missing, unlike CONCAT."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`FULL OUTER JOIN` `employees` to `orders` on `employee_id` and then to `order_details` on `order_id`. Group by the employee's names and id, sum the net line amount, round it (the amount needs a `::numeric` cast) and `COALESCE` to 0."
+        }
+      ]
+    },
+    "sql:q58-customer-revenue-comparison-advanced": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "This is a reconciliation followed by a tie-safe maximum: all three cases (customers with revenue, customers with no orders, orders with no customer) must be visible in one total column, and the top rows are those equal to the largest total. A NULL total fails every comparison, so missing totals need a default."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Build a CTE of revenue per customer with chained `FULL OUTER JOIN`s from `customers` to `orders` to `order_details`, using `COALESCE` to turn missing sums into 0. The final query selects from that CTE where the total is at least a scalar subquery that returns `MAX(total_revenue)` from the same CTE."
+        }
+      ]
+    },
+    "sql:q62-employees-who-are-managers": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A manager is an employee whose id appears in somebody else's `reports_to`. A self-join lets one row of the table play the employee and another play the manager."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `employees` to itself, one alias for the employee and one for the manager, with `reports_to` equal to `employee_id`. Group by the manager's name and keep managers with at least one report using `HAVING`. Join first and last name for display."
+        }
+      ]
+    },
+    "sql:q64-employees-having-the-same-job-title": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A pair of employees with the same job title comes from joining the table to itself on title. Without a rule, every employee pairs with themselves and every pair shows up twice."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `employees` to a second copy of itself with two conditions: equal `title`, and the first id smaller than the second. The smaller-id condition removes self-pairs and mirror pairs. Build each person's name with `CONCAT`."
+        }
+      ]
+    },
+    "sql:q65-employees-hired-in-the-same-year": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Same hire year is not a stored column: it must be extracted from the hire date on both sides of the join. Without a rule, each pair would appear twice and employees would pair with themselves."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Self-join `employees` on the year of `hire_date` being equal on both sides, plus the first id being smaller than the second to keep each pair once. Show the shared year with `EXTRACT`."
+        }
+      ]
+    },
+    "sql:q66-customers-from-the-same-country": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Customers from the same country are found by joining the customers table to itself on country. Without a rule, each customer pairs with themselves and each pair is listed twice."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Self-join `customers` on equal `country` with the first `customer_id` smaller than the second, and select both contact names and the country. With n customers in a country this yields n(n-1)/2 pairs."
+        }
+      ]
+    },
+    "sql:q67-customers-from-the-same-city": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Customers from the same city are found by joining the customers table to itself on city. A pair should appear once, and a customer should not be paired with themselves."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Self-join `customers` on equal `city` with the first `customer_id` smaller than the second, and select both contact names and the city. Only cities with at least two customers produce rows."
+        }
+      ]
+    },
+    "sql:q68-products-with-the-same-supplier": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Products sharing a supplier are found by joining the products table to itself on the supplier column. Each pair should appear once and no product pairs with itself."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Self-join `products` on equal `supplier_id` with the first `product_id` smaller than the second. Select both product names and the supplier id."
+        }
+      ]
+    },
+    "sql:q69-products-in-the-same-category": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Products in the same category are found by joining the products table to itself on the category column, and the category name needs a separate lookup. Each pair should appear once."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Self-join `products` on equal `category_id` with the first `product_id` smaller than the second, then join `categories` for `category_name`. Select both product names and the category name."
+        }
+      ]
+    },
+    "sql:q70-customers-sharing-the-same-postal-code": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Customers sharing a postal code are found by joining the customers table to itself on that column. Postal codes are text and each pair should appear once."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Self-join `customers` on equal `postal_code` with the first `customer_id` smaller than the second, and select both contact names and the code. Give the two name columns different aliases so you can tell them apart."
+        }
+      ]
+    },
+    "sql:q72-product-shipper-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every row of one table is paired with every row of the other, with no matching condition. The result has as many rows as the two tables multiplied together."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `products` and `shippers` with no ON clause, selecting the product name and the shipper's company name. A correct result has 77 x 3 = 231 rows."
+        }
+      ]
+    },
+    "sql:q73-supplier-category-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every supplier is paired with every category, with no matching condition. Both tables have a company or category name worth showing, so choose the right column from each."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `suppliers` and `categories` with no ON clause. Select the supplier's company name and the category name. A correct result has 29 x 8 = 232 rows."
+        }
+      ]
+    },
+    "sql:q74-customer-supplier-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every customer is paired with every supplier, with no relationship between them. This is the biggest cross join among these questions, so check the row count before trusting it."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `customers` and `suppliers` with no ON clause, selecting the customer's contact name and the supplier's company name. A correct result has 91 x 29 = 2639 rows."
+        }
+      ]
+    },
+    "sql:q75-employee-shipper-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every employee is paired with every shipper, so the result size is the product of the two row counts. An employee's name has to be assembled from two columns."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `employees` and `shippers`, building the employee name with `CONCAT` and selecting the shipper's company name. A correct result has 9 x 3 = 27 rows."
+        }
+      ]
+    },
+    "sql:q76-customer-category-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every customer is paired with every product category, with no matching condition. The category table is small, so the result is a multiple of the customer count."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `customers` and `categories`, selecting the contact name and the category name. A correct result has 91 x 8 = 728 rows."
+        }
+      ]
+    },
+    "sql:q77-product-employee-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every product is paired with every employee, with no relationship between them. The employee's name has to be assembled from two columns."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `employees` and `products`, selecting the product name and the employee's name built with `CONCAT`. A correct result has 77 x 9 = 693 rows."
+        }
+      ]
+    },
+    "sql:q78-supplier-shipper-combinations": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Every supplier is paired with every shipper, and both tables have a company name column, so the two output columns need different aliases to be readable."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `CROSS JOIN` between `suppliers` and `shippers` with no ON clause, selecting each table's `company_name` under its own alias. A correct result has 29 x 3 = 87 rows."
+        }
+      ]
+    },
+    "sql:q81-company-name-directory": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Three tables share one column name, so their values can be stacked into a single list. A plain UNION also removes values that appear more than once."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Select `company_name` from `customers`, from `suppliers` and from `shippers`, joined by two `UNION`s. With UNION a name that appears in more than one table is listed once."
+        }
+      ]
+    },
+    "sql:q82-contact-directory-with-type-label": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Customers and employees store names differently, so the two result sets must be made to match in column count and meaning before they can be stacked. UNION also removes duplicate rows."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Select name, city and a literal 'Customer' label from `customers`, and the employee's first and last name combined, the city and a literal 'Employee' label from `employees`, joined with `UNION`. Sort the combined result by type, then name."
+        }
+      ]
+    },
+    "sql:q83-master-contact-directory": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Three sources with different name columns are stacked into one directory, so every branch must produce the same three columns in the same order. The sort applies to the whole stacked result."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Three `SELECT`s of name, city and a literal entity label, from `customers`, `employees` (first and last name combined) and `suppliers`, joined by `UNION`. A single ORDER BY on the label and name goes at the end."
+        }
+      ]
+    },
+    "sql:q84-master-company-directory": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Set operators require the same number of columns in every branch, and shippers have no country column. A constant has to stand in for the missing one."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Select company name, country and a literal label from `customers` and from `suppliers`, and from `shippers` select company name, a fixed placeholder text in the country position and its label. Combine all three with `UNION`."
+        }
+      ]
+    },
+    "sql:q85-master-location-directory": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A unique list of locations is a deduplicated stack of (city, country) pairs from three tables, where the pair counts as one unit. A city is only a duplicate if its country also matches."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Select `city` and `country` from `customers`, `suppliers` and `employees`, joined by `UNION` (not UNION ALL), so repeated pairs collapse into one row."
+        }
+      ]
+    },
+    "sql:q86-entity-record-count-summary": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "No single table holds all entities, so stack one row per record from each of the three tables first, tagged with an entity label, then count rows per label."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In a CTE, select a constant label from each of `employees`, `suppliers` and `customers` and stack them with `UNION ALL`; plain `UNION` would remove duplicate labels and collapse every table to one row. Outside the CTE, `GROUP BY` the label and `COUNT(*)`."
+        }
+      ]
+    },
+    "sql:q93-countries-with-balanced-business-entities": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A country is balanced only if all three entity types appear in it, so you need per-country counts for each type side by side and a condition that every one of them is above zero. Stacking the three tables with a label makes that possible."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Stack the `country` column of `employees`, `suppliers` and `customers` with `UNION ALL`, tagging each branch with a label. Group by country and build three conditional sums, each a `CASE` that returns 1 for one label and 0 otherwise. In `HAVING`, require all three sums to be non-zero."
+        }
+      ]
+    },
+    "sql:q96-countries-with-the-highest-customer-count-above-the-overall-average": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "This stacks aggregates: customers per country first, then summary figures (an average and a maximum) computed over those per-country counts. An aggregate of an aggregate needs an intermediate result that you can query again."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Count customers per country in a first CTE. Add two single-row CTEs over it, one with the `AVG` of the counts and one with the `MAX`. `CROSS JOIN` those rows onto the per-country counts and filter in WHERE for counts above the average that also equal the maximum."
+        }
+      ]
+    },
+    "sql:q97-countries-with-more-customers-than-their-entity-average": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The comparison is between a country's customer count and the mean of its own three counts (employees, suppliers, customers), so the three counts must sit side by side per country before they can be averaged."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Stack the `country` values of `employees`, `customers` and `suppliers` with a label using `UNION ALL`. Group by country with three conditional sums to get the counts side by side. Derive the entity average as the sum of the three counts divided by 3.0, and keep the countries whose customer count is greater than it."
+        }
+      ]
+    },
+    "sql:q151-three-month-moving-average-revenue": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A trailing average is a window over the current month and the rows before it, so months must be one row each and ordered before the window is applied. At the start of the series there are fewer than three months to average."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Total the revenue per calendar month in a CTE (truncate `order_date` to the month). In the outer query, define a window ordered by month with a frame from two rows before to the current row, and compute `AVG(revenue)` and `COUNT(*)` over it. The count shows how many months each average really covers."
+        }
+      ]
+    },
+    "sql:q155-customer-revenue-quartiles": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Four equal-sized tiers is bucketing by rank position, not by revenue value. Quartile 1 must hold the highest spenders, so the ordering direction matters, and ties in revenue need a stable tie-break."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In a CTE, total revenue per customer from `orders` and `order_details`. In the outer query, `NTILE(4)` over an ordering of revenue from highest to lowest (customer id as tie-break) numbers the tiers; join `customers` for the name. When the rows do not divide evenly, the earlier tiers receive the extra rows."
+        }
+      ]
+    },
+    "sql:q156-first-and-latest-product-per-customer": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "'First' and 'latest' depend on the order of each customer's purchases, so this is a window over a customer's lines sorted by date, not a GROUP BY. Think about what range of rows the window must cover for the last value to be the true last one."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `orders`, `order_details` and `products`, then define one window partitioned by `customer_id` and ordered by order date with order id and product id as tie-breakers. Apply `FIRST_VALUE` and `LAST_VALUE` over it, with a frame that spans the whole partition. That gives one row per order line, so collapse to one row per customer and join `customers` for the company name."
+        }
+      ]
+    },
+    "sql:q157-employee-revenue-percentile-rank": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Percent rank and cumulative distribution are both positions of a value within the ordered set of employee totals, so you need one revenue figure per employee first and two window functions over that column. They differ in how the first row and tied rows are counted."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In a CTE, total the net revenue per `employee_id` from `orders` and `order_details`. In the outer query join `employees` for the names and apply `PERCENT_RANK()` and `CUME_DIST()`, each with an `OVER (ORDER BY ...)` on the revenue column. Round the figures for display and sort by revenue with the employee id as tie-break."
+        }
+      ]
+    },
+    "sql:q158-average-gap-between-employee-orders": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A gap needs two dates side by side: an order and the previous order handled by the same employee. A window function that reads the previous row within each employee provides that, and the averages are then taken over the gaps."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In a first CTE, `LAG(order_date)` partitioned by `employee_id` and ordered by date (order id as tie-break) gives the previous date, and subtracting it gives the gap in days. A second CTE groups by employee for the order count, the average gap and the largest gap. The final query joins `employees` and compares each average with the average of all those averages, using an empty `OVER ()`."
+        }
+      ]
+    },
+    "sql:q160-revenue-by-quarter": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A quarter is a period of a year, so grouping by quarter alone would merge the same quarter of different years. The order count must ignore the repeats caused by joining order lines."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `orders` to `order_details`, extract the year and the quarter from `order_date` and group by both. Count distinct order ids, sum the net line amount, round it and sort by year then quarter."
+        }
+      ]
+    },
+    "sql:q162-average-days-to-ship-per-shipper": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Only shipped orders can have a delivery time, so unshipped orders must be left out before any average is taken. Subtracting two dates gives a plain number of days, which can be averaged and maximised."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `shippers` to `orders` where `ship_via` equals `shipper_id`, and filter out orders whose `shipped_date` is NULL. Group by shipper and compute the order count, the `AVG` and the `MAX` of shipped date minus order date. Round the average and sort from the fastest average."
+        }
+      ]
+    },
+    "sql:q164-employee-age-at-hire-and-tenure": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Age at hire needs the distance between two dates in completed years, and tenure needs the distance from the hire date to a fixed reference date, not to today. One function returns a date difference as years, months and days, from which you read the years."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `AGE` with the later date first and extract the year part for completed years, once between birth and hire date and once between the reference date and hire date. Tenure in days is plain date subtraction. Ignore employees missing either date and sort by age at hire, then by id."
+        }
+      ]
+    },
+    "sql:q165-orders-by-day-of-week": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Days of the week need a number to sort by and a name to read, and the weekday number must start on Monday. The revenue comes from order lines but the order count must not be inflated by them."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `orders` to `order_details`. Take the ISO weekday number with `EXTRACT(ISODOW ...)` and the weekday name with `TO_CHAR`, which pads names with trailing spaces so `TRIM` them. Group by both, count distinct order ids, sum net revenue, and sort by the weekday number."
+        }
+      ]
+    },
+    "sql:q166-year-over-year-revenue-growth": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Year-over-year growth compares a year with the one before it, so you need revenue per year first and then a way to read the previous row's value. Decide what the percentage should do for the first year, which has no previous year, and when the previous revenue is zero."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In a CTE, total net revenue per calendar year (take the year out of `order_date`). In the outer query, `LAG(revenue)` ordered by year returns the previous year's revenue, and growth is the difference times 100 divided by the previous revenue, with the divisor wrapped in `NULLIF(..., 0)`. Round the money and percentage columns."
+        }
+      ]
+    },
+    "sql:q168-first-order-month-cohort-size": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A cohort is defined by each customer's earliest order month, so the first step reduces orders to one row per customer. Counting those rows by month gives new customers per month, and a running total over the months gives the cumulative figure."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In a CTE, group `orders` by `customer_id` and take the earliest `order_date`, truncated to the month. Group that CTE by cohort month and `COUNT(*)` for new customers, then add `SUM(...) OVER (ORDER BY ...)` on that count for the running total, which works because window functions run after GROUP BY. Split the month into year and month-number columns with `EXTRACT`."
+        }
+      ]
+    },
+    "sql:q169-employee-full-name-and-initials": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Each output column is a different text transformation of the same two name columns: joining, taking the first letter of each, and changing case."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join first and last name with a space for the full name. For initials, join the first character of each name in upper case. For the login stem, lower-case the last name; sort by employee id."
+        }
+      ]
+    },
+    "sql:q170-customers-matching-name-patterns": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Two patterns are involved: one anchored at the start of the text, one that can sit anywhere and ignores letter case. The wildcard `%` stands for any run of characters."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "In the WHERE, combine with OR a `LIKE` that anchors 'La' at the start and an `ILIKE` with the word between two wildcards. A `CASE` using the same start-with test labels which rule matched. Sort by customer id."
+        }
+      ]
+    },
+    "sql:q171-longest-product-names": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The longest names are found by measuring text length and sorting by it, so a function that returns the number of characters is needed. Two names of equal length need a tie-break to keep the top ten stable."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Select the product id, name and its `LENGTH`. Sort by the length from largest to smallest with the product id as tie-break and keep ten rows."
+        }
+      ]
+    },
+    "sql:q172-split-contact-name-into-first-and-last": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The first name ends at the first space and the last name is everything after it, so the position of the first space is the key value. A last name can itself contain spaces, which rules out splitting into exactly two parts by simple means."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`SPLIT_PART` on the space with part 1 gives the first name. For the last name, use `POSITION` to find the first space and `SUBSTRING ... FROM` the next character to the end. Restrict the rows to customers in Germany and sort by customer id."
+        }
+      ]
+    },
+    "sql:q173-normalize-postal-codes-with-replace": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Cleaning means removing two specific characters, one function call per character, and only the codes that contain at least one of them are wanted. Spotting those rows is a pattern match, not an equality test."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Keep rows where `postal_code` matches a pattern with a character class holding a space and a hyphen (the `~` operator). Remove each character with a nested `REPLACE`, then apply `UPPER`. Show the lengths before and after with `LENGTH`."
+        }
+      ]
+    },
+    "sql:q174-product-list-per-category-with-string-agg": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "One line per category listing product names calls for an aggregate that concatenates text, and the alphabetical order is set inside the aggregate, not in the query's ORDER BY. The 'active' condition filters rows before they are grouped."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `categories` to `products` on `category_id` and keep rows where `discontinued` is false. Group by category, count the products, and build the list with `STRING_AGG` using a separator and an `ORDER BY` on the product name inside the call. Sort the categories by name."
+        }
+      ]
+    },
+    "sql:q175-parse-category-description-keywords": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "There is no split-into-array step here. You cut text at a delimiter with string functions, and you count items by comparing the text's length before and after the delimiter is removed. The number of items is one more than the number of commas."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Take the first keyword with `SPLIT_PART` on the comma, then `TRIM` it. Count commas as `LENGTH` of the description minus `LENGTH` of the description with the comma `REPLACE`d by nothing, then add 1. In some descriptions the last item starts with 'and ', so take the last comma-separated part and strip that prefix with a pattern replace."
+        }
+      ]
+    },
+    "sql:q176-customer-cities-per-country-with-distinct-string-agg": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "This is a GROUP BY country with a condition on the size of each group, so the filter belongs after aggregation, not in WHERE. The city list needs an aggregate that joins text values and must not repeat a city that several customers share."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Group `customers` by `country`. For each group select a three-letter upper-case code from the country name, the customer count, the number of distinct cities, and a text aggregate of the distinct cities with a separator and alphabetical order. Keep groups of at least 5 customers with `HAVING`, then sort by customer count (largest first) with country as tie-break."
+        }
+      ]
+    },
+    "sql:q178-product-count-and-average-price-per-band": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Bands are not a column, so the query creates them: a CASE turns each price into a label, and the label is what you group by. Several aggregates then summarise each band."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A `CASE` on `unit_price` with two cut-offs returns the band label, and the query groups by that label. Per band compute the count, minimum, maximum and rounded average of the price, and sort by the minimum price."
+        }
+      ]
+    },
+    "sql:q179-employee-shipping-status-counts": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Three counts per employee come from one pass over their orders, each counting only the rows that satisfy a condition. An order with no shipped date makes the on-time and late comparisons unknown, so the 'not shipped' bucket needs its own NULL test."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Join `employees` to `orders` and group by employee. Count all orders, then count conditionally for on time (shipped on or before required), late (shipped after required) and unshipped (`shipped_date IS NULL`), with `COUNT(*) FILTER (WHERE ...)` or a `SUM(CASE ...)`. Show the full name as first name and last name joined."
+        }
+      ]
+    },
+    "sql:q181-custom-country-sort-order-with-case": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A custom order means mapping each value to a rank number, then sorting by that number. Values that share a rank are ordered by the next sort key."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A `CASE` on `country` assigns 1 to the first market, 2 to the second pair and 3 to everything else, and is returned as a column. Order by that column, then country, company name and customer id. The rows come from `customers` filtered to the countries listed."
+        }
+      ]
+    },
+    "sql:q183-customer-value-segment-summary": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Segmenting needs a revenue figure for every customer, including those with no orders, so the base table must keep all customers. A missing revenue has to become zero before the thresholds are tested, and the segments sort by business rank, not alphabetically."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "First, `LEFT JOIN` `customers` to `orders` and `order_details`, sum revenue per customer and `COALESCE` the missing sums to 0. Second, a `CASE` tests the thresholds from the highest down and returns High, Medium, Low or Inactive. Third, group by segment for the customer count, total, average and share of the grand total, and sort with a second `CASE` that maps each segment to its rank."
+        }
+      ]
+    },
+    "sql:q184-insert-new-shipper-with-returning": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The database assigns the new shipper ids itself, so you do not supply them and you need a way to read them back. Both shippers go in with one statement."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use one `INSERT INTO shippers` naming only `company_name` and `phone`, with two rows in the `VALUES` list. Add `RETURNING` for the generated id and the other columns, wrap the insert in a CTE and select from it sorted by id."
+        }
+      ]
+    },
+    "sql:q185-raise-prices-for-one-supplier": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "An update can calculate the new value from the old one, and it can hand back the rows it changed. A 5% raise is the old price times 1.05, rounded to cents."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `UPDATE products SET unit_price = ...` with a rounded multiplication, filter to supplier 1 in the WHERE and add `RETURNING` for the id, name and new price. Wrap it in a CTE and select from it sorted by product id."
+        }
+      ]
+    },
+    "sql:q186-update-prices-using-a-join-with-from": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The change targets rows of one table but the condition lives in another, so the update needs to look at both tables at once. The new price is the old price scaled by a factor and rounded."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write `UPDATE products ... SET unit_price = ...` with a `FROM categories` clause, and put the join condition (`category_id` equal) and the category name filter in the WHERE. Add `RETURNING` to see the new price, wrap the statement in a CTE and select from it sorted by product id."
+        }
+      ]
+    },
+    "sql:q187-delete-small-order-lines-with-returning": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A delete can hand back the rows it removed, so the audit report does not need a separate query on data that is already gone. Compute each line's value from the returned columns, not from the table."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write a `DELETE FROM order_details` whose WHERE keeps quantities at or below the threshold, with `RETURNING` the price, quantity and discount columns. Wrap it in a CTE and, in the outer query, compute each line's value from the returned columns and sort by order id then product id."
+        }
+      ]
+    },
+    "sql:q188-upsert-customers-with-on-conflict": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "An upsert is one statement that inserts a row unless its key already exists, in which case it updates that row instead. You also need a way to see afterwards which rows were new and which were updated."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Write an `INSERT ... VALUES` for the two customers and add an `ON CONFLICT` clause that targets the key column `customer_id` and updates only `city` and `postal_code` from the proposed row. Add `RETURNING` and wrap the whole statement in a CTE so an outer SELECT can sort the result. The inserted-or-updated flag is derived inside RETURNING from a system column."
+        }
+      ]
+    },
+    "sql:q189-create-order-and-lines-with-chained-cte-inserts": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "The header and its lines are created in one statement, but the lines need the generated id of the new order, which only exists after the header insert. A data-modifying CTE with RETURNING can hand that id to the next step."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "The first CTE is an `INSERT INTO orders` with the given header values and `RETURNING order_id`. The second CTE is an `INSERT INTO order_details ... SELECT` that pairs the new order id with a `VALUES` list of product and quantity, joins `products` for the current `unit_price`, sets discount to 0 and returns the lines. The final SELECT joins those lines to `products` for names and computes the line total."
+        }
+      ]
+    },
+    "sql:q190-create-customer-revenue-summary-table-as-select": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A reporting table is built from a query's result in one statement, and a key can be added afterwards. The key is only valid if the query returns one row per key value."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "`CREATE TABLE ... AS SELECT` the distinct order count and rounded net revenue per `customer_id` from `orders` and `order_details`, then `ALTER TABLE ... ADD PRIMARY KEY (customer_id)`. Finish with a SELECT from the new table, highest revenue first, limited to ten rows."
+        }
+      ]
+    },
+    "sql:q191-add-column-and-check-constraint-to-products": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Adding a NOT NULL, constrained column to a table that already has rows is a sequence: add it as nullable, fill every existing row, then tighten the rules. The band is derived from the price, so the fill is a single UPDATE with conditional logic."
+        },
+        {
+          "level": 2,
+          "title": "Approach",
+          "body": "Add the column as nullable first, backfill every row with a CASE on the price, and only then set NOT NULL and add the two CHECK constraints. Adding NOT NULL fails while any row is still NULL. Finish with a SELECT that counts the products and finds the lowest price per band."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Run the statements in order: `ALTER TABLE ... ADD COLUMN` for the nullable band, then an `UPDATE` with a `CASE` on `unit_price` using the two price cut-offs. A final `ALTER TABLE` sets the column NOT NULL and adds two named CHECK constraints, one for the allowed band values and one for `unit_price >= 0`. Finish with a SELECT that groups by band for a count and the minimum price."
+        }
+      ]
+    },
+    "sql:q195-product-names-with-three-or-more-words": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Counting words means splitting the name on whitespace into an array and measuring the array. Finding the longest word reuses the same array, unnested into rows."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Use `REGEXP_SPLIT_TO_ARRAY` on the trimmed name with a whitespace pattern, and `ARRAY_LENGTH(..., 1)` for the word count, in both the select list and the WHERE. For the longest word, a scalar subquery unnests the same array, orders by `LENGTH` descending (word as tie-break) and keeps one row."
+        }
+      ]
+    },
+    "sql:q196-revenue-by-discount-tier": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "Tiers are not a column, so they are created in the query: a CASE assigns each order line a label and the grouping happens on that label. Boundaries must not overlap, so each range is tested in order and left open at the top."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "A `CASE` on `discount` returns a numbered label and the query groups by that expression (or by its position in the select list). Count the lines, sum the quantity, sum net revenue and average the quantity per tier, and sort by the label."
+        }
+      ]
+    },
+    "sql:q197-employee-reporting-chain-with-a-recursive-cte": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A reporting chain is a hierarchy of unknown depth, which a fixed number of self-joins cannot cover. A recursive CTE walks the tree one level at a time, starting from the top manager."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "The anchor member selects the employee whose `reports_to` is NULL, with depth 0 and a path equal to their full name. The recursive member joins `employees` to the CTE where `reports_to` equals the CTE's `employee_id`, adds 1 to depth and appends the name to the path. Combine the two with `UNION ALL` and sort by the path."
+        }
+      ]
+    },
+    "sql:q198-selling-periods-from-order-dates-gaps-and-islands": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A selling period is a run of dates in which no gap exceeds a week, so the key is to mark where a new period begins and number the periods cumulatively. This is the gaps-and-islands pattern: flag, running total, then group."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Collapse orders to one row per `order_date` with an order count and revenue. Compare each date with the previous date using `LAG` and flag the row 1 when the gap is more than 7 days or there is no previous date. A running `SUM` of that flag in date order gives a period number, and grouping by it gives the start, end, orders and revenue."
+        }
+      ]
+    },
+    "sql:q200-customer-buying-episodes-sessionization": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "An episode starts at a customer's first order or after a long silence, so detect starts by comparing each order date with the previous one for the same customer. A running total of those start flags labels every order with its episode number."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Per customer, get the gap to the previous order with `LAG` ordered by date and order id, ignoring orders with no customer. Flag a row 1 when the gap is missing or above 60 days, and take a running `SUM` of the flag per customer as the episode number. Then group by customer: count distinct episodes, count orders, and take the span between the earliest and latest date; keep customers with at least two orders."
+        }
+      ]
+    },
+    "sql:q201-each-customer-s-favourite-product-with-lateral": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "You need the single top product for each customer, which a plain GROUP BY cannot give because the top-1 must be computed separately for every customer row. A subquery in FROM that is allowed to see the outer row does that."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "For each `customers` row, run a `LATERAL` subquery that joins `orders`, `order_details` and `products`, filters `orders.customer_id` to the outer customer, sums quantity per product, orders by that sum descending with the product name as tie-break, and keeps one row with `LIMIT 1`. Attach it with `CROSS JOIN LATERAL`, so a customer with no orders drops out, and sort the final rows by units."
+        }
+      ]
+    },
+    "sql:q203-month-end-open-order-backlog": {
+      "hints": [
+        {
+          "level": 1,
+          "title": "Concept",
+          "body": "A backlog 'at a month end' is a point-in-time question: an order counts if it was placed on or before that date and had not shipped by then. You therefore need a list of month-end dates to test every order against, rather than grouping orders by their own month."
+        },
+        {
+          "level": 3,
+          "title": "Partial structure",
+          "body": "Generate the month-end dates of 1997 in a CTE with `GENERATE_SERIES` and date truncation. `LEFT JOIN` `orders` to each month end on two conditions: `order_date` is on or before the month end, and `shipped_date` is NULL or later than the month end. Group by month end, count the matching orders, average the age (month end minus order date) and replace a missing average with 0."
+        }
+      ]
+    }
+  }
+}

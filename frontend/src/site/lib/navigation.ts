@@ -58,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/questions", label: "SQL practice", desc: "150 graded questions" },
       { to: "/practice/python", label: "Python practice", desc: "Runs in your browser" },
+      { to: "/assessment/practice", label: "Practice assessment", desc: "Topic-wise, adaptive, SQL and Python" },
       { to: "/scenarios", label: "Business scenarios" },
       { to: "/assessments", label: "Assessments", desc: "Timed, server-graded SQL and Python" },
       { to: "/practice/python/assessment", label: "Python assessment", desc: "Timed, three problems" },

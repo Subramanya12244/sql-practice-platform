@@ -51,6 +51,7 @@ cast_column(["1.5", "", None], float, 0.0)  ->  [1.5, 0.0, 0.0]
 ## Hints
 
 - Catch only `(ValueError, TypeError)`; a bare `except` hides real bugs.
+- In `safe_cast`, return `default` at once for `None`, strip the value only if it is a string, then call `to_type` inside a `try` that catches just `ValueError` and `TypeError` and returns `default`. `cast_column` only applies `safe_cast` to every element.
 - Check `isinstance(value, str)` before stripping.
 
 ## Why it matters

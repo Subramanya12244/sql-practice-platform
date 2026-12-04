@@ -156,7 +156,7 @@ describe("dashboard components: server HTML", () => {
   const level = { name: "Apprentice", share: 0.4, toNext: 60, next: { name: "Analyst" } };
   it("the stat deck has all four facts, the Guide hook and the achievements link, nothing hidden", () => {
     const html = renderToString(<StaticRouter location="/dashboard"><DashStatDeck mounted={false} streakDays={0} longest={0} xp={0} level={level} due={{ value: 0, hint: "Nothing due" }} sqlSolved={0} sqlTotal={191} /></StaticRouter>);
-    for (const t of ["Streak", "Apprentice", "Due for review", "SQL solved", "Questions, flashcards and lessons", "Includes solves imported from your repo"]) expect(html).toContain(t);
+    for (const t of ["Streak", "Apprentice", "Due for review", "SQL solved", "Revision items across SQL, Python and Daily", "Includes solves imported from your repo"]) expect(html).toContain(t);
     expect(html).toContain('data-help="learn-stats"');
     expect(html).toContain('href="/achievements"');
     noHidden(html);

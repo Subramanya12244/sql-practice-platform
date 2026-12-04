@@ -46,6 +46,7 @@ enrich_prices([{'product_id': 'p1'}], {'p1': 9.5})  ->  [{'product_id': 'p1', 'p
 ## Hints
 
 - Use {**line, 'price': ...} to copy.
+- Build a new dict for each line instead of editing it: all the original entries plus a `price` entry looked up in the catalog by the line's `product_id`, with a lookup that gives `None` when the key is absent. One comprehension over the lines can return the whole list.
 - catalog.get(key) returns None if missing.
 
 ## Why it matters

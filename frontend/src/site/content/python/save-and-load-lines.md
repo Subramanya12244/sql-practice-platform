@@ -47,6 +47,7 @@ save_lines(p, ['a', 'b']); load_lines(p)  ->  ['a', 'b']
 ## Hints
 
 - `'\n'.join(lines)` or write each line with '\n'.
+- `save_lines` opens the path for writing as UTF-8 and writes every string followed by a newline. `load_lines` opens it for reading as UTF-8 and returns the text split into lines, which leaves the newline characters out.
 - `f.read().splitlines()` drops the newlines.
 
 ## Why it matters

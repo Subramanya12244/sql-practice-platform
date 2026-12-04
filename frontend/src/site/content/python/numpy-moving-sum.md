@@ -47,7 +47,7 @@ moving_sum([1, 2, 3, 4], 2)  ->  [3.0, 5.0, 7.0]
 
 ## Hints
 
-- Build prefix sums with a leading zero: `c = np.concatenate(([0.0], np.cumsum(x)))`.
+- Build prefix sums that start with a leading 0, so the sum of any window is the difference of two prefix entries.
 - The sum of a window is `c[i + k] - c[i]`, which is `c[k:] - c[:-k]` for all windows.
 - Check `k > len(x)` before slicing.
 

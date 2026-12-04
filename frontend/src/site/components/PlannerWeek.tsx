@@ -3,9 +3,8 @@ import { Link } from "react-router-dom";
 import { Bell, BellOff, Target } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { today, useProgress } from "../lib/progress";
-import { readStats, type PyStat } from "../lib/pyPractice";
-import { topicRows } from "../lib/solveAnalytics";
-import { revisionQueue, splitQueue } from "../lib/revision";
+import { useLearnerModel } from "../lib/learning/index";
+import { dueSummary } from "../lib/revision";
 import { getProjectProgress, loadAllProjects, projectState, type Project } from "../lib/projects";
 import { DEFAULT_REMINDERS, focusSchedule, projectMilestones, readReminders, reminderDue, reminderText, saveReminders, weekProgress, type ReminderSettings } from "../lib/plannerWeek";
 import type { PlanSettings } from "../lib/career";
@@ -19,7 +18,6 @@ const dayName = (iso: string) => WEEKDAY[(new Date(`${iso}T00:00:00Z`).getUTCDay
 export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
   const { data } = usePage();
   const progress = useProgress();
-  const [pyStats, setPyStats] = useState<Record<string, PyStat>>({});
   const [projects, setProjects] = useState<Project[]>([]);
   const [rem, setRem] = useState<ReminderSettings>(DEFAULT_REMINDERS);
   const [dismissed, setDismissed] = useState(false);
@@ -27,7 +25,6 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
   const day = today();
 
   useEffect(() => {
-    setPyStats(readStats());
     setRem(readReminders());
     setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
     void loadAllProjects().then(setProjects).catch(() => setProjects([]));
@@ -36,8 +33,9 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
 
   const sessions = progress.sessions ?? [];
   const week = useMemo(() => weekProgress(sessions, plan, day), [sessions, plan, day]);
-  const rows = useMemo(() => topicRows({ index: data.index ?? [], exercises: data.exercises ?? [], progress, pyStats, sessions }), [data.index, data.exercises, progress, pyStats, sessions]);
-  const focus = useMemo(() => focusSchedule(rows, day), [rows, day]);
+  // Weak topics are the learner model's (weak.recent-failure), the same list as the dashboard and the recommender; empty until it loads.
+  const model = useLearnerModel();
+  const focus = useMemo(() => focusSchedule(model.models, model.topics, day), [model.models, model.topics, day]);
   const states = useMemo(() => {
     const m: Record<string, ProjectState> = {};
     for (const p of projects) {
@@ -47,8 +45,7 @@ export function PlannerWeek({ plan }: { plan: PlanSettings | undefined }) {
     return m;
   }, [projects]);
   const milestones = useMemo(() => projectMilestones(projects, states, getProjectProgress), [projects, states]);
-  const dueReviews = useMemo(() => splitQueue(revisionQueue(data.index ?? [], data.exercises ?? [], progress, day), day), [data.index, data.exercises, progress, day]);
-  const dueCount = dueReviews.overdue.length + dueReviews.today.length;
+  const dueCount = useMemo(() => dueSummary({ progress, index: data.index ?? [], exercises: data.exercises ?? [] }, day).due, [data.index, data.exercises, progress, day]);
   const practicedToday = week.days.find((d) => d.day === day)?.min ?? 0;
 
   const change = (next: ReminderSettings) => { setRem(next); saveReminders(next); };

@@ -49,7 +49,7 @@ store A sales 10, 20, 60 (window 2)  ->  avg 10.0, 15.0, 40.0
 ## Hints
 
 - Sort with a parsed date but keep the original column.
-- `groupby("store")["sales"].transform(lambda s: s.rolling(window, min_periods=1).mean())`.
+- Group by store and take a rolling mean over `window` rows that is allowed to start with fewer rows (`min_periods`); use `transform` so the result lines up with the original rows.
 - Round after the rolling mean.
 
 ## Why it matters

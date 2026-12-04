@@ -46,6 +46,7 @@ to_celsius([{'id': 1, 'value': 212, 'unit': 'F'}, {'id': 2, 'value': 20, 'unit':
 ## Hints
 
 - Branch on the unit.
+- For each reading, skip it when the value is `None`, then choose the conversion by unit: Celsius stays as it is, Fahrenheit goes through the standard Fahrenheit-to-Celsius formula, and any other unit is skipped. Append a new dict with the id and the celsius value rounded to 1 decimal.
 - Skip anything you can't convert.
 
 ## Why it matters

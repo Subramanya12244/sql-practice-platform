@@ -46,6 +46,7 @@ unflatten({'a.b': 1, 'a.c': 2, 'd': 3})  ->  {'a': {'b': 1, 'c': 2}, 'd': 3}
 ## Hints
 
 - Split each key and walk with setdefault(part, {}).
+- For each flat key, split on the dot and walk down from the root dict, creating a dict for each missing intermediate part. If a step lands on something that is not a dict, that is a conflict. At the last part it is also a conflict when that spot already holds a dict; otherwise assign the value there.
 - Check that each step is a dict before descending.
 
 ## Why it matters

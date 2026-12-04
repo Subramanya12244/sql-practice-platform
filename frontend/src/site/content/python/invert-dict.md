@@ -46,6 +46,7 @@ invert({'a': 1, 'b': 2})  ->  {1: 'a', 2: 'b'}
 ## Hints
 
 - Compare the number of distinct values with the number of keys.
+- Do the uniqueness check first and raise `ValueError` there, so the swapping step can assume every value appears only once.
 - `{v: k for k, v in mapping.items()}`.
 
 ## Why it matters

@@ -11,6 +11,7 @@ import type { PyExerciseMeta } from "./pyExercises";
 import { PY_CATEGORIES, type PyStat } from "./pyPractice";
 import type { QuestionSummary } from "../types";
 import { DAY_BY_ID, PHASE_BY_ID, dayHref } from "./daily";
+import { RULES, pyTopicId, sqlTopicId } from "./revision";
 
 export type MistakeKind = "sql" | "python";
 
@@ -148,7 +149,21 @@ export interface NotebookRow {
   count: number; runErrors: number; lastAt: string; status: MistakeStatus;
   /** Extra signals read from existing progress: hints or many attempts. */
   notes: string[];
+  /** The record behind the row. For older progress it is built from errorKinds or Python counts and is not stored yet. */
+  seed?: Mistake;
 }
+
+/** A repeated mistake: the problem went wrong `RULES.repeatMistakes` or more times (same threshold as the schedule rule R9). */
+export const isRepeated = (r: Pick<NotebookRow, "count">) => r.count >= RULES.repeatMistakes;
+
+/** The topic id the review page filters on (`DueItem.topic`) for a notebook row, or null when it has none (Daily exercises). */
+export const reviewTopicOf = (r: Pick<NotebookRow, "kind" | "topic" | "ref">): string | null =>
+  r.ref.startsWith("daily:") ? null : r.kind === "sql" ? sqlTopicId({ topic: r.topic }) : pyTopicId({ category: r.topic });
+
+/** The review page, opened with this problem as a one-item revision session. */
+export const retryHref = (ref: string) => `/review?item=${encodeURIComponent(ref)}`;
+/** The review page filtered to one topic (a topic id or the notebook's topic slug). */
+export const topicReviewHref = (topic: string) => `/review?topic=${encodeURIComponent(topic)}`;
 
 interface Inputs { index: QuestionSummary[]; exercises: PyExerciseMeta[]; progress: Progress; pyStats: Record<string, PyStat> }
 
@@ -162,7 +177,7 @@ export function buildNotebook({ index, exercises, progress, pyStats }: Inputs): 
     ref: m.ref, kind: m.kind, topic: m.topic, topicLabel, title, path, difficulty,
     categories: Object.entries(m.categories).map(([category, count]) => ({ category, label: categoryLabel(m.kind, category), count })).sort((a, b) => b.count - a.count),
     count: m.count, runErrors: m.runErrors, lastAt: m.lastAt,
-    status: m.understood && m.understood >= m.lastAt ? "understood" : m.solved ? "solved" : "open", notes,
+    status: m.understood && m.understood >= m.lastAt ? "understood" : m.solved ? "solved" : "open", notes, seed: m,
   });
 
   for (const q of index) {

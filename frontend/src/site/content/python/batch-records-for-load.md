@@ -45,7 +45,8 @@ make_batches([1, 2, 3, 4, 5], 2)  ->  [[1, 2], [3, 4], [5]]
 
 ## Hints
 
-- range(0, len(records), size) gives batch starts.
+- A `range` whose step equals the batch size gives the starting index of each batch.
+- Check `size` first and raise before doing any slicing. Then step a start index through the list in jumps of `size`, slice `size` records from each start, and collect the slices in order; the last slice can be shorter.
 - Validate size first.
 
 ## Why it matters

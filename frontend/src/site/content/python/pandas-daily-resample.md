@@ -51,7 +51,7 @@ A float Series named revenue on a daily DatetimeIndex named date.
 
 - Convert `ts` with `pd.to_datetime` and use it as the index.
 - `resample("D").sum()` creates the missing days and sums empty ones to 0.
-- Set `out.index.name = "date"` and `out.name = "revenue"`.
+- Give the result index the name `date` and the series the name `revenue` before you return it.
 
 ## Why it matters
 

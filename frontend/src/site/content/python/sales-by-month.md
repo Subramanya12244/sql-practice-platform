@@ -47,7 +47,7 @@ monthly_totals([('2024-01-15', 10), ('2024-01-20', 5.5), ('2023-12-31', 1)])  ->
 
 - `datetime.strptime(s, '%Y-%m-%d')` validates and parses.
 - Group with a defaultdict(float), then sort the keys.
-- Money: add and multiply with `Decimal(str(value))` and round once at the end with `quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`; float sums drift and `round(1.005, 2)` gives `1.0`.
+- Add each amount to its month as `Decimal(str(amount))` and quantize every month once at the end with `ROUND_HALF_UP` before converting to float; float addition accumulates error, for example `0.1 + 0.2` is `0.30000000000000004`.
 
 ## Why it matters
 

@@ -20,8 +20,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nWITH ranked_orders AS (\n    SELECT o.customer_id, o.order_id, o.order_date, o.employee_id,\n           ROW_NUMBER() OVER (PARTITION BY ___ ORDER BY ___ DESC, ___ DESC) AS rn\n    FROM orders o\n)\nSELECT r.customer_id, c.company_name, r.order_id AS latest_order_id,\n       r.order_date AS latest_order_date, r.employee_id\nFROM ranked_orders r JOIN customers c ON ___\nWHERE r.rn = 1\nORDER BY customer_id;\n```"
+          "title": "Detailed hint",
+          "body": "The window is partitioned by the customer and sorted newest first on the date, then on the order id for orders on the same day. The filter on the row number has to sit outside the SELECT that computes it."
         }
       ],
       "debugging": [
@@ -80,8 +80,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT c.category_name, p.product_id, p.product_name, p.unit_price,\n       RANK()       OVER (PARTITION BY c.category_id ORDER BY ___ DESC) AS price_rank,\n       DENSE_RANK() OVER (PARTITION BY ___ ORDER BY ___ DESC) AS price_dense_rank\nFROM products p JOIN categories c ON ___\nORDER BY category_name, price_rank, product_id;\n```"
+          "title": "Detailed hint",
+          "body": "Both columns use the same window definition: partition by the category, order by price from highest to lowest. They differ only in the function, so you can repeat the definition or name it once. Join `categories` to get the category name."
         }
       ],
       "debugging": [
@@ -308,8 +308,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT customer_id, order_id, order_date,\n       LEAD(order_id)   OVER w AS next_order_id,\n       LEAD(order_date) OVER w AS next_order_date,\n       ___ AS days_until_next_order\nFROM orders\nWINDOW w AS (PARTITION BY ___ ORDER BY order_date, order_id)\nORDER BY customer_id, order_date, order_id;\n```"
+          "title": "Detailed hint",
+          "body": "Name the window once and reuse it for both `LEAD` columns: one per customer, ordered by date and then order id. The last order of a customer has no next order, so its next-order columns are NULL. The day count is the next date minus the current date."
         }
       ],
       "debugging": [
@@ -531,8 +531,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT o.order_id, o.customer_id, o.order_date, o.required_date,\n       (DATE '1998-12-31' - o.order_date) AS days_open,\n       (DATE '1998-12-31' > o.required_date) AS past_required_date\nFROM orders o\nWHERE o.shipped_date ___\n  AND o.order_date < ___\nORDER BY days_open DESC, order_id;\n```"
+          "title": "Detailed hint",
+          "body": "The fixed 'today' is a date literal, and 30 days are subtracted from it with plain date arithmetic. Test the missing shipped date with `IS NULL`, never `= NULL`. The past-required flag is a comparison that yields true or false."
         }
       ],
       "debugging": [
@@ -589,8 +589,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT o.order_id, o.customer_id, o.order_date, o.required_date, o.shipped_date,\n       (___ - ___) AS days_late\nFROM orders o\nWHERE o.shipped_date IS NOT NULL AND o.shipped_date ___ o.required_date\nORDER BY days_late DESC, order_id;\n```"
+          "title": "Detailed hint",
+          "body": "The difference between the two dates is the days late, and it is positive for every row the WHERE keeps. Sort by that difference from the largest, then by order id."
         }
       ],
       "debugging": [
@@ -641,8 +641,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT c.contact_name FROM customers c\n___\nSELECT s.contact_name FROM suppliers s;\n```"
+          "title": "Detailed hint",
+          "body": "The result has a single column named by the first SELECT, and both parts return a contact name. The only decision left is which set operator to put between them: the one that keeps repeated names or the one that removes them."
         }
       ],
       "debugging": [
@@ -700,8 +700,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT p.product_name FROM products p\n___\nSELECT c.category_name FROM categories c;\n```"
+          "title": "Detailed hint",
+          "body": "Two single-column queries over different tables are stacked into one column, named by the first SELECT. Both columns are text, so the types match. One operator word sits between the two SELECTs."
         }
       ],
       "debugging": [
@@ -752,8 +752,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT p.product_id, p.product_name\nFROM products p\nWHERE p.product_id IN (\n    SELECT d.product_id FROM order_details d JOIN orders o ON ___ WHERE o.ship_country = 'Germany'\n    INTERSECT\n    SELECT ... WHERE o.ship_country = 'USA'\n    EXCEPT\n    SELECT ... WHERE o.ship_country = 'France'\n)\nORDER BY p.product_id;\n```"
+          "title": "Detailed hint",
+          "body": "Build three sets of product ids, one per ship country, each through `order_details` joined to `orders` on `order_id`. The set operators go between those subqueries inside one `IN`, and INTERSECT is evaluated before EXCEPT, so write Germany, USA and France in that order."
         }
       ],
       "debugging": [
@@ -980,8 +980,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT product_id, product_name, unit_price,\n       CASE\n           WHEN unit_price < ___ THEN 'Budget'\n           WHEN unit_price < ___ THEN 'Mid-range'\n           ELSE 'Premium'\n       END AS price_band\nFROM products ORDER BY product_id;\n```"
+          "title": "Detailed hint",
+          "body": "The CASE returns text labels and tests the branches from the top, so the first true branch wins and the second test needs no lower bound. The two cut-offs are the prices that separate the three labels in the question."
         }
       ],
       "debugging": [
@@ -1090,8 +1090,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT EXTRACT(YEAR FROM order_date)::int  AS order_year,\n       EXTRACT(MONTH FROM order_date)::int AS order_month,\n       COUNT(*) AS order_count\nFROM orders\nGROUP BY ___, ___\nORDER BY order_year, order_month;\n```"
+          "title": "Detailed hint",
+          "body": "Every column in the SELECT that is not an aggregate must also be in the GROUP BY: here the year and the month. The integer cast only changes the display type, and sorting by the numeric year and month keeps months in calendar order."
         }
       ],
       "debugging": [
@@ -1194,8 +1194,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT a.product_id AS product_a, pa.product_name AS name_a,\n       b.product_id AS product_b, pb.product_name AS name_b,\n       COUNT(*) AS orders_together\nFROM order_details a\nJOIN order_details b ON b.order_id = a.order_id AND b.product_id ___ a.product_id\nJOIN products pa ON ___\nJOIN products pb ON ___\nGROUP BY a.product_id, pa.product_name, b.product_id, pb.product_name\nHAVING COUNT(*) >= 2\nORDER BY orders_together DESC, product_a, product_b;\n```"
+          "title": "Detailed hint",
+          "body": "The self-join condition has two parts: the same `order_id`, and a strict inequality between the two `product_id` values. The names come from two separate joins to `products`, one for each side of the pair. HAVING keeps the pairs seen in at least two orders."
         }
       ],
       "debugging": [

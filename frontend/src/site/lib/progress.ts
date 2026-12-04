@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { track } from "./activity";
-import { RULES, nextRevision, type Outcome } from "./revision";
-import { activeTiming, mergeSessions, noteHint, type SolveSession } from "./solveSessions";
+import { RULES, advancedToday, claimReviewSchedule, inReviewScope, nextRevision, scheduleRevision, understoodRevision, type Outcome, type RevItem } from "./revision";
+import { activeTiming, getActive, mergeSessions, noteHint, type SolveSession } from "./solveSessions";
+import { hintStageLogged, stageOfLevel } from "./learning/hintStages";
+import { nextEvents, resetEventDedupe, type AttemptEvent, type NewEvent } from "./learning/events";
 import { mergeStudy } from "./dailyStudy";
 import { applyMistake, applySolved, applyUnderstood, type MistakeInput } from "./mistakes";
 import { mergeProgress, mockToRow, progressToRows, progressToState } from "./account";
-import { summarizeProgress, validateProgress, type ProgressSummary } from "./progressValidate";
+import { dropBadEvents, summarizeProgress, validateProgress, type ProgressSummary } from "./progressValidate";
 import { noteNewerVersion, noteStorageFailure, noteStorageRecovered, noteUnreadable } from "./syncNotices";
 import { STREAK_RULE, browserOffsetMin, dayKey, setDayOffset, streakOf } from "./learnerDay";
 
@@ -85,6 +87,12 @@ export interface Progress {
    * It fixes which calendar day an action belongs to (see lib/learnerDay.ts). Older records have none: the browser's offset is used.
    */
   tzOffsetMin?: number;
+  /**
+   * Attempt event log (Phase 5): what the learner did, one record per action, capped (1000, 120 days) and merged by id.
+   * Additive: counters above keep their meaning. Written only through lib/learning/events.ts (`appendEvent`) or by the
+   * writers in this file inside their own write(). See lib/learning/events.ts for the dedupe rule.
+   */
+  events?: AttemptEvent[];
 }
 
 /** Receives every change so a signed-in account can mirror it; null when anonymous. */
@@ -167,8 +175,12 @@ function read(): Progress {
   }
   const version = (parsed as { version?: unknown } | null)?.version;
   if (version === 1) {
-    if (validateProgress(parsed) === null) {
-      const p = parsed as Progress;
+    // Only the event log damaged: drop the bad events and load the rest (H-08). The raw text is kept first.
+    const lenient = dropBadEvents(parsed);
+    const usable = validateProgress(lenient.value) === null;
+    if (usable && lenient.dropped) keepBackup(raw);
+    if (usable) {
+      const p = lenient.value as Progress;
       current = migrateProgress({ ...EMPTY, ...p, migrations: p.migrations ?? [] });
       setDayOffset(current.tzOffsetMin ?? null);
     } else {
@@ -215,10 +227,59 @@ function addDay(days: string[], day: string): string[] {
   return days.includes(day) ? days : [...days, day].sort().slice(-400);
 }
 
-export function recordAttempt(num: number, sql: string, correct: boolean, errorKind?: string) {
+/** True when the stored record is protected (newer version, or unreadable and not backed up): events are not written, stats still update in memory. */
+export function isWriteBlocked(): boolean {
+  read();
+  return writeBlocked;
+}
+
+/**
+ * Append an event to the log (the only path that writes `events` outside a writer in this file). Returns the stored event, or
+ * null when it is a duplicate inside the dedupe window or the record is protected. See lib/learning/events.ts.
+ */
+export function appendEventToProgress(e: NewEvent): AttemptEvent | null {
+  const p = read();
+  if (writeBlocked) return null; // a newer or unreadable record is never touched
+  const { events, event } = nextEvents(p.events, e);
+  if (!event) return null;
+  write({ ...p, events });
+  sink?.state(current);
+  return event;
+}
+
+/**
+ * Session facts for an event: the open session id, and active seconds spent since the previous event of the same session
+ * (so the `sec` values of one session add up to its active time; null when no session is open or the time is not known).
+ */
+function sessionFacts(p: Progress, ref: string): { sid?: string; sec?: number } {
+  const t = activeTiming(ref);
+  const s = getActive(ref);
+  if (!t || !s) return {};
+  let before = 0;
+  for (let i = (p.events?.length ?? 0) - 1; i >= 0; i--) {
+    const x = p.events![i];
+    if (x.ref === ref && x.sid === s.id && x.sec !== undefined) { before += x.sec; }
+  }
+  return { sid: s.id, sec: Math.max(0, t.sec - before) };
+}
+
+/** `sid` and per-event `sec` for the open session of `ref` (used by the Python hook in pyPractice.ts). */
+export const sessionFactsFor = (ref: string): { sid?: string; sec?: number } => sessionFacts(read(), ref);
+
+/** Returns false when the submission was dropped as a duplicate (same query, same result, inside the dedupe window). */
+export function recordAttempt(num: number, sql: string, correct: boolean, errorKind?: string): boolean {
   const p = read();
   const prev = p.questions[num] ?? { attempts: 0 };
   const now = new Date();
+  // A double click or double fire is one attempt: the counters and the revision schedule below are skipped too.
+  const { events, event } = nextEvents(p.events, {
+    ref: `sql:${num}`, t: "attempt", ok: correct,
+    ...(!correct && errorKind ? { kind: errorKind } : {}),
+    ...(prev.hintLevel ? { lvl: prev.hintLevel } : {}),
+    ...sessionFacts(p, `sql:${num}`),
+    payload: sql,
+  }, now);
+  if (!event) return false;
   const firstSolve = correct && !prev.solvedAt;
   const startedAt = prev.startedAt ?? now.toISOString();
   const q: QuestionProgress = {
@@ -243,18 +304,24 @@ export function recordAttempt(num: number, sql: string, correct: boolean, errorK
     ...(correct ? bump(p, firstSolve) : { activeDays: p.activeDays }),
     // A wrong submit schedules a revision tomorrow; the first solve is scheduled by speed.
     // Later correct submits outside the review queue don't move an existing schedule.
-    ...(!correct || firstSolve ? { revision: { ...p.revision, [`sql:${num}`]: nextRevision(p.revision?.[`sql:${num}`], sqlOutcome(num, correct, firstSolve, q.solveSec, prev.hintLevel, prev.attempts + 1)) } } : {}),
+    ...((!correct || firstSolve) && !inReviewScope(`sql:${num}`) ? { revision: { ...p.revision, [`sql:${num}`]: nextRevision(p.revision?.[`sql:${num}`], sqlOutcome(num, correct, firstSolve, prev.hintLevel, prev.attempts + 1)) } } : {}),
+    events,
   });
   if (correct) markMistakeSolved(`sql:${num}`);
   sink?.question(num, q, correct && !prev.solvedAt);
   // Every submit, not only correct ones: the account keeps the latest query text (qmeta.lastSql).
   sink?.state(current);
+  return true;
 }
 
-/** What the revision schedule needs to know about a SQL answer: help used, attempts, and time. */
-function sqlOutcome(num: number, correct: boolean, firstSolve: boolean, solveSec: number | undefined, hintLevel: number | undefined, attempts: number): Outcome {
+/**
+ * What the revision schedule needs to know about a SQL answer: help used, attempts, and time. "Slow" uses ACTIVE time only (the open
+ * solve session); the wall-clock `solveSec` (time since the question was first opened, idle days included) is never read here, so
+ * an answer with no timed session is never called slow (review M-13).
+ */
+function sqlOutcome(num: number, correct: boolean, firstSolve: boolean, hintLevel: number | undefined, attempts: number): Outcome {
   const t = activeTiming(`sql:${num}`);
-  const sec = t?.sec ?? solveSec ?? 0;
+  const sec = t?.sec ?? 0;
   return {
     correct, hints: Math.max(hintLevel ?? 0, t?.hints ?? 0), attempts,
     slow: correct && firstSolve && sec > RULES.slowMinutes * 60,
@@ -269,13 +336,22 @@ export function saveDraft(num: number, sql: string) {
 }
 
 /** Record that assistance level `level` (1–5) was opened for a question. */
-export function recordHint(num: number, level: number) {
-  noteHint(`sql:${num}`, level); // the open solve session, if any, remembers the highest level used
+export function recordHint(num: number, level: number, stage?: number) {
   const p = read();
   const prev = p.questions[num] ?? { attempts: 0 };
+  // Help opened after the question is solved changes nothing that was earned (same rule as the workspace, useExerciseSession.openHint).
+  if (prev.solvedAt) return;
+  noteHint(`sql:${num}`, level); // the open solve session, if any, remembers the highest level used
   if ((prev.hintLevel ?? 0) >= level) return;
   const q = { ...prev, hintLevel: level, startedAt: prev.startedAt ?? new Date().toISOString(), revealed: prev.revealed || level >= 5 || undefined };
-  write({ ...p, questions: { ...p.questions, [num]: q } });
+  // Events: the hint (lvl = the hint stage, 1..4; derived from the level when the caller gives none), and the reveal when level 5 opens the solution.
+  const ref = `sql:${num}`;
+  const facts = sessionFacts(p, ref);
+  // One hint event per stage per item (HINT.event-once): level 4 after level 3 is the same stage, so it adds no event.
+  const lvl = stage ?? stageOfLevel(level);
+  const a = hintStageLogged(p.events, ref, lvl) ? { events: p.events ?? [], event: null } : nextEvents(p.events, { ref, t: "hint", lvl, ...(facts.sid ? { sid: facts.sid } : {}) });
+  const b = level >= 5 && !prev.revealed ? nextEvents(a.events, { ref, t: "reveal", ...(facts.sid ? { sid: facts.sid } : {}) }) : a;
+  write({ ...p, questions: { ...p.questions, [num]: q }, events: b.events });
   sink?.question(num, q, false);
   sink?.state(current);
 }
@@ -297,11 +373,19 @@ export function markMistakeSolved(ref: string) {
   sink?.state(current);
 }
 
-export function setMistakeUnderstood(ref: string, on: boolean) {
+/**
+ * Mark a mistake understood (or not). Besides the flag on the mistake this changes the schedule (rule R11, lib/revision.ts): the
+ * next gap is one step longer, never past 14 days, and it never makes the problem mastered. `seed` is the notebook row's record
+ * for older progress that has no stored entry yet (built from errorKinds or Python check counts).
+ */
+export function setMistakeUnderstood(ref: string, on: boolean, seed?: import("./mistakes").Mistake) {
   const p = read();
-  const m = applyUnderstood(p.mistakes?.[ref], on, new Date().toISOString());
+  const now = new Date();
+  const m = applyUnderstood(p.mistakes?.[ref] ?? seed, on, now.toISOString());
   if (!m) return;
-  write({ ...p, mistakes: { ...p.mistakes, [ref]: m } });
+  const prevRev = p.revision?.[ref];
+  const revision = on || prevRev ? { ...p.revision, [ref]: understoodRevision(prevRev, on, now) } : p.revision;
+  write({ ...p, mistakes: { ...p.mistakes, [ref]: m }, ...(revision ? { revision } : {}) });
   sink?.state(current);
 }
 
@@ -316,9 +400,13 @@ export function recordSession(session: SolveSession) {
 export function markRevealed(num: number) {
   const p = read();
   const prev = p.questions[num] ?? { attempts: 0 };
+  if (prev.solvedAt) return; // viewing the solution after a solve changes nothing that was earned
   const q = { ...prev, revealed: true };
-  write({ ...p, questions: { ...p.questions, [num]: q } });
+  // One reveal event, the first time the solution is revealed for this question.
+  const ev = prev.revealed ? null : nextEvents(p.events, { ref: `sql:${num}`, t: "reveal", ...(getActive(`sql:${num}`)?.id ? { sid: getActive(`sql:${num}`)!.id } : {}) });
+  write({ ...p, questions: { ...p.questions, [num]: q }, ...(ev?.event ? { events: ev.events } : {}) });
   sink?.question(num, q, false);
+  if (ev?.event) sink?.state(current);
 }
 
 const BOX_DAYS = [0, 1, 2, 4, 8, 16];
@@ -344,17 +432,71 @@ export function reviewCard(num: number | string, knewIt: boolean) {
   sink?.state(current);
 }
 
-/** Re-solving a solved question from the review queue moves it up a box; a miss sends it back to box 1. */
-export function reviewQuestion(num: number, correct: boolean) {
+/** What a review outcome may carry besides right or wrong: the schedule inputs of lib/revision.ts. */
+export interface ReviewOpts {
+  /** Said by the learner, no grader checked it (Daily items). */
+  self?: boolean;
+  hints?: number;
+  failedAttempts?: number;
+  difficulty?: string;
+  kind?: "sql" | "python";
+  slow?: boolean;
+  fast?: boolean;
+  now?: Date;
+}
+
+/** The `review` event the mastery signals read. A self-reported outcome is not evidence, so it is not logged as one. */
+const reviewEvents = (events: AttemptEvent[] | undefined, ref: string, ok: boolean, self: boolean | undefined, now: Date) =>
+  self ? events : nextEvents(events, { ref, t: "review", ok }, now).events;
+
+/** An outcome written by the submit that triggered this review (recordAttempt) is upgraded to a review, not scheduled twice. */
+const SAME_SUBMIT_MS = 5000;
+
+/** What a review call did. `scheduled` is false when nothing was written (R12: a second pass on the same day does not climb). */
+export interface ReviewResult { item: RevItem | null; scheduled: boolean; reason?: "same-day" }
+
+/**
+ * A scheduled review of one item ("sql:25", "py:<slug>", "daily:<dayId>#<exId>"): the ONE writer of review outcomes from the
+ * review page. It schedules through `scheduleRevision` with `review: true` (so it counts in the review statistics), adds the
+ * `review` event the mastery signals read, and pushes the revision map to the account (`sink.state`).
+ * Returns what it did: the new schedule, or the unchanged one with `scheduled: false, reason: "same-day"` when a correct outcome
+ * repeats a pass already recorded today (R12). The session uses that to say the schedule did not change.
+ */
+export function reviewRefResult(ref: string, correct: boolean, opts: ReviewOpts = {}): ReviewResult {
   const p = read();
-  const prev = p.questions[num];
-  if (!prev?.solvedAt) return;
-  const box = correct ? Math.min(5, (prev.reviewBox ?? 1) + 1) : 1;
-  const due = dayKey(new Date(Date.now() + BOX_DAYS[box] * 86_400_000));
-  const q = { ...prev, reviewBox: box, reviewDue: due };
-  const revision = { ...p.revision, [`sql:${num}`]: nextRevision(p.revision?.[`sql:${num}`], { correct }) };
-  write({ ...p, questions: { ...p.questions, [num]: q }, activeDays: addDay(p.activeDays, today()), revision });
-  sink?.question(num, q, false);
+  const now = opts.now ?? new Date();
+  const prev = p.revision?.[ref];
+  const last = prev?.history[prev.history.length - 1];
+  const age = last ? now.getTime() - Date.parse(last.at) : Infinity;
+  if (prev && last && !last.rev && last.ok === correct && age >= 0 && age < SAME_SUBMIT_MS) {
+    // recordAttempt already scheduled this very submit: mark it as the review instead of scheduling a second time.
+    const item = { ...prev, history: [...prev.history.slice(0, -1), { ...last, rev: true, ...(opts.self ? { self: true } : {}) }] };
+    write({ ...p, revision: { ...p.revision, [ref]: item }, activeDays: addDay(p.activeDays, today()), events: reviewEvents(p.events, ref, correct, opts.self, now) });
+    sink?.state(current);
+    return { item, scheduled: true };
+  }
+  if (correct && advancedToday(prev, now)) return { item: prev ?? null, scheduled: false, reason: "same-day" }; // R12: one step up per day
+  const mistakes = p.mistakes?.[ref]?.count ?? 0;
+  const outcome: Outcome = {
+    correct, review: true, mistakes, self: opts.self, hints: opts.hints, failedAttempts: opts.failedAttempts, attempts: (opts.failedAttempts ?? 0) + 1,
+    difficulty: opts.difficulty, kind: opts.kind, slow: opts.slow, fast: opts.fast,
+  };
+  const { item } = scheduleRevision(prev, outcome, now);
+  write({ ...p, revision: { ...p.revision, [ref]: item }, activeDays: addDay(p.activeDays, today()), events: reviewEvents(p.events, ref, correct, opts.self, now) });
+  sink?.state(current);
+  return { item, scheduled: true };
+}
+
+/** `reviewRefResult` for callers that only want the schedule: the new one, or the unchanged one on a repeat. */
+export const reviewRef = (ref: string, correct: boolean, opts: ReviewOpts = {}): RevItem | null => reviewRefResult(ref, correct, opts).item;
+
+/**
+ * Re-solving a SQL question from the review queue. A thin wrapper over `reviewRefResult`. It no longer writes the old Leitner
+ * `reviewBox` / `reviewDue` (still read as a fallback for solves from before the ladder, still synced as they were); the one
+ * schedule is `Progress.revision`. It now reaches the account: it pushes the state (the revision map), not only the question row.
+ */
+export function reviewQuestion(num: number, correct: boolean, opts?: ReviewOpts): ReviewResult {
+  return reviewRefResult(`sql:${num}`, correct, { kind: "sql", ...opts });
 }
 
 export function recordMock(entry: { solved: number; total: number; usedSec: number; durationMin: number; topics?: { topic: string; label: string; solved: number; total: number }[] }) {
@@ -493,6 +635,7 @@ export function importProgress(json: string, mode: ImportMode = "merge"): Import
 
 /** Clear this browser's progress. A signed-in account keeps its own copy: nothing is deleted there. */
 export function resetProgress() {
+  resetEventDedupe();
   write(EMPTY);
   sink?.reset?.();
 }
@@ -503,6 +646,7 @@ export function getProgress(): Progress {
 
 /** Swap in merged account progress (used after sign-in). */
 export function replaceProgress(next: Progress) {
+  resetEventDedupe(); // a swapped-in record starts with no memory of recent submissions
   write(next);
 }
 
@@ -527,17 +671,27 @@ export function useProgress(): Progress {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
-/** Python check outcome → revision schedule (correct after many failed checks counts as slow). */
+/**
+ * Python check outcome to the revision schedule (correct after many failed checks counts as slow). Ordinary checks keep the one
+ * rule they always had; two guards fix the climb: a pass on a day that already has a pass does not climb again (R12), and a check
+ * made inside a review scope is a review that changes the schedule once per item per session.
+ */
 export function schedulePython(slug: string, ok: boolean, failedBefore: number) {
   const p = read();
   const key = `py:${slug}`;
+  const review = inReviewScope(key);
+  if (review && !claimReviewSchedule(key)) return; // a retry in the same review: the schedule changed already
+  const prev = p.revision?.[key];
+  const now = new Date();
+  if (ok && advancedToday(prev, now)) return;
   const t = activeTiming(key);
   const outcome: Outcome = {
-    correct: ok, hints: t?.hints, attempts: failedBefore + 1,
+    correct: ok, hints: t?.hints, attempts: failedBefore + 1, failedAttempts: failedBefore, kind: "python", difficulty: t?.difficulty,
+    mistakes: p.mistakes?.[key]?.count ?? 0, review,
     slow: ok && (failedBefore >= RULES.slowFailedChecks || (t ? t.sec > RULES.slowMinutes * 60 : false)),
     fast: ok && t ? t.sec <= t.targetSec * RULES.fastShare : false,
   };
-  write({ ...p, revision: { ...p.revision, [key]: nextRevision(p.revision?.[key], outcome) } });
+  write({ ...p, revision: { ...p.revision, [key]: nextRevision(prev, outcome, now) }, ...(review ? { events: nextEvents(p.events, { ref: key, t: "review", ok }, now).events } : {}) });
   sink?.state(current);
 }
 
@@ -587,11 +741,19 @@ export function setDailyPath(path: import("./daily").BranchId | undefined) {
   sink?.state(current);
 }
 
-/** Schedule the next review of a day (key "day:<id>" in the shared revision map; the SQL/Python queue ignores it). */
+/**
+ * Schedule the next review of a day (key "day:<id>" in the shared revision map). Called after a knowledge check or on completion:
+ * a check after the day already has a schedule is a scheduled review (counted); the first schedule is not. A second pass on the
+ * same day does not climb (R12).
+ */
 export function scheduleDayReview(id: string, score: number) {
   const p = read();
   const key = `day:${id}`;
-  write({ ...p, revision: { ...p.revision, [key]: nextRevision(p.revision?.[key], { correct: score >= 0.8 }, new Date()) } });
+  const now = new Date();
+  const prev = p.revision?.[key];
+  const correct = score >= 0.8;
+  if (correct && advancedToday(prev, now)) return;
+  write({ ...p, revision: { ...p.revision, [key]: nextRevision(prev, { correct, review: Boolean(prev) }, now) } });
   sink?.state(current);
 }
 

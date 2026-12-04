@@ -46,6 +46,7 @@ count_events([{'type': 'click'}, {'type': 'view'}, {'type': 'click'}])  ->  {'cl
 ## Hints
 
 - Use dict.get(key, 0) + 1 to increment.
+- Walk the events with an empty dict of counts. For each event take its type, using `'unknown'` when it is missing or `None`, and store that key's current count plus one.
 - Use e.get('type') or 'unknown' for missing values.
 
 ## Why it matters

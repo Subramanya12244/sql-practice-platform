@@ -50,7 +50,8 @@ retry(func, attempts=3)  ->  "ok"   # sleeps 0.01 then 0.02
 
 ## Hints
 
-- Loop `for k in range(attempts)` and `return` on success.
+- The attempt number also sets the delay, so loop with a counter rather than a flag.
+- Loop over the attempt numbers, calling `func` and returning its result when it succeeds. Catch only the exceptions in `retry_on`. On the last attempt re-raise; on an earlier one call `sleep` with the base delay doubled once for each earlier failure, then go round again.
 - Do not sleep after the final failed attempt; just `raise`.
 
 ## Why it matters

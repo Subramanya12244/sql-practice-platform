@@ -55,7 +55,8 @@ upsert(t, [{"id": 1, "updated_at": 2, "v": "b"}])  ->  {"inserted": 0, "updated"
 
 ## Hints
 
-- Compare `row[ts] > table[k][ts]` for updates.
+- Decide between insert, update and skip by comparing the incoming timestamp with the stored row's timestamp; only a strictly newer one updates.
+- Make one pass over the batch and read the key with `row[key]`, so a missing key raises `KeyError`. Branch three ways: key absent (insert and count), timestamp strictly newer than the stored row (replace and count), anything else (count as skipped). Return the stats dict you filled during the pass.
 - Store `dict(row)` so later mutation of the batch cannot change the table.
 
 ## Why it matters

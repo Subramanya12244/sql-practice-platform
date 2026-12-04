@@ -50,7 +50,7 @@ res == [10]; json.loads(lines[1]) == {'level': 'INFO', 'msg': 'ok', 'record_id':
 
 - Subclass logging.Handler and implement emit(record) using record.getMessage() and getattr(record, 'record_id', None).
 - Set the logger level to DEBUG and the handler level to `level` so filtering is the handler's job.
-- Wrap the run in try/finally and call logger.removeHandler(handler).
+- Wrap the run in try/finally and remove the handler from the logger in the finally block.
 
 ## Why it matters
 

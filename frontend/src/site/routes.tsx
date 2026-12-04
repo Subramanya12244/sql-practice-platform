@@ -21,6 +21,7 @@ import { ProgressPage } from "./pages/ProgressPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { SchemaPage } from "./pages/SchemaPage";
 import { MockInterviewPage } from "./pages/MockInterviewPage";
+import { AssessmentPracticePage } from "./pages/AssessmentPracticePage";
 import { PlaygroundPage } from "./pages/PlaygroundPage";
 import { AccountPage, LoginPage, ResetPasswordPage, SignupPage } from "./pages/AuthPages";
 import { AdminPage } from "./pages/AdminPage";
@@ -233,6 +234,12 @@ export const routes: SiteRoute[] = [
     element: <MockInterviewPage />,
     load: async () => ({ ...(await base()), schema: await loadSchema() }),
     paths: one("/mock-interview"),
+  },
+  {
+    path: "/assessment/practice",
+    element: <AssessmentPracticePage />,
+    load: async () => ({ ...(await base()), exercises: await loadExerciseIndex(), schema: await loadSchema() }),
+    paths: one("/assessment/practice"),
   },
   // The learning hub: paths, topic library, curriculum roadmap. The personal dashboard that used to be here is /dashboard.
   {

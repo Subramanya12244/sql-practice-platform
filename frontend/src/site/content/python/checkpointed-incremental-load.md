@@ -46,6 +46,7 @@ first run fails on id 3 -> checkpoint {'last_id': 2}; rerun loads only ids 3 and
 ## Hints
 
 - Use try/except FileNotFoundError when reading the checkpoint.
+- Read the checkpoint inside `try/except FileNotFoundError` and fall back to `None`. Sort the records whose id is above it, then loop: call `load`, remember the id and bump the count, and save the checkpoint every `every` loads. Wrap the loop in `try/finally` so the last successful id is saved at the end and also when `load` raises, then return the count.
 - Use try/finally or except to persist progress before re-raising.
 
 ## Why it matters

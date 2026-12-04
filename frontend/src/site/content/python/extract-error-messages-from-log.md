@@ -46,6 +46,7 @@ A list of strings.
 ## Hints
 
 - line.split(maxsplit=3) gives date, time, level, message.
+- Open the file and loop over its lines, splitting each into at most four parts. Keep a line only when it has exactly four parts and the third one, the level, equals `'ERROR'` exactly. Add the fourth part, with the trailing newline removed, to the output list in file order.
 - Ignore short lines.
 
 ## Why it matters

@@ -46,6 +46,7 @@ common([1, 2, 2, 3], [2, 3, 3, 4])  ->  [2, 3]
 ## Hints
 
 - `set(a) & set(b)` gives the intersection.
+- Reduce both inputs to sets and take the values the two sets share. A set has no order and the result must be ascending, so finish by sorting into a list.
 - `sorted()` accepts a set and returns a list.
 
 ## Why it matters

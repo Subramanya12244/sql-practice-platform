@@ -50,6 +50,7 @@ merge_sorted([], [1])  ->  [1]
 ## Hints
 
 - Advance whichever pointer holds the smaller value; use `<=` to favour `a` on ties.
+- Use two indices and an output list. While both lists still have elements, compare the current pair, append the smaller one (the one from `a` on ties) and advance only that index. When the loop ends, at most one list has elements left, so extend the output with both leftover slices.
 - Append the leftover tail of whichever list is not exhausted.
 
 ## Why it matters

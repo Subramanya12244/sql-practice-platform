@@ -52,7 +52,8 @@ B         2         4    5.0          A         1       15.0     0.429
 
 ## Hints
 
-- Add `revenue = qty * price` first, then `groupby('category').agg(orders=('order_id','nunique'), revenue=('revenue','sum'))`.
+- Add a revenue column first, then group by category and aggregate the distinct order count and the revenue sum with named aggregation.
+- Return an empty frame with the four expected columns first when the input is empty. Otherwise add a revenue column from quantity times price, group by category to get the distinct order count and the revenue sum, and compute each share as revenue over the overall revenue total, rounded to 3 places. Sort and reset the index last.
 - `sort_values(['revenue','category'], ascending=[False, True])`.
 
 ## Why it matters

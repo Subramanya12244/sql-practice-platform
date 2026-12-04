@@ -47,6 +47,7 @@ list of dicts.
 ## Hints
 
 - Use (order.get('customer') or {}) to tolerate null objects.
+- Parse the JSON string, then use two nested loops: orders outside, items inside, treating a missing or `None` items value as an empty list so that order adds no rows. Each row combines the order id, the customer id and country, the item's sku and quantity, and the rounded line total.
 - Loop orders, then items, appending a row each time.
 
 ## Why it matters

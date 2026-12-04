@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { DEFAULT_REMINDERS, focusSchedule, projectMilestones, readReminders, reminderDue, reminderText, saveReminders, weekProgress, weekStart } from "../site/lib/plannerWeek";
 import type { SolveSession } from "../site/lib/solveSessions";
-import type { TopicRow } from "../site/lib/solveAnalytics";
+import type { Topic, TopicMastery, TopicSignals } from "../site/lib/learning/contract";
+import { TOPICS } from "../site/lib/learning/topics";
 import type { Project, ProjectProgress } from "../site/lib/projects";
 import { replaceProgress } from "../site/lib/progress";
 
@@ -45,12 +46,20 @@ describe("week progress", () => {
 });
 
 describe("focus schedule and milestones", () => {
-  const row = (label: string, score: number, level: TopicRow["level"] = "needs-practice", kind: TopicRow["kind"] = "sql"): TopicRow => ({ kind, topic: label.toLowerCase(), label, total: 10, solved: 2, sessions: 3, activeSec: 100, avgSolveSec: null, score, level, reasons: [`${label} reason.`] });
+  // Phase 5: "Focus this week" takes the learner model's weak topics (isWeak), not the old needs-practice score.
+  const sigOf = (topic: string, recent: number | null, attempts = 8): TopicSignals => ({
+    topic, items: 10, attempted: 4, solved: 2, solvedByDifficulty: { Easy: 2, Medium: 0, Hard: 0 }, itemsByDifficulty: { Easy: 4, Medium: 4, Hard: 2 }, independentByDifficulty: { Easy: 0, Medium: 0, Hard: 0 }, attempts, incorrect: attempts - 2,
+    independentSolves: 0, assistedSolves: 0, hintsUsed: 0, repeatedMistakes: [], timePressure: null, revision: { reviews: 0, remembered: 0, dueNow: 0, mastered: 0 }, recentSuccess: recent, trend: null, assessed: { attempts: 0, correct: 0 }, lastAt: null,
+  });
+  const mm = (topic: string, recent: number | null, state: TopicMastery["state"] = "learning", attempts = 8): TopicMastery => ({ topic, state, met: [], toNext: [], signals: sigOf(topic, recent, attempts), reasons: [] });
+  const topics = TOPICS as unknown as Topic[];
   it("weakest topics first, two days apart, never past Sunday, nothing when nothing is weak", () => {
-    const f = focusSchedule([row("A", 50), row("B", 20), row("C", 35), row("D", 10), row("Strong", 90, "strong")], TODAY);
-    expect(f.map((x) => [x.label, x.day])).toEqual([["D", "2026-11-11"], ["B", "2026-11-13"], ["C", "2026-11-15"]]);
-    expect(focusSchedule([row("S", 90, "strong")], TODAY)).toEqual([]);
-    expect(focusSchedule([row("A", 10), row("B", 20)], "2026-11-15").map((x) => x.label)).toEqual(["A"]); // Sunday: only today is left
+    const models = [mm("sql:cte", 0.3), mm("sql:aggregations", 0.1), mm("sql:left-join", 0.35), mm("sql:self-join", 0.2), mm("sql:window-functions", 0.9, "improving")];
+    const f = focusSchedule(models, topics, TODAY);
+    expect(f.map((x) => [x.label, x.day])).toEqual([["SQL Aggregations", "2026-11-11"], ["SQL SELF JOIN", "2026-11-13"], ["SQL Common Table Expressions", "2026-11-15"]]);
+    expect(focusSchedule([mm("sql:cte", 0.9, "improving")], topics, TODAY)).toEqual([]);
+    expect(focusSchedule([mm("sql:cte", 0.1, "learning", 4)], topics, TODAY)).toEqual([]); // too few attempts: not weak
+    expect(focusSchedule(models, topics, "2026-11-15").map((x) => x.label)).toEqual(["SQL Aggregations"]); // Sunday: only today is left
   });
   it("lists only started projects, with the next unpassed automated check", () => {
     const t = (id: string, type: "sql" | "python" | "checklist") => ({ id, title: `Task ${id}`, type, instructions: "", starter: "", solution: "", check: "", tests: "", items: [] }) as never;

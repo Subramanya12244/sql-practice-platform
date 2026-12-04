@@ -47,6 +47,7 @@ c = LRUCache(2); c.put('a', 1); c.put('b', 2); c.get('a'); c.put('c', 3); c.get(
 ## Hints
 
 - `collections.OrderedDict` keeps insertion order and has `move_to_end`.
+- Keep entries in an `OrderedDict` where the end is the most recently used. `get` returns `None` for a missing key, otherwise moves that key to the end and returns its value. `put` stores the value, moves the key to the end, and removes from the front when the size is above the capacity.
 - `popitem(last=False)` removes the oldest entry.
 
 ## Why it matters

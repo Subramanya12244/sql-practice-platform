@@ -959,7 +959,7 @@
         {
           "level": 3,
           "title": "Approach",
-          "body": "Store the tuple of types and an `error` attribute (None) in `__init__`. Return self from `__enter__`. In `__exit__`, if an exception occurred and its class matches, record it and return True; otherwise return False."
+          "body": "Store the tuple of types and an `error` attribute (None) in `__init__`. Return self from `__enter__`. In `__exit__`, if an exception occurred and its class matches, record it and tell Python the exception was handled; in every other case let it propagate."
         },
         {
           "level": 4,

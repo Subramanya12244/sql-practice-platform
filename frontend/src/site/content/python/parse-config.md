@@ -46,6 +46,7 @@ parse_config('port = 8080\ndebug=TRUE\n# c\nname = api')  ->  {'port': 8080, 'de
 ## Hints
 
 - `line.partition('=')` splits at the first '='.
+- Go through the lines with their 1-based number, strip each one, and skip blank lines and comments. Split at the first `=` and raise `ValueError` with the line number when there is none. Strip key and value, then turn `true` and `false` (any case) into a bool, try `int`, and fall back to the string.
 - Try `int(value)` inside try/except ValueError.
 
 ## Why it matters

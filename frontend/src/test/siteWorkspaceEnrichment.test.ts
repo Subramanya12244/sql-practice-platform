@@ -29,7 +29,10 @@ const PY_CATEGORIES = ["syntax", "types", "variables", "control-flow", "function
 const MIN_PER_CATEGORY = 3;
 
 interface Entry { file: string; id: string; item: ExerciseEnrichment }
-const entries: Entry[] = Object.entries(files).flatMap(([path, f]) => Object.entries(f?.items ?? {}).map(([id, item]) => ({ file: path.split("/").pop()!, id, item })));
+// sql-hints-g1.json holds hint-only items (levels 1 and 3, no debugging notes) that are pinned by siteSqlHintContent.test.ts, so the
+// "complete item" rules and the coverage counts here are about the fully enriched items only.
+const HINT_ONLY_FILES = new Set(["sql-hints-g1.json"]);
+const entries: Entry[] = Object.entries(files).flatMap(([path, f]) => Object.entries(f?.items ?? {}).map(([id, item]) => ({ file: path.split("/").pop()!, id, item }))).filter((e) => !HINT_ONLY_FILES.has(e.file));
 const real = Object.entries(files).filter(([p]) => !p.endsWith("/_empty.json"));
 
 const bases = new Map<string, ExerciseDef | null>();

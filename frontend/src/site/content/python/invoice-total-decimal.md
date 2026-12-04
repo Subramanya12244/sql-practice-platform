@@ -51,7 +51,7 @@ invoice_total([])                   ->  "0.00"
 ## Hints
 
 - Create values with `Decimal(text)`, never `Decimal(0.1)`: the float is already inexact.
-- `total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)` rounds to cents.
+- Round once, at the end, to two decimals with `quantize` and the half-up rounding mode, not per item.
 - `Decimal("abc")` raises `decimal.InvalidOperation`, which is not a `ValueError`: convert it.
 
 ## Why it matters

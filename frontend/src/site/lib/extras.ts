@@ -1,13 +1,10 @@
 /**
- * Learner extras: daily challenges, topic mastery, revision lists, submission history and a
+ * Learner extras: daily challenges, revision lists, submission history and a
  * downloadable personal report. Everything is derived from progress already stored for the learner;
  * nothing new is synced, and all of it is deterministic (no AI).
  */
 import type { Progress } from "./progress";
 import type { PyExerciseMeta } from "./pyExercises";
-import type { PyStat } from "./pyPractice";
-import { topicRows } from "./solveAnalytics";
-import type { SolveSession } from "./solveSessions";
 import type { QuestionSummary } from "../types";
 
 /** FNV-1a: a stable hash so every visitor gets the same pick for a given day. */
@@ -30,20 +27,6 @@ export function dailyChallenge(day: string, sql: QuestionSummary[], py: PyExerci
     return from.length ? from[hash(`${day}:${salt}`) % from.length] : undefined;
   };
   return { day, level, sql: pick(sql, "sql"), python: pick(py, "py") };
-}
-
-/**
- * Topic mastery for the Progress page. There is ONE scorer: `solveAnalytics.masteryFor`, shared with the
- * Analytics page, so both screens always show the same level and score for a topic.
- */
-export type { MasteryLevel as Mastery } from "./solveAnalytics";
-
-export function sqlMastery(index: QuestionSummary[], progress: Progress, sessions: SolveSession[] = progress.sessions ?? []) {
-  return topicRows({ index, exercises: [], progress, pyStats: {}, sessions }).filter((r) => r.kind === "sql");
-}
-
-export function pyMastery(all: PyExerciseMeta[], progress: Progress, stats: Record<string, PyStat>, sessions: SolveSession[] = progress.sessions ?? []) {
-  return topicRows({ index: [], exercises: all, progress, pyStats: stats, sessions }).filter((r) => r.kind === "python");
 }
 
 /** Questions to revisit: unsolved after failed submits, solved only with help, or with repeated error kinds. */

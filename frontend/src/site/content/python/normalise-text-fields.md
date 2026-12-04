@@ -46,6 +46,7 @@ normalise([{'email': '  A@B.COM ', 'age': 30, 'city': '  '}])  ->  [{'email': 'a
 ## Hints
 
 - Write a small helper for a single value.
+- Put the rule for one value in a helper: for a string, strip and lowercase it and map an empty result to `None`, and return anything else unchanged. Then rebuild each record as a new dict by applying the helper to every value.
 - Use a nested comprehension to rebuild each dict.
 
 ## Why it matters

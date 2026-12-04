@@ -47,6 +47,7 @@ split_name('Cher')  ->  ('Cher', '')
 ## Hints
 
 - str.split() with no argument drops extra whitespace.
+- Split the text on whitespace, treating `None` as an empty string, to get a list of words. If it is empty return two empty strings; otherwise the first word is the first name and the rest, joined by single spaces, is the last name.
 - Join the remaining words back with a single space.
 
 ## Why it matters

@@ -3,9 +3,8 @@
  * Id `sql:<slug>`. Progress key stays the question number (`source.number`), exactly as the SQL practice page uses it.
  */
 import type { Question, SchemaTable } from "../../types";
-import { solutionSkeleton } from "../../components/HintLadder";
 import type { Difficulty, ExerciseDef, Hint } from "../types";
-import { conceptHint, ladder } from "./hintMap";
+import { conceptHint, ladder, solutionSkeleton } from "./hintMap";
 
 export const sqlExerciseId = (slug: string) => `sql:${slug}`;
 export const asDifficulty = (d: string): Difficulty => (d === "Easy" || d === "Medium" || d === "Hard" ? d : "Medium");
@@ -28,8 +27,11 @@ export function sqlQuestionToExercise(q: Question, opts: SqlSourceOptions = {}):
   const hints: Hint[] = [conceptHint(q.concepts, `This question practises ${q.topicLabel}.`)];
   if (q.approach.trim()) hints.push({ level: 2, title: "Approach", body: `${q.watchOutFor ? `Watch out: ${q.watchOutFor}\n\n` : ""}${q.approach.trim()}` });
   if (q.solution.trim()) hints.push({ level: 3, title: "Partial structure", body: "```sql-syntax\n" + solutionSkeleton(q.solution) + "\n```" });
-  const detail = [q.why?.trim(), q.pitfalls.length ? q.pitfalls.slice(0, 3).map((p) => `- ${p}`).join("\n") : ""].filter(Boolean).join("\n\n");
-  if (detail) hints.push({ level: 4, title: "Detailed explanation", body: detail });
+  // Level 4 is where it goes wrong. The reasoning (`why`) and the takeaway belong to stage 4 with the solution (`solution.explanation`),
+  // so a learner who only wants a nudge does not read the whole justification of the answer.
+  const detail = q.pitfalls.length ? q.pitfalls.slice(0, 3).map((p) => `- ${p}`).join("\n") : "";
+  if (detail) hints.push({ level: 4, title: "Common pitfalls", body: detail });
+  const explanation = [q.why?.trim(), q.takeaway?.trim() ? `**Takeaway:** ${q.takeaway.trim()}` : ""].filter(Boolean).join("\n\n");
 
   const tables = q.tables.map((name) => ({ name, columns: (opts.schema?.find((t) => t.name === name)?.columns ?? []).map((c) => ({ name: c.name, type: c.type })) }));
   const related = opts.slugByNumber ? q.related.flatMap((n) => (opts.slugByNumber!.has(n) ? [sqlExerciseId(opts.slugByNumber!.get(n)!)] : [])) : undefined;
@@ -52,7 +54,7 @@ export function sqlQuestionToExercise(q: Question, opts: SqlSourceOptions = {}):
     validation: { kind: "sql-result", expectedSql: q.referenceQuery, orderMatters: q.sortRequired, orderBy: q.orderBy ?? null, database: "northwind" },
     hints: ladder(hints),
     commonMistakes: q.pitfalls,
-    solution: { code: q.solution, explanation: q.takeaway || "" },
+    solution: { code: q.solution, explanation },
     interviewRelevance: followups.length ? `Likely follow-ups: ${followups.join(" ")}` : undefined,
     visualization: { enabled: true },
     related,

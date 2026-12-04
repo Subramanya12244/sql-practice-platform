@@ -48,6 +48,7 @@ allocate([('b1',5),('b2',5)], [('o1',7),('o2',4)])
 ## Hints
 
 - Put batches into a deque as mutable [id, qty] pairs.
+- Keep two outputs, a list of allocation tuples and a dict of shortages. The loop over a batch queue runs inside the loop over orders, and the front batch's remaining quantity is reduced in place so the next order continues from it. Remove a batch from the front when it reaches zero; whatever an order still needs after the inner loop goes into the shortage dict.
 - While the order still needs units and the deque is not empty, take min(need, front qty).
 
 ## Why it matters

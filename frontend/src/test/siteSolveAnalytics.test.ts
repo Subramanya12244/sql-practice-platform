@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupMastery, heatmap, historyFor, masteryFor, overall, recommend, streaks, topicRows, weeklySeconds, wasTried } from "../site/lib/solveAnalytics";
+import { heatmap, historyFor, overall, streaks, topicRows, weeklySeconds, wasTried } from "../site/lib/solveAnalytics";
 import type { SolveSession } from "../site/lib/solveSessions";
 import type { Progress } from "../site/lib/progress";
 import type { QuestionSummary } from "../site/types";
@@ -43,49 +43,14 @@ describe("overall", () => {
   });
 });
 
-describe("mastery", () => {
-  const item = (o: Partial<Parameters<typeof masteryFor>[0][number]> = {}) => ({ ref: "x", difficulty: "Easy", solved: true, attempts: 1, helped: false, touched: true, ...o });
-  it("not started when nothing was tried", () => {
-    expect(masteryFor([item({ solved: false, touched: false, attempts: 0 })], []).level).toBe("not-started");
-  });
-  it("strong needs several independent solves, explained in words", () => {
-    const m = masteryFor([item(), item(), item(), item()], []);
-    expect(m.level).toBe("strong");
-    expect(m.reasons.join(" ")).toMatch(/4 of 4 solved/);
-    expect(m.reasons.join(" ")).toMatch(/needed no hints/);
-  });
-  it("one easy solve is developing, not strong", () => {
-    expect(masteryFor([item(), item({ solved: false, touched: false, attempts: 0 }), item({ solved: false, touched: false, attempts: 0 })], []).level).not.toBe("strong");
-  });
-  it("many attempts and hints lower it even when everything is solved", () => {
-    const easy = masteryFor([item(), item(), item()], []).score!;
-    const rough = masteryFor([item({ attempts: 6, helped: true }), item({ attempts: 5, helped: true }), item({ attempts: 7, helped: true })], []).score!;
-    expect(rough).toBeLessThan(easy);
-    expect(masteryFor([item({ attempts: 6, helped: true }), item({ attempts: 5, helped: true }), item({ attempts: 7, helped: true })], []).level).toBe("needs-practice");
-  });
-  it("speed alone never changes mastery", () => {
-    const items = [item(), item(), item()];
-    const fast = masteryFor(items, [sess({ activeSec: 5 }), sess({ activeSec: 5 }), sess({ activeSec: 5 })]);
-    const slow = masteryFor(items, [sess({ activeSec: 5000 }), sess({ activeSec: 5000 }), sess({ activeSec: 5000 })]);
-    expect(fast.score).toBe(slow.score);
-  });
-  it("recent failures flag a topic that was once solved", () => {
-    const tried = Array.from({ length: 6 }, () => sess({ status: "abandoned" }));
-    expect(masteryFor([item(), item(), item({ solved: false })], tried).level).toBe("needs-practice");
-  });
-  it("harder questions weigh more in completion", () => {
-    const hardDone = masteryFor([item({ difficulty: "Hard" }), item({ difficulty: "Easy", solved: false, touched: false, attempts: 0 })], []).score!;
-    const easyDone = masteryFor([item({ difficulty: "Easy" }), item({ difficulty: "Hard", solved: false, touched: false, attempts: 0 })], []).score!;
-    expect(hardDone).toBeGreaterThan(easyDone);
-  });
-  it("topicRows uses only the curriculum's own topics and groups them", () => {
+describe("topic rows (counts and time only; the verdicts moved to the topic model in Phase 5)", () => {
+  it("topicRows uses only the curriculum's own topics, with solved counts and no level", () => {
     const index = [q(1, "joins"), q(2, "joins"), q(3, "cte")];
     const p = prog({ questions: { 1: { attempts: 1, solvedAt: "2026-11-01T00:00:00Z", practiced: true } } });
     const rows = topicRows({ index, exercises: [], progress: p, pyStats: {}, sessions: [] });
     expect(rows.map((r) => r.topic)).toEqual(["joins", "cte"]);
-    const g = groupMastery(rows);
-    expect(g.notStarted.map((r) => r.topic)).toEqual(["cte"]);
-    expect(rows[0].solved).toBe(1);
+    expect(rows.map((r) => [r.solved, r.total])).toEqual([[1, 2], [0, 1]]);
+    expect(Object.keys(rows[0]).sort()).toEqual(["activeSec", "avgSolveSec", "kind", "label", "sessions", "solved", "topic", "total"]);
   });
 });
 
@@ -121,33 +86,8 @@ describe("heatmap and streaks", () => {
   });
 });
 
-describe("recommendations", () => {
-  const index = [q(1, "joins"), q(2, "joins", "Medium"), q(3, "joins", "Hard"), q(4, "cte"), q(5, "cte", "Medium")];
-  it("starts a new learner at the easiest question, with a reason", () => {
-    const r = recommend({ index, exercises: [], progress: prog(), pyStats: {}, sessions: [], dueSql: [], today: "2026-11-11" });
-    expect(r[0].path).toBe("/questions/q1");
-    expect(r[0].reason).toBeTruthy();
-  });
-  it("points at the weak topic and steps up one level at a time", () => {
-    const p = prog({ questions: {
-      1: { attempts: 6, solvedAt: "2026-11-01T00:00:00Z", practiced: true, assisted: true, hintLevel: 3 },
-      2: { attempts: 0 },
-    } });
-    const tried = [sess({ ref: "sql:1", status: "abandoned" }), sess({ ref: "sql:1", status: "abandoned" }), sess({ ref: "sql:1", status: "abandoned" })];
-    const r = recommend({ index, exercises: [], progress: p, pyStats: {}, sessions: tried, dueSql: [], today: "2026-11-11" });
-    expect(r[0].path).toBe("/questions/q2"); // Medium next to a solved Easy, not the Hard
-    expect(r[0].reason).toMatch(/needs practice/i);
-  });
-  it("suggests missed questions and due revisions, never a solved one outside the queue", () => {
-    const p = prog({ questions: { 4: { attempts: 5, practiced: true }, 1: { attempts: 1, solvedAt: "2026-11-01T00:00:00Z", practiced: true } } });
-    const r = recommend({ index, exercises: [], progress: p, pyStats: {}, sessions: [], dueSql: [index[0]], today: "2026-11-11" });
-    expect(r.map((x) => x.path)).toContain("/questions/q4");
-    expect(r.find((x) => x.path === "/questions/q4")!.reason).toMatch(/5 times/);
-    expect(r.find((x) => x.path === "/questions/q1")!.reason).toMatch(/Due for revision/);
-    const none = recommend({ index, exercises: [], progress: p, pyStats: {}, sessions: [], dueSql: [], today: "2026-11-11" });
-    expect(none.map((x) => x.path)).not.toContain("/questions/q1");
-  });
-});
+// The `recommend` tests were removed in Phase 5 with the function (lib/learning/recommend.ts is the one recommender; its rules are
+// tested in siteLearningRecommend*.test.ts).
 
 describe("history", () => {
   it("lists a challenge's sessions newest first and keeps earlier successes", () => {

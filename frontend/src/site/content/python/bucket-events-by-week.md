@@ -50,6 +50,7 @@ bucket_by_week(["2024-01-03 10:00:00", "07/01/2024", "2024-01-08 00:00:00", "gar
 ## Hints
 
 - Try each format in turn with `datetime.strptime`, catching `ValueError`.
+- Write a small parser that tries each format in turn and returns `None` when none fits, including when the input is `None` (`strptime` raises `TypeError` for it). For each parsed value, step back from its date to Monday, count per ISO date string, and sort the dict by key before returning.
 - Monday = `d - timedelta(days=d.weekday())`.
 
 ## Why it matters

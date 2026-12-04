@@ -47,8 +47,9 @@ describe("revision rules", () => {
   });
   it("records whether a review was a scheduled re-solve and whether it was late, and counts them", () => {
     const first = nextRevision(undefined, { correct: true }, new Date("2026-11-01T10:00:00Z")); // due 11-02
-    const onTime = nextRevision(first, { correct: true }, new Date("2026-11-02T09:00:00Z"));
-    const late = nextRevision(onTime, { correct: false }, new Date("2026-11-20T09:00:00Z"));
+    // Phase 5: `rev` marks only attempts made through a review path, so these two say so (an ordinary submit no longer counts).
+    const onTime = nextRevision(first, { correct: true, review: true }, new Date("2026-11-02T09:00:00Z"));
+    const late = nextRevision(onTime, { correct: false, review: true }, new Date("2026-11-20T09:00:00Z"));
     expect(first.history[0]).toEqual({ at: "2026-11-01T10:00:00.000Z", ok: true });
     expect(onTime.history[1]).toMatchObject({ rev: true, late: false });
     expect(late.history[2]).toMatchObject({ rev: true, late: true, ok: false });
@@ -72,8 +73,9 @@ describe("revision rules", () => {
     expect(getProgress().revision?.["sql:7"]?.interval).toBe(RULES.incorrectDays);
     recordAttempt(7, "select 2", true);
     expect(getProgress().revision?.["sql:7"]?.streak).toBe(1);
+    // Phase 5 (R12): a pass on the day of an earlier pass does not climb again, so the same-day re-solve leaves the schedule alone.
     reviewQuestion(7, true);
-    expect(getProgress().revision?.["sql:7"]?.streak).toBe(2);
+    expect(getProgress().revision?.["sql:7"]?.streak).toBe(1);
     for (let i = 0; i < 3; i++) recordPyAttempt("safe-cast", false);
     recordPyAttempt("safe-cast", true);
     expect(getProgress().revision?.["py:safe-cast"]).toMatchObject({ interval: 1, streak: 1 }); // passed after 3 failed checks: slow, same gap

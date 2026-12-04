@@ -46,6 +46,7 @@ merge_accounts([['a', 'b'], ['b', 'c'], ['d']])  ->  [['a', 'b', 'c'], ['d']]
 ## Hints
 
 - Union every email in an account with the account's first email.
+- Give every email its own parent entry the first time you see it, then union each account's emails with that account's first email. Once all unions are done, bucket every email under its `find()` root, sort each bucket, and sort the list of buckets.
 - find() with path compression keeps trees flat.
 
 ## Why it matters

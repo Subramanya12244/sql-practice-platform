@@ -46,6 +46,7 @@ find_cycle({'a': ['b'], 'b': ['c'], 'c': ['a']})  ->  ['a', 'b', 'c', 'a']
 ## Hints
 
 - White/grey/black colouring: reaching a grey node means a back edge (a cycle).
+- Visit the sorted nodes in order and start a walk from each unvisited one. Walk with an explicit stack of iterators over each node's sorted successors, plus the current path and each path node's position. When a successor is on the current path, cut the path from its position and close the cycle; when an iterator runs out, pop the node and mark it finished.
 - Keep the current DFS path to read the cycle off it.
 
 ## Why it matters

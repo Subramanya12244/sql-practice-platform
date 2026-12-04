@@ -46,6 +46,7 @@ mean_present([10, None, 20])  ->  15.0
 ## Hints
 
 - Filter with `v is not None`, not truthiness (0 is falsy).
+- Build a new list of the values that are not `None`. Return `None` if it is empty; otherwise divide its sum by its length and round to 2 places.
 - Guard the empty case before dividing.
 
 ## Why it matters

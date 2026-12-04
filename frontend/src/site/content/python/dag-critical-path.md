@@ -48,7 +48,7 @@ critical_path({'extract': (2, []), 'stage': (3, ['extract']), 'dim': (1, ['extra
 ## Hints
 
 - Process tasks in topological order (Kahn's algorithm); leftover tasks mean a cycle.
-- finish[t] = duration[t] + max(finish of deps), level[t] = 1 + max(level of deps).
+- In topological order, a task finishes at its own duration plus the latest finish among its dependencies, and its level is one more than the deepest dependency's level (a task with no dependencies is level 0).
 - Walk back from the last-finishing task, always choosing the dependency that finishes last.
 
 ## Why it matters

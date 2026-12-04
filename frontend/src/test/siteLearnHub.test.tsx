@@ -131,11 +131,11 @@ describe("/learn/topic/:slug", () => {
 });
 
 describe("/dashboard", () => {
-  it("is the old dashboard, whole, and is kept out of search results", async () => {
+  it("is the whole dashboard (the three questions first, then the rest), and is kept out of search results", async () => {
     const { html, noindex } = await render("/dashboard");
     expect(noindex).toBe(true);
     expect(html).toContain("Your learning dashboard");
-    for (const h of ["What to do next", "Skill mastery", "Revision and mistakes", "Study modules"]) expect(html).toContain(h);
+    for (const h of ["What you have learned", "What you are struggling with", "What to do next", "Skill mastery", "Study modules"]) expect(html).toContain(h);
     expect(html).toContain('href="/learn"');
   });
 });

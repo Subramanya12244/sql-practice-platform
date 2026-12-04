@@ -48,7 +48,7 @@ merge_options({"a": 1, "b": 2}, {"b": None, "c": 3}, a=9)  ->  {"a": 9, "b": 2, 
 ## Hints
 
 - `*layers` collects the positional dicts into a tuple, `**overrides` collects the keywords.
-- Filter each layer with `{k: v for k, v in layer.items() if v is not None}`.
+- For each layer, make a copy that leaves out the `None` entries and update the result with it; the keyword overrides are just one more layer at the end.
 - `0`, `False` and `""` are real values: test `is not None`, not truthiness.
 
 ## Why it matters

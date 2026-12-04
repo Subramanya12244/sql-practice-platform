@@ -47,6 +47,7 @@ count_before([10, 20], 99)  ->  2
 ## Hints
 
 - bisect_left returns the insert position before equal items.
+- The list is already sorted, so no loop is needed. A binary search finds the position where `cutoff` would be inserted ahead of any equal items, and the number of items before that position is the answer.
 - That position equals the count of smaller items.
 
 ## Why it matters

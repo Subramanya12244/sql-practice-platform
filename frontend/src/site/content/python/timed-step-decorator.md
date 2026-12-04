@@ -47,6 +47,7 @@ decorator.
 ## Hints
 
 - Three nested functions: factory, decorator, wrapper.
+- The shape is a factory taking the registry and clock, a decorator taking the function, and a wrapper that does the work and carries `functools.wraps`. In the wrapper read the clock, run the function, and in a `finally` block append the record with the elapsed time rounded to 3 places and an `ok` flag that becomes `True` only after the call returned normally.
 - Use try/finally or except-and-reraise to record in both cases.
 
 ## Why it matters

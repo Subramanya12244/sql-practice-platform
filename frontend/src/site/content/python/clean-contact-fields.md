@@ -47,6 +47,7 @@ list of dicts.
 ## Hints
 
 - re.sub(r'\D', '', s) keeps only digits.
+- Clean each field on its own and build a fresh dict with `id`, `name`, `email` and `phone`. Name: collapse whitespace then title-case, `None` if missing or blank. Email: strip and lowercase, then `None` unless it matches a single-`@` pattern with a dot in the domain. Phone: keep digits, drop a leading `00`, then add `+` only if 10 to 15 digits remain.
 - ' '.join(s.split()) collapses whitespace.
 
 ## Why it matters

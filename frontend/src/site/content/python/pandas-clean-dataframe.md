@@ -54,7 +54,8 @@ id   name     amount  signup         ->  id  name     amount  signup
 
 ## Hints
 
-- Work on `df.copy()`.
+- Work on a copy of the frame so the caller's input is never changed.
+- Copy the frame and clean one column at a time: name (fill nulls, strip, replace empty with the placeholder), amount (`to_numeric` with coercion, then fill) and signup (`to_datetime` with coercion). Then drop the rows with a null id before casting id to int, because `NaN` cannot be cast. Finish with the duplicate-id drop and a reset index.
 - `df.dropna(subset=['id'])` then `.astype({'id': int})`, then `drop_duplicates('id')`.
 
 ## Why it matters

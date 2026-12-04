@@ -5,10 +5,13 @@ import { useProgress, today } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { activeMinutes, formatMinutes } from "../lib/activity";
 import { change, learningAnalytics, solvedLabel } from "../lib/learningAnalytics";
-import { revisionQueue, splitQueue } from "../lib/revision";
+import { dueSummary } from "../lib/revision";
 import { getProjectProgress, loadAllProjects, projectStatus } from "../lib/projects";
 import { useAuth } from "../lib/auth";
 import { accountsEnabled, getSupabase } from "../lib/supabase";
+import { useLearnerModel } from "../lib/learning/index";
+import { weakTopics } from "../lib/learning/weak";
+import { topicTitle } from "../lib/learning/topics";
 import { Card, ProgressBar, SectionHeader } from "./ui";
 import { StatCard } from "./Figure";
 
@@ -19,6 +22,7 @@ export function LearningAnalytics() {
   const { data } = usePage();
   const progress = useProgress();
   const { session } = useAuth();
+  const model = useLearnerModel();
   const [mounted, setMounted] = useState(false);
   const [stats, setStats] = useState<Record<string, PyStat>>({});
   const [minutes, setMinutes] = useState<string[]>([]);
@@ -41,9 +45,11 @@ export function LearningAnalytics() {
   }, [session]);
   if (!mounted) return null;
   const a = learningAnalytics(data.index, data.exercises ?? [], progress, stats, minutes);
-  const q = splitQueue(revisionQueue(data.index, data.exercises ?? [], progress, today()), today());
+  const q = dueSummary({ progress, index: data.index, exercises: data.exercises ?? [] }, today());
   const max = Math.max(1, ...a.time.weeks.map((w) => w.minutes));
-  const weakest = a.sql.topics.filter((t) => t.submits >= 3 && t.accuracy !== null).sort((x, y) => x.accuracy! - y.accuracy!).slice(0, 3);
+  // The weakest topics are the model's (weak.recent-failure, worst first), the same list the recommender and the planner use; the raw
+  // submit accuracy per topic stays in the table below as a count, not as a verdict.
+  const weakest = weakTopics(model.models).slice(0, 3);
 
   const dir = (now: number, prev: number) => (now > prev ? "up" : now < prev ? "down" : "flat") as "up" | "down" | "flat";
   const tiles: [string, string, string, { direction: "up" | "down" | "flat"; label: string }?][] = [
@@ -53,7 +59,7 @@ export function LearningAnalytics() {
     ["Time to solve (SQL)", a.sql.avgSolveMin === null ? "—" : `${a.sql.avgSolveMin} min avg`, a.sql.medianSolveMin === null ? "from first look to first correct submit" : `median ${a.sql.medianSolveMin} min, from first look to first correct submit`],
     ["Active this week", formatMinutes(a.time.thisWeek), "vs the week before", { direction: dir(a.time.thisWeek, a.time.lastWeek), label: change(a.time.thisWeek, a.time.lastWeek) }],
     ["Active last 30 days", formatMinutes(a.time.month), "vs the 30 days before", { direction: dir(a.time.month, a.time.prevMonth), label: change(a.time.month, a.time.prevMonth) }],
-    ["Revision", `${q.overdue.length + q.today.length} due`, `${q.overdue.length} overdue · ${q.upcoming.length} upcoming`],
+    ["Revision", `${q.due} due`, `${q.overdue} overdue · ${q.upcoming} upcoming`],
     ["Projects", projects ? `${projects.done}/${projects.total}` : "—", projects ? `${projects.started} started` : ""],
     ...(assess ? [["Assessments", assess.n ? `${assess.avg}% avg` : "none yet", assess.n ? `${assess.n} taken · best ${assess.best}%` : "timed, server-graded"] as [string, string, string]] : []),
   ];
@@ -87,7 +93,7 @@ export function LearningAnalytics() {
               </ul>
             ))}
           </div>
-          {weakest.length > 0 && <p className="mt-3 text-xs text-ink-muted">Lowest SQL accuracy: {weakest.map((t, i) => <span key={t.label}>{i ? ", " : ""}<strong className="text-ink">{t.label}</strong> {t.accuracy}%</span>)}. <Link to="/review" className="text-ink hover:underline">Revise</Link></p>}
+          {weakest.length > 0 && <p className="mt-3 text-xs text-ink-muted">Weakest topics (recent success over their graded attempts): {weakest.map((m, i) => <span key={m.topic}>{i ? ", " : ""}<strong className="text-ink">{topicTitle(model.topics.find((t) => t.id === m.topic), m.topic)}</strong> {Math.round(m.signals.recentSuccess! * 100)}%</span>)}. <Link to="/review" className="text-ink hover:underline">Revise</Link></p>}
         </Card>
       </div>
       <details className="mt-4 rounded-card border border-surface-border bg-surface-raised p-4 text-sm">

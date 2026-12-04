@@ -48,6 +48,7 @@ clean(' a '); clean.calls  ->  1
 ## Hints
 
 - Define wrapper(*args, **kwargs) inside the decorator.
+- The decorator defines a `wrapper(*args, **kwargs)` carrying `functools.wraps(func)`, gives the wrapper a `calls` attribute that starts at 0, and returns the wrapper. Inside the wrapper, add one to that attribute and then call `func` and pass its result back.
 - Increment before calling func so failures count too.
 
 ## Why it matters

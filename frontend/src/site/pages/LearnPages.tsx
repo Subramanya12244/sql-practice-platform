@@ -10,7 +10,6 @@ import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { setDailyGoal, streak, today, useProgress } from "../lib/progress";
 import { useGamification } from "../lib/useGamification";
 import { useAuth } from "../lib/auth";
-import { dueQuestions, practiceNext, topicScores } from "../lib/insights";
 import { NOTE_CATEGORIES } from "../lib/learning";
 import { dailyChallenge } from "../lib/extras";
 import { dayKey } from "../lib/learnerDay";
@@ -19,15 +18,14 @@ import { activeMinutes, formatMinutes, subscribeActivity, summarizeMinutes, trac
 import { ButtonLink } from "../components/ui";
 import { DashStatDeck } from "../components/dash/DashStatDeck";
 import { HeatStrip } from "../components/dash/HeatStrip";
-import { ConceptLedger, DiffMark, LinkList, MissionLedger, ModulesIndex, NextActions, ProjectsLedger, RevisionLedger, Sheet, SkillLedger } from "../components/dash/DashLedgers";
+import { ConceptLedger, DiffMark, LinkList, MissionLedger, ModulesIndex, Sheet, SkillLedger } from "../components/dash/DashLedgers";
+import { LearnedSheet, NextSheet, StrugglingSheet } from "../components/dash/LearnerLazy";
+import { useLearnerModel } from "../lib/learning/index";
 import { conceptRows, stripWeeks } from "../components/dash/dashModel";
 import { dailyResume } from "../lib/dailyResume";
 import { useDaily, useMasteredIds } from "../lib/useDaily";
-import { dueRevisions } from "../lib/dailyProgress";
 import { skillRows } from "../lib/skills";
-import { dueStat, nextActions, projectActivity, projectsBeforeMount, revisionSummary } from "../lib/dashboardModel";
-import { buildNotebook } from "../lib/mistakes";
-import { readStats, type PyStat } from "../lib/pyPractice";
+import { dueHint, nextActions, projectActivity, projectsBeforeMount } from "../lib/dashboardModel";
 import { getProjectProgress } from "../lib/projects";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
@@ -225,30 +223,6 @@ function ChallengeLedger({ day }: { day: string | null }) {
   );
 }
 
-/** Practice picked from the weakest topics (the same picker the Review and Progress pages use). */
-function PracticeLedger() {
-  const { data } = usePage();
-  const progress = useProgress();
-  const picks = practiceNext(data.index, data.topics, progress);
-  const weakest = topicScores(data.index, data.topics, progress).filter((s) => s.attempts > 0 && s.solved < s.total).sort((a, b) => b.weakness - a.weakness)[0];
-  if (!picks.length) return null;
-  return (
-    <Sheet id="practice-next" title="Practice your weak spots" note={weakest ? `Picked from your weakest topics: ${weakest.label} needs the most work.` : "A starting mix across topics."}>
-      <ul className="df-rows">
-        {picks.map((q) => (
-          <li key={q.slug}>
-            <Link to={`/questions/${q.slug}`} className="df-linkrow">
-              <span className="df-linkrow__title"><span className="mr-3 font-mono text-xs font-normal text-ink-faint">Q{q.number}</span>{q.title}</span>
-              <span className="df-linkrow__aside inline-flex items-center gap-3"><DiffMark level={q.difficulty} /></span>
-              <span className="df-linkrow__sub">{q.topicLabel}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Sheet>
-  );
-}
-
 /**
  * Personal dashboard. Every number comes from this visitor's progress record (browser or synced account); a new visitor sees
  * zeros and empty states, never sample data. Values that depend on today's date or localStorage render after mount, so the
@@ -265,7 +239,6 @@ function LearnDashboard() {
   const notes = data.notes ?? [];
   const goal = progress.dailyGoal ?? 3;
   const doneToday = day ? progress.dayCounts?.[day] ?? 0 : 0;
-  const due = day ? dueQuestions(data.index, progress, day).length : 0;
   const dueCards = day ? Object.values(progress.cards).filter((c) => c.due <= day).length : 0;
   // Next unread note in curriculum order, skipping ones whose prerequisites are unread.
   const nextNotes = notes.filter((n) => !progress.read?.[n.slug] && n.prerequisites.every((p) => progress.read?.[p] || !notes.some((x) => x.slug === p))).slice(0, 3);
@@ -290,25 +263,24 @@ function LearnDashboard() {
   useEffect(() => { setMinutes(activeMinutes()); return subscribeActivity(() => setMinutes(activeMinutes())); }, []);
   const time = day ? summarizeMinutes(minutes, day) : null;
 
-  // The dashboard's answers: all derived from progress the app already keeps.
+  // The dashboard's answers: all derived from progress the app already keeps. The three questions come from the learner model
+  // (lib/learning); the programme lesson and the project come from the Daily and Projects stores, as before.
   const dailyView = useDaily();
   const masteredIds = useMasteredIds(dailyView.state);
   const resume = dailyResume(dailyView);
-  const [pyStats, setPyStats] = useState<Record<string, PyStat>>({});
-  useEffect(() => setPyStats(readStats()), []);
-  const notebook = useMemo(() => (mounted && data.index.length ? buildNotebook({ index: data.index, exercises: data.exercises ?? [], progress, pyStats }) : []), [mounted, data.index, data.exercises, progress, pyStats]);
-  const dueLessons = day ? dueRevisions(dailyView.state, dailyView.revisions, day) : [];
-  // One "due" total for the reading, the action and the revision section.
-  const revision = revisionSummary({ dueQuestions: due, dueCards, dueLessons, notebook });
-  const dueCard = dueStat(revision);
+  const model = useLearnerModel();
+  const exercises = data.exercises ?? [];
+  const dueCard = { value: model.due.length, hint: dueHint(model.due) };
   const projects = useMemo(() => (mounted ? projectActivity(data.projects ?? [], data.projectTasks ?? [], getProjectProgress) : projectsBeforeMount(data.projects ?? [], data.projectTasks ?? [])), [mounted, data.projects, data.projectTasks]);
   const skills = useMemo(() => skillRows(dailyView.state, masteredIds, {
     sql: { label: "questions solved", value: sqlSolved, max: data.index.length },
     python: { label: "exercises passed", value: pyDone, max: pyTotal },
     engineering: { label: "topics read", value: deRead, max: deNotes.length },
   }), [dailyView.state, masteredIds, sqlSolved, data.index.length, pyDone, pyTotal, deRead, deNotes.length]);
+  // Only the Daily lesson and the project are taken from nextActions: revision and mistakes are the "struggling" section, and
+  // the recommendations come from the learner model.
   const actions = nextActions({
-    resume, dueQuestions: due, dueCards, dueLessons, notebook,
+    resume, dueQuestions: 0, dueCards: 0, dueLessons: [], notebook: [],
     project: projects.current[0] ? { title: projects.current[0].meta.title, slug: projects.current[0].meta.slug, percent: projects.current[0].total ? Math.round((100 * projects.current[0].passed) / projects.current[0].total) : 0 } : null,
     suggestedProject: projects.next ? { title: projects.next.title, slug: projects.next.slug, level: projects.next.level } : null,
   });
@@ -358,18 +330,22 @@ function LearnDashboard() {
           <Rule weight="heavy" />
           <h2 id="readings" className="df-sheet__title pt-3">Your readings</h2>
           <div className="mt-3">
-            <DashStatDeck mounted={mounted} streakDays={days} longest={g.longest} xp={g.xp} level={g.level} due={dueCard} sqlSolved={sqlSolved} sqlTotal={data.index.length}
+            <DashStatDeck mounted={mounted} dueReady={model.ready && !model.failed} streakDays={days} longest={g.longest} xp={g.xp} level={g.level} due={dueCard} sqlSolved={sqlSolved} sqlTotal={data.index.length}
               programme={{ done: resume.stats.completed, total: resume.stats.total }} />
           </div>
         </section>
       </div>
 
+      <LearnedSheet model={model} activity={projects} mocks={progress.mocks} events={progress.events} />
+
+      <StrugglingSheet model={model} index={data.index} exercises={exercises} dueCards={day ? dueCards : 0} />
+
+      <NextSheet model={model} actions={actions} firstLesson={data.lessons?.[0]?.slug} />
+
       <Sheet id="activity" title="Activity: this week and the 25 before" aside={<SchemaEyebrow table="progress" column="dayCounts" type="int[]" />}
         note={time ? <span title="Minutes with keyboard, mouse or touch activity in a focused tab; idle time is not counted">Active time: <span className="font-mono font-semibold text-ink">{formatMinutes(time.todayMin)}</span> today · {formatMinutes(time.weekMin)} this week · {formatMinutes(time.totalMin)} total on this device</span> : "Learning actions per day, one bar a day"}>
         <HeatStrip weeks={weeks} today={day} />
       </Sheet>
-
-      <NextActions actions={actions} />
 
       <p className="mt-6 text-sm"><Link to="/study-notes" className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted">Visual study notes</Link> <span className="text-ink-muted">· turn what you have solved into a PDF study guide</span></p>
 
@@ -377,12 +353,9 @@ function LearnDashboard() {
 
       <SkillLedger rows={skills} />
 
-      <RevisionLedger summary={revision} />
-
-      <div data-help="learn-queue" className="df-grid grid gap-x-12 gap-y-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
-        <LinkList id="recommended-next" title="Recommended next" noun="note" empty={<>You've read every note. Try a <Link to="/mock-interview" className="text-ink underline underline-offset-4">mock interview</Link>.</>}
+      <div data-help="learn-queue" className="df-grid grid gap-x-12 gap-y-14 lg:grid-cols-2">
+        <LinkList id="recommended-next" title="Recommended notes" noun="note" empty={<>You've read every note. Try a <Link to="/mock-interview" className="text-ink underline underline-offset-4">mock interview</Link>.</>}
           items={nextNotes.map((n) => ({ key: n.slug, to: `/notes/${n.slug}`, title: n.title, aside: `${n.minutes} min`, sub: n.difficulty }))} />
-        <ProjectsLedger activity={projects} />
         <LinkList id="bookmarks" title="Bookmarks" noun="bookmark" empty="Bookmark notes, patterns and mind maps to find them here."
           items={mounted ? bookmarks.map((b) => ({ key: b.path, to: b.path, title: b.title, aside: b.kind })) : []} />
       </div>
@@ -399,8 +372,6 @@ function LearnDashboard() {
       <ConceptLedger concepts={concepts} mounted={mounted} />
 
       <ModulesIndex modules={MODULES} />
-
-      <PracticeLedger />
     </div>
   );
 }

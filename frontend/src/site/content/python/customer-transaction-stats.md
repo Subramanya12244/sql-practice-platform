@@ -48,6 +48,7 @@ dict of dicts.
 ## Hints
 
 - Keep running count, total, min date and max date per customer.
+- For each transaction, skip it if `float(amount)` fails or the customer is empty. Otherwise update that customer's accumulator: count, running total, and the smallest and largest date (ISO strings compare correctly as text). Build the final dict after the loop, rounding the total and the total divided by the count.
 - Wrap float() in try/except (TypeError, ValueError).
 
 ## Why it matters

@@ -49,6 +49,7 @@ split_cents(2, 5)    ->  [1, 1, 0, 0, 0]
 ## Hints
 
 - `divmod(total_cents, parts)` gives the base share and the remainder.
+- Check the two invariants as you build the list: the shares must add up to the total and differ by at most 1. That holds when every share gets the base amount and only the first `remainder` shares get one extra cent. Validate the arguments before computing anything.
 - Give `base + 1` to the first `remainder` shares.
 
 ## Why it matters

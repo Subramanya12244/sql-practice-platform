@@ -47,6 +47,7 @@ list(pipeline(['a,5', 'bad', 'b,1', 'c,7'], 2, 2))  ->  [[('a', 5.0), ('c', 7.0)
 ## Hints
 
 - Write small generators: parse(lines), keep(rows), batch(rows).
+- Chain generators so each pulls from the one before it: a parser yielding `(id, float)` and skipping lines that do not split into exactly two fields, have an empty id or fail `float()`; a filter on `min_amount`; and a batcher. The batcher repeats "take up to `batch_size` rows", yields the batch and stops when a batch comes back empty.
 - itertools.islice(rows, n) takes the next n items lazily.
 
 ## Why it matters

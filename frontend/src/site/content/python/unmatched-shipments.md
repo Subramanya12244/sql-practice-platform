@@ -47,6 +47,7 @@ orders=[{'order_id':1,'status':'paid'},{'order_id':2,'status':'cancelled'}], shi
 ## Hints
 
 - Build three sets: all order ids, active order ids, shipped ids.
+- Orphans are checked against all orders, cancelled ones included, while `not_shipped` is checked against the active orders only, so the two comparisons use different sets. Return both results as sorted lists in a dict with those two keys.
 - Two set differences give the answer.
 
 ## Why it matters

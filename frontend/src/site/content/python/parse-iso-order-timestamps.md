@@ -46,6 +46,7 @@ parse_created([{'order_id': 7, 'created_at': '2024-03-05T14:22:00'}])  ->  [{'or
 ## Hints
 
 - datetime.fromisoformat parses the string.
+- For each record, try to parse its `created_at`; a missing value and a malformed string both raise, so catch both error types and skip the record. From the parsed value take the date as an ISO string and the hour as an int, and pair them with the order id.
 - Catch ValueError and TypeError and skip.
 
 ## Why it matters

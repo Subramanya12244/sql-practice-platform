@@ -46,6 +46,7 @@ process({'product': 'tea', 'quantity': 2}, {'tea': 3.5})  ->  7.0
 ## Hints
 
 - Subclass to let callers catch all order errors with `except OrderError`.
+- Define `OrderError` first, then the two subclasses of it. In `process`, check the quantity first and raise `InvalidQuantity`, then look the product up inside a `try` and on `KeyError` raise `UnknownProduct` chained with `from`. Return quantity times price at the end.
 - `raise UnknownProduct(...) from err` keeps the original error as __cause__.
 
 ## Why it matters

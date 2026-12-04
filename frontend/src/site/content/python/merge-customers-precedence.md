@@ -48,6 +48,7 @@ crm=[{'id':1,'email':'a@x.com','phone':None}], billing=[{'id':1,'email':'old@x.c
 ## Hints
 
 - Index billing by id in a dict first.
+- Make a dict of billing copies keyed by id. For each CRM record, find or create the entry for its id (a new one holds just the id), then copy over only the fields whose value is neither `None` nor an empty string. Return the entries in sorted id order.
 - Copy the billing dict, then loop over CRM items and skip None or ''.
 
 ## Why it matters

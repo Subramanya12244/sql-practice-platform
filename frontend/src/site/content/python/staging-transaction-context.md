@@ -47,6 +47,7 @@ with StagedUpdate(stock) as tx: tx.set('A', 5); tx.delete('B')  ->  stock update
 ## Hints
 
 - Stage changes in a dict and use a sentinel object for deletes.
+- Keep the real table and a separate dict of staged changes, with one unique marker object meaning "deleted". `set` and `delete` write only to the staged dict, and `get` looks there first (the marker reads as `None`) before the table. `__exit__` applies the staged entries to the table only when no exception occurred, sets `committed`, clears the staging and returns `False`.
 - __exit__ gets exc_type; commit only when it is None and return False.
 
 ## Why it matters

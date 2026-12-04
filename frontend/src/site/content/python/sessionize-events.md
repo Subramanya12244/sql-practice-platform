@@ -46,6 +46,7 @@ sessionize([('u1', '2024-01-01T10:00:00', 'a'), ('u1', '2024-01-01T10:10:00', 'b
 ## Hints
 
 - Parse timestamps, sort by (user, time).
+- Parse each timestamp with `datetime.fromisoformat` and sort the events by user, then time. Walk them once, comparing each with the last session built: if it is the same user and the time since that session's last event is not more than the gap, extend the session, otherwise open a new one. Turn start and end back into ISO strings when you build the result.
 - Compare each event with the previous event of the same user.
 
 ## Why it matters

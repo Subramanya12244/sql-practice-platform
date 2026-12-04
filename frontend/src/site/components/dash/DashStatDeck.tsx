@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { DashCount, DashFill } from "./DashMotion";
+import { programmeLength } from "../../lib/dashboardModel";
 import "./dash.css";
 
 function Readout({ keyText, label, figure, note, children }: { keyText: string; label: string; figure: ReactNode; note?: ReactNode; children?: ReactNode }) {
@@ -17,14 +18,19 @@ function Readout({ keyText, label, figure, note, children }: { keyText: string; 
   );
 }
 
+/** Read from the bundled curriculum once, so the server HTML names the real length. */
+const PROGRAMME_DAYS = programmeLength();
+
 /**
  * The readings of the dashboard (streak, level and XP, due for review, SQL solved, and the programme): each is a caption and a
  * mono figure on a rule, the same facts, strings and link as the stat cards they replace. Every number comes from the caller,
  * which gets it from lib/progress, lib/useGamification and lib/dashboardModel, so there is one definition of each. The figures
  * count up once, the first time they scroll into view (DashCount); the server HTML holds the real placeholders.
  */
-export function DashStatDeck({ mounted, streakDays, longest, xp, level, due, sqlSolved, sqlTotal, programme }: {
+export function DashStatDeck({ mounted, dueReady = mounted, streakDays, longest, xp, level, due, sqlSolved, sqlTotal, programme }: {
   mounted: boolean;
+  /** The due figure comes from the learner model, which is computed after mount and after its engine has loaded. Defaults to `mounted`. */
+  dueReady?: boolean;
   streakDays: number;
   longest: number;
   xp: number;
@@ -46,15 +52,15 @@ export function DashStatDeck({ mounted, streakDays, longest, xp, level, due, sql
         </Readout>
       </Link>
 
-      <Readout keyText="review.due  count" label="Due for review" figure={mounted ? <DashCount value={due.value} /> : "—"}
-        note={mounted ? due.hint : "Questions, flashcards and lessons"} />
+      <Readout keyText="review.due  count" label="Due for review" figure={dueReady ? <DashCount value={due.value} /> : "—"}
+        note={dueReady ? due.hint : "Revision items across SQL, Python and Daily"} />
 
       <Readout keyText="questions.solved  int" label="SQL solved" figure={mounted ? <><DashCount value={sqlSolved} />/{sqlTotal}</> : "—"}
         note="Includes solves imported from your repo" />
 
       {programme && programme.total > 0 && (
         <Readout keyText="daily.completed  int" label="Daily Learning" figure={mounted ? <>{programme.done}/{programme.total}</> : "—"}
-          note={mounted ? `${Math.round((100 * programme.done) / programme.total)}% of the programme days completed` : "Days completed in the 180-day programme"} />
+          note={mounted ? `${Math.round((100 * programme.done) / programme.total)}% of the programme days completed` : (PROGRAMME_DAYS ? `Days completed in the ${PROGRAMME_DAYS}-day programme` : "Days completed in the programme")} />
       )}
     </div>
   );

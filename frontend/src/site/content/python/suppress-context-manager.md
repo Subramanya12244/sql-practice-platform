@@ -48,6 +48,7 @@ s.error  ->  ValueError(...)
 ## Hints
 
 - `__exit__` receives (exc_type, exc, tb); returning True swallows the exception.
+- `__init__` stores the exception types as a tuple and sets `error` to `None`, and `__enter__` hands back the manager itself. In `__exit__`, when an exception happened and its type is one of the stored types, store the exception and report it as handled. In every other case report it as not handled so it propagates.
 - `issubclass(exc_type, self.types)` works with a tuple of types.
 
 ## Why it matters

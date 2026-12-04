@@ -47,6 +47,7 @@ src rows: EU,1,10 / EU,2,5.5 / US,3,abc  ->  dst 'region,orders,revenue\r\nEU,2,
 ## Hints
 
 - Open with newline='' for both reading and writing.
+- First pass: read `src` with `DictReader`, and for each row skip and count it if the amount is not a number or the region is blank, otherwise add to that region's order count and revenue. Second pass: sort the regions by negative revenue and then name, and write them with `DictWriter`, formatting revenue to two decimals. Return the skipped count.
 - Sort with key (-revenue, region).
 
 ## Why it matters

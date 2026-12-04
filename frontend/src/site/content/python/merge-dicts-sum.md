@@ -46,6 +46,7 @@ merge_counts({'x': 1, 'y': 2}, {'y': 3, 'z': 4})  ->  {'x': 1, 'y': 5, 'z': 4}
 ## Hints
 
 - Start from a copy of a.
+- Copy `a` into a new dict. For each pair in `b`, add its value to what the new dict holds for that key, treating an absent key as 0.
 - Loop over b's items and add.
 
 ## Why it matters

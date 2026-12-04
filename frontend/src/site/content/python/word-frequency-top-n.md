@@ -49,7 +49,8 @@ top_words("", 3)  ->  []
 
 ## Hints
 
-- `re.findall(r'[a-z]+', text.lower())` tokenises.
+- One regular-expression search for runs of the letters `a-z`, run on the lowercased text, tokenises it.
+- Return `[]` for empty or `None` text. Lowercase the text, pull out the runs of letters `a-z` with one regex and count them. Sort the `(word, count)` pairs by count descending, then word, and keep the first `n`.
 - `collections.Counter` counts; sort with key `(-count, word)`.
 
 ## Why it matters

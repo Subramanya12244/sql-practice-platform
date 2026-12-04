@@ -51,6 +51,7 @@ flag_outliers([10, 10, 10, 10, 10, 10, 10, 10, 10, 100], threshold=2)
 ## Hints
 
 - `np.nanmean` and `np.nanstd` skip NaN.
+- Convert the input to a float array first. Return an all-`False` array of the same shape when it is empty or all `NaN`. Otherwise compute the NaN-aware mean and std, return all-`False` if std is 0, and finish with a single vectorised comparison of absolute deviation over std against the threshold.
 - `np.abs(x - m) / s > t` is `False` for NaN automatically; guard `s == 0` first.
 
 ## Why it matters

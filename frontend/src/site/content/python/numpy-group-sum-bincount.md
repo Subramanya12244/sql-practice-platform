@@ -48,7 +48,7 @@ sum_by_group([0, 2, 0], [1.5, 4, 2.5], 4)  ->  [4.0, 0.0, 4.0, 0.0]
 
 ## Hints
 
-- `np.bincount(ids, weights=values, minlength=n_groups)` sums weights per id.
+- `np.bincount` with a `weights` array adds up the weights for each integer id, and its `minlength` option makes empty groups show up as 0.
 - Replace NaN with 0 first: `np.where(np.isnan(v), 0.0, v)`.
 - Check the range of the ids before calling bincount.
 

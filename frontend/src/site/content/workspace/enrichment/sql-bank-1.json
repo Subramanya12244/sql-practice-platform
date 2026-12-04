@@ -492,8 +492,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT CONCAT(e1.first_name,' ',e1.last_name) AS employee_name1,\n       CONCAT(e2.first_name,' ',e2.last_name) AS employee_name2,\n       CONCAT(m.first_name,' ',m.last_name)   AS manager_name\nFROM employees e1\nJOIN employees e2 ON e1.reports_to = e2.reports_to\nJOIN employees m  ON ___\nWHERE ___;\n```"
+          "title": "Detailed hint",
+          "body": "Do the self-join of the two employees first, then join the third alias as the manager by comparing its `employee_id` with the shared `reports_to`. Show the manager's name built the same way as the two employee names."
         }
       ],
       "debugging": [
@@ -544,8 +544,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT CONCAT(e.first_name, ' ', e.last_name) AS employee_name,\n       c.category_name\nFROM employees e\nCROSS JOIN ___;\n```"
+          "title": "Detailed hint",
+          "body": "Select the combined employee name and the category name; no condition appears anywhere in the join. A result of 9 x 8 = 72 rows means the shape is right."
         }
       ],
       "debugging": [
@@ -662,8 +662,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nWITH customer_orders AS (\n    SELECT cu.customer_id, cu.company_name, COUNT(o.order_id) AS order_count\n    FROM customers cu JOIN orders o ON ___\n    GROUP BY cu.customer_id, cu.company_name\n)\nSELECT * FROM customer_orders\nWHERE order_count > (SELECT ___ FROM customer_orders)\nORDER BY order_count DESC;\n```"
+          "title": "Detailed hint",
+          "body": "There are two layers: the CTE holds one row per customer with its order count, and the final WHERE compares that count with a scalar subquery over the same CTE. Customers with no orders never enter the CTE because of the inner join."
         }
       ],
       "debugging": [
@@ -721,8 +721,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT cu.customer_id, cu.company_name, COUNT(o.order_id) AS order_count\nFROM customers cu JOIN orders o ON ___\nGROUP BY cu.customer_id, cu.company_name\nHAVING COUNT(o.order_id) > (\n    SELECT AVG(___) FROM (SELECT COUNT(order_id) AS order_count FROM orders GROUP BY customer_id) sub\n)\nORDER BY order_count DESC;\n```"
+          "title": "Detailed hint",
+          "body": "The outer query and the derived table both group orders, at different levels: the outer by customer, with the customer details joined, and the inner by `customer_id` alone, giving one count per customer to average. HAVING then compares each customer's count with that single value."
         }
       ],
       "debugging": [
@@ -832,8 +832,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nWITH customer_orders AS (\n    SELECT c.customer_id, c.country, COUNT(o.order_id) AS order_count\n    FROM customers c JOIN orders o ON ___\n    GROUP BY c.customer_id, c.country\n)\nSELECT country, COUNT(*) AS ordering_customers,\n       COUNT(*) FILTER (WHERE ___) AS repeat_customers,\n       ROUND(100.0 * ___ / COUNT(*), 1) AS repeat_pct\nFROM customer_orders\nGROUP BY country\nHAVING ___ >= 1\nORDER BY repeat_pct DESC, country;\n```"
+          "title": "Detailed hint",
+          "body": "The same test, at least two orders for a customer, is used twice: inside a `FILTER` to count repeat customers, and in HAVING to drop countries that have none. Use `100.0` so the percentage is not an integer division, and round it to one decimal."
         }
       ],
       "debugging": [
@@ -1061,8 +1061,8 @@
         },
         {
           "level": 4,
-          "title": "Structured steps",
-          "body": "```sql\nSELECT c.category_name, p.product_name, p.unit_price\nFROM products p JOIN categories c ON ___\nWHERE 1 = (\n    SELECT COUNT(DISTINCT p2.unit_price)\n    FROM products p2\n    WHERE p2.category_id = p.category_id AND p2.unit_price ___ p.unit_price\n)\nORDER BY c.category_name, p.product_name;\n```"
+          "title": "Detailed hint",
+          "body": "Think of the subquery's number as a rank of distinct prices: the highest price has 0 higher prices, the second highest has exactly 1, and equal prices share the same count. The subquery uses `products` under a second alias and is tied to the outer row through `category_id`."
         }
       ],
       "debugging": [

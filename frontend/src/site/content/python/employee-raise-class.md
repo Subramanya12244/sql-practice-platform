@@ -47,6 +47,7 @@ e.to_dict()  ->  {'name': 'Ana', 'salary': 1100.0}
 ## Hints
 
 - Store name and salary on self.
+- `__init__` stores the name and salary on `self`. `apply_raise` raises `ValueError` for a negative percentage before touching the salary, then replaces the salary with the increased amount rounded to 2 places and returns it. `to_dict` returns the two attributes in a dict.
 - Validate pct before changing state.
 
 ## Why it matters

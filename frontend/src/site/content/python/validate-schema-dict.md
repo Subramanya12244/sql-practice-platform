@@ -48,6 +48,7 @@ validate([{'id':1,'plan':'pro'},{'plan':'gold','x':1}], schema)  ->  ([{'id':1,'
 ## Hints
 
 - Check missing first, then type, then allowed.
+- For each record, start the error list with an `extra` entry for every key outside the schema. Then go through the schema fields: a `None` or absent value is an error only when the field is required, and either way you move on. Otherwise check the type (a bool fails unless the type is bool) and, only if the type is fine, the allowed list. Keep sorted errors by record index and collect the error-free records.
 - Extra fields are keys of the record not in the schema.
 
 ## Why it matters

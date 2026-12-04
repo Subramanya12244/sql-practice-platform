@@ -46,6 +46,7 @@ shipping_cities([{'id': 1, 'shipping': {'address': {'city': 'Pune'}}}, {'id': 2}
 ## Hints
 
 - Walk down level by level.
+- For each order run one inner loop over the key path (shipping, address, city). At every step take the next value only if the current one is a dict; otherwise the result becomes `None`, so a missing level and a non-dict level both end as `None`. Append the order's id with the final value.
 - Stop and return None when the current value is not a dict.
 
 ## Why it matters

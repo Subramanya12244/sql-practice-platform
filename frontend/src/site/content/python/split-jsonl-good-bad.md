@@ -47,6 +47,7 @@ events.jsonl: '{"id":1,"type":"view"}\n{bad\n' required ['id','type']  ->  (1, 1
 ## Hints
 
 - Open all three files in one with statement.
+- Open the source and both output files in one `with`, and walk the source with 1-based line numbers, skipping blank lines. For each stripped line pick a failure reason in order: invalid JSON, valid JSON that is not an object, or the first required key that is absent. A line with a reason goes to the bad file with its line number, reason and text; any other line goes to the good file. Count both.
 - json.JSONDecodeError is a subclass of ValueError.
 
 ## Why it matters

@@ -46,6 +46,7 @@ sum_payments(['10.5', 'N/A', '4'])  ->  (14.5, 1)
 ## Hints
 
 - Wrap float(v) in try/except.
+- Keep a running total of 0.0 and a counter of rejected values. For each raw value, try to convert it with `float` and add it; when that raises `TypeError` or `ValueError`, count the value as rejected instead. Return the total rounded to 2 places together with the rejected count, as a tuple.
 - Catch both ValueError and TypeError.
 
 ## Why it matters

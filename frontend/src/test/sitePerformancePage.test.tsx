@@ -32,7 +32,8 @@ describe("PerformancePage (module)", () => {
     view();
     expect(await screen.findByText("No timed sessions yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start a SQL question" })).toHaveAttribute("href", "/questions");
-    expect(screen.getAllByText("Not started").length).toBeGreaterThan(0);
+    // Topic strength is the shared learner model (Phase 5): a topic ledger per domain, not the old Strong / Needs practice lists.
+    expect(await screen.findByRole("region", { name: "SQL topics" })).toBeInTheDocument();
   });
 
   it("computes overall stats from the stored sessions", async () => {
@@ -63,15 +64,19 @@ describe("PerformancePage (module)", () => {
     expect(screen.getByText(/nothing here counts against you/)).toBeInTheDocument();
   });
 
-  it("explains classifications and gives reasons for recommendations", async () => {
+  it("topic strength and recommendations come from the learner model, each with its reason", async () => {
+    // Intended change (Phase 5): the page used to show Strong / Needs practice lists and solveAnalytics recommendations.
+    page.data = { index: [q(1, "left-join", "LEFT JOIN"), q(2, "left-join", "LEFT JOIN", "Medium"), q(3, "left-join", "LEFT JOIN")], exercises: [] };
     replaceProgress({ ...getProgress(),
-      questions: { 1: { attempts: 6, solvedAt: day(5), practiced: true, assisted: true, hintLevel: 3 } },
-      sessions: [sess("a", { status: "abandoned" }), sess("b", { status: "abandoned" }), sess("c", { status: "abandoned" })] });
+      questions: { 1: { attempts: 6, practiced: true }, 2: { attempts: 4, practiced: true } },
+      sessions: [sess("a", { status: "abandoned", topic: "left-join" }), sess("b", { status: "abandoned", topic: "left-join" }), sess("c", { status: "abandoned", topic: "left-join" })] });
     view();
-    const needs = (await screen.findByRole("region", { name: "Needs practice" }));
-    expect(within(needs).getByText("Joins", { exact: false })).toBeInTheDocument();
-    expect(within(needs).getByText(/Why needs practice\?/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Why:/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Speed is never part of it/)).toBeInTheDocument();
+    const sql = await screen.findByRole("region", { name: "SQL topics" });
+    const row = within(sql).getByRole("link", { name: "LEFT JOIN" }).closest("li")!;
+    expect(within(row as HTMLElement).getByText("Learning")).toBeInTheDocument(); // the state is a word
+    expect(row.textContent).toMatch(/items solved/); // and the model's own reason line
+    expect(screen.getByText(/Speed is never part of it|Six states from your graded attempts/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Recommended next" })).toBeInTheDocument();
+    expect((await screen.findAllByText(/Why:/)).length).toBeGreaterThan(0);
   });
 });

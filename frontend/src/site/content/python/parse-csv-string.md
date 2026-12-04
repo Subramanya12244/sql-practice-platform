@@ -49,7 +49,8 @@ parse_csv('id,name,qty\n1,"Smith, J",3\n2,Lee,\n', ["id", "qty"])
 
 ## Hints
 
-- `csv.DictReader(io.StringIO(text))` handles quotes for you.
+- Wrap the text in an in-memory file object so `csv.DictReader` can handle the quoting for you.
+- Return `[]` early for `None` or blank text. Read the rows with `DictReader` over a `StringIO` and build a fresh dict per row. For each column, turn an empty string into `None` first; otherwise cast the value with `int` if its column is in `int_cols`, and keep it as text if not.
 - Convert `''` to `None` before casting.
 
 ## Why it matters

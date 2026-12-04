@@ -48,6 +48,7 @@ defaults={'batch_size':100,'dry_run':False,'target':None}, file='{"target":"dev_
 ## Hints
 
 - Check bool before int, since bool is a subclass of int.
+- Build the result in layers: copy the defaults, update from the file JSON unless the text is blank, then for each default key read the environment value named prefix plus the upper-cased key. Coerce that string by the type of the default and raise `ValueError` naming the key when it fails. At the end, raise `KeyError` for any key whose value is still `None`.
 - Apply layers in order: defaults, file, env.
 
 ## Why it matters

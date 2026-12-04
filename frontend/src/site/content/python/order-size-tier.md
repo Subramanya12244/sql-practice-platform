@@ -48,6 +48,7 @@ order_tier(999.9)  ->  'large'
 ## Hints
 
 - Handle None and negatives first.
+- Use one chain of checks that runs from the special case to the general one: invalid values first, then the small limit, then the medium limit, with `'large'` as what is left. Each branch can rely on the earlier ones having been ruled out.
 - Check thresholds from smallest to largest with elif.
 
 ## Why it matters

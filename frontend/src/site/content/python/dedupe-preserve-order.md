@@ -49,6 +49,7 @@ dedupe([])  ->  []
 ## Hints
 
 - Track seen items in a `set` for O(1) lookups.
+- Walk the items once with an output list and a set of the items seen so far. When an item is not in the set, add it to both. The set only answers membership; the list keeps the order.
 - `list(dict.fromkeys(items))` is a one-line alternative.
 
 ## Why it matters

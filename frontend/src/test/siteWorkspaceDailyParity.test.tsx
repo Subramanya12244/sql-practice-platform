@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { getProgress, replaceProgress } from "../site/lib/progress";
+import { resetEventDedupe } from "../site/lib/learning/events";
 import { loadDay, type DayExtras, type Exercise } from "../site/lib/daily";
 import { useDaily } from "../site/lib/useDaily";
 import { ExerciseRunner } from "../site/components/daily/LessonUi";
@@ -60,7 +61,8 @@ const mount = (items: { ex: Exercise; guided: boolean }[], legacy = false, dayId
 const g = (i: number) => ({ ex: day.guided[i], guided: true });
 
 /** Progress with every timestamp replaced, so two sessions can be compared. */
-const stable = () => JSON.parse(JSON.stringify(getProgress()), (_k, v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) ? "<time>" : v));
+// (Phase 5: attempt-event ids are derived from the event time, so they are blanked as well.)
+const stable = () => JSON.parse(JSON.stringify(getProgress()), (k, v) => (typeof v === "string" && (/^\d{4}-\d{2}-\d{2}T/.test(v) || (k === "id" && /^[0-9a-z]+\.[0-9a-z]+$/.test(v))) ? "<time>" : v));
 const WRONG = { ok: true, stdout: "definitely wrong output\n", error: "", ms: 1 };
 const right = () => ({ ok: true, stdout: `${day.guided[0].expected}\n`, error: "", ms: 1 });
 
@@ -183,6 +185,7 @@ describe("opening, running, hints and the solution never mark anything passed", 
     await waitFor(() => expect(getProgress().mistakes?.["daily:d001#g1"]?.count).toBe(1));
     expect(within(card()).queryByRole("button", { name: /a solution/i })).toBeNull();
     await within(card()).findByText(/Not yet/);
+    resetEventDedupe(); // Phase 5: an identical check inside 2 s is a double click; the learner here waited longer
     fireEvent.click(within(card()).getByRole("button", { name: /^Submit/ }));
     await waitFor(() => expect(getProgress().mistakes?.["daily:d001#g1"]?.count).toBe(2));
     const show = await within(card()).findByRole("button", { name: /Show a solution/ });

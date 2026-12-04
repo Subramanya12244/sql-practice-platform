@@ -221,10 +221,11 @@ export default function PracticePanel({
     } else {
       // Classify the failure deterministically for the mistake log.
       const kind = result.correct ? undefined : explainError(result.feedback[0])?.title ?? (result.diff ? "Wrong result" : "SQL error");
-      recordAttempt(question.number, sql, result.correct, kind);
-      if (!result.correct) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(kind, question.topic), graded: true });
+      // false = a duplicate submit inside the dedupe window (double click): nothing below counts it again.
+      const counted = recordAttempt(question.number, sql, result.correct, kind);
+      if (counted && !result.correct) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(kind, question.topic), graded: true });
       // Same grader verdict feeds the solve session: only a validated pass can end it as solved.
-      if (!playground) noteAttempt(`sql:${question.number}`, result.correct, Date.now(), recordSession);
+      if (counted && !playground) noteAttempt(`sql:${question.number}`, result.correct, Date.now(), recordSession);
     }
     setSubmitResult(result);
     setVerdict((v) => ({ n: v.n + 1, kind: verdictOf(result) }));

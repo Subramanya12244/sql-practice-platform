@@ -8,13 +8,13 @@ import { Seo } from "../lib/seo";
 import { setMistakeUnderstood, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { HelpTooltip } from "../help/HelpTooltip";
-import { buildNotebook, filterNotebook, improvement, recurring, type MistakeKind, type MistakeStatus, type NotebookRow, visualNoteHref } from "../lib/mistakes";
+import { buildNotebook, filterNotebook, improvement, isRepeated, recurring, retryHref, reviewTopicOf, topicReviewHref, type MistakeKind, type MistakeStatus, type NotebookRow, visualNoteHref } from "../lib/mistakes";
 
 const STATUS: Record<MistakeStatus, { label: string; tone: "warn" | "success" | "neutral" }> = {
   open: { label: "Still open", tone: "warn" }, solved: { label: "Solved since", tone: "success" }, understood: { label: "Understood", tone: "neutral" },
 };
 
-function Row({ r }: { r: NotebookRow }) {
+function Row({ r, due }: { r: NotebookRow; due?: string }) {
   const note = visualNoteHref(r.path);
   return (
     <li data-help="mistake-row" className="rounded border border-surface-border p-3">
@@ -29,13 +29,15 @@ function Row({ r }: { r: NotebookRow }) {
       <p className="mt-1.5 text-xs text-ink-muted">
         {r.count} failed attempt{r.count === 1 ? "" : "s"}{r.runErrors ? ` · ${r.runErrors} run error${r.runErrors === 1 ? "" : "s"}` : ""} · last {r.lastAt ? new Date(r.lastAt).toLocaleDateString() : "earlier"}
         {r.notes.length ? ` · ${r.notes.join(" · ")}` : ""}
+        {isRepeated(r) ? " · repeated mistake" : ""}
+        {due ? ` · next review ${due}` : ""}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <ButtonLink to={r.path} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Retry</ButtonLink>
+        <ButtonLink to={retryHref(r.ref)} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Retry in a revision session</ButtonLink>
         {note && <Link to={note} className="rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45">Visual notes</Link>}
         {r.status === "understood"
-          ? <button type="button" onClick={() => setMistakeUnderstood(r.ref, false)} className="rounded px-2.5 py-1 text-xs text-ink-muted hover:text-ink">Mark as not understood</button>
-          : <button type="button" onClick={() => setMistakeUnderstood(r.ref, true)} className="inline-flex items-center gap-1 rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> I understand this now</button>}
+          ? <button type="button" onClick={() => setMistakeUnderstood(r.ref, false, r.seed)} className="rounded px-2.5 py-1 text-xs text-ink-muted hover:text-ink">Mark as not understood</button>
+          : <button type="button" onClick={() => setMistakeUnderstood(r.ref, true, r.seed)} className="inline-flex items-center gap-1 rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> I understand this now</button>}
       </div>
     </li>
   );
@@ -111,8 +113,11 @@ export function MistakeNotebookPage() {
 
           {!rows.length ? <p className="text-sm text-ink-muted" role="status">Nothing matches these filters.</p> : groups.map(([name, list]) => (
             <section key={name} data-help="mistakes-group" aria-label={name}>
-              <h2 className="text-sm font-semibold text-ink">{name} <span className="font-normal text-ink-faint">({list.length})</span></h2>
-              <ul className="mt-2 space-y-2">{list.map((r) => <Row key={r.ref} r={r} />)}</ul>
+              <h2 className="flex flex-wrap items-baseline gap-3 text-sm font-semibold text-ink">
+                <span>{name} <span className="font-normal text-ink-faint">({list.length})</span></span>
+                {reviewTopicOf(list[0]) && <Link to={topicReviewHref(reviewTopicOf(list[0])!)} className="text-xs font-normal text-ink-muted underline hover:text-ink">Revise this topic</Link>}
+              </h2>
+              <ul className="mt-2 space-y-2">{list.map((r) => <Row key={r.ref} r={r} due={progress.revision?.[r.ref]?.due} />)}</ul>
             </section>
           ))}
 

@@ -46,6 +46,7 @@ assign_tiers([5, 20, 150, None], [(100,'premium'),(0,'budget'),(20,'standard')])
 ## Hints
 
 - Sort the tiers by bound and keep a separate list of bounds.
+- Sort the tiers once and keep a separate list of their bounds. For each price, use a binary search to find the last bound that is not above it. A `None` price or a price below every bound has no such bound and gets `'unknown'`; otherwise read the label of the tier at that position.
 - bisect_right(bounds, price) - 1 is the index you want.
 
 ## Why it matters

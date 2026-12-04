@@ -48,6 +48,7 @@ sq(3); sq(3); sq.calls  ->  1
 ## Hints
 
 - Store results in a dict keyed by the args tuple.
+- The decorator holds a `cache` dict and returns a `wrapper(*args)` carrying `functools.wraps(fn)`. The wrapper runs `fn` only when the args tuple is not in the cache, counting that run in `wrapper.calls` and storing the result, and it always returns the cached value. Set `wrapper.calls` to 0 before returning the wrapper.
 - Attach `calls` as an attribute of the wrapper function.
 
 ## Why it matters

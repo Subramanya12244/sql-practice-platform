@@ -46,6 +46,7 @@ s = Scheduler(); s.schedule(5, 1, 'b'); s.schedule(5, 0, 'a'); s.run_until(5)  -
 ## Hints
 
 - Heap entries (at, priority, counter, id); the counter keeps insertion order.
+- Keep a heap of `(at, priority, id)` tuples and a dict from id to name, with ids from `itertools.count`, so equal `(at, priority)` pairs fall back to insertion order. `cancel` only removes the dict entry. `run_until` pops while the earliest `at` is within the limit and keeps a popped event only if its id is still in the dict.
 - Cancel lazily: mark ids and skip them when popped.
 
 ## Why it matters

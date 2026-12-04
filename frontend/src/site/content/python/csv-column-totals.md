@@ -45,7 +45,8 @@ column_totals('a,b,c\n1,x,2.5\n3,y,\n')  ->  {'a': 4, 'c': 2.5}
 
 ## Hints
 
-- `csv.DictReader(io.StringIO(text))`.
+- Wrap the text in an in-memory file object so `csv.DictReader` can read it.
+- Read all rows with `DictReader` and return `{}` when there are none. Then go column by column: treat an empty cell as 0, try `float()` on every other cell, and drop the column at the first value that fails. Round each total you keep to 2 decimal places.
 - Try float() on each value; a failure disqualifies the column.
 
 ## Why it matters

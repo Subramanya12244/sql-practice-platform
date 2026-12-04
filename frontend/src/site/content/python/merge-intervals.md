@@ -46,6 +46,7 @@ merge_intervals([(1, 3), (8, 10), (2, 6)])  ->  [(1, 6), (8, 10)]
 ## Hints
 
 - Sort by start first.
+- Sort the intervals, then build an output list in one pass. If the next interval starts no later than the end of the last output interval, replace that last interval with one that ends at the larger of the two ends. Otherwise append the interval as a new entry.
 - Extend the last merged interval while the next one starts before it ends.
 
 ## Why it matters

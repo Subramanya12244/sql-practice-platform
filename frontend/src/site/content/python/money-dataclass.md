@@ -49,7 +49,7 @@ str(Money(-5))                                       ->  "-0.05 USD"
 
 ## Hints
 
-- `@dataclass(frozen=True)` makes instances immutable and hashable.
+- A frozen dataclass makes instances immutable and hashable.
 - Parse with `Decimal(text)`, multiply by 100, and check the result is a whole number.
 - Format with `divmod(abs(cents), 100)` and add the sign yourself.
 

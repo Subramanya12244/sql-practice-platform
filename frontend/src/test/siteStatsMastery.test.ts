@@ -73,7 +73,8 @@ describe("Daily lesson mastery does not require optional exercises", () => {
 describe("one documented vocabulary", () => {
   it("names each mastery concept once, with the module that decides it", () => {
     expect(Object.keys(MASTERY_TERMS).sort()).toEqual(["card", "lesson", "review", "skill", "topic"]);
-    expect(MASTERY_TERMS.topic.decidedBy).toMatch(/solveAnalytics\.masteryFor/);
+    // Phase 5 (agent D): the topic meaning moved from solveAnalytics.masteryFor to the six-state model.
+    expect(MASTERY_TERMS.topic.decidedBy).toMatch(/masteryModel\.masteryOf/);
     expect(MASTERY_TERMS.review.rule).toMatch(/30/);
     expect(MASTERY_TERMS.lesson.rule).toMatch(/optional/i);
   });

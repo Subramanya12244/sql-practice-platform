@@ -45,7 +45,8 @@ reorder_report([{'name': 'Tea', 'stock': 2, 'on_order': 0, 'reorder_level': 10}]
 
 ## Hints
 
-- Use `p.get('discontinued', False)`.
+- Read the `discontinued` flag with a default, so a product without that key counts as active.
+- Loop over the products, skip the discontinued ones, and compute the reorder level minus stock minus on-order. Keep `(name, shortfall)` only when that number is positive. Sort once at the end by shortfall descending, then name ascending, which one sort key can express.
 - Sort with key=lambda t: (-t[1], t[0]).
 
 ## Why it matters

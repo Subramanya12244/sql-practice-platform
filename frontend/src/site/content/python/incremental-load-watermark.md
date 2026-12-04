@@ -54,6 +54,7 @@ incremental_load([{"id": 1, "updated_at": "2024-01-02"}, {"id": 2, "updated_at":
 ## Hints
 
 - ISO-8601 strings in the same format compare correctly as plain strings.
+- Read the watermark with `state.get`, then keep source rows whose timestamp is not `None` and beats it (on a first run, every row with a timestamp). Sort what is left by timestamp, extend `target`, and move the watermark only if something loaded. Return how many rows were loaded.
 - Filter, then `sorted(..., key=lambda r: r[ts])` (sorted is stable).
 
 ## Why it matters

@@ -47,6 +47,7 @@ generator of dicts.
 ## Hints
 
 - line.split(' ', 2) gives ts, level and the rest.
+- Open the file inside the generator and iterate it line by line, so nothing is read until the consumer asks. Split each line into at most three parts and skip it unless you get exactly three. Split the remainder into service and message on the first `': '`, skip the line if there is no separator or the service is empty, and `yield` the dict only when the level is in `levels`.
 - rest.partition(': ') splits service from message on the first separator.
 
 ## Why it matters

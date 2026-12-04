@@ -46,6 +46,7 @@ prev={'A': h({'sku':'A','p':1})}  rows=[{'sku':'A','p':2},{'sku':'B','p':1}]  ->
 ## Hints
 
 - sort_keys=True makes the JSON canonical.
+- Hash every row from its canonical JSON and store the hash in the new map under the row's key. A key missing from `prev_hashes` sends the row to `insert`, a key whose old hash differs sends it to `update`, and equal hashes need no action. Deletes are the sorted old keys that do not appear in the new map.
 - Set difference of old keys minus new keys gives deletes.
 
 ## Why it matters

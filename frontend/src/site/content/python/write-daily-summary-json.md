@@ -46,6 +46,7 @@ write_summary([('S1', 10), ('S2', 5), ('S1', 2.5)], 'out.json')  ->  {'S1': 12.5
 ## Hints
 
 - Aggregate into a dict first.
+- Add each amount into a per-store total, then round every total to 2 places. Write that dict to the file as JSON with sorted keys, and return the same dict you wrote.
 - Open the file with 'w' and call json.dump(data, f, sort_keys=True).
 
 ## Why it matters

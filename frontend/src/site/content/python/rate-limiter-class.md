@@ -51,6 +51,7 @@ rl.allow(10)  ->  True     # the call at t=0 has left the window
 ## Hints
 
 - Keep allowed timestamps in a `collections.deque`.
+- Keep a deque of allowed call times and a helper that drops entries at or before `now - period` from the left. `allow` runs the helper, then records `now` and returns `True` if fewer than `max_calls` entries remain, otherwise returns `False` without recording. `remaining` runs the helper and returns `max_calls` minus the number of entries.
 - Pop from the left while `ts[0] <= now - period`.
 
 ## Why it matters
