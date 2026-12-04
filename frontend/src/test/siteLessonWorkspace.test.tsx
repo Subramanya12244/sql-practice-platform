@@ -80,6 +80,8 @@ describe("day navigation and rail", () => {
     expect(within(list).getAllByRole("link")).toHaveLength(phaseDays.length);
     expect(within(list).getByRole("link", { current: "page" }).textContent).toContain("Numbers and operators");
     expect(screen.getByText(`1 of ${phaseDays.length} days complete`)).toBeTruthy();
+    // The status icon is decorative (aria-hidden), so the state is also written for screen readers.
+    expect(within(list).getAllByRole("link")[0].textContent).toContain("Completed");
   });
 
   it("never scrolls the page itself when it opens (it used to jump the page down on laptop widths)", () => {

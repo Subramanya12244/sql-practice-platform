@@ -17,7 +17,7 @@ import { chamferClass } from "./ledger";
 import { useAuth } from "../lib/auth";
 import { NAV_MOTION } from "../lib/navMotion";
 import { useDisclosureMotion } from "./nav/useDisclosureMotion";
-import { useEscapeToClose } from "./nav/useModalFocus";
+import { useModalFocus } from "./nav/useModalFocus";
 import { usePageTransition } from "./nav/usePageTransition";
 import { usePresence } from "./nav/usePresence";
 import "../styles/nav.css";
@@ -134,7 +134,19 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
   const drawerRef = useRef<HTMLElement>(null);
   const drawer = usePresence(open, NAV_MOTION.panelExit);
   const closeMenu = useCallback(() => setOpen(false), []);
-  useEscapeToClose(open, closeMenu, menuToggle);
+  // Modal behaviour for the drawer: Tab stays inside, Escape closes it, and focus goes back to the button that opened it.
+  useModalFocus(open, drawerRef, closeMenu);
+  useEffect(() => {
+    if (!open) return;
+    const t = window.requestAnimationFrame(() => drawerRef.current?.querySelector<HTMLElement>("[data-drawer-close]")?.focus({ preventScroll: true }));
+    return () => window.cancelAnimationFrame(t);
+  }, [open]);
+  // Safari and some touch browsers do not focus a button on click, so the hook has no opener to return to: do it explicitly.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open && (!document.activeElement || document.activeElement === document.body)) menuToggle.current?.focus({ preventScroll: true });
+    wasOpen.current = open;
+  }, [open]);
   const groupMotion = useDisclosureMotion(drawerRef, mobileGroup);
   const toggleMobileGroup = (id: string, list: HTMLElement | null) => {
     groupMotion(list, mobileGroup !== id);
@@ -227,6 +239,10 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
           <div className="nav-backdrop lg:hidden" data-state={drawer.shown ? "open" : "closed"} onClick={closeMenu} aria-hidden />
           <nav id="mobile-nav" ref={drawerRef} data-state={drawer.shown ? "open" : "closed"} {...(open ? {} : { inert: "" })} className="nav-drawer border-l border-surface-border bg-surface lg:hidden" aria-label="Mobile">
             <Container className="flex flex-col gap-1 py-3">
+              <div className="flex items-center justify-between pb-1">
+                <span className="text-label uppercase text-ink-faint">Menu</span>
+                <button type="button" data-drawer-close onClick={closeMenu} className="inline-flex min-h-[40px] items-center gap-1.5 px-2.5 text-sm font-medium text-ink-muted hover:bg-hover/5 hover:text-ink"><X className="h-4 w-4" aria-hidden /> Close</button>
+              </div>
               {NAV_GROUPS.map((g, gi) => {
                 const isOpen = mobileGroup === g.id;
                 return (
@@ -269,7 +285,7 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
       <div className="flex flex-1">
       {showSidebar && <AppSidebar pathname={location.pathname} />}
       <div className="flex min-w-0 flex-1 flex-col">
-      <main id="main" ref={mainRef} className="flex-1">
+      <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
         {error && (
           <Container className="pt-6">
             <p role="alert" className="border border-danger/50 bg-danger-dim px-4 py-3 text-sm text-danger">

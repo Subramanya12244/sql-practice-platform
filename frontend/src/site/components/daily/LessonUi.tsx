@@ -388,7 +388,7 @@ export function CompletePanel({ dayId, extras, rec, nextHref, nextLabel }: { day
     setBurst(true);
   }
   const item = (ok: boolean, text: string) => (
-    <li className="flex items-start gap-2 text-sm">{ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden />}<span className={ok ? "text-ink-muted" : "text-ink"}>{text}</span></li>
+    <li className="flex items-start gap-2 text-sm">{ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden />}<span className={ok ? "text-ink-muted" : "text-ink"}><span className="sr-only">{ok ? "Done: " : "To do: "}</span>{text}</span></li>
   );
   return (
     <div className="space-y-4">

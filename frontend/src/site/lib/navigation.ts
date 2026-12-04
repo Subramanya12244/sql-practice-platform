@@ -111,6 +111,27 @@ export const NAV_GROUPS: NavGroup[] = [
 const baseOf = (to: string) => to.split("#")[0];
 const covers = (base: string, pathname: string) => base !== "/" && (pathname === base || pathname.startsWith(`${base}/`));
 
+/**
+ * The navigation item that holds the current path: an exact match, else the item with the longest path that covers it
+ * (a note belongs to "SQL notes", a lesson to "Daily Learning"). Items that are only a shortcut into another item's section
+ * (`noCrumb`) never win unless they are the exact path. Null when the path is not in the navigation. The sidebar starts its
+ * keyboard focus stop on this item.
+ */
+export function activeItem(pathname: string): { group: string; item: NavItem; exact: boolean } | null {
+  let best: { group: string; item: NavItem; exact: boolean; len: number } | null = null;
+  for (const g of NAV_GROUPS) {
+    for (const item of g.items ?? []) {
+      const base = baseOf(item.to);
+      const exact = base === pathname;
+      if (item.noCrumb && !exact) continue;
+      if (!exact && !covers(base, pathname)) continue;
+      const len = exact ? Infinity : base.length;
+      if (!best || len > best.len) best = { group: g.id, item, exact, len };
+    }
+  }
+  return best && { group: best.group, item: best.item, exact: best.exact };
+}
+
 /** Which group the current path belongs to (for highlighting). The home page is the Home group. */
 export function activeGroup(pathname: string): string | null {
   if (pathname === "/") return "home";

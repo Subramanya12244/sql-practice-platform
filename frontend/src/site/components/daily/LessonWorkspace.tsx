@@ -4,7 +4,7 @@ import { CheckCircle2, ChevronDown, Clock, ListTree, RotateCcw } from "lucide-re
 import { Badge, Card, Chip, ProgressBar } from "../ui";
 import { StatusIcon } from "./DailyDashboard";
 import { CURRICULUM, PHASE_BY_ID, dayHref, isAuthored, prerequisitesOf, type DayMeta } from "../../lib/daily";
-import { dayStatus, isDone } from "../../lib/dailyProgress";
+import { STATUS_LABEL, dayStatus, isDone } from "../../lib/dailyProgress";
 import { useToday, type DailyView } from "../../lib/useDaily";
 
 /**
@@ -163,7 +163,7 @@ export function DayList({ day, view }: { day: DayMeta; view: DailyView }) {
               <Link ref={here ? cur : undefined} to={dayHref(d)} aria-current={here ? "page" : undefined}
                 className={`flex items-start gap-2 px-2 py-1.5 text-sm transition-colors duration-fast ${here ? "bg-accent-dim font-semibold text-accent" : "text-ink-muted hover:bg-hover/5 hover:text-ink"} ${ready ? "" : "opacity-60"}`}>
                 <span className="mt-0.5"><StatusIcon status={status} current={here} /></span>
-                <span className="min-w-0"><span className="block text-[11px] text-ink-faint">Day {d.day}</span><span className="block leading-snug">{d.title}</span></span>
+                <span className="min-w-0"><span className="block text-[11px] text-ink-faint">Day {d.day}</span><span className="block leading-snug">{d.title}</span><span className="sr-only">{STATUS_LABEL[status]}</span></span>
               </Link>
             </li>
           );

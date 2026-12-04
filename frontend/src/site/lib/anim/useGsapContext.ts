@@ -20,7 +20,10 @@ import { useReducedMotionGate, type MotionGate } from "./motionGate";
 import { useInViewActive } from "./visibility";
 
 type Ctx = ReturnType<GsapCore["context"]>;
-type Pausable = { pause: () => unknown; play: () => unknown; paused: () => boolean; progress?: () => number; scrollTrigger?: unknown };
+type Pausable = { pause: () => unknown; play: () => unknown; paused: () => boolean; progress?: () => number; totalProgress?: () => number; scrollTrigger?: unknown };
+
+/** A tween that has run to its end. `progress()` alone is not enough: a zero-duration tween (a `set`) reports 0 when it is complete, and play() on a completed tween restarts it. */
+const isFinished = (t: Pausable) => (typeof t.progress === "function" && t.progress() >= 1) || (typeof t.totalProgress === "function" && t.totalProgress() >= 1);
 
 export type Scene = {
   ctx: Ctx;
@@ -46,7 +49,7 @@ export function createScene(kit: GsapKit, setup: (kit: GsapKit, ctx: Ctx) => voi
       const items: unknown[] = (ctx as unknown as { data?: unknown[] }).data ?? [];
       // Only tweens that are still to run. A finished tween (a `gsap.set`, or one that ran to its end) is left alone: play() on it
       // would re-render its start values and leave content hidden after a fast scroll jump.
-      paused = items.filter(isPausable).filter((t) => !t.scrollTrigger && !t.paused() && !(typeof t.progress === "function" && t.progress() >= 1));
+      paused = items.filter(isPausable).filter((t) => !t.scrollTrigger && !t.paused() && !isFinished(t));
       paused.forEach((t) => t.pause());
     },
     resume() {

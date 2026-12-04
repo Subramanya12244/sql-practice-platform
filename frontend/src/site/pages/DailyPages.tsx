@@ -293,8 +293,9 @@ function LessonForDay({ day, content, links }: { day: DayMeta; content: NonNulla
               <li key={st.id}>
                 <button type="button" onClick={() => go(st.id)} aria-current={st.id === step ? "step" : undefined}
                   className={`flex items-center gap-2 whitespace-nowrap border px-3 py-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out active:scale-[0.98] ${st.id === step ? "border-accent bg-surface-overlay text-ink-muted" : "border-surface-border text-ink-muted hover:border-ink/30 hover:text-ink"}`}>
-                  <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold transition-colors duration-base ${done[st.id] ? "bg-success text-on-accent" : st.id === step ? "bg-accent text-on-accent" : "bg-surface-soft text-ink-faint"}`}>{done[st.id] ? "✓" : i + 1}</span>
+                  <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold transition-colors duration-base ${done[st.id] ? "bg-success text-on-accent" : st.id === step ? "bg-accent text-on-accent" : "bg-surface-soft text-ink-faint"}`} aria-hidden>{done[st.id] ? "✓" : i + 1}</span>
                   <span className="hidden sm:inline">{st.label}</span><span className="sm:hidden">{st.short}</span>
+                  {done[st.id] && <span className="sr-only">, done</span>}
                 </button>
               </li>
             ))}
