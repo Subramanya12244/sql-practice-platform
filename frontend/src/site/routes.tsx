@@ -50,6 +50,8 @@ import { PythonAssessmentPage } from "./pages/PythonAssessmentPage";
 import { DataGeneratorPage } from "./pages/DataGeneratorPage";
 import { DataEngineeringPage } from "./pages/DataEngineeringPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { MotionStudioRoute } from "./pages/MotionStudioRoute";
+import { LazyThemeStudioPage } from "./components/theme/LazyThemeStudio";
 import { PythonExercisePage, PythonPracticeIndexPage } from "./pages/PythonPracticePages";
 import { loadExercise, loadExerciseIndex } from "./lib/pyExercises";
 import { ProjectPage, ProjectsIndexPage } from "./pages/ProjectsPages";
@@ -387,6 +389,8 @@ export const routes: SiteRoute[] = [
   { path: "/career/answers", element: <AnswerPracticePage />, load: base, paths: one("/career/answers") },
   { path: "/portfolio", element: <PortfolioPage />, load: careerData, paths: one("/portfolio") },
   { path: "/settings", element: <SettingsPage />, load: base, paths: one("/settings") },
+  { path: "/settings/theme", element: <LazyThemeStudioPage />, load: base, paths: one("/settings/theme") },
+  { path: "/settings/motion", element: <MotionStudioRoute />, load: base, paths: one("/settings/motion") },
   { path: "/data-quality", element: <DataQualityPage />, load: base, paths: one("/data-quality") },
   { path: "/data-profiler", element: <DataProfilerPage />, load: base, paths: one("/data-profiler") },
   {

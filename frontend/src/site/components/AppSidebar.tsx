@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { NAV_GROUPS, activeGroup } from "../lib/navigation";
+import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup } from "../lib/navigation";
 import { Icon } from "./Icon";
 import { chamferClass } from "./ledger";
 import { useDisclosureMotion } from "./nav/useDisclosureMotion";
@@ -99,6 +99,15 @@ export function AppSidebar({ pathname }: { pathname: string }) {
         </ul>
       </nav>
       <div className="border-t border-surface-border p-2">
+        {!collapsed && (
+          <ul aria-label="Appearance" className="mb-1">
+            {APPEARANCE_LINKS.map((a) => (
+              <li key={a.id}>
+                <NavLink to={a.to} title={a.desc} className={({ isActive: here }) => `block min-h-[36px] px-2.5 py-2 font-mono text-xs transition-colors duration-fast hover:bg-hover/5 hover:text-ink ${here ? "font-bold text-ink" : "text-ink-faint"}`}>{a.label}</NavLink>
+              </li>
+            ))}
+          </ul>
+        )}
         <button
           type="button"
           onClick={toggleCollapsed}

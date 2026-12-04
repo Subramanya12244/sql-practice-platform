@@ -108,6 +108,15 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/**
+ * Appearance shortcuts: the two Studios. They are settings screens, not part of the six learning categories, so they live beside
+ * NAV_GROUPS (the sidebar footer and the mobile drawer render them) and never highlight a group.
+ */
+export const APPEARANCE_LINKS: (NavItem & { id: "theme" | "motion" })[] = [
+  { id: "theme", to: "/settings/theme", label: "Theme Studio", desc: "Presets, colours and fonts" },
+  { id: "motion", to: "/settings/motion", label: "Motion Studio", desc: "Motion profile, speed and effects" },
+];
+
 const baseOf = (to: string) => to.split("#")[0];
 const covers = (base: string, pathname: string) => base !== "/" && (pathname === base || pathname.startsWith(`${base}/`));
 

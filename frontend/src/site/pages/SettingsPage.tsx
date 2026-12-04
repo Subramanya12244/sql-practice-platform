@@ -12,6 +12,11 @@ import { download, loadCustomDatasets, deleteCustomDataset } from "../lib/datase
 import { BRAND } from "../../brand";
 import { HelpSettings } from "../help/HelpSettings";
 import { MotionToggle } from "../components/visual/MotionToggle";
+import { useMotionConfig } from "../lib/motion-studio";
+import { useThemeStudio } from "../lib/theme/useTheme";
+import { selectTheme } from "../lib/theme/store";
+
+const PROFILE_LABEL = { minimal: "Minimal", balanced: "Balanced", expressive: "Expressive", reduced: "Reduced motion" } as const;
 
 /** A ruled section, not a box: a 3 px rule, the heading and its note on the left, the controls on the right (stacked on a phone). */
 function Section({ n, title, description, children }: { n: number; title: string; description?: string; children: React.ReactNode }) {
@@ -42,6 +47,8 @@ export function SettingsPage() {
   useEffect(() => setDeviceOffset(browserOffsetMin()), []);
   const offset = progress.tzOffsetMin ?? deviceOffset ?? 0;
   const offsets = OFFSET_CHOICES.includes(offset) ? OFFSET_CHOICES : [...OFFSET_CHOICES, offset].sort((a, b) => a - b);
+  const motion = useMotionConfig();
+  const { theme: activeTheme, presets, customThemes } = useThemeStudio();
   const sel = "rounded border border-surface-border bg-surface px-2 py-1 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/30";
 
   return (
@@ -49,11 +56,35 @@ export function SettingsPage() {
       <Seo title="Settings" description={`${BRAND.name} settings.`} path="/settings" noindex />
       <PageHeader eyebrow={BRAND.name} title="Settings" />
       <div>
-        <Section n={1} title="Appearance" description="Light, dark or follow your system, and how much the interface moves.">
-          <Row><ThemeToggle /></Row>
+        <Section n={1} title="Appearance" description="Colour theme, fonts, and how much the interface moves.">
           <Row>
             <div className="flex flex-wrap items-center justify-between gap-3 text-ink">
-              <span>Reduce motion: follow your system, always reduce, or always animate. Reducing it turns off scroll, pointer and entrance animation across the site.</span>
+              <label htmlFor="quick-theme" className="min-w-0">
+                Theme: <strong data-testid="settings-theme-name">{activeTheme.def.name}</strong>
+                {activeTheme.modified && <span className="text-ink-muted"> (unsaved edits)</span>}
+              </label>
+              <select id="quick-theme" className={sel} value={activeTheme.def.id} onChange={(e) => selectTheme(e.currentTarget.value)} data-testid="quick-theme-select">
+                <optgroup label="Built-in">{presets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>
+                {customThemes.length > 0 && <optgroup label="Your themes">{customThemes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>}
+              </select>
+            </div>
+            <p className="mt-2 text-xs text-ink-muted">
+              <Link to="/settings/theme" className="text-ink underline underline-offset-2 hover:decoration-2">Open Theme Studio</Link> to change colours and fonts.
+              Theme settings stay in this browser.
+            </p>
+          </Row>
+          <Row>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-ink">
+              <span>Light, dark or follow your system (applies to the Forged ledger theme; other themes bring their own mode).</span>
+              <ThemeToggle />
+            </div>
+          </Row>
+          <Row>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-ink">
+              <div className="min-w-0">
+                <Link to="/settings/motion" className="font-medium text-ink underline underline-offset-2 hover:decoration-2" data-testid="settings-motion-link">Motion Studio</Link>
+                <p className="mt-0.5 text-xs text-ink-muted">Choose a motion profile, speed and effects. Current profile: <strong className="text-ink" data-testid="settings-motion-profile">{PROFILE_LABEL[motion.prefs.profile]}</strong>. Your system's reduced-motion setting always wins.</p>
+              </div>
               <MotionToggle />
             </div>
           </Row>
