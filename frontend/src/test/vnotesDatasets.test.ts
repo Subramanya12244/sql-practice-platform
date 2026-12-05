@@ -5,7 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
+import { PGlite, types } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import datasetIndex from "../../public/data/datasets/index.json";
 import schemaJson from "../../public/data/schema.json";
@@ -34,7 +34,14 @@ function db(id: string): Promise<PGlite> {
   let h = dbs.get(id);
   if (!h) {
     h = (async () => {
-      const pg = new PGlite();
+      // TIMESTAMP comes back as the literal text in the data file. PGlite's default parser builds a JS Date using the host's
+      // time zone, so the same row read "15:28:12" in IST and "09:58:12" in UTC (CI). A timestamp at midnight shows as the date only.
+      const pg = new PGlite({
+        parsers: {
+          [types.TIMESTAMP]: (s: string) => (s.endsWith(" 00:00:00") ? s.slice(0, 10) : s),
+          [types.DATE]: (s: string) => s,
+        },
+      });
       await pg.exec(sqlFile(id));
       return pg;
     })();

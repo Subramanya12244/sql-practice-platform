@@ -41,10 +41,10 @@ test.describe("Visual Notes", () => {
     await page.getByPlaceholder("Title, summary or concept").fill("above average revenue");
     await expect(count).not.toHaveText(all!);
     await expect(page.getByRole("link", { name: /Customers Above Average Revenue/ }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await page.getByRole("combobox", { name: "Subject", exact: true }).selectOption("pandas");
     await expect(count).toContainText("13 of 331"); // 12 problem notes + the Pandas subject note
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
 
     // Favourite a note, then find it (and the visit) on the hub.
     await page.goto(Q06);
