@@ -18,9 +18,10 @@ beforeAll(async () => {
 });
 
 describe("library totals are the real content", () => {
-  it("12 projects, and the task total is the sum of the projects' own tasks", () => {
+  // Changed on purpose in Phase 6 stage 4: 12 -> 18 projects (the six capstones).
+  it("18 projects, and the task total is the sum of the projects' own tasks", () => {
     const t = libraryTotals(meta);
-    expect(t.projects).toBe(12);
+    expect(t.projects).toBe(18);
     expect(t.tasks).toBe(lists.reduce((s, l) => s + l.tasks.length, 0));
     expect(t.automated + t.manual).toBe(t.tasks);
     // eslint-disable-next-line no-console

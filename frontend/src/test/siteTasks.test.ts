@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import northwind from "../../public/data/northwind.sql?raw";
 import { execute, type SqlDb } from "../site/lib/sqlRunner";
 import { extractTasks, interpretCheck, runPythonTask, runSqlTask, type SqlTask } from "../site/lib/tasks";
+import { toSql } from "../site/lib/lab/datasets/loader";
+import type { DatasetDoc } from "../site/lib/lab/contract";
 
 describe("task engine", () => {
   it("extracts task blocks and leaves placeholders", () => {
@@ -69,6 +71,7 @@ import registry from "../site/content/tracks.json";
 const projectFiles = Object.entries(import.meta.glob<string>("../site/content/projects/*.md", { eager: true, query: "?raw", import: "default" }));
 const exerciseFiles = Object.entries(import.meta.glob<string>("../site/content/python/*.md", { eager: true, query: "?raw", import: "default" }));
 const dsFiles = import.meta.glob<string>("../../public/data/datasets/*.sql", { eager: true, query: "?raw", import: "default" });
+const labDatasets = import.meta.glob<DatasetDoc>("../site/content/datasets/*/dataset.json", { eager: true, import: "default" });
 
 describe("projects lab content", () => {
   const projects = projectFiles.map(([p, r]) => parseProject(r, p.split("/").pop()!.replace(/\.md$/, "")));
@@ -90,7 +93,9 @@ describe("projects lab content", () => {
     const db = async (id: string) => {
       if (!dbs.has(id)) {
         const pg = new PGlite();
-        await pg.exec(id === "northwind" ? northwind : Object.entries(dsFiles).find(([p]) => p.endsWith(`/${id}.sql`))![1]);
+        // Phase 6 capstones name a lab dataset (`ds-<slug>`), loaded the way the page loads it (toSql of the canonical dataset.json).
+        const lab = id.startsWith("ds-") ? labDatasets[`../site/content/datasets/${id.slice(3)}/dataset.json`] : undefined;
+        await pg.exec(id === "northwind" ? northwind : lab ? toSql(lab) : Object.entries(dsFiles).find(([p]) => p.endsWith(`/${id}.sql`))![1]);
         dbs.set(id, pg as unknown as SqlDb);
       }
       return dbs.get(id)!;
@@ -166,7 +171,10 @@ describe("project design decisions", () => {
     for (const [p, raw] of files) {
       const proj = parseProject(raw, p.split("/").pop()!.replace(/\.md$/, ""));
       const ds = proj.tasks.filter((t) => t.type === "decision");
-      expect(ds.length, proj.slug).toBeGreaterThanOrEqual(2);
+      // Changed on purpose in Phase 6 stage 4: the capstones (capstone-*) carry only executed checks (SQL on PGlite, Python tests),
+      // so they have no decision tasks; siteLabCapstones.test.ts covers them. Every other project still needs at least two.
+      if (proj.slug.startsWith("capstone-")) expect(ds.length, proj.slug).toBe(0);
+      else expect(ds.length, proj.slug).toBeGreaterThanOrEqual(2);
       for (const d of ds) {
         if (d.type !== "decision") continue;
         expect(d.options.length, d.id).toBeGreaterThanOrEqual(3);

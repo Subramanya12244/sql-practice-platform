@@ -25,9 +25,10 @@ function progressFor(p: Pick<Project, "tasks">, opts: { skipBox?: boolean; skipT
   return { tasks, checklist, ...(submission ? { submission } : {}) };
 }
 
-describe("PY-004: all 12 real projects", () => {
-  it("there are 12 projects and 7 of them have a checklist", () => {
-    expect(projects).toHaveLength(12);
+// Changed on purpose in Phase 6 stage 4: 12 -> 18 projects (six capstones, none with a checklist), so still 7 with a checklist.
+describe("PY-004: all 18 real projects", () => {
+  it("there are 18 projects and 7 of them have a checklist", () => {
+    expect(projects).toHaveLength(18);
     expect(projects.filter((p) => manual(p).length > 0)).toHaveLength(7);
     for (const p of projects) expect(auto(p).length, p.slug).toBeGreaterThan(0);
   });

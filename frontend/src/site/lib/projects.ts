@@ -54,6 +54,28 @@ export const loadProjectIndex = async (): Promise<ProjectMeta[]> =>
   }));
 export const loadProject = async (slug: string) => (await loadAllProjects()).find((p) => p.slug === slug);
 
+/**
+ * Phase 6 capstones name a lab dataset as `dataset: ds-<slug>` (the PGlite id from `pgDatasetId` in lib/lab/datasets/loader.ts).
+ * `labDatasetSlug` is that slug, or null for the older bundled datasets. `ensureProjectDataset` registers a lab dataset once with
+ * the existing PGlite runner (`registerWithPglite`, loaded lazily so the loader stays out of this module's chunk); for any other
+ * dataset it resolves at once, because the project page registers those as before.
+ */
+export const labDatasetSlug = (dataset: string): string | null => (dataset.startsWith("ds-") ? dataset.slice(3) : null);
+const labDatasetReady = new Map<string, Promise<void>>();
+export function ensureProjectDataset(dataset: string): Promise<void> {
+  const slug = labDatasetSlug(dataset);
+  if (!slug) return Promise.resolve();
+  let ready = labDatasetReady.get(slug);
+  if (!ready) {
+    ready = import("./lab/datasets/loader").then(async ({ loadDataset, registerWithPglite }) => {
+      await registerWithPglite(await loadDataset(slug));
+    });
+    ready.catch(() => labDatasetReady.delete(slug)); // a failed load can be retried
+    labDatasetReady.set(slug, ready);
+  }
+  return ready;
+}
+
 // ── Progress (this browser) ────────────────────────────────────────────────
 export type ProjectStatus = "Not started" | "In progress" | "Submitted" | "Under evaluation" | "Completed" | "Changes requested" | "Rejected";
 /** Set only by an admin review on the account (migration 004); never set in the browser. */

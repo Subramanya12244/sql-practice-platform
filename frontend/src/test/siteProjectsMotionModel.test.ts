@@ -21,8 +21,9 @@ describe("parseFlow", () => {
     expect(parseFlow("```mermaid\nflowchart LR\n a{{weird}} --> b\n```")).toBeNull();
     expect(parseFlow("no diagram here")).toBeNull();
   });
-  it("every one of the 12 projects has a real diagram with at least 4 nodes", () => {
-    expect(projects).toHaveLength(12);
+  // Changed on purpose in Phase 6 stage 4: 12 -> 18 projects (the six capstones bring their own diagrams).
+  it("every one of the 18 projects has a real diagram with at least 4 nodes", () => {
+    expect(projects).toHaveLength(18);
     for (const p of projects) {
       const f = parseFlow(p.body);
       expect(f, p.slug).not.toBeNull();

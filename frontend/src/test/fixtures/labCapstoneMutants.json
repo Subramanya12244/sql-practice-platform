@@ -1,0 +1,488 @@
+{
+ "capstone-retail-analytics/extract-order-lines": [
+  {
+   "label": "drops cancelled orders",
+   "from": "JOIN products p  ON p.product_id = oi.product_id;",
+   "to": "JOIN products p  ON p.product_id = oi.product_id\nWHERE o.status = 'completed';"
+  },
+  {
+   "label": "region from the wrong key",
+   "from": "JOIN regions r   ON r.region_id = c.region_id",
+   "to": "JOIN regions r   ON r.region_id = 1 + o.order_id % 4"
+  }
+ ],
+ "capstone-retail-analytics/validate-quality-rules": [
+  {
+   "label": "flags the first line too",
+   "from": "WHERE n > 1;",
+   "to": "WHERE (SELECT COUNT(*) FROM order_items i2 JOIN order_items i1 ON i1.order_id = i2.order_id AND i1.product_id = i2.product_id WHERE i2.item_id = x.item_id) > 1;"
+  },
+  {
+   "label": "on or before signup",
+   "from": "WHERE o.order_date < c.signup_date;",
+   "to": "WHERE o.order_date <= c.signup_date;"
+  }
+ ],
+ "capstone-retail-analytics/validate-file-drop": [
+  {
+   "label": "duplicates listed twice",
+   "from": "pd.concat(parts, ignore_index=True).drop_duplicates()",
+   "to": "pd.concat(parts, ignore_index=True)"
+  },
+  {
+   "label": "fractional quantity accepted",
+   "from": "(q <= 0) | (q % 1 != 0)",
+   "to": "(q <= 0)"
+  }
+ ],
+ "capstone-retail-analytics/transform-fact-sales": [
+  {
+   "label": "integer division",
+   "from": "ROUND(oi.quantity * oi.unit_price * oi.discount_pct / 100.0, 2) AS discount_amount,\n       oi.quantity * oi.unit_price - ROUND(oi.quantity * oi.unit_price * oi.discount_pct / 100.0, 2) AS net_amount",
+   "to": "ROUND(oi.quantity * oi.unit_price * (oi.discount_pct / 100), 2) AS discount_amount,\n       oi.quantity * oi.unit_price - ROUND(oi.quantity * oi.unit_price * (oi.discount_pct / 100), 2) AS net_amount"
+  },
+  {
+   "label": "keeps cancelled orders",
+   "from": "WHERE o.status = 'completed';",
+   "to": ";"
+  }
+ ],
+ "capstone-retail-analytics/load-daily-sales": [
+  {
+   "label": "skips existing rows (DO NOTHING)",
+   "from": "DO UPDATE\n    SET orders = EXCLUDED.orders, units = EXCLUDED.units, net_revenue = EXCLUDED.net_revenue;",
+   "to": "DO NOTHING;"
+  },
+  {
+   "label": "adds instead of replacing",
+   "from": "SET orders = EXCLUDED.orders, units = EXCLUDED.units, net_revenue = EXCLUDED.net_revenue;",
+   "to": "SET orders = mart_daily_sales.orders + EXCLUDED.orders, units = mart_daily_sales.units + EXCLUDED.units, net_revenue = mart_daily_sales.net_revenue + EXCLUDED.net_revenue;"
+  }
+ ],
+ "capstone-retail-analytics/analyse-region-growth": [
+  {
+   "label": "LAG across regions",
+   "from": "WINDOW w AS (PARTITION BY region ORDER BY month);",
+   "to": "WINDOW w AS (ORDER BY month, region);"
+  },
+  {
+   "label": "growth not as a percentage",
+   "from": "ROUND(100.0 * (net_revenue",
+   "to": "ROUND(1.0 * (net_revenue"
+  }
+ ],
+ "capstone-retail-analytics/report-summary": [
+  {
+   "label": "average per line",
+   "from": "ROUND(SUM(net) / COUNT(DISTINCT order_id), 2) FROM done",
+   "to": "ROUND(AVG(net), 2) FROM done"
+  },
+  {
+   "label": "cancellation rate over lines",
+   "from": "COUNT(*) FILTER (WHERE status = 'cancelled') / COUNT(*), 1) FROM orders",
+   "to": "COUNT(*) FILTER (WHERE status = 'cancelled') / COUNT(*), 1) FROM lines"
+  }
+ ],
+ "capstone-hr-workforce/extract-employees": [
+  {
+   "label": "hire salary instead of latest",
+   "from": "ORDER BY employee_id, effective_date DESC",
+   "to": "ORDER BY employee_id, effective_date"
+  },
+  {
+   "label": "active employees only",
+   "from": ") s ON s.employee_id = e.employee_id;",
+   "to": ") s ON s.employee_id = e.employee_id\nWHERE e.termination_date IS NULL;"
+  }
+ ],
+ "capstone-hr-workforce/validate-review-coverage": [
+  {
+   "label": "forgets the hire-date condition",
+   "from": "  AND e.hire_date < DATE '2025-01-01'\n",
+   "to": ""
+  },
+  {
+   "label": "deferred status instead of NULL rating",
+   "from": "WHERE rating IS NULL;",
+   "to": "WHERE status = 'Deferred' AND review_year < 2025;"
+  }
+ ],
+ "capstone-hr-workforce/validate-hr-export": [
+  {
+   "label": "only checks for a missing date",
+   "from": "\"bad_hire_date\": hire.isna(),",
+   "to": "\"bad_hire_date\": df[\"hire_date\"].isna(),"
+  },
+  {
+   "label": "duplicates listed twice",
+   "from": "pd.concat(parts, ignore_index=True).drop_duplicates()",
+   "to": "pd.concat(parts, ignore_index=True)"
+  }
+ ],
+ "capstone-hr-workforce/transform-salary-scd2": [
+  {
+   "label": "valid_to overlaps the next row",
+   "from": "ORDER BY effective_date) - 1 AS valid_to",
+   "to": "ORDER BY effective_date) AS valid_to"
+  },
+  {
+   "label": "LEAD across employees",
+   "from": "OVER (PARTITION BY employee_id ORDER BY effective_date)",
+   "to": "OVER (ORDER BY employee_id, effective_date)"
+  }
+ ],
+ "capstone-hr-workforce/load-department-snapshot": [
+  {
+   "label": "wipes every date",
+   "from": "  DELETE FROM mart_department_snapshot WHERE snapshot_date = p_date;\n",
+   "to": "  DELETE FROM mart_department_snapshot;\n"
+  },
+  {
+   "label": "latest salary ever, not as of the date",
+   "from": "WHERE h.employee_id = e.employee_id AND h.effective_date <= p_date",
+   "to": "WHERE h.employee_id = e.employee_id"
+  }
+ ],
+ "capstone-hr-workforce/analyse-attrition-2025": [
+  {
+   "label": "year-end headcount as denominator",
+   "from": "  AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01')",
+   "to": "  AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-12-31')"
+  },
+  {
+   "label": "voluntary leavers only",
+   "from": "COUNT(*) FILTER (WHERE e.termination_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31') AS leavers",
+   "to": "COUNT(*) FILTER (WHERE e.termination_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' AND e.termination_reason = 'Voluntary') AS leavers"
+  }
+ ],
+ "capstone-hr-workforce/report-summary": [
+  {
+   "label": "average over leavers too",
+   "from": "JOIN latest l ON l.employee_id = e.employee_id WHERE e.termination_date IS NULL",
+   "to": "JOIN latest l ON l.employee_id = e.employee_id"
+  },
+  {
+   "label": "attrition over year-end headcount",
+   "from": "ROUND(100.0 * COUNT(*) FILTER (WHERE left_2025) / COUNT(*), 1) FROM year25",
+   "to": "ROUND(100.0 * COUNT(*) FILTER (WHERE left_2025) / (SELECT COUNT(*) FROM employees WHERE termination_date IS NULL), 1) FROM year25"
+  }
+ ],
+ "capstone-customer-segmentation/extract-customers": [
+  {
+   "label": "MRR from every subscription",
+   "from": "COALESCE(SUM(s.monthly_amount) FILTER (WHERE s.status = 'active'), 0),",
+   "to": "COALESCE(SUM(s.monthly_amount), 0),"
+  },
+  {
+   "label": "inner join drops customers",
+   "from": "LEFT JOIN subscriptions s ON s.customer_id = c.customer_id",
+   "to": "JOIN subscriptions s ON s.customer_id = c.customer_id AND s.status = 'active'"
+  }
+ ],
+ "capstone-customer-segmentation/validate-ticket-quality": [
+  {
+   "label": "open tickets counted twice",
+   "from": "WHERE closed_date IS NOT NULL AND satisfaction_score IS NULL;",
+   "to": "WHERE satisfaction_score IS NULL;"
+  }
+ ],
+ "capstone-customer-segmentation/transform-customer-features": [
+  {
+   "label": "window one day too wide",
+   "from": "COUNT(*) FILTER (WHERE event_date > DATE '2025-12-31' - 90) AS events_90d",
+   "to": "COUNT(*) FILTER (WHERE event_date >= DATE '2025-12-31' - 90) AS events_90d"
+  },
+  {
+   "label": "all-time tickets",
+   "from": "  FROM support_tickets\n  WHERE opened_date > DATE '2025-12-31' - 90\n",
+   "to": "  FROM support_tickets\n"
+  }
+ ],
+ "capstone-customer-segmentation/transform-segments-pandas": [
+  {
+   "label": "strict MRR boundary",
+   "from": "(out[\"current_mrr\"] >= 400)",
+   "to": "(out[\"current_mrr\"] > 400)"
+  },
+  {
+   "label": "missing events not treated as 0",
+   "from": "events = out[\"events_90d\"].fillna(0)",
+   "to": "events = out[\"events_90d\"]"
+  }
+ ],
+ "capstone-customer-segmentation/load-customer-segments": [
+  {
+   "label": "skips existing rows (DO NOTHING)",
+   "from": "DO UPDATE\n    SET segment_label = EXCLUDED.segment_label, current_mrr = EXCLUDED.current_mrr,\n        events_90d = EXCLUDED.events_90d, as_of = EXCLUDED.as_of;",
+   "to": "DO NOTHING;"
+  },
+  {
+   "label": "rules in the wrong order",
+   "from": "         CASE WHEN active_subs = 0 THEN 'churned'\n              WHEN events_90d = 0 THEN 'at_risk'\n",
+   "to": "         CASE WHEN events_90d = 0 THEN 'at_risk'\n              WHEN active_subs = 0 THEN 'churned'\n"
+  }
+ ],
+ "capstone-customer-segmentation/analyse-segment-summary": [
+  {
+   "label": "share of customers instead of MRR",
+   "from": "ROUND(100.0 * SUM(current_mrr) / (SELECT SUM(current_mrr) FROM labelled), 1)",
+   "to": "ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM labelled), 1)"
+  }
+ ],
+ "capstone-customer-segmentation/report-summary": [
+  {
+   "label": "30-day window for at risk",
+   "from": "WHERE a.customer_id = p.customer_id AND a.event_date > DATE '2025-12-31' - 90)",
+   "to": "WHERE a.customer_id = p.customer_id AND a.event_date > DATE '2025-12-31' - 30)"
+  },
+  {
+   "label": "churn over cancelled subscriptions",
+   "from": "UNION ALL SELECT 'churn_pct', ROUND(100.0 * (SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM paying p WHERE p.customer_id = c.customer_id)) / (SELECT COUNT(*) FROM customers), 1)",
+   "to": "UNION ALL SELECT 'churn_pct', ROUND(100.0 * (SELECT COUNT(*) FROM subscriptions WHERE status = 'cancelled') / (SELECT COUNT(*) FROM subscriptions), 1)"
+  }
+ ],
+ "capstone-ecommerce-reporting/extract-orders": [
+  {
+   "label": "joins payments and returns at once (fan-out)",
+   "code": "CREATE TABLE stg_orders (\n  order_id         integer PRIMARY KEY,\n  user_id          integer NOT NULL,\n  order_date       date NOT NULL,\n  status           text NOT NULL,\n  subtotal         numeric(12,2) NOT NULL,\n  discount         numeric(12,2) NOT NULL,\n  shipping         numeric(12,2) NOT NULL,\n  total            numeric(12,2) NOT NULL,\n  payment_attempts integer NOT NULL,\n  captured_amount  numeric(12,2) NOT NULL,\n  refund_amount    numeric(12,2) NOT NULL\n);\n\nINSERT INTO stg_orders\nSELECT o.order_id, o.user_id, o.order_date, o.status, o.subtotal, o.discount, o.shipping, o.total,\n       COUNT(p.payment_id),\n       COALESCE(SUM(p.amount) FILTER (WHERE p.status = 'captured'), 0),\n       COALESCE(SUM(r.refund_amount) FILTER (WHERE r.status = 'refunded'), 0)\nFROM orders o\nLEFT JOIN payments p ON p.order_id = o.order_id\nLEFT JOIN returns r  ON r.order_id = o.order_id\nGROUP BY o.order_id;"
+  },
+  {
+   "label": "captured counts every payment",
+   "from": "SUM(amount) FILTER (WHERE status = 'captured') AS captured",
+   "to": "SUM(amount) AS captured"
+  }
+ ],
+ "capstone-ecommerce-reporting/validate-payments": [
+  {
+   "label": "every order with two captures",
+   "from": "GROUP BY order_id, amount\nHAVING COUNT(*) > 1;",
+   "to": "GROUP BY order_id\nHAVING COUNT(*) > 1;"
+  },
+  {
+   "label": "counts failed attempts as charges",
+   "from": "SELECT DISTINCT 'double_charge', order_id\nFROM payments\nWHERE status = 'captured'\n",
+   "to": "SELECT DISTINCT 'double_charge', order_id\nFROM payments\nWHERE status <> 'voided'\n"
+  }
+ ],
+ "capstone-ecommerce-reporting/validate-double-charges": [
+  {
+   "label": "counts failed attempts",
+   "from": "cap = payments[payments[\"status\"] == \"captured\"]",
+   "to": "cap = payments"
+  },
+  {
+   "label": "assumes exactly one extra charge",
+   "from": "\"overcharge\": (g[\"amount\"] * (g[\"n\"] - 1)).round(2),",
+   "to": "\"overcharge\": g[\"amount\"].round(2),"
+  }
+ ],
+ "capstone-ecommerce-reporting/transform-order-revenue": [
+  {
+   "label": "keeps cancelled orders",
+   "from": "WHERE o.status <> 'cancelled';",
+   "to": ";"
+  },
+  {
+   "label": "forgets the discount",
+   "from": "o.subtotal - o.discount AS net_goods",
+   "to": "o.subtotal AS net_goods"
+  }
+ ],
+ "capstone-ecommerce-reporting/load-daily-revenue": [
+  {
+   "label": "skips existing rows (DO NOTHING)",
+   "from": "DO UPDATE\n    SET orders = EXCLUDED.orders, gross_revenue = EXCLUDED.gross_revenue,\n        refunds = EXCLUDED.refunds, net_revenue = EXCLUDED.net_revenue;",
+   "to": "DO NOTHING;"
+  },
+  {
+   "label": "loads cancelled orders too",
+   "from": "  WHERE o.status <> 'cancelled'\n  GROUP BY o.order_date\n  ON CONFLICT",
+   "to": "  GROUP BY o.order_date\n  ON CONFLICT"
+  }
+ ],
+ "capstone-ecommerce-reporting/analyse-device-funnel": [
+  {
+   "label": "non-cumulative steps",
+   "from": "COUNT(*) FILTER (WHERE furthest_step IN ('cart', 'checkout', 'purchase')) AS cart_sessions",
+   "to": "COUNT(*) FILTER (WHERE furthest_step = 'cart') AS cart_sessions"
+  }
+ ],
+ "capstone-ecommerce-reporting/report-summary": [
+  {
+   "label": "net revenue ignores refunds",
+   "from": "UNION ALL SELECT 'net_revenue', SUM(total - refunded) FROM o",
+   "to": "UNION ALL SELECT 'net_revenue', SUM(total) FROM o"
+  },
+  {
+   "label": "overcharge as the whole captured amount",
+   "from": "SUM(captured - total) FILTER (WHERE captured > total) FROM o",
+   "to": "SUM(captured) FILTER (WHERE captured > total) FROM o"
+  }
+ ],
+ "capstone-inventory-monitoring/extract-stock-ledger": [
+  {
+   "label": "same-day movements share one balance (RANGE frame)",
+   "from": "ORDER BY m.movement_date, m.movement_id\n                             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
+   "to": "ORDER BY m.movement_date)"
+  },
+  {
+   "label": "balance per product across warehouses",
+   "from": "PARTITION BY m.warehouse_id, m.product_id",
+   "to": "PARTITION BY m.product_id"
+  }
+ ],
+ "capstone-inventory-monitoring/validate-purchase-orders": [
+  {
+   "label": "arriving on the day counted late",
+   "from": "WHERE received_date > expected_date;",
+   "to": "WHERE received_date >= expected_date;"
+  },
+  {
+   "label": "cancelled orders counted as overdue",
+   "from": "WHERE status = 'open' AND expected_date < DATE '2025-03-31';",
+   "to": "WHERE received_date IS NULL AND expected_date < DATE '2025-03-31';"
+  }
+ ],
+ "capstone-inventory-monitoring/transform-stock-position": [
+  {
+   "label": "cancelled orders still on order",
+   "from": "  WHERE status <> 'cancelled'\n    AND order_date",
+   "to": "  WHERE order_date"
+  },
+  {
+   "label": "partial deliveries still on order",
+   "from": "    AND (received_date IS NULL OR received_date > DATE '2025-03-31')\n",
+   "to": "    AND (received_date IS NULL OR received_date > DATE '2025-03-31' OR status = 'partial')\n"
+  }
+ ],
+ "capstone-inventory-monitoring/load-reorder-alerts": [
+  {
+   "label": "upsert keeps restocked items",
+   "code": "CREATE TABLE reorder_alerts (\n  as_of         date NOT NULL,\n  warehouse_id  integer NOT NULL,\n  product_id    integer NOT NULL,\n  on_hand       integer NOT NULL,\n  on_order      integer NOT NULL,\n  reorder_point integer NOT NULL,\n  status        text NOT NULL,\n  PRIMARY KEY (as_of, warehouse_id, product_id)\n);\n\nCREATE PROCEDURE load_reorder_alerts(p_as_of date) LANGUAGE sql AS $$\n  INSERT INTO reorder_alerts (as_of, warehouse_id, product_id, on_hand, on_order, reorder_point, status)\n  SELECT p_as_of, l.warehouse_id, l.product_id, l.on_hand, COALESCE(o.on_order, 0), p.reorder_point,\n         CASE WHEN l.on_hand + COALESCE(o.on_order, 0) >= p.reorder_point THEN 'covered' ELSE 'reorder' END\n  FROM (\n    SELECT warehouse_id, product_id, SUM(quantity) AS on_hand\n    FROM stock_movements WHERE movement_date <= p_as_of\n    GROUP BY warehouse_id, product_id\n  ) l\n  JOIN products p ON p.product_id = l.product_id\n  LEFT JOIN (\n    SELECT warehouse_id, product_id, SUM(quantity_ordered) AS on_order\n    FROM purchase_orders\n    WHERE status <> 'cancelled' AND order_date <= p_as_of\n      AND (received_date IS NULL OR received_date > p_as_of)\n    GROUP BY warehouse_id, product_id\n  ) o ON o.warehouse_id = l.warehouse_id AND o.product_id = l.product_id\n  WHERE (p.discontinued_date IS NULL OR p.discontinued_date > p_as_of)\n    AND l.on_hand < p.reorder_point\n  ON CONFLICT (as_of, warehouse_id, product_id) DO UPDATE\n    SET on_hand = EXCLUDED.on_hand, on_order = EXCLUDED.on_order, reorder_point = EXCLUDED.reorder_point, status = EXCLUDED.status;\n$$;\n\nCALL load_reorder_alerts(DATE '2025-02-28');\nCALL load_reorder_alerts(DATE '2025-03-31');"
+  },
+  {
+   "label": "wipes every date",
+   "from": "  DELETE FROM reorder_alerts WHERE as_of = p_as_of;\n",
+   "to": "  DELETE FROM reorder_alerts;\n"
+  }
+ ],
+ "capstone-inventory-monitoring/analyse-supplier-otd": [
+  {
+   "label": "open and cancelled orders in the denominator",
+   "from": "WHERE po.received_date IS NOT NULL\nGROUP BY s.name;",
+   "to": "GROUP BY s.name;"
+  },
+  {
+   "label": "average over every order",
+   "from": "ROUND(AVG(po.received_date - po.expected_date) FILTER (WHERE po.received_date > po.expected_date), 1)",
+   "to": "ROUND(AVG(GREATEST(po.received_date - po.expected_date, 0)), 1)"
+  }
+ ],
+ "capstone-inventory-monitoring/analyse-reorder-plan": [
+  {
+   "label": "orders at the reorder point too",
+   "from": "need = s[gap > 0].copy()\n    lots = [math.ceil(g / q) for g, q in zip(gap[gap > 0], need[\"reorder_qty\"])]",
+   "to": "need = s[gap >= 0].copy()\n    lots = [max(1, math.ceil(g / q)) for g, q in zip(gap[gap >= 0], need[\"reorder_qty\"])]"
+  },
+  {
+   "label": "always one lot",
+   "from": "need[\"order_qty\"] = [int(n * q) for n, q in zip(lots, need[\"reorder_qty\"])]",
+   "to": "need[\"order_qty\"] = [int(q) for q in need[\"reorder_qty\"]]"
+  }
+ ],
+ "capstone-inventory-monitoring/report-summary": [
+  {
+   "label": "stock-out snapshot rows instead of pairs",
+   "from": "COUNT(*) FROM (SELECT DISTINCT warehouse_id, product_id FROM stock_snapshots WHERE on_hand = 0) z",
+   "to": "COUNT(*) FROM stock_snapshots WHERE on_hand = 0"
+  },
+  {
+   "label": "stock from the last snapshot",
+   "from": "SELECT 'stock_units', SUM(on_hand) FROM ledger",
+   "to": "SELECT 'stock_units', SUM(on_hand) FROM stock_snapshots WHERE snapshot_date = DATE '2025-03-30'"
+  }
+ ],
+ "capstone-finance-transactions/extract-journal": [
+  {
+   "label": "inner join drops entries without a cost centre",
+   "from": "LEFT JOIN cost_centres cc  ON cc.cost_centre_id = e.cost_centre_id;",
+   "to": "JOIN cost_centres cc       ON cc.cost_centre_id = e.cost_centre_id;"
+  },
+  {
+   "label": "sign flipped",
+   "from": "l.debit, l.credit, l.debit - l.credit",
+   "to": "l.debit, l.credit, l.credit - l.debit"
+  }
+ ],
+ "capstone-finance-transactions/validate-ledger-and-bank": [
+  {
+   "label": "duplicates reported as unmatched too",
+   "from": "WHERE b.matched_entry_id IS NULL\n  AND NOT EXISTS (SELECT 1 FROM bank_transactions e\n                  WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id);",
+   "to": "WHERE b.matched_entry_id IS NULL;"
+  },
+  {
+   "label": "flags both copies",
+   "from": "SELECT 'duplicate_bank_line', bank_txn_id\nFROM (SELECT bank_txn_id, ROW_NUMBER() OVER (PARTITION BY reference ORDER BY bank_txn_id) AS n\n      FROM bank_transactions) x\nWHERE n > 1;",
+   "to": "SELECT 'duplicate_bank_line', bank_txn_id\nFROM bank_transactions\nWHERE reference IN (SELECT reference FROM bank_transactions GROUP BY reference HAVING COUNT(*) > 1);"
+  }
+ ],
+ "capstone-finance-transactions/validate-bank-matching": [
+  {
+   "label": "a posting can be used twice",
+   "from": "& ~candidates[\"entry_id\"].isin(used)",
+   "to": ""
+  },
+  {
+   "label": "window of 6 days",
+   "from": "(lag <= 5)",
+   "to": "(lag <= 6)"
+  }
+ ],
+ "capstone-finance-transactions/transform-monthly-pnl": [
+  {
+   "label": "revenue with the debit sign",
+   "from": "SUM(l.credit - l.debit) FILTER (WHERE a.account_type = 'revenue') AS revenue",
+   "to": "SUM(l.debit - l.credit) FILTER (WHERE a.account_type = 'revenue') AS revenue"
+  },
+  {
+   "label": "every non-revenue account as expense",
+   "from": "SUM(l.debit - l.credit) FILTER (WHERE a.account_type = 'expense') AS expenses",
+   "to": "SUM(l.debit - l.credit) FILTER (WHERE a.account_type <> 'revenue') AS expenses"
+  }
+ ],
+ "capstone-finance-transactions/load-bank-reconciliation": [
+  {
+   "label": "skips existing rows (DO NOTHING)",
+   "from": "DO UPDATE\n    SET posted_date = EXCLUDED.posted_date, amount = EXCLUDED.amount,\n        status = EXCLUDED.status, entry_id = EXCLUDED.entry_id;",
+   "to": "DO NOTHING;"
+  },
+  {
+   "label": "duplicates checked before matches",
+   "from": "         CASE WHEN b.matched_entry_id IS NOT NULL THEN 'matched'\n              WHEN EXISTS (SELECT 1 FROM bank_transactions e\n                           WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id) THEN 'duplicate'\n",
+   "to": "         CASE WHEN EXISTS (SELECT 1 FROM bank_transactions e\n                           WHERE e.reference = b.reference AND e.bank_txn_id <> b.bank_txn_id) THEN 'duplicate'\n              WHEN b.matched_entry_id IS NOT NULL THEN 'matched'\n"
+  }
+ ],
+ "capstone-finance-transactions/analyse-budget-variance": [
+  {
+   "label": "budget joined to every journal line (fan-out)",
+   "code": "CREATE TABLE mart_budget_variance AS\nSELECT c.name AS cost_centre, SUM(b.amount) AS budget,\n       SUM(l.debit - l.credit) AS actual,\n       SUM(l.debit - l.credit) - SUM(b.amount) AS variance,\n       ROUND(100.0 * (SUM(l.debit - l.credit) - SUM(b.amount)) / SUM(b.amount), 1) AS variance_pct\nFROM cost_centres c\nJOIN budgets b ON b.cost_centre_id = c.cost_centre_id\nJOIN journal_entries e ON e.cost_centre_id = c.cost_centre_id\nJOIN journal_lines l ON l.entry_id = e.entry_id AND l.account_id = b.account_id\nGROUP BY c.name;"
+  },
+  {
+   "label": "every expense account counts",
+   "from": "  WHERE ac.account_type = 'expense'\n    AND l.account_id IN (SELECT account_id FROM budgets)\n",
+   "to": "  WHERE ac.account_type = 'expense'\n"
+  }
+ ],
+ "capstone-finance-transactions/report-summary": [
+  {
+   "label": "cash with the credit sign",
+   "from": "SUM(debit - credit) FILTER (WHERE code = '1000')",
+   "to": "SUM(credit - debit) FILTER (WHERE code = '1000')"
+  },
+  {
+   "label": "net income over every account",
+   "from": "SUM(credit - debit) FILTER (WHERE account_type IN ('revenue', 'expense')) FROM lines",
+   "to": "SUM(credit) FILTER (WHERE account_type = 'revenue') FROM lines"
+  }
+ ]
+}

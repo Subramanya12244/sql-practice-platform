@@ -106,7 +106,8 @@ describe("plates rack server HTML", () => {
     const { rerender } = render(<Probe wanted={false} />);
     expect(screen.getByTestId("p").textContent).toBe("none");
     rerender(<Probe wanted />);
-    await vi.waitFor(() => expect(screen.getByTestId("p").textContent).toBe("12"));
+    // Changed on purpose in Phase 6 stage 4: 12 -> 18 project drawings (the six capstones).
+    await vi.waitFor(() => expect(screen.getByTestId("p").textContent).toBe("18"));
   });
 });
 

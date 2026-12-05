@@ -18,7 +18,7 @@ import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { registerDataset, runQuery } from "../lib/browserDb";
 import { runPython } from "../lib/pyRunner";
 import { runPythonTask, runSqlTask, type Task, type TaskResult, type PythonTask } from "../lib/tasks";
-import { COMPLETION_RULE, getProjectProgress, isRepoUrl, isSelfChecked, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
+import { COMPLETION_RULE, ensureProjectDataset, getProjectProgress, isRepoUrl, isSelfChecked, labDatasetSlug, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
 import type { ExecuteResult } from "../../types";
 import { track } from "../lib/activity";
 import { ProjectCelebration } from "../components/ProjectCelebration";
@@ -155,10 +155,12 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
     onChange(withTaskResult(progress, task.id, r, code, new Date().toISOString()));
   };
 
+  // A lab dataset (Phase 6 capstones, `ds-<slug>`) is registered on first use; other datasets resolve at once.
+  const sqlOn = async (sql: string) => { await ensureProjectDataset(project.dataset); return runQuery(sql, project.dataset); };
   async function check() {
     setBusy(true);
     try {
-      if (task.type === "sql") record(await runSqlTask(task, code, (sql) => runQuery(sql, project.dataset)));
+      if (task.type === "sql") record(await runSqlTask(task, code, sqlOn));
       else if (task.type === "python") {
         const r = await runPythonTask(task, code, runPython);
         if (r.phase) { setOutput(r.output ?? r.message); return; } // a start failure or Stop is never recorded as an attempt
@@ -172,7 +174,7 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
   async function run() {
     setBusy(true);
     try {
-      if (task.type === "sql") setPreview(await runQuery(code, project.dataset));
+      if (task.type === "sql") setPreview(await sqlOn(code));
       else if (task.type === "python") {
         const r = await runPython(code);
         setOutput([r.stdout, r.error].filter(Boolean).join("\n") || "(no output)");
@@ -190,7 +192,7 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
           {task.title}
           {result?.ok && <Icon icon={CheckCircle2} size="button" className="self-center text-success" label="Passed" />}
         </h3>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">{task.type === "sql" ? `SQL · ${project.dataset}` : task.type === "python" ? "Python" : task.type === "decision" ? "Design decision" : "Manual step"}</span>
+        <span className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">{task.type === "sql" ? `SQL · ${labDatasetSlug(project.dataset) ?? project.dataset}` : task.type === "python" ? "Python" : task.type === "decision" ? "Design decision" : "Manual step"}</span>
       </div>
       <Markdown source={task.instructions} className="mt-2 text-sm" />
       {(task.type === "sql" || task.type === "python") && <LinkedExerciseList items={exercisesForTask(project.slug, task.id)} />}
@@ -269,7 +271,8 @@ export function ProjectPage() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (project.dataset !== "northwind") registerDataset({ id: project.dataset, url: `/data/datasets/${project.dataset}.sql` });
+    if (labDatasetSlug(project.dataset)) void ensureProjectDataset(project.dataset).catch(() => undefined); // retried on Run/Check
+    else if (project.dataset !== "northwind") registerDataset({ id: project.dataset, url: `/data/datasets/${project.dataset}.sql` });
     const p = getProjectProgress(project.slug);
     setProgress(p);
     setUrl(p.submission?.url ?? "");
@@ -330,7 +333,7 @@ export function ProjectPage() {
         </div>
         <p className="mt-2 max-w-3xl text-ink-muted">{project.description}</p>
         <p className="mt-2 font-mono text-xs text-ink-muted">
-          {project.technologies.join(" · ")} · dataset <Link to={`/playground?db=${project.dataset}`} className="text-ink underline underline-offset-2 hover:decoration-2">{project.dataset}</Link>
+          {project.technologies.join(" · ")} · dataset <Link to={labDatasetSlug(project.dataset) ? `/datasets/${labDatasetSlug(project.dataset)}` : `/playground?db=${project.dataset}`} className="text-ink underline underline-offset-2 hover:decoration-2">{labDatasetSlug(project.dataset) ?? project.dataset}</Link>
           {prereqs.length > 0 && <> · before you start: {prereqs.map((n, i) => <span key={n.slug}><Link to={`/notes/${n.slug}`} className="text-ink underline underline-offset-2 hover:decoration-2">{n.title}</Link>{i < prereqs.length - 1 ? ", " : ""}</span>)}</>}
         </p>
       </header>

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   Building2, CheckCircle2, CircleDashed, CircleDot, Eraser, FileSpreadsheet, FolderGit2, Globe, Layers, RefreshCw, Rocket,
-  Search, ShieldCheck, Star, TrendingUp, Workflow, X, XCircle, Zap, ChevronRight, type LucideIcon,
+  Search, ShieldCheck, Star, TrendingUp, Workflow, X, XCircle, Zap, ChevronRight, ShoppingCart, Users, PieChart, Receipt, Warehouse, Landmark,
+  type LucideIcon,
 } from "lucide-react";
 import { Button, ProgressBar } from "../ui";
 import { useSettled } from "../Motion";
@@ -34,6 +35,13 @@ export const PROJECT_ICON: Record<string, LucideIcon> = {
   "pyspark-transformation": Zap,
   "dbt-analytics-project": Layers,
   "end-to-end-pipeline": Rocket,
+  // Phase 6 capstones (content/projects/capstone-*.md)
+  "capstone-retail-analytics": ShoppingCart,
+  "capstone-hr-workforce": Users,
+  "capstone-customer-segmentation": PieChart,
+  "capstone-ecommerce-reporting": Receipt,
+  "capstone-inventory-monitoring": Warehouse,
+  "capstone-finance-transactions": Landmark,
 };
 export const projectIcon = (slug: string): LucideIcon => PROJECT_ICON[slug] ?? FolderGit2;
 

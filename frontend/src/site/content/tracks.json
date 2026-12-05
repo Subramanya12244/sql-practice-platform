@@ -532,6 +532,36 @@
       "slug": "end-to-end-pipeline",
       "title": "End-to-end data engineering pipeline",
       "level": "Advanced"
+    },
+    {
+      "slug": "capstone-retail-analytics",
+      "title": "Capstone: retail analytics pipeline",
+      "level": "Advanced"
+    },
+    {
+      "slug": "capstone-hr-workforce",
+      "title": "Capstone: HR workforce analytics",
+      "level": "Advanced"
+    },
+    {
+      "slug": "capstone-customer-segmentation",
+      "title": "Capstone: customer segmentation",
+      "level": "Advanced"
+    },
+    {
+      "slug": "capstone-ecommerce-reporting",
+      "title": "Capstone: e-commerce reporting pipeline",
+      "level": "Advanced"
+    },
+    {
+      "slug": "capstone-inventory-monitoring",
+      "title": "Capstone: inventory monitoring",
+      "level": "Advanced"
+    },
+    {
+      "slug": "capstone-finance-transactions",
+      "title": "Capstone: financial transaction analysis",
+      "level": "Advanced"
     }
   ]
 }
