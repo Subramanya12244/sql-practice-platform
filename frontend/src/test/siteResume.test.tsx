@@ -61,7 +61,7 @@ describe("resume entry: evidence only", () => {
 describe("resume entries from the real project content", () => {
   it("every project with a passed task yields text built only from that project's own words", async () => {
     const all = await loadAllProjects();
-    expect(all.length).toBe(12);
+    expect(all.length).toBe(18); // Phase 6 added six capstone projects
     for (const p of all) {
       const first = p.tasks.find((t) => t.type !== "checklist")!;
       const e = buildResumeEntry(p, prog({ tasks: pass(first.id) }))!;

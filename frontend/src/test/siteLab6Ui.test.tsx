@@ -24,7 +24,7 @@ vi.mock("../site/components/CodeEditor", () => ({
     <textarea aria-label={label} data-testid="code" value={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
-vi.mock("../site/components/VizViewClassic", () => ({ VizViewClassic: ({ sql, dataset }: { sql: string; dataset: string }) => <pre data-testid="viz-stub">{`${dataset}\n${sql}`}</pre> }));
+vi.mock("../site/components/VizView", () => ({ VizView: ({ sql, dataset }: { sql: string; dataset: string }) => <pre data-testid="viz-stub">{`${dataset}\n${sql}`}</pre> }));
 vi.mock("../site/lib/lab/record", async (orig) => {
   const real = await orig<typeof import("../site/lib/lab/record")>();
   return { ...real, recordItem: vi.fn(real.recordItem), recordStages: vi.fn(real.recordStages) };
@@ -233,6 +233,8 @@ async function openCase(id: string) {
   render(<MemoryRouter><LabCasePage /></MemoryRouter>);
   await waitFor(() => expect(screen.getByTestId(`case-task-panel-${c.tasks[0].id}`)).toBeInTheDocument());
   await waitFor(() => expect(screen.getByTestId("case-check")).not.toBeDisabled());
+  // The editor is a lazy chunk; under a loaded full-suite run it can mount after Check is enabled.
+  await screen.findByTestId("code", {}, { timeout: 5000 });
   return c;
 }
 

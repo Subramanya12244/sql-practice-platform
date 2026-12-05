@@ -11,7 +11,9 @@ import { Null, RowCount, SchemaEyebrow } from "../../ledger";
 import { LedgerTable } from "../datasets/LedgerTable";
 
 const CodeEditor = lazy(() => import("../../CodeEditor"));
-const VizViewClassic = lazy(() => import("../../VizViewClassic").then((m) => ({ default: m.VizViewClassic })));
+// The shared original visualizer (components/VizView), as the other non-SQL-Practice pages use; the classic layer stays
+// private to pages/QuestionPage (siteClassicArchitecture.test.ts).
+const VizView = lazy(() => import("../../VizView").then((m) => ({ default: m.VizView })));
 
 /** Text with `code` spans (the content uses backticks for column and table names). */
 export function InlineText({ text }: { text: string }) {
@@ -119,7 +121,7 @@ export function LabEditor(props: { value: string; onChange: (v: string) => void;
 export function LabVisualizer({ sql, pgId }: { sql: string; pgId: string }) {
   return (
     <Suspense fallback={<p className="text-sm text-ink-muted">Loading the visualizer...</p>}>
-      <VizViewClassic sql={sql} dataset={pgId} />
+      <VizView sql={sql} dataset={pgId} />
     </Suspense>
   );
 }

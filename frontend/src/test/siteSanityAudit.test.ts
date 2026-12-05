@@ -64,8 +64,8 @@ describe("Sanity Audit: Content Inventory & Catalog Completeness", () => {
     expect(totalTopics).toBe(102);
   });
 
-  it("has 12 projects in the curriculum", () => {
-    expect(tracksJson.projects.length).toBe(12);
+  it("has 18 projects in the curriculum (12 guided + 6 Phase 6 capstones)", () => {
+    expect(tracksJson.projects.length).toBe(18); // Phase 6 added six capstone projects
   });
 });
 
