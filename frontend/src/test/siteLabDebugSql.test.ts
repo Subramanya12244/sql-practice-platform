@@ -224,6 +224,189 @@ ORDER BY shipments DESC, last_event;`,
   },
 };
 
+// ---------------------------------------------------------------------------------------------
+// Review fixes (PHASE6_REVIEW.md I4/I5). WRONG_FIXES: plausible fixes that are wrong and must fail (the reference passes in the same
+// test). ALT_FIXES: other correct fixes that must pass both phases. CLAIMS: data statements in a brief, root cause or hint, each
+// executed on the dataset; the text must appear verbatim in the named field, so editing either side breaks the test.
+// ---------------------------------------------------------------------------------------------
+
+type Q = (sql: string, setup?: string) => Promise<SqlResult>;
+const WRONG_FIXES: Record<string, { label: string; sql: (doc: DebugChallengeDoc) => string; fails: "primary" | "regression" }[]> = {
+  "sql-current-salary": [
+    {
+      // Review I4: "the highest salary_id is the latest row" passed both phases. The regression data now has a backfilled row
+      // (higher id, older effective_date).
+      label: "join on MAX(salary_id) per employee",
+      sql: () => `SELECT d.name AS department, COUNT(*) AS employees, ROUND(AVG(s.annual_salary), 2) AS avg_current_salary
+FROM salary_history s
+JOIN (SELECT employee_id, MAX(salary_id) AS last_id FROM salary_history GROUP BY employee_id) m ON m.last_id = s.salary_id
+JOIN employees e ON e.employee_id = s.employee_id
+JOIN departments d ON d.department_id = e.department_id
+WHERE e.termination_date IS NULL
+GROUP BY d.name
+ORDER BY d.name;`,
+      fails: "regression",
+    },
+  ],
+  "sql-running-mrr": [
+    // A ROWS frame with ties still in the ordering: the order of tied rows, and so the running total, is arbitrary.
+    { label: "ROWS frame without a tie-breaker", sql: (d) => swap(d, "ORDER BY start_date, subscription_id\n", "ORDER BY start_date\n"), fails: "primary" },
+  ],
+  "sql-budget-vs-actual": [
+    // Review I4: the brief now states that a cost centre with no spend shows 0.
+    { label: "actual left NULL for a cost centre with no spend", sql: (d) => swap(d, "COALESCE(x.actual, 0) AS actual", "x.actual AS actual"), fails: "regression" },
+  ],
+};
+
+const ALT_FIXES: Record<string, { label: string; sql: (doc: DebugChallengeDoc) => string }[]> = {
+  "sql-running-mrr": [
+    // Review I5: the root cause no longer says a ROWS frame is required; a unique ordering with the default frame is correct.
+    { label: "unique ordering, default frame", sql: (d) => swap(d, /\n\s+ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW/, "") },
+  ],
+  "sql-current-salary": [
+    {
+      label: "join on MAX(effective_date) per employee",
+      sql: () => `SELECT d.name AS department, COUNT(*) AS employees, ROUND(AVG(s.annual_salary), 2) AS avg_current_salary
+FROM salary_history s
+JOIN (SELECT employee_id, MAX(effective_date) AS last_date FROM salary_history GROUP BY employee_id) m
+  ON m.employee_id = s.employee_id AND m.last_date = s.effective_date
+JOIN employees e ON e.employee_id = s.employee_id
+JOIN departments d ON d.department_id = e.department_id
+WHERE e.termination_date IS NULL
+GROUP BY d.name
+ORDER BY d.name;`,
+    },
+  ],
+  "sql-budget-vs-actual": [
+    {
+      label: "scalar subqueries per cost centre",
+      sql: () => `SELECT cc.name AS cost_centre,
+  (SELECT SUM(amount) FROM budgets b WHERE b.cost_centre_id = cc.cost_centre_id) AS budget,
+  COALESCE((SELECT SUM(jl.debit - jl.credit) FROM journal_entries je JOIN journal_lines jl ON jl.entry_id = je.entry_id
+            JOIN accounts a ON a.account_id = jl.account_id WHERE a.account_type = 'expense' AND je.cost_centre_id = cc.cost_centre_id), 0) AS actual
+FROM cost_centres cc
+ORDER BY cc.name;`,
+    },
+  ],
+};
+
+const num = async (q: Q, sql: string, setup?: string) => Number(txt((await q(sql, setup)).rows[0][0]));
+const byKey = (r: SqlResult, key: string, value: string) => new Map(r.rows.map((row) => [txt(row[col(r, key)]), Number(txt(row[col(r, value)]))]));
+
+const CLAIMS: { id: string; field: "brief" | "rootCause" | "hints"; text: string; verify: (q: Q, doc: DebugChallengeDoc) => Promise<void> }[] = [
+  {
+    id: "sql-referral-leaders", field: "brief", text: "eight customers who each brought in two",
+    verify: async (q) => {
+      const r = await q("SELECT n, COUNT(*) AS referrers FROM (SELECT COUNT(*) AS n FROM customers WHERE referred_by_customer_id IS NOT NULL GROUP BY referred_by_customer_id) x GROUP BY n ORDER BY n DESC");
+      expect([txt(r.rows[0][0]), txt(r.rows[0][1])]).toEqual(["2", "8"]);
+    },
+  },
+  {
+    id: "sql-running-mrr", field: "rootCause", text: "a ROWS frame alone is not enough",
+    verify: async (q, d) => expect((await runSqlDebugCheck(d, swap(d, "ORDER BY start_date, subscription_id\n", "ORDER BY start_date\n"), q)).ok).toBe(false),
+  },
+  {
+    id: "sql-budget-vs-actual", field: "brief", text: "2025 budget",
+    verify: async (q) => {
+      expect(await num(q, "SELECT COUNT(*) FROM budgets WHERE budget_month < '2025-01-01' OR budget_month >= '2026-01-01'")).toBe(0);
+      expect(await num(q, "SELECT COUNT(*) FROM journal_entries WHERE entry_date < '2025-01-01' OR entry_date >= '2026-01-01'")).toBe(0);
+    },
+  },
+  {
+    id: "sql-budget-vs-actual", field: "brief", text: "Both columns are many times larger",
+    verify: async (q, d) => {
+      const b = await q(d.broken);
+      const f = await q(d.fixed);
+      for (const c of ["budget", "actual"]) {
+        const fixed = byKey(f, "cost_centre", c);
+        for (const [k, v] of byKey(b, "cost_centre", c)) expect(v / fixed.get(k)!, `${k} ${c}`).toBeGreaterThan(10);
+      }
+    },
+  },
+  {
+    id: "sql-budget-vs-actual", field: "brief", text: "must show an actual of 0",
+    verify: async (q, d) => {
+      const r = await q(d.fixed, (d.check as SqlCheckSpec).regressionSql);
+      expect(byKey(r, "cost_centre", "actual").get("Regression Lab")).toBe(0);
+      expect(txt(r.rows.find((row) => txt(row[0]) === "Regression Lab")![2])).toBe("0");
+    },
+  },
+  {
+    id: "sql-latest-tracking-event", field: "rootCause", text: "many shipments have two or more events on their last day",
+    verify: async (q) => {
+      const tied = await num(q, "WITH m AS (SELECT shipment_id, MAX(event_date) AS d FROM tracking_events GROUP BY 1) SELECT COUNT(*) FROM (SELECT e.shipment_id FROM tracking_events e JOIN m ON m.shipment_id = e.shipment_id AND m.d = e.event_date GROUP BY 1 HAVING COUNT(*) > 1) x");
+      expect(tied / (await num(q, "SELECT COUNT(*) FROM shipments"))).toBeGreaterThan(0.2);
+    },
+  },
+  {
+    id: "sql-latest-tracking-event", field: "rootCause", text: "most often the arrival at the delivery depot and the delivery itself",
+    verify: async (q) => {
+      const r = await q("WITH m AS (SELECT shipment_id, MAX(event_date) AS d FROM tracking_events GROUP BY 1), t AS (SELECT e.shipment_id, string_agg(DISTINCT e.event_type, ',' ORDER BY e.event_type) AS types FROM tracking_events e JOIN m ON m.shipment_id = e.shipment_id AND m.d = e.event_date GROUP BY 1 HAVING COUNT(*) > 1) SELECT types, COUNT(*) AS n, SUM(COUNT(*)) OVER () AS total FROM t GROUP BY types ORDER BY n DESC");
+      expect(txt(r.rows[0][0])).toBe("arrived_depot,delivered");
+      expect(Number(txt(r.rows[0][1])) / Number(txt(r.rows[0][2]))).toBeGreaterThan(0.5);
+      expect(r.rows.some((row) => txt(row[0]).includes("delivery_failed"))).toBe(false);
+    },
+  },
+  { id: "sql-coupon-exclusion", field: "brief", text: "only 26 orders used that coupon", verify: async (q) => expect(await num(q, "SELECT COUNT(*) FROM orders WHERE coupon_code = 'WELCOME10'")).toBe(26) },
+  {
+    id: "sql-individual-contributors", field: "brief", text: "almost everyone in the company is an individual contributor",
+    verify: async (q) => {
+      const active = await num(q, "SELECT COUNT(*) FROM employees WHERE termination_date IS NULL");
+      const ic = await num(q, "SELECT COUNT(*) FROM employees e WHERE termination_date IS NULL AND NOT EXISTS (SELECT 1 FROM employees r WHERE r.manager_id = e.employee_id)");
+      expect(ic / active).toBeGreaterThan(0.9);
+    },
+  },
+  { id: "sql-individual-contributors", field: "hints", text: "One employee has no manager", verify: async (q) => expect(await num(q, "SELECT COUNT(*) FROM employees WHERE manager_id IS NULL")).toBe(1) },
+  {
+    id: "sql-carrier-delay", field: "brief", text: "several times higher",
+    verify: async (q, d) => {
+      const fixed = byKey(await q(d.fixed), "carrier", "avg_days_late");
+      for (const [k, v] of byKey(await q(d.broken), "carrier", "avg_days_late")) expect(v / fixed.get(k)!, k).toBeGreaterThan(3);
+    },
+  },
+  {
+    id: "sql-february-shipments", field: "brief", text: "Each warehouse's figure is higher than the sum of its daily February shipment logs",
+    verify: async (q, d) => {
+      const n = (await q(d.broken)).rows.length;
+      expect(await num(q, "SELECT COUNT(DISTINCT warehouse_id) FROM stock_movements WHERE movement_type = 'shipment' AND movement_date = '2025-03-01'")).toBe(n);
+    },
+  },
+  { id: "sql-unmatched-bank", field: "brief", text: "lists several unmatched transactions", verify: async (q) => expect(await num(q, "SELECT COUNT(*) FROM bank_transactions WHERE matched_entry_id IS NULL")).toBeGreaterThanOrEqual(3) },
+  {
+    id: "sql-paid-revenue", field: "rootCause", text: "Some orders are paid in two captured payments",
+    verify: async (q) => {
+      const r = await q("SELECT MAX(n), COUNT(*) FILTER (WHERE n = 2) FROM (SELECT COUNT(*) AS n FROM payments WHERE status = 'captured' GROUP BY order_id) x");
+      expect([txt(r.rows[0][0]), Number(txt(r.rows[0][1])) > 0]).toEqual(["2", true]);
+    },
+  },
+  {
+    id: "sql-paid-revenue", field: "brief", text: "In some months it reports more paid orders",
+    verify: async (q, d) => {
+      const fixed = byKey(await q(d.fixed), "month", "paid_orders");
+      expect([...byKey(await q(d.broken), "month", "paid_orders")].some(([m, v]) => v > fixed.get(m)!)).toBe(true);
+    },
+  },
+  {
+    id: "sql-net-revenue-discount", field: "rootCause", text: "10 / 100 and 20 / 100 are both 0",
+    verify: async (q) => expect(vals(await q("SELECT DISTINCT discount_pct FROM order_items WHERE discount_pct <> 0 ORDER BY 1"), "discount_pct")).toEqual(["10", "20"]),
+  },
+  {
+    id: "sql-region-order-count", field: "brief", text: "completed 744 orders in 2025",
+    verify: async (q) => {
+      expect(await num(q, "SELECT COUNT(*) FROM orders WHERE status = 'completed' AND order_date >= '2025-01-01' AND order_date < '2026-01-01'")).toBe(744);
+      expect(await num(q, "SELECT COUNT(*) FROM orders WHERE status = 'completed'")).toBe(744);
+    },
+  },
+  {
+    id: "sql-mobile-reach", field: "rootCause", text: "nor for users whose sessions are all on other devices",
+    verify: async (q) => expect(await num(q, "SELECT COUNT(*) FROM users u WHERE EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.user_id) AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = u.user_id AND s.device = 'mobile')")).toBeGreaterThan(0),
+  },
+  {
+    id: "sql-supplier-late-rate", field: "brief", text: "(fully or partly)",
+    verify: async (q) => expect(await num(q, "SELECT COUNT(*) FROM purchase_orders WHERE status = 'partial' AND received_date IS NOT NULL")).toBeGreaterThan(0),
+  },
+];
+
 // Every value classifySqlMistake can return, from the error titles errorHelp.ts produces and every SQL topic.
 const TITLES = [null, "Wrong result", "Column not grouped", "Aggregate in WHERE", "Window function in a filter", "Ambiguous column", "Unknown table alias", "Unknown column", "Unknown table", "Division by zero", "Type mismatch", "ROUND on a float", "UNION column count", "Subquery returned many rows", "Syntax error", "Something else"];
 const SQL_TOPIC_SLUGS = ["", ...TOPICS.filter((t) => t.domain === "sql").map((t) => t.id.slice(4))];
@@ -239,6 +422,7 @@ describe("SQL debugging challenges: catalogue", () => {
     expect(FILES.length).toBe(15);
     expect(IDS).toEqual(FILES);
     expect(Object.keys(SPECS).sort()).toEqual(FILES);
+    for (const id of [...Object.keys(WRONG_FIXES), ...Object.keys(ALT_FIXES), ...CLAIMS.map((c) => c.id)]) expect(FILES, id).toContain(id);
   });
 
   it("CATEGORIES is the vocabulary the Mistake Notebook uses", () => {
@@ -338,6 +522,33 @@ for (const [dataset, docs] of byDataset) {
         }
         expect(await count()).toBe(before);
       });
+
+      for (const w of WRONG_FIXES[id] ?? []) {
+        it(`wrong fix "${w.label}" fails the ${w.fails} phase, while the reference passes`, async () => {
+          expect((await runSqlDebugCheck(doc, doc.fixed, exec)).ok).toBe(true);
+          const r = await runSqlDebugCheck(doc, w.sql(doc), exec);
+          expect(r.errors).toEqual({});
+          expect(r.ok).toBe(false);
+          const failed = r.checks.filter((c) => !c.ok).map((c) => c.id);
+          if (w.fails === "regression") expect(failed).toEqual(["regression"]);
+          else expect(failed).toContain("primary");
+        });
+      }
+
+      for (const a of ALT_FIXES[id] ?? []) {
+        it(`another correct fix, "${a.label}", passes both phases`, async () => {
+          const r = await runSqlDebugCheck(doc, a.sql(doc), exec);
+          expect(r.checks.map((c) => [c.id, c.ok])).toEqual([["primary", true], ["regression", true]]);
+        });
+      }
+
+      for (const c of CLAIMS.filter((x) => x.id === id)) {
+        it(`claim in the ${c.field} holds on the data: "${c.text}"`, async () => {
+          const text = c.field === "hints" ? doc.hints.map((h) => h.text).join("\n") : doc[c.field];
+          expect(text).toContain(c.text);
+          await c.verify(exec, doc);
+        });
+      }
 
       it("the symptom states the real broken output", async () => {
         const broken = await exec(doc.broken);

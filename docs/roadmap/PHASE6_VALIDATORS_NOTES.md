@@ -121,3 +121,43 @@ TZ=UTC npx vitest run src/test/siteLabChecks.test.ts src/test/siteLabDebugSql.te
 - Browser execution through `pglite.worker` / `getDb` (only node PGlite with `sqlExecFor`); number and date parsing in the worker is assumed to match node PGlite (NUMERIC as text, DATE as `Date`).
 - UI rendering of `SqlDebugReport`, recording through `lib/lab/record.ts`, Mistake Notebook wiring and `dueItems` revision (stage 3 and 5 owners).
 - Full test suite and build (not run, per instructions).
+
+## Review fixes (2026-12-06)
+
+Source: `PHASE6_REVIEW.md` I4 (SQL parts) and I5 (debugging briefs), plus a sweep of every data statement in the 15 SQL challenges. `checks/sql.ts` is unchanged. No git write commands were run.
+
+### Content (`content/debug/sql-*.json`)
+
+| Challenge | Change | Proof |
+| --- | --- | --- |
+| sql-current-salary | `regressionSql` adds a backfilled row `(90002, employee 2, 2019-10-01, 150000.00)`: higher id, older date. The brief now defines "most recent" as the latest effective_date. | "Join on `MAX(salary_id)` per employee" passed both phases; it now fails regression. The `MAX(annual_salary)` partial still fails regression. Joining on `MAX(effective_date)` passes (ALT_FIXES). |
+| sql-budget-vs-actual | The brief now states: "A cost centre that has a budget but no expense yet must show an actual of 0." | A fix without `COALESCE` fails regression (WRONG_FIXES); a CLAIMS check reads the 0 from the reference on the regression data. Scalar subqueries pass (ALT_FIXES). |
+| sql-referral-leaders | "several customers have brought in many" was false: the maximum is 2. It now reads "eight customers who each brought in two". | CLAIMS: 8 referrers with 2, none with more. |
+| sql-running-mrr | The root cause said a ROWS frame is required. The unique ordering is what fixes it; a ROWS frame alone, with ties left, is arbitrary. | Unique ordering with the default frame passes (ALT_FIXES). A ROWS frame without a tie-breaker fails (WRONG_FIXES and CLAIMS). |
+| sql-latest-tracking-event | "(for example a failed delivery and a redelivery)" was false: no shipment's last day holds a `delivery_failed` event. It now says "most often the arrival at the delivery depot and the delivery itself". | CLAIMS: that pair is the most common, more than half of the tied shipments. Tied last days are over 20% of shipments (409 of 1200). |
+| sql-coupon-exclusion | "only a few orders" now reads "only 26 orders". | CLAIMS. |
+
+### Tests (`src/test/siteLabDebugSql.test.ts`)
+
+- `WRONG_FIXES` (3): each one fails the named phase, and the reference passes, in the same test.
+- `ALT_FIXES` (3): each one passes both phases.
+- `CLAIMS` (19): each claim text must appear verbatim in the brief, root cause or hints. Each is verified by queries on the dataset.
+  - The I5 items are covered.
+  - Every other data statement found in the sweep is covered too:
+    - "2025" and "many times larger" (budget);
+    - 744 completed orders in 2025;
+    - almost everyone is an individual contributor, and one employee has no manager;
+    - carriers several times higher;
+    - every warehouse has 1 March shipments;
+    - several unmatched bank lines;
+    - orders with two captured payments, and some months over-reported;
+    - discount values 10 and 20;
+    - users whose sessions are all on other devices;
+    - partly received purchase orders.
+- No other statement was found false. Symptom numbers stay covered by `facts`.
+- Count: 122 tests before, 147 now.
+
+### Not verified
+
+- Browser PGlite: node PGlite only.
+- `sql-running-mrr`'s ROWS-without-tie-breaker failure depends on how PGlite orders tied rows. It is deterministic for this data and plan, but the order is not guaranteed by SQL. If it ever matches by chance, the WRONG_FIXES and CLAIMS entries fail loudly; the content itself does not.

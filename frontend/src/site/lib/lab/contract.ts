@@ -291,6 +291,14 @@ export interface CaseTask {
   /** Reference SQL, executed on PGlite in tests; its result is the expected result. Never shown before stage 4. */
   reference: string;
   compare: ResultCompareSpec;
+  /**
+   * Optional trusted DML (added 2026-12-06, review I3) that inserts boundary rows the dataset does not have, such as a
+   * termination on the first day of the year, a 3-row duplicate group or an empty warehouse. When present, grading compares
+   * the learner's result with the reference's twice, each run in its own rolled-back transaction: on the dataset, and again
+   * after probeSql (checks/sql.ts runSqlCaseCheck, the same SqlExec setup path as a debugging challenge's regressionSql).
+   * A pass needs both. The reference passes both by construction. Not shown in the UI.
+   */
+  probeSql?: string;
   hints: LabHint[];
   /** Why the reference works; shown at stage 4 and after a pass. */
   explanation: string;

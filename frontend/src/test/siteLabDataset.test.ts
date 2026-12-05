@@ -79,6 +79,18 @@ describe(`${slug} dataset: canonical document`, () => {
     }
   });
 
+  it("no text cell could be read as a spreadsheet formula when the CSV download is opened (= + @ tab CR, or - not followed by a digit)", () => {
+    // The download is the canonical data, unmodified (the Python copy must match it byte for byte), so the data itself must be safe.
+    for (const t of doc.tables)
+      t.columns.forEach((c, j) => {
+        if (c.type !== "text") return;
+        for (const r of t.rows) {
+          const v = r[j];
+          if (typeof v === "string") expect(/^[=+@\t\r]|^-(?!\d)/.test(v), `${t.name}.${c.name}: ${v}`).toBe(false);
+        }
+      });
+  });
+
   it("has at least one documented outcome and every related ref exists", () => {
     expect(doc.outcomes.length).toBeGreaterThan(0);
     for (const ref of doc.related) {

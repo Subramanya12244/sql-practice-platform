@@ -139,3 +139,116 @@ These are the commands I ran and the lines I saw, after re-reading the commits t
 - **Pipeline flow strip:** the page's "Pipeline architecture and validation flow" line still prints `Dataset: ds-<slug>`. That is cosmetic, and I left it unchanged to keep the hooks minimal.
 - **Data note discrepancy (not mine):** `PHASE6_DATA_FINANCE_LOGISTICS_NOTES.md` gives the unmatched bank lines total as -12168.66. The dataset outcome answer and PGlite both give +12168.66, so the capstone uses +12168.66.
 - I did not run the full suite or the e2e suites (QA owns those).
+
+## Review fixes (2026-12-06, PHASE6_REVIEW.md I1, I2, I3 capstone part)
+
+### I1: "Show a solution"
+
+- `pages/ProjectsPages.tsx`: the `<details>` with the reference is now `SolutionReveal`.
+  - The reference is not in the server HTML and not in the DOM until the learner asks for it.
+  - While the task is not passed, the learner confirms first (`confirm`). A passed task opens directly.
+  - On a capstone (lab dataset), opening it writes one `reveal` event for `cap:<slug>#<task>` through `lib/lab/record.ts recordProjectReveal` (new helper, `appendEvent`). A reveal at or before the first pass makes the pass assisted (S5/S13).
+- Non-capstone projects: the same component, so the same gate and confirmation (same few lines). They write no event: their passes never fed the learner model.
+- Test: `src/test/siteProjectSolutionGate.test.tsx`.
+  - `renderToString` of two capstone pages and one older project contains no reference line.
+  - Cancel shows nothing and records nothing; accept shows the reference and records one reveal.
+  - Reveal then pass gives `assistedSolves` 1; pass then reveal gives `independentSolves` 1.
+- **Not fixed (outside the allowed files):** the page JSON embedded in the prerendered HTML (`__PAGE__`, from `routes.tsx` `data.project`) still carries every task's `solution` and `check`. Removing it needs `entry-server.tsx` / `redactPageData` to strip them, plus a lazy load of the full project on reveal and on Check, as PY-015 does for Python exercises.
+
+### I2: checks against an immutable source
+
+- `runSqlTask` runs the learner's SQL first and the check after, in one transaction, so a check cannot copy the source before the learner runs. Every SQL check now starts by proving that the source is the original data:
+  - `CREATE TEMP TABLE _df_src AS SELECT (<md5 of every row of every dataset table>) = '<hash>' AS pristine`.
+  - The final verdict is false when `pristine` is false, with "your SQL changed the source tables (...)". This covers DELETE, UPDATE, INSERT, ALTER, TRUNCATE, and a temp table that shadows a source table.
+  - The check's own reference queries therefore read the original data. The check's own corrections and boundary rows come after the fingerprint.
+  - In node the fingerprint costs about 10 ms.
+  - **If a dataset is regenerated, the hash changes.** `siteLabCapstones` "fingerprints the source first" fails and prints the new hash. Replace it in every check of that capstone; the expression sits in the check's first line.
+- **Report-summary** is a **view** in all six capstones. The check compares every figure with a recomputation, then changes the source inside its transaction (cancellations, new rows, boundary rows) and compares again. Typed-in figures fail, both as a view of `VALUES` and as a table: a new generic test covers all six capstones.
+- **Loads:**
+  - Every load check ends with corrections that change every non-key column of an existing row, then calls the procedure again and reconciles. This catches upserts that skip columns.
+  - Where groups can disappear, the check also cancels or removes their source rows: retail day/region, ecommerce day, finance bank line. The retail, ecommerce and finance reference loads now delete rows whose group disappeared; the retail load used to keep 591 rows for 590 groups.
+  - Per-date loads (HR snapshot, inventory alerts) reload the **earlier** date after a correction that affects it, and check that the other date is untouched. This catches `DELETE ... >= p_date`.
+  - The customer load check also overwrites one mart row with wrong values, so an upsert that skips `as_of` fails.
+- **Every output column is compared** where only some were: retail `fact_sales`, ecommerce `fact_order_revenue`, inventory `stock_position`, customer `customer_features`.
+- **Reference fixes:**
+  - finance `report-summary` `dq_issues` now counts a matched duplicate bank line;
+  - inventory `report-summary` `reorder_alerts` uses the load step's rule (not discontinued by 2025-03-31).
+  - Both figures are unchanged on the real data, and the Expected outputs tables are unchanged.
+
+### I3: boundary rows the data never had
+
+The check inserts the boundary rows itself, inside its transaction, so the learner's logic must be re-runnable. Tasks that needed it changed form:
+
+- **Extract into a PK staging table** becomes a full-refresh procedure that the learner calls once. Changed: HR `refresh_stg_employees()`, customer `refresh_stg_customers()`, ecommerce `refresh_stg_orders()`.
+- **Transform, analyse and validate** become views. Changed:
+  - retail `fact_sales`;
+  - HR `dq_issues` and `mart_attrition_2025`;
+  - customer `customer_features` and `mart_segment_summary`;
+  - ecommerce `dq_issues` and `fact_order_revenue`;
+  - inventory `stock_position`;
+  - finance `dq_issues`, `fact_monthly_pnl` and `mart_budget_variance`.
+- Instructions, starters and solutions say so. Tasks whose concept the real data already exercises stay tables.
+
+Boundary rows, by capstone:
+
+- **Retail:** three completed lines whose discount ends in half a cent (per-line rounding versus total rounding, and no rounding at all).
+- **HR:**
+  - a salary decrease (latest versus MAX);
+  - hires and terminations on 2025-01-01, 2025-12-31 and 2024-12-31;
+  - a review without a rating;
+  - an employee on staff on 2024-12-31 who left in 2025.
+- **Customer:**
+  - an active plus a cancelled subscription for one customer;
+  - tickets and an event on 2025-10-02 and 2025-10-03 (the 90-day edge);
+  - an MRR of exactly 400.
+- **Ecommerce:**
+  - a pending and a rejected return that carry an amount;
+  - a late refund;
+  - a capture on a cancelled order;
+  - a second duplicated amount on a double-charged order;
+  - a voided copy of a capture.
+- **Inventory:**
+  - a movement and a receipt after 2025-03-31, and an order placed after it;
+  - a product discontinued after the as-of date.
+- **Finance:**
+  - unbalanced entries on both sides;
+  - a matched duplicate bank line;
+  - a line with another line's amount and date;
+  - a month with only an expense and a month with only revenue;
+  - a cost centre with a budget and no spend;
+  - spend on accounts that no centre or another centre budgets.
+
+Python hidden tests added:
+
+- retail: a missing `discount_pct`, and values read as text;
+- HR: a non-ISO hire date;
+- ecommerce: a voided duplicate, and an overcharge that needs rounding;
+- finance: date order beats `entry_id` order.
+
+Wording clarified where a mutant exposed an ambiguity:
+
+- finance "duplicate = same reference", the budget-variance account rule, and `net_income` never NULL;
+- ecommerce "a voided payment is not a charge";
+- retail "missing discount is bad".
+
+### Mutants
+
+`labCapstoneMutants.json` went from 81 to 195 entries. The 80 labelled `review …` are the reviewer's counterexamples (caps/c2–c7, p1) or their I3 class.
+
+Reviewer cases left out as correct alternatives:
+
+- retail `mom_pct` as `(n / lag − 1) × 100`: the same value.
+- HR scd2 `- INTERVAL '1 day'`: the same dates, as a timestamp; types are not specified.
+- HR "reason check uses the parsed termination date": another reading, not a listed bug.
+- customer `mrr > 399.99`: equal to `>= 400` for cent amounts.
+- inventory analyse-reorder-plan "ignores on_order" (the replacement leaves the logic unchanged) and the `!= True` "control".
+
+When the reviewer's own scripts are re-run, four cases print `!! from-string not found`, because the reference text moved: the HR extract is now inside a procedure, the ecommerce report and the inventory report were rewritten, and the finance `dq_issues` is now a view. In those four cases the unchanged reference runs. Each one has an equivalent mutant in the fixture, rewritten for the new text, and that mutant fails.
+
+### Evidence (this session)
+
+- `npx tsc --noEmit -p tsconfig.json`: exit 0.
+- `npx eslint` on `ProjectsPages.tsx`, `record.ts`, `siteLabCapstones.test.ts` and `siteProjectSolutionGate.test.tsx`: exit 0.
+- vitest (`DAILY_PYTHON` set, `TZ=UTC`) on `siteLabCapstones`, `siteTasks`, `siteProject*`, `siteLabIntegration`, `sitePyContentNotes` and `siteWorkspaceLinks`: `Test Files 10 passed (10)`, `Tests 172 passed (172)`. `siteLabCapstones`: 44 tests, CPython ran.
+- Slowest reference checks in node are under 0.5 s (customer analyse about 0.4 s, ecommerce extract about 0.36 s).
+- Not run: the build, the full suite, Playwright, Pyodide in a browser.

@@ -46,7 +46,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: a WHERE that keeps rows whose termination date is present (IS NOT NULL, never = NULL), GROUP BY the reason, COUNT, ORDER BY the count descending and then the reason."
+          "text": "Shape: filter out the current employees first (a missing value needs IS NOT NULL; = NULL is never true), then group, count, and apply the two-level sort the prompt asks for."
         }
       ],
       "explanation": "termination_date IS NOT NULL keeps only people who have left. Without it, GROUP BY would also produce a NULL group holding every current employee. The count per reason is then sorted with the reason as a tie-breaker so the order is fully defined.",
@@ -80,7 +80,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: EXTRACT(YEAR FROM …) cast to integer as the group key, WHERE on the termination date being present, COUNT per year, ORDER BY the year."
+          "text": "Shape: a year number taken from the right date column (EXTRACT(YEAR FROM …)::int) as the group key, current employees filtered out, one count per year."
         }
       ],
       "explanation": "EXTRACT(YEAR FROM termination_date) gives the leaving year and the cast makes it a whole number. Grouping on the hire year instead would count when people joined, a different question. Current employees are excluded because their termination date is NULL.",
@@ -103,6 +103,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a hire ON 2025-12-31 (434), a voluntary leaver terminated ON 2025-01-01 with a 2024 review (435),\n-- a contractor hired in 2026 with a planned end date (436), and a leaver exactly 365 days after hire across a leap day (437).\nINSERT INTO employees (employee_id, first_name, last_name, department_id, manager_id, job_title, job_level, employment_type, hire_date, termination_date, termination_reason) VALUES\n  (434, 'Ines', 'Calloway', 1, NULL, 'Software Engineer I', 1, 'Full-time', DATE '2025-12-31', NULL, NULL),\n  (435, 'Teodor', 'Marsh', 2, NULL, 'Account Executive', 2, 'Full-time', DATE '2021-06-14', DATE '2025-01-01', 'Voluntary'),\n  (436, 'Priya', 'Holloway', 1, NULL, 'Software Engineer II', 2, 'Contract', DATE '2026-01-05', DATE '2026-03-31', 'Contract ended'),\n  (437, 'Marek', 'Sund', 3, NULL, 'Support Associate', 1, 'Full-time', DATE '2024-02-01', DATE '2025-01-31', 'Voluntary');\nINSERT INTO performance_reviews (review_id, employee_id, review_year, review_date, rating, status) VALUES\n  (1198, 435, 2024, DATE '2024-12-10', 4, 'Completed');",
       "hints": [
         {
           "stage": 1,
@@ -117,7 +118,7 @@
           "text": "Shape: WHERE hire date ≤ year end AND (termination date IS NULL OR termination date ≥ year start), with the parentheses; GROUP BY department; a conditional count for leavers, COUNT(*) for the population, and 100.0 × one ÷ the other rounded to 1 decimal."
         }
       ],
-      "explanation": "The WHERE clause keeps only people employed at some point in 2025, so anyone who left in earlier years is excluded from both counts. Within that set, every termination date is in 2025, so COUNT(*) FILTER (WHERE termination_date IS NOT NULL) counts 2025 leavers. Multiplying by 100.0 forces numeric division (integer division would truncate to 0). The parentheses around the OR matter: without them the hire-date condition would bind only to the first branch.",
+      "explanation": "The WHERE clause keeps only people employed at some point in 2025, so anyone who left in earlier years is excluded from both counts. Within that set, every termination date is in 2025, so COUNT(*) FILTER (WHERE termination_date IS NOT NULL) counts 2025 leavers. Multiplying by 100.0 forces numeric division: with the integer 100 the division would drop the decimals and round every rate down to a whole percent, and dividing before multiplying would give 0. The parentheses around the OR matter: AND binds tighter than OR, so without them the filter reads (hired by year end AND still employed) OR terminated on or after 2025-01-01, which lets in anyone with a later termination date whatever their hire date, such as a contractor hired in 2026 with a planned end date.",
       "topic": "sql:case-conditional",
       "difficulty": "Medium",
       "finding": "{r0c0} had the highest 2025 attrition: {r0c1} of {r0c2} people left ({r0c3}%)."
@@ -137,6 +138,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a hire ON 2025-12-31 (434), a voluntary leaver terminated ON 2025-01-01 with a 2024 review (435),\n-- a contractor hired in 2026 with a planned end date (436), and a leaver exactly 365 days after hire across a leap day (437).\nINSERT INTO employees (employee_id, first_name, last_name, department_id, manager_id, job_title, job_level, employment_type, hire_date, termination_date, termination_reason) VALUES\n  (434, 'Ines', 'Calloway', 1, NULL, 'Software Engineer I', 1, 'Full-time', DATE '2025-12-31', NULL, NULL),\n  (435, 'Teodor', 'Marsh', 2, NULL, 'Account Executive', 2, 'Full-time', DATE '2021-06-14', DATE '2025-01-01', 'Voluntary'),\n  (436, 'Priya', 'Holloway', 1, NULL, 'Software Engineer II', 2, 'Contract', DATE '2026-01-05', DATE '2026-03-31', 'Contract ended'),\n  (437, 'Marek', 'Sund', 3, NULL, 'Support Associate', 1, 'Full-time', DATE '2024-02-01', DATE '2025-01-31', 'Voluntary');\nINSERT INTO performance_reviews (review_id, employee_id, review_year, review_date, rating, status) VALUES\n  (1198, 435, 2024, DATE '2024-12-10', 4, 'Completed');",
       "hints": [
         {
           "stage": 1,
@@ -171,6 +173,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a hire ON 2025-12-31 (434), a voluntary leaver terminated ON 2025-01-01 with a 2024 review (435),\n-- a contractor hired in 2026 with a planned end date (436), and a leaver exactly 365 days after hire across a leap day (437).\nINSERT INTO employees (employee_id, first_name, last_name, department_id, manager_id, job_title, job_level, employment_type, hire_date, termination_date, termination_reason) VALUES\n  (434, 'Ines', 'Calloway', 1, NULL, 'Software Engineer I', 1, 'Full-time', DATE '2025-12-31', NULL, NULL),\n  (435, 'Teodor', 'Marsh', 2, NULL, 'Account Executive', 2, 'Full-time', DATE '2021-06-14', DATE '2025-01-01', 'Voluntary'),\n  (436, 'Priya', 'Holloway', 1, NULL, 'Software Engineer II', 2, 'Contract', DATE '2026-01-05', DATE '2026-03-31', 'Contract ended'),\n  (437, 'Marek', 'Sund', 3, NULL, 'Support Associate', 1, 'Full-time', DATE '2024-02-01', DATE '2025-01-31', 'Voluntary');\nINSERT INTO performance_reviews (review_id, employee_id, review_year, review_date, rating, status) VALUES\n  (1198, 435, 2024, DATE '2024-12-10', 4, 'Completed');",
       "hints": [
         {
           "stage": 1,
@@ -185,7 +188,7 @@
           "text": "Shape: a CASE whose first branch tests the rating IS NULL (before any comparison), then ≥ 4, = 3, ELSE; WHERE on review year and on the termination date (NULL or on/after the year start); GROUP BY the band; COUNT(*), a conditional count on the reason, and the percentage."
         }
       ],
-      "explanation": "CASE checks its branches in order. NULL fails every comparison, so without an explicit IS NULL branch a deferred review would fall through to ELSE and be counted as 'Low (1-2)'. The termination filter removes people who left during 2024, who could not leave in 2025. Because every voluntary leaver left after 2025-01-01, the conditional count gives the 2025 voluntary exits per band.",
+      "explanation": "CASE checks its branches in order. NULL fails every comparison, so without an explicit IS NULL branch a deferred review would fall through to ELSE and be counted as 'Low (1-2)'. The termination filter removes people who left during 2024, who could not leave in 2025. Every voluntary leaver in this population left during 2025 (on or after 2025-01-01), so the conditional count gives the 2025 voluntary exits per band.",
       "topic": "sql:case-conditional",
       "difficulty": "Hard",
       "finding": "Voluntary exit rates were {r1c3}% for High, {r3c3}% for Mid and {r2c3}% for Low rated staff."

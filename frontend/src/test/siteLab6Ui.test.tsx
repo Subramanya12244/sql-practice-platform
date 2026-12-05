@@ -125,7 +125,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 /** Strings that must never be in prerendered HTML: references, fixes, hints, explanations, root causes, symptoms, findings. */
-const caseSecrets = (c: CaseStudyDoc) => c.tasks.flatMap((t) => [t.reference, t.explanation, ...t.hints.map((h) => h.text), ...(t.finding ? [t.finding] : [])]);
+const caseSecrets = (c: CaseStudyDoc) => c.tasks.flatMap((t) => [t.reference, t.explanation, ...t.hints.map((h) => h.text), ...(t.finding ? [t.finding] : []), ...(t.probeSql ? [t.probeSql] : [])]);
 const debugSecrets = (d: DebugChallengeDoc) => [d.fixed, d.rootCause, d.symptom, d.broken, ...d.hints.map((h) => h.text)];
 /** HTML-escaped form of a string as React writes it in text. */
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
@@ -300,6 +300,54 @@ describe("case study task", () => {
     await waitFor(() => expect(screen.getByTestId("case-task-status").textContent).toContain("assisted"));
   }, 30_000);
 
+  it("a task with boundary rows (probeSql): a query right only on the dataset fails, the report names the boundary-row phase, and the live region announces it", async () => {
+    const c = await openCase("sales-top-products");
+    const t = c.tasks[0];
+    expect(t.probeSql).toBeTruthy();
+    const ref = `case:${c.id}#${t.id}`;
+    const announcer = screen.getByTestId("case-announcer");
+    expect(announcer).toHaveAttribute("role", "status");
+    expect(announcer).toHaveAttribute("aria-live", "polite");
+    expect(announcer.textContent).toBe("");
+
+    // Not cancelled instead of completed: the dataset has only those two statuses; the probe adds a pending order.
+    const wrong = t.reference.replace("o.status = 'completed'", "o.status <> 'cancelled'");
+    expect(wrong).not.toBe(t.reference);
+    fireEvent.change(screen.getByTestId("code"), { target: { value: wrong } });
+    fireEvent.click(screen.getByTestId("case-check"));
+    await waitFor(() => expect(screen.getByTestId("case-verdict")).toHaveAttribute("data-ok", "false"));
+    expect(screen.getByTestId("case-verdict").textContent).toContain("ROWS DIFFER from the reference once the boundary rows are added");
+    expect(screen.getByTestId("case-probe-note")).toBeInTheDocument();
+    const report = screen.getByTestId("lab-report");
+    expect(report.querySelector('[data-check="primary"]')).toHaveAttribute("data-ok", "true");
+    expect(report.querySelector('[data-check="probe"]')).toHaveAttribute("data-ok", "false");
+    expect(screen.getByTestId("case-detail-probe")).toBeInTheDocument();
+    expect(screen.queryByTestId("case-detail-primary")).toBeNull();
+    expect(recordMock).toHaveBeenLastCalledWith(ref, expect.objectContaining({ status: "failed" }));
+    await waitFor(() => expect(announcer.textContent).toContain("Check finished: ROWS DIFFER from the reference once the boundary rows are added."));
+    expect(announcer.textContent).toContain("Result with the boundary rows added");
+    expect(screen.queryByTestId("case-explanation")).toBeNull();
+
+    resetEventDedupe();
+    fireEvent.change(screen.getByTestId("code"), { target: { value: t.reference } });
+    fireEvent.click(screen.getByTestId("case-check"));
+    await waitFor(() => expect(screen.getByTestId("case-verdict")).toHaveAttribute("data-ok", "true"));
+    expect(screen.getByTestId("case-verdict").textContent).toContain("on the dataset and with the boundary rows");
+    await waitFor(() => expect(announcer.textContent).toBe("Check finished: ROWS MATCH the reference, on the dataset and with the boundary rows."));
+    expect(recordMock).toHaveBeenLastCalledWith(ref, expect.objectContaining({ status: "passed", error: null }));
+  }, 30_000);
+
+  it("the live region announces an SQL error and an engine that did not start", async () => {
+    await openCase("sales-top-products");
+    const announcer = screen.getByTestId("case-announcer");
+    fireEvent.change(screen.getByTestId("code"), { target: { value: "SELECT nosuchcolumn FROM products" } });
+    fireEvent.click(screen.getByTestId("case-check"));
+    await waitFor(() => expect(announcer.textContent).toMatch(/^Check finished: SQL ERROR\. .*nosuchcolumn/));
+    db.engineDown = true;
+    fireEvent.click(screen.getByTestId("case-check"));
+    await waitFor(() => expect(announcer.textContent).toContain("Check finished: NOT CHECKED (not counted as an attempt)."));
+  }, 30_000);
+
   it("the visualizer opens on request with the query on the case's dataset", async () => {
     await openCase("sales-top-products");
     fireEvent.change(screen.getByTestId("code"), { target: { value: "SELECT 1" } });
@@ -334,6 +382,11 @@ describe("debugging challenge", () => {
     expect(m).toMatchObject({ kind: "sql", topic: d.topic, count: 1, categories: { [d.category]: 1 } });
     expect(m?.solved).toBeUndefined();
     expect(screen.queryByTestId("debug-root-cause")).toBeNull();
+    // Review M2: the verdict is announced in a polite live region that exists before the check.
+    const live = screen.getByTestId("debug-announce");
+    expect(live).toHaveAttribute("role", "status");
+    expect(live).toHaveAttribute("aria-live", "polite");
+    expect(live.textContent).toMatch(/^Not fixed yet\. Failed: Result on the dataset/);
 
     resetEventDedupe();
     fireEvent.change(screen.getByTestId("code"), { target: { value: d.fixed } });
@@ -342,6 +395,7 @@ describe("debugging challenge", () => {
     expect(recordMock).toHaveBeenLastCalledWith(ref, expect.objectContaining({ status: "passed" }));
     expect(getProgress().mistakes?.[ref]?.solved).toBeTruthy();
     expect(screen.getByTestId("debug-root-cause").textContent).toContain(d.rootCause.slice(0, 30));
+    expect(screen.getByTestId("debug-announce").textContent).toBe("Fixed: both data sets match the reference.");
   }, 30_000);
 
   it("Python: a failing test files the declared category; Python that did not start records nothing", async () => {
@@ -352,6 +406,10 @@ describe("debugging challenge", () => {
     await waitFor(() => expect(screen.getByTestId("debug-verdict")).toHaveAttribute("data-ok", "false"));
     expect(getProgress().mistakes?.[ref]).toMatchObject({ kind: "python", categories: { [d.category]: 1 } });
     expect(recordMock).toHaveBeenLastCalledWith(ref, expect.objectContaining({ status: "failed" }));
+    expect(screen.getByTestId("debug-announce").textContent).toMatch(/^Not fixed yet\. /);
+    // The harness reaches the runner wrapped by guardTests (components/lab6/debug/pyHarnessGuard.ts).
+    const { runPython } = await import("../site/lib/pyRunner");
+    expect(String((vi.mocked(runPython).mock.calls.at(-1) as unknown[] | undefined)?.[1])).toMatch(/^import builtins as _df_bi\n/);
 
     recordMock.mockClear();
     py.result = { ok: false, stdout: "", error: "Python could not start.", phase: "load" };
@@ -359,6 +417,7 @@ describe("debugging challenge", () => {
     await waitFor(() => expect(screen.getByTestId("debug-check-result").textContent).toContain("NOT CHECKED"));
     expect(recordMock).not.toHaveBeenCalled();
     expect(getProgress().mistakes?.[ref]?.count).toBe(1);
+    expect(screen.getByTestId("debug-announce").textContent).toMatch(/^Not checked, not counted as an attempt: /);
   }, 30_000);
 });
 
@@ -408,7 +467,7 @@ describe("/lab/pipeline page", () => {
     expect(html).not.toContain("data-status=\"passed\"");
   });
 
-  it("renders the runner's results (passed, failed, blocked) and records them with recordStages", async () => {
+  it("renders the runner's results (passed, failed, blocked), announces them politely and records only the learner stages", async () => {
     const failed: StageResult = { stage: "transform", status: "failed", output: null, error: { phase: "code", message: 'column "amt" does not exist' }, durationMs: 4, rows: null, report: null };
     pipe.results = [
       { stage: "extract", status: "passed", output: null, error: null, durationMs: 1, rows: 40, report: null },
@@ -420,6 +479,8 @@ describe("/lab/pipeline page", () => {
     render(<MemoryRouter><LabPipelinePage /></MemoryRouter>);
     await waitFor(() => expect(screen.getByTestId("pipe-run")).not.toBeDisabled(), { timeout: 20_000 });
     for (const s of ["extract", "validate", "transform", "load", "analyse"]) expect(screen.getByTestId(`stage-${s}`)).toHaveAttribute("data-status", "idle");
+    const live = screen.getByTestId("pipe-live");
+    expect([live.getAttribute("role"), live.getAttribute("aria-live"), live.textContent]).toEqual(["status", "polite", ""]);
     fireEvent.click(screen.getByTestId("pipe-run"));
     await waitFor(() => expect(screen.getByTestId("pipe-outcome")).toBeInTheDocument());
     expect(vi.mocked(runPipeline)).toHaveBeenCalledTimes(1);
@@ -428,9 +489,15 @@ describe("/lab/pipeline page", () => {
     expect(screen.getByTestId("stage-help-transform")).toBeInTheDocument();
     expect(screen.getByTestId("stage-status-load").textContent).toContain("blocked by Transform");
     expect(screen.getByTestId("pipe-outcome").textContent).toContain("stopped at a failed stage");
-    expect(vi.mocked(recordStages)).toHaveBeenCalledWith("orders", pipe.results);
+    // Each settled stage, then the verdict, in the live region (review M2).
+    expect([...screen.getByTestId("pipe-live").querySelectorAll("p")].map((p) => p.textContent)).toEqual([
+      "Extract: PASSED", "Validate: PASSED", "Transform: FAILED", "The run stopped at Transform.",
+    ]);
+    // Review I6: Extract and Validate are trusted stages, not graded items; only Transform and Analyse reach recordStages.
+    expect(vi.mocked(recordStages)).toHaveBeenCalledWith("orders", [failed, (pipe.results as StageResult[])[4]]);
     const refs = (getProgress().events ?? []).filter((e) => e.ref.startsWith("pipe:orders#")).map((e) => `${e.ref}:${e.ok}`);
-    expect(refs).toEqual(["pipe:orders#extract:true", "pipe:orders#validate:true", "pipe:orders#transform:false"]);
+    expect(refs).toEqual(["pipe:orders#transform:false"]);
+    expect(screen.getByTestId("pipe-outcome").textContent).toContain("1 stage result recorded as attempts");
   }, 30_000);
 
   it("an upload over the size cap is refused with the limit, before it is read", async () => {

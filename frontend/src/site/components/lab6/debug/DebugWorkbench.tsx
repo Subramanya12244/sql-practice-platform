@@ -6,6 +6,8 @@
  * A failed check is one attempt event (record.ts, ref debug:<id>) and one Mistake Notebook entry with the challenge's declared
  * category; a pass marks the notebook entry solved. Python that did not start (phase load or stopped) and an SQL engine that did not
  * start are not attempts and record nothing. The root cause appears after a pass or after stage 4.
+ * The Python harness runs through guardTests (pyHarnessGuard.ts), so a module-level name in the learner's code cannot shadow the
+ * builtins it calls. The verdict is announced in a polite live region (debug-announce).
  */
 import { useEffect, useRef, useState } from "react";
 import type { ExecuteResult } from "../../../../types";
@@ -20,6 +22,7 @@ import { EngineUnavailable, graded, gradedExec, prepareDataset, runForDisplay } 
 import { itemResult, itemStatus, recordRun } from "../shared/evidence";
 import { InlineText, LabEditor, LabVisualizer, ReportView, RunOutput, SqlErrorBox, Verdict } from "../shared/LabUi";
 import { LabHints } from "../shared/LabHints";
+import { guardTests } from "./pyHarnessGuard";
 
 type PyRun = { ok: boolean; stdout: string; error?: string; phase?: string };
 type Checked =
@@ -106,7 +109,7 @@ export function DebugWorkbench({ doc }: { doc: DebugChallengeDoc }) {
       if (isPy(doc)) {
         const [{ runPythonTask }, { runPython, PY_TIMEOUT_MS }] = await Promise.all([import("../../../lib/tasks"), import("../../../lib/pyRunner")]);
         const task = { id: doc.id, title: doc.title, type: "python" as const, instructions: "", starter: doc.broken, solution: "", tests: doc.check.tests, hidden: doc.check.hidden };
-        const res = await runPythonTask(task, code, (c, t) => runPython(c, t, PY_TIMEOUT_MS, "", ready.files), { count: true });
+        const res = await runPythonTask(task, code, (c, t) => runPython(c, t === undefined ? t : guardTests(t), PY_TIMEOUT_MS, "", ready.files), { count: true });
         const ms = performance.now() - t0;
         if (notAnAttemptPhase(res.phase)) {
           setChecked({ kind: "runtime", message: res.message });
@@ -137,9 +140,11 @@ export function DebugWorkbench({ doc }: { doc: DebugChallengeDoc }) {
   const passedNow = (checked?.kind === "sql" || checked?.kind === "py") && checked.report.ok;
   const showRootCause = passedNow || status.passed || revealed;
   const lang = doc.lang === "sql" ? "sql" : "python";
+  const announce = verdictAnnouncement(busy === "check", checked);
 
   return (
     <div className="space-y-6" data-testid="debug-workbench">
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="debug-announce">{announce}</p>
       {prepError && <SqlErrorBox title="ERROR" message={`The data for this challenge could not be loaded: ${prepError}`} />}
       <div>
         <LabEditor value={code} onChange={setCode} onRun={doRun} label={`${doc.lang === "sql" ? "SQL" : "Python"} code to fix: ${doc.title}`} language={lang} height={doc.lang === "python" ? 300 : 240} />
@@ -221,6 +226,16 @@ export function DebugWorkbench({ doc }: { doc: DebugChallengeDoc }) {
       )}
     </div>
   );
+}
+
+/** Text for the polite live region: the check verdict (or that it is running, or did not run), so a screen reader hears it. */
+function verdictAnnouncement(checking: boolean, checked: Checked | null): string {
+  if (checking) return "Checking the fix...";
+  if (!checked) return "";
+  if (checked.kind === "runtime") return `Not checked, not counted as an attempt: ${checked.message}`;
+  if (checked.report.ok) return checked.kind === "sql" ? "Fixed: both data sets match the reference." : "Fixed: visible and hidden tests pass.";
+  const failed = checked.report.checks.filter((c) => !c.ok).map((c) => c.label).join("; ");
+  return `Not fixed yet. ${checked.kind === "py" ? checked.message : `Failed: ${failed}.`}`;
 }
 
 function PyOutput({ run }: { run: PyRun }) {

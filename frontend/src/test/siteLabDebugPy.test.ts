@@ -22,6 +22,7 @@ import { datasetCsvName } from "../site/lib/pyDatasets";
 import { friendlyPyError } from "../site/lib/pyErrors";
 import { validateWorkspaceFiles } from "../site/lib/virtualFs";
 import { TOPICS } from "../site/lib/learning/topics";
+import { guardTests } from "../site/components/lab6/debug/pyHarnessGuard";
 
 const venvPython = path.resolve(__dirname, "../../../.venv-daily/bin/python");
 const PYTHON = process.env.DAILY_PYTHON ?? (existsSync(venvPython) ? venvPython : "python3");
@@ -60,6 +61,11 @@ const runner = (cwd: string) => async (code: string, tests?: string) => {
   if (r.status === 0) return { ok: true, stdout, ms: 1 };
   if (r.error || r.signal) return { ok: false, stdout, phase: "timeout", error: `Timed out (${r.error?.message ?? r.signal})`, ms: 1 };
   return { ok: false, stdout, phase: reached ? "tests" : "code", error: friendlyPyError(r.stderr ?? "").split("\n").slice(-16).join("\n").trim(), ms: 1 };
+};
+/** What the debugging page runs (DebugWorkbench): the same run, with the harness wrapped by guardTests (components/lab6/debug/pyHarnessGuard.ts). */
+const guardedRunner = (cwd: string) => {
+  const run = runner(cwd);
+  return (code: string, tests?: string) => run(code, tests === undefined ? undefined : guardTests(tests));
 };
 /** Plain run (no tests): stdout plus stderr, for the symptom probes. */
 const rawRun = (cwd: string, code: string) => {
@@ -260,8 +266,235 @@ const LEAK_TOKENS: Record<string, string[]> = {
   "py-vat-float-rounding": ["ROUND_HALF_UP", "quantize", "Decimal("],
   "py-sort-cost-as-text": ["Decimal(", "float(", "-Decimal"],
   "py-implicit-merge-keys": ["on=", "suffixes"],
-  "py-swallowed-load-errors": ["InvalidOperation", "from None"],
+  "py-swallowed-load-errors": ["InvalidOperation", "from None", "is_finite", "isfinite"],
 };
+
+/**
+ * Review fixes (PHASE6_REVIEW.md I4). Wrong fixes that passed visible + hidden before the review; each must now fail (the reference
+ * passes in the same test). The hidden tests compare results only (values, the caller's list), never code text.
+ */
+const WRONG_FIXES: Record<string, { label: string; code: string }[]> = {
+  "py-mutable-default-problems": [
+    { label: "problems = problems or [] (drops a caller's empty list)", code: String.raw`def validate_row(row, problems=None):
+    problems = problems or []
+    if not row.get("customer_id"):
+        problems.append(f"row {row['id']}: missing customer_id")
+    if row.get("amount", 0) <= 0:
+        problems.append(f"row {row['id']}: amount must be positive")
+    return problems
+` },
+    { label: "copy of the caller's list (not extended)", code: String.raw`def validate_row(row, problems=()):
+    problems = list(problems)
+    if not row.get("customer_id"):
+        problems.append(f"row {row['id']}: missing customer_id")
+    if row.get("amount", 0) <= 0:
+        problems.append(f"row {row['id']}: amount must be positive")
+    return problems
+` },
+  ],
+  "py-csv-text-amounts": [
+    { label: "float sum rounded to cents", code: String.raw`import csv
+from decimal import Decimal
+
+
+def gross_revenue(path="sales_order_items.csv"):
+    total = 0.0
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            total += float(row["quantity"]) * float(row["unit_price"])
+    return Decimal(str(round(total, 2)))
+` },
+    { label: "Decimal of a float product, quantized", code: String.raw`import csv
+from decimal import Decimal
+
+
+def gross_revenue(path="sales_order_items.csv"):
+    total = Decimal("0")
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            total += Decimal(int(row["quantity"]) * float(row["unit_price"]))
+    return total.quantize(Decimal("0.01"))
+` },
+  ],
+  "py-vat-float-rounding": [
+    { label: "float product rounded to 10 places, then quantized half up", code: String.raw`from decimal import Decimal, ROUND_HALF_UP
+
+
+def vat_lines(amounts, rate="0.05"):
+    return [str(Decimal(repr(round(float(a) * float(rate), 10))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)) for a in amounts]
+` },
+    { label: "str() of the float product, quantized half up", code: String.raw`from decimal import Decimal, ROUND_HALF_UP
+
+
+def vat_lines(amounts, rate="0.05"):
+    return [str(Decimal(str(float(a) * float(rate))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)) for a in amounts]
+` },
+    { label: "signed epsilon before round()", code: String.raw`import math
+
+
+def vat_lines(amounts, rate="0.05"):
+    out = []
+    for a in amounts:
+        v = float(a) * float(rate)
+        out.append(f"{round(v + math.copysign(1e-9, v), 2):.2f}")
+    return out
+` },
+  ],
+  "py-swallowed-load-errors": [
+    { label: "the reference before the review (NaN raises InvalidOperation, Infinity loads)", code: String.raw`from decimal import Decimal, InvalidOperation
+
+
+def load_amounts(rows):
+    loaded = []
+    for row in rows:
+        try:
+            amount = Decimal(row["amount"])
+        except InvalidOperation:
+            raise ValueError(f"row {row['id']}: amount {row['amount']!r} is not a number") from None
+        if amount < 0:
+            raise ValueError(f"row {row['id']}: negative amount {row['amount']}")
+        loaded.append(amount)
+    return loaded
+` },
+    { label: "broad except turned into ValueError around the conversion only", code: String.raw`from decimal import Decimal
+
+
+def load_amounts(rows):
+    loaded = []
+    for row in rows:
+        try:
+            amount = Decimal(row["amount"])
+        except Exception:
+            raise ValueError(f"row {row['id']}: bad amount")
+        if amount < 0:
+            raise ValueError(f"row {row['id']}: negative amount {row['amount']}")
+        loaded.append(amount)
+    return loaded
+` },
+  ],
+};
+
+/** Other correct fixes that must pass visible + hidden (review I4: a gap-filled monthly trend failed the visible test). */
+const ALT_FIXES: Record<string, { label: string; code: string }[]> = {
+  "py-month-without-year": [
+    { label: "every month from the first to the last hire, gaps filled with 0", code: String.raw`import pandas as pd
+
+
+def monthly_hires(path="hr_employees.csv"):
+    df = pd.read_csv(path, parse_dates=["hire_date"])
+    s = df.groupby(df["hire_date"].dt.to_period("M")).size()
+    s = s.reindex(pd.period_range(s.index.min(), s.index.max(), freq="M"), fill_value=0)
+    s.index = s.index.strftime("%Y-%m")
+    return s
+` },
+    { label: "monthly periods as the index", code: String.raw`import pandas as pd
+
+
+def monthly_hires(path="hr_employees.csv"):
+    df = pd.read_csv(path, parse_dates=["hire_date"])
+    return df.groupby(df["hire_date"].dt.to_period("M")).size()
+` },
+  ],
+};
+
+/**
+ * Data statements in a brief, symptom, root cause or hint (review I5 and the sweep of all 15), each checked by Python run on the
+ * challenge's dataset files. The text must appear verbatim in the field; the code must exit 0.
+ */
+const CLAIMS: { id: string; field: "brief" | "symptom" | "rootCause"; text: string; code: string }[] = [
+  {
+    id: "py-month-without-year", field: "brief", text: "even its lowest point is higher than any single month's hiring has ever been",
+    code: String.raw`import pandas as pd
+df = pd.read_csv("hr_employees.csv", parse_dates=["hire_date"])
+assert df.groupby(df["hire_date"].dt.month).size().min() > df.groupby(df["hire_date"].dt.strftime("%Y-%m")).size().max()
+`,
+  },
+  {
+    id: "py-month-without-year", field: "symptom", text: "(54 hires). Even the lowest bar, month 3 with 23 hires, is above the busiest real month, 2017-01 with 22.",
+    code: String.raw`import pandas as pd
+df = pd.read_csv("hr_employees.csv", parse_dates=["hire_date"])
+by_month = df.groupby(df["hire_date"].dt.month).size()
+real = df.groupby(df["hire_date"].dt.strftime("%Y-%m")).size()
+assert (by_month[1], by_month.idxmin(), by_month.min()) == (54, 3, 23), by_month.to_dict()
+assert (real.idxmax(), real.max()) == ("2017-01", 22)
+assert by_month.idxmax() == 1 and sorted(df["hire_date"].dt.year.unique().tolist()) == list(range(2017, 2026))
+`,
+  },
+  {
+    id: "py-nan-equality-active", field: "rootCause", text: "in this file the two columns are empty on the same rows",
+    code: String.raw`import pandas as pd
+df = pd.read_csv("hr_employees.csv")
+assert (df["termination_date"].isna() != df["termination_reason"].isna()).sum() == 0
+`,
+  },
+  {
+    id: "py-merge-split-payments", field: "rootCause", text: "part paid by gift card and the rest by card, or the same amount captured twice",
+    code: String.raw`import pandas as pd
+p = pd.read_csv("ecommerce_payments.csv")
+o = pd.read_csv("ecommerce_orders.csv").set_index("order_id")
+c = p[p["status"] == "captured"]
+multi = c[c["order_id"].duplicated(keep=False)].groupby("order_id")
+split = [k for k, g in multi if sorted(g["method"]) == ["card", "gift_card"] and round(g["amount"].sum(), 2) == round(o.loc[k, "total"], 2)]
+twice = [k for k, g in multi if g["amount"].nunique() == 1]
+assert split and twice, (len(split), len(twice))
+`,
+  },
+  {
+    id: "py-sort-cost-as-text", field: "brief", text: "several products cost more than 100",
+    code: String.raw`import csv
+from decimal import Decimal
+costs = sorted((Decimal(r["unit_cost"]) for r in csv.DictReader(open("inventory_products.csv", newline=""))), reverse=True)
+assert sum(1 for c in costs if c > 100) >= 3
+assert [str(c) for c in costs[:3]] == ["118.25", "115.40", "108.95"]
+`,
+  },
+  {
+    id: "py-implicit-merge-keys", field: "rootCause", text: "Products and suppliers share `supplier_id` but also `name`",
+    code: String.raw`import pandas as pd
+assert sorted(set(pd.read_csv("inventory_products.csv").columns) & set(pd.read_csv("inventory_suppliers.csv").columns)) == ["name", "supplier_id"]
+`,
+  },
+  {
+    id: "py-nan-fillna-average", field: "brief", text: "The survey tool says the averages are about 3.5",
+    code: String.raw`import pandas as pd
+m = pd.read_csv("customer_support_tickets.csv").groupby("priority")["satisfaction_score"].mean()
+assert m.between(3.3, 3.7).all(), m.to_dict()
+`,
+  },
+  {
+    id: "py-series-and-filter", field: "rootCause", text: "so undelivered shipments drop out on their own",
+    code: String.raw`import pandas as pd
+df = pd.read_csv("logistics_shipments.csv", parse_dates=["promised_date", "delivered_date"])
+assert ((df["service_level"] == "Express") & df["delivered_date"].isna()).sum() > 0
+`,
+  },
+  {
+    id: "py-vat-float-rounding", field: "rootCause", text: "0.70 * 0.05 is stored as 0.034999999999999996",
+    code: String.raw`assert repr(float("0.70") * float("0.05")) == "0.034999999999999996"
+assert round(0.125, 2) == 0.12
+`,
+  },
+  {
+    id: "py-vat-float-rounding", field: "rootCause", text: "on large amounts the float error already reaches the cents",
+    code: String.raw`from decimal import Decimal, ROUND_HALF_UP
+exact = (Decimal("1234567890.10") * Decimal("0.05")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+via_float = Decimal(repr(round(1234567890.10 * 0.05, 10))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+assert (str(exact), str(via_float)) == ("61728394.51", "61728394.50")
+`,
+  },
+  {
+    id: "py-swallowed-load-errors", field: "rootCause", text: "Decimal() also accepts the special values \"NaN\" and \"Infinity\" without an error",
+    code: String.raw`from decimal import Decimal, InvalidOperation
+assert Decimal("NaN").is_nan() and Decimal("Infinity").is_infinite()
+try:
+    Decimal("NaN") < 0
+except InvalidOperation:
+    pass
+else:
+    raise AssertionError("NaN < 0 did not raise InvalidOperation")
+`,
+  },
+];
 
 /**
  * Challenges whose broken failure text does not classify to the declared category, with the reason. Empty: every broken run's
@@ -365,7 +598,7 @@ describe.skipIf(!hasPandas)(`Python debugging challenges executed in CPython${SK
     const dir = mkdtempSync(path.join(os.tmpdir(), "df-debugpy-"));
     try {
       for (const [name, csv] of Object.entries(vfsFiles(spec(d).datasets))) writeFileSync(path.join(dir, name), csv);
-      const run = runner(dir);
+      const run = guardedRunner(dir);
       const task = taskOf(d);
       const check = pyTestCheck(DEBUG_REF(d.id));
 
@@ -397,4 +630,67 @@ describe.skipIf(!hasPandas)(`Python debugging challenges executed in CPython${SK
       rmSync(dir, { recursive: true, force: true });
     }
   }, 240_000);
+
+  /** A temp dir holding the challenge's dataset CSVs, as the page writes them. */
+  const withFiles = async <T,>(d: DebugChallengeDoc, fn: (dir: string) => Promise<T> | T): Promise<T> => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "df-debugpy-"));
+    try {
+      for (const [name, csv] of Object.entries(vfsFiles(spec(d).datasets))) writeFileSync(path.join(dir, name), csv);
+      return await fn(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  const wrong = Object.entries(WRONG_FIXES).flatMap(([id, list]) => list.map((w) => [id, w.label, w.code] as const));
+  it.each(wrong)("%s: wrong fix \"%s\" fails, while the reference passes", async (id, _label, code) => {
+    const d = byId.get(id)!;
+    await withFiles(d, async (dir) => {
+      const run = guardedRunner(dir);
+      expect((await runPythonTask(taskOf(d), d.fixed, run, { count: true })).ok).toBe(true);
+      const r = await runPythonTask(taskOf(d), code, run, { count: true });
+      expect(r.phase).toBeUndefined();
+      expect(r.ok, `${id}: ${r.message}`).toBe(false);
+    });
+  }, 240_000);
+
+  const alts = Object.entries(ALT_FIXES).flatMap(([id, list]) => list.map((a) => [id, a.label, a.code] as const));
+  it.each(alts)("%s: another correct fix, \"%s\", passes visible + hidden", async (id, _label, code) => {
+    const d = byId.get(id)!;
+    await withFiles(d, async (dir) => {
+      const r = await runPythonTask(taskOf(d), code, guardedRunner(dir), { count: true });
+      expect(r, `${id}: ${r.message} ${r.output ?? ""}`).toMatchObject({ ok: true, message: "All visible and hidden tests passed." });
+    });
+  }, 240_000);
+
+  it.each(CLAIMS.map((c) => [c.id, c.field, c.text, c] as const))("%s: claim in the %s holds on the data: %s", async (id, field, text, c) => {
+    const d = byId.get(id)!;
+    expect(d[field]).toContain(text);
+    await withFiles(d, (dir) => {
+      const r = spawnSync(PYTHON, ["-I", "-c", c.code], { cwd: dir, encoding: "utf8", timeout: 90_000 });
+      expect(r.status, `${id} claim check: ${r.stderr}`).toBe(0);
+    });
+  }, 240_000);
+
+  it("the guard (pyHarnessGuard.ts) stops a module-level `exec` from passing every test, and keeps a learner's own `compile` helper working", async () => {
+    const d = byId.get("py-daily-change-index")!;
+    await withFiles(d, async (dir) => {
+      // Without the guard the counting harness calls the learner's no-op exec: the broken code "passes" (the hole the review found).
+      const shadow = `${d.broken}\nexec = lambda *a, **k: None\n`;
+      expect((await runPythonTask(taskOf(d), shadow, runner(dir), { count: true })).ok).toBe(true);
+      const guarded = await runPythonTask(taskOf(d), shadow, guardedRunner(dir), { count: true });
+      expect(guarded.ok).toBe(false);
+      expect(guarded.counts?.visible.passed).toBeLessThan(guarded.counts?.visible.total ?? 0);
+      // A correct fix that happens to define a helper called compile: the unguarded harness calls it and fails; guarded, it passes.
+      const helper = `def compile(totals):\n    return [b - a for a, b in zip(totals, totals[1:])]\n\n\ndef daily_changes(totals):\n    return compile(totals)\n`;
+      expect((await runPythonTask(taskOf(d), helper, runner(dir), { count: true })).ok).toBe(false);
+      expect(await runPythonTask(taskOf(d), helper, guardedRunner(dir), { count: true })).toMatchObject({ ok: true, message: "All visible and hidden tests passed." });
+    });
+  }, 240_000);
+});
+
+describe("CLAIMS / WRONG_FIXES / ALT_FIXES name real challenges", () => {
+  it("every id exists", () => {
+    for (const id of [...Object.keys(WRONG_FIXES), ...Object.keys(ALT_FIXES), ...CLAIMS.map((c) => c.id)]) expect(byId.has(id), id).toBe(true);
+  });
 });

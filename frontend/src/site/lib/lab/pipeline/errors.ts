@@ -37,5 +37,13 @@ export function errorHelpTarget(result: StageResult, transformLang: "sql" | "pyt
   return { engine, message: result.error.message, ...(result.error.kind ? { kind: result.error.kind } : {}) };
 }
 
-/** The results that may be recorded as attempts: a stage the learner cancelled is not one. */
-export const recordableResults = (results: StageResult[]): StageResult[] => results.filter((r) => r.error?.kind !== "cancelled");
+/**
+ * The stages whose code the learner writes: the only graded pipeline items (`pipe:<id>#transform`, `pipe:<id>#analyse` in
+ * content/lab/items.json). Extract, Validate and Load run trusted code only, so they carry no learner signal and are never
+ * recorded (each run would otherwise spend up to 3 more of the EVENT_CAP slots).
+ */
+export const LEARNER_STAGES: readonly StageId[] = ["transform", "analyse"];
+
+/** The results that may be recorded as attempts: learner-written stages only, and not a stage the learner cancelled. */
+export const recordableResults = (results: StageResult[]): StageResult[] =>
+  results.filter((r) => LEARNER_STAGES.includes(r.stage) && r.error?.kind !== "cancelled");

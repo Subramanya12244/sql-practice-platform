@@ -41,7 +41,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: GROUP BY status with COUNT(*) and SUM(amount), ORDER BY status."
+          "text": "Shape: one grouping key with two aggregates beside it (how many rows, how much money), sorted by the key."
         }
       ],
       "explanation": "A simple profile shows that only 'captured' rows move money: 'failed' attempts and 'voided' authorisations must be left out of any charge or refund calculation.",
@@ -75,7 +75,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: WHERE on the captured status, GROUP BY order, HAVING on the count, ORDER BY order."
+          "text": "Shape: a row filter before grouping, a group filter after it (HAVING), and the count and the sum per order beside it."
         }
       ],
       "explanation": "WHERE status = 'captured' removes failed retries and voids before grouping, and HAVING COUNT(*) > 1 keeps orders with two or more successful captures. This list still contains legitimate split payments (gift card plus card with different amounts), so it over-states the problem; the next task narrows it.",
@@ -98,6 +98,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a capture plus a voided authorisation of the same amount (357), a triple capture across two days (358),\n-- both halves of a split payment captured twice (359), a cancelled order captured twice (360), a partial capture (361).\nINSERT INTO orders (order_id, user_id, cart_id, order_date, item_count, subtotal, discount, shipping, total, coupon_code, status) VALUES\n  (357, 11, 1, DATE '2025-06-01', 1, 49.90, 0.00, 0.00, 49.90, NULL, 'delivered'),\n  (358, 12, 1, DATE '2025-06-02', 2, 30.00, 0.00, 0.00, 30.00, NULL, 'delivered'),\n  (359, 13, 1, DATE '2025-06-03', 3, 55.50, 0.00, 0.00, 55.50, NULL, 'delivered'),\n  (360, 14, 1, DATE '2025-06-04', 1, 25.00, 0.00, 0.00, 25.00, NULL, 'cancelled'),\n  (361, 15, 1, DATE '2025-06-05', 2, 60.00, 0.00, 0.00, 60.00, NULL, 'shipped');\nINSERT INTO payments (payment_id, order_id, paid_date, method, amount, status, provider_ref) VALUES\n  (413, 357, DATE '2025-06-01', 'card', 49.90, 'captured', 'PX-B0UND001'),\n  (414, 357, DATE '2025-06-01', 'card', 49.90, 'voided', 'PX-B0UND002'),\n  (415, 358, DATE '2025-06-02', 'wallet', 30.00, 'captured', 'PX-B0UND003'),\n  (416, 358, DATE '2025-06-02', 'wallet', 30.00, 'captured', 'PX-B0UND004'),\n  (417, 358, DATE '2025-06-03', 'wallet', 30.00, 'captured', 'PX-B0UND005'),\n  (418, 359, DATE '2025-06-03', 'gift_card', 20.00, 'captured', 'PX-B0UND006'),\n  (419, 359, DATE '2025-06-03', 'gift_card', 20.00, 'captured', 'PX-B0UND007'),\n  (420, 359, DATE '2025-06-03', 'card', 35.50, 'captured', 'PX-B0UND008'),\n  (421, 359, DATE '2025-06-03', 'card', 35.50, 'captured', 'PX-B0UND009'),\n  (422, 360, DATE '2025-06-04', 'card', 25.00, 'captured', 'PX-B0UND010'),\n  (423, 360, DATE '2025-06-04', 'card', 25.00, 'captured', 'PX-B0UND011'),\n  (424, 361, DATE '2025-06-05', 'bank_transfer', 45.00, 'captured', 'PX-B0UND012');",
       "hints": [
         {
           "stage": 1,
@@ -109,7 +110,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: WHERE captured, GROUP BY order and amount, HAVING more than one row, then the count and (count − 1) × amount, ORDER BY order."
+          "text": "Shape: a status filter, a two-column group key, a HAVING on the group size, and an over-charge that leaves out the first, legitimate capture."
         }
       ],
       "explanation": "Grouping by (order_id, amount) puts two captures of the same amount in one group, while a split payment's two different amounts land in separate groups and fail HAVING COUNT(*) > 1. Only captured rows are considered, so a failed attempt followed by a successful retry of the same amount is not a duplicate. The first capture is legitimate, so the overcharge is (times − 1) × amount.",
@@ -126,6 +127,7 @@
         "ordered": false,
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a capture plus a voided authorisation of the same amount (357), a triple capture across two days (358),\n-- both halves of a split payment captured twice (359), a cancelled order captured twice (360), a partial capture (361).\nINSERT INTO orders (order_id, user_id, cart_id, order_date, item_count, subtotal, discount, shipping, total, coupon_code, status) VALUES\n  (357, 11, 1, DATE '2025-06-01', 1, 49.90, 0.00, 0.00, 49.90, NULL, 'delivered'),\n  (358, 12, 1, DATE '2025-06-02', 2, 30.00, 0.00, 0.00, 30.00, NULL, 'delivered'),\n  (359, 13, 1, DATE '2025-06-03', 3, 55.50, 0.00, 0.00, 55.50, NULL, 'delivered'),\n  (360, 14, 1, DATE '2025-06-04', 1, 25.00, 0.00, 0.00, 25.00, NULL, 'cancelled'),\n  (361, 15, 1, DATE '2025-06-05', 2, 60.00, 0.00, 0.00, 60.00, NULL, 'shipped');\nINSERT INTO payments (payment_id, order_id, paid_date, method, amount, status, provider_ref) VALUES\n  (413, 357, DATE '2025-06-01', 'card', 49.90, 'captured', 'PX-B0UND001'),\n  (414, 357, DATE '2025-06-01', 'card', 49.90, 'voided', 'PX-B0UND002'),\n  (415, 358, DATE '2025-06-02', 'wallet', 30.00, 'captured', 'PX-B0UND003'),\n  (416, 358, DATE '2025-06-02', 'wallet', 30.00, 'captured', 'PX-B0UND004'),\n  (417, 358, DATE '2025-06-03', 'wallet', 30.00, 'captured', 'PX-B0UND005'),\n  (418, 359, DATE '2025-06-03', 'gift_card', 20.00, 'captured', 'PX-B0UND006'),\n  (419, 359, DATE '2025-06-03', 'gift_card', 20.00, 'captured', 'PX-B0UND007'),\n  (420, 359, DATE '2025-06-03', 'card', 35.50, 'captured', 'PX-B0UND008'),\n  (421, 359, DATE '2025-06-03', 'card', 35.50, 'captured', 'PX-B0UND009'),\n  (422, 360, DATE '2025-06-04', 'card', 25.00, 'captured', 'PX-B0UND010'),\n  (423, 360, DATE '2025-06-04', 'card', 25.00, 'captured', 'PX-B0UND011'),\n  (424, 361, DATE '2025-06-05', 'bank_transfer', 45.00, 'captured', 'PX-B0UND012');",
       "hints": [
         {
           "stage": 1,
@@ -160,6 +162,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a capture plus a voided authorisation of the same amount (357), a triple capture across two days (358),\n-- both halves of a split payment captured twice (359), a cancelled order captured twice (360), a partial capture (361).\nINSERT INTO orders (order_id, user_id, cart_id, order_date, item_count, subtotal, discount, shipping, total, coupon_code, status) VALUES\n  (357, 11, 1, DATE '2025-06-01', 1, 49.90, 0.00, 0.00, 49.90, NULL, 'delivered'),\n  (358, 12, 1, DATE '2025-06-02', 2, 30.00, 0.00, 0.00, 30.00, NULL, 'delivered'),\n  (359, 13, 1, DATE '2025-06-03', 3, 55.50, 0.00, 0.00, 55.50, NULL, 'delivered'),\n  (360, 14, 1, DATE '2025-06-04', 1, 25.00, 0.00, 0.00, 25.00, NULL, 'cancelled'),\n  (361, 15, 1, DATE '2025-06-05', 2, 60.00, 0.00, 0.00, 60.00, NULL, 'shipped');\nINSERT INTO payments (payment_id, order_id, paid_date, method, amount, status, provider_ref) VALUES\n  (413, 357, DATE '2025-06-01', 'card', 49.90, 'captured', 'PX-B0UND001'),\n  (414, 357, DATE '2025-06-01', 'card', 49.90, 'voided', 'PX-B0UND002'),\n  (415, 358, DATE '2025-06-02', 'wallet', 30.00, 'captured', 'PX-B0UND003'),\n  (416, 358, DATE '2025-06-02', 'wallet', 30.00, 'captured', 'PX-B0UND004'),\n  (417, 358, DATE '2025-06-03', 'wallet', 30.00, 'captured', 'PX-B0UND005'),\n  (418, 359, DATE '2025-06-03', 'gift_card', 20.00, 'captured', 'PX-B0UND006'),\n  (419, 359, DATE '2025-06-03', 'gift_card', 20.00, 'captured', 'PX-B0UND007'),\n  (420, 359, DATE '2025-06-03', 'card', 35.50, 'captured', 'PX-B0UND008'),\n  (421, 359, DATE '2025-06-03', 'card', 35.50, 'captured', 'PX-B0UND009'),\n  (422, 360, DATE '2025-06-04', 'card', 25.00, 'captured', 'PX-B0UND010'),\n  (423, 360, DATE '2025-06-04', 'card', 25.00, 'captured', 'PX-B0UND011'),\n  (424, 361, DATE '2025-06-05', 'bank_transfer', 45.00, 'captured', 'PX-B0UND012');",
       "hints": [
         {
           "stage": 1,
@@ -171,7 +174,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: orders JOIN payments with the captured condition in the ON clause; WHERE the order is not cancelled; GROUP BY order key and total; HAVING the payment sum <> the total; select the difference as captured minus total."
+          "text": "Shape: each live order joined to its captured payments only (that condition can sit in the join), grouped per order, with a HAVING that keeps the orders whose payment sum and total disagree."
         }
       ],
       "explanation": "The captured condition sits in the join, so failed and voided rows never reach the SUM. For a correct order the captured sum equals the total, including split payments whose two parts add up to it. HAVING keeps only the orders where they differ, and here every difference is exactly the duplicated amount: the same double charges found by grouping on order and amount, which confirms the diagnosis from a second direction.",

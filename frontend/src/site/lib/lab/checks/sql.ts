@@ -9,9 +9,11 @@
  * runSqlDebugCheck runs a debugging challenge: the learner's SQL against the reference fix on the primary data and again on
  * the regression variant (regressionSql applied first). Each run goes through an SqlExec, which must run its setup and query
  * in one transaction that is always rolled back (sqlExecFor wraps the existing sqlRunner.runRaw, which does exactly that).
+ * runSqlCaseCheck (added 2026-12-06) grades a case-study task the same way: on the dataset and, when the task has probeSql, again
+ * after the probe's boundary rows are inserted.
  * Comparisons are of results only, never of SQL text.
  */
-import type { Cell, DebugChallengeDoc, ResultCompareSpec, SqlCheckSpec, ValidationCheck, ValidationReport, Validator, ValidatorFixtures } from "../contract";
+import type { CaseTask, Cell, DebugChallengeDoc, ResultCompareSpec, SqlCheckSpec, ValidationCheck, ValidationReport, Validator, ValidatorFixtures } from "../contract";
 import { compareResults, rowDiff } from "../../resultCompare";
 import { runRaw, type SqlDb } from "../../sqlRunner";
 
@@ -124,9 +126,15 @@ export interface SqlDebugReport extends ValidationReport {
 
 const isSqlCheck = (c: DebugChallengeDoc["check"]): c is SqlCheckSpec => typeof (c as SqlCheckSpec).regressionSql === "string";
 
+const PHASE_LABEL: Record<DebugPhase | CasePhase, string> = {
+  primary: "Result on the dataset",
+  regression: "Result on the regression data",
+  probe: "Result with the boundary rows added",
+};
+
 /** Result of one phase as a single check, carrying the first failing detail (expected, actual, samples). */
-function phaseCheck(phase: DebugPhase, detail: ValidationReport | null, error: string | undefined, expectedRows: number): ValidationCheck {
-  const label = phase === "primary" ? "Result on the dataset" : "Result on the regression data";
+function phaseCheck(phase: DebugPhase | CasePhase, detail: ValidationReport | null, error: string | undefined, expectedRows: number): ValidationCheck {
+  const label = PHASE_LABEL[phase];
   if (error !== undefined) return { id: phase, ok: false, label, expected: `${plural(expectedRows, "row")} equal to the reference`, actual: `SQL error: ${error}` };
   const bad = detail!.checks.find((c) => !c.ok);
   if (!bad) return { id: phase, ok: true, label, expected: `${plural(expectedRows, "row")} equal to the reference`, actual: "matches" };
@@ -156,6 +164,60 @@ export async function runSqlDebugCheck(doc: DebugChallengeDoc, learnerSql: strin
     checks.push(phaseCheck(phase, details[phase], errors[phase], expected.rows.length));
   }
   return { ...report(`debug:${doc.id}`, checks), details, errors };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Case-study tasks: the dataset, then the optional boundary rows (CaseTask.probeSql).
+// ---------------------------------------------------------------------------------------------
+
+export type CasePhase = "primary" | "probe";
+
+export interface SqlCaseReport extends ValidationReport {
+  /** The detailed sqlResultCheck report per phase; null when the phase did not run or the learner's SQL raised an error. */
+  details: Record<CasePhase, ValidationReport | null>;
+  /** The learner's error message per phase, when the SQL raised one. */
+  errors: Partial<Record<CasePhase, string>>;
+  /** The learner's result per phase that ran without an error (the primary rows fill the case finding). */
+  results: Partial<Record<CasePhase, SqlResult>>;
+}
+
+/**
+ * Check a learner's query for a case-study task: compared with `task.reference` on the dataset and, when the task has a
+ * `probeSql`, again after the probe inserted its boundary rows. Each run goes through the same SqlExec as runSqlDebugCheck (the
+ * probe is the setup, so both run in one rolled-back transaction) and is compared by sqlResultCheck. The report has one check
+ * per phase and passes only when every phase passes. When the learner's SQL raises an error on the dataset the probe phase is
+ * not run (it would only repeat the error, and a timeout has reset the engine). `expected` caches the reference results per
+ * phase across checks. The reference failing is a content bug and throws.
+ */
+export async function runSqlCaseCheck(
+  ref: string,
+  task: Pick<CaseTask, "reference" | "compare" | "probeSql">,
+  learnerSql: string,
+  exec: SqlExec,
+  expected: Partial<Record<CasePhase, SqlResult>> = {},
+): Promise<SqlCaseReport> {
+  const details: SqlCaseReport["details"] = { primary: null, probe: null };
+  const errors: SqlCaseReport["errors"] = {};
+  const results: SqlCaseReport["results"] = {};
+  const checks: ValidationCheck[] = [];
+  const phases: CasePhase[] = task.probeSql ? ["primary", "probe"] : ["primary"];
+  for (const phase of phases) {
+    if (phase === "probe" && errors.primary !== undefined) {
+      checks.push({ id: phase, ok: false, label: PHASE_LABEL[phase], expected: "rows equal to the reference", actual: "not run: the query failed on the dataset" });
+      continue;
+    }
+    const setup = phase === "probe" ? task.probeSql : undefined;
+    const exp = (expected[phase] ??= await exec(task.reference, setup));
+    try {
+      const actual = await exec(learnerSql, setup);
+      results[phase] = actual;
+      details[phase] = sqlResultCheck(`${ref}#${phase}`, task.compare, exp).check(actual);
+    } catch (err) {
+      errors[phase] = err instanceof Error ? err.message : String(err);
+    }
+    checks.push(phaseCheck(phase, details[phase], errors[phase], exp.rows.length));
+  }
+  return { ...report(ref, checks), details, errors, results };
 }
 
 // ---------------------------------------------------------------------------------------------

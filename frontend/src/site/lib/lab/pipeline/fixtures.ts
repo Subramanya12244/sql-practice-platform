@@ -62,13 +62,25 @@ const validate: ValidatorFixtures<ValidateOutput> = {
   ],
 };
 
-const tr = (columns: string[], rows: TransformOutput["rows"], inputRows = 3): TransformOutput => ({ lang: "sql", columns, rows, inputRows, validated: okValidated });
+const tr = (columns: string[], rows: TransformOutput["rows"], inputRows = 20): TransformOutput => ({ lang: "sql", columns, rows, inputRows, validated: okValidated });
+// The 20 accepted rows of okValidated, repaired and typed as SQL returns them ("12,50" becomes 12.50).
+const repaired = (): TransformOutput["rows"] => okValidated.accepted.rows.map((r) => [Number(r[0]), Number(r[1]), String(r[2]), "12.50"]);
 const transform: ValidatorFixtures<TransformOutput> = {
-  pass: [tr(names, [[1, 1, "2025-01-01", "12.50"]]), tr(["ID", "Parent_Id", "DAY", "amount"], [[1, 1, "2025-01-01", "12.50"]])],
+  pass: [
+    tr(names, repaired()),
+    // Names compared case-insensitively, rows in any order, money as a pandas float.
+    tr(["ID", "Parent_Id", "DAY", "amount"], repaired().reverse().map((r) => [r[0], r[1], r[2], 12.5])),
+  ],
   fail: [
-    { value: tr(["id", "parent", "day", "amount"], [[1, 1, "2025-01-01", "12.50"]]), failing: "columns" },
-    { value: tr(names, []), failing: "min-rows" },
-    { value: tr(names, [[1, 1, "2025-01-01", "1.00"], [2, 1, "2025-01-01", "1.00"]], 1), failing: "max-rows" },
+    { value: tr(["id", "parent", "day", "amount"], repaired()), failing: "columns" },
+    // The untouched starter: every value still raw text, decimal commas included.
+    { value: tr(names, okValidated.accepted.rows.map((r) => [...r])), failing: "rows" },
+    // LIMIT 1, and no rows at all.
+    { value: tr(names, repaired().slice(0, 1)), failing: "row-count" },
+    { value: tr(names, []), failing: "row-count" },
+    // A changed value, and an invented row.
+    { value: tr(names, repaired().map((r, i) => (i === 3 ? [r[0], r[1], r[2], "1250.00"] : r))), failing: "rows" },
+    { value: tr(names, [...repaired(), [21, 1, "2025-01-01", "12.50"]]), failing: "row-count" },
   ],
 };
 
@@ -114,7 +126,7 @@ const analyse: ValidatorFixtures<AnalyseOutput> = {
 export const PIPELINE_FIXTURES: { validator: Validator<any>; fixtures: ValidatorFixtures<any> }[] = [
   { validator: extractGate(FIXTURE_SCENARIO), fixtures: extract },
   { validator: validateGate(FIXTURE_LOADED), fixtures: validate },
-  { validator: transformGate(FIXTURE_SCENARIO), fixtures: transform },
+  { validator: transformGate(FIXTURE_LOADED), fixtures: transform },
   { validator: loadGate(FIXTURE_SCENARIO), fixtures: load },
   { validator: analyseGate(FIXTURE_SCENARIO), fixtures: analyse },
 ];

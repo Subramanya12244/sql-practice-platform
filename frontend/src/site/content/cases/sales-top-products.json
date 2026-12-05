@@ -33,6 +33,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: an order that is neither completed nor cancelled (status 'pending'), with lines.\nINSERT INTO orders (order_id, customer_id, order_date, status) VALUES\n  (801, 1, DATE '2025-12-30', 'pending');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES\n  (2028, 801, 7, 40, 39.90, 0),\n  (2029, 801, 9, 50, 32.00, 10);",
       "hints": [
         {
           "stage": 1,
@@ -44,7 +45,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: FROM order_items, JOIN orders and products on their keys, filter on the order status, GROUP BY the category, SUM the discounted line amount and round it, then sort by that total, largest first."
+          "text": "Shape: lines joined to their order and their product, a status filter, one group per category, and the rounded sum of the discounted line amounts, largest first."
         }
       ],
       "explanation": "Each order line is joined to its order (for the status) and its product (for the category). The WHERE clause drops cancelled orders before grouping, so their lines never reach the SUM. The discount is applied per line as (100 − discount_pct) / 100 before summing, and ROUND(…, 2) formats the total. ORDER BY revenue DESC puts the biggest category first.",
@@ -67,6 +68,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: an order that is neither completed nor cancelled (status 'pending'), with lines.\nINSERT INTO orders (order_id, customer_id, order_date, status) VALUES\n  (801, 1, DATE '2025-12-30', 'pending');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES\n  (2028, 801, 7, 40, 39.90, 0),\n  (2029, 801, 9, 50, 32.00, 10);",
       "hints": [
         {
           "stage": 1,
@@ -105,6 +107,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: an order that is neither completed nor cancelled (status 'pending'), with lines.\nINSERT INTO orders (order_id, customer_id, order_date, status) VALUES\n  (801, 1, DATE '2025-12-30', 'pending');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES\n  (2028, 801, 7, 40, 39.90, 0),\n  (2029, 801, 9, 50, 32.00, 10);\n-- A re-listed product that shares its name with product 10 in the same category (a different product_id).\nINSERT INTO products (product_id, name, category, list_price) VALUES\n  (19, 'Desk Lamp', 'Electronics', 28.90);\nINSERT INTO orders (order_id, customer_id, order_date, status) VALUES\n  (802, 2, DATE '2025-11-18', 'completed');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES\n  (2030, 802, 19, 2, 28.90, 0);",
       "hints": [
         {
           "stage": 1,
@@ -139,6 +142,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: an order that is neither completed nor cancelled (status 'pending'), with lines.\nINSERT INTO orders (order_id, customer_id, order_date, status) VALUES\n  (801, 1, DATE '2025-12-30', 'pending');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES\n  (2028, 801, 7, 40, 39.90, 0),\n  (2029, 801, 9, 50, 32.00, 10);\n-- A new product (higher product_id) whose revenue in region 1 exactly ties that region's best product.\nINSERT INTO products (product_id, name, category, list_price) VALUES\n  (19, 'Desk Lamp Pro', 'Electronics', 49.90);\nINSERT INTO orders (order_id, customer_id, order_date, status)\nSELECT 802, MIN(customer_id), DATE '2025-11-18', 'completed' FROM customers WHERE region_id = 1;\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct)\nSELECT 2030, 802, 19, 1, MAX(r.revenue), 0\nFROM (\n  SELECT i.product_id, SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100) AS revenue\n  FROM order_items i\n  JOIN orders o ON o.order_id = i.order_id\n  JOIN customers c ON c.customer_id = o.customer_id\n  WHERE o.status = 'completed' AND c.region_id = 1\n  GROUP BY i.product_id\n) r;",
       "hints": [
         {
           "stage": 1,

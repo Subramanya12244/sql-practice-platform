@@ -8,7 +8,9 @@
  *   learner Python  PyRuntime.run (browser: lib/pyRunner.ts runPython in the existing Pyodide worker) with the accepted rows
  *                   as `<source>.csv`; a harness appended after the code prints `result` as one marked JSON line
  *   Load .......... trusted SQL only, inside ctx.schema: DROP SCHEMA IF EXISTS <schema> CASCADE, CREATE SCHEMA, reference
- *                   tables and the typed target table (PK, NOT NULL, FK), batched multi-row INSERTs, one transaction
+ *                   tables and the typed target table (PK, NOT NULL, FK), batched multi-row INSERTs, one transaction. The
+ *                   same transaction drops the schema the previous committed Load created on this engine (lastSchema), so
+ *                   an engine keeps at most the latest run's schema; no other schema is ever dropped
  */
 import type { Cell, StageContext, StageDef } from "../contract";
 import { RuntimeUnavailableError } from "../contract";
@@ -48,6 +50,12 @@ const SCHEMA = /^run_[a-z0-9]{1,24}$/;
 const IDENT = /^[a-z_][a-z0-9_]*$/;
 /** Python harness output line marker. Starts with the worker's TRACE_MARK, the only stdout line the worker never truncates. */
 export const PIPE_MARK = "\u001eDFTRACE\u001eDFPIPE";
+
+/**
+ * The run schema the last committed Load created, per engine instance (a reset worker is a new instance with no schemas).
+ * The next Load drops it, so run schemas do not pile up in the worker's memory.
+ */
+const lastSchema = new WeakMap<SqlDb, string>();
 
 function schemaOf(ctx: StageContext): string {
   if (!SCHEMA.test(ctx.schema)) throw new Error(`Refusing to use schema "${ctx.schema}": only run_<id> schemas are allowed.`);
@@ -200,7 +208,7 @@ export function buildStages(loaded: LoadedScenario, learner: LearnerCode, runtim
 
   const transform: StageDef<ValidateOutput, TransformOutput> = {
     id: "transform",
-    validator: transformGate(sc),
+    validator: transformGate(loaded),
     rowsOf: (o) => o.rows.length,
     timeoutMs: learner.transform.lang === "python" ? pyLimit : SQL_STAGE_TIMEOUT_MS,
     async run(validated, ctx) {
@@ -285,7 +293,9 @@ export function buildStages(loaded: LoadedScenario, learner: LearnerCode, runtim
       });
       const targetDdl = ddlOf([{ name: target, description: "", rows: [], columns: cols.map((c) => ({ name: c.name, type: c.type, nullable: !c.notNull, description: "", ...(c.pk ? { pk: true } : {}), ...(c.ref ? { ref: c.ref } : {}) })) }]);
       const targetInserts = inserts(`${s}.${target}`, tuples);
+      const prev = lastSchema.get(db);
       const statements = [
+        ...(prev && prev !== s && SCHEMA.test(prev) ? [`DROP SCHEMA IF EXISTS ${prev} CASCADE`] : []),
         `DROP SCHEMA IF EXISTS ${s} CASCADE`,
         `CREATE SCHEMA ${s}`,
         `SET LOCAL search_path TO ${s}`,
@@ -300,6 +310,7 @@ export function buildStages(loaded: LoadedScenario, learner: LearnerCode, runtim
           try {
             for (const st of statements) await db.exec(st);
             await db.exec("COMMIT");
+            lastSchema.set(db, s);
           } catch (e) {
             await db.exec("ROLLBACK").catch(() => undefined);
             const msg = e instanceof Error ? e.message : String(e);

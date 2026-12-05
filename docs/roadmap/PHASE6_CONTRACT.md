@@ -78,6 +78,13 @@ export async function runSqlDebugCheck(doc: DebugChallengeDoc, learnerSql: strin
 export function pyTestCheck(id: string): Validator<{ ok: boolean; message: string; phase?: string }>; // wraps a runPythonTask-style result
 ```
 
+`CaseTask.probeSql?: string` (optional, additive; added 2026-12-06 for review I3). Trusted DML (`INSERT` statements only) that adds boundary rows the dataset does not have, such as a termination on 2025-01-01, a 3-row duplicate group, an empty warehouse or a pending order. When a task has it, grading compares the learner's result with the reference's twice, each run in its own rolled-back transaction: on the dataset (`primary`), and again after `probeSql` (`probe`, the SqlExec `setup` argument, the same path as a debugging challenge's `regressionSql`). A pass needs both; the report has one check per phase and the detail of each failing phase. The probe never changes the reference's verdict (the reference is the expected result in both phases). It is content, never prerendered or shown. Entry point:
+
+```ts
+// lib/lab/checks/sql.ts (additive helper, same SqlExec and sqlResultCheck; no second comparer or runner)
+export async function runSqlCaseCheck(ref: string, task: Pick<CaseTask, "reference" | "compare" | "probeSql">, learnerSql: string, exec: SqlExec, expected?: Partial<Record<"primary" | "probe", SqlResult>>): Promise<SqlCaseReport>; // checks `primary` (and `probe`); probe skipped when the learner's SQL errors on the dataset
+```
+
 Case study and debugging UI pages (`/lab/cases`, `/lab/cases/:id`, `/lab/debug`, `/lab/debug/:id`) are owned by the stage 3 UI agent.
 
 ### Item refs and topics

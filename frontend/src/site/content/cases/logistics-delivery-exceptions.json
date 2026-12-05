@@ -35,6 +35,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: shipment 1 has two exceptions with the same reason; shipment 2 has one scan sent three times; shipment 3\n-- has two different scans each sent twice; shipment 4 arrived at two depots on the same day (not a duplicate).\nINSERT INTO tracking_events (event_id, shipment_id, event_date, event_type, depot_id, reason) VALUES\n  (3935, 1, DATE '2025-01-02', 'exception', 7, 'weather'),\n  (3936, 1, DATE '2025-01-03', 'exception', 7, 'weather'),\n  (3937, 2, DATE '2025-01-03', 'arrived_depot', 6, NULL),\n  (3938, 2, DATE '2025-01-03', 'arrived_depot', 6, NULL),\n  (3939, 2, DATE '2025-01-03', 'arrived_depot', 6, NULL),\n  (3940, 3, DATE '2025-01-01', 'arrived_depot', 4, NULL),\n  (3941, 3, DATE '2025-01-01', 'arrived_depot', 4, NULL),\n  (3942, 3, DATE '2025-01-02', 'arrived_depot', 2, NULL),\n  (3943, 3, DATE '2025-01-02', 'arrived_depot', 2, NULL),\n  (3944, 4, DATE '2025-01-02', 'arrived_depot', 3, NULL);",
       "hints": [
         {
           "stage": 1,
@@ -46,7 +47,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: WHERE on the event type; GROUP BY reason; COUNT(DISTINCT shipment); ORDER BY that count descending, then reason."
+          "text": "Shape: a filter on the kind of event, one group per reason, and a count that counts each shipment once (DISTINCT), then the two-level sort."
         }
       ],
       "explanation": "Filtering event_type = 'exception' excludes the reasons attached to delivery_failed and declared_lost events (address issues, recipient unavailable, not traced). COUNT(DISTINCT shipment_id) counts shipments, so a shipment with two scans for the same reason would count once.",
@@ -80,7 +81,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: CASE WHEN EXISTS (correlated subquery on tracking_events for this shipment and the exception type) THEN … ELSE … END as the group; WHERE delivered; COUNT(*), the on-time filtered count and the percentage; ORDER BY the flag."
+          "text": "Shape: a yes/no label per shipment from CASE WHEN EXISTS (…) over its own events, a delivered-only filter, then per label a count, a conditional count and the rounded percentage."
         }
       ],
       "explanation": "EXISTS returns true or false once per shipment, so every shipment is counted exactly once whatever events it has. A LEFT JOIN to tracking_events followed by WHERE event_type = 'exception' would throw away every shipment without an exception (the WHERE runs after the join), and joining all events would count each shipment once per scan. The result shows that most shipments with an exception arrive late, but not all: some exceptions are recovered in time.",
@@ -103,6 +104,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: shipment 1 has two exceptions with the same reason; shipment 2 has one scan sent three times; shipment 3\n-- has two different scans each sent twice; shipment 4 arrived at two depots on the same day (not a duplicate).\nINSERT INTO tracking_events (event_id, shipment_id, event_date, event_type, depot_id, reason) VALUES\n  (3935, 1, DATE '2025-01-02', 'exception', 7, 'weather'),\n  (3936, 1, DATE '2025-01-03', 'exception', 7, 'weather'),\n  (3937, 2, DATE '2025-01-03', 'arrived_depot', 6, NULL),\n  (3938, 2, DATE '2025-01-03', 'arrived_depot', 6, NULL),\n  (3939, 2, DATE '2025-01-03', 'arrived_depot', 6, NULL),\n  (3940, 3, DATE '2025-01-01', 'arrived_depot', 4, NULL),\n  (3941, 3, DATE '2025-01-01', 'arrived_depot', 4, NULL),\n  (3942, 3, DATE '2025-01-02', 'arrived_depot', 2, NULL),\n  (3943, 3, DATE '2025-01-02', 'arrived_depot', 2, NULL),\n  (3944, 4, DATE '2025-01-02', 'arrived_depot', 3, NULL);",
       "hints": [
         {
           "stage": 1,

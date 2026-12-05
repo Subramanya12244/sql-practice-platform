@@ -3,15 +3,18 @@
  * validators (keyRules, reconcile in lib/lab/validators.ts; sqlResultCheck in lib/lab/checks/sql.ts).
  *   extract    header present, no repeated names, every row as wide as the header, at least one row
  *   validate   source has every scenario column; reject rate <= scenario.maxRejectRate; accepted rows (repaired) pass keyRules
- *   transform  output columns are exactly the target columns in order; 1..input rows
+ *   transform  output equals the documented clean rows (accepted rows through repairRow) as a result set: column names and
+ *              order, row count, every row (sqlResultCheck); learner cells are typed with typedCell first, so a value that
+ *              is not of its column type, or text with spaces around it, can never equal its repaired value
  *   load       0 type / NOT NULL / PK / FK violations; every offered row loaded
  *   analyse    learner result equals the reference result on the documented clean rows; loaded rows and total reconcile
  */
-import type { ValidationCheck, ValidationReport, Validator } from "../contract";
+import type { Cell, ColumnType, ValidationCheck, ValidationReport, Validator } from "../contract";
 import { keyRules, reconcile } from "../validators";
 import { sqlResultCheck } from "../checks/sql";
 import type { AnalyseOutput, ExtractOutput, LoadOutput, LoadedScenario, PipelineScenario, TransformOutput, ValidateOutput } from "./types";
 import { repairRow } from "./validate";
+import { typedCell } from "./values";
 
 const report = (validator: string, checks: ValidationCheck[]): ValidationReport => ({ validator, ok: checks.every((c) => c.ok), checks });
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
@@ -62,19 +65,31 @@ export function validateGate(loaded: LoadedScenario): Validator<ValidateOutput> 
   };
 }
 
-export function transformGate(sc: PipelineScenario): Validator<TransformOutput> {
+/**
+ * A learner's Transform cell as the comparison sees it: the canonical text typedCell gives (what Load would store). A value Load
+ * could not type, and text with spaces around it, become a quoted marker that never equals a repaired value (compareResults
+ * trims strings and reads numeric text as numbers, so the raw value alone could match).
+ */
+export function transformCell(v: Cell, type: ColumnType): Cell {
+  const t = typedCell(v, type);
+  if (t === undefined) return `${JSON.stringify(v)} (not ${type})`;
+  if (t !== null && t !== t.trim()) return JSON.stringify(t);
+  return t;
+}
+
+export function transformGate(loaded: LoadedScenario): Validator<TransformOutput> {
+  const sc = loaded.scenario;
   const id = `pipe:${sc.id}.transform`;
-  const want = sc.target.columns.map((c) => c.name);
+  const cols = sc.target.columns;
+  const want = cols.map((c) => c.name);
   return {
     id,
-    describe: `Columns ${want.join(", ")} in that order; at least one row and no more rows than the transform was given.`,
+    describe: `Columns ${want.join(", ")} in that order; one row per row Validate passed on, each equal to its repaired value (trimmed, decimal point, typed), in any order.`,
     check(out) {
-      const same = out.columns.length === want.length && out.columns.every((c, i) => c.toLowerCase() === want[i]);
-      return report(id, [
-        { id: "columns", ok: same, label: "Output columns", expected: want.join(", "), actual: out.columns.join(", ") || "(none)" },
-        { id: "min-rows", ok: out.rows.length > 0, label: "Rows returned", expected: ">= 1", actual: String(out.rows.length) },
-        { id: "max-rows", ok: out.rows.length <= out.inputRows, label: "No invented rows", expected: `<= ${out.inputRows}`, actual: String(out.rows.length) },
-      ]);
+      // The documented clean rows: every accepted row repaired (target columns are the source columns, typed).
+      const expected = { columns: want, rows: out.validated.accepted.rows.map((r) => repairRow(loaded, r as (string | null)[])) };
+      const typed = out.columns.length === cols.length ? out.rows.map((r) => cols.map((c, i) => transformCell(r[i] ?? null, c.type))) : out.rows;
+      return report(id, sqlResultCheck(id, { ordered: false }, expected).check({ columns: out.columns, rows: typed }).checks);
     },
   };
 }

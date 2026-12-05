@@ -27,12 +27,13 @@ const seed = (page: Page, slug: string, passedIds: string[], failedIds: string[]
     } catch { /* storage unavailable */ }
   }, [slug, passedIds, failedIds] as const);
 
-test("library: 12 projects, the task totals, and every card has an icon, level, tags and progress", async ({ page }) => {
+// Phase 6 added six capstone projects (12 guided + 6 capstones = 18).
+test("library: 18 projects, the task totals, and every card has an icon, level, tags and progress", async ({ page }) => {
   await page.goto("/projects-lab");
   await expect(page.getByRole("heading", { level: 1, name: "Projects lab" })).toBeVisible();
   const cards = page.locator("[data-project]");
-  await expect(cards).toHaveCount(12);
-  await expect(page.getByText(/92 tasks · 85 auto-checked/)).toBeVisible();
+  await expect(cards).toHaveCount(18);
+  await expect(page.getByText(/134 tasks · 127 auto-checked/)).toBeVisible();
   for (const card of await cards.all()) {
     await expect(card.locator("svg").first()).toBeVisible();
     await expect(card.getByRole("list", { name: "Technologies" })).toBeVisible();
@@ -46,12 +47,12 @@ test("library: 12 projects, the task totals, and every card has an icon, level, 
 test("filters: level, technology, status and search narrow the library, show what is active, and stay in the address", async ({ page }) => {
   await page.goto("/projects-lab");
   const count = page.getByRole("status").filter({ hasText: /projects?$/ });
-  await expect(count).toHaveText("12 of 12 projects");
+  await expect(count).toHaveText("18 of 18 projects");
 
   const beginner = page.getByRole("group", { name: "Difficulty" }).getByRole("button", { name: /^Beginner/ });
   await beginner.click();
   await expect(beginner).toHaveAttribute("aria-pressed", "true");
-  await expect(count).toHaveText(/^\d+ of 12 projects$/);
+  await expect(count).toHaveText(/^\d+ of 18 projects$/);
   for (const card of await page.locator("[data-project]").all()) await expect(card).toContainText("Beginner");
   await expect(page).toHaveURL(/level=Beginner/);
 
@@ -63,7 +64,7 @@ test("filters: level, technology, status and search narrow the library, show wha
   await expect(page.getByRole("status").filter({ hasText: /project/ })).toContainText("No projects found").catch(() => undefined);
 
   await page.locator('[data-help="projects-filters"]').getByRole("button", { name: "Clear filters" }).click();
-  await expect(count).toHaveText("12 of 12 projects");
+  await expect(count).toHaveText("18 of 18 projects");
   await expect(page).not.toHaveURL(/level=|tech=|q=/);
 });
 
@@ -78,7 +79,7 @@ test("filters: a search with no match shows an empty state that can be cleared, 
   await page.getByRole("searchbox", { name: "Search projects" }).fill("qqqqzzzz");
   await expect(page.getByText("No projects match these filters")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).first().click();
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(18);
 });
 
 test("filters: status and the My projects tab use real stored progress", async ({ page }) => {
@@ -95,7 +96,7 @@ test("filters: status and the My projects tab use real stored progress", async (
   await page.getByRole("tab", { name: /My projects \(1\)/ }).click();
   await expect(page.locator("[data-project]")).toHaveCount(1);
   await page.getByRole("tab", { name: "Project library" }).click();
-  await expect(page.locator("[data-project]")).toHaveCount(12);
+  await expect(page.locator("[data-project]")).toHaveCount(18);
 });
 
 test("a new learner's cards offer the first task, and nothing is shown as passed", async ({ page }) => {

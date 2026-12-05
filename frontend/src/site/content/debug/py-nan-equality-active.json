@@ -8,7 +8,7 @@
   "broken": "import pandas as pd\n\n\ndef active_headcount(path=\"hr_employees.csv\"):\n    df = pd.read_csv(path)\n    active = df[df[\"termination_date\"] == None]\n    return active.groupby(\"department_id\").size().to_dict()\n",
   "fixed": "import pandas as pd\n\n\ndef active_headcount(path=\"hr_employees.csv\"):\n    df = pd.read_csv(path)\n    active = df[df[\"termination_date\"].isna()]\n    return active.groupby(\"department_id\").size().to_dict()\n",
   "symptom": "active_headcount() returns {} (an empty dict), so every department shows 0 current employees.",
-  "rootCause": "read_csv turns an empty cell into NaN, not None, and a missing value is never equal to anything, itself included: `series == None` and `series == np.nan` are False on every row. The filter keeps no rows, so the group-by has nothing to count. Test for missing values with `.isna()` (or `.notna()`). Filtering on another column that happens to be empty for the same rows, such as termination_reason, is not a fix: the two columns do not always agree.",
+  "rootCause": "read_csv turns an empty cell into NaN, not None, and a missing value is never equal to anything, itself included: `series == None` and `series == np.nan` are False on every row. The filter keeps no rows, so the group-by has nothing to count. Test for missing values with `.isna()` (or `.notna()`). Filtering on another column that happens to be empty for the same rows, such as termination_reason, is not a fix: in this file the two columns are empty on the same rows, but nothing keeps them in step, and a leaver recorded without a reason would be counted as current.",
   "category": "wrong-output",
   "hints": [
     {

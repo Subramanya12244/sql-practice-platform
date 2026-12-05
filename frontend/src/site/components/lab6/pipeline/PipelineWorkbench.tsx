@@ -2,8 +2,9 @@
  * /lab/pipeline working area, built on the pipeline facade (lib/lab/pipeline) and the one stage runner (lib/lab/runner.ts):
  * pick a scenario, use the bundled messy sample or upload a CSV (size cap from UPLOAD_LIMITS), inspect the raw rows, write the
  * Transform (SQL or Python) and the Analyse query, run, cancel. The stage list renders only the StageResult values the runner hands
- * back through onStage; the finished run is recorded with recordStages (cancelled stages dropped by recordableResults, idle and
- * runtime failures dropped by record.ts).
+ * back through onStage; the finished run is recorded with recordStages (only the learner-written stages, Transform and Analyse, and
+ * no cancelled stage, kept by recordableResults; idle and runtime failures dropped by record.ts). Each stage that settles, and the
+ * run's verdict, is announced in a polite live region (role="status").
  */
 import { useEffect, useRef, useState } from "react";
 import { STAGE_ORDER, type StageResult } from "../../../lib/lab/contract";
@@ -18,7 +19,7 @@ import { Button } from "../../ui";
 import { SchemaEyebrow } from "../../ledger";
 import { LabEditor, ResultGrid, Verdict } from "../shared/LabUi";
 import { recordHintStage } from "../shared/evidence";
-import { StageList, type StageHelp } from "./StageList";
+import { STAGE_LABEL, StageList, stageStatusText, type StageHelp } from "./StageList";
 import { StageDetail } from "./StageDetail";
 
 const idle = (): StageResult[] => STAGE_ORDER.map((s) => idleResult(s));
@@ -37,6 +38,8 @@ export function PipelineWorkbench({ list }: { list: ScenarioSummary[] }) {
   const [running, setRunning] = useState(false);
   const [recorded, setRecorded] = useState<number | null>(null);
   const [showRef, setShowRef] = useState<"no" | "confirm" | "yes">("no");
+  /** Lines for the polite live region: one per settled stage, then the verdict. Appended, so each is announced once. */
+  const [announced, setAnnounced] = useState<string[]>([]);
   const ctrl = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -87,14 +90,20 @@ export function PipelineWorkbench({ list }: { list: ScenarioSummary[] }) {
     setRunning(true);
     setRecorded(null);
     setResults(idle());
+    setAnnounced([]);
     try {
       const stages = buildStages(loaded, { transform: { lang, code: code[lang] }, analyse }, browserRuntimes());
       const final = await runPipeline(stages, source, {
         signal: c.signal,
-        onStage: (r) => setResults((prev) => prev.map((x) => (x.stage === r.stage ? r : x))),
+        onStage: (r) => {
+          setResults((prev) => prev.map((x) => (x.stage === r.stage ? r : x)));
+          if (r.status === "passed" || r.status === "failed") setAnnounced((a) => [...a, `${STAGE_LABEL[r.stage]}: ${stageStatusText(r)}`]);
+        },
       });
       setResults(final);
       setRecorded(recordStages(loaded.scenario.id, recordableResults(final)));
+      const stop = final.find((r) => r.status === "failed");
+      setAnnounced((a) => [...a, stop ? `The run stopped at ${STAGE_LABEL[stop.stage]}.` : "Every stage passed its checks."]);
     } finally {
       setRunning(false);
       ctrl.current = null;
@@ -192,6 +201,9 @@ export function PipelineWorkbench({ list }: { list: ScenarioSummary[] }) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button onClick={run} disabled={running || !source} data-testid="pipe-run">{running ? "Running..." : "Run the pipeline"}</Button>
             <Button variant="secondary" onClick={() => ctrl.current?.abort()} disabled={!running} data-testid="pipe-cancel">Cancel</Button>
+          </div>
+          <div role="status" aria-live="polite" className="sr-only" data-testid="pipe-live">
+            {announced.map((line, i) => <p key={i}>{line}</p>)}
           </div>
           {!running && recorded !== null && (
             <div className="mt-3" data-testid="pipe-outcome">

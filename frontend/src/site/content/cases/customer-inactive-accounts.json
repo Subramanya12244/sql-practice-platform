@@ -38,7 +38,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: subscriptions JOIN plans, WHERE on the active status, GROUP BY the plan key and name, COUNT and SUM, ORDER BY the plan key."
+          "text": "Shape: a join for the names, a status filter, then a count and a sum per group; include the key in the grouping so the sort can use it."
         }
       ],
       "explanation": "Only status = 'active' rows are current. Rows with status 'changed' were closed when a customer moved plan, so including them would count the same customer twice. Grouping by plan_id and ordering by it lists the plans from cheapest to most expensive.",
@@ -55,6 +55,7 @@
         "ordered": true,
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a customer who signed up ON the cut-off day and never used the product, and a customer whose only activity is ON the cut-off day.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Odile Brannock', 3, 'Europe', 'Outbound sales', NULL, DATE '2025-10-02'),\n  (558, 'Kasimir Velde', 2, 'North America', 'Paid social', NULL, DATE '2025-02-14');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 4, 30, 1650.00, DATE '2025-10-02', NULL, 'active', NULL),\n  (634, 558, 3, 40, 1280.00, DATE '2025-02-14', NULL, 'active', NULL);\nINSERT INTO activity_events (event_id, customer_id, event_date, event_type) VALUES\n  (3485, 558, DATE '2025-10-02', 'login');",
       "hints": [
         {
           "stage": 1,
@@ -69,7 +70,7 @@
           "text": "Shape: the active-subscription query from the previous task plus AND NOT EXISTS (a subquery on activity_events correlated on the customer, with the date condition inside it). If you use LEFT JOIN … IS NULL instead, put the date condition in the ON clause."
         }
       ],
-      "explanation": "NOT EXISTS keeps a subscription only when the correlated subquery finds no event for that customer after 2025-10-02. A common mistake is LEFT JOIN activity_events ON customer, then WHERE event_date > cut-off AND event_id IS NULL: the WHERE runs after the join, so the date test on a NULL row is never true and the query finds only customers with no events at all.",
+      "explanation": "NOT EXISTS keeps a subscription only when the correlated subquery finds no event for that customer after 2025-10-02. A common mistake is LEFT JOIN activity_events ON the customer alone, then WHERE event_date > cut-off AND event_id IS NULL. The WHERE runs after the join: a customer with events has an event_id on every joined row, and a customer without events has a NULL event_date, so the date test is never true for them. The two conditions never hold together, and the query returns no rows at all. Put the date condition in the ON clause (or inside NOT EXISTS) instead.",
       "topic": "sql:correlated-subqueries",
       "difficulty": "Medium",
       "finding": "{r0c1} {r0c0}, {r1c1} {r1c0}, {r2c1} {r2c0} and {r3c1} {r3c0} subscribers have been silent for 90 days."
@@ -89,6 +90,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a customer who signed up ON the cut-off day and never used the product, and a customer whose only activity is ON the cut-off day.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Odile Brannock', 3, 'Europe', 'Outbound sales', NULL, DATE '2025-10-02'),\n  (558, 'Kasimir Velde', 2, 'North America', 'Paid social', NULL, DATE '2025-02-14');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 4, 30, 1650.00, DATE '2025-10-02', NULL, 'active', NULL),\n  (634, 558, 3, 40, 1280.00, DATE '2025-02-14', NULL, 'active', NULL);\nINSERT INTO activity_events (event_id, customer_id, event_date, event_type) VALUES\n  (3485, 558, DATE '2025-10-02', 'login');",
       "hints": [
         {
           "stage": 1,
@@ -127,6 +129,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a customer who signed up ON the cut-off day and never used the product, and a customer whose only activity is ON the cut-off day.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Odile Brannock', 3, 'Europe', 'Outbound sales', NULL, DATE '2025-10-02'),\n  (558, 'Kasimir Velde', 2, 'North America', 'Paid social', NULL, DATE '2025-02-14');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 4, 30, 1650.00, DATE '2025-10-02', NULL, 'active', NULL),\n  (634, 558, 3, 40, 1280.00, DATE '2025-02-14', NULL, 'active', NULL);\nINSERT INTO activity_events (event_id, customer_id, event_date, event_type) VALUES\n  (3485, 558, DATE '2025-10-02', 'login');",
       "hints": [
         {
           "stage": 1,
@@ -138,7 +141,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: subscriptions JOIN customers JOIN plans LEFT JOIN activity_events; WHERE active and signed up by the cut-off; GROUP BY the customer columns; HAVING the MAX event date IS NULL OR ≤ the cut-off; ORDER BY amount descending then customer; LIMIT 10."
+          "text": "Shape: inner joins for the account details and an outer join to the events; the row filters from the previous task; one group per account; a HAVING on the latest event date that also accepts a missing one; then the sort, tie-break and LIMIT."
         }
       ],
       "explanation": "LEFT JOIN keeps a subscription even when its customer has no events; MAX(event_date) is then NULL. 'No event after the cut-off' is the same as 'the latest event is on or before the cut-off, or there is none', which HAVING tests after grouping. An INNER JOIN would silently drop the accounts that never used the product at all, the riskiest ones.",

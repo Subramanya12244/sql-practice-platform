@@ -8,7 +8,7 @@
   "broken": "SELECT e.event_type AS last_event,\n       COUNT(*) AS shipments\nFROM tracking_events e\nJOIN (SELECT shipment_id, MAX(event_date) AS last_date\n      FROM tracking_events\n      GROUP BY shipment_id) m\n  ON m.shipment_id = e.shipment_id AND m.last_date = e.event_date\nGROUP BY e.event_type\nORDER BY shipments DESC, last_event;",
   "fixed": "WITH ranked AS (\n  SELECT shipment_id, event_type,\n         ROW_NUMBER() OVER (PARTITION BY shipment_id ORDER BY event_date DESC, event_id DESC) AS rn\n  FROM tracking_events\n)\nSELECT event_type AS last_event,\n       COUNT(*) AS shipments\nFROM ranked\nWHERE rn = 1\nGROUP BY event_type\nORDER BY shipments DESC, last_event;",
   "symptom": "The shipment counts add up to 1624 for 1200 shipments; arrived_depot alone shows 414.",
-  "rootCause": "event_date is a date, and many shipments have two or more events on their last day (for example a failed delivery and a redelivery). Joining back on MAX(event_date) returns every event of that day, so those shipments are counted once per event. Pick exactly one row per shipment with a deterministic tie-breaker: ROW_NUMBER() partitioned by shipment, ordered by event_date DESC and then event_id DESC.",
+  "rootCause": "event_date is a date, and many shipments have two or more events on their last day (most often the arrival at the delivery depot and the delivery itself). Joining back on MAX(event_date) returns every event of that day, so those shipments are counted once per event. Pick exactly one row per shipment with a deterministic tie-breaker: ROW_NUMBER() partitioned by shipment, ordered by event_date DESC and then event_id DESC.",
   "category": "window",
   "hints": [
     {

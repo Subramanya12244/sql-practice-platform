@@ -41,7 +41,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: GROUP BY status, COUNT(*) and SUM of the ordered quantity, ORDER BY status."
+          "text": "Shape: one grouping key with a row count and a sum beside it, sorted by the key. Check which quantity column the prompt asks you to add up."
         }
       ],
       "explanation": "A status profile shows the four states (received, partial, open, cancelled). Only received and partial orders have a received date and quantity, which matters for every later calculation.",
@@ -75,7 +75,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: purchase_orders JOIN suppliers; WHERE the received date IS NOT NULL; GROUP BY supplier; COUNT(*) and a count filtered on received date > expected date; ORDER BY the late count descending."
+          "text": "Shape: a join for the names, a filter that keeps received orders only, then per supplier a plain count and a conditional count that compares two dates, most late first."
         }
       ],
       "explanation": "Without the received_date filter, open and cancelled orders would inflate the 'received' count (although they could never be counted late, because a comparison with NULL is never true). The filtered count compares the two dates per order.",
@@ -109,7 +109,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: JOIN suppliers; WHERE received date present; GROUP BY the supplier (including its lead time column so it can be selected); AVG of (received date − order date) rounded to 1 decimal; ORDER BY name."
+          "text": "Shape: a join for the supplier's name and promise, a filter that keeps received orders only, and per supplier the rounded average of a date difference. A column you select beside an aggregate must be in the GROUP BY."
         }
       ],
       "explanation": "received_date − order_date is the real lead time of each order in days and AVG summarises it per supplier. The expected_date was set at order date plus the promised lead time, so averaging expected_date − order_date would just return the promise. lead_time_days is in GROUP BY so it can appear in the select list.",

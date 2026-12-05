@@ -27,6 +27,6 @@
   "difficulty": "Easy",
   "check": {
     "tests": "assert validate_row({\"id\": 1, \"customer_id\": 7, \"amount\": -5}) == [\"row 1: amount must be positive\"]\nassert validate_row({\"id\": 2, \"customer_id\": 8, \"amount\": 20}) == []\nassert validate_row({\"id\": 3, \"customer_id\": None, \"amount\": 4}) == [\"row 3: missing customer_id\"]\n",
-    "hidden": "first = validate_row({\"id\": 10, \"customer_id\": None, \"amount\": 0})\nsecond = validate_row({\"id\": 11, \"customer_id\": 5, \"amount\": 3})\nassert first == [\"row 10: missing customer_id\", \"row 10: amount must be positive\"]\nassert second == []\nlog = [\"header checked\"]\nassert validate_row({\"id\": 12, \"customer_id\": None, \"amount\": 1}, log) == [\"header checked\", \"row 12: missing customer_id\"]\nassert log == [\"header checked\", \"row 12: missing customer_id\"]\n"
+    "hidden": "first = validate_row({\"id\": 10, \"customer_id\": None, \"amount\": 0})\nsecond = validate_row({\"id\": 11, \"customer_id\": 5, \"amount\": 3})\nassert first == [\"row 10: missing customer_id\", \"row 10: amount must be positive\"]\nassert second == []\nlog = [\"header checked\"]\nassert validate_row({\"id\": 12, \"customer_id\": None, \"amount\": 1}, log) == [\"header checked\", \"row 12: missing customer_id\"]\nassert log == [\"header checked\", \"row 12: missing customer_id\"]\nmine = []\nout = validate_row({\"id\": 13, \"customer_id\": None, \"amount\": 2}, mine)\nassert mine == [\"row 13: missing customer_id\"]\nassert out == [\"row 13: missing customer_id\"]\n"
   }
 }

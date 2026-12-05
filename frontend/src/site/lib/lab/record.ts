@@ -50,3 +50,13 @@ export function recordProjectCheck(slug: string, taskId: string, r: { ok: boolea
     durationMs: r.ms ?? 0, rows: null, report: null,
   });
 }
+
+/**
+ * The learner opened a capstone task's reference solution (Phase 6 review I1): one `reveal` event for `cap:<slug>#<task>`, so a
+ * later pass is assisted (signals S5/S13, Phase 5 rule "a revealed solution makes a later pass assisted"). Returns true when stored.
+ */
+export function recordProjectReveal(slug: string, taskId: string): boolean {
+  const ref = `cap:${slug}#${taskId}`;
+  if (!LAB_REF.test(ref)) return false;
+  return Boolean(appendEvent({ ref, t: "reveal" }));
+}

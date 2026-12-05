@@ -18,7 +18,8 @@
  *       For a failed stage with phase "code": which existing help to call (sql: errorHelp.explainError(message); python:
  *       pyErrors.friendlyPyError(message)). null for check failures (render result.report), runtime failures and passes.
  *   recordableResults(results): StageResult[]
- *       Drops stages the learner cancelled (kind "cancelled"), so a cancel is not an attempt.
+ *       Keeps only the learner-written stages (LEARNER_STAGES: transform, analyse; the graded items in content/lab/items.json)
+ *       and drops stages the learner cancelled (kind "cancelled"), so a cancel is not an attempt.
  *
  * Running and recording (UI):
  *   const loaded = await loadScenario("orders");
@@ -68,4 +69,4 @@ export { loadScenario } from "./generate";
 export { UPLOAD_LIMITS, UploadError, parseUpload } from "./upload";
 export { buildStages, PY_TRANSFORM_TIMEOUT_MS, SQL_STAGE_TIMEOUT_MS, LOAD_TIMEOUT_MS } from "./stages";
 export { browserRuntimes } from "./runtimes";
-export { errorHelpTarget, recordableResults } from "./errors";
+export { LEARNER_STAGES, errorHelpTarget, recordableResults } from "./errors";

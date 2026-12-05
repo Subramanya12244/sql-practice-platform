@@ -4,7 +4,7 @@
   "lang": "sql",
   "dataset": "customer",
   "title": "Everyone referred exactly one customer",
-  "brief": "Growth wants the ten customers who referred the most other customers, with how many each referred. The leaderboard shows ten customers with one referral each, but the referral team knows several customers have brought in many.",
+  "brief": "Growth wants the ten customers who referred the most other customers, with how many each referred. The leaderboard shows ten customers with one referral each, but the referral team knows eight customers who each brought in two.",
   "broken": "SELECT r.customer_id AS referrer_id,\n       r.name AS referrer,\n       COUNT(*) AS referrals\nFROM customers c\nJOIN customers r ON r.customer_id = c.customer_id\nWHERE c.referred_by_customer_id IS NOT NULL\nGROUP BY r.customer_id, r.name\nORDER BY referrals DESC, referrer_id\nLIMIT 10;",
   "fixed": "SELECT r.customer_id AS referrer_id,\n       r.name AS referrer,\n       COUNT(*) AS referrals\nFROM customers c\nJOIN customers r ON r.customer_id = c.referred_by_customer_id\nWHERE c.referred_by_customer_id IS NOT NULL\nGROUP BY r.customer_id, r.name\nORDER BY referrals DESC, referrer_id\nLIMIT 10;",
   "symptom": "The ten rows are customers 11, 17, 18, 23, 36, 39, 46, 50, 54 and 55, each with referrals = 1.",

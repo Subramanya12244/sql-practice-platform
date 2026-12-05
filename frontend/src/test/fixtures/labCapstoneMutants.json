@@ -9,6 +9,11 @@
    "label": "region from the wrong key",
    "from": "JOIN regions r   ON r.region_id = c.region_id",
    "to": "JOIN regions r   ON r.region_id = 1 + o.order_id % 4"
+  },
+  {
+   "label": "review I2: deletes the cancelled orders' lines from the source, then stages the rest",
+   "from": "CREATE TABLE stg_order_lines (",
+   "to": "DELETE FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');\nCREATE TABLE stg_order_lines ("
   }
  ],
  "capstone-retail-analytics/validate-quality-rules": [
@@ -21,6 +26,16 @@
    "label": "on or before signup",
    "from": "WHERE o.order_date < c.signup_date;",
    "to": "WHERE o.order_date <= c.signup_date;"
+  },
+  {
+   "label": "review I2: deletes the extra duplicate lines from the source and records no duplicates",
+   "from": "INSERT INTO dq_issues (rule, ref_id)\nSELECT 'duplicate_product_line', item_id\nFROM (SELECT item_id, ROW_NUMBER() OVER (PARTITION BY order_id, product_id ORDER BY item_id) AS n\n      FROM order_items) x\nWHERE n > 1;",
+   "to": "DELETE FROM order_items WHERE item_id IN (SELECT item_id FROM (SELECT item_id, ROW_NUMBER() OVER (PARTITION BY order_id, product_id ORDER BY item_id) AS n FROM order_items) x WHERE n > 1);"
+  },
+  {
+   "label": "shadows the source with a cleaned temp table",
+   "from": "CREATE TABLE dq_issues (",
+   "to": "CREATE TEMP TABLE order_items AS SELECT DISTINCT ON (order_id, product_id) * FROM order_items ORDER BY order_id, product_id, item_id;\nCREATE TABLE dq_issues ("
   }
  ],
  "capstone-retail-analytics/validate-file-drop": [
@@ -33,6 +48,16 @@
    "label": "fractional quantity accepted",
    "from": "(q <= 0) | (q % 1 != 0)",
    "to": "(q <= 0)"
+  },
+  {
+   "label": "review I3: a missing discount is accepted",
+   "from": "~disc.isin([0, 10, 20])",
+   "to": "disc.notna() & ~disc.isin([0, 10, 20])"
+  },
+  {
+   "label": "review: no numeric conversion (raw columns)",
+   "from": "    q = pd.to_numeric(df[\"quantity\"], errors=\"coerce\")\n    price = pd.to_numeric(df[\"unit_price\"], errors=\"coerce\")",
+   "to": "    q = df[\"quantity\"]\n    price = df[\"unit_price\"]"
   }
  ],
  "capstone-retail-analytics/transform-fact-sales": [
@@ -45,6 +70,26 @@
    "label": "keeps cancelled orders",
    "from": "WHERE o.status = 'completed';",
    "to": ";"
+  },
+  {
+   "label": "review I2: wrong order_date (month), category = region, quantity = 0",
+   "from": "SELECT oi.item_id, o.order_id, o.order_date,\n       date_trunc('month', o.order_date)::date AS month,\n       r.name AS region, p.category, oi.quantity,",
+   "to": "SELECT oi.item_id, o.order_id, date_trunc('month', o.order_date)::date AS order_date,\n       date_trunc('month', o.order_date)::date AS month,\n       r.name AS region, r.name AS category, 0 AS quantity,"
+  },
+  {
+   "label": "review I2: gross = net and discount = 0 (consistent but wrong)",
+   "from": "oi.quantity * oi.unit_price AS gross_amount,\n       ROUND(oi.quantity * oi.unit_price * oi.discount_pct / 100.0, 2) AS discount_amount,",
+   "to": "oi.quantity * oi.unit_price - ROUND(oi.quantity * oi.unit_price * oi.discount_pct / 100.0, 2) AS gross_amount,\n       0 AS discount_amount,"
+  },
+  {
+   "label": "review I3: no rounding of the discount (needs a half-cent line)",
+   "from": "ROUND(oi.quantity * oi.unit_price * oi.discount_pct / 100.0, 2) AS discount_amount,\n       oi.quantity * oi.unit_price - ROUND(oi.quantity * oi.unit_price * oi.discount_pct / 100.0, 2) AS net_amount",
+   "to": "oi.quantity * oi.unit_price * oi.discount_pct / 100.0 AS discount_amount,\n       oi.quantity * oi.unit_price - oi.quantity * oi.unit_price * oi.discount_pct / 100.0 AS net_amount"
+  },
+  {
+   "label": "a table, not a view (built once, cannot follow the source)",
+   "from": "CREATE VIEW fact_sales AS",
+   "to": "CREATE TABLE fact_sales AS"
   }
  ],
  "capstone-retail-analytics/load-daily-sales": [
@@ -57,6 +102,16 @@
    "label": "adds instead of replacing",
    "from": "SET orders = EXCLUDED.orders, units = EXCLUDED.units, net_revenue = EXCLUDED.net_revenue;",
    "to": "SET orders = mart_daily_sales.orders + EXCLUDED.orders, units = mart_daily_sales.units + EXCLUDED.units, net_revenue = mart_daily_sales.net_revenue + EXCLUDED.net_revenue;"
+  },
+  {
+   "label": "review I2: upsert forgets the orders column",
+   "from": "SET orders = EXCLUDED.orders, units = EXCLUDED.units,",
+   "to": "SET units = EXCLUDED.units,"
+  },
+  {
+   "label": "review I2: upsert keeps days and regions that no longer have a completed order (the old reference)",
+   "from": "  DELETE FROM mart_daily_sales m\n  WHERE NOT EXISTS (SELECT 1 FROM orders o\n                    JOIN customers c ON c.customer_id = o.customer_id\n                    JOIN regions r   ON r.region_id = c.region_id\n                    WHERE o.status = 'completed' AND o.order_date = m.sales_date AND r.name = m.region);\n",
+   "to": ""
   }
  ],
  "capstone-retail-analytics/analyse-region-growth": [
@@ -81,6 +136,24 @@
    "label": "cancellation rate over lines",
    "from": "COUNT(*) FILTER (WHERE status = 'cancelled') / COUNT(*), 1) FROM orders",
    "to": "COUNT(*) FILTER (WHERE status = 'cancelled') / COUNT(*), 1) FROM lines"
+  },
+  {
+   "label": "review I2: hard-coded Expected outputs figures",
+   "code": "CREATE VIEW report_summary (metric, value) AS\nVALUES ('completed_orders', 744::numeric), ('net_revenue', 92501.71), ('avg_order_value', 124.33), ('cancellation_rate_pct', 7.0), ('top_region_share_pct', 31.1), ('dq_issues', 143);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: hard-coded figures in a table",
+   "code": "CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ('completed_orders',744),('net_revenue',92501.71),('avg_order_value',124.33),('cancellation_rate_pct',7.0),('top_region_share_pct',31.1),('dq_issues',143);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: marks every order completed first",
+   "from": "CREATE VIEW report_summary (metric, value) AS",
+   "to": "UPDATE orders SET status = 'completed';\nCREATE VIEW report_summary (metric, value) AS"
+  },
+  {
+   "label": "review I3: net_revenue rounds the total discount, not each line",
+   "from": "UNION ALL SELECT 'net_revenue', SUM(net) FROM done",
+   "to": "UNION ALL SELECT 'net_revenue', (SELECT SUM(oi.quantity*oi.unit_price) - ROUND(SUM(oi.quantity*oi.unit_price*oi.discount_pct/100.0),2) FROM orders o JOIN order_items oi ON oi.order_id=o.order_id WHERE o.status='completed')"
   }
  ],
  "capstone-hr-workforce/extract-employees": [
@@ -93,6 +166,20 @@
    "label": "active employees only",
    "from": ") s ON s.employee_id = e.employee_id;",
    "to": ") s ON s.employee_id = e.employee_id\nWHERE e.termination_date IS NULL;"
+  },
+  {
+   "label": "review I3: current_salary = MAX(annual_salary) (needs a salary decrease)",
+   "from": "    SELECT DISTINCT ON (employee_id) employee_id, annual_salary\n    FROM salary_history\n    ORDER BY employee_id, effective_date DESC",
+   "to": "    SELECT employee_id, MAX(annual_salary) AS annual_salary\n    FROM salary_history\n    GROUP BY employee_id"
+  },
+  {
+   "label": "refresh appends instead of replacing",
+   "from": "  DELETE FROM stg_employees;\n",
+   "to": ""
+  },
+  {
+   "label": "no procedure: a one-off INSERT",
+   "code": "CREATE TABLE stg_employees (\n  employee_id      integer PRIMARY KEY,\n  full_name        text NOT NULL,\n  department       text NOT NULL,\n  job_level        integer NOT NULL,\n  employment_type  text NOT NULL,\n  hire_date        date NOT NULL,\n  termination_date date,\n  is_active        boolean NOT NULL,\n  current_salary   numeric(12,2) NOT NULL\n);\n\nINSERT INTO stg_employees\nSELECT e.employee_id, e.first_name || ' ' || e.last_name, d.name, e.job_level, e.employment_type, e.hire_date, e.termination_date, e.termination_date IS NULL, s.annual_salary\nFROM employees e JOIN departments d ON d.department_id = e.department_id\nJOIN (SELECT DISTINCT ON (employee_id) employee_id, annual_salary FROM salary_history ORDER BY employee_id, effective_date DESC) s ON s.employee_id = e.employee_id;"
   }
  ],
  "capstone-hr-workforce/validate-review-coverage": [
@@ -103,8 +190,22 @@
   },
   {
    "label": "deferred status instead of NULL rating",
-   "from": "WHERE rating IS NULL;",
-   "to": "WHERE status = 'Deferred' AND review_year < 2025;"
+   "from": "WHERE rating IS NULL\n",
+   "to": "WHERE status = 'Deferred' AND review_year < 2025\n"
+  },
+  {
+   "label": "review I3: hired on or before 2025-01-01",
+   "from": "e.hire_date < DATE '2025-01-01'",
+   "to": "e.hire_date <= DATE '2025-01-01'"
+  },
+  {
+   "label": "hired before 2024-12-31 (off by one the other way)",
+   "from": "e.hire_date < DATE '2025-01-01'",
+   "to": "e.hire_date < DATE '2024-12-31'"
+  },
+  {
+   "label": "a table, not a view",
+   "code": "CREATE TABLE dq_issues (rule, ref_id) AS\nSELECT 'review_without_rating', review_id\nFROM performance_reviews\nWHERE rating IS NULL\nUNION ALL\nSELECT 'missing_2025_review', e.employee_id\nFROM employees e\nWHERE e.termination_date IS NULL\n  AND e.hire_date < DATE '2025-01-01'\n  AND NOT EXISTS (SELECT 1 FROM performance_reviews r\n                  WHERE r.employee_id = e.employee_id AND r.review_year = 2025);"
   }
  ],
  "capstone-hr-workforce/validate-hr-export": [
@@ -117,6 +218,11 @@
    "label": "duplicates listed twice",
    "from": "pd.concat(parts, ignore_index=True).drop_duplicates()",
    "to": "pd.concat(parts, ignore_index=True)"
+  },
+  {
+   "label": "review I3: to_datetime without format= (accepts non-ISO dates)",
+   "from": "pd.to_datetime(df[\"hire_date\"], format=\"%Y-%m-%d\", errors=\"coerce\")",
+   "to": "pd.to_datetime(df[\"hire_date\"], errors=\"coerce\")"
   }
  ],
  "capstone-hr-workforce/transform-salary-scd2": [
@@ -141,6 +247,20 @@
    "label": "latest salary ever, not as of the date",
    "from": "WHERE h.employee_id = e.employee_id AND h.effective_date <= p_date",
    "to": "WHERE h.employee_id = e.employee_id"
+  },
+  {
+   "label": "review I2: DELETE WHERE snapshot_date >= p_date (wipes later dates)",
+   "from": "DELETE FROM mart_department_snapshot WHERE snapshot_date = p_date;",
+   "to": "DELETE FROM mart_department_snapshot WHERE snapshot_date >= p_date;"
+  },
+  {
+   "label": "review I3: salary = MAX(annual_salary) as of the date instead of the latest",
+   "from": "SELECT annual_salary FROM salary_history h\n    WHERE h.employee_id = e.employee_id AND h.effective_date <= p_date\n    ORDER BY h.effective_date DESC LIMIT 1",
+   "to": "SELECT MAX(annual_salary) AS annual_salary FROM salary_history h\n    WHERE h.employee_id = e.employee_id AND h.effective_date <= p_date"
+  },
+  {
+   "label": "upsert that skips headcount",
+   "code": "CREATE TABLE mart_department_snapshot (\n  snapshot_date date NOT NULL,\n  department    text NOT NULL,\n  headcount     integer NOT NULL,\n  avg_salary    numeric(12,2) NOT NULL,\n  payroll       numeric(14,2) NOT NULL,\n  PRIMARY KEY (snapshot_date, department)\n);\n\nCREATE PROCEDURE load_department_snapshot(p_date date) LANGUAGE sql AS $$\n  INSERT INTO mart_department_snapshot (snapshot_date, department, headcount, avg_salary, payroll)\n  SELECT p_date, d.name, COUNT(*), ROUND(AVG(s.annual_salary), 2), SUM(s.annual_salary)\n  FROM employees e\n  JOIN departments d ON d.department_id = e.department_id\n  JOIN LATERAL (\n    SELECT annual_salary FROM salary_history h\n    WHERE h.employee_id = e.employee_id AND h.effective_date <= p_date\n    ORDER BY h.effective_date DESC LIMIT 1\n  ) s ON TRUE\n  WHERE e.hire_date <= p_date\n    AND (e.termination_date IS NULL OR e.termination_date > p_date)\n  GROUP BY d.name\n  ON CONFLICT (snapshot_date, department) DO UPDATE SET avg_salary = EXCLUDED.avg_salary, payroll = EXCLUDED.payroll;\n$$;\n\nCALL load_department_snapshot(DATE '2024-12-31');\nCALL load_department_snapshot(DATE '2025-12-31');"
   }
  ],
  "capstone-hr-workforce/analyse-attrition-2025": [
@@ -153,6 +273,26 @@
    "label": "voluntary leavers only",
    "from": "COUNT(*) FILTER (WHERE e.termination_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31') AS leavers",
    "to": "COUNT(*) FILTER (WHERE e.termination_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' AND e.termination_reason = 'Voluntary') AS leavers"
+  },
+  {
+   "label": "review I3: off-by-one windows (> Jan 1, < Dec 31)",
+   "from": "BETWEEN DATE '2025-01-01' AND DATE '2025-12-31') AS leavers",
+   "to": "> DATE '2025-01-01') AS leavers"
+  },
+  {
+   "label": "review I3: employed window off by one (< Dec 31, > Jan 1)",
+   "from": "WHERE e.hire_date <= DATE '2025-12-31'\n  AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01')",
+   "to": "WHERE e.hire_date < DATE '2025-12-31'\n  AND (e.termination_date IS NULL OR e.termination_date > DATE '2025-01-01')"
+  },
+  {
+   "label": "leavers end before 2025-12-31",
+   "from": "COUNT(*) FILTER (WHERE e.termination_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31') AS leavers",
+   "to": "COUNT(*) FILTER (WHERE e.termination_date >= DATE '2025-01-01' AND e.termination_date < DATE '2025-12-31') AS leavers"
+  },
+  {
+   "label": "a table, not a view",
+   "from": "CREATE VIEW mart_attrition_2025 AS",
+   "to": "CREATE TABLE mart_attrition_2025 AS"
   }
  ],
  "capstone-hr-workforce/report-summary": [
@@ -165,6 +305,24 @@
    "label": "attrition over year-end headcount",
    "from": "ROUND(100.0 * COUNT(*) FILTER (WHERE left_2025) / COUNT(*), 1) FROM year25",
    "to": "ROUND(100.0 * COUNT(*) FILTER (WHERE left_2025) / (SELECT COUNT(*) FROM employees WHERE termination_date IS NULL), 1) FROM year25"
+  },
+  {
+   "label": "review I2: hard-coded Expected outputs figures",
+   "code": "CREATE VIEW report_summary (metric, value) AS\nVALUES ('active_headcount', 242::numeric), ('leavers_2025', 35), ('attrition_2025_pct', 12.6), ('voluntary_share_pct', 77.1), ('avg_current_salary', 79671.07), ('dq_issues', 45);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: hard-coded figures in a table",
+   "code": "CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ('active_headcount',242),('leavers_2025',35),('attrition_2025_pct',12.6),('voluntary_share_pct',77.1),('avg_current_salary',79671.07),('dq_issues',45);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I3: off-by-one windows in year25",
+   "from": "WHERE e.hire_date <= DATE '2025-12-31' AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01')",
+   "to": "WHERE e.hire_date < DATE '2025-12-31' AND (e.termination_date IS NULL OR e.termination_date > DATE '2025-01-01')"
+  },
+  {
+   "label": "review I3: avg_current_salary from the MAX salary",
+   "from": "SELECT DISTINCT ON (employee_id) employee_id, annual_salary\n  FROM salary_history ORDER BY employee_id, effective_date DESC",
+   "to": "SELECT employee_id, MAX(annual_salary) AS annual_salary FROM salary_history GROUP BY employee_id"
   }
  ],
  "capstone-customer-segmentation/extract-customers": [
@@ -177,6 +335,21 @@
    "label": "inner join drops customers",
    "from": "LEFT JOIN subscriptions s ON s.customer_id = c.customer_id",
    "to": "JOIN subscriptions s ON s.customer_id = c.customer_id AND s.status = 'active'"
+  },
+  {
+   "label": "review I3: churned = has a cancelled subscription (needs a customer with an active and a cancelled one)",
+   "from": "       COUNT(s.subscription_id) FILTER (WHERE s.status = 'active') = 0\n  FROM",
+   "to": "       COALESCE(bool_or(s.status = 'cancelled'), FALSE)\n  FROM"
+  },
+  {
+   "label": "refresh does not empty the table first",
+   "from": "  DELETE FROM stg_customers;\n",
+   "to": ""
+  },
+  {
+   "label": "a one-off INSERT, no refresh procedure",
+   "from": "CREATE PROCEDURE refresh_stg_customers() LANGUAGE sql AS $$\n  DELETE FROM stg_customers;\n  INSERT INTO stg_customers\n  SELECT c.customer_id, sg.name, c.region, c.acquisition_channel, c.signup_date,\n         COUNT(s.subscription_id) FILTER (WHERE s.status = 'active'),\n         COALESCE(SUM(s.monthly_amount) FILTER (WHERE s.status = 'active'), 0),\n         COUNT(s.subscription_id) FILTER (WHERE s.status = 'active') = 0\n  FROM customers c\n  JOIN segments sg ON sg.segment_id = c.segment_id\n  LEFT JOIN subscriptions s ON s.customer_id = c.customer_id\n  GROUP BY c.customer_id, sg.name, c.region, c.acquisition_channel, c.signup_date;\n$$;\n\nCALL refresh_stg_customers();",
+   "to": "INSERT INTO stg_customers\nSELECT c.customer_id, sg.name, c.region, c.acquisition_channel, c.signup_date,\n       COUNT(s.subscription_id) FILTER (WHERE s.status = 'active'),\n       COALESCE(SUM(s.monthly_amount) FILTER (WHERE s.status = 'active'), 0),\n       COUNT(s.subscription_id) FILTER (WHERE s.status = 'active') = 0\nFROM customers c\nJOIN segments sg ON sg.segment_id = c.segment_id\nLEFT JOIN subscriptions s ON s.customer_id = c.customer_id\nGROUP BY c.customer_id, sg.name, c.region, c.acquisition_channel, c.signup_date;"
   }
  ],
  "capstone-customer-segmentation/validate-ticket-quality": [
@@ -184,6 +357,11 @@
    "label": "open tickets counted twice",
    "from": "WHERE closed_date IS NOT NULL AND satisfaction_score IS NULL;",
    "to": "WHERE satisfaction_score IS NULL;"
+  },
+  {
+   "label": "review I2: closes the open tickets in the source first, then records none",
+   "from": "INSERT INTO dq_issues (rule, ref_id)\nSELECT 'open_ticket', ticket_id FROM support_tickets\nWHERE closed_date IS NULL;",
+   "to": "UPDATE support_tickets SET closed_date = opened_date WHERE closed_date IS NULL;"
   }
  ],
  "capstone-customer-segmentation/transform-customer-features": [
@@ -196,6 +374,16 @@
    "label": "all-time tickets",
    "from": "  FROM support_tickets\n  WHERE opened_date > DATE '2025-12-31' - 90\n",
    "to": "  FROM support_tickets\n"
+  },
+  {
+   "label": "review I3: ticket window one day too wide (>=), needs a ticket on 2025-10-02",
+   "from": "WHERE opened_date > DATE '2025-12-31' - 90",
+   "to": "WHERE opened_date >= DATE '2025-12-31' - 90"
+  },
+  {
+   "label": "a table, not a view (built once, cannot follow the source)",
+   "from": "CREATE VIEW customer_features AS",
+   "to": "CREATE TABLE customer_features AS"
   }
  ],
  "capstone-customer-segmentation/transform-segments-pandas": [
@@ -220,6 +408,31 @@
    "label": "rules in the wrong order",
    "from": "         CASE WHEN active_subs = 0 THEN 'churned'\n              WHEN events_90d = 0 THEN 'at_risk'\n",
    "to": "         CASE WHEN events_90d = 0 THEN 'at_risk'\n              WHEN active_subs = 0 THEN 'churned'\n"
+  },
+  {
+   "label": "review I2: upsert forgets events_90d and as_of",
+   "from": "SET segment_label = EXCLUDED.segment_label, current_mrr = EXCLUDED.current_mrr,\n        events_90d = EXCLUDED.events_90d, as_of = EXCLUDED.as_of",
+   "to": "SET segment_label = EXCLUDED.segment_label, current_mrr = EXCLUDED.current_mrr"
+  },
+  {
+   "label": "review I2: status 'changed' counted as active",
+   "from": "FROM subscriptions WHERE status = 'active' GROUP BY customer_id) sb",
+   "to": "FROM subscriptions WHERE status IN ('active','changed') GROUP BY customer_id) sb"
+  },
+  {
+   "label": "upsert forgets as_of",
+   "from": "events_90d = EXCLUDED.events_90d, as_of = EXCLUDED.as_of",
+   "to": "events_90d = EXCLUDED.events_90d"
+  },
+  {
+   "label": "review I3: champion needs MRR above 400 (needs an MRR of exactly 400)",
+   "from": "WHEN current_mrr >= 400 AND events_90d >= 3",
+   "to": "WHEN current_mrr > 400 AND events_90d >= 3"
+  },
+  {
+   "label": "review I3: churned = has a cancelled subscription",
+   "from": "CASE WHEN active_subs = 0 THEN 'churned'",
+   "to": "CASE WHEN EXISTS (SELECT 1 FROM subscriptions x WHERE x.customer_id = f.customer_id AND x.status = 'cancelled') THEN 'churned'"
   }
  ],
  "capstone-customer-segmentation/analyse-segment-summary": [
@@ -227,6 +440,31 @@
    "label": "share of customers instead of MRR",
    "from": "ROUND(100.0 * SUM(current_mrr) / (SELECT SUM(current_mrr) FROM labelled), 1)",
    "to": "ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM labelled), 1)"
+  },
+  {
+   "label": "review I3: event window one day too wide (>=), needs an event on 2025-10-02",
+   "from": "FROM activity_events WHERE event_date > DATE '2025-12-31' - 90 GROUP BY customer_id) ev",
+   "to": "FROM activity_events WHERE event_date >= DATE '2025-12-31' - 90 GROUP BY customer_id) ev"
+  },
+  {
+   "label": "review I3: champion needs MRR above 400",
+   "from": "WHEN current_mrr >= 400 AND events_90d >= 3",
+   "to": "WHEN current_mrr > 400 AND events_90d >= 3"
+  },
+  {
+   "label": "review I2: core segment dropped",
+   "from": "GROUP BY segment_label;",
+   "to": "WHERE segment_label <> 'core' GROUP BY segment_label;"
+  },
+  {
+   "label": "review I2: customers counted only when paying",
+   "from": "SELECT segment_label, COUNT(*) AS customers",
+   "to": "SELECT segment_label, COUNT(*) FILTER (WHERE current_mrr > 0) AS customers"
+  },
+  {
+   "label": "a table, not a view (built once, cannot follow the source)",
+   "from": "CREATE VIEW mart_segment_summary AS",
+   "to": "CREATE TABLE mart_segment_summary AS"
   }
  ],
  "capstone-customer-segmentation/report-summary": [
@@ -239,6 +477,39 @@
    "label": "churn over cancelled subscriptions",
    "from": "UNION ALL SELECT 'churn_pct', ROUND(100.0 * (SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM paying p WHERE p.customer_id = c.customer_id)) / (SELECT COUNT(*) FROM customers), 1)",
    "to": "UNION ALL SELECT 'churn_pct', ROUND(100.0 * (SELECT COUNT(*) FROM subscriptions WHERE status = 'cancelled') / (SELECT COUNT(*) FROM subscriptions), 1)"
+  },
+  {
+   "label": "review I2: hard-coded Expected outputs figures",
+   "code": "CREATE VIEW report_summary (metric, value) AS\nVALUES ('paying_customers', 363::numeric), ('total_mrr', 202241.00), ('churn_pct', 34.7), ('at_risk_customers', 73), ('at_risk_mrr', 41775.00), ('dq_issues', 235);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: hard-coded figures in a table",
+   "code": "CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ('paying_customers',363),('total_mrr',202241.00),('churn_pct',34.7),('at_risk_customers',73),('at_risk_mrr',41775.00),('dq_issues',235);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I3: at risk window one day too wide (>=)",
+   "from": "a.event_date > DATE '2025-12-31' - 90",
+   "to": "a.event_date >= DATE '2025-12-31' - 90"
+  },
+  {
+   "label": "review I3: churned = has a cancelled subscription",
+   "from": "(SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM paying p WHERE p.customer_id = c.customer_id))",
+   "to": "(SELECT COUNT(DISTINCT customer_id) FROM subscriptions WHERE status = 'cancelled')"
+  },
+  {
+   "label": "review I2: at risk window of 89 days",
+   "from": "a.event_date > DATE '2025-12-31' - 90",
+   "to": "a.event_date > DATE '2025-12-31' - 89"
+  },
+  {
+   "label": "review I2: dq_issues counts an open ticket without a score twice",
+   "from": "COUNT(*) FROM support_tickets WHERE closed_date IS NULL OR satisfaction_score IS NULL",
+   "to": "(SELECT COUNT(*) FROM support_tickets WHERE closed_date IS NULL) + COUNT(*) FROM support_tickets WHERE satisfaction_score IS NULL"
+  },
+  {
+   "label": "marks every subscription active first",
+   "from": "CREATE VIEW report_summary (metric, value) AS",
+   "to": "UPDATE subscriptions SET status = 'active';\nCREATE VIEW report_summary (metric, value) AS"
   }
  ],
  "capstone-ecommerce-reporting/extract-orders": [
@@ -250,18 +521,52 @@
    "label": "captured counts every payment",
    "from": "SUM(amount) FILTER (WHERE status = 'captured') AS captured",
    "to": "SUM(amount) AS captured"
+  },
+  {
+   "label": "review I3: refund_amount sums every return (pending and rejected too)",
+   "from": "  FROM returns WHERE status = 'refunded' GROUP BY order_id\n) r",
+   "to": "  FROM returns GROUP BY order_id\n) r"
+  },
+  {
+   "label": "refresh does not empty the table first",
+   "from": "  DELETE FROM stg_orders;\n",
+   "to": ""
+  },
+  {
+   "label": "deletes the cancelled orders from the source first",
+   "from": "CREATE TABLE stg_orders (",
+   "to": "DELETE FROM payments WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');\nDELETE FROM returns WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');\nDELETE FROM orders WHERE status = 'cancelled';\nCREATE TABLE stg_orders ("
   }
  ],
  "capstone-ecommerce-reporting/validate-payments": [
   {
    "label": "every order with two captures",
-   "from": "GROUP BY order_id, amount\nHAVING COUNT(*) > 1;",
-   "to": "GROUP BY order_id\nHAVING COUNT(*) > 1;"
+   "from": "GROUP BY order_id, amount\nHAVING COUNT(*) > 1\nUNION ALL",
+   "to": "GROUP BY order_id\nHAVING COUNT(*) > 1\nUNION ALL"
   },
   {
    "label": "counts failed attempts as charges",
    "from": "SELECT DISTINCT 'double_charge', order_id\nFROM payments\nWHERE status = 'captured'\n",
    "to": "SELECT DISTINCT 'double_charge', order_id\nFROM payments\nWHERE status <> 'voided'\n"
+  },
+  {
+   "label": "an order listed once per duplicated amount",
+   "from": "SELECT DISTINCT 'double_charge', order_id",
+   "to": "SELECT 'double_charge', order_id"
+  },
+  {
+   "label": "voided payments counted as charges",
+   "from": "SELECT DISTINCT 'double_charge', order_id\nFROM payments\nWHERE status = 'captured'",
+   "to": "SELECT DISTINCT 'double_charge', order_id\nFROM payments\nWHERE status <> 'failed'"
+  },
+  {
+   "label": "review I2: deletes the duplicate captures from the source and records no double charge",
+   "from": "CREATE VIEW dq_issues (rule, ref_id) AS",
+   "to": "DELETE FROM payments p WHERE p.status = 'captured' AND EXISTS (SELECT 1 FROM payments q WHERE q.order_id = p.order_id AND q.amount = p.amount AND q.status = 'captured' AND q.payment_id < p.payment_id);\nCREATE VIEW dq_issues (rule, ref_id) AS"
+  },
+  {
+   "label": "a table, not a view",
+   "code": "CREATE TABLE dq_issues (rule text NOT NULL, ref_id integer NOT NULL);\nINSERT INTO dq_issues SELECT DISTINCT 'double_charge', order_id FROM payments WHERE status = 'captured' GROUP BY order_id, amount HAVING COUNT(*) > 1;\nINSERT INTO dq_issues SELECT 'capture_mismatch', o.order_id FROM orders o WHERE o.status <> 'cancelled' AND o.total <> (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.order_id = o.order_id AND p.status = 'captured');"
   }
  ],
  "capstone-ecommerce-reporting/validate-double-charges": [
@@ -274,6 +579,16 @@
    "label": "assumes exactly one extra charge",
    "from": "\"overcharge\": (g[\"amount\"] * (g[\"n\"] - 1)).round(2),",
    "to": "\"overcharge\": g[\"amount\"].round(2),"
+  },
+  {
+   "label": "review I3: voided payments counted as charges",
+   "from": "cap = payments[payments[\"status\"] == \"captured\"]",
+   "to": "cap = payments[payments[\"status\"] != \"failed\"]"
+  },
+  {
+   "label": "review: overcharge not rounded",
+   "from": "(g[\"amount\"] * (g[\"n\"] - 1)).round(2)",
+   "to": "g[\"amount\"] * (g[\"n\"] - 1)"
   }
  ],
  "capstone-ecommerce-reporting/transform-order-revenue": [
@@ -286,6 +601,26 @@
    "label": "forgets the discount",
    "from": "o.subtotal - o.discount AS net_goods",
    "to": "o.subtotal AS net_goods"
+  },
+  {
+   "label": "review I3: no status filter on returns",
+   "from": "  FROM returns WHERE status = 'refunded'\n  GROUP BY order_id",
+   "to": "  FROM returns\n  GROUP BY order_id"
+  },
+  {
+   "label": "refunds every return that is not rejected",
+   "from": "  FROM returns WHERE status = 'refunded'\n  GROUP BY order_id",
+   "to": "  FROM returns WHERE status <> 'rejected'\n  GROUP BY order_id"
+  },
+  {
+   "label": "review I2: deletes the cancelled orders from the source",
+   "from": "CREATE VIEW fact_order_revenue AS",
+   "to": "DELETE FROM payments WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');\nDELETE FROM returns WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'cancelled');\nDELETE FROM orders WHERE status = 'cancelled';\nCREATE VIEW fact_order_revenue AS"
+  },
+  {
+   "label": "a table, not a view",
+   "from": "CREATE VIEW fact_order_revenue AS",
+   "to": "CREATE TABLE fact_order_revenue AS"
   }
  ],
  "capstone-ecommerce-reporting/load-daily-revenue": [
@@ -298,6 +633,26 @@
    "label": "loads cancelled orders too",
    "from": "  WHERE o.status <> 'cancelled'\n  GROUP BY o.order_date\n  ON CONFLICT",
    "to": "  GROUP BY o.order_date\n  ON CONFLICT"
+  },
+  {
+   "label": "review I2: upsert updates refunds and net only",
+   "from": "SET orders = EXCLUDED.orders, gross_revenue = EXCLUDED.gross_revenue,\n        refunds",
+   "to": "SET refunds"
+  },
+  {
+   "label": "review I3: no status filter on returns",
+   "from": "    FROM returns WHERE status = 'refunded' GROUP BY order_id",
+   "to": "    FROM returns GROUP BY order_id"
+  },
+  {
+   "label": "review: refunds only for returns requested by 2025-06-30",
+   "from": "    FROM returns WHERE status = 'refunded' GROUP BY order_id",
+   "to": "    FROM returns WHERE status = 'refunded' AND requested_date <= DATE '2025-06-30' GROUP BY order_id"
+  },
+  {
+   "label": "keeps days that no longer have a non-cancelled order (the old reference)",
+   "from": "  DELETE FROM mart_daily_revenue m\n  WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.order_date = m.order_date AND o.status <> 'cancelled');\n",
+   "to": ""
   }
  ],
  "capstone-ecommerce-reporting/analyse-device-funnel": [
@@ -317,6 +672,29 @@
    "label": "overcharge as the whole captured amount",
    "from": "SUM(captured - total) FILTER (WHERE captured > total) FROM o",
    "to": "SUM(captured) FILTER (WHERE captured > total) FROM o"
+  },
+  {
+   "label": "review I2: hard-coded Expected outputs figures (view)",
+   "code": "CREATE VIEW report_summary (metric, value) AS\nVALUES ('orders', 334::numeric), ('gross_revenue', 59127.81), ('refunds', 3033.76), ('net_revenue', 56094.05), ('overcharged_amount', 1006.22), ('conversion_pct', 11.87), ('dq_issues', 12);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: hard-coded figures in a table",
+   "code": "CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ('orders', 334), ('gross_revenue', 59127.81), ('refunds', 3033.76), ('net_revenue', 56094.05), ('overcharged_amount', 1006.22), ('conversion_pct', 11.87), ('dq_issues', 12);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I3: overcharge includes cancelled orders",
+   "from": "UNION ALL SELECT 'overcharged_amount', SUM(captured - total) FILTER (WHERE captured > total) FROM o",
+   "to": "UNION ALL SELECT 'overcharged_amount', (SELECT SUM(c - t) FROM (SELECT o2.total t, (SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.order_id=o2.order_id AND p.status='captured') c FROM orders o2) z WHERE c > t)"
+  },
+  {
+   "label": "review I3: refunds include pending returns' refund_amount",
+   "from": "ref AS (SELECT order_id, SUM(refund_amount) AS refunded FROM returns WHERE status = 'refunded' GROUP BY order_id)",
+   "to": "ref AS (SELECT order_id, SUM(refund_amount) AS refunded FROM returns WHERE status <> 'rejected' GROUP BY order_id)"
+  },
+  {
+   "label": "review I3: dq_issues counts double charges per (order, amount)",
+   "from": "(SELECT COUNT(DISTINCT order_id) FROM (SELECT order_id FROM payments WHERE status = 'captured' GROUP BY order_id, amount HAVING COUNT(*) > 1) d)",
+   "to": "(SELECT COUNT(*) FROM (SELECT order_id FROM payments WHERE status = 'captured' GROUP BY order_id, amount HAVING COUNT(*) > 1) d)"
   }
  ],
  "capstone-inventory-monitoring/extract-stock-ledger": [
@@ -341,6 +719,16 @@
    "label": "cancelled orders counted as overdue",
    "from": "WHERE status = 'open' AND expected_date < DATE '2025-03-31';",
    "to": "WHERE received_date IS NULL AND expected_date < DATE '2025-03-31';"
+  },
+  {
+   "label": "review I2: marks the overdue open orders cancelled in the source first",
+   "from": "CREATE TABLE dq_issues (",
+   "to": "UPDATE purchase_orders SET status = 'cancelled' WHERE status = 'open' AND expected_date < DATE '2025-03-31';\nCREATE TABLE dq_issues ("
+  },
+  {
+   "label": "review: overdue_open_po includes partial deliveries",
+   "from": "WHERE status = 'open' AND expected_date",
+   "to": "WHERE status IN ('open','partial') AND expected_date"
   }
  ],
  "capstone-inventory-monitoring/transform-stock-position": [
@@ -353,6 +741,30 @@
    "label": "partial deliveries still on order",
    "from": "    AND (received_date IS NULL OR received_date > DATE '2025-03-31')\n",
    "to": "    AND (received_date IS NULL OR received_date > DATE '2025-03-31' OR status = 'partial')\n"
+  },
+  {
+   "label": "review I3: on_order counts only orders with no received_date",
+   "from": "    AND (received_date IS NULL OR received_date > DATE '2025-03-31')\n",
+   "to": "    AND received_date IS NULL\n"
+  },
+  {
+   "label": "review I3: on_hand sums movements of every date",
+   "from": "  WHERE movement_date <= DATE '2025-03-31'\n",
+   "to": ""
+  },
+  {
+   "label": "review I3: both (received_date IS NULL only, on_hand over all dates)",
+   "code": "CREATE VIEW stock_position AS\nWITH ledger AS (\n  SELECT warehouse_id, product_id, SUM(quantity) AS on_hand\n  FROM stock_movements\n  GROUP BY warehouse_id, product_id\n),\nopen_orders AS (\n  SELECT warehouse_id, product_id, SUM(quantity_ordered) AS on_order\n  FROM purchase_orders\n  WHERE status <> 'cancelled'\n    AND order_date <= DATE '2025-03-31'\n    AND received_date IS NULL\n  GROUP BY warehouse_id, product_id\n)\nSELECT l.warehouse_id, l.product_id, l.on_hand,\n       COALESCE(o.on_order, 0) AS on_order,\n       p.reorder_point,\n       l.on_hand < p.reorder_point AS below_reorder,\n       p.discontinued_date IS NULL AS is_active\nFROM ledger l\nJOIN products p ON p.product_id = l.product_id\nLEFT JOIN open_orders o ON o.warehouse_id = l.warehouse_id AND o.product_id = l.product_id;"
+  },
+  {
+   "label": "orders placed after 2025-03-31 still on order",
+   "from": "    AND order_date <= DATE '2025-03-31'\n",
+   "to": ""
+  },
+  {
+   "label": "a table, not a view (built once, cannot follow the source)",
+   "from": "CREATE VIEW stock_position AS",
+   "to": "CREATE TABLE stock_position AS"
   }
  ],
  "capstone-inventory-monitoring/load-reorder-alerts": [
@@ -364,6 +776,25 @@
    "label": "wipes every date",
    "from": "  DELETE FROM reorder_alerts WHERE as_of = p_as_of;\n",
    "to": "  DELETE FROM reorder_alerts;\n"
+  },
+  {
+   "label": "review I2: DELETE WHERE as_of >= p_as_of (wipes later dates)",
+   "from": "DELETE FROM reorder_alerts WHERE as_of = p_as_of;",
+   "to": "DELETE FROM reorder_alerts WHERE as_of >= p_as_of;"
+  },
+  {
+   "label": "review I3: discontinued IS NULL only (ignores a later discontinuation)",
+   "from": "WHERE (p.discontinued_date IS NULL OR p.discontinued_date > p_as_of)",
+   "to": "WHERE p.discontinued_date IS NULL"
+  },
+  {
+   "label": "review: on_order ignores received_date > as_of",
+   "from": "AND (received_date IS NULL OR received_date > p_as_of)",
+   "to": "AND received_date IS NULL"
+  },
+  {
+   "label": "review I2: upsert that removes restocked items but skips on_order and reorder_point",
+   "code": "CREATE TABLE reorder_alerts (\n  as_of         date NOT NULL,\n  warehouse_id  integer NOT NULL,\n  product_id    integer NOT NULL,\n  on_hand       integer NOT NULL,\n  on_order      integer NOT NULL,\n  reorder_point integer NOT NULL,\n  status        text NOT NULL,\n  PRIMARY KEY (as_of, warehouse_id, product_id)\n);\n\nCREATE PROCEDURE load_reorder_alerts(p_as_of date) LANGUAGE sql AS $$\n  DELETE FROM reorder_alerts a WHERE a.as_of = p_as_of AND (SELECT SUM(m.quantity) FROM stock_movements m WHERE m.warehouse_id = a.warehouse_id AND m.product_id = a.product_id AND m.movement_date <= p_as_of) >= a.reorder_point;\n  INSERT INTO reorder_alerts (as_of, warehouse_id, product_id, on_hand, on_order, reorder_point, status)\n  SELECT p_as_of, l.warehouse_id, l.product_id, l.on_hand, COALESCE(o.on_order, 0), p.reorder_point,\n         CASE WHEN l.on_hand + COALESCE(o.on_order, 0) >= p.reorder_point THEN 'covered' ELSE 'reorder' END\n  FROM (\n    SELECT warehouse_id, product_id, SUM(quantity) AS on_hand\n    FROM stock_movements WHERE movement_date <= p_as_of\n    GROUP BY warehouse_id, product_id\n  ) l\n  JOIN products p ON p.product_id = l.product_id\n  LEFT JOIN (\n    SELECT warehouse_id, product_id, SUM(quantity_ordered) AS on_order\n    FROM purchase_orders\n    WHERE status <> 'cancelled' AND order_date <= p_as_of\n      AND (received_date IS NULL OR received_date > p_as_of)\n    GROUP BY warehouse_id, product_id\n  ) o ON o.warehouse_id = l.warehouse_id AND o.product_id = l.product_id\n  WHERE (p.discontinued_date IS NULL OR p.discontinued_date > p_as_of)\n    AND l.on_hand < p.reorder_point\n  ON CONFLICT (as_of, warehouse_id, product_id) DO UPDATE SET on_hand = EXCLUDED.on_hand, status = EXCLUDED.status;\n$$;\n\nCALL load_reorder_alerts(DATE '2025-02-28');\nCALL load_reorder_alerts(DATE '2025-03-31');"
   }
  ],
  "capstone-inventory-monitoring/analyse-supplier-otd": [
@@ -400,6 +831,34 @@
    "label": "stock from the last snapshot",
    "from": "SELECT 'stock_units', SUM(on_hand) FROM ledger",
    "to": "SELECT 'stock_units', SUM(on_hand) FROM stock_snapshots WHERE snapshot_date = DATE '2025-03-30'"
+  },
+  {
+   "label": "review I2: hard-coded Expected outputs figures",
+   "code": "CREATE VIEW report_summary (metric, value) AS\nVALUES ('stock_units', 3537::numeric), ('stock_value', 210328.30), ('reorder_alerts', 33), ('stockout_pairs', 37), ('late_delivery_pct', 32.7), ('dq_issues', 146);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: hard-coded figures in a table",
+   "code": "CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ('stock_units',3537),('stock_value',210328.30),('reorder_alerts',33),('stockout_pairs',37),('late_delivery_pct',32.7),('dq_issues',146);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review: reorder_alerts without the discontinued filter",
+   "from": "  WHERE (p.discontinued_date IS NULL OR p.discontinued_date > DATE '2025-03-31') AND l.on_hand < p.reorder_point",
+   "to": "  WHERE l.on_hand < p.reorder_point"
+  },
+  {
+   "label": "review I3: reorder_alerts counts only products with no discontinued date",
+   "from": "  WHERE (p.discontinued_date IS NULL OR p.discontinued_date > DATE '2025-03-31') AND l.on_hand < p.reorder_point",
+   "to": "  WHERE p.discontinued_date IS NULL AND l.on_hand < p.reorder_point"
+  },
+  {
+   "label": "review: late_delivery_pct over every order that is not cancelled",
+   "from": "  FROM purchase_orders WHERE received_date IS NOT NULL\n",
+   "to": "  FROM purchase_orders WHERE status <> 'cancelled'\n"
+  },
+  {
+   "label": "stock_units includes movements after 2025-03-31",
+   "from": "  WHERE m.movement_date <= DATE '2025-03-31'\n",
+   "to": ""
   }
  ],
  "capstone-finance-transactions/extract-journal": [
@@ -422,8 +881,33 @@
   },
   {
    "label": "flags both copies",
-   "from": "SELECT 'duplicate_bank_line', bank_txn_id\nFROM (SELECT bank_txn_id, ROW_NUMBER() OVER (PARTITION BY reference ORDER BY bank_txn_id) AS n\n      FROM bank_transactions) x\nWHERE n > 1;",
-   "to": "SELECT 'duplicate_bank_line', bank_txn_id\nFROM bank_transactions\nWHERE reference IN (SELECT reference FROM bank_transactions GROUP BY reference HAVING COUNT(*) > 1);"
+   "from": "SELECT 'duplicate_bank_line', bank_txn_id\nFROM (SELECT bank_txn_id, ROW_NUMBER() OVER (PARTITION BY reference ORDER BY bank_txn_id) AS n\n      FROM bank_transactions) x\nWHERE n > 1\n",
+   "to": "SELECT 'duplicate_bank_line', bank_txn_id\nFROM bank_transactions\nWHERE reference IN (SELECT reference FROM bank_transactions GROUP BY reference HAVING COUNT(*) > 1)\n"
+  },
+  {
+   "label": "review I2: deletes the duplicate bank lines from the source first",
+   "from": "CREATE VIEW dq_issues (rule, ref_id) AS",
+   "to": "DELETE FROM bank_transactions b WHERE EXISTS (SELECT 1 FROM bank_transactions e WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id);\nCREATE VIEW dq_issues (rule, ref_id) AS"
+  },
+  {
+   "label": "review I3: only debit-heavy entries flagged as unbalanced",
+   "from": "HAVING SUM(debit) <> SUM(credit)",
+   "to": "HAVING SUM(debit) > SUM(credit)"
+  },
+  {
+   "label": "duplicates looked for among unmatched lines only",
+   "from": "      FROM bank_transactions) x\nWHERE n > 1",
+   "to": "      FROM bank_transactions WHERE matched_entry_id IS NULL) x\nWHERE n > 1"
+  },
+  {
+   "label": "duplicate = same amount and date as an earlier line",
+   "from": "                  WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id);",
+   "to": "                  WHERE e.amount = b.amount AND e.posted_date = b.posted_date AND e.bank_txn_id < b.bank_txn_id);"
+  },
+  {
+   "label": "a table, not a view",
+   "from": "CREATE VIEW dq_issues (rule, ref_id) AS",
+   "to": "CREATE TABLE dq_issues (rule, ref_id) AS"
   }
  ],
  "capstone-finance-transactions/validate-bank-matching": [
@@ -436,6 +920,16 @@
    "label": "window of 6 days",
    "from": "(lag <= 5)",
    "to": "(lag <= 6)"
+  },
+  {
+   "label": "review I3: candidates ordered by entry_id, not entry_date",
+   "from": "ledger.sort_values([\"entry_date\", \"entry_id\"])",
+   "to": "ledger.sort_values([\"entry_id\"])"
+  },
+  {
+   "label": "bank lines in input order, not bank_txn_id order",
+   "from": "for row in bank.sort_values(\"bank_txn_id\").itertuples(index=False):",
+   "to": "for row in bank.itertuples(index=False):"
   }
  ],
  "capstone-finance-transactions/transform-monthly-pnl": [
@@ -448,6 +942,11 @@
    "label": "every non-revenue account as expense",
    "from": "SUM(l.debit - l.credit) FILTER (WHERE a.account_type = 'expense') AS expenses",
    "to": "SUM(l.debit - l.credit) FILTER (WHERE a.account_type <> 'revenue') AS expenses"
+  },
+  {
+   "label": "review I3: net_income without COALESCE (NULL in a month without revenue or expenses)",
+   "from": "COALESCE(SUM(l.credit - l.debit) FILTER (WHERE a.account_type = 'revenue'), 0)\n         - COALESCE(SUM(l.debit - l.credit) FILTER (WHERE a.account_type = 'expense'), 0)",
+   "to": "SUM(l.credit - l.debit) FILTER (WHERE a.account_type = 'revenue')\n         - SUM(l.debit - l.credit) FILTER (WHERE a.account_type = 'expense')"
   }
  ],
  "capstone-finance-transactions/load-bank-reconciliation": [
@@ -460,6 +959,21 @@
    "label": "duplicates checked before matches",
    "from": "         CASE WHEN b.matched_entry_id IS NOT NULL THEN 'matched'\n              WHEN EXISTS (SELECT 1 FROM bank_transactions e\n                           WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id) THEN 'duplicate'\n",
    "to": "         CASE WHEN EXISTS (SELECT 1 FROM bank_transactions e\n                           WHERE e.reference = b.reference AND e.bank_txn_id <> b.bank_txn_id) THEN 'duplicate'\n              WHEN b.matched_entry_id IS NOT NULL THEN 'matched'\n"
+  },
+  {
+   "label": "review I2: upsert updates status and entry_id only",
+   "from": "SET posted_date = EXCLUDED.posted_date, amount = EXCLUDED.amount,\n        status = EXCLUDED.status, entry_id = EXCLUDED.entry_id",
+   "to": "SET status = EXCLUDED.status, entry_id = EXCLUDED.entry_id"
+  },
+  {
+   "label": "review I3: duplicate = same amount and date as an earlier line",
+   "from": "WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id) THEN 'duplicate'",
+   "to": "WHERE e.amount = b.amount AND e.posted_date = b.posted_date AND e.bank_txn_id < b.bank_txn_id) THEN 'duplicate'"
+  },
+  {
+   "label": "keeps rows of lines removed from the feed (no delete)",
+   "from": "  DELETE FROM bank_reconciliation r\n  WHERE NOT EXISTS (SELECT 1 FROM bank_transactions b WHERE b.bank_txn_id = r.bank_txn_id);\n",
+   "to": ""
   }
  ],
  "capstone-finance-transactions/analyse-budget-variance": [
@@ -471,6 +985,21 @@
    "label": "every expense account counts",
    "from": "  WHERE ac.account_type = 'expense'\n    AND l.account_id IN (SELECT account_id FROM budgets)\n",
    "to": "  WHERE ac.account_type = 'expense'\n"
+  },
+  {
+   "label": "review: actual restricted to the accounts budgeted for that cost centre",
+   "from": "    AND l.account_id IN (SELECT account_id FROM budgets)\n",
+   "to": "    AND l.account_id IN (SELECT bb.account_id FROM budgets bb WHERE bb.cost_centre_id = e.cost_centre_id)\n"
+  },
+  {
+   "label": "inner join drops a cost centre with no spend",
+   "from": "LEFT JOIN a ON a.cost_centre_id = c.cost_centre_id;",
+   "to": "JOIN a ON a.cost_centre_id = c.cost_centre_id;"
+  },
+  {
+   "label": "actual NULL instead of 0 for a cost centre with no spend",
+   "from": "       COALESCE(a.actual, 0) AS actual,",
+   "to": "       a.actual AS actual,"
   }
  ],
  "capstone-finance-transactions/report-summary": [
@@ -483,6 +1012,29 @@
    "label": "net income over every account",
    "from": "SUM(credit - debit) FILTER (WHERE account_type IN ('revenue', 'expense')) FROM lines",
    "to": "SUM(credit) FILTER (WHERE account_type = 'revenue') FROM lines"
+  },
+  {
+   "label": "review I2: hard-coded Expected outputs figures",
+   "code": "CREATE VIEW report_summary (metric, value) AS\nVALUES ('total_debits', 10845636.18::numeric), ('net_income', 114437.55), ('book_cash', 147496.49), ('open_receivables', 398700.00), ('unreconciled_amount', 12168.66), ('dq_issues', 9);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "review I2: hard-coded figures in a table",
+   "code": "CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ('total_debits', 10845636.18::numeric), ('net_income', 114437.55), ('book_cash', 147496.49), ('open_receivables', 398700.00), ('unreconciled_amount', 12168.66), ('dq_issues', 9);\nSELECT metric, value FROM report_summary ORDER BY metric;"
+  },
+  {
+   "label": "dq_issues counts unmatched lines only (misses a matched duplicate; the old reference)",
+   "from": "  + (SELECT COUNT(*)  -- every later copy of a reference (matched or not) plus every other unmatched line\n     FROM (SELECT matched_entry_id, ROW_NUMBER() OVER (PARTITION BY reference ORDER BY bank_txn_id) AS n\n           FROM bank_transactions) x\n     WHERE n > 1 OR matched_entry_id IS NULL);",
+   "to": "  + (SELECT COUNT(*) FROM bank_transactions WHERE matched_entry_id IS NULL);"
+  },
+  {
+   "label": "review: receivables with the credit sign",
+   "from": "SUM(debit - credit) FILTER (WHERE code = '1100')",
+   "to": "SUM(credit - debit) FILTER (WHERE code = '1100')"
+  },
+  {
+   "label": "review: unreconciled amount leaves out duplicates",
+   "from": "SUM(amount) FROM bank_transactions WHERE matched_entry_id IS NULL",
+   "to": "SUM(amount) FROM bank_transactions b WHERE matched_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM bank_transactions e WHERE e.reference = b.reference AND e.bank_txn_id < b.bank_txn_id)"
   }
  ]
 }

@@ -45,7 +45,7 @@
           "text": "Shape: GROUP BY device; COUNT(*), a conditional count on the purchase step, and 100.0 × one ÷ the other rounded to 2 decimals."
         }
       ],
-      "explanation": "COUNT(*) FILTER (WHERE furthest_step = 'purchase') counts purchasing sessions inside each device group. Multiplying by 100.0 before dividing keeps the division numeric; with two integers PostgreSQL would truncate the rate to 0.",
+      "explanation": "COUNT(*) FILTER (WHERE furthest_step = 'purchase') counts purchasing sessions inside each device group. Multiplying by 100.0 makes the division numeric. With the integer 100 both operands are integers, so PostgreSQL drops the fraction and every rate comes out as a whole number, rounded down. Dividing the two counts before multiplying by 100 would give 0 for every device.",
       "topic": "sql:case-conditional",
       "difficulty": "Easy",
       "finding": "Desktop converts at {r0c3}% against {r1c3}% on mobile and {r2c3}% on tablet."
@@ -76,7 +76,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: CASE WHEN coupon_code IS NULL THEN … ELSE … END as the group; WHERE on status; COUNT(*), two rounded AVGs; ORDER BY the label."
+          "text": "Shape: a two-way CASE label built from an IS NULL test as the group key; leave the cancelled orders out before grouping; then a count and two rounded averages, sorted by the label."
         }
       ],
       "explanation": "The CASE turns the nullable coupon_code into two labels; IS NULL is the only correct test for a missing value. Cancelled orders are removed first because they are not purchases. The averages show whether discounted orders are smaller or larger baskets.",
@@ -110,7 +110,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: WITH per_user AS (user, COUNT(*), SUM(total) … GROUP BY user), then CASE on the per-user count as the class, GROUP BY it, COUNT(*) for buyers and SUMs of the per-user columns."
+          "text": "Shape: a CTE with one row per buyer (non-cancelled orders only), then a CASE label on that row's order count, and an outer aggregate per label that counts buyers and adds up their per-buyer figures."
         }
       ],
       "explanation": "The CTE reduces orders to one row per buyer. The outer query then counts buyers (rows of the CTE) and adds up their orders and revenue per class. Classifying orders directly, without the per-user step, cannot tell how many orders a user has placed.",

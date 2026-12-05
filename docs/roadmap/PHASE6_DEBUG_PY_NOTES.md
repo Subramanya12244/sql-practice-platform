@@ -90,3 +90,62 @@ Without an interpreter, a test named `CPython execution of the challenges (SKIPP
   - The fourth hint stage (reference plus explanation) and the UI rendering belong to the stage 3 UI agent.
   - Wiring to `record.ts`, the Mistake Notebook and revision belongs to the integration owner.
   - Topic additions to `topics.ts` are needed only for `python:pipeline-design`, which is used by 1 challenge (stage 5).
+
+## Review fixes (2026-12-06)
+
+Source: `PHASE6_REVIEW.md` I4 (Python parts), I5 sweep, minor items M2 (live region) and M6 (learner code can neutralise the harness). No git write commands were run. `content/lab/items.json` did not need to change (no title, topic or difficulty changed).
+
+### Content (`content/debug/py-*.json`)
+
+| Challenge | Change | Proof |
+| --- | --- | --- |
+| py-mutable-default-problems | Hidden test: a caller's empty list must be extended (`mine = []`), and the return value must equal it. | `problems = problems or []` and `problems = list(problems)` now fail the hidden tests. |
+| py-csv-text-amounts | Hidden test: one line `9 x 8020189679135.86` must give exactly `Decimal("72181707112222.74")`. | A float sum rounded to cents, and `Decimal(int * float)` quantized, now fail. |
+| py-vat-float-rounding | Hidden test: `1234567890.10`, `739172488015.70` and its refund, all exact half cents. Root cause adds that rounding the float product to fewer digits does not help on large amounts. | Three float-based fixes now fail: `round(..., 10)` then quantize half up, `str(float)` then quantize, and a signed epsilon. |
+| py-month-without-year | The visible and hidden tests accept a gap-filled series: sorted, unique `YYYY-MM` labels, the 107 non-zero months, sum 433, 2017-01 = 22; hidden: the non-zero months equal `[("2024-01", 2), ("2024-11", 1), ("2025-01", 1)]`. The brief now says a month with no hires may be left out or shown as 0. The false claim "January towers over every other month" (the broken output is Jan 54 against Jun 50) is replaced by what the data shows: the lowest of the 12 bars (month 3, 23 hires) is above the busiest real month (2017-01, 22). The symptom quotes those numbers. | The gap-filled fix (reindexed `period_range`) and a `to_period("M")` index now pass. The special-case partial still fails the hidden test. |
+| py-swallowed-load-errors | The reference `fixed` now also rejects a non-finite amount (`if not amount.is_finite(): raise ValueError(f"row {id}: ...")`). The brief names `NaN` and `Infinity` as "not a finite number". The root cause explains that `Decimal()` accepts them without an error. Hint 3 adds one neutral sentence. The hidden test adds `NaN`, `sNaN`, `-NaN` and `Infinity`. `is_finite`/`isfinite` added to `LEAK_TOKENS`. | The old reference (NaN raised `InvalidOperation`, Infinity loaded) and a broad `except` that wraps the conversion now fail. |
+| py-nan-equality-active | The root cause said termination_date and termination_reason "do not always agree". In this file they always agree (0 rows differ). It now says they agree here, but nothing keeps them in step. | CLAIMS check. |
+
+### Tests (`src/test/siteLabDebugPy.test.ts`)
+
+- `WRONG_FIXES` (9): each one must fail, and the reference must pass, in the same test.
+- `ALT_FIXES` (2, month): each one must pass visible + hidden.
+- `CLAIMS` (11): data statements in briefs, symptoms and root causes, each checked by Python run on the dataset files. The text must also appear verbatim in the field. They cover the month numbers, the termination columns, split tender and duplicate captures, costs above 100 and the real top three, the shared columns `name`/`supplier_id`, survey averages of about 3.5, undelivered Express shipments, the float facts, and Decimal accepting NaN/Infinity.
+- The sweep of all 15 found no other false statement. Each statement either has a CLAIMS check or is already asserted by `PROBES`/`PARTIALS`.
+- The main per-challenge test now runs through `guardedRunner`, which is what the page runs. Broken runs still classify to their declared category under the guard.
+
+### Harness hardening (M6): what was assessed and what changed
+
+What `runPythonTask` (`lib/tasks.ts`) already guards:
+- a redacted task is never graded;
+- `load`/`stopped` is not an attempt;
+- hidden tests run only after the visible tests pass, and report only the error type;
+- the harness re-creates its own `_df_*` names before it runs.
+
+Nothing stops the learner's code from interfering, because the worker runs the code and the tests in one namespace, the code first.
+
+| Vector | Status |
+| --- | --- |
+| A module-level name that shadows a builtin the harness calls. `exec = lambda *a, **k: None` made every test pass. An innocent helper called `compile` failed correct code. | **Fixed, lab path only:** `components/lab6/debug/pyHarnessGuard.ts` `guardTests(tests)`, used by `DebugWorkbench`. It runs the harness in a copy of the namespace with every public builtin name removed and `__builtins__` set to the real module. The learner's functions keep their own globals, so their behaviour is unchanged. `lib/tasks.ts` is not changed, so no other exercise is affected. Test: without the guard the shadowing code passes; with the guard it fails. The `compile` helper fails without the guard and passes with it. The UI test checks that the runner receives the guarded harness. |
+| `sys.exit(0)` / `raise SystemExit` in the learner's code. | **Not a pass in the browser.** By reading `pyodide.worker.ts` (`handleRun`): `runPythonAsync` rejects, so the result is `ok:false` with phase `code`, a failed attempt. This was not run in Pyodide. The CPython stand-in in the test would report success for exit 0; that is a test artefact only. |
+| Redefining test functions. | **Not applicable:** the tests are plain `assert` statements that call the learner's function. Special-casing the visible input is what the hidden tests catch. |
+| Patching the builtins module itself (`builtins.exec = ...`), or `ast.parse`/`json.dumps`, which the harness imports. | **Not fixed.** This defeats the guard. Because the worker never restores `builtins`, such a patch also persists for the learner's later runs in that tab until reload. That is worker behaviour, outside this scope. |
+| Objects whose `__eq__` always returns True. | **Not fixed.** They pass every `==` assert. |
+| `os._exit(0)`. | **Not verified** in Pyodide. |
+
+Risk level: **low**. Every remaining bypass needs deliberate code. The result is a false "passed" in the learner's own local event log and mastery signals, and no other learner is affected. This is a learning site, not an exam. The bypasses that remain are documented here instead of being hardened further, because closing them would need a separate interpreter or worker changes.
+
+### Live region (M2)
+
+`DebugWorkbench` has one `role="status" aria-live="polite" aria-atomic="true"` paragraph (`sr-only`, `data-testid="debug-announce"`). It is present before the first check. It announces:
+- "Checking the fix..." while the check runs;
+- then "Fixed: ..." or "Not fixed yet. ..." (the failing check labels for SQL, the runner's message for Python);
+- or "Not checked, not counted as an attempt: ..." when the engine did not start.
+
+Tested in `siteLab6Ui.test.tsx`, for SQL fail and pass and for a Python fail and a Python engine that did not start.
+
+### Not verified
+
+- Pyodide in a browser: the guard and the SystemExit behaviour.
+- Real screen readers: only the DOM attributes and text were tested, in jsdom.
+- The new hidden tests in Pyodide: CPython 3.13 with pandas 2.3.3 only.

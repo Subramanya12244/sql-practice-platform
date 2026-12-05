@@ -172,3 +172,76 @@ Claims (15). Data facts stated in explanations, hints or problems, each checked 
 - **Topics.** `sql:validation` and `sql:window-business` are proposals. The stage 5 integration owner adds them to `topics.ts` (both now have items).
 - **Dataset `related` refs.** Each dataset's `related` list does not include these cases yet. The data agents or the coordinator own `dataset.json` and its generators; the refs to add are `case:<id>#<task>`.
 - **Full suite not run**, as instructed.
+
+## Review fixes (2026-12-06)
+
+Fixes for `PHASE6_REVIEW.md` I3 (case studies), I5 (case explanations), M2 (live region, case panels only) and M3 (case hints). No dataset was regenerated. `content/lab/items.json` did not need to change (`siteLabItems.test.ts` passes unchanged). No git write command was run.
+
+### I3: boundary rows through `CaseTask.probeSql`
+
+- **Contract.** One additive optional field, `CaseTask.probeSql?: string` in `lib/lab/contract.ts`, documented in `PHASE6_CONTRACT.md` "Stage 2 content". It holds trusted `INSERT` statements that add the boundary rows a task's concept needs and the dataset lacks.
+- **Grading.** `runSqlCaseCheck` is an additive helper in `lib/lab/checks/sql.ts`. It uses the same `SqlExec` (`runRaw`: setup and query in one transaction, always rolled back) and the same `sqlResultCheck` as `runSqlDebugCheck`. There is no second comparer or runner. The only change to existing code there: `phaseCheck` reads its label from a table that now also has `probe`; the debug labels are unchanged.
+  - The helper compares the learner's result with the reference's on the dataset (`primary`). If the task has a `probeSql`, it compares again after the probe (`probe`). The report has one check per phase, and a pass needs both.
+  - When the learner's SQL raises an error on the dataset, the probe phase is not run. It would only repeat the error, and after a timeout the engine has been reset.
+  - Reference results are cached per phase. A reference that fails is a content bug: it throws, and the check is not counted.
+- **Panel.** `CaseTaskPanel` grades through `runSqlCaseCheck`.
+  - On a probed task, the panel shows a one-line note ("run twice: on the dataset, and again after a few boundary rows were added"), the phase report, and the detail of each failing phase (`case-detail-primary` / `case-detail-probe`).
+  - The verdict says which phase failed: "ROWS DIFFER from the reference once the boundary rows are added".
+  - An unprobed task renders exactly as before, with the detailed checks.
+  - The finding is still filled from the learner's own rows on the dataset.
+- **Probes: 33 of 60 tasks, 11 probe texts.** Each text is shared by the tasks of one case that need it.
+
+| Case | Boundary rows | Tasks |
+| --- | --- | --- |
+| customer-inactive-accounts | sign-up ON 2025-10-02 with no activity; only activity ON 2025-10-02 | inactive-by-plan, risk-by-segment, call-list |
+| customer-churn-drivers | won-back customer: two 'Price' cancellations and an active subscription, two tickets (one unanswered) | all 4 |
+| ecommerce-duplicate-payments | capture plus voided auth of the same amount; triple capture over two days; both halves of a split captured twice; cancelled order captured twice; partial capture | true-duplicates, refund-summary, capture-vs-total |
+| hr-employee-attrition | hire ON 2025-12-31; voluntary termination ON 2025-01-01 with a 2024 review; 2026 contractor with a planned end date; leaver exactly 365 days after hire across a leap day | attrition-2025, first-year-leavers, voluntary-by-rating |
+| hr-department-performance | latest salary is a decrease, stored under a lower salary_id; two promotions in 2025; promotions ON 2025-12-31 and ON 2025-01-01 | current-salary, promotions-2025 |
+| inventory-stock-outs | warehouse with no stock; warehouse 12 whose ids concatenate like warehouse 1 + product 22; product discontinued 2025-03-16 that was empty for ten weeks before | stockout-pairs, worst-active-skus, below-reorder-now |
+| finance-budget-variance | January brought to a net result of exactly 0.00 (computed in the probe, not hard-coded) | loss-months |
+| logistics-on-time-delivery | late shipment with a delivered date but status 'returned'; a 700 km lane with a winter delivery | on-time-by-carrier, monthly-on-time, late-lanes, winter-long-haul |
+| logistics-delivery-exceptions | two exceptions with the same reason on one shipment; a scan sent three times; one shipment with two duplicated scans; same-day arrivals at two depots | exception-reasons, duplicate-scans |
+| sales-top-products / sales-monthly-revenue | a 'pending' order with lines (every revenue task); a re-listed product with the same name (share-of-category); a new product tying region 1's best (best-product-per-region) | all 8 |
+
+- **Discrimination evidence.** In `siteLabCases.test.ts`:
+  - `PROBE_WRONG` holds 51 wrong answers over the 33 probed tasks: every passing `W:` from the reviewer's `cases/p2-p5.json`, plus same-class boundary variants. Each one passes on the dataset and fails with the probe, through `runSqlCaseCheck`.
+  - `ALT` holds 11 correct alternatives, including the reviewer's `C:` answers. Each one passes both phases.
+  - The reference passes both phases for all 60 tasks. The 60 original `WRONG` answers still fail on the dataset.
+  - A catalogue test checks four things: the probed tasks equal the `PROBE_WRONG` keys, every probe is `INSERT`-only, every probe adds rows, and the reviewer's named tasks are probed.
+- **Reviewer counterexamples re-run.** The reviewer's `cases/probe.ts` logic was re-run through `runSqlCaseCheck` (script `scratchpad/fix/probe2.ts`) on `p2`–`p5`. Before, 39 of 80 answers passed; after, 9 pass.
+  - 7 of the 9 are the reviewer's correct (`C:`) answers, and they should pass.
+  - The remaining 2 are not probed, on purpose:
+    - `finance-budget-variance#overspend-lines` with INNER JOIN to actuals: a budget line with no spend has variance −budget, so it can never be in the variance > 0 output. The INNER JOIN is equivalent for this output.
+    - `finance-bank-reconciliation#reconciliation-proof` with DISTINCT ON (reference): it can differ only when two lines share a reference while both are matched, or while none is matched. Both cases contradict the data model the prompt states (one reference = one bank movement, duplicates are unmatched copies), and in the second case the DISTINCT ON reading is arguably the right one. A probe there would make the reference look wrong.
+
+### I5: explanations corrected and checked
+
+- `customer-inactive-accounts#inactive-by-plan`: the mistake query (LEFT JOIN on the customer, date test and `event_id IS NULL` in WHERE) returns no rows, not "only customers with no events". The explanation now says so and why. CLAIM checks that it returns `[]` and that the date test in ON equals the reference.
+- `ecommerce-purchase-behaviour#conversion-by-device` and `hr-employee-attrition#attrition-2025`: "truncate to 0" was false; `100 * a / b` gives whole numbers rounded down (16, 9, 10 for the devices). The text now says so, and that dividing first gives 0. CLAIMs check, per row, that the result is an integer equal to floor(the reference rate), that dividing first gives 0, and that at least one rate loses decimals.
+- `attrition-2025`: the parentheses sentence now states the actual precedence and its effect. CLAIM checks that the unparenthesised filter adds exactly the probe's 2026 contractor (EXCEPT on the probe data). CLAIM also checks "every termination date in the 2025 population is in 2025".
+- `voluntary-by-rating`: "after 2025-01-01" became "during 2025 (on or after 2025-01-01)". This is covered by the same 2025 CLAIM.
+
+### M3: hint leak check tightened, 29 stage-3 hints rewritten
+
+- `hintLeak` adds a skeleton rule. A hint fails when its words contain, as an ordered subsequence, a third or more of the reference's skeleton. The skeleton is the reference's words with literals, alias prefixes, output aliases and one-letter aliases dropped, and snake_case split. The 10-token and SELECT…FROM rules stay.
+- The self-test now also requires two flagged examples: the reviewer's old payment-status and below-reorder-now H3.
+- Before the rewrite, 29 stage-3 hints scored 0.33 or more (up to 0.57), including all six the reviewer named. They were rewritten to describe the structure without naming the columns in order. Afterwards the highest score is 0.32.
+
+### M2 (case panels): live region
+
+- `CaseTaskPanel` has one `role="status" aria-live="polite" aria-atomic="true"` region (`case-announcer`, `sr-only`). It is cleared when a check starts. It then announces "Check finished: <verdict>." plus the failing checks, the SQL error, or the not-checked reason.
+- The debug workbench and the pipeline are not in this agent's scope.
+
+### Tests run (from `frontend/`)
+
+- `npx tsc --noEmit -p tsconfig.json`: exit 0, no output.
+- `npx eslint src/test/siteLabCases.test.ts src/site/components/lab6/cases/ src/site/lib/lab/checks/sql.ts src/site/lib/lab/contract.ts`: exit 0, no output.
+- `TZ=UTC npx vitest run src/test/siteLabCases.test.ts src/test/siteLab6Ui.test.tsx src/test/siteLabChecks.test.ts src/test/siteLabItems.test.ts --poolOptions.threads.maxThreads=2`: 4 files passed; 585 passed, 27 skipped (`runIf`: tasks without a finding or a probe).
+
+### Not verified, open
+
+- Not rendered in a browser. The live region was tested in jsdom only, with no screen reader.
+- A learner can still edit the data in the same script, for example `DELETE FROM employees WHERE employee_id > 433; SELECT …`. The probe rows are inserted in the same transaction before the learner's SQL, so such a script defeats the probe. This is the same self-deception route as review I2 for capstones and as the debugging challenges' `regressionSql`.
+- Probes cover the wrong answers listed above. They do not prove that every wrong answer is rejected.
+- The full suite was not run.

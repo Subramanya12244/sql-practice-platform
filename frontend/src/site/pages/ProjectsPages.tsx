@@ -21,7 +21,7 @@ import { runPythonTask, runSqlTask, type Task, type TaskResult, type PythonTask 
 import { COMPLETION_RULE, ensureProjectDataset, getProjectProgress, isRepoUrl, isSelfChecked, labDatasetSlug, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
 import type { ExecuteResult } from "../../types";
 import { track } from "../lib/activity";
-import { recordProjectCheck } from "../lib/lab/record";
+import { recordProjectCheck, recordProjectReveal } from "../lib/lab/record";
 import { ProjectCelebration } from "../components/ProjectCelebration";
 import { PythonWorkspace } from "../components/PythonWorkspace";
 import { HelpTooltip } from "../help/HelpTooltip";
@@ -157,6 +157,10 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
     if (labDatasetSlug(project.dataset)) recordProjectCheck(project.slug, task.id, r); // Phase 6 capstone evidence (cap: ref)
   };
 
+  const passedNow = Boolean(result?.ok || saved?.passed);
+  // Phase 6 review I1: a capstone reveal is evidence (`reveal` event for cap:<slug>#<task>), so a later pass is assisted.
+  const onReveal = () => { if (labDatasetSlug(project.dataset)) recordProjectReveal(project.slug, task.id); };
+
   // A lab dataset (Phase 6 capstones, `ds-<slug>`) is registered on first use; other datasets resolve at once.
   const sqlOn = async (sql: string) => { await ensureProjectDataset(project.dataset); return runQuery(sql, project.dataset); };
   async function check() {
@@ -230,10 +234,7 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
             }}
           />
           {result && <ResultBanner ok={result.ok} message={result.message} fresh={fresh} nextTitle={next?.title} nextHref={next ? `#task-${next.id}` : undefined} />}
-          <details className="mt-2 text-xs text-ink-faint">
-            <summary className="cursor-pointer py-1">Show a solution</summary>
-            <Markdown source={"```python-syntax\n" + task.solution + "\n```"} />
-          </details>
+          <SolutionReveal className="mt-2 text-xs text-ink-faint" lang="python" solution={task.solution} passed={passedNow} assisted={Boolean(labDatasetSlug(project.dataset))} onReveal={onReveal} />
         </div>
       ) : (
         <div className="mt-3 space-y-2">
@@ -248,10 +249,7 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
               {busy ? <Icon icon={Loader2} size="button" className="animate-spin" /> : <Icon icon={FlaskConical} size="button" />} Check
             </Button>
             <span className="hidden items-center self-center text-xs text-ink-faint sm:inline-flex">Ctrl or ⌘ + Enter checks your answer</span>
-            <details className="text-xs text-ink-faint">
-              <summary className="cursor-pointer py-1.5">Show a solution</summary>
-              <Markdown source={"```sql-syntax\n" + task.solution + "\n```"} />
-            </details>
+            <SolutionReveal className="basis-full text-xs text-ink-faint" lang="sql" solution={task.solution} passed={passedNow} assisted={Boolean(labDatasetSlug(project.dataset))} onReveal={onReveal} />
           </div>
           {result && <ResultBanner ok={result.ok} message={result.message} fresh={fresh} nextTitle={next?.title} nextHref={next ? `#task-${next.id}` : undefined} />}
           {preview && (preview.success ? <SampleTable caption={`Result of the last statement (${preview.row_count ?? preview.rows.length} rows; rolled back)`} columns={preview.columns} rows={preview.rows} /> : <p className="text-sm text-danger">{preview.message}</p>)}
@@ -259,6 +257,31 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * "Show a solution" (Phase 6 review I1): the reference is not in the server HTML or the DOM until asked for, and while the task is
+ * not passed the learner confirms first. `onReveal` runs once, when it opens (capstones record a `reveal` event there).
+ */
+function SolutionReveal({ solution, lang, passed, assisted, onReveal, className }: { solution: string; lang: "sql" | "python"; passed: boolean; assisted: boolean; onReveal: () => void; className?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <div className={className}>
+        <button type="button" className="cursor-pointer py-1.5 underline-offset-2 hover:underline" onClick={() => {
+          if (!passed && !confirm(`Show the reference solution? Try the task yourself first.${assisted ? " A pass after looking counts as assisted." : ""}`)) return;
+          onReveal();
+          setOpen(true);
+        }}>Show a solution</button>
+      </div>
+    );
+  }
+  return (
+    <div className={className}>
+      <p className="py-1.5">Reference solution</p>
+      <Markdown source={"```" + lang + "-syntax\n" + solution + "\n```"} />
+    </div>
   );
 }
 

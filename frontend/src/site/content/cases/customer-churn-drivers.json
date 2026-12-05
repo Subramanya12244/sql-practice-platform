@@ -35,6 +35,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a won-back customer who cancelled twice for the same reason and is active again (not churned), with two tickets, one unanswered.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Bettina Harrowgate', 2, 'Europe', 'Organic search', NULL, DATE '2024-08-20');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 2, 3, 45.00, DATE '2024-08-20', DATE '2025-01-20', 'cancelled', 'Price'),\n  (634, 557, 2, 3, 45.00, DATE '2025-03-01', DATE '2025-06-01', 'cancelled', 'Price'),\n  (635, 557, 3, 5, 160.00, DATE '2025-09-01', NULL, 'active', NULL);\nINSERT INTO support_tickets (ticket_id, customer_id, opened_date, closed_date, category, priority, satisfaction_score) VALUES\n  (589, 557, DATE '2025-01-10', DATE '2025-01-12', 'Billing', 'Normal', 2),\n  (590, 557, DATE '2025-05-20', NULL, 'Billing', 'High', NULL);",
       "hints": [
         {
           "stage": 1,
@@ -46,7 +47,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: WHERE on the cancelled status, GROUP BY the reason, COUNT, ORDER BY the count descending and the reason."
+          "text": "Shape: a status filter (cancelled only, not every row that is no longer active), one group per reason with a row count, then the two-level sort."
         }
       ],
       "explanation": "Filtering status = 'cancelled' keeps true cancellations only. Filtering status <> 'active' would also take the 'changed' rows (plan changes), which have no reason and would appear as an extra NULL group.",
@@ -69,6 +70,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a won-back customer who cancelled twice for the same reason and is active again (not churned), with two tickets, one unanswered.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Bettina Harrowgate', 2, 'Europe', 'Organic search', NULL, DATE '2024-08-20');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 2, 3, 45.00, DATE '2024-08-20', DATE '2025-01-20', 'cancelled', 'Price'),\n  (634, 557, 2, 3, 45.00, DATE '2025-03-01', DATE '2025-06-01', 'cancelled', 'Price'),\n  (635, 557, 3, 5, 160.00, DATE '2025-09-01', NULL, 'active', NULL);\nINSERT INTO support_tickets (ticket_id, customer_id, opened_date, closed_date, category, priority, satisfaction_score) VALUES\n  (589, 557, DATE '2025-01-10', DATE '2025-01-12', 'Billing', 'Normal', 2),\n  (590, 557, DATE '2025-05-20', NULL, 'Billing', 'High', NULL);",
       "hints": [
         {
           "stage": 1,
@@ -103,6 +105,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a won-back customer who cancelled twice for the same reason and is active again (not churned), with two tickets, one unanswered.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Bettina Harrowgate', 2, 'Europe', 'Organic search', NULL, DATE '2024-08-20');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 2, 3, 45.00, DATE '2024-08-20', DATE '2025-01-20', 'cancelled', 'Price'),\n  (634, 557, 2, 3, 45.00, DATE '2025-03-01', DATE '2025-06-01', 'cancelled', 'Price'),\n  (635, 557, 3, 5, 160.00, DATE '2025-09-01', NULL, 'active', NULL);\nINSERT INTO support_tickets (ticket_id, customer_id, opened_date, closed_date, category, priority, satisfaction_score) VALUES\n  (589, 557, DATE '2025-01-10', DATE '2025-01-12', 'Billing', 'Normal', 2),\n  (590, 557, DATE '2025-05-20', NULL, 'Billing', 'High', NULL);",
       "hints": [
         {
           "stage": 1,
@@ -137,6 +140,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a won-back customer who cancelled twice for the same reason and is active again (not churned), with two tickets, one unanswered.\nINSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date) VALUES\n  (557, 'Bettina Harrowgate', 2, 'Europe', 'Organic search', NULL, DATE '2024-08-20');\nINSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (633, 557, 2, 3, 45.00, DATE '2024-08-20', DATE '2025-01-20', 'cancelled', 'Price'),\n  (634, 557, 2, 3, 45.00, DATE '2025-03-01', DATE '2025-06-01', 'cancelled', 'Price'),\n  (635, 557, 3, 5, 160.00, DATE '2025-09-01', NULL, 'active', NULL);\nINSERT INTO support_tickets (ticket_id, customer_id, opened_date, closed_date, category, priority, satisfaction_score) VALUES\n  (589, 557, DATE '2025-01-10', DATE '2025-01-12', 'Billing', 'Normal', 2),\n  (590, 557, DATE '2025-05-20', NULL, 'Billing', 'High', NULL);",
       "hints": [
         {
           "stage": 1,

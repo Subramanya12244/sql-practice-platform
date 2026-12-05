@@ -95,12 +95,22 @@ describe.skipIf(!PY)("Python transform through a CPython-backed adapter", () => 
     console.info(`[pipeline-py] ${id}: transform ${Math.round(res[2].durationMs)} ms (CPython + pandas start included)`);
   }, 60_000);
 
-  it("the starter pandas transform passes Transform and Load reports the unrepaired values", async () => {
-    const l = loaded.orders;
-    const res = await runPipeline(buildStages(l, py(l, l.scenario.starter.python), rt(cpython(PY!))), l.sample, { runId: "pystarter" });
-    expect(res.map((r) => r.status)).toEqual(["passed", "passed", "passed", "failed", "idle"]);
-    expect(res[3].report!.checks.filter((c) => !c.ok).map((c) => c.id)).toEqual(["constraint:types", "rows-loaded"]);
-  }, 60_000);
+  // Review B1: the starter, head(1) and a strip-only half repair (decimal commas left) all fail Transform on its result checks.
+  it.each(["orders", "shipments", "transactions"])("%s: the starter, head(1) and a strip-only pandas transform fail Transform", async (id) => {
+    const l = loaded[id];
+    const stripOnly = l.scenario.reference.python.split("\n").filter((line) => !line.includes('.str.replace(",", "."')).join("\n");
+    expect(stripOnly).not.toBe(l.scenario.reference.python);
+    for (const [label, code, fails] of [
+      ["starter", l.scenario.starter.python, ["rows"]],
+      ["head1", `${l.scenario.reference.python}result = result.head(1)\n`, ["row-count", "rows"]],
+      ["striponly", stripOnly, ["rows"]],
+    ] as const) {
+      const res = await runPipeline(buildStages(l, py(l, code), rt(cpython(PY!))), l.sample, { runId: `py${label}` });
+      expect([label, res.map((r) => r.status)]).toEqual([label, ["passed", "passed", "failed", "idle", "idle"]]);
+      expect([label, res[2].report!.checks.filter((c) => !c.ok).map((c) => c.id)]).toEqual([label, fails]);
+      expect(res[2].report!.checks.find((c) => c.id === "rows")!.samples!.length).toBeGreaterThan(0);
+    }
+  }, 120_000);
 
   it("a Python error is a code failure with a mistake category and existing help", async () => {
     const l = loaded.orders;

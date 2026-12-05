@@ -42,7 +42,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: snapshots JOIN warehouses, WHERE on_hand is zero, GROUP BY the warehouse, COUNT(*), ORDER BY the warehouse name."
+          "text": "Shape: a join for the names, a filter on the stock level, then one row count per warehouse, sorted by name."
         }
       ],
       "explanation": "Every row with on_hand = 0 is one product found empty in one weekly count, so COUNT(*) per warehouse measures how often locations were empty. Counting distinct products instead would answer a different question (how many products were ever empty).",
@@ -59,6 +59,7 @@
         "ordered": false,
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a new warehouse with no stock yet (4); warehouse 12 with one empty product, whose ids concatenate like\n-- warehouse 1 + product 22 (12 || 2 = 1 || 22); a product discontinued on 2025-03-16 that ran empty for ten weeks before that.\nINSERT INTO warehouses (warehouse_id, name, region, capacity_units) VALUES\n  (4, 'Eastgate DC', 'East', 1800),\n  (12, 'Northfold Overflow', 'North', 600);\nINSERT INTO stock_snapshots (snapshot_id, snapshot_date, warehouse_id, product_id, on_hand, on_order) VALUES\n  (1405, DATE '2025-03-30', 12, 2, 0, 30);\nINSERT INTO products (product_id, sku, name, category, supplier_id, unit_cost, reorder_point, reorder_qty, discontinued_date) VALUES\n  (37, 'PK-1301', 'Kraft tape 48mm, pack of 36', 'Packaging', 4, 41.00, 12, 24, DATE '2025-03-16');\nINSERT INTO stock_snapshots (snapshot_id, snapshot_date, warehouse_id, product_id, on_hand, on_order)\nSELECT 1405 + ROW_NUMBER() OVER (ORDER BY g.d, w.id), g.d::date, w.id, 37, 0, 0\nFROM generate_series(DATE '2025-01-05', DATE '2025-03-09', INTERVAL '7 days') AS g(d)\nCROSS JOIN (VALUES (1), (2)) AS w(id);",
       "hints": [
         {
           "stage": 1,
@@ -97,6 +98,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a new warehouse with no stock yet (4); warehouse 12 with one empty product, whose ids concatenate like\n-- warehouse 1 + product 22 (12 || 2 = 1 || 22); a product discontinued on 2025-03-16 that ran empty for ten weeks before that.\nINSERT INTO warehouses (warehouse_id, name, region, capacity_units) VALUES\n  (4, 'Eastgate DC', 'East', 1800),\n  (12, 'Northfold Overflow', 'North', 600);\nINSERT INTO stock_snapshots (snapshot_id, snapshot_date, warehouse_id, product_id, on_hand, on_order) VALUES\n  (1405, DATE '2025-03-30', 12, 2, 0, 30);\nINSERT INTO products (product_id, sku, name, category, supplier_id, unit_cost, reorder_point, reorder_qty, discontinued_date) VALUES\n  (37, 'PK-1301', 'Kraft tape 48mm, pack of 36', 'Packaging', 4, 41.00, 12, 24, DATE '2025-03-16');\nINSERT INTO stock_snapshots (snapshot_id, snapshot_date, warehouse_id, product_id, on_hand, on_order)\nSELECT 1405 + ROW_NUMBER() OVER (ORDER BY g.d, w.id), g.d::date, w.id, 37, 0, 0\nFROM generate_series(DATE '2025-01-05', DATE '2025-03-09', INTERVAL '7 days') AS g(d)\nCROSS JOIN (VALUES (1), (2)) AS w(id);",
       "hints": [
         {
           "stage": 1,
@@ -108,7 +110,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: snapshots JOIN products; WHERE on_hand is zero AND the discontinued date IS NULL; GROUP BY the product; COUNT(*) and COUNT(DISTINCT warehouse); ORDER BY the count descending then sku; LIMIT 5."
+          "text": "Shape: a join, two row filters (empty stock, still active), one group per product with a row count and a distinct count, then the sort and tie-break from the prompt and a LIMIT."
         }
       ],
       "explanation": "Filtering discontinued_date IS NULL removes the two discontinued products, which top the raw list only because they are no longer reordered. What remains are active products running out, which point at a replenishment problem. COUNT(DISTINCT warehouse_id) shows whether the problem is local or network-wide.",
@@ -131,6 +133,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a new warehouse with no stock yet (4); warehouse 12 with one empty product, whose ids concatenate like\n-- warehouse 1 + product 22 (12 || 2 = 1 || 22); a product discontinued on 2025-03-16 that ran empty for ten weeks before that.\nINSERT INTO warehouses (warehouse_id, name, region, capacity_units) VALUES\n  (4, 'Eastgate DC', 'East', 1800),\n  (12, 'Northfold Overflow', 'North', 600);\nINSERT INTO stock_snapshots (snapshot_id, snapshot_date, warehouse_id, product_id, on_hand, on_order) VALUES\n  (1405, DATE '2025-03-30', 12, 2, 0, 30);\nINSERT INTO products (product_id, sku, name, category, supplier_id, unit_cost, reorder_point, reorder_qty, discontinued_date) VALUES\n  (37, 'PK-1301', 'Kraft tape 48mm, pack of 36', 'Packaging', 4, 41.00, 12, 24, DATE '2025-03-16');\nINSERT INTO stock_snapshots (snapshot_id, snapshot_date, warehouse_id, product_id, on_hand, on_order)\nSELECT 1405 + ROW_NUMBER() OVER (ORDER BY g.d, w.id), g.d::date, w.id, 37, 0, 0\nFROM generate_series(DATE '2025-01-05', DATE '2025-03-09', INTERVAL '7 days') AS g(d)\nCROSS JOIN (VALUES (1), (2)) AS w(id);",
       "hints": [
         {
           "stage": 1,
@@ -142,7 +145,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: warehouses LEFT JOIN (snapshots JOIN products, WHERE snapshot date = (MAX of snapshot dates) AND active AND on hand ≤ reorder point); GROUP BY warehouse; COUNT of a column from the joined side (not COUNT(*)), ORDER BY name."
+          "text": "Shape: start from the table whose rows must all appear and outer-join a derived set of the qualifying rows for the latest date; then count a column of the joined side, because COUNT(*) counts an empty match as 1."
         }
       ],
       "explanation": "The scalar subquery returns the most recent snapshot date, so the inner set holds only today's position. Products with a discontinued date are excluded because nobody will reorder them. LEFT JOIN from warehouses plus COUNT(x.product_id) returns 0 for a warehouse with no qualifying row, where COUNT(*) would return 1 and an inner join would drop the warehouse.",

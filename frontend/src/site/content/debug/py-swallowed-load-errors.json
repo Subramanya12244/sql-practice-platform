@@ -3,11 +3,11 @@
   "version": 1,
   "lang": "python",
   "title": "The loader reports success while rows go missing",
-  "brief": "The nightly loader must load a batch of payment rows all or nothing: a row whose amount is negative or not a number must stop the load with a `ValueError` that names the row (`row <id>`), so the batch can be fixed and replayed. Finance found batches that loaded with rows silently missing. Fix `load_amounts(rows)`.",
+  "brief": "The nightly loader must load a batch of payment rows all or nothing: a row whose amount is negative or is not a finite number (text such as `abc`, `NaN` or `Infinity`) must stop the load with a `ValueError` that names the row (`row <id>`), so the batch can be fixed and replayed. Finance found batches that loaded with rows silently missing. Fix `load_amounts(rows)`.",
   "broken": "from decimal import Decimal\n\n\ndef load_amounts(rows):\n    loaded = []\n    for row in rows:\n        try:\n            amount = Decimal(row[\"amount\"])\n            if amount < 0:\n                raise ValueError(f\"row {row['id']}: negative amount {row['amount']}\")\n            loaded.append(amount)\n        except Exception:\n            continue\n    return loaded\n",
-  "fixed": "from decimal import Decimal, InvalidOperation\n\n\ndef load_amounts(rows):\n    loaded = []\n    for row in rows:\n        try:\n            amount = Decimal(row[\"amount\"])\n        except InvalidOperation:\n            raise ValueError(f\"row {row['id']}: amount {row['amount']!r} is not a number\") from None\n        if amount < 0:\n            raise ValueError(f\"row {row['id']}: negative amount {row['amount']}\")\n        loaded.append(amount)\n    return loaded\n",
+  "fixed": "from decimal import Decimal, InvalidOperation\n\n\ndef load_amounts(rows):\n    loaded = []\n    for row in rows:\n        try:\n            amount = Decimal(row[\"amount\"])\n        except InvalidOperation:\n            raise ValueError(f\"row {row['id']}: amount {row['amount']!r} is not a number\") from None\n        if not amount.is_finite():\n            raise ValueError(f\"row {row['id']}: amount {row['amount']!r} is not a finite number\")\n        if amount < 0:\n            raise ValueError(f\"row {row['id']}: negative amount {row['amount']}\")\n        loaded.append(amount)\n    return loaded\n",
   "symptom": "load_amounts() on a batch with a negative amount in row 2 raises nothing and returns [Decimal('10.50')]: row 2 is dropped without a trace.",
-  "rootCause": "`except Exception: continue` catches every error raised inside the try block, including the ValueError the code raises on purpose, and moves on to the next row. A bad row is skipped silently and the load looks successful. Catch only the specific error you expect from the risky call, and turn it into the error your callers handle: Decimal() reports text that is not a number with decimal.InvalidOperation, which is not a ValueError, so removing the try block alone lets that error escape with the wrong type and no row id.",
+  "rootCause": "`except Exception: continue` catches every error raised inside the try block, including the ValueError the code raises on purpose, and moves on to the next row. A bad row is skipped silently and the load looks successful. Catch only the specific error you expect from the risky call, and turn it into the error your callers handle: Decimal() reports text that is not a number with decimal.InvalidOperation, which is not a ValueError, so removing the try block alone lets that error escape with the wrong type and no row id. Decimal() also accepts the special values \"NaN\" and \"Infinity\" without an error, so after the conversion the code must still reject an amount that is not finite (Decimal.is_finite()). Otherwise \"Infinity\" is loaded as an amount, and a NaN fails later, in the `< 0` comparison, with InvalidOperation again.",
   "category": "exceptions",
   "hints": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "stage": 3,
-      "text": "Catch only the error that converting the text can raise, report it in the form the brief asks for, and let the deliberate error reach the caller."
+      "text": "Catch only the error that converting the text can raise, report it in the form the brief asks for, and let the deliberate error reach the caller. Some text converts without any error and is still not an amount."
     }
   ],
   "topic": "python:pipeline-design",
   "difficulty": "Medium",
   "check": {
     "tests": "from decimal import Decimal\nassert load_amounts([{\"id\": 1, \"amount\": \"10.50\"}, {\"id\": 2, \"amount\": \"4.00\"}]) == [Decimal(\"10.50\"), Decimal(\"4.00\")]\ntry:\n    load_amounts([{\"id\": 1, \"amount\": \"10.50\"}, {\"id\": 2, \"amount\": \"-3.00\"}])\nexcept ValueError as e:\n    assert \"row 2\" in str(e)\nelse:\n    raise AssertionError(\"a negative amount did not raise an exception\")\n",
-    "hidden": "for bad in [\"abc\", \"\", \"12,50\"]:\n    try:\n        load_amounts([{\"id\": 7, \"amount\": \"1.00\"}, {\"id\": 8, \"amount\": bad}])\n    except ValueError as e:\n        assert \"row 8\" in str(e)\n    else:\n        raise AssertionError(\"a bad amount did not raise an exception\")\nassert load_amounts([]) == []\n"
+    "hidden": "for bad in [\"abc\", \"\", \"12,50\", \"NaN\", \"sNaN\", \"-NaN\", \"Infinity\"]:\n    try:\n        load_amounts([{\"id\": 7, \"amount\": \"1.00\"}, {\"id\": 8, \"amount\": bad}])\n    except ValueError as e:\n        assert \"row 8\" in str(e)\n    else:\n        raise AssertionError(\"a bad amount did not raise an exception\")\nassert load_amounts([]) == []\n"
   }
 }

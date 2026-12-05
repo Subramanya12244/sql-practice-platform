@@ -67,6 +67,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary row: a January consulting invoice that brings January's net result to exactly 0.00 (break-even, not a loss).\nINSERT INTO journal_entries (entry_id, entry_date, source, document_ref, counterparty, cost_centre_id) VALUES\n  (1011, DATE '2025-01-31', 'invoice', 'INV-B0UND', 'Larkspur Advisory', 1);\nINSERT INTO journal_lines (line_id, entry_id, account_id, debit, credit)\nWITH jan AS (\n  SELECT -SUM(l.credit - l.debit) AS gap\n  FROM journal_lines l\n  JOIN journal_entries e ON e.entry_id = l.entry_id\n  JOIN accounts a ON a.account_id = l.account_id\n  WHERE a.account_type IN ('revenue', 'expense') AND e.entry_date BETWEEN DATE '2025-01-01' AND DATE '2025-01-31'\n)\nSELECT 2029, 1011, 2, gap, 0 FROM jan\nUNION ALL\nSELECT 2030, 1011, 6, 0, gap FROM jan;",
       "hints": [
         {
           "stage": 1,

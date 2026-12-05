@@ -5,7 +5,11 @@
 //   - shape: ids, tables, 3 hints with stages 1-3, known topic, LAB_REF, compare spec consistent with the reference result;
 //   - the reference runs and returns rows; compareResults and sqlResultCheck accept it against itself;
 //   - a plausible WRONG query (authored here, never in content) runs and is rejected by both, so the spec discriminates;
-//   - no hint leaks the reference (no 10-token run of it, no complete SELECT .. FROM, no distinctive answer value);
+//   - review I3 (2026-12-06): a task whose dataset lacks the boundary rows its concept needs has a probeSql. Grading
+//     (checks/sql.ts runSqlCaseCheck, the panel's own path) compares on the dataset and again after the probe; the reference
+//     passes both, every PROBE_WRONG answer passes on the dataset but fails with the probe, and every ALT answer passes both;
+//   - no hint leaks the reference (no 10-token run of it, no complete SELECT .. FROM, no third or more of the reference's
+//     skeleton in order, no distinctive answer value);
 //   - the finding template resolves against the reference result (no "?", no date cells).
 // Where a dataset outcome overlaps a task, the reference result is cross-checked against the outcome answer, and the data
 // facts stated in explanations are checked by the CLAIMS below.
@@ -15,7 +19,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CASE_REF, LAB_REF, LAB_TOPIC_PROPOSALS, type CaseStudyDoc, type DatasetDoc } from "../site/lib/lab/contract";
 import { caseIds, fillFinding, loadCase } from "../site/lib/lab/content";
-import { sqlExecFor, sqlResultCheck } from "../site/lib/lab/checks/sql";
+import { runSqlCaseCheck, sqlExecFor, sqlResultCheck } from "../site/lib/lab/checks/sql";
 import { toSql } from "../site/lib/lab/datasets/loader";
 import { isTopicId } from "../site/lib/learning/topics";
 import { compareResults, normalizeValue } from "../site/lib/resultCompare";
@@ -117,6 +121,167 @@ const WRONG: Record<string, string> = {
 };
 
 // ---------------------------------------------------------------------------------------------
+// Wrong answers the dataset alone does not reject (review I3). Each task's probeSql inserts the boundary rows that expose them:
+// every one passes on the dataset and fails with the probe, through the same runSqlCaseCheck the task panel grades with.
+// ---------------------------------------------------------------------------------------------
+const PROBE_WRONG: Record<string, [label: string, sql: string][]> = {
+  "customer-inactive-accounts#inactive-by-plan": [
+    ["event on the cut-off day counted as recent (>=)", `SELECT p.name, COUNT(*) AS inactive_customers FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id WHERE s.status = 'active' AND NOT EXISTS (SELECT 1 FROM activity_events e WHERE e.customer_id = s.customer_id AND e.event_date >= DATE '2025-10-02') GROUP BY p.plan_id, p.name ORDER BY p.plan_id`],
+    ["90 days back from 2025-12-31 counted inclusively", `SELECT p.name, COUNT(*) AS inactive_customers FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id WHERE s.status = 'active' AND NOT EXISTS (SELECT 1 FROM activity_events e WHERE e.customer_id = s.customer_id AND e.event_date >= DATE '2025-12-31' - 90) GROUP BY p.plan_id, p.name ORDER BY p.plan_id`],
+  ],
+  "customer-inactive-accounts#risk-by-segment": [
+    ["sign-up on the cut-off day excluded (<)", `SELECT g.name AS segment, COUNT(*) AS inactive_customers, SUM(s.monthly_amount) AS mrr_at_risk FROM subscriptions s JOIN customers c ON c.customer_id = s.customer_id JOIN segments g ON g.segment_id = c.segment_id WHERE s.status = 'active' AND c.signup_date < DATE '2025-10-02' AND NOT EXISTS (SELECT 1 FROM activity_events e WHERE e.customer_id = s.customer_id AND e.event_date > DATE '2025-10-02') GROUP BY g.segment_id, g.name ORDER BY mrr_at_risk DESC`],
+    ["event on the cut-off day counted as recent (>=)", `SELECT g.name AS segment, COUNT(*) AS inactive_customers, SUM(s.monthly_amount) AS mrr_at_risk FROM subscriptions s JOIN customers c ON c.customer_id = s.customer_id JOIN segments g ON g.segment_id = c.segment_id WHERE s.status = 'active' AND c.signup_date <= DATE '2025-10-02' AND NOT EXISTS (SELECT 1 FROM activity_events e WHERE e.customer_id = s.customer_id AND e.event_date >= DATE '2025-10-02') GROUP BY g.segment_id, g.name ORDER BY mrr_at_risk DESC`],
+  ],
+  "customer-inactive-accounts#call-list": [
+    ["sign-up on the cut-off day excluded (<)", `SELECT c.customer_id, c.name, p.name AS plan, s.monthly_amount, MAX(e.event_date) AS last_activity FROM subscriptions s JOIN customers c ON c.customer_id = s.customer_id JOIN plans p ON p.plan_id = s.plan_id LEFT JOIN activity_events e ON e.customer_id = s.customer_id WHERE s.status = 'active' AND c.signup_date < DATE '2025-10-02' GROUP BY c.customer_id, c.name, p.name, s.monthly_amount HAVING MAX(e.event_date) IS NULL OR MAX(e.event_date) <= DATE '2025-10-02' ORDER BY s.monthly_amount DESC, c.customer_id LIMIT 10`],
+    ["last activity on the cut-off day treated as recent (<)", `SELECT c.customer_id, c.name, p.name AS plan, s.monthly_amount, MAX(e.event_date) AS last_activity FROM subscriptions s JOIN customers c ON c.customer_id = s.customer_id JOIN plans p ON p.plan_id = s.plan_id LEFT JOIN activity_events e ON e.customer_id = s.customer_id WHERE s.status = 'active' AND c.signup_date <= DATE '2025-10-02' GROUP BY c.customer_id, c.name, p.name, s.monthly_amount HAVING MAX(e.event_date) IS NULL OR MAX(e.event_date) < DATE '2025-10-02' ORDER BY s.monthly_amount DESC, c.customer_id LIMIT 10`],
+  ],
+  "customer-churn-drivers#cancel-reasons": [
+    ["distinct customers instead of subscriptions", `SELECT cancel_reason, COUNT(DISTINCT customer_id) AS cancellations FROM subscriptions WHERE status = 'cancelled' GROUP BY cancel_reason ORDER BY cancellations DESC, cancel_reason`],
+  ],
+  "customer-churn-drivers#churn-by-cohort": [
+    ["churned = has a cancelled subscription", `SELECT to_char(cu.signup_date, 'YYYY-"Q"Q') AS cohort, COUNT(*) AS customers, COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'cancelled')) AS churned, ROUND(100.0 * COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'cancelled')) / COUNT(*), 1) AS churn_pct FROM customers cu GROUP BY 1 ORDER BY 1`],
+  ],
+  "customer-churn-drivers#churn-by-tickets": [
+    ["churned = has a cancelled subscription", `WITH c AS (SELECT cu.customer_id, (SELECT COUNT(*) FROM support_tickets k WHERE k.customer_id = cu.customer_id) AS n, EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'cancelled') AS churned FROM customers cu) SELECT CASE WHEN n = 0 THEN '0 tickets' WHEN n <= 2 THEN '1-2 tickets' ELSE '3+ tickets' END AS tickets, COUNT(*) AS customers, COUNT(*) FILTER (WHERE churned) AS churned, ROUND(100.0 * COUNT(*) FILTER (WHERE churned) / COUNT(*), 1) AS churn_pct FROM c GROUP BY 1 ORDER BY 1`],
+  ],
+  "customer-churn-drivers#satisfaction-gap": [
+    ["churned = has a cancelled subscription", `WITH c AS (SELECT cu.customer_id, CASE WHEN EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'cancelled') THEN 'churned' ELSE 'retained' END AS customer_group FROM customers cu) SELECT c.customer_group, COUNT(DISTINCT c.customer_id) AS customers, COUNT(t.ticket_id) AS tickets, ROUND(AVG(t.satisfaction_score), 2) AS avg_satisfaction FROM c LEFT JOIN support_tickets t ON t.customer_id = c.customer_id GROUP BY c.customer_group ORDER BY c.customer_group`],
+  ],
+  "ecommerce-duplicate-payments#true-duplicates": [
+    ["voided authorisations kept (status <> 'failed')", `SELECT order_id, amount, COUNT(*) AS times, (COUNT(*) - 1) * amount AS overcharge FROM payments WHERE status <> 'failed' GROUP BY order_id, amount HAVING COUNT(*) > 1 ORDER BY order_id`],
+    ["same-day captures only (paid_date in the key)", `SELECT order_id, amount, COUNT(*) AS times, (COUNT(*) - 1) * amount AS overcharge FROM payments WHERE status = 'captured' GROUP BY order_id, amount, paid_date HAVING COUNT(*) > 1 ORDER BY order_id`],
+    ["over-charge assumes exactly two captures", `SELECT order_id, amount, COUNT(*) AS times, amount AS overcharge FROM payments WHERE status = 'captured' GROUP BY order_id, amount HAVING COUNT(*) > 1 ORDER BY order_id`],
+  ],
+  "ecommerce-duplicate-payments#refund-summary": [
+    ["duplicate groups counted as orders", `WITH d AS (SELECT order_id, amount, (COUNT(*) - 1) * amount AS extra FROM payments WHERE status = 'captured' GROUP BY order_id, amount HAVING COUNT(*) > 1) SELECT COUNT(*) AS orders, ROUND(SUM(extra), 2) AS overcharged FROM d`],
+    ["captured minus order total as the over-charge", `SELECT COUNT(*) AS orders, ROUND(SUM(diff), 2) AS overcharged FROM (SELECT o.order_id, SUM(p.amount) - o.total AS diff FROM orders o JOIN payments p ON p.order_id = o.order_id AND p.status = 'captured' GROUP BY o.order_id, o.total HAVING SUM(p.amount) <> o.total) x`],
+  ],
+  "ecommerce-duplicate-payments#capture-vs-total": [
+    ["cancelled orders kept", `SELECT o.order_id, o.total AS order_total, SUM(p.amount) AS captured, SUM(p.amount) - o.total AS difference FROM orders o JOIN payments p ON p.order_id = o.order_id AND p.status = 'captured' GROUP BY o.order_id, o.total HAVING SUM(p.amount) <> o.total ORDER BY o.order_id`],
+  ],
+  "hr-employee-attrition#attrition-2025": [
+    ["parentheses around the OR dropped", `SELECT d.name, COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) AS leavers, COUNT(*) AS employees, ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*), 1) AS attrition_pct FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE e.hire_date <= DATE '2025-12-31' AND e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01' GROUP BY d.department_id, d.name ORDER BY attrition_pct DESC, d.department_id`],
+    ["termination ON 2025-01-01 left out (>)", `SELECT d.name, COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) AS leavers, COUNT(*) AS employees, ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*), 1) AS attrition_pct FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE e.hire_date <= DATE '2025-12-31' AND (e.termination_date IS NULL OR e.termination_date > DATE '2025-01-01') GROUP BY d.department_id, d.name ORDER BY attrition_pct DESC, d.department_id`],
+    ["hire ON 2025-12-31 left out (<)", `SELECT d.name, COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) AS leavers, COUNT(*) AS employees, ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*), 1) AS attrition_pct FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE e.hire_date < DATE '2025-12-31' AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01') GROUP BY d.department_id, d.name ORDER BY attrition_pct DESC, d.department_id`],
+  ],
+  "hr-employee-attrition#first-year-leavers": [
+    ["365 days counted as first year (<=)", `SELECT employment_type, COUNT(*) AS leavers, COUNT(*) FILTER (WHERE termination_date - hire_date <= 365) AS first_year_leavers, ROUND(100.0 * COUNT(*) FILTER (WHERE termination_date - hire_date <= 365) / COUNT(*), 1) AS first_year_pct FROM employees WHERE termination_date IS NOT NULL GROUP BY employment_type ORDER BY employment_type`],
+    ["INTERVAL '1 year' instead of 365 days", `SELECT employment_type, COUNT(*) AS leavers, COUNT(*) FILTER (WHERE termination_date < hire_date + INTERVAL '1 year') AS first_year_leavers, ROUND(100.0 * COUNT(*) FILTER (WHERE termination_date < hire_date + INTERVAL '1 year') / COUNT(*), 1) AS first_year_pct FROM employees WHERE termination_date IS NOT NULL GROUP BY employment_type ORDER BY employment_type`],
+  ],
+  "hr-employee-attrition#voluntary-by-rating": [
+    ["termination ON 2025-01-01 left out (>)", `SELECT CASE WHEN r.rating IS NULL THEN 'Deferred' WHEN r.rating >= 4 THEN 'High (4-5)' WHEN r.rating = 3 THEN 'Mid (3)' ELSE 'Low (1-2)' END AS band, COUNT(*) AS employees, COUNT(*) FILTER (WHERE e.termination_reason = 'Voluntary') AS voluntary_leavers, ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_reason = 'Voluntary') / COUNT(*), 1) AS voluntary_pct FROM performance_reviews r JOIN employees e ON e.employee_id = r.employee_id WHERE r.review_year = 2024 AND (e.termination_date IS NULL OR e.termination_date > DATE '2025-01-01') GROUP BY band ORDER BY band`],
+  ],
+  "hr-department-performance#current-salary": [
+    ["highest salary as the current one", `WITH latest AS (SELECT employee_id, MAX(annual_salary) AS annual_salary FROM salary_history GROUP BY employee_id) SELECT d.name, COUNT(*) AS employees, ROUND(AVG(l.annual_salary), 2) AS avg_salary FROM latest l JOIN employees e ON e.employee_id = l.employee_id JOIN departments d ON d.department_id = e.department_id WHERE e.termination_date IS NULL GROUP BY d.department_id, d.name ORDER BY avg_salary DESC, d.department_id`],
+    ["highest salary_id as the latest row", `WITH latest AS (SELECT s.employee_id, s.annual_salary FROM salary_history s WHERE s.salary_id = (SELECT MAX(s2.salary_id) FROM salary_history s2 WHERE s2.employee_id = s.employee_id)) SELECT d.name, COUNT(*) AS employees, ROUND(AVG(l.annual_salary), 2) AS avg_salary FROM latest l JOIN employees e ON e.employee_id = l.employee_id JOIN departments d ON d.department_id = e.department_id WHERE e.termination_date IS NULL GROUP BY d.department_id, d.name ORDER BY avg_salary DESC, d.department_id`],
+  ],
+  "hr-department-performance#promotions-2025": [
+    ["promotion rows counted, not promoted employees", `SELECT d.name, COUNT(DISTINCT e.employee_id) AS headcount, COUNT(sh.employee_id) AS promoted, ROUND(100.0 * COUNT(sh.employee_id) / COUNT(DISTINCT e.employee_id), 1) AS promoted_pct FROM departments d JOIN employees e ON e.department_id = d.department_id AND e.termination_date IS NULL LEFT JOIN salary_history sh ON sh.employee_id = e.employee_id AND sh.change_reason = 'Promotion' AND EXTRACT(YEAR FROM sh.effective_date) = 2025 GROUP BY d.department_id, d.name ORDER BY promoted_pct DESC, d.department_id`],
+    ["promotion ON 2025-12-31 left out (<)", `WITH promoted AS (SELECT DISTINCT employee_id FROM salary_history WHERE change_reason = 'Promotion' AND effective_date >= DATE '2025-01-01' AND effective_date < DATE '2025-12-31') SELECT d.name, COUNT(*) AS headcount, COUNT(p.employee_id) AS promoted, ROUND(100.0 * COUNT(p.employee_id) / COUNT(*), 1) AS promoted_pct FROM departments d JOIN employees e ON e.department_id = d.department_id AND e.termination_date IS NULL LEFT JOIN promoted p ON p.employee_id = e.employee_id GROUP BY d.department_id, d.name ORDER BY promoted_pct DESC, d.department_id`],
+    ["promotion ON 2025-01-01 left out (>)", `WITH promoted AS (SELECT DISTINCT employee_id FROM salary_history WHERE change_reason = 'Promotion' AND effective_date > DATE '2025-01-01' AND effective_date <= DATE '2025-12-31') SELECT d.name, COUNT(*) AS headcount, COUNT(p.employee_id) AS promoted, ROUND(100.0 * COUNT(p.employee_id) / COUNT(*), 1) AS promoted_pct FROM departments d JOIN employees e ON e.department_id = d.department_id AND e.termination_date IS NULL LEFT JOIN promoted p ON p.employee_id = e.employee_id GROUP BY d.department_id, d.name ORDER BY promoted_pct DESC, d.department_id`],
+  ],
+  "inventory-stock-outs#stockout-pairs": [
+    ["pairs as concatenated ids", `SELECT COUNT(DISTINCT warehouse_id::text || product_id::text) AS pairs, COUNT(*) AS zero_snapshots FROM stock_snapshots WHERE on_hand = 0`],
+  ],
+  "inventory-stock-outs#worst-active-skus": [
+    ["discontinued products kept until their discontinued date", `SELECT p.sku, p.name, COUNT(*) AS zero_snapshots, COUNT(DISTINCT s.warehouse_id) AS warehouses FROM stock_snapshots s JOIN products p ON p.product_id = s.product_id WHERE s.on_hand = 0 AND (p.discontinued_date IS NULL OR p.discontinued_date > s.snapshot_date) GROUP BY p.product_id, p.sku, p.name ORDER BY zero_snapshots DESC, p.sku LIMIT 5`],
+  ],
+  "inventory-stock-outs#below-reorder-now": [
+    ["INNER JOIN drops a warehouse with none", `SELECT w.name, COUNT(*) AS items FROM warehouses w JOIN stock_snapshots s ON s.warehouse_id = w.warehouse_id JOIN products p ON p.product_id = s.product_id WHERE s.snapshot_date = (SELECT MAX(snapshot_date) FROM stock_snapshots) AND p.discontinued_date IS NULL AND s.on_hand <= p.reorder_point GROUP BY w.warehouse_id, w.name ORDER BY w.name`],
+    ["LEFT JOIN with COUNT(*) gives 1 for none", `SELECT w.name, COUNT(*) AS items FROM warehouses w LEFT JOIN (SELECT s.warehouse_id, s.product_id FROM stock_snapshots s JOIN products p ON p.product_id = s.product_id WHERE s.snapshot_date = (SELECT MAX(snapshot_date) FROM stock_snapshots) AND p.discontinued_date IS NULL AND s.on_hand <= p.reorder_point) x ON x.warehouse_id = w.warehouse_id GROUP BY w.warehouse_id, w.name ORDER BY w.name`],
+  ],
+  "finance-budget-variance#loss-months": [
+    ["break-even month counted as a loss (<= 0)", `SELECT to_char(e.entry_date, 'YYYY-MM') AS month, SUM(CASE WHEN a.account_type = 'revenue' THEN l.credit - l.debit ELSE 0 END) AS revenue, SUM(CASE WHEN a.account_type = 'expense' THEN l.debit - l.credit ELSE 0 END) AS expenses, SUM(CASE WHEN a.account_type IN ('revenue', 'expense') THEN l.credit - l.debit ELSE 0 END) AS net FROM journal_lines l JOIN journal_entries e ON e.entry_id = l.entry_id JOIN accounts a ON a.account_id = l.account_id GROUP BY 1 HAVING SUM(CASE WHEN a.account_type IN ('revenue', 'expense') THEN l.credit - l.debit ELSE 0 END) <= 0 ORDER BY 1`],
+  ],
+  "logistics-on-time-delivery#on-time-by-carrier": [
+    ["delivered = has a delivered date", `SELECT c.name, COUNT(*) AS delivered, COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) AS on_time, ROUND(100.0 * COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) / COUNT(*), 1) AS on_time_pct FROM shipments s JOIN carriers c ON c.carrier_id = s.carrier_id WHERE s.delivered_date IS NOT NULL GROUP BY c.carrier_id, c.name ORDER BY on_time_pct DESC, c.carrier_id`],
+  ],
+  "logistics-on-time-delivery#monthly-on-time": [
+    ["delivered = has a delivered date", `SELECT to_char(ship_date, 'YYYY-MM') AS month, COUNT(*) AS delivered, COUNT(*) FILTER (WHERE delivered_date <= promised_date) AS on_time, ROUND(100.0 * COUNT(*) FILTER (WHERE delivered_date <= promised_date) / COUNT(*), 1) AS on_time_pct FROM shipments WHERE delivered_date IS NOT NULL GROUP BY 1 ORDER BY 1`],
+  ],
+  "logistics-on-time-delivery#late-lanes": [
+    ["delivered = has a delivered date", `SELECT o.name AS origin, d.name AS destination, COUNT(*) FILTER (WHERE s.delivered_date > s.promised_date) AS late, COUNT(*) AS delivered FROM shipments s JOIN lanes l ON l.lane_id = s.lane_id JOIN depots o ON o.depot_id = l.origin_depot_id JOIN depots d ON d.depot_id = l.destination_depot_id WHERE s.delivered_date IS NOT NULL GROUP BY l.lane_id, o.name, d.name ORDER BY late DESC, l.lane_id LIMIT 5`],
+  ],
+  "logistics-on-time-delivery#winter-long-haul": [
+    ["700 km counted as long (>=)", `SELECT CASE WHEN EXTRACT(MONTH FROM s.ship_date) IN (12, 1, 2) THEN 'winter' ELSE 'other' END AS season, CASE WHEN l.distance_km >= 700 THEN 'long' ELSE 'short' END AS distance_band, COUNT(*) AS delivered, ROUND(100.0 * COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) / COUNT(*), 1) AS on_time_pct FROM shipments s JOIN lanes l ON l.lane_id = s.lane_id WHERE s.status = 'delivered' GROUP BY 1, 2 ORDER BY 1, 2`],
+    ["delivered = has a delivered date", `SELECT CASE WHEN EXTRACT(MONTH FROM s.ship_date) IN (12, 1, 2) THEN 'winter' ELSE 'other' END AS season, CASE WHEN l.distance_km > 700 THEN 'long' ELSE 'short' END AS distance_band, COUNT(*) AS delivered, ROUND(100.0 * COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) / COUNT(*), 1) AS on_time_pct FROM shipments s JOIN lanes l ON l.lane_id = s.lane_id WHERE s.delivered_date IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`],
+  ],
+  "logistics-delivery-exceptions#exception-reasons": [
+    ["exception events counted, not shipments", `SELECT reason, COUNT(*) AS shipments FROM tracking_events WHERE event_type = 'exception' GROUP BY reason ORDER BY shipments DESC, reason`],
+  ],
+  "logistics-delivery-exceptions#duplicate-scans": [
+    ["shipments with a duplicate counted, not scans", `WITH d AS (SELECT shipment_id FROM tracking_events GROUP BY shipment_id, event_date, event_type, depot_id HAVING COUNT(*) > 1) SELECT c.name, COUNT(DISTINCT d.shipment_id) AS duplicated_scans FROM d JOIN shipments s ON s.shipment_id = d.shipment_id JOIN carriers c ON c.carrier_id = s.carrier_id GROUP BY c.carrier_id, c.name ORDER BY duplicated_scans DESC, c.carrier_id`],
+    ["extra copies counted (COUNT(*) - 1 summed)", `WITH d AS (SELECT shipment_id, COUNT(*) - 1 AS extra FROM tracking_events GROUP BY shipment_id, event_date, event_type, depot_id HAVING COUNT(*) > 1) SELECT c.name, SUM(d.extra) AS duplicated_scans FROM d JOIN shipments s ON s.shipment_id = d.shipment_id JOIN carriers c ON c.carrier_id = s.carrier_id GROUP BY c.carrier_id, c.name ORDER BY duplicated_scans DESC, c.carrier_id`],
+    ["depot_id left out of the scan key", `WITH d AS (SELECT shipment_id FROM tracking_events GROUP BY shipment_id, event_date, event_type HAVING COUNT(*) > 1) SELECT c.name, COUNT(*) AS duplicated_scans FROM d JOIN shipments s ON s.shipment_id = d.shipment_id JOIN carriers c ON c.carrier_id = s.carrier_id GROUP BY c.carrier_id, c.name ORDER BY duplicated_scans DESC, c.carrier_id`],
+  ],
+  "sales-top-products#revenue-by-category": [
+    ["not cancelled instead of completed", `SELECT p.category, ROUND(SUM(${NET}), 2) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN products p ON p.product_id = i.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY revenue DESC`],
+  ],
+  "sales-top-products#top-five-products": [
+    ["not cancelled instead of completed", `SELECT p.product_id, p.name, SUM(i.quantity) AS units, ROUND(SUM(${NET}), 2) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN products p ON p.product_id = i.product_id WHERE o.status <> 'cancelled' GROUP BY p.product_id, p.name ORDER BY revenue DESC LIMIT 5`],
+  ],
+  "sales-top-products#share-of-category": [
+    ["products grouped by name", `WITH r AS (SELECT p.category, p.name, SUM(${NET}) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN products p ON p.product_id = i.product_id WHERE o.status = 'completed' GROUP BY p.category, p.name) SELECT category, name, ROUND(revenue, 2) AS revenue, ROUND(100 * revenue / SUM(revenue) OVER (PARTITION BY category), 1) AS pct_of_category FROM r ORDER BY category, pct_of_category DESC`],
+    ["not cancelled instead of completed", `WITH r AS (SELECT p.product_id, p.category, p.name, SUM(${NET}) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN products p ON p.product_id = i.product_id WHERE o.status <> 'cancelled' GROUP BY p.product_id, p.category, p.name) SELECT category, name, ROUND(revenue, 2) AS revenue, ROUND(100 * revenue / SUM(revenue) OVER (PARTITION BY category), 1) AS pct_of_category FROM r ORDER BY category, pct_of_category DESC`],
+  ],
+  "sales-top-products#best-product-per-region": [
+    ["RANK keeps both tied products", `WITH r AS (SELECT g.name AS region, p.product_id, p.name, SUM(${NET}) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN customers c ON c.customer_id = o.customer_id JOIN regions g ON g.region_id = c.region_id JOIN products p ON p.product_id = i.product_id WHERE o.status = 'completed' GROUP BY g.name, p.product_id, p.name), k AS (SELECT r.*, RANK() OVER (PARTITION BY region ORDER BY revenue DESC) AS rk FROM r) SELECT region, name, ROUND(revenue, 2) AS revenue FROM k WHERE rk = 1 ORDER BY region`],
+    ["tie broken by the higher product_id", `WITH r AS (SELECT g.name AS region, p.product_id, p.name, SUM(${NET}) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN customers c ON c.customer_id = o.customer_id JOIN regions g ON g.region_id = c.region_id JOIN products p ON p.product_id = i.product_id WHERE o.status = 'completed' GROUP BY g.name, p.product_id, p.name), k AS (SELECT r.*, ROW_NUMBER() OVER (PARTITION BY region ORDER BY revenue DESC, product_id DESC) AS rn FROM r) SELECT region, name, ROUND(revenue, 2) AS revenue FROM k WHERE rn = 1 ORDER BY region`],
+  ],
+  "sales-monthly-revenue#orders-per-month": [
+    ["cancelled = not completed", `SELECT to_char(order_date, 'YYYY-MM') AS month, COUNT(*) FILTER (WHERE status = 'completed') AS completed_orders, COUNT(*) FILTER (WHERE status <> 'completed') AS cancelled_orders FROM orders GROUP BY 1 ORDER BY 1`],
+  ],
+  "sales-monthly-revenue#monthly-revenue": [
+    ["not cancelled instead of completed", `SELECT to_char(o.order_date, 'YYYY-MM') AS month, ROUND(SUM(${NET}), 2) AS revenue FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status <> 'cancelled' GROUP BY 1 ORDER BY 1`],
+  ],
+  "sales-monthly-revenue#month-over-month": [
+    ["not cancelled instead of completed", `WITH m AS (SELECT to_char(o.order_date, 'YYYY-MM') AS month, SUM(${NET}) AS revenue FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status <> 'cancelled' GROUP BY 1) SELECT month, ROUND(revenue, 2) AS revenue, ROUND(LAG(revenue) OVER (ORDER BY month), 2) AS prev_revenue, ROUND(100 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1) AS change_pct FROM m ORDER BY month`],
+  ],
+  "sales-monthly-revenue#year-to-date": [
+    ["not cancelled instead of completed", `WITH m AS (SELECT to_char(o.order_date, 'YYYY-MM') AS month, SUM(${NET}) AS revenue FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status <> 'cancelled' GROUP BY 1) SELECT month, ROUND(revenue, 2) AS revenue, ROUND(SUM(revenue) OVER (ORDER BY month), 2) AS ytd_revenue, ROUND(100 * SUM(revenue) OVER (ORDER BY month) / SUM(revenue) OVER (), 1) AS ytd_pct FROM m ORDER BY month`],
+  ],
+};
+
+/** Correct alternatives (the reviewer's and a few more): they pass on the dataset and with the probe, so no probe rejects a right answer. */
+const ALT: Record<string, [label: string, sql: string][]> = {
+  "customer-inactive-accounts#inactive-by-plan": [
+    ["LEFT JOIN with the date in ON", `SELECT p.name, COUNT(*) AS inactive_customers FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id LEFT JOIN activity_events e ON e.customer_id = s.customer_id AND e.event_date > DATE '2025-10-02' WHERE s.status = 'active' AND e.event_id IS NULL GROUP BY p.plan_id, p.name ORDER BY p.plan_id`],
+  ],
+  "customer-churn-drivers#churn-by-cohort": [
+    ["EXTRACT concatenated label", `SELECT EXTRACT(YEAR FROM cu.signup_date)::int || '-Q' || EXTRACT(QUARTER FROM cu.signup_date)::int AS cohort, COUNT(*) AS customers, COUNT(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'active')) AS churned, ROUND(100.0 * COUNT(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'active')) / COUNT(*), 1) AS churn_pct FROM customers cu GROUP BY 1 ORDER BY 1`],
+  ],
+  "customer-churn-drivers#churn-by-tickets": [
+    ["LEFT JOIN with COUNT(ticket_id)", `WITH c AS (SELECT cu.customer_id, COUNT(k.ticket_id) AS n, NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.customer_id = cu.customer_id AND s.status = 'active') AS churned FROM customers cu LEFT JOIN support_tickets k ON k.customer_id = cu.customer_id GROUP BY cu.customer_id) SELECT CASE WHEN n = 0 THEN '0 tickets' WHEN n <= 2 THEN '1-2 tickets' ELSE '3+ tickets' END AS tickets, COUNT(*) AS customers, COUNT(*) FILTER (WHERE churned) AS churned, ROUND(100.0 * COUNT(*) FILTER (WHERE churned) / COUNT(*), 1) AS churn_pct FROM c GROUP BY 1 ORDER BY 1`],
+  ],
+  "hr-department-performance#current-salary": [
+    ["ROW_NUMBER per employee", `WITH latest AS (SELECT employee_id, annual_salary, ROW_NUMBER() OVER (PARTITION BY employee_id ORDER BY effective_date DESC) AS rn FROM salary_history) SELECT d.name, COUNT(*) AS employees, ROUND(AVG(l.annual_salary), 2) AS avg_salary FROM latest l JOIN employees e ON e.employee_id = l.employee_id JOIN departments d ON d.department_id = e.department_id WHERE l.rn = 1 AND e.termination_date IS NULL GROUP BY d.department_id, d.name ORDER BY avg_salary DESC`],
+  ],
+  "hr-employee-attrition#attrition-2025": [
+    ["year bounds with < 2026-01-01", `SELECT d.name, COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) AS leavers, COUNT(*) AS employees, ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*), 1) AS attrition_pct FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE e.hire_date < DATE '2026-01-01' AND COALESCE(e.termination_date, DATE '9999-12-31') >= DATE '2025-01-01' GROUP BY d.department_id, d.name ORDER BY attrition_pct DESC`],
+  ],
+  "inventory-stock-outs#below-reorder-now": [
+    ["conditional count over a LEFT JOIN", `SELECT w.name, COUNT(p.product_id) FILTER (WHERE p.discontinued_date IS NULL AND s.on_hand <= p.reorder_point) AS items FROM warehouses w LEFT JOIN stock_snapshots s ON s.warehouse_id = w.warehouse_id AND s.snapshot_date = (SELECT MAX(snapshot_date) FROM stock_snapshots) LEFT JOIN products p ON p.product_id = s.product_id GROUP BY w.warehouse_id, w.name ORDER BY w.name`],
+  ],
+  "sales-top-products#share-of-category": [
+    ["percentage from the rounded revenue", `WITH r AS (SELECT p.product_id, p.category, p.name, ROUND(SUM(${NET}), 2) AS revenue FROM order_items i JOIN orders o ON o.order_id = i.order_id JOIN products p ON p.product_id = i.product_id WHERE o.status = 'completed' GROUP BY 1, 2, 3) SELECT category, name, revenue, ROUND(100 * revenue / SUM(revenue) OVER (PARTITION BY category), 1) AS pct_of_category FROM r ORDER BY category, pct_of_category DESC`],
+  ],
+  "sales-monthly-revenue#month-over-month": [
+    ["change from the rounded revenue", `WITH m AS (SELECT to_char(o.order_date, 'YYYY-MM') AS month, ROUND(SUM(${NET}), 2) AS revenue FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status = 'completed' GROUP BY 1) SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev_revenue, ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1) AS change_pct FROM m ORDER BY month`],
+  ],
+  "sales-monthly-revenue#year-to-date": [
+    ["running total of the rounded months", `WITH m AS (SELECT to_char(o.order_date, 'YYYY-MM') AS month, ROUND(SUM(${NET}), 2) AS revenue FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status = 'completed' GROUP BY 1) SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) AS ytd_revenue, ROUND(100 * SUM(revenue) OVER (ORDER BY month) / SUM(revenue) OVER (), 1) AS ytd_pct FROM m ORDER BY month`],
+  ],
+  "logistics-delivery-exceptions#duplicate-scans": [
+    ["COUNT(*) over a grouped subquery", `SELECT c.name, COUNT(*) AS duplicated_scans FROM (SELECT t.shipment_id FROM tracking_events t GROUP BY t.shipment_id, t.event_date, t.event_type, t.depot_id HAVING COUNT(*) >= 2) d JOIN shipments s USING (shipment_id) JOIN carriers c ON c.carrier_id = s.carrier_id GROUP BY c.carrier_id, c.name ORDER BY duplicated_scans DESC`],
+  ],
+  "ecommerce-duplicate-payments#capture-vs-total": [
+    ["captured sum in a CTE", `WITH cap AS (SELECT order_id, SUM(amount) AS captured FROM payments WHERE status = 'captured' GROUP BY order_id) SELECT o.order_id, o.total AS order_total, cap.captured, cap.captured - o.total AS difference FROM orders o JOIN cap ON cap.order_id = o.order_id WHERE o.status <> 'cancelled' AND cap.captured <> o.total ORDER BY o.order_id`],
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------
 // Cross-checks against dataset outcomes (dataset.json answers, canonical text).
 // ---------------------------------------------------------------------------------------------
 type Rows = unknown[][];
@@ -163,7 +328,15 @@ const CROSS: CrossCheck[] = [
 // ---------------------------------------------------------------------------------------------
 // Data facts stated in explanations and hints, checked on the data.
 // ---------------------------------------------------------------------------------------------
-type Q = (sql: string) => Promise<Rows>;
+/** Runs SQL on the case's dataset; with `setup` (a task's probeSql) the setup runs first in the same rolled-back transaction. */
+type Q = (sql: string, setup?: string) => Promise<Rows>;
+const probeOf = (key: string) => {
+  const [caseId, taskId] = key.split("#");
+  const p = CASES.find((c) => c.id === caseId)?.tasks.find((t) => t.id === taskId)?.probeSql;
+  if (!p) throw new Error(`${key} has no probeSql`);
+  return p;
+};
+const num = (v: unknown) => Number(normalizeValue(v));
 interface Claim {
   /** The case whose tasks the claim reads (and whose explanation or hints state it). */
   case: string;
@@ -282,6 +455,65 @@ const CLAIMS: Claim[] = [
       expect(Number(rows[0][0])).toBe(0);
     },
   },
+  // Review I5 (2026-12-06): explanation claims corrected, each checked here.
+  {
+    case: "customer-inactive-accounts",
+    claim: "inactive-by-plan: LEFT JOIN on the customer with the date test in WHERE returns no rows; with the date test in ON it equals the reference",
+    check: async (q, ref) => {
+      const inWhere = await q(`SELECT p.name, COUNT(*) AS inactive_customers FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id LEFT JOIN activity_events e ON e.customer_id = s.customer_id WHERE s.status = 'active' AND e.event_date > DATE '2025-10-02' AND e.event_id IS NULL GROUP BY p.plan_id, p.name ORDER BY p.plan_id`);
+      expect(inWhere).toEqual([]);
+      const inOn = await q(`SELECT p.name, COUNT(*) AS inactive_customers FROM subscriptions s JOIN plans p ON p.plan_id = s.plan_id LEFT JOIN activity_events e ON e.customer_id = s.customer_id AND e.event_date > DATE '2025-10-02' WHERE s.status = 'active' AND e.event_id IS NULL GROUP BY p.plan_id, p.name ORDER BY p.plan_id`);
+      expect(inOn.map((r) => r.map(text))).toEqual(ref("customer-inactive-accounts#inactive-by-plan").map((r) => r.map(text)));
+    },
+  },
+  {
+    case: "ecommerce-purchase-behaviour",
+    claim: "conversion-by-device: with the integer 100 every rate is a whole number rounded down; dividing before multiplying gives 0 for every device",
+    check: async (q, ref) => {
+      const rows = await q(`SELECT device, 100 * COUNT(*) FILTER (WHERE furthest_step = 'purchase') / COUNT(*), COUNT(*) FILTER (WHERE furthest_step = 'purchase') / COUNT(*) * 100 FROM sessions GROUP BY device ORDER BY device`);
+      const exact = ref("ecommerce-purchase-behaviour#conversion-by-device");
+      expect(rows.map((r) => r[0])).toEqual(exact.map((r) => r[0]));
+      rows.forEach((r, i) => {
+        expect(Number.isInteger(num(r[1]))).toBe(true);
+        expect(num(r[1])).toBe(Math.floor(num(exact[i][3])));
+        expect(num(r[1])).toBeLessThan(num(exact[i][3]));
+        expect(num(r[2])).toBe(0);
+      });
+    },
+  },
+  {
+    case: "hr-employee-attrition",
+    claim: "attrition-2025: with the integer 100 every rate is a whole percent rounded down; dividing before multiplying gives 0",
+    check: async (q, ref) => {
+      const rows = await q(`SELECT d.name, 100 * COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*), COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*) * 100 FROM employees e JOIN departments d ON d.department_id = e.department_id WHERE e.hire_date <= DATE '2025-12-31' AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01') GROUP BY d.department_id, d.name`);
+      const exact = new Map(ref("hr-employee-attrition#attrition-2025").map((r) => [r[0], num(r[3])]));
+      expect(rows.length).toBe(exact.size);
+      for (const r of rows) {
+        expect(num(r[1])).toBe(Math.floor(exact.get(r[0])!));
+        expect(num(r[2])).toBe(0);
+      }
+      expect(rows.some((r) => num(r[1]) < exact.get(r[0])!)).toBe(true);
+    },
+  },
+  {
+    case: "hr-employee-attrition",
+    claim: "attrition-2025 / voluntary-by-rating: every termination date in the 2025 population is in 2025",
+    check: async (q) => {
+      const rows = await q(`SELECT MIN(termination_date)::text, MAX(termination_date)::text FROM employees WHERE hire_date <= DATE '2025-12-31' AND termination_date >= DATE '2025-01-01'`);
+      expect(String(rows[0][0]) >= "2025-01-01" && String(rows[0][1]) <= "2025-12-31").toBe(true);
+    },
+  },
+  {
+    case: "hr-employee-attrition",
+    claim: "attrition-2025: without the parentheses the filter lets in a later leaver whatever the hire date (the probe's 2026 contractor)",
+    check: async (q) => {
+      const extra = await q(
+        `SELECT employee_id FROM employees e WHERE e.hire_date <= DATE '2025-12-31' AND e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01' EXCEPT SELECT employee_id FROM employees e WHERE e.hire_date <= DATE '2025-12-31' AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01')`,
+        probeOf("hr-employee-attrition#attrition-2025"),
+      );
+      expect(extra.map((r) => num(r[0]))).toEqual([436]);
+    },
+  },
   {
     case: "customer-inactive-accounts",
     claim: "call-list: some silent accounts never had any activity",
@@ -305,7 +537,32 @@ function hintLeak(hint: string, reference: string): string | null {
   for (const m of hint.matchAll(/\bSELECT\b([\s\S]*?)\bFROM\b\s+[a-z_]+/g)) {
     if (!/\.\.\.|…/.test(m[1])) return `full statement "${m[0]}"`;
   }
+  // Too much of the query's skeleton (clause words, functions, tables and columns, output aliases dropped) in the reference's order.
+  const share = skeletonShare(hint, reference);
+  if (share >= SKELETON_SHARE) return `${Math.round(share * 100)}% of the reference skeleton, in order`;
   return null;
+}
+/** Review M3 (2026-12-06): a hint may not reproduce a third or more of the reference's skeleton in order. */
+const SKELETON_SHARE = 1 / 3;
+const identParts = (s: string) => (s.match(/[a-z_][a-z0-9_]*/g) ?? []).flatMap((t) => t.split("_").filter(Boolean));
+/** The reference as words: literals, alias prefixes, output aliases and one-letter table aliases dropped; snake_case split. */
+function skeleton(sql: string): string[] {
+  const s = sql.toLowerCase().replace(/'[^']*'/g, " ").replace(/\b[a-z_][a-z0-9_]*\./g, "").replace(/\bas\s+[a-z_][a-z0-9_]*/g, " ");
+  return (s.match(/[a-z_][a-z0-9_]*/g) ?? []).filter((t) => t.length > 1).flatMap((t) => t.split("_").filter(Boolean));
+}
+function lcs(a: string[], b: string[]): number {
+  let prev = new Array<number>(b.length + 1).fill(0);
+  for (const x of a) {
+    const cur = [0];
+    b.forEach((y, j) => cur.push(x === y ? prev[j] + 1 : Math.max(prev[j + 1], cur[j])));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/** Share of the reference skeleton that the hint's words contain as an ordered subsequence. */
+function skeletonShare(hint: string, reference: string): number {
+  const sk = skeleton(reference);
+  return sk.length ? lcs(sk, identParts(hint.toLowerCase())) / sk.length : 0;
 }
 /** Result cells that would give the answer away: at least 4 characters with a digit, not quoted in the prompt. */
 const answerValues = (rows: Rows, prompt: string) =>
@@ -335,7 +592,40 @@ describe("case studies: catalogue", () => {
     expect(hintLeak(`Try this: ${t.reference}`, t.reference)).not.toBeNull();
     expect(hintLeak("Run SELECT category, revenue FROM sales_summary and sort it.", t.reference)).not.toBeNull();
     expect(hintLeak("Shape: SELECT …, SUM(…) FROM the lines JOIN … GROUP BY …", t.reference)).toBeNull();
+    // Two stage-3 hints the review found too close to the full query (M3), before they were rewritten.
+    const task = (key: string) => CASES.find((c) => c.id === key.split("#")[0])!.tasks.find((x) => x.id === key.split("#")[1])!;
+    expect(hintLeak("Shape: GROUP BY status with COUNT(*) and SUM(amount), ORDER BY status.", task("ecommerce-duplicate-payments#payment-status").reference)).toMatch(/skeleton/);
+    expect(
+      hintLeak(
+        "Shape: warehouses LEFT JOIN (snapshots JOIN products, WHERE snapshot date = (MAX of snapshot dates) AND active AND on hand ≤ reorder point); GROUP BY warehouse; COUNT of a column from the joined side (not COUNT(*)), ORDER BY name.",
+        task("inventory-stock-outs#below-reorder-now").reference,
+      ),
+    ).toMatch(/skeleton/);
     expect(answerValues([["Furniture", "10546.78", 2025]], "in 2025")).toEqual(["10546.78"]);
+  });
+
+  it("probes: every probed task has a wrong answer it exists for, every such answer has a probe, and a probe only inserts rows", () => {
+    const tasks = new Map<string, CaseStudyDoc["tasks"][number]>(CASES.flatMap((c) => c.tasks.map((t) => [`${c.id}#${t.id}`, t] as const)));
+    const probed = [...tasks].filter(([, t]) => t.probeSql).map(([k]) => k).sort();
+    expect(Object.keys(PROBE_WRONG).sort()).toEqual(probed);
+    for (const k of Object.keys(ALT)) expect(tasks.has(k), k).toBe(true);
+    for (const k of probed) {
+      const statements = tasks.get(k)!.probeSql!.replace(/--.*$/gm, "").split(";").map((x) => x.trim()).filter(Boolean);
+      expect(statements.length, k).toBeGreaterThan(0);
+      for (const st of statements) expect(st, k).toMatch(/^INSERT INTO /);
+    }
+    // Review I3: the tasks the reviewer named are all probed.
+    for (const k of [
+      "hr-employee-attrition#attrition-2025",
+      "logistics-delivery-exceptions#duplicate-scans",
+      "logistics-delivery-exceptions#exception-reasons",
+      "inventory-stock-outs#below-reorder-now",
+      "ecommerce-duplicate-payments#capture-vs-total",
+      "ecommerce-duplicate-payments#true-duplicates",
+      "hr-department-performance#current-salary",
+      "customer-churn-drivers#churn-by-cohort",
+      "customer-churn-drivers#satisfaction-gap",
+    ]) expect(probed, k).toContain(k);
   });
 
   it("every claim and cross-check names an existing case and task", () => {
@@ -430,6 +720,39 @@ for (const doc of CASES) {
           expect(report.ok).toBe(false);
         });
 
+        it("graded as the panel grades it (runSqlCaseCheck): the reference passes on the dataset and with its probe; the wrong query fails", async () => {
+          const self = await runSqlCaseCheck(CASE_REF(doc.id, t.id), t, t.reference, exec);
+          expect(self.ok, JSON.stringify(self.checks)).toBe(true);
+          expect(self.checks.map((c) => c.id)).toEqual(t.probeSql ? ["primary", "probe"] : ["primary"]);
+          const wrong = await runSqlCaseCheck(CASE_REF(doc.id, t.id), t, WRONG[`${doc.id}#${t.id}`], exec);
+          expect(wrong.ok).toBe(false);
+          expect(wrong.details.primary?.ok).toBe(false);
+        });
+
+        it.runIf(Boolean(t.probeSql))("the probe inserts rows the reference sees", async () => {
+          const withProbe = await exec(t.reference, t.probeSql);
+          expect(withProbe.rows.length).toBeGreaterThan(0);
+          const counts = (setup?: string) => exec(`SELECT ${doc.tables.map((n) => `(SELECT COUNT(*) FROM ${n})`).join(" + ")} AS n`, setup);
+          expect(num((await counts(t.probeSql)).rows[0][0])).toBeGreaterThan(num((await counts()).rows[0][0]));
+        });
+
+        for (const [label, sql] of PROBE_WRONG[`${doc.id}#${t.id}`] ?? []) {
+          it(`probe rejects a wrong answer the dataset accepts: ${label}`, async () => {
+            const r = await runSqlCaseCheck(CASE_REF(doc.id, t.id), t, sql, exec);
+            expect(r.details.primary?.ok, "passes on the dataset").toBe(true);
+            expect(r.details.probe?.ok, "fails with the probe").toBe(false);
+            expect(r.ok).toBe(false);
+            expect(r.checks.find((c) => c.id === "probe")?.ok).toBe(false);
+          });
+        }
+
+        for (const [label, sql] of ALT[`${doc.id}#${t.id}`] ?? []) {
+          it(`a correct alternative passes on the dataset and with the probe: ${label}`, async () => {
+            const r = await runSqlCaseCheck(CASE_REF(doc.id, t.id), t, sql, exec);
+            expect(r.ok, JSON.stringify(r.checks.filter((c) => !c.ok))).toBe(true);
+          });
+        }
+
         it("hints do not leak the reference or the answer", () => {
           const r = results.get(t.id)!;
           const values = answerValues(r.rows, t.prompt);
@@ -466,7 +789,7 @@ for (const doc of CASES) {
     for (const c of CLAIMS.filter((y) => y.case === doc.id)) {
       it(`claim: ${c.claim}`, async () => {
         await c.check(
-          async (sql) => (await run(sql)).rows,
+          async (sql, setup) => (await exec(sql, setup)).rows,
           (k) => {
             expect(k.split("#")[0], k).toBe(doc.id);
             return results.get(k.split("#")[1])!.rows;

@@ -43,7 +43,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: GROUP BY status with COUNT(*) (not a count of a nullable column such as the delivered date), ORDER BY status."
+          "text": "Shape: one grouping key and one row count, sorted by the key. Count rows with COUNT(*): counting a column skips its NULLs, and only delivered shipments have a delivered date."
         }
       ],
       "explanation": "A status profile is the first check: only 'delivered' shipments have a delivered date, so on-time rates must be computed on that subset. Shipments in transit, lost or returned are reported separately.",
@@ -66,6 +66,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a late shipment on lane 16 that has a delivered date but was returned (status 'returned', 1201), and a\n-- lane of exactly 700 km with one delivered winter shipment (1202).\nINSERT INTO lanes (lane_id, origin_depot_id, destination_depot_id, distance_km, standard_days) VALUES\n  (25, 1, 8, 700, 3);\nINSERT INTO shipments (shipment_id, lane_id, carrier_id, service_level, ship_date, promised_date, delivered_date, status, weight_kg, freight_cost) VALUES\n  (1201, 16, 1, 'Standard', DATE '2025-06-02', DATE '2025-06-04', DATE '2025-06-06', 'returned', 40, 38.10),\n  (1202, 25, 2, 'Standard', DATE '2025-01-14', DATE '2025-01-17', DATE '2025-01-17', 'delivered', 55, 92.40);",
       "hints": [
         {
           "stage": 1,
@@ -100,6 +101,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a late shipment on lane 16 that has a delivered date but was returned (status 'returned', 1201), and a\n-- lane of exactly 700 km with one delivered winter shipment (1202).\nINSERT INTO lanes (lane_id, origin_depot_id, destination_depot_id, distance_km, standard_days) VALUES\n  (25, 1, 8, 700, 3);\nINSERT INTO shipments (shipment_id, lane_id, carrier_id, service_level, ship_date, promised_date, delivered_date, status, weight_kg, freight_cost) VALUES\n  (1201, 16, 1, 'Standard', DATE '2025-06-02', DATE '2025-06-04', DATE '2025-06-06', 'returned', 40, 38.10),\n  (1202, 25, 2, 'Standard', DATE '2025-01-14', DATE '2025-01-17', DATE '2025-01-17', 'delivered', 55, 92.40);",
       "hints": [
         {
           "stage": 1,
@@ -134,6 +136,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a late shipment on lane 16 that has a delivered date but was returned (status 'returned', 1201), and a\n-- lane of exactly 700 km with one delivered winter shipment (1202).\nINSERT INTO lanes (lane_id, origin_depot_id, destination_depot_id, distance_km, standard_days) VALUES\n  (25, 1, 8, 700, 3);\nINSERT INTO shipments (shipment_id, lane_id, carrier_id, service_level, ship_date, promised_date, delivered_date, status, weight_kg, freight_cost) VALUES\n  (1201, 16, 1, 'Standard', DATE '2025-06-02', DATE '2025-06-04', DATE '2025-06-06', 'returned', 40, 38.10),\n  (1202, 25, 2, 'Standard', DATE '2025-01-14', DATE '2025-01-17', DATE '2025-01-17', 'delivered', 55, 92.40);",
       "hints": [
         {
           "stage": 1,
@@ -145,7 +148,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: shipments JOIN lanes JOIN depots AS origin ON the origin key JOIN depots AS destination ON the destination key; WHERE delivered; GROUP BY the lane and both names; the late filtered count and COUNT(*); ORDER BY late descending, then lane; LIMIT 5."
+          "text": "Shape: the depots table joined twice under two aliases (one per end of the lane), a delivered-only filter, a group per lane with a conditional count and a plain count, then the sort, tie-break and LIMIT from the prompt."
         }
       ],
       "explanation": "lanes stores two depot ids, so depots is joined twice with different aliases to get both names. The lane id is in GROUP BY and ORDER BY so that tied lanes are cut at five in a defined way. Counting late with > (strictly after the promise) is the complement of the on-time rule.",
@@ -172,6 +175,7 @@
         ],
         "columnNames": true
       },
+      "probeSql": "-- Boundary rows: a late shipment on lane 16 that has a delivered date but was returned (status 'returned', 1201), and a\n-- lane of exactly 700 km with one delivered winter shipment (1202).\nINSERT INTO lanes (lane_id, origin_depot_id, destination_depot_id, distance_km, standard_days) VALUES\n  (25, 1, 8, 700, 3);\nINSERT INTO shipments (shipment_id, lane_id, carrier_id, service_level, ship_date, promised_date, delivered_date, status, weight_kg, freight_cost) VALUES\n  (1201, 16, 1, 'Standard', DATE '2025-06-02', DATE '2025-06-04', DATE '2025-06-06', 'returned', 40, 38.10),\n  (1202, 25, 2, 'Standard', DATE '2025-01-14', DATE '2025-01-17', DATE '2025-01-17', 'delivered', 55, 92.40);",
       "hints": [
         {
           "stage": 1,
@@ -183,7 +187,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: two CASE expressions (one on EXTRACT(MONTH FROM ship date) IN (…), one on distance > 700); WHERE delivered; GROUP BY both labels; COUNT(*) and the rounded on-time percentage; ORDER BY season, band."
+          "text": "Shape: two CASE labels (a month test on the ship date with IN (…), and a distance test that matches the prompt's 'over'), a delivered-only filter, both labels as the group key, then a count and the rounded on-time percentage."
         }
       ],
       "explanation": "Two CASE expressions create a 2 × 2 grid of season and distance. EXTRACT(MONTH …) IN (12, 1, 2) picks the winter months regardless of year. Comparing the four cells shows whether lateness rises with winter, with distance, or with both.",

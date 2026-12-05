@@ -129,6 +129,8 @@ test("pipeline: the reference SQL transform and query pass all five stages", asy
   await expect(page.getByTestId("pipe-outcome")).toBeVisible({ timeout: 120_000 });
   for (const s of ["extract", "validate", "transform", "load", "analyse"]) await expect(page.getByTestId(`stage-${s}`)).toHaveAttribute("data-status", "passed");
   await expect(page.getByTestId("pipe-outcome")).toContainText("Every stage passed");
+  await expect(page.getByTestId("pipe-live")).toContainText("Analyse: PASSED");
+  await expect(page.getByTestId("pipe-live")).toContainText("Every stage passed its checks.");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   expect(problems).toEqual([]);
 });
@@ -150,6 +152,21 @@ test("pipeline: the reference Python transform runs in Pyodide and passes all fi
   await page.getByTestId("pipe-run").click();
   await expect(page.getByTestId("pipe-outcome")).toBeVisible({ timeout: 240_000 });
   for (const s of ["extract", "validate", "transform", "load", "analyse"]) await expect(page.getByTestId(`stage-${s}`)).toHaveAttribute("data-status", "passed");
+  expect(problems).toEqual([]);
+});
+
+test("pipeline: the untouched starter transform fails Transform's result checks (review B1)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const problems = watch(page);
+  await page.goto("/lab/pipeline");
+  await expect(page.getByTestId("pipe-run")).toBeEnabled({ timeout: 60_000 });
+  await page.getByTestId("pipe-run").click();
+  await expect(page.getByTestId("pipe-outcome")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId("stage-transform")).toHaveAttribute("data-status", "failed");
+  await expect(page.getByTestId("stage-error-transform")).toContainText("CHECK FAILED");
+  await expect(page.getByTestId("stage-status-load")).toContainText("blocked by Transform");
+  await expect(page.getByTestId("pipe-live")).toContainText("Transform: FAILED");
+  await expect(page.getByTestId("pipe-outcome")).toContainText("1 stage result recorded as attempts");
   expect(problems).toEqual([]);
 });
 

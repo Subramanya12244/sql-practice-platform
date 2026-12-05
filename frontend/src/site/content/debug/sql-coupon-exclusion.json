@@ -4,7 +4,7 @@
   "lang": "sql",
   "dataset": "ecommerce",
   "title": "Excluding one coupon removes most orders",
-  "brief": "Finance wants monthly order counts and revenue for orders that are not cancelled, leaving out orders placed with the WELCOME10 promotion. The counts are a small fraction of what the order system shows, although only a few orders used that coupon.",
+  "brief": "Finance wants monthly order counts and revenue for orders that are not cancelled, leaving out orders placed with the WELCOME10 promotion. The counts are a small fraction of what the order system shows, although only 26 orders used that coupon.",
   "broken": "SELECT to_char(order_date, 'YYYY-MM') AS month,\n       COUNT(*) AS orders,\n       SUM(total) AS revenue\nFROM orders\nWHERE status <> 'cancelled'\n  AND coupon_code <> 'WELCOME10'\nGROUP BY to_char(order_date, 'YYYY-MM')\nORDER BY month;",
   "fixed": "SELECT to_char(order_date, 'YYYY-MM') AS month,\n       COUNT(*) AS orders,\n       SUM(total) AS revenue\nFROM orders\nWHERE status <> 'cancelled'\n  AND coupon_code IS DISTINCT FROM 'WELCOME10'\nGROUP BY to_char(order_date, 'YYYY-MM')\nORDER BY month;",
   "symptom": "Six months show 44 orders in total (2025-01: 6 orders, revenue 1119.37), out of 334 orders that are not cancelled.",

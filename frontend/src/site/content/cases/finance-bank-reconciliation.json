@@ -43,7 +43,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: WHERE the match column IS NULL (comparing with = NULL never matches anything), ORDER BY the bank line id."
+          "text": "Shape: a single filter on a missing value, and the sort the prompt asks for. A comparison with = NULL is never true, so it returns nothing; missing values need their own test."
         }
       ],
       "explanation": "IS NULL is the only test that finds missing values: matched_entry_id = NULL evaluates to NULL for every row and returns nothing. These lines are the bank side of the reconciliation difference.",
@@ -77,7 +77,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: GROUP BY reference, HAVING on COUNT(*), ORDER BY reference."
+          "text": "Shape: one grouping key, a condition on the size of each group (it needs HAVING, because WHERE runs before the counting), then sort by the key."
         }
       ],
       "explanation": "A reference identifies one bank movement, so a reference with two rows means the import loaded it twice. HAVING filters groups after counting; a WHERE clause cannot use COUNT(*). Grouping by description instead would flag every recurring supplier or customer name.",
@@ -111,7 +111,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: FROM bank_transactions b WHERE unmatched; CASE WHEN (a correlated COUNT(*) over the feed with the same reference) > 1 THEN … ELSE … END as the category; GROUP BY it; COUNT(*) and SUM(amount)."
+          "text": "Shape: keep the unmatched lines; label each with a CASE whose test is a correlated subquery counting the feed lines that share its reference; then a count and a total per label."
         }
       ],
       "explanation": "The correlated subquery counts every feed line with the same reference, including matched ones, so the unmatched copy of a duplicated movement is labelled 'duplicate import'. The rest are genuine bank movements the books never recorded (here, bank service fees). Classifying by the sign of the amount would mix both kinds.",
@@ -145,7 +145,7 @@
         },
         {
           "stage": 3,
-          "text": "Shape: entries JOIN lines on the entry with the cash account in the ON clause; WHERE source is not the opening AND NOT EXISTS (bank line whose matched entry is this entry); select debit − credit as the cash effect; ORDER BY entry."
+          "text": "Shape: the entry header joined to its cash line (the account condition can sit in the join), a filter that drops the opening entry, and an anti-join (NOT EXISTS …) against the bank lines' matches. The signed amount comes from the cash line itself."
         }
       ],
       "explanation": "Each matched bank line points at its ledger entry through matched_entry_id, so NOT EXISTS finds cash postings with no bank counterpart: items in transit at year end. The opening balance is excluded because it is the starting point of both sides, not a movement. debit − credit gives the signed effect on cash.",

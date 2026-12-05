@@ -6,6 +6,10 @@
 // fixtures/labCapstoneMutants.json fails. Load tasks: the check itself re-runs the learner's procedure, and the reference still
 // passes when it is called once more before the check (idempotent re-run). The "Expected outputs" table must equal the reference
 // report on the real data. Pyodide is NOT exercised here (see docs/roadmap/PHASE6_CAPSTONES_NOTES.md).
+// Phase 6 review fixes (I2, I3): every SQL check starts by fingerprinting the source tables (md5 of every row), so SQL that
+// deletes, updates, inserts into, alters or shadows a source table fails; views and refresh procedures are read again after the
+// check adds boundary rows inside its transaction; report_summary is a view, so typed-in figures fail. Each reviewer
+// counterexample is a mutant in fixtures/labCapstoneMutants.json (labels start with "review").
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
@@ -171,6 +175,46 @@ describe.each(Object.entries(CAPSTONES))("%s on the %s dataset (SQL, PGlite)", (
     // Without conflict handling the second run fails (the starter is exactly that load).
     const once = await runSqlTask(t, t.starter, run);
     expect(once.ok).toBe(false);
+  }, 120_000);
+
+  it("every SQL check fingerprints the source first, and the fingerprint is today's dataset", async () => {
+    const sqlTasks = project.tasks.filter((t): t is SqlTask => t.type === "sql");
+    expect(sqlTasks.length).toBeGreaterThanOrEqual(5);
+    for (const t of sqlTasks) {
+      const m = /^CREATE TEMP TABLE _df_src AS SELECT \((SELECT pg_catalog\.md5\(.+)\) = '([0-9a-f]{32})' AS pristine;\n/.exec(t.check);
+      expect(m, `${t.id}: the check must start with the source fingerprint`).not.toBeNull();
+      const res = await run(`SELECT (${m![1]}) AS h;`);
+      expect(res.success, res.message ?? undefined).toBe(true);
+      // A changed dataset changes this hash: recompute it with the expression above and update every check of this capstone.
+      expect(String(res.rows[0][0]), `${t.id}: dataset fingerprint`).toBe(m![2]);
+    }
+  }, 120_000);
+
+  it("every SQL check fails when the learner's SQL changes what the source tables hold (here: a temp table shadowing one)", async () => {
+    const doc = await loadDataset(ds);
+    const biggest = [...doc.tables].sort((a, b) => b.rows.length - a.rows.length)[0].name;
+    const bad: string[] = [];
+    for (const t of project.tasks) {
+      if (t.type !== "sql") continue;
+      const r = await runSqlTask(t, `CREATE TEMP TABLE ${biggest} AS SELECT * FROM ${biggest} OFFSET 1;\n${t.solution}`, run);
+      if (r.ok || !/changed the source tables/.test(r.message)) bad.push(`${t.id}: ${r.ok ? "passes" : r.message}`);
+    }
+    expect(bad).toEqual([]);
+  }, 300_000);
+
+  it("report-summary: typed-in figures fail, as a view of VALUES and as a table (the check changes the source and reads again)", async () => {
+    const report = project.tasks.find((t): t is SqlTask => t.type === "sql" && t.id === "report-summary")!;
+    const res = await run(`${report.solution}\nSELECT metric, value::text FROM report_summary ORDER BY metric;`);
+    expect(res.success, res.message ?? undefined).toBe(true);
+    const values = res.rows.map((r) => `('${String(r[0])}', ${String(r[1])}::numeric)`).join(", ");
+    const asView = `CREATE VIEW report_summary (metric, value) AS VALUES ${values};\nSELECT metric, value FROM report_summary ORDER BY metric;`;
+    const asTable = `CREATE TABLE report_summary (metric text PRIMARY KEY, value numeric NOT NULL);\nINSERT INTO report_summary VALUES ${values};\nSELECT metric, value FROM report_summary ORDER BY metric;`;
+    for (const sql of [asView, asTable]) {
+      const r = await runSqlTask(report, sql, run);
+      expect(r.ok, sql.slice(0, 40)).toBe(false);
+    }
+    // The view of typed-in figures is right on today's data, so it is the boundary run that catches it.
+    expect((await runSqlTask(report, asView, run)).message).toMatch(/do not follow|after the check|wrong/i);
   }, 120_000);
 
   it("the Expected outputs table is the reference report on the real data", async () => {

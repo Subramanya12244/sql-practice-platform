@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Phase 6 stage 3: the pipeline playground stages on real execution (PGlite in node, the lab datasets, the one stage runner).
-// Proves: gate fixtures; seeded faults found by Validate exactly; reference transform + analyse pass end to end for every
+// Proves: gate fixtures; seeded faults found by Validate exactly; Transform passes only with the repaired rows (review B1); reference transform + analyse pass end to end for every
 // scenario; a failed Validate blocks the rest (Analyse can never pass); load batching, idempotency and schema isolation;
 // learner SQL safety; runtime failures are phase "runtime" and never an attempt; timeout and cancel; upload caps.
 import { PGlite } from "@electric-sql/pglite";
@@ -27,6 +27,7 @@ import {
 import { PIPELINE_FIXTURES } from "../site/lib/lab/pipeline/fixtures";
 import { FAULT_PLAN, messySample } from "../site/lib/lab/pipeline/generate";
 import { repairRow, validateSource } from "../site/lib/lab/pipeline/validate";
+import { transformCell } from "../site/lib/lab/pipeline/gates";
 import { rowsToCsv } from "../site/lib/lab/pipeline/csv";
 import { loadDataset } from "../site/lib/lab/datasets/loader";
 
@@ -119,34 +120,78 @@ describe("end to end on PGlite with the reference transform and analysis", () =>
     expect(v.findings.ok).toBe(false);
     const [c] = await pg.exec(`SELECT count(*)::int FROM run_ref${id}.${l.scenario.target.table}`, { rowMode: "array" });
     expect((c.rows[0] as number[])[0]).toBe(v.accepted.rows.length);
+    // Review I6: only the learner-written stages are graded items, so only they are recorded.
+    expect(recordableResults(res).map((r) => r.stage)).toEqual(["transform", "analyse"]);
+    appended.length = 0;
+    expect(recordStages(id, recordableResults(res))).toBe(2);
+    expect(appended.map((e) => [(e as { ref: string }).ref, (e as { ok: boolean }).ok])).toEqual([[`pipe:${id}#transform`, true], [`pipe:${id}#analyse`, true]]);
     console.info(`[pipeline] ${id}: source ${l.sample.rows.length} rows (${l.sample.bytes} B), rejected ${v.rejected.length}, loaded ${ld.loaded} in ${ld.batches} batch(es), load ${ld.ms} ms, durations ${res.map((r) => `${r.stage} ${Math.round(r.durationMs)}ms`).join(", ")}`);
   }, 30_000);
 
-  it("the starter transform passes Transform but Load reports the unrepaired values; Analyse stays idle", async () => {
+  // Review B1: Transform passes only when its output equals the documented clean rows (accepted rows through repairRow).
+  /** Trims every column and turns blanks into NULL, but leaves decimal commas and the text type alone. */
+  const trimOnly = (l: LoadedScenario) => `SELECT\n${l.scenario.source.columns.map((c) => `  NULLIF(trim(${c.name}), '') AS ${c.name}`).join(",\n")}\nFROM ${l.scenario.source.name}`;
+  const transformRun = (l: LoadedScenario, code: string, runId: string) =>
+    runPipeline(buildStages(l, { transform: { lang: "sql", code }, analyse: l.scenario.analyse.reference }, sqlRt()), l.sample, { runId });
+
+  it.each(["orders", "shipments", "transactions"])("%s: the starter, LIMIT 1 and a trim-only half repair all fail Transform on its result checks", async (id) => {
+    const l = loaded[id];
+    const accepted = validateSource(l, l.sample).accepted.rows.length;
+    for (const [label, code, fails] of [
+      ["starter", l.scenario.starter.sql, ["rows"]],
+      ["limit1", `${l.scenario.reference.sql}\nLIMIT 1`, ["row-count", "rows"]],
+      ["trimonly", trimOnly(l), ["rows"]],
+    ] as const) {
+      const res = await transformRun(l, code, `b1${label}`);
+      expect([label, statuses(res)]).toEqual([label, ["passed", "passed", "failed", "idle", "idle"]]);
+      expect([label, failing(res[2])]).toEqual([label, fails]);
+      expect(res[2].error?.phase).toBe("check");
+      expect(res[3].blockedBy).toBe("transform");
+      const checks = res[2].report!.checks;
+      expect(checks.map((c) => c.id)).toEqual(["columns", "row-count", "rows"]);
+      expect(checks.find((c) => c.id === "row-count")!.expected).toBe(String(accepted));
+      // Real samples: the learner's rows that are not clean, and the reference rows they miss.
+      const rows = checks.find((c) => c.id === "rows")!;
+      expect(rows.samples!.length).toBeGreaterThan(0);
+      expect(rows.expected).toMatch(/reference rows? missing, e\.g\. \(/);
+      if (label !== "limit1") expect(rows.actual).toMatch(/unexpected rows?, e\.g\. \(/);
+      // The graded item records a failed attempt, never a pass.
+      expect(stageEvent(`pipe:${id}#transform`, res[2])).toMatchObject({ ok: false });
+    }
+  }, 60_000);
+
+  it("orders: a transform that leaves spaces around text values, or strips decimal commas, fails Transform with the bad values shown", async () => {
     const l = loaded.orders;
-    const res = await runPipeline(buildStages(l, { transform: { lang: "sql", code: l.scenario.starter.sql }, analyse: l.scenario.analyse.reference }, sqlRt()), l.sample, { runId: "starter" });
-    expect(statuses(res)).toEqual(["passed", "passed", "passed", "failed", "idle"]);
-    expect(failing(res[3])).toEqual(["constraint:types", "rows-loaded"]);
-    const types = res[3].report!.checks.find((c) => c.id === "constraint:types")!;
-    // Repairable faults in typed columns (spaces around a text value still load as text).
-    const typedCols = new Set(l.scenario.target.columns.filter((c) => c.type !== "text").map((c) => c.name));
-    const repairable = l.sample.faults!.filter((f) => !f.rejects && typedCols.has(f.column));
-    expect(repairable.length).toBeGreaterThan(FAULT_PLAN["decimal-comma"]);
-    expect(types.actual).toBe(`${repairable.length} violations`);
-    expect(types.samples!.length).toBe(5);
-    expect(res[4].blockedBy).toBe("load");
+    const textCols = l.scenario.source.columns.filter((c) => c.type === "text").map((c) => c.name);
+    const spacedText = l.sample.faults!.filter((f) => f.kind === "whitespace" && !f.rejects && textCols.includes(f.column));
+    expect(spacedText.length).toBeGreaterThan(0);
+    let untrimmed = l.scenario.reference.sql;
+    for (const c of textCols) untrimmed = untrimmed.replace(`NULLIF(trim(${c}), '')`, `NULLIF(${c}, '')`);
+    expect(untrimmed).not.toBe(l.scenario.reference.sql);
+    const a = await transformRun(l, untrimmed, "b1untrim");
+    expect(statuses(a)).toEqual(["passed", "passed", "failed", "idle", "idle"]);
+    expect(failing(a[2])).toEqual(["rows"]);
+    const rowsA = a[2].report!.checks.find((c) => c.id === "rows")!;
+    expect(rowsA.actual).toMatch(new RegExp(`^${spacedText.length} unexpected rows?`));
+    // The marker keeps the spaces visible (compareResults alone trims strings).
+    expect(rowsA.samples!.flat().some((v) => typeof v === "string" && /^" | "$/.test(v))).toBe(true);
+
+    const commas = l.scenario.reference.sql.replace("replace(NULLIF(trim(order_total), ''), ',', '.')", "replace(NULLIF(trim(order_total), ''), ',', '')");
+    expect(commas).not.toBe(l.scenario.reference.sql);
+    const b = await transformRun(l, commas, "b1commas");
+    expect(statuses(b)).toEqual(["passed", "passed", "failed", "idle", "idle"]);
+    expect(failing(b[2])).toEqual(["rows"]);
+    const commaFaults = l.sample.faults!.filter((f) => f.kind === "decimal-comma" && !f.rejects).length;
+    expect(b[2].report!.checks.find((c) => c.id === "rows")!.actual).toMatch(new RegExp(`^${commaFaults} unexpected rows?`));
   }, 30_000);
 
-  it("a transform that strips decimal commas loads, but post-load reconciliation fails Analyse", async () => {
-    const l = loaded.orders;
-    const wrong = l.scenario.reference.sql.replace("replace(NULLIF(trim(order_total), ''), ',', '.')", "replace(NULLIF(trim(order_total), ''), ',', '')");
-    expect(wrong).not.toBe(l.scenario.reference.sql);
-    const res = await runPipeline(buildStages(l, { transform: { lang: "sql", code: wrong }, analyse: l.scenario.analyse.reference }, sqlRt()), l.sample, { runId: "recon" });
-    expect(statuses(res)).toEqual(["passed", "passed", "passed", "passed", "failed"]);
-    expect(failing(res[4])).toEqual(expect.arrayContaining(["rows", "reconcile-total"]));
-    expect(failing(res[4])).not.toContain("reconcile-rows");
-    expect(res[4].error?.phase).toBe("check");
-  }, 30_000);
+  it("transformCell: what Load would store; untypable values and spaced text never equal a repaired value", () => {
+    expect(transformCell(" 42", "int")).toBe('" 42" (not int)');
+    expect(transformCell("12,50", "money")).toBe('"12,50" (not money)');
+    expect(transformCell("2025-02-30", "date")).toBe('"2025-02-30" (not date)');
+    expect(transformCell(" shipped", "text")).toBe('" shipped"');
+    expect([transformCell(12.5, "money"), transformCell("7", "int"), transformCell("", "text"), transformCell(null, "date")]).toEqual(["12.50", "7", null, null]);
+  });
 
   it("a wrong analysis fails on the result comparison; an SQL error maps to existing help", async () => {
     const l = loaded.shipments;
@@ -208,10 +253,12 @@ describe("Load: batched, idempotent, isolated in the run schema", () => {
     expect(await tables("run_idem")).toEqual(["bank_transactions", "journal_entries"]);
     expect((b[4].output as { learner: unknown }).learner).toEqual((a[4].output as { learner: unknown }).learner);
     expect(b[3].rows).toBe(a[3].rows);
-    // Other schemas: the public table, another run's schema and an earlier run's schema are unchanged.
+    // Other schemas: the public table and a schema the pipeline did not create are unchanged. The earlier runs' schemas
+    // (run_ref*, run_b1*, ...) were dropped by the next Load on this engine: only the latest run's schema is kept.
     expect(await snapshot("public", "keep")).toEqual([[1, "untouched"]]);
     expect(await snapshot("run_other", "secret")).toEqual([[42]]);
-    expect((await snapshot("run_reftransactions", "bank_transactions")).length).toBe(first.length);
+    const [sch] = await pg.exec("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'run\\_%' ORDER BY 1", { rowMode: "array" });
+    expect(sch.rows.map((x) => (x as string[])[0])).toEqual(["run_idem", "run_other"]);
     // No staging table survives the rolled-back Transform.
     expect(await tables("run_idem")).not.toContain("bank_transactions_raw");
   }, 30_000);
@@ -265,9 +312,10 @@ describe("runtime failures, timeout and cancel", () => {
     expect(res[2].error).toMatchObject({ phase: "runtime" });
     expect(stageEvent("pipe:orders#transform", res[2])).toBeNull();
     expect(errorHelpTarget(res[2])).toBeNull();
+    // Extract and Validate passed but are trusted stages, not graded items; the Transform runtime failure is not an attempt.
     appended.length = 0;
-    expect(recordStages("orders", recordableResults(res))).toBe(2);
-    expect(appended.map((e) => (e as { ref: string }).ref)).toEqual(["pipe:orders#extract", "pipe:orders#validate"]);
+    expect(recordStages("orders", recordableResults(res))).toBe(0);
+    expect(appended).toEqual([]);
   });
 
   it("no Python runtime, or Python failing to load, is phase runtime", async () => {
@@ -301,10 +349,10 @@ describe("runtime failures, timeout and cancel", () => {
     expect([res[2].status, res[2].error?.kind]).toEqual(["failed", "cancelled"]);
     expect(resets).toBe(1);
     expect(statuses(res).slice(3)).toEqual(["idle", "idle"]);
-    expect(recordableResults(res).map((r) => r.stage)).toEqual(["extract", "validate", "load", "analyse"]);
+    expect(recordableResults(res).map((r) => r.stage)).toEqual(["analyse"]);
     appended.length = 0;
     recordStages("orders", recordableResults(res));
-    expect(appended.map((e) => (e as { ref: string }).ref)).toEqual(["pipe:orders#extract", "pipe:orders#validate"]);
+    expect(appended).toEqual([]);
   });
 });
 
