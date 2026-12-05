@@ -43,7 +43,7 @@ A second product fix came from Phase 6 work on the same day and is applied here 
 
 Python regression check on the rebuilt Phase 5 site (`dist-site-p5qa2`, desktop): `workspace.spec.ts`, `story-pandas.spec.ts`, `smoke.spec.ts`: 30 passed.
 
-### Pre-existing on `main`, not changed by Phase 5 (8 failures)
+### Pre-existing on `main`, not changed by Phase 5 (7 failures)
 
 | Test | Failure | Note |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Python regression check on the rebuilt Phase 5 site (`dist-site-p5qa2`, desktop)
 | `help.spec.ts:89` (desktop, mobile) | expects light background `rgb(255,255,255)`, gets the paper theme `rgb(252,250,245)` | Test predates the Phase 4B paper theme. |
 | `sql-practice-release-matrix.spec.ts:667` light and dark (desktop, mobile) | compact step bar play glyph contrast 2.06:1 (needs 3:1), colour 82,76,66 on 28,25,22 | Real accessibility defect on the live site, predates Phase 5. Not fixed here. |
 
-### Load flakiness: pass in isolation on both builds (6 failures)
+### Load flakiness: pass in isolation on both builds (7 failures)
 
 `sql-practice-visualizer-qa.spec.ts:377, :454 (light, dark), :503, :524` and `story-numpy.spec.ts:62, :151` (desktop): rerun alone on the Phase 5 build, all pass (7 of 7 with the ux test fixed). They failed late in an 11-hour run with Pyodide and PGlite workers loaded many times.
 
