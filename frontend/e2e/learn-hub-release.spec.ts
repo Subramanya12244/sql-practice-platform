@@ -116,7 +116,10 @@ test("release: breadcrumbs follow the page and a direct link to a topic works", 
 
 test("release: the dashboard still has every card it had", async ({ page }) => {
   await page.goto("/dashboard");
-  for (const name of ["What to do next", "Revision and mistakes", "Skill mastery", "Projects", "Recommended next", "Bookmarks", "Achievements", "Daily missions", "Concept progress", "Study modules", "This week"]) {
+  // Phase 5: "Revision and mistakes" became the "What you are struggling with" sheet (weak topics, repeated mistakes, due revision),
+  // and the Projects card became the project-completion group inside "What you have learned" (a readout key, not a heading). Recommendations are the "What to do next" sheet (recommend()), so there is no separate "Recommended next" heading.
+  await expect(page.getByText(/^projects\.completed/).first(), "projects group").toBeVisible({ timeout: 15_000 });
+  for (const name of ["What to do next", "What you are struggling with", "What you have learned", "Skill mastery", "Bookmarks", "Achievements", "Daily missions", "Concept progress", "Study modules", "This week"]) {
     await expect(page.getByRole("heading", { name }).first(), name).toBeVisible();
   }
   await expect(page.getByLabel("Target")).toBeVisible();

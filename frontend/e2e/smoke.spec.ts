@@ -101,8 +101,9 @@ test("mistake notebook: a failed submit appears, solving it later marks it fixed
   await expect(page.getByRole("link", { name: /Q1 Product/ })).toBeVisible();
   const section = page.getByRole("region", { name: /SQL · Aggregations/ });
   await expect(section.getByText("Still open")).toBeVisible();
+  // Phase 5: Retry opens a revision session (/review?item=sql:1) with the editor inline, not the question page.
   await page.getByRole("link", { name: /Retry/ }).first().click();
-  if (isMobile) await page.getByRole("link", { name: /Jump to the editor/ }).click();
+  await page.waitForURL((u) => u.pathname === "/review");
   await editor(page, ref);
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText(/Correct!/)).toBeVisible({ timeout: 30_000 });

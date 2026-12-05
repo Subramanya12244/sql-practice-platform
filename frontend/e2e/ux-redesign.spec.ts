@@ -60,13 +60,15 @@ test("dashboard: next actions, revision, skill mastery and projects, from real (
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "What to do next" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Start Day 1/ }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Revision and mistakes" })).toBeVisible();
-  await expect(page.getByText("Nothing to revise yet")).toBeVisible();
+  // Phase 5: "Revision and mistakes" is now the "What you are struggling with" sheet; a new learner has nothing flagged.
+  await expect(page.getByRole("heading", { name: "What you are struggling with" })).toBeVisible();
+  await expect(page.getByText("Nothing flagged")).toBeVisible({ timeout: 15_000 });
   const skills = page.getByRole("region", { name: "Skill mastery" });
   await expect(skills.getByRole("listitem")).toHaveCount(10);
   await expect(skills.getByRole("listitem").getByText("Not assessed")).toHaveCount(10); // a new learner has no evidence for any skill
   await expect(skills.getByText(/0 of 30 lessons completed/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  // Phase 5: project completion is a group inside "What you have learned" (readout key, not a heading).
+  await expect(page.getByText(/^projects\.completed/).first()).toBeVisible();
   expect(await noHScroll(page)).toBeLessThanOrEqual(1);
 });
 

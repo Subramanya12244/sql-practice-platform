@@ -113,6 +113,8 @@ test.describe("b. struggling topic and recommendation", () => {
     await page.waitForURL((u) => u.pathname === q);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Page not found" })).toHaveCount(0);
+    // On a phone the editor sits below the description and mounts once the learner jumps to it.
+    if (test.info().project.name === "mobile") await page.getByRole("link", { name: /Jump to the editor/ }).click();
     await page.locator(".monaco-editor").first().waitFor({ state: "attached", timeout: 60_000 });
     expect(problems).toEqual([]);
   });

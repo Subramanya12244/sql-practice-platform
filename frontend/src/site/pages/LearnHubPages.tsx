@@ -313,10 +313,11 @@ function ResourceGroup({ title, items }: { title: string; items: { key: string; 
   return (
     <div>
       <p className="ln-key mb-1">{title} <span className="tabular-nums">({items.length})</span></p>
-      <ul className="ln-rows grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+      {/* minmax(0, 1fr) tracks: a plain 1fr track grows to the truncated title's full width (nowrap), which pushed the page 76 px sideways at 390 px. */}
+      <ul className="ln-rows grid grid-cols-[minmax(0,1fr)] gap-x-8 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
         {items.map((i) => (
-          <li key={i.key} className="ln-row">
-            <Link to={i.to}>
+          <li key={i.key} className="ln-row min-w-0">
+            <Link to={i.to} className="grid-cols-[minmax(0,1fr)]">
               <span className="flex items-baseline justify-between gap-2"><span className="ln-row__title min-w-0 truncate">{i.label}</span>{i.note && <span className="shrink-0 font-mono text-[11px] text-ink-faint">{i.note}</span>}</span>
             </Link>
           </li>

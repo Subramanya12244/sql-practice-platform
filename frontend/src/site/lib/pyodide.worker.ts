@@ -156,9 +156,11 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
   p.setStderr({ batched: write });
 
   // Packages (pandas, numpy…) are fetched from Pyodide's own CDN before the guard applies.
-  const allCode = [code, tests ?? "", ...(files ? Object.values(files) : [])].join("\n");
+  // Each source is scanned on its own, and only Python files among `files`: Pyodide's import finder parses the text with
+  // `ast` and finds nothing at all when the parse fails, so data files (CSV, JSON) joined into the code hid `import pandas`.
+  const sources = [code, tests ?? "", ...Object.entries(files ?? {}).filter(([name]) => name.endsWith(".py")).map(([, text]) => text)].filter((s) => s.trim());
   try {
-    await withTimeout(p.loadPackagesFromImports(allCode), START_LIMIT_MS, `Downloading Python packages took longer than ${START_LIMIT_MS / 1000}s`);
+    await withTimeout(sources.reduce((chain, s) => chain.then(() => p.loadPackagesFromImports(s)), Promise.resolve()), START_LIMIT_MS, `Downloading Python packages took longer than ${START_LIMIT_MS / 1000}s`);
   } catch (err) {
     self.postMessage({
       id,
