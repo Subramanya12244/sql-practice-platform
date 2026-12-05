@@ -10,7 +10,7 @@ import { CASE_REF, type CaseTask, type StageError, type ValidationReport } from 
 import { sqlResultCheck, toCell, type SqlResult } from "../../../lib/lab/checks/sql";
 import { classifySqlMistake } from "../../../lib/mistakes";
 import { explainError } from "../../../lib/errorHelp";
-import { useProgress } from "../../../lib/progress";
+import { markMistakeSolved, recordMistake, useProgress } from "../../../lib/progress";
 import { Button } from "../../ui";
 import { SchemaEyebrow } from "../../ledger";
 import { EngineUnavailable, QueryTimeout, graded, gradedExec, runForDisplay } from "../shared/labSql";
@@ -80,6 +80,9 @@ export function CaseTaskPanel({ caseId, task, index, pgId, onPassed }: {
         const report = sqlResultCheck(ref, task.compare, out.exp).check(out.actual);
         const failing = report.checks.filter((c) => !c.ok).map((c) => c.label).join("; ");
         recordRun(ref, itemResult(report.ok, ms, out.actual.rows.length, { phase: "check", message: failing }));
+        // Mistake Notebook (stage 5): a wrong result is filed under the task's topic, as the questions file a wrong result.
+        if (report.ok) markMistakeSolved(ref);
+        else recordMistake({ ref, kind: "sql", topic: task.topic, category: classifySqlMistake("Wrong result", task.topic), graded: true });
         setResult({ kind: "report", report, rows: out.actual.rows.length });
         if (report.ok) onPassed(task.id, out.actual.rows.map((r) => r.map(toCell)));
       } else {
@@ -87,6 +90,7 @@ export function CaseTaskPanel({ caseId, task, index, pgId, onPassed }: {
         const message = out.error instanceof Error ? out.error.message : String(out.error);
         const err: StageError = { phase: "code", message, kind: timeout ? "timeout" : classifySqlMistake(explainError(message)?.title, task.topic) };
         recordRun(ref, itemResult(false, ms, null, err));
+        recordMistake({ ref, kind: "sql", topic: task.topic, category: timeout ? "other" : err.kind!, graded: true });
         setResult({ kind: "error", message, timeout });
       }
     } catch (e) {

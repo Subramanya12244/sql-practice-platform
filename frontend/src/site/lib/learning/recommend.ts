@@ -14,9 +14,10 @@
  * Every number below is a constant here (`REC`). `explain(rule)` is generated from these constants, so the docs cannot drift.
  */
 import type { Difficulty, DueItem, Recommendation, RecommendationKind, MasteryState, Topic, TopicId, TopicMastery } from "./contract";
-import { TOPICS, catalogue, dependentsOf, topicById, topicOfDaily, topicTitle } from "./topics";
+import { LAB_TOPIC_PATH, TOPICS, catalogue, dependentsOf, topicById, topicOfDaily, topicTitle } from "./topics";
 import { WEAK_RULE, isWeak } from "./weak";
 import { SIGNAL_RULES } from "./signals";
+import { isLabRef, labItem, labItemPath } from "../lab/items";
 import type { Progress } from "../progress";
 import type { QuestionSummary } from "../../types";
 import type { PyExerciseMeta } from "../pyExercises";
@@ -156,6 +157,7 @@ const topicName = (id: TopicId) => topicTitle(topicById(id), id);
 
 /** Route of a topic's practice page when no specific item is known. */
 function topicRoute(t: Topic | undefined): string {
+  if (t && LAB_TOPIC_PATH[t.id]) return LAB_TOPIC_PATH[t.id]; // Phase 6 lab topics are practised in the lab
   return t?.domain === "sql" && t.sources.sqlTopic ? ROUTES.sqlTopic(t.sources.sqlTopic) : ROUTES.pythonList;
 }
 
@@ -323,6 +325,8 @@ function ruleRetry(ctx: Ctx): R[] {
   const topicOfRef = (ref: string, kind: "sql" | "python", topic: string): TopicId | null => {
     const cat = ctx.items?.find((x) => x.ref === ref);
     if (cat) return cat.topic;
+    // Phase 6 lab items (a failed debugging challenge or case task): the lab catalogue's topic, else the topic the mistake recorded.
+    if (isLabRef(ref)) return labItem(ref)?.topic ?? (topicById(topic) ? topic : null);
     if (ref.startsWith("daily:")) {
       const day = DAY_BY_ID.get(ref.slice(6).split("#")[0]);
       return day ? topicOfDaily({ phase: day.phase, topicHint: day.title }) : null;
@@ -359,6 +363,7 @@ function ruleRetry(ctx: Ctx): R[] {
       label = `Day ${day.day} ${day.title}`;
       to = dayHref(day);
     }
+    if (isLabRef(ref)) { label = labItem(ref)?.title ?? label; to = labItemPath(ref); }
     // Without the catalogue the link is the Notebook, which lists the item.
     label ??= ref.startsWith("sql:") ? `Q${ref.slice(4)}` : ref.slice(3).replace(/-/g, " ");
     to ??= ROUTES.mistakes;

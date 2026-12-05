@@ -36,3 +36,17 @@ export function recordStages(pipelineId: string, results: StageResult[], sid?: s
 
 /** One graded item outside a pipeline (case task, debugging challenge), same rules as stageEvent (hook added by the stage 3 UI agent). */
 export const recordItem = (ref: LabItemRef, r: StageResult, sid?: string): boolean => { const e = stageEvent(ref, r, sid); return Boolean(e && appendEvent(e)); };
+
+/**
+ * A capstone task check in the Projects Lab (stage 5 hook in pages/ProjectsPages.tsx): one attempt event for `cap:<slug>#<task>`,
+ * beside the project's own progress, which is unchanged. A result with `phase` (Python did not start, or the learner pressed Stop)
+ * is not an attempt, as in `withTaskResult`. Returns true when an event was stored.
+ */
+export function recordProjectCheck(slug: string, taskId: string, r: { ok: boolean; message: string; phase?: string; ms?: number }): boolean {
+  const ref = `cap:${slug}#${taskId}` as LabItemRef;
+  if (r.phase || !LAB_REF.test(ref)) return false;
+  return recordItem(ref, {
+    stage: "analyse", status: r.ok ? "passed" : "failed", output: null, error: r.ok ? null : { phase: "check", message: r.message },
+    durationMs: r.ms ?? 0, rows: null, report: null,
+  });
+}

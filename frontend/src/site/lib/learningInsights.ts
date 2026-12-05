@@ -10,7 +10,7 @@
  */
 import { dueSummary } from "./revision";
 import { buildNotebook, recurring } from "./mistakes";
-import { SQL_PREREQUISITES, TOPICS, topicById, topicTitle } from "./learning/topics";
+import { LAB_TOPIC_PATH, SQL_PREREQUISITES, TOPICS, topicById, topicTitle } from "./learning/topics";
 import { isHelpedLevel } from "./learning/hintStages";
 import { WEAK_RULE, isWeak, weakTopics } from "./learning/weak";
 import type { Topic, TopicMastery } from "./learning/contract";
@@ -51,7 +51,7 @@ export interface InsightInputs {
 
 const min = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`;
 const topicPath = (r: TopicRow) => (r.kind === "sql" ? `/topics/${r.topic}` : "/practice/python");
-const modelPath = (t: Topic | undefined) => (t?.domain === "sql" && t.sources.sqlTopic ? `/topics/${t.sources.sqlTopic}` : "/practice/python");
+const modelPath = (t: Topic | undefined) => (t && LAB_TOPIC_PATH[t.id]) || (t?.domain === "sql" && t.sources.sqlTopic ? `/topics/${t.sources.sqlTopic}` : "/practice/python");
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const SEV = { warn: 0, suggest: 1, good: 2 } as const;
 

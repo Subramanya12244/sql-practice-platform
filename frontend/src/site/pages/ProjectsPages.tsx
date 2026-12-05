@@ -21,6 +21,7 @@ import { runPythonTask, runSqlTask, type Task, type TaskResult, type PythonTask 
 import { COMPLETION_RULE, ensureProjectDataset, getProjectProgress, isRepoUrl, isSelfChecked, labDatasetSlug, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
 import type { ExecuteResult } from "../../types";
 import { track } from "../lib/activity";
+import { recordProjectCheck } from "../lib/lab/record";
 import { ProjectCelebration } from "../components/ProjectCelebration";
 import { PythonWorkspace } from "../components/PythonWorkspace";
 import { HelpTooltip } from "../help/HelpTooltip";
@@ -153,6 +154,7 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
     setFresh(true);
     setResult(r);
     onChange(withTaskResult(progress, task.id, r, code, new Date().toISOString()));
+    if (labDatasetSlug(project.dataset)) recordProjectCheck(project.slug, task.id, r); // Phase 6 capstone evidence (cap: ref)
   };
 
   // A lab dataset (Phase 6 capstones, `ds-<slug>`) is registered on first use; other datasets resolve at once.

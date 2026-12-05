@@ -6,6 +6,7 @@ import { hintStageLogged, stageOfLevel } from "./learning/hintStages";
 import { nextEvents, resetEventDedupe, type AttemptEvent, type NewEvent } from "./learning/events";
 import { mergeStudy } from "./dailyStudy";
 import { applyMistake, applySolved, applyUnderstood, type MistakeInput } from "./mistakes";
+import { isLabRef } from "./lab/refs";
 import { mergeProgress, mockToRow, progressToRows, progressToState } from "./account";
 import { dropBadEvents, summarizeProgress, validateProgress, type ProgressSummary } from "./progressValidate";
 import { noteNewerVersion, noteStorageFailure, noteStorageRecovered, noteUnreadable } from "./syncNotices";
@@ -384,7 +385,8 @@ export function setMistakeUnderstood(ref: string, on: boolean, seed?: import("./
   const m = applyUnderstood(p.mistakes?.[ref] ?? seed, on, now.toISOString());
   if (!m) return;
   const prevRev = p.revision?.[ref];
-  const revision = on || prevRev ? { ...p.revision, [ref]: understoodRevision(prevRev, on, now) } : p.revision;
+  // Lab refs (Phase 6) have no revision schedule (lib/revision.ts has no lab ref type), so "understood" only flags the mistake.
+  const revision = !isLabRef(ref) && (on || prevRev) ? { ...p.revision, [ref]: understoodRevision(prevRev, on, now) } : p.revision;
   write({ ...p, mistakes: { ...p.mistakes, [ref]: m }, ...(revision ? { revision } : {}) });
   sink?.state(current);
 }

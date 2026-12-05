@@ -17,7 +17,7 @@ describe("learned: mastery by domain", () => {
     expect(hasNoEvidence(m)).toBe(true);
     const blocks = domainBlocks(m, TOPICS);
     expect(blocks.map((b) => b.domain)).toEqual(["sql", "python", "pandas", "numpy"]);
-    expect(blocks.map((b) => b.total)).toEqual([16, 6, 4, 1]);
+    expect(blocks.map((b) => b.total)).toEqual([19, 7, 4, 1]); // Phase 6 stage 5: +3 SQL and +1 Python lab topics (intended)
     for (const b of blocks) {
       expect(b.started).toBe(0);
       expect(b.counts["not-started"]).toBe(b.total);
@@ -38,7 +38,7 @@ describe("learned: mastery by domain", () => {
     expect(sql.lines.slice(0, 3).map((l) => l.state)).toEqual(["proficient", "practising", "learning"]);
     expect(sql.lines[0]).toMatchObject({ topic: "sql:aggregations", label: "Aggregations", reason: "Solved 6 of 10 with 4 independent.", to: "/topics/aggregations" });
     expect(sql.lines.slice(3).every((l) => l.state === "not-started")).toBe(true);
-    expect(countsLine(sql.counts)).toBe("1 proficient · 1 practising · 1 learning · 13 not started");
+    expect(countsLine(sql.counts)).toBe("1 proficient · 1 practising · 1 learning · 16 not started");
     expect(hasNoEvidence(midLearner())).toBe(false);
   });
 
@@ -46,7 +46,7 @@ describe("learned: mastery by domain", () => {
     const m = advancedLearner();
     const sql = domainBlocks(m, TOPICS)[0];
     expect(sql.counts.mastered).toBe(1);
-    expect(sql.counts.proficient).toBe(15);
+    expect(sql.counts.proficient).toBe(18); // Phase 6 stage 5: the fixture covers every SQL topic, now 19 (intended)
     expect(weakTopics(m, TOPICS)).toEqual([]);
   });
 

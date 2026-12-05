@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import indexJson from "../../public/data/index.json";
 import topicsJson from "../../public/data/topics.json";
 import curriculumJson from "../site/content/daily/curriculum.json";
-import { CLASSIFIABLE_DAILY_PHASES, DOMAIN_ORDER, TOPICS, catalogue, dependentsOf, topicById, topicOfDaily, topicOfPython, topicOfSql, topicTitle, topicsOfDomain } from "../site/lib/learning/topics";
+import { CLASSIFIABLE_DAILY_PHASES, DOMAIN_ORDER, LAB_TOPIC_IDS, TOPICS, catalogue, dependentsOf, topicById, topicOfDaily, topicOfPython, topicOfSql, topicTitle, topicsOfDomain } from "../site/lib/learning/topics";
 import { PREREQUISITES } from "../site/lib/learningInsights";
 import { loadExerciseIndex, type PyExerciseMeta } from "../site/lib/pyExercises";
 import type { QuestionSummary } from "../site/types";
@@ -14,6 +14,8 @@ const curriculum = curriculumJson as unknown as { days: Day[] };
 const dayById = new Map(curriculum.days.map((d) => [d.id, d]));
 
 let exercises: PyExerciseMeta[] = [];
+/** The Phase 5 topics of a domain (without the Phase 6 lab topics, whose items are the lab catalogue; see siteLabItems.test.ts). */
+const phase5 = (d: Parameters<typeof topicsOfDomain>[0]) => topicsOfDomain(d).filter((t) => !LAB_TOPIC_IDS.includes(t.id));
 beforeAll(async () => { exercises = await loadExerciseIndex(); });
 
 describe("taxonomy shape", () => {
@@ -21,8 +23,12 @@ describe("taxonomy shape", () => {
     expect(new Set(TOPICS.map((t) => t.id)).size).toBe(TOPICS.length);
     for (const t of TOPICS) expect(t.id.startsWith(`${t.domain}:`)).toBe(true);
     for (const d of DOMAIN_ORDER) expect(topicsOfDomain(d).length).toBeGreaterThan(0);
-    expect(topicsOfDomain("sql")).toHaveLength(16);
-    expect(topicsOfDomain("python")).toHaveLength(6);
+    // Phase 6 stage 5 (intended change): 3 SQL lab topics and 1 Python lab topic are appended; the Phase 5 counts are unchanged.
+    expect(topicsOfDomain("sql")).toHaveLength(16 + 3);
+    expect(topicsOfDomain("python")).toHaveLength(6 + 1);
+    expect(phase5("sql")).toHaveLength(16);
+    expect(phase5("python")).toHaveLength(6);
+    expect([...LAB_TOPIC_IDS]).toEqual(["sql:etl", "sql:validation", "sql:window-business", "python:pipeline-design"]);
     expect(topicsOfDomain("pandas")).toHaveLength(4);
     expect(topicsOfDomain("numpy")).toHaveLength(1);
   });
@@ -52,15 +58,15 @@ describe("taxonomy shape", () => {
 describe("SQL mapping", () => {
   it("the 16 index topics are exactly the 16 SQL topics, with the index labels", () => {
     const fromIndex = new Map(index.map((q) => [q.topic, q.topicLabel]));
-    expect([...fromIndex.keys()].sort()).toEqual(topicsOfDomain("sql").map((t) => t.sources.sqlTopic!).sort());
-    for (const t of topicsOfDomain("sql")) expect(t.label.toLowerCase()).toBe(fromIndex.get(t.sources.sqlTopic!)!.toLowerCase());
+    expect([...fromIndex.keys()].sort()).toEqual(phase5("sql").map((t) => t.sources.sqlTopic!).sort());
+    for (const t of phase5("sql")) expect(t.label.toLowerCase()).toBe(fromIndex.get(t.sources.sqlTopic!)!.toLowerCase());
     expect((topicsJson as { slug: string }[]).map((t) => t.slug).sort()).toEqual([...fromIndex.keys()].sort());
   });
   it("every SQL question maps to exactly one known topic", () => {
     const unmapped = index.filter((q) => !topicById(topicOfSql(q)));
     expect(unmapped).toEqual([]);
     expect(index.length).toBeGreaterThanOrEqual(150);
-    for (const t of topicsOfDomain("sql")) expect(index.some((q) => topicOfSql(q) === t.id), t.id).toBe(true);
+    for (const t of phase5("sql")) expect(index.some((q) => topicOfSql(q) === t.id), t.id).toBe(true);
   });
 });
 
@@ -84,8 +90,8 @@ describe("Python, Pandas and NumPy mapping", () => {
     expect(by.get("pandas:merging")!.sort()).toEqual(["PY-014", "PY-152", "PY-156"]);
     expect(by.get("pandas:timeseries")!.sort()).toEqual(["PY-155", "PY-157"]);
     // Every one of the 6 Python categories has items.
-    for (const t of topicsOfDomain("python")) expect(count(t.id), t.id).toBeGreaterThan(0);
-    expect(topicsOfDomain("python").reduce((n, t) => n + count(t.id), 0)).toBe(exercises.length - 16);
+    for (const t of phase5("python")) expect(count(t.id), t.id).toBeGreaterThan(0);
+    expect(phase5("python").reduce((n, t) => n + count(t.id), 0)).toBe(exercises.length - 16);
   });
   it("falls back to the stage when the category is missing or unknown", () => {
     expect(topicOfPython({ stage: 9 })).toBe("python:files");

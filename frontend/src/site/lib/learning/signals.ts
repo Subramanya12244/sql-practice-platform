@@ -54,9 +54,21 @@
  *                                pass share of the up to 5 outcomes before it; 6 outcomes compare 3 with 3. Null below 6 outcomes.
  *  S11 assessed                  Events with t = "assess": attempts and ok.
  *  S12 lastAt                    Latest of: event time, session end, Python check time, solve time, Notebook last failure.
+ *  S13 lab items (Phase 6)       Case tasks, debugging challenges, pipeline stages and capstone tasks (`case:`, `debug:`, `pipe:`,
+ *                                `cap:` refs; lib/lab/items.ts, generated from the lab content) join the catalogue here. They have
+ *                                no counters: their graded `attempt` events (written by lib/lab/record.ts; a runtime failure is
+ *                                never written) are the attempts, and the event log is their completion record, so solved = a
+ *                                passing attempt event and the solve time is the first one. Incorrect is the larger of the failed
+ *                                events and the Notebook count. Help (S5) is read from the events as for every item: a `hint`
+ *                                event at a helped stage (the lab's stage 2 to 4) or a `reveal` before the first pass makes the
+ *                                solve assisted. S1 for lab items: in a lab topic (`LAB_TOPIC_IDS`) every lab item counts in
+ *                                `items`; in a Phase 5 topic a lab item counts only once the learner attempted or solved it, so a
+ *                                learner with no lab evidence gets exactly the Phase 5 signals and a topic's mastery bar does not
+ *                                rise because the lab was added.
  */
 import type { AttemptEvent, Difficulty, TopicId, TopicSignals } from "./contract";
-import { TOPICS, catalogue, topicOfDaily } from "./topics";
+import { LAB_TOPIC_IDS, TOPICS, catalogue, topicOfDaily } from "./topics";
+import { LAB_ITEMS, isLabRef } from "../lab/items";
 import { isHelpedLevel } from "./hintStages";
 import type { QuestionSummary } from "../../types";
 import type { Progress } from "../progress";
@@ -107,6 +119,7 @@ type EventLike = AttemptEvent;
 const helpedBefore = (s: SolveSession, solvedMs: number): boolean => isHelpedLevel(s.hints) && (!Number.isFinite(solvedMs) || Date.parse(s.startedAt) <= solvedMs);
 
 const zeroDiff = (): Record<Difficulty, number> => ({ Easy: 0, Medium: 0, Hard: 0 });
+const labTopics = new Set(LAB_TOPIC_IDS);
 const GRADED = new Set(["attempt", "check"]);
 const maxIso = (a: string | null, b: string | undefined): string | null => (b && Number.isFinite(Date.parse(b)) && (!a || Date.parse(b) > Date.parse(a)) ? b : a);
 const share = (xs: boolean[]) => (xs.length ? xs.filter(Boolean).length / xs.length : null);
@@ -150,7 +163,7 @@ export function topicSignals(i: SignalInputs): TopicSignals[] {
   const now = i.now ?? new Date();
   const { progress } = i;
   const events = eventsOf(progress);
-  const cat = catalogue(i.index, i.exercises);
+  const cat = catalogue(i.index, i.exercises, LAB_ITEMS);
   const catByRef = new Map(cat.map((c) => [c.ref, c]));
   const dailyTopic = (ref: string): TopicId | null => {
     const id = dailyDayOf(ref);
@@ -186,7 +199,14 @@ export function topicSignals(i: SignalInputs): TopicSignals[] {
     const mist = progress.mistakes?.[c.ref];
     const sess = sessByRef.get(c.ref) ?? [];
     let acc: Acc;
-    if (c.ref.startsWith("sql:")) {
+    if (isLabRef(c.ref)) {
+      // S13: no counters; the attempt events are the record (the first passing one is the solve).
+      const firstPass = (evByRef.get(c.ref) ?? []).find((e) => GRADED.has(e.t) && e.ok === true);
+      acc = {
+        topic: c.topic, difficulty: c.difficulty, solved: Boolean(firstPass), solvedAt: firstPass?.at, imported: false,
+        counterAttempts: mist?.count ?? 0, counterIncorrect: mist?.count ?? 0, counterFailures: mist?.count ?? 0, counterHelped: false, counterHints: 0,
+      };
+    } else if (c.ref.startsWith("sql:")) {
       const q = progress.questions[qNum(c.ref)];
       const practised = Boolean(q?.practiced);
       const attempts = practised ? q?.attempts ?? 0 : 0;
@@ -248,6 +268,8 @@ export function topicSignals(i: SignalInputs): TopicSignals[] {
     const afterFirst = covers ? evAttempts - firstOkIdx - 1 : 0;
     const toSolve = covers ? Math.max(firstOkIdx + 1, a.counterAttempts - afterFirst) : attempts > 0 ? a.counterFailures + 1 : 0;
 
+    // S13: an untouched lab item is not an item of a Phase 5 topic.
+    if (isLabRef(ref) && !labTopics.has(a.topic) && !a.solved && attempts === 0) continue;
     s.items++;
     s.itemsByDifficulty[a.difficulty!]++;
     if (a.solved || attempts > 0) s.attempted++;
@@ -323,7 +345,7 @@ export function topicSignals(i: SignalInputs): TopicSignals[] {
   }
 
   // ── Mistake Notebook rows (S7, S12) ────────────────────────────────────
-  for (const row of buildNotebook({ index: i.index, exercises: i.exercises, progress, pyStats: i.pyStats })) {
+  for (const row of buildNotebook({ index: i.index, exercises: i.exercises, progress, pyStats: i.pyStats, lab: LAB_ITEMS })) {
     const topic = topicOfRef(row.ref);
     const b = topic ? buckets.get(topic) : undefined;
     if (!b) continue;

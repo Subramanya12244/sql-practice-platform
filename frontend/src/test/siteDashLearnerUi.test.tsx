@@ -93,7 +93,7 @@ describe("a mid learner", () => {
     render(wrap(sheets(m())));
     const learned = screen.getByRole("region", { name: "What you have learned" });
     const sql = within(learned).getByRole("region", { name: "SQL topics" });
-    expect(within(sql).getByText("16 topics: 1 proficient · 1 practising · 1 learning · 13 not started")).toBeInTheDocument();
+    expect(within(sql).getByText("19 topics: 1 proficient · 1 practising · 1 learning · 16 not started")).toBeInTheDocument();
     expect(within(sql).getByRole("link", { name: "Aggregations" })).toHaveAttribute("href", "/topics/aggregations");
     expect(within(sql).getByText("Solved 6 of 10 with 4 independent.")).toBeInTheDocument();
     expect(within(sql).getByText("(3 topics)")).toBeInTheDocument();

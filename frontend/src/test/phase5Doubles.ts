@@ -20,6 +20,9 @@ export const topicsDouble = {
   topicOfPython: (e: { category?: string; tags?: string[] }) =>
     e.tags?.includes("pandas") ? "pandas:groupby" : e.tags?.includes("numpy") ? "numpy:broadcasting" : "python:dictionaries",
   topicOfDaily: () => null,
+  // Phase 6 stage 5 exports (lab topics); the double has none, so lab refs never map here.
+  LAB_TOPIC_IDS: [] as string[],
+  LAB_TOPIC_PATH: {} as Record<string, string>,
   catalogue: (
     index: { number: number; topic: string; difficulty: string }[],
     exercises: { slug: string; difficulty: string; concepts?: string[] }[],

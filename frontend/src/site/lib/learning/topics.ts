@@ -120,6 +120,28 @@ const DAILY_SQL_RULES: { re: RegExp; slug: string }[] = [
   { re: /aggregate functions/i, slug: "aggregations" },
 ];
 
+// ── Phase 6 lab topics (stage 5) ─────────────────────────────────────────
+/**
+ * The `LAB_TOPIC_PROPOSALS` (lib/lab/contract.ts) that have items, under existing domains (no new Domain). Their items are the lab
+ * items of `content/lab/items.json` (generated from the lab content; counts pinned by siteLabItems.test.ts): sql:etl 36 (6 pipeline
+ * stages, 30 capstone SQL tasks), sql:validation 12 (5 case tasks, 1 debugging challenge, 6 capstone Validate tasks),
+ * sql:window-business 1 case task, python:pipeline-design 1 debugging challenge. `sql:modelling` has no item and is not added.
+ * `sources` is empty: the frozen `Topic.sources` names Phase 5 sources only; the lab index is the source of these items.
+ * Lab topics are not in any Phase 5 catalogue (questions, exercises), so they are reached only through `catalogue(..., lab)`.
+ */
+const LAB_TOPICS: Topic[] = [
+  { id: "sql:etl", domain: "sql", label: "ETL with SQL", prerequisites: [], sources: {} },
+  { id: "sql:validation", domain: "sql", label: "Data validation", prerequisites: [], sources: {} },
+  { id: "sql:window-business", domain: "sql", label: "Window functions on business data", prerequisites: [sqlId("window-functions")], sources: {} },
+  { id: "python:pipeline-design", domain: "python", label: "Pipeline design", prerequisites: [], sources: {} },
+];
+/** Ids of the Phase 6 lab topics (their practice pages are the lab, not /topics or /practice/python). */
+export const LAB_TOPIC_IDS: readonly TopicId[] = LAB_TOPICS.map((t) => t.id);
+/** Where a lab topic is practised (existing routes): the page that holds most of its items. Used wherever a topic links to practice. */
+export const LAB_TOPIC_PATH: Readonly<Record<TopicId, string>> = {
+  "sql:etl": "/lab/pipeline", "sql:validation": "/lab/cases", "sql:window-business": "/lab/cases", "python:pipeline-design": "/lab/debug",
+};
+
 // ── The list ─────────────────────────────────────────────────────────────
 export const TOPICS: Topic[] = [
   ...SQL_TOPICS.map(([slug, label]): Topic => ({
@@ -135,6 +157,8 @@ export const TOPICS: Topic[] = [
     sources: { dailyPhases: ["pandas"] },
   })),
   { id: NUMPY_ID, domain: "numpy", label: "Arrays and vectorisation", prerequisites: [pyId("fundamentals")], sources: { dailyPhases: ["numpy"] } },
+  // Phase 6 lab topics, appended after the Phase 5 list so its order and ids are unchanged.
+  ...LAB_TOPICS,
 ];
 
 const BY_ID = new Map(TOPICS.map((t) => [t.id, t]));
@@ -211,15 +235,18 @@ export const difficultyOf = (d: string | undefined): Difficulty => {
 };
 
 /** Every SQL question and Python exercise as an `ItemRef` (ref, domain, topic, difficulty). Items of an unknown topic are dropped. */
-export function catalogue(index: { number: number; topic: string; difficulty: string; concepts?: string[] }[], exercises: { slug: string; difficulty: string; category?: string; topic?: string; concepts?: string[]; code?: string }[]): ItemRef[] {
+export function catalogue(index: { number: number; topic: string; difficulty: string; concepts?: string[] }[], exercises: { slug: string; difficulty: string; category?: string; topic?: string; concepts?: string[]; code?: string }[], lab?: readonly ItemRef[]): ItemRef[] {
   // One build per set of loader data: signals, the recommender and the dashboard all ask for it in one compute (review M-15).
-  if (memo && memo.index === index && memo.exercises === exercises) return memo.out;
-  const out = buildCatalogue(index, exercises);
-  memo = { index, exercises, out };
+  if (memo && memo.index === index && memo.exercises === exercises && memo.lab === lab) return memo.out;
+  const base = memo && memo.index === index && memo.exercises === exercises ? memo.base : buildCatalogue(index, exercises);
+  // Phase 6 (additive): lab items (lib/lab/items.ts) are appended only when the caller passes them; without them the result is the
+  // Phase 5 catalogue, so assessments and item picks never see a lab ref. Lab items of an unknown topic are dropped.
+  const out = lab?.length ? [...base, ...lab.filter((x) => BY_ID.has(x.topic))] : base;
+  memo = { index, exercises, lab, base, out };
   return out;
 }
 
-let memo: { index: unknown; exercises: unknown; out: ItemRef[] } | null = null;
+let memo: { index: unknown; exercises: unknown; lab: unknown; base: ItemRef[]; out: ItemRef[] } | null = null;
 
 function buildCatalogue(index: { number: number; topic: string; difficulty: string; concepts?: string[] }[], exercises: { slug: string; difficulty: string; category?: string; topic?: string; concepts?: string[]; code?: string }[]): ItemRef[] {
   const out: ItemRef[] = [];

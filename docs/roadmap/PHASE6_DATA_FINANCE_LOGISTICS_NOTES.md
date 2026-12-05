@@ -72,7 +72,7 @@ finance:
 1. `monthly-pnl`: revenue, expenses and net per month (12 rows; some months have a negative net).
 2. `trial-balance`: total debits = total credits = 10845636.18; unbalanced entries 0.
 3. `budget-vs-actual`: budget, actual and variance per cost centre over budgeted accounts (6 rows; positive and negative variances).
-4. `unmatched-bank-lines`: 9 lines, total -12168.66 (3 unrecorded fees + 6 duplicates).
+4. `unmatched-bank-lines`: 9 lines, total +12168.66 (3 unrecorded fees + 6 duplicates; 3 deposits sum to +30900.00 and 6 debits to -18731.34). Corrected in stage 5 (integration): this line said -12168.66; the dataset answer and PGlite both give +12168.66.
 5. `duplicate-bank-references`: 6 references, each appearing twice.
 6. `open-receivables`: 26 invoices, 398700.00.
 7. `outstanding-items`: 2 ledger cash postings not yet on the bank feed, net 13043.29.

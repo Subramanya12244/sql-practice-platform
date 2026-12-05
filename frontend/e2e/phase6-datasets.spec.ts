@@ -48,7 +48,8 @@ test("index lists every dataset with table and row counts", async ({ page }) => 
   // Client navigation to a detail page and back to the index (the index then loads its list after mount).
   await list.getByRole("link", { name: "Sales analytics" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Sales analytics" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Datasets" }).click();
+  // Since stage 5 the header trail (navigation.ts: Labs > Datasets) links Datasets too; use the page's own trail.
+  await page.locator("#lab6-datasets-page").getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Datasets" }).click();
   await expect(page.getByTestId("dataset-counts")).toHaveCount(n);
   expect(problems).toEqual([]);
 });

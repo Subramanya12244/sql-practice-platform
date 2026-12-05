@@ -8,7 +8,8 @@ import { Seo } from "../lib/seo";
 import { setMistakeUnderstood, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { HelpTooltip } from "../help/HelpTooltip";
-import { buildNotebook, filterNotebook, improvement, isRepeated, recurring, retryHref, reviewTopicOf, topicReviewHref, type MistakeKind, type MistakeStatus, type NotebookRow, visualNoteHref } from "../lib/mistakes";
+import { isLabRef } from "../lib/lab/refs";
+import { buildNotebook, filterNotebook, improvement, isRepeated, recurring, retryHref, reviewTopicOf, topicReviewHref, type MistakeKind, type MistakeStatus, type NotebookLabItem, type NotebookRow, visualNoteHref } from "../lib/mistakes";
 
 const STATUS: Record<MistakeStatus, { label: string; tone: "warn" | "success" | "neutral" }> = {
   open: { label: "Still open", tone: "warn" }, solved: { label: "Solved since", tone: "success" }, understood: { label: "Understood", tone: "neutral" },
@@ -33,7 +34,9 @@ function Row({ r, due }: { r: NotebookRow; due?: string }) {
         {due ? ` · next review ${due}` : ""}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <ButtonLink to={retryHref(r.ref)} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Retry in a revision session</ButtonLink>
+        {isLabRef(r.ref)
+          ? <ButtonLink to={r.path} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Try it again in the lab</ButtonLink>
+          : <ButtonLink to={retryHref(r.ref)} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Retry in a revision session</ButtonLink>}
         {note && <Link to={note} className="rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45">Visual notes</Link>}
         {r.status === "understood"
           ? <button type="button" onClick={() => setMistakeUnderstood(r.ref, false, r.seed)} className="rounded px-2.5 py-1 text-xs text-ink-muted hover:text-ink">Mark as not understood</button>
@@ -51,10 +54,17 @@ export function MistakeNotebookPage() {
   const [kind, setKind] = useState<MistakeKind | "all">("all");
   const [topic, setTopic] = useState("all");
   const [status, setStatus] = useState<MistakeStatus | "all">("all");
-  useEffect(() => { setMounted(true); setPyStats(readStats()); }, []);
+  // Phase 6: the lab catalogue (titles of lab rows) is its own chunk, loaded after mount; without it lab rows use their ref.
+  const [lab, setLab] = useState<readonly NotebookLabItem[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setMounted(true); setPyStats(readStats());
+    import("../lib/lab/items").then((m) => live && setLab(m.LAB_ITEMS), () => live && setLab([]));
+    return () => { live = false; };
+  }, []);
   const index = data.index ?? [];
 
-  const all = useMemo(() => (mounted && index.length ? buildNotebook({ index, exercises: data.exercises ?? [], progress, pyStats }) : null), [mounted, index, data.exercises, progress, pyStats]);
+  const all = useMemo(() => (mounted && lab && index.length ? buildNotebook({ index, exercises: data.exercises ?? [], progress, pyStats, lab }) : null), [mounted, lab, index, data.exercises, progress, pyStats]);
   const rows = useMemo(() => (all ? filterNotebook(all, { kind, topic, status }) : []), [all, kind, topic, status]);
   const topics = useMemo(() => {
     const m = new Map<string, string>();

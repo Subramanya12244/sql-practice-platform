@@ -12,6 +12,8 @@ import { PY_CATEGORIES, type PyStat } from "./pyPractice";
 import type { QuestionSummary } from "../types";
 import { DAY_BY_ID, PHASE_BY_ID, dayHref } from "./daily";
 import { RULES, pyTopicId, sqlTopicId } from "./revision";
+import { LAB_TOPIC_IDS, topicById } from "./learning/topics";
+import { isLabRef, labItemPath, labRefFallbackTitle } from "./lab/refs";
 
 export type MistakeKind = "sql" | "python";
 
@@ -157,18 +159,35 @@ export interface NotebookRow {
 export const isRepeated = (r: Pick<NotebookRow, "count">) => r.count >= RULES.repeatMistakes;
 
 /** The topic id the review page filters on (`DueItem.topic`) for a notebook row, or null when it has none (Daily exercises). */
-export const reviewTopicOf = (r: Pick<NotebookRow, "kind" | "topic" | "ref">): string | null =>
-  r.ref.startsWith("daily:") ? null : r.kind === "sql" ? sqlTopicId({ topic: r.topic }) : pyTopicId({ category: r.topic });
+export const reviewTopicOf = (r: Pick<NotebookRow, "kind" | "topic" | "ref">): string | null => {
+  if (r.ref.startsWith("daily:")) return null;
+  // Lab rows (Phase 6) carry a slug like SQL and Python rows, or a full topic id for Pandas/NumPy topics. A lab topic has no
+  // revision items (the scheduler has no lab ref type), so there is nothing to revise there.
+  const id = r.topic.includes(":") ? r.topic : r.kind === "sql" ? sqlTopicId({ topic: r.topic }) : pyTopicId({ category: r.topic });
+  return LAB_TOPIC_IDS.includes(id) ? null : id;
+};
 
 /** The review page, opened with this problem as a one-item revision session. */
 export const retryHref = (ref: string) => `/review?item=${encodeURIComponent(ref)}`;
 /** The review page filtered to one topic (a topic id or the notebook's topic slug). */
 export const topicReviewHref = (topic: string) => `/review?topic=${encodeURIComponent(topic)}`;
 
-interface Inputs { index: QuestionSummary[]; exercises: PyExerciseMeta[]; progress: Progress; pyStats: Record<string, PyStat> }
+/** What the notebook needs to know about a lab item (lib/lab/items.ts `LabItem`); passed in so this module stays data-free. */
+export interface NotebookLabItem { ref: string; title: string; difficulty: string }
+interface Inputs {
+  index: QuestionSummary[]; exercises: PyExerciseMeta[]; progress: Progress; pyStats: Record<string, PyStat>;
+  /** Phase 6 lab catalogue, for titles and difficulty of lab rows. Without it lab rows still appear, titled from their ref. */
+  lab?: readonly NotebookLabItem[];
+}
+
+/**
+ * The notebook topic of a lab mistake (its record holds a full topic id such as "sql:group-by-having"): the slug for SQL and Python
+ * topics, so a lab row files under the same topic as the questions and exercises; the full id for Pandas and NumPy topics.
+ */
+const labRowTopic = (topic: string): string => (/^(sql|python):/.test(topic) ? topic.slice(topic.indexOf(":") + 1) : topic);
 
 /** All challenges with at least one recorded mistake, from the notebook plus older progress data. */
-export function buildNotebook({ index, exercises, progress, pyStats }: Inputs): NotebookRow[] {
+export function buildNotebook({ index, exercises, progress, pyStats, lab }: Inputs): NotebookRow[] {
   const stored = progress.mistakes ?? {};
   const rows: NotebookRow[] = [];
   const pyLabel = (slug: string) => PY_CATEGORIES.find((c) => c.slug === slug)?.short ?? slug;
@@ -215,6 +234,14 @@ export function buildNotebook({ index, exercises, progress, pyStats }: Inputs): 
     if (!day) continue;
     const phase = PHASE_BY_ID.get(day.phase);
     rows.push(make(m, `Day ${day.day} ${day.title} (${exId})`, dayHref(day), "Daily", `Daily · ${phase?.title ?? "Lesson"}`, []));
+  }
+  // Phase 6 lab items (debugging challenges and case-study tasks file mistakes): the stored entry plus the lab catalogue's title.
+  const labBy = new Map((lab ?? []).map((x) => [x.ref, x]));
+  for (const m of Object.values(stored)) {
+    if (!isLabRef(m.ref) || m.count + m.runErrors === 0) continue;
+    const item = labBy.get(m.ref);
+    const row = make(m, item?.title ?? labRefFallbackTitle(m.ref), labItemPath(m.ref), item?.difficulty ?? "Lab", topicById(m.topic)?.label ?? m.topic, []);
+    rows.push({ ...row, topic: labRowTopic(m.topic) });
   }
   return rows.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
 }

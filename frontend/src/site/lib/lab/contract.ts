@@ -228,6 +228,10 @@ export const LAB_TOPIC_PROPOSALS = [
 // Persistence. Events go through appendEvent; one compact additive record per activity.
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * @deprecated Stage 5 decision (PHASE6_CONTRACT.md "Persistence"): these per-activity records are not written. Status comes from the
+ * Phase 5 event log (attempts, first pass); a second attempt tracker is not allowed. Kept so the frozen interface does not break.
+ */
 export const LAB_KEYS = {
   case: (id: string) => `sqlp.case.${id}`,
   debug: (id: string) => `sqlp.debug.${id}`,

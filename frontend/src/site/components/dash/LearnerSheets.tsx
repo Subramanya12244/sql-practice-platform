@@ -11,6 +11,8 @@ import {
   recKey, repeatedMistakes, stateStep, topicInfo, weakTopics, type AssessmentRow, type DomainBlock, type TopicLine,
 } from "../../lib/learnerView";
 import { Group, Sheet, Waiting } from "./DashLedgers";
+import { labActivity, type LabLine } from "../../lib/lab/activity";
+import { labDatasetSlug } from "../../lib/projects";
 import { LEARNED_COPY, NEXT_COPY, STRUGGLING_COPY } from "./learnerCopy";
 import "./dash.css";
 
@@ -105,6 +107,48 @@ export function ProjectsGroup({ activity }: { activity: ProjectActivity }) {
   );
 }
 
+/** Lines of the lab group, from the event log and project status (lib/lab/activity.ts). Exported for the tests. */
+export function labLines(events: readonly AttemptEvent[] | undefined, items: readonly { ref: string }[], activity: ProjectActivity): LabLine[] {
+  const cap = (r: { meta: { dataset: string } }) => labDatasetSlug(r.meta.dataset) !== null;
+  return labActivity(events, items, { completed: activity.completed.filter(cap).length, inProgress: activity.current.filter(cap).length });
+}
+
+const labSub = (l: LabLine) => l.key === "capstones"
+  ? `${l.done} complete (every automated check passed, checklist ticked)${l.open ? ` · ${l.open} in progress` : ""}`
+  : `${l.done} passed a check${l.assisted ? `, ${l.assisted} of them with help` : ""}${l.open ? ` · ${l.open} tried, not passed yet` : ""}`;
+
+/**
+ * Phase 6 lab work: passed case tasks, fixed debugging challenges, passed pipeline stages and completed capstones. The totals come from
+ * the lab catalogue (its own chunk, loaded here after mount); until it arrives the group shows nothing, never a guessed number.
+ */
+export function LabGroup({ events, activity }: { events?: readonly AttemptEvent[]; activity: ProjectActivity }) {
+  const [items, setItems] = useState<readonly { ref: string }[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    import("../../lib/lab/items").then((m) => live && setItems(m.LAB_ITEMS), () => live && setItems([]));
+    return () => { live = false; };
+  }, []);
+  const lines = useMemo(() => (items?.length ? labLines(events, items, activity) : []), [items, events, activity]);
+  return (
+    <Group title="lab.practice  verified checks">
+      {items === null ? <p className="text-sm text-ink-muted" aria-busy="true">Reading your lab work.</p> : lines.length === 0 ? <p className="text-sm text-ink-muted">The lab list could not load. <Link to="/lab/cases" className={asideLink}>Open the lab</Link></p> : (
+        <ul className="df-rows" data-testid="dash-lab">
+          {lines.map((l) => (
+            <li key={l.key}>
+              <Link to={l.to} className="df-linkrow">
+                <span className="df-linkrow__title">{l.title}</span>
+                <span className="df-linkrow__aside text-base text-ink" data-testid={`dash-lab-${l.key}`}>{l.done} of {l.total}</span>
+                <span className="df-linkrow__sub"><span className="font-mono">{l.label}</span> · {labSub(l)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <RowCount className="mt-1" count={lines.length} />
+    </Group>
+  );
+}
+
 export function AssessmentsGroup({ rows }: { rows: AssessmentRow[] }) {
   return (
     <Group title="assessments.results  newest first">
@@ -163,7 +207,7 @@ export function LearnedSheet({ model, activity, mocks, events }: { model: Learne
   const [pyHistory, setPyHistory] = useState<ReturnType<typeof readPyAssessHistory>>([]);
   useEffect(() => setPyHistory(readPyAssessHistory()), []);
   const rows = useMemo(() => assessmentRows({ mocks, python: pyHistory, topic: assessmentRuns(events, model.items, model.topics) }), [mocks, pyHistory, events, model.items, model.topics]);
-  const projects = <ProjectsGroup activity={activity} />;
+  const projects = <><ProjectsGroup activity={activity} /><LabGroup events={events} activity={activity} /></>;
   return (
     <Sheet id={LEARNED_COPY.id} title={LEARNED_COPY.title}
       aside={<Link to="/progress" className={asideLink}>All topics</Link>}

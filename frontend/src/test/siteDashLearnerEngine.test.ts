@@ -52,7 +52,7 @@ describe("the real engine behind the dashboard", () => {
     expect(model.due).toEqual([]);
     expect(weakTopics(model.models, model.topics)).toEqual([]);
     expect(improvements(model.models, model.topics).comparable).toBe(0);
-    expect(domainBlocks(model.models, model.topics).map((b) => [b.domain, b.total])).toEqual([["sql", 16], ["python", 6], ["pandas", 4], ["numpy", 1]]);
+    expect(domainBlocks(model.models, model.topics).map((b) => [b.domain, b.total])).toEqual([["sql", 19], ["python", 7], ["pandas", 4], ["numpy", 1]]); // Phase 6 stage 5: lab topics (intended)
   });
 
   it("old saved data without events: loads, shows started topics with reasons, no trend", async () => {

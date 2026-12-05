@@ -75,6 +75,11 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "labs",
     label: "Labs",
     items: [
+      // Phase 6 data engineering lab (stage 5): realistic datasets, case studies, debugging and a pipeline that really runs.
+      { to: "/datasets", label: "Datasets", desc: "Seven generated business datasets: dictionary, preview, CSV" },
+      { to: "/lab/cases", label: "SQL case studies", desc: "Business questions on the datasets, checked against a reference" },
+      { to: "/lab/debug", label: "Debugging challenges", desc: "Fix broken SQL and Python; hidden data checks the fix" },
+      { to: "/lab/pipeline", label: "Pipeline playground", desc: "Extract, validate, transform, load and analyse, really run" },
       { to: "/etl-builder", label: "ETL pipeline builder", desc: "Source to load, with previews and logs" },
       { to: "/dag-simulator", label: "DAG simulator", desc: "DAGs, retries and failures, Airflow concepts" },
       { to: "/schema-designer", label: "Schema designer", desc: "Keys, relationships, normalization, indexes" },
@@ -92,7 +97,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "projects",
     label: "Projects",
     items: [
-      { to: "/projects-lab", label: "Guided projects", desc: "12 guided data projects, checked automatically" },
+      { to: "/projects-lab", label: "Guided projects", desc: "18 guided data projects, six of them capstones, checked automatically" },
       { to: "/portfolio/export", label: "Portfolio export", desc: "ZIP or GitHub repository of your verified work" },
     ],
   },
