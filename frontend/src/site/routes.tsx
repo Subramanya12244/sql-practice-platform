@@ -61,6 +61,8 @@ import { DataQualityPage } from "./pages/DataQualityPage";
 import { DataProfilerPage } from "./pages/DataProfilerPage";
 // Phase 6 datasets UI: lazy pages behind thin route elements (hook; see docs/roadmap/PHASE6_DATASETS_UI_NOTES.md).
 import { DatasetDetailRoute, DatasetsRoute, datasetDetailLoad, datasetDetailPaths, datasetsIndexLoad } from "./components/lab6/datasets/DatasetRoutes";
+// Phase 6 lab UI: case studies, debugging challenges, pipeline playground (hook; see docs/roadmap/PHASE6_LAB_UI_NOTES.md).
+import { LabCaseRoute, LabCasesRoute, LabDebugIndexRoute, LabDebugRoute, LabPipelineRoute, labCaseLoad, labCasePaths, labCasesLoad, labDebugIndexLoad, labDebugLoad, labDebugPaths, labPipelineLoad } from "./components/lab6/LabRoutes";
 import { loadAllProjects, loadProject, loadProjectIndex } from "./lib/projects";
 import { ScenarioPage, ScenariosPage } from "./pages/ScenarioPages";
 import { loadScenario, loadScenarioIndex } from "./lib/scenarios";
@@ -405,6 +407,11 @@ export const routes: SiteRoute[] = [
   { path: "/data-profiler", element: <DataProfilerPage />, load: base, paths: one("/data-profiler") },
   { path: "/datasets", element: <DatasetsRoute />, load: () => datasetsIndexLoad(base), paths: one("/datasets") },
   { path: "/datasets/:slug", element: <DatasetDetailRoute />, load: ({ slug }) => datasetDetailLoad(base, slug), paths: datasetDetailPaths },
+  { path: "/lab/cases", element: <LabCasesRoute />, load: () => labCasesLoad(base), paths: one("/lab/cases") },
+  { path: "/lab/cases/:id", element: <LabCaseRoute />, load: ({ id }) => labCaseLoad(base, id), paths: labCasePaths },
+  { path: "/lab/debug", element: <LabDebugIndexRoute />, load: () => labDebugIndexLoad(base), paths: one("/lab/debug") },
+  { path: "/lab/debug/:id", element: <LabDebugRoute />, load: ({ id }) => labDebugLoad(base, id), paths: labDebugPaths },
+  { path: "/lab/pipeline", element: <LabPipelineRoute />, load: () => labPipelineLoad(base), paths: one("/lab/pipeline") },
   {
     path: "/projects-lab",
     element: <ProjectsIndexPage />,

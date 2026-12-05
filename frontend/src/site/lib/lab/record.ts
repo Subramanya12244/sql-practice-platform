@@ -33,3 +33,6 @@ export function recordStages(pipelineId: string, results: StageResult[], sid?: s
   }
   return n;
 }
+
+/** One graded item outside a pipeline (case task, debugging challenge), same rules as stageEvent (hook added by the stage 3 UI agent). */
+export const recordItem = (ref: LabItemRef, r: StageResult, sid?: string): boolean => { const e = stageEvent(ref, r, sid); return Boolean(e && appendEvent(e)); };
