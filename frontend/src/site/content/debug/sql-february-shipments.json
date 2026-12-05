@@ -1,0 +1,41 @@
+{
+  "id": "sql-february-shipments",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "inventory",
+  "title": "February ships too much",
+  "brief": "The warehouse report gives shipment lines and units shipped per warehouse for February 2025. Each warehouse's figure is higher than the sum of its daily February shipment logs.",
+  "broken": "SELECT w.name AS warehouse,\n       COUNT(*) AS shipment_lines,\n       -SUM(m.quantity) AS units_shipped\nFROM stock_movements m\nJOIN warehouses w ON w.warehouse_id = m.warehouse_id\nWHERE m.movement_type = 'shipment'\n  AND m.movement_date BETWEEN '2025-02-01' AND '2025-03-01'\nGROUP BY w.name\nORDER BY w.name;",
+  "fixed": "SELECT w.name AS warehouse,\n       COUNT(*) AS shipment_lines,\n       -SUM(m.quantity) AS units_shipped\nFROM stock_movements m\nJOIN warehouses w ON w.warehouse_id = m.warehouse_id\nWHERE m.movement_type = 'shipment'\n  AND m.movement_date >= '2025-02-01' AND m.movement_date < '2025-03-01'\nGROUP BY w.name\nORDER BY w.name;",
+  "symptom": "Harbourside DC 322 lines and 1845 units, Midvale DC 248 and 1323, Southmoor DC 417 and 2444.",
+  "rootCause": "BETWEEN includes both ends, so BETWEEN '2025-02-01' AND '2025-03-01' also takes every shipment on 1 March. A month is the half-open range from its first day (inclusive) to the first day of the next month (exclusive): movement_date >= '2025-02-01' AND movement_date < '2025-03-01'. That form also stays right if the column ever becomes a timestamp.",
+  "category": "wrong-result",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "List the distinct movement dates the filter lets through and check the first and the last one."
+    },
+    {
+      "stage": 2,
+      "text": "Look up whether BETWEEN includes its two boundary values."
+    },
+    {
+      "stage": 3,
+      "text": "Think of a month as a range that starts on its first day and stops just before the next month starts. Write the upper bound so the next month cannot match."
+    }
+  ],
+  "topic": "sql:date-time",
+  "difficulty": "Easy",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "warehouse",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO stock_movements (movement_id, movement_date, warehouse_id, product_id, movement_type, quantity, po_id) VALUES\n  (90001, '2025-02-28', 1, 1, 'shipment', -4, NULL),\n  (90002, '2026-02-10', 2, 1, 'shipment', -9, NULL),\n  (90003, '2025-03-01', 3, 1, 'shipment', -6, NULL);"
+  }
+}

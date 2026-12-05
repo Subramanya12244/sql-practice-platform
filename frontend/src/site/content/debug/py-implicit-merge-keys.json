@@ -1,0 +1,36 @@
+{
+  "id": "py-implicit-merge-keys",
+  "version": 1,
+  "lang": "python",
+  "dataset": "inventory",
+  "title": "Every product loses its supplier lead time",
+  "brief": "Replenishment needs each product's supplier lead time: `lead_times()` should return a dict SKU -> `lead_time_days`, joining `inventory_products.csv` to `inventory_suppliers.csv` through the product's supplier. It returns an empty dict, with no error.",
+  "broken": "import pandas as pd\n\n\ndef lead_times(products_path=\"inventory_products.csv\", suppliers_path=\"inventory_suppliers.csv\"):\n    products = pd.read_csv(products_path)\n    suppliers = pd.read_csv(suppliers_path)\n    joined = products.merge(suppliers)\n    return dict(zip(joined[\"sku\"], joined[\"lead_time_days\"]))\n",
+  "fixed": "import pandas as pd\n\n\ndef lead_times(products_path=\"inventory_products.csv\", suppliers_path=\"inventory_suppliers.csv\"):\n    products = pd.read_csv(products_path)\n    suppliers = pd.read_csv(suppliers_path)\n    joined = products.merge(suppliers, on=\"supplier_id\", suffixes=(\"\", \"_supplier\"))\n    return dict(zip(joined[\"sku\"], joined[\"lead_time_days\"]))\n",
+  "symptom": "lead_times() returns {} (an empty dict): the join matches no product at all.",
+  "rootCause": "merge() without `on` joins on every column name the two tables share. Products and suppliers share `supplier_id` but also `name` (the product's name and the supplier's name), so a row only matches when the product is called the same as its supplier, which never happens. Name the join key explicitly (`on=\"supplier_id\"`) and give the clashing columns suffixes. Dropping the clashing column is fragile: the next column both tables gain (for example a `region`) silently changes the join again.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Print the columns of both tables. Which column names appear in both?"
+    },
+    {
+      "stage": 2,
+      "text": "Without being told, which columns does merge() use as the join key?"
+    },
+    {
+      "stage": 3,
+      "text": "Tell merge() exactly which column links a product to its supplier, and decide what happens to the other columns with the same name."
+    }
+  ],
+  "topic": "pandas:merging",
+  "difficulty": "Hard",
+  "check": {
+    "tests": "lt = lead_times()\nassert len(lt) == 36\nassert lt[\"HW-1007\"] == 5\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"product_id\": [1, 2, 3], \"sku\": [\"A-1\", \"B-2\", \"C-3\"], \"name\": [\"Bolt\", \"Nut\", \"Washer\"], \"supplier_id\": [7, 8, 7], \"region\": [\"North\", \"North\", \"South\"]}).to_csv(\"_hidden_products.csv\", index=False)\npd.DataFrame({\"supplier_id\": [7, 8], \"name\": [\"Acme Parts\", \"Brightline\"], \"region\": [\"South\", \"North\"], \"lead_time_days\": [4, 9]}).to_csv(\"_hidden_suppliers.csv\", index=False)\nassert lead_times(\"_hidden_products.csv\", \"_hidden_suppliers.csv\") == {\"A-1\": 4, \"B-2\": 9, \"C-3\": 4}\n",
+    "datasets": [
+      "inventory"
+    ]
+  }
+}

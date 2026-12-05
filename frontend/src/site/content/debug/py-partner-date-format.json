@@ -1,0 +1,32 @@
+{
+  "id": "py-partner-date-format",
+  "version": 1,
+  "lang": "python",
+  "title": "Partner delivery dates fail to load",
+  "brief": "A logistics partner sends delivery dates as text in day/month/year order, for example `28/02/2025` for 28 February 2025. `to_iso_dates(values)` must turn a list of them into ISO dates (`2025-02-28`). The loader rejects the partner's latest file, and older files may have loaded with wrong dates.",
+  "broken": "from datetime import datetime\n\n\ndef to_iso_dates(values):\n    return [datetime.strptime(v, \"%m/%d/%Y\").date().isoformat() for v in values]\n",
+  "fixed": "from datetime import datetime\n\n\ndef to_iso_dates(values):\n    return [datetime.strptime(v, \"%d/%m/%Y\").date().isoformat() for v in values]\n",
+  "symptom": "to_iso_dates([\"28/02/2025\"]) raises ValueError: time data '28/02/2025' does not match format '%m/%d/%Y'.",
+  "rootCause": "The format string says month/day/year, but the partner writes day/month/year. A date whose day is 13 or more cannot be a month, so strptime raises ValueError; worse, a date such as `03/02/2025` (3 February) parses without any error as 2 March. The format must state the order the source really uses. Trying one format and falling back to the other on an error is not a fix: it silently swaps day and month for every day from 1 to 12.",
+  "category": "types",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Parse `28/02/2025` by hand following the format string: which part does the code treat as the month?"
+    },
+    {
+      "stage": 2,
+      "text": "An error is the lucky case. Think about what happens to `03/02/2025`, which also matches the current format."
+    },
+    {
+      "stage": 3,
+      "text": "Make the format describe the partner's real field order, and do not guess the order per value."
+    }
+  ],
+  "topic": "python:etl",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "assert to_iso_dates([\"28/02/2025\", \"15/03/2025\"]) == [\"2025-02-28\", \"2025-03-15\"]\nassert to_iso_dates([]) == []\n",
+    "hidden": "assert to_iso_dates([\"03/02/2025\", \"01/12/2024\"]) == [\"2025-02-03\", \"2024-12-01\"]\nassert to_iso_dates([\"31/12/2024\", \"12/01/2025\"]) == [\"2024-12-31\", \"2025-01-12\"]\n"
+  }
+}

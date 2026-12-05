@@ -1,0 +1,160 @@
+{
+  "id": "customer-churn-drivers",
+  "version": 1,
+  "dataset": "customer",
+  "title": "What drives churn?",
+  "problem": "\"Churn is the number the board asks about every quarter. A customer has churned when they have no active subscription on 2025-12-31. I want to know why people cancel, whether older sign-up cohorts churn more, and whether customers who need a lot of support, or are unhappy with it, are more likely to leave.\" (VP Revenue)",
+  "tables": [
+    "customers",
+    "subscriptions",
+    "support_tickets"
+  ],
+  "objectives": [
+    "Define churn at customer level with NOT EXISTS.",
+    "Build cohorts from a date with to_char.",
+    "Bucket a per-customer count with CASE, keeping customers with zero tickets.",
+    "Avoid join fan-out when counting customers next to their tickets."
+  ],
+  "tasks": [
+    {
+      "id": "cancel-reasons",
+      "title": "Why customers cancel",
+      "prompt": "Number of cancelled subscriptions (status = 'cancelled') per `cancel_reason`. Return `cancel_reason` and `cancellations`, most first, ties by `cancel_reason`.",
+      "reference": "SELECT cancel_reason, COUNT(*) AS cancellations\nFROM subscriptions\nWHERE status = 'cancelled'\nGROUP BY cancel_reason\nORDER BY cancellations DESC, cancel_reason",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "cancellations",
+            "desc": true
+          },
+          {
+            "column": "cancel_reason",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only subscriptions. A plan change closes a row with status 'changed', which is not a cancellation."
+        },
+        {
+          "stage": 2,
+          "text": "Filter to cancelled rows, group by the reason and count."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE on the cancelled status, GROUP BY the reason, COUNT, ORDER BY the count descending and the reason."
+        }
+      ],
+      "explanation": "Filtering status = 'cancelled' keeps true cancellations only. Filtering status <> 'active' would also take the 'changed' rows (plan changes), which have no reason and would appear as an extra NULL group.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Easy",
+      "finding": "{r0c0} is the top cancellation reason ({r0c1} cancellations); {r1c0} follows with {r1c1}."
+    },
+    {
+      "id": "churn-by-cohort",
+      "title": "Churn by sign-up cohort",
+      "prompt": "For each sign-up quarter: customers who signed up, how many have churned (no active subscription), and the churn percentage (1 decimal). Return `cohort` (text like 2024-Q1), `customers`, `churned` and `churn_pct`, ordered by `cohort`.",
+      "reference": "WITH c AS (\n  SELECT to_char(cu.signup_date, 'YYYY-\"Q\"Q') AS cohort,\n         NOT EXISTS (\n           SELECT 1 FROM subscriptions s\n           WHERE s.customer_id = cu.customer_id AND s.status = 'active'\n         ) AS churned\n  FROM customers cu\n)\nSELECT cohort,\n       COUNT(*) AS customers,\n       COUNT(*) FILTER (WHERE churned) AS churned,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE churned) / COUNT(*), 1) AS churn_pct\nFROM c\nGROUP BY cohort\nORDER BY cohort",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "cohort",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "customers gives the sign-up date; subscriptions tells whether a customer still has an active row. Churn is a property of the customer, not of a subscription row."
+        },
+        {
+          "stage": 2,
+          "text": "Give every customer two values: a quarter label from the sign-up date and a true/false churn flag (no active subscription exists). Then group by the label."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH per-customer AS (to_char of the sign-up date with a year-quarter pattern, NOT EXISTS (active subscription for this customer) AS flag), then GROUP BY the label with COUNT(*), a count filtered on the flag, and the percentage."
+        }
+      ],
+      "explanation": "to_char(signup_date, 'YYYY-\"Q\"Q') prints the year, a literal Q and the quarter number, which sorts chronologically. NOT EXISTS returns true when a customer has no active subscription row, so each customer is counted once whatever their history. Counting cancelled rows instead would count subscriptions, not customers.",
+      "topic": "sql:date-time",
+      "difficulty": "Medium",
+      "finding": "The oldest cohort, {r0c0}, has churned {r0c3}%; the newest, {r7c0}, {r7c3}%."
+    },
+    {
+      "id": "churn-by-tickets",
+      "title": "Does support volume predict churn?",
+      "prompt": "Bucket customers by their lifetime number of support tickets: '0 tickets', '1-2 tickets', '3+ tickets'. Per bucket: customers, churned customers and churn percentage (1 decimal). Customers with no tickets must be included. Return `tickets`, `customers`, `churned` and `churn_pct`, ordered by `tickets`.",
+      "reference": "WITH c AS (\n  SELECT cu.customer_id,\n         (SELECT COUNT(*) FROM support_tickets k WHERE k.customer_id = cu.customer_id) AS n,\n         NOT EXISTS (\n           SELECT 1 FROM subscriptions s\n           WHERE s.customer_id = cu.customer_id AND s.status = 'active'\n         ) AS churned\n  FROM customers cu\n)\nSELECT CASE WHEN n = 0 THEN '0 tickets' WHEN n <= 2 THEN '1-2 tickets' ELSE '3+ tickets' END AS tickets,\n       COUNT(*) AS customers,\n       COUNT(*) FILTER (WHERE churned) AS churned,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE churned) / COUNT(*), 1) AS churn_pct\nFROM c\nGROUP BY 1\nORDER BY 1",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "tickets",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "customers, support_tickets for the count, subscriptions for the churn flag. Customers with zero tickets have no row in support_tickets."
+        },
+        {
+          "stage": 2,
+          "text": "Compute a ticket count and a churn flag for every customer first (a scalar subquery or an outer join keeps the zero-ticket customers), then bucket the count with CASE and aggregate per bucket."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH per-customer AS (customer, ticket count via a correlated COUNT subquery, churn flag via NOT EXISTS), then CASE on the count as the bucket, GROUP BY it, COUNT(*), filtered count of churned, and the percentage."
+        }
+      ],
+      "explanation": "The correlated COUNT(*) subquery returns 0 for customers without tickets, so they land in the '0 tickets' bucket. An INNER JOIN to support_tickets would remove those customers entirely. The bucket labels start with 0, 1 and 3, so sorting them as text gives the natural order.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Medium",
+      "finding": "Churn is {r0c3}% with no tickets, {r1c3}% with 1-2 and {r2c3}% with 3 or more."
+    },
+    {
+      "id": "satisfaction-gap",
+      "title": "Satisfaction of churned versus retained customers",
+      "prompt": "Compare churned and retained customers: number of customers, number of tickets they opened, and the average satisfaction score of the answered tickets (2 decimals; unanswered tickets have NULL and are ignored). Every customer counts once, including those with no tickets. Return `customer_group` ('churned' or 'retained'), `customers`, `tickets` and `avg_satisfaction`, ordered by `customer_group`.",
+      "reference": "WITH c AS (\n  SELECT cu.customer_id,\n         CASE WHEN EXISTS (\n           SELECT 1 FROM subscriptions s\n           WHERE s.customer_id = cu.customer_id AND s.status = 'active'\n         ) THEN 'retained' ELSE 'churned' END AS customer_group\n  FROM customers cu\n)\nSELECT c.customer_group,\n       COUNT(DISTINCT c.customer_id) AS customers,\n       COUNT(t.ticket_id) AS tickets,\n       ROUND(AVG(t.satisfaction_score), 2) AS avg_satisfaction\nFROM c\nLEFT JOIN support_tickets t ON t.customer_id = c.customer_id\nGROUP BY c.customer_group\nORDER BY c.customer_group",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "customer_group",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "customers and subscriptions for the group, support_tickets for counts and scores. Joining customers to tickets creates one row per ticket, which changes what COUNT(*) means."
+        },
+        {
+          "stage": 2,
+          "text": "Label each customer churned or retained first. Then outer-join the tickets and aggregate per label: count customers without double counting, count tickets only where one exists, and average the score (AVG ignores NULL)."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH labelled AS (customer, CASE WHEN EXISTS (active subscription) THEN … ELSE … END), then labelled LEFT JOIN support_tickets; GROUP BY the label; COUNT(DISTINCT customer), COUNT of the ticket key, rounded AVG of the score."
+        }
+      ],
+      "explanation": "After the LEFT JOIN a customer with three tickets appears on three rows, so COUNT(*) would count tickets, not customers; COUNT(DISTINCT customer_id) fixes that. COUNT(t.ticket_id) skips the NULL row of a customer without tickets. AVG(satisfaction_score) ignores unanswered tickets (NULL), which is what the question asks; COALESCE(score, 0) would invent zero scores.",
+      "topic": "sql:left-join",
+      "difficulty": "Hard",
+      "finding": "Churned customers rated support {r0c3} on average, against {r1c3} for retained customers."
+    }
+  ]
+}

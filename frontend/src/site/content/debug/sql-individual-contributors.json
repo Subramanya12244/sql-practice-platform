@@ -1,0 +1,41 @@
+{
+  "id": "sql-individual-contributors",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "hr",
+  "title": "No individual contributors anywhere",
+  "brief": "People Operations wants the number of current employees per department who have nobody reporting to them. The query returns nothing at all, although almost everyone in the company is an individual contributor.",
+  "broken": "SELECT d.name AS department,\n       COUNT(*) AS individual_contributors\nFROM employees e\nJOIN departments d ON d.department_id = e.department_id\nWHERE e.termination_date IS NULL\n  AND e.employee_id NOT IN (SELECT manager_id FROM employees)\nGROUP BY d.name\nORDER BY d.name;",
+  "fixed": "SELECT d.name AS department,\n       COUNT(*) AS individual_contributors\nFROM employees e\nJOIN departments d ON d.department_id = e.department_id\nWHERE e.termination_date IS NULL\n  AND NOT EXISTS (SELECT 1 FROM employees r WHERE r.manager_id = e.employee_id)\nGROUP BY d.name\nORDER BY d.name;",
+  "symptom": "The query runs without an error and returns 0 rows.",
+  "rootCause": "The subquery returns every manager_id, including the NULL of the employee at the top of the hierarchy. x NOT IN (a, b, NULL) is never true: it is false when x matches and unknown (NULL) otherwise, and WHERE keeps only true rows. So every employee is filtered out. NOT EXISTS with a correlated condition, or excluding NULLs inside the subquery, gives a true answer for employees nobody reports to.",
+  "category": "subquery",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Zero rows means the WHERE condition is never true. Test the subquery on its own and look closely at every value it returns, not just the first few."
+    },
+    {
+      "stage": 2,
+      "text": "One employee has no manager. Work out what NOT IN does when its list contains that missing value."
+    },
+    {
+      "stage": 3,
+      "text": "Three-valued logic: comparing with an unknown value gives unknown, and WHERE drops unknown as well as false. Rewrite the condition so an unknown manager_id cannot decide the outcome."
+    }
+  ],
+  "topic": "sql:correlated-subqueries",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "department",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO employees (employee_id, first_name, last_name, department_id, manager_id, job_title, job_level, employment_type, hire_date, termination_date, termination_reason) VALUES\n  (9001, 'Rowan', 'Quill', 3, 9, 'Platform Analyst', 1, 'Full-time', '2026-01-05', NULL, NULL),\n  (9002, 'Ines', 'Marlow', 2, NULL, 'Interim Advisor', 3, 'Contract', '2026-01-05', NULL, NULL);"
+  }
+}

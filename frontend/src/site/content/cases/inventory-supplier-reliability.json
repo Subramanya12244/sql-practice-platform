@@ -1,0 +1,155 @@
+{
+  "id": "inventory-supplier-reliability",
+  "version": 1,
+  "dataset": "inventory",
+  "title": "Supplier reliability review",
+  "problem": "\"I meet our six suppliers next week. For each one I want to know how many purchase orders are open, received, partly delivered or cancelled, who delivers late against the expected date, how long deliveries really take compared with the lead time they promised, and who short-ships.\" (Procurement Manager)",
+  "tables": [
+    "purchase_orders",
+    "suppliers"
+  ],
+  "objectives": [
+    "Profile purchase orders by status.",
+    "Compare dates and treat NULL dates (not yet received) correctly.",
+    "Average date differences against a promised lead time.",
+    "Compute a fill rate on the right subset of orders."
+  ],
+  "tasks": [
+    {
+      "id": "po-status-mix",
+      "title": "Purchase orders by status",
+      "prompt": "Per purchase order `status`: the number of purchase orders and the total `quantity_ordered`. Return `status`, `purchase_orders` and `units_ordered`, ordered by `status`.",
+      "reference": "SELECT status, COUNT(*) AS purchase_orders, SUM(quantity_ordered) AS units_ordered\nFROM purchase_orders\nGROUP BY status\nORDER BY status",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "status",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only purchase_orders. Each row is one order for one product."
+        },
+        {
+          "stage": 2,
+          "text": "Group by status; count rows and add up the ordered quantity."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: GROUP BY status, COUNT(*) and SUM of the ordered quantity, ORDER BY status."
+        }
+      ],
+      "explanation": "A status profile shows the four states (received, partial, open, cancelled). Only received and partial orders have a received date and quantity, which matters for every later calculation.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r3c1} orders were received in full, {r2c1} partly, {r1c1} are open and {r0c1} were cancelled."
+    },
+    {
+      "id": "late-deliveries",
+      "title": "Who delivers late?",
+      "prompt": "Per supplier, for purchase orders that have been received (a `received_date` is present): how many were received and how many arrived after their `expected_date`. Return `name` (supplier), `received` and `late`, most `late` first.",
+      "reference": "SELECT s.name,\n       COUNT(*) AS received,\n       COUNT(*) FILTER (WHERE po.received_date > po.expected_date) AS late\nFROM purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE po.received_date IS NOT NULL\nGROUP BY s.supplier_id, s.name\nORDER BY late DESC, s.supplier_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "late",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "purchase_orders for the dates, suppliers for the name. Open and cancelled orders have no received date."
+        },
+        {
+          "stage": 2,
+          "text": "Restrict to orders with a received date, group by supplier, count all of them and conditionally the late ones."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: purchase_orders JOIN suppliers; WHERE the received date IS NOT NULL; GROUP BY supplier; COUNT(*) and a count filtered on received date > expected date; ORDER BY the late count descending."
+        }
+      ],
+      "explanation": "Without the received_date filter, open and cancelled orders would inflate the 'received' count (although they could never be counted late, because a comparison with NULL is never true). The filtered count compares the two dates per order.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Medium",
+      "finding": "{r0c0} delivered {r0c2} of {r0c1} received orders late, the most of any supplier."
+    },
+    {
+      "id": "lead-time-vs-promise",
+      "title": "Actual versus promised lead time",
+      "prompt": "Per supplier, over received purchase orders: the promised lead time (`suppliers.lead_time_days`) and the average actual lead time in days (`received_date` − `order_date`, 1 decimal). Return `name`, `promised_days` and `avg_actual_days`, ordered by `name`.",
+      "reference": "SELECT s.name,\n       s.lead_time_days AS promised_days,\n       ROUND(AVG(po.received_date - po.order_date), 1) AS avg_actual_days\nFROM purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE po.received_date IS NOT NULL\nGROUP BY s.supplier_id, s.name, s.lead_time_days\nORDER BY s.name",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "name",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "purchase_orders and suppliers. Subtracting two dates gives days."
+        },
+        {
+          "stage": 2,
+          "text": "Over received orders only, average the days between ordering and receiving per supplier, and show the promised lead time beside it."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: JOIN suppliers; WHERE received date present; GROUP BY the supplier (including its lead time column so it can be selected); AVG of (received date − order date) rounded to 1 decimal; ORDER BY name."
+        }
+      ],
+      "explanation": "received_date − order_date is the real lead time of each order in days and AVG summarises it per supplier. The expected_date was set at order date plus the promised lead time, so averaging expected_date − order_date would just return the promise. lead_time_days is in GROUP BY so it can appear in the select list.",
+      "topic": "sql:date-time",
+      "difficulty": "Medium",
+      "finding": "{r1c0} promised {r1c1} days and took {r1c2} on average."
+    },
+    {
+      "id": "fill-rate",
+      "title": "Who short-ships?",
+      "prompt": "Fill rate per supplier over purchase orders that have been delivered (status 'received' or 'partial'): total units ordered, total units received, and `fill_pct` = 100 × received / ordered (1 decimal). Return `name`, `units_ordered`, `units_received` and `fill_pct`, lowest `fill_pct` first.",
+      "reference": "SELECT s.name,\n       SUM(po.quantity_ordered) AS units_ordered,\n       SUM(po.quantity_received) AS units_received,\n       ROUND(100.0 * SUM(po.quantity_received) / SUM(po.quantity_ordered), 1) AS fill_pct\nFROM purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE po.status IN ('received', 'partial')\nGROUP BY s.supplier_id, s.name\nORDER BY fill_pct, s.supplier_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "fill_pct",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "purchase_orders and suppliers. quantity_received is NULL for open and cancelled orders."
+        },
+        {
+          "stage": 2,
+          "text": "Limit the rows to delivered orders first, then sum ordered and received units per supplier and divide."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE status IN (the two delivered statuses); GROUP BY supplier; SUM of ordered, SUM of received, and 100.0 × received ÷ ordered rounded to 1 decimal; ORDER BY that rate ascending."
+        }
+      ],
+      "explanation": "Open and cancelled orders have NULL received quantity. SUM ignores those NULLs but would still add their ordered units to the denominator, so a supplier with many open orders would look like a short-shipper. Restricting to 'received' and 'partial' compares like with like: of what was delivered, how much of the order arrived.",
+      "topic": "sql:validation",
+      "difficulty": "Hard",
+      "finding": "{r0c0} has the lowest fill rate ({r0c3}%: {r0c2} of {r0c1} units)."
+    }
+  ]
+}

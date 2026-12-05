@@ -1,0 +1,32 @@
+{
+  "id": "py-vat-float-rounding",
+  "version": 1,
+  "lang": "python",
+  "title": "VAT lines are a cent short",
+  "brief": "Invoices show VAT per line as text with two decimals, rounded to the cent with halves rounded up (away from zero, so refunds mirror sales). Accounting found lines one cent lower than the tax authority's calculator: 5% of 2.50 is 0.125 and must be shown as 0.13. Fix `vat_lines(amounts, rate)`; the amounts and the rate arrive as text.",
+  "broken": "def vat_lines(amounts, rate=\"0.05\"):\n    return [f\"{round(float(a) * float(rate), 2):.2f}\" for a in amounts]\n",
+  "fixed": "from decimal import Decimal, ROUND_HALF_UP\n\n\ndef vat_lines(amounts, rate=\"0.05\"):\n    cent = Decimal(\"0.01\")\n    return [str((Decimal(a) * Decimal(rate)).quantize(cent, rounding=ROUND_HALF_UP)) for a in amounts]\n",
+  "symptom": "vat_lines([\"2.50\", \"0.70\"]) returns ['0.12', '0.03'] instead of ['0.13', '0.04'].",
+  "rootCause": "Two things go wrong with floats. A binary float cannot hold most decimal fractions: 0.70 * 0.05 is stored as 0.034999999999999996, so it rounds down. And Python's round() rounds an exact half to the even neighbour (banker's rounding), so 0.125 becomes 0.12. Money needs exact decimal arithmetic and the rounding rule the business states: Decimal built from the text, then quantize to 0.01 with ROUND_HALF_UP (Decimal's own default is half-even too). Adding a tiny epsilon before round() only hides the first problem for positive amounts; it rounds refunds the wrong way.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Print `float(\"0.70\") * float(\"0.05\")` with full precision, and try `round(0.125, 2)`."
+    },
+    {
+      "stage": 2,
+      "text": "There are two separate problems: how the number is stored, and which way an exact half is rounded."
+    },
+    {
+      "stage": 3,
+      "text": "Do the arithmetic on exact decimal values made from the input text, and round with an explicit half-up rule instead of the default."
+    }
+  ],
+  "topic": "python:processing",
+  "difficulty": "Hard",
+  "check": {
+    "tests": "assert vat_lines([\"2.50\", \"0.70\", \"10.00\"]) == [\"0.13\", \"0.04\", \"0.50\"]\nassert vat_lines([]) == []\n",
+    "hidden": "assert vat_lines([\"-2.50\", \"-0.70\"]) == [\"-0.13\", \"-0.04\"]\nassert vat_lines([\"4.10\", \"19.99\"], \"0.25\") == [\"1.03\", \"5.00\"]\nassert vat_lines([\"1000000.10\"]) == [\"50000.01\"]\n"
+  }
+}

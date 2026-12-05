@@ -1,0 +1,183 @@
+{
+  "id": "ecommerce-duplicate-payments",
+  "version": 1,
+  "dataset": "ecommerce",
+  "title": "Were customers charged twice?",
+  "problem": "\"Support has a pile of complaints about double charges. The payment log is noisy: a failed attempt followed by a successful retry, gift card plus card split payments, and voided authorisations on cancelled orders all look like duplicates at first sight. Find the orders that were really captured twice, check them against the order totals, and tell me how much we must refund.\" (Payments Operations Lead)",
+  "tables": [
+    "payments",
+    "orders"
+  ],
+  "objectives": [
+    "Profile a log table by status before hunting duplicates.",
+    "Choose the right duplicate key (what makes two rows the same charge).",
+    "Reconcile captured payments against order totals.",
+    "Size the over-charge without counting the legitimate first payment."
+  ],
+  "tasks": [
+    {
+      "id": "payment-status",
+      "title": "Profile the payment log",
+      "prompt": "Per payment `status`: the number of payment rows and their total `amount`. Return `status`, `payments` and `amount`, ordered by `status`.",
+      "reference": "SELECT status, COUNT(*) AS payments, SUM(amount) AS amount\nFROM payments\nGROUP BY status\nORDER BY status",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "status",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only payments. Each row is one attempt to take money; status says whether it succeeded."
+        },
+        {
+          "stage": 2,
+          "text": "Group the rows by status, then count them and add their amounts."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: GROUP BY status with COUNT(*) and SUM(amount), ORDER BY status."
+        }
+      ],
+      "explanation": "A simple profile shows that only 'captured' rows move money: 'failed' attempts and 'voided' authorisations must be left out of any charge or refund calculation.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "The log holds {r0c1} captured payments worth {r0c2}, plus {r1c1} failed and {r2c1} voided rows."
+    },
+    {
+      "id": "multi-capture-orders",
+      "title": "Orders with more than one capture",
+      "prompt": "Orders that have more than one captured payment (status = 'captured'). Return `order_id`, `captured_payments` (count) and `captured_amount` (sum), ordered by `order_id`.",
+      "reference": "SELECT order_id, COUNT(*) AS captured_payments, SUM(amount) AS captured_amount\nFROM payments\nWHERE status = 'captured'\nGROUP BY order_id\nHAVING COUNT(*) > 1\nORDER BY order_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "order_id",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "payments only. Filter rows before grouping, filter groups after grouping."
+        },
+        {
+          "stage": 2,
+          "text": "Keep captured rows, group by order, and keep the orders whose group has more than one row."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE on the captured status, GROUP BY order, HAVING on the count, ORDER BY order."
+        }
+      ],
+      "explanation": "WHERE status = 'captured' removes failed retries and voids before grouping, and HAVING COUNT(*) > 1 keeps orders with two or more successful captures. This list still contains legitimate split payments (gift card plus card with different amounts), so it over-states the problem; the next task narrows it.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Medium",
+      "finding": "{rows} orders have more than one captured payment."
+    },
+    {
+      "id": "true-duplicates",
+      "title": "The real double charges",
+      "prompt": "A real double charge is the same order captured more than once for the same amount. List them: `order_id`, `amount`, `times` (number of captures of that amount) and `overcharge` ((times − 1) × amount), ordered by `order_id`.",
+      "reference": "SELECT order_id,\n       amount,\n       COUNT(*) AS times,\n       (COUNT(*) - 1) * amount AS overcharge\nFROM payments\nWHERE status = 'captured'\nGROUP BY order_id, amount\nHAVING COUNT(*) > 1\nORDER BY order_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "order_id",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "payments only. The question is which columns define 'the same charge'."
+        },
+        {
+          "stage": 2,
+          "text": "Keep captured payments and group by the order and the amount together. A split payment has two different amounts, so it forms two groups of one row each."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE captured, GROUP BY order and amount, HAVING more than one row, then the count and (count − 1) × amount, ORDER BY order."
+        }
+      ],
+      "explanation": "Grouping by (order_id, amount) puts two captures of the same amount in one group, while a split payment's two different amounts land in separate groups and fail HAVING COUNT(*) > 1. Only captured rows are considered, so a failed attempt followed by a successful retry of the same amount is not a duplicate. The first capture is legitimate, so the overcharge is (times − 1) × amount.",
+      "topic": "sql:validation",
+      "difficulty": "Medium",
+      "finding": "{rows} orders were really charged twice; order {r0c0}, for example, was captured {r0c2} times for {r0c1}."
+    },
+    {
+      "id": "refund-summary",
+      "title": "How much do we refund?",
+      "prompt": "One row summarising the real double charges (same order, same amount, captured more than once): `orders` (number of affected orders) and `overcharged` (total over-charge, counting only the extra captures, 2 decimals).",
+      "reference": "WITH d AS (\n  SELECT order_id, amount, (COUNT(*) - 1) * amount AS extra\n  FROM payments\n  WHERE status = 'captured'\n  GROUP BY order_id, amount\n  HAVING COUNT(*) > 1\n)\nSELECT COUNT(DISTINCT order_id) AS orders,\n       ROUND(COALESCE(SUM(extra), 0), 2) AS overcharged\nFROM d",
+      "compare": {
+        "ordered": false,
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Build on your double-charge list. A summary of a grouped result needs a second level of aggregation."
+        },
+        {
+          "stage": 2,
+          "text": "Put the duplicate groups in a CTE or subquery, then count the orders and add up the extra amounts from it."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH duplicates AS (the grouped double-charge query with an extra column for the over-charge), then one outer aggregate row: count of orders and the rounded sum of the extra column."
+        }
+      ],
+      "explanation": "The CTE yields one row per duplicated (order, amount) with the extra amount (times − 1) × amount. The outer query counts distinct orders and sums the extras. Summing the full captured amount of each group would also count the first, legitimate payment and double the refund.",
+      "topic": "sql:cte",
+      "difficulty": "Medium",
+      "finding": "{r0c0} orders were double charged; the refund due is {r0c1}."
+    },
+    {
+      "id": "capture-vs-total",
+      "title": "Reconcile captures against order totals",
+      "prompt": "For orders that were not cancelled, compare the sum of captured payments with the order `total`. List every order where they differ: `order_id`, `order_total`, `captured` and `difference` (captured − order_total), ordered by `order_id`.",
+      "reference": "SELECT o.order_id,\n       o.total AS order_total,\n       SUM(p.amount) AS captured,\n       SUM(p.amount) - o.total AS difference\nFROM orders o\nJOIN payments p ON p.order_id = o.order_id AND p.status = 'captured'\nWHERE o.status <> 'cancelled'\nGROUP BY o.order_id, o.total\nHAVING SUM(p.amount) <> o.total\nORDER BY o.order_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "order_id",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "orders for the total and status, payments for what was actually taken. Only captured payments count as money taken."
+        },
+        {
+          "stage": 2,
+          "text": "Join each live order to its captured payments, sum them per order, and keep the orders whose sum is not equal to the total."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: orders JOIN payments with the captured condition in the ON clause; WHERE the order is not cancelled; GROUP BY order key and total; HAVING the payment sum <> the total; select the difference as captured minus total."
+        }
+      ],
+      "explanation": "The captured condition sits in the join, so failed and voided rows never reach the SUM. For a correct order the captured sum equals the total, including split payments whose two parts add up to it. HAVING keeps only the orders where they differ, and here every difference is exactly the duplicated amount: the same double charges found by grouping on order and amount, which confirms the diagnosis from a second direction.",
+      "topic": "sql:validation",
+      "difficulty": "Hard",
+      "finding": "{rows} live orders do not reconcile; the first is order {r0c0}, over-captured by {r0c3}."
+    }
+  ]
+}

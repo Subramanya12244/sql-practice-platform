@@ -25,11 +25,11 @@ Real-world technical work on realistic data: a dataset library, SQL case studies
 | Stage | Agent | Owns (create or edit) | Delivers |
 | --- | --- | --- | --- |
 | 0 | Architecture (done) | `lib/lab/contract.ts`, `lib/lab/runner.ts`, `lib/lab/validators.ts` (framework + `keyRules`, `reconcile`), `lib/lab/record.ts`, `lib/lab/datasets/loader.ts`, `lib/lab/datasets/generate/sales.ts`, `content/datasets/sales/`, tests `siteLabDataset.test.ts`, `siteLabRunner.test.ts`, this file, `PHASE6_STAGE0_NOTES.md` | Frozen interfaces and a working spike |
-| 1 | Data agents (2 to 3 datasets each) | `lib/lab/datasets/generate/<slug>.ts`, `content/datasets/<slug>/`, extend `siteLabDataset.test.ts` by parameterising over `datasetSlugs()` (the first data agent does this; others add nothing to the loader) | HR, customer, e-commerce, inventory, finance, logistics datasets with parity, budget and outcome tests |
+| 1 | Data agents (2 to 3 datasets each) | `lib/lab/datasets/generate/<slug>.ts` (exports `generate(): DatasetDoc`), `content/datasets/<slug>/`. `siteLabDataset.test.ts` is already parameterised over the generators (coordinator, 2026-12-05); data agents edit neither it nor the loader | HR, customer, e-commerce, inventory, finance, logistics datasets with parity, budget and outcome tests |
 | 1 | Datasets UI agent | `pages/DatasetsPage.tsx`, `pages/DatasetDetailPage.tsx`, `components/lab6/datasets/**` | `/datasets` index and detail: prerendered metadata, preview table after mount, ER diagram, client CSV download via `toCsv` |
-| 2 | SQL content agent | `content/cases/<id>.json`, case validators registered in `lib/lab/validators/cases.ts` | 14+ case studies, tasks with reference SQL, `compareResults`-based validators, four-stage hints, explanations |
-| 2 | Python content agent | `content/debug/<id>.json` (Python), validators in `lib/lab/validators/debug.ts` | 15 Python/Pandas debugging challenges, broken and fixed both executed in tests |
-| 2 | Validator agent | `lib/lab/validators/*.ts` additions, `siteLabValidators*.test.ts` | Result-set and mutation validators; SQL debugging challenges (15); mistake categories reused from `classifySqlMistake`/`classifyPyMistake` |
+| 2 | SQL content agent | `content/cases/<id>.json` (`CaseStudyDoc`), `siteLabCases.test.ts` | 14+ case studies over the seven datasets (2 per dataset), tasks with reference SQL run on PGlite, `ResultCompareSpec`, three authored hint stages, explanations, findings |
+| 2 | Python content agent | `content/debug/<id>.json` with `lang: "python"`, `lib/lab/checks/python.ts`, `siteLabDebugPy.test.ts` | 15 Python/Pandas debugging challenges; broken fails and fixed passes `tests` + `hidden` (executed in tests) |
+| 2 | Validator agent | `lib/lab/checks/sql.ts`, `content/debug/<id>.json` with `lang: "sql"`, `siteLabChecks*.test.ts`, `siteLabDebugSql.test.ts` | `sqlResultCheck` (compareResults wrapped as a `Validator`, plus the regression run) with pass and fail fixtures; 15 SQL debugging challenges; categories from `classifySqlMistake` |
 | 3 | Runtime agent | `lib/lab/pipeline/*.ts` (stage implementations over `runPipeline`), Pyodide stage adapter, `siteLabPipeline*.test.ts` | Extract, Validate, Transform (SQL and Python), Load (per-run schema), Analyse; cancel, timeout, upload size cap |
 | 3 | UI agent | `pages/LabPipelinePage.tsx` (`/lab/pipeline`), `components/lab6/pipeline/**`, `e2e/phase6-pipeline.spec.ts` | Renders only `StageResult`; failure shows error plus `errorHelp`/`pyErrors` help |
 | 4 | Projects agent | capstone content under `content/projects/` and the minimal hooks in `lib/projects.ts`/`lib/tasks.ts` listed in notes | Six capstones in the existing Projects Lab (one project system), executable validators, idempotent re-run test |
@@ -64,6 +64,22 @@ New folder for Phase 6 UI components is `components/lab6/` so it does not collid
 
 `Validator<T> { id, describe, check(value): ValidationReport }`; `ValidationReport { validator, ok, checks: { id, ok, label, expected, actual, samples? }[] }`; `ValidatorFixtures<T> { pass[], fail: { value, failing }[] }` with `fail` non-empty. Shared helpers: `keyRules`, `reconcile`, `assertFixtures`. Case-study result comparison reuses `lib/resultCompare.ts` (`compareResults`), wrapped as a `Validator`.
 
+### Stage 2 content (added 2026-12-05)
+
+Types `CaseStudyDoc`, `CaseTask`, `DebugChallengeDoc`, `LabHint`, `ResultCompareSpec`, `SqlCheckSpec`, `PyCheckSpec` in `lib/lab/contract.ts`; the one loader is `lib/lab/content.ts` (`caseIds`, `loadCase`, `debugIds`, `loadDebug`, `fillFinding`). Validators for content live in `lib/lab/checks/` (not `lib/lab/validators/`, which would sit next to `validators.ts`). Signatures:
+
+```ts
+// lib/lab/checks/sql.ts (validator agent)
+export interface SqlResult { columns: string[]; rows: unknown[][] }
+export function sqlResultCheck(id: string, spec: ResultCompareSpec, expected: SqlResult): Validator<SqlResult>;
+export type SqlExec = (sql: string, setup?: string) => Promise<SqlResult>; // setup + sql run in one rolled-back transaction (sqlRunner.runRaw); sqlExecFor(db)
+export async function runSqlDebugCheck(doc: DebugChallengeDoc, learnerSql: string, exec: SqlExec): Promise<ValidationReport>; // checks `primary`, `regression`
+// lib/lab/checks/python.ts (Python content agent)
+export function pyTestCheck(id: string): Validator<{ ok: boolean; message: string; phase?: string }>; // wraps a runPythonTask-style result
+```
+
+Case study and debugging UI pages (`/lab/cases`, `/lab/cases/:id`, `/lab/debug`, `/lab/debug/:id`) are owned by the stage 3 UI agent.
+
 ### Item refs and topics
 
 `LabItemRef`: `case:<id>#<task>`, `debug:<id>`, `pipe:<id>#<stage>`, `cap:<slug>#<task>`; `LAB_REF` regex. Additive to Phase 5 `ItemRef.ref`; Phase 5 types unchanged. Topics: `LAB_TOPIC_PROPOSALS` under existing domains (`sql:etl`, `sql:validation`, `sql:modelling`, `sql:window-business`, `python:pipeline-design`), added to `topics.ts` in stage 5 only for topics with items.
@@ -72,6 +88,15 @@ New folder for Phase 6 UI components is `components/lab6/` so it does not collid
 
 - Events: `lib/lab/record.ts` `stageEvent(ref, result)` (pure; null for idle or runtime failure) and `recordStages(pipelineId, results)`, which call `appendEvent` only. Event: `t: "attempt"`, `ok`, `n` = rows, `sec`, `kind` when known, `sid` = run or session id.
 - Records: `LAB_KEYS` `sqlp.case.<id>`, `sqlp.debug.<id>`, `sqlp.pipe.<id>` holding `LabActivityRecord { v: 1, tasks: Record<id, { attempts, firstPass, passedAt, last }>, updatedAt }`, capped at `LAB_RECORD_TASK_CAP` (64). Sync path is an owner decision (see notes); until decided, records are local only.
+
+## Stage 1 working defaults (coordinator, 2026-12-05; owner may overturn)
+
+- Decision 2: original generated data for all seven datasets.
+- Decision 3: lab records stay local only; no sync path yet.
+- Decision 4: topics under existing domains (`LAB_TOPIC_PROPOSALS`), no new `Domain`.
+- Decision 5: blocked stages stay `idle` + `blockedBy`.
+- Decision 6: FNV-1a 32-bit for drift detection.
+- Phase 6 stays on the local Phase 5 base; it is rebased if Phase 5 QA changes code.
 
 ## Budgets
 

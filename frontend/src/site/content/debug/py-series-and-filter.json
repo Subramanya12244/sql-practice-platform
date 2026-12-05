@@ -1,0 +1,36 @@
+{
+  "id": "py-series-and-filter",
+  "version": 1,
+  "lang": "python",
+  "dataset": "logistics",
+  "title": "Late Express report crashes",
+  "brief": "Operations wants the shipments that were sent Express and delivered after their promised date, from `logistics_shipments.csv`. `late_express()` should return their `shipment_id` values in ascending order. A shipment that has not been delivered yet has no delivered date and is not late for this report.",
+  "broken": "import pandas as pd\n\n\ndef late_express(path=\"logistics_shipments.csv\"):\n    df = pd.read_csv(path, parse_dates=[\"promised_date\", \"delivered_date\"])\n    late = df[(df[\"service_level\"] == \"Express\") and (df[\"delivered_date\"] > df[\"promised_date\"])]\n    return sorted(late[\"shipment_id\"].tolist())\n",
+  "fixed": "import pandas as pd\n\n\ndef late_express(path=\"logistics_shipments.csv\"):\n    df = pd.read_csv(path, parse_dates=[\"promised_date\", \"delivered_date\"])\n    late = df[(df[\"service_level\"] == \"Express\") & (df[\"delivered_date\"] > df[\"promised_date\"])]\n    return sorted(late[\"shipment_id\"].tolist())\n",
+  "symptom": "late_express() raises ValueError: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().",
+  "rootCause": "Python's `and` works on two single truth values: it asks each side 'are you true?'. A boolean Series holds one answer per row, so it cannot say whether it is true as a whole, and pandas raises ValueError instead of guessing. Combining conditions row by row needs the element-wise operators `&` (and), `|` (or) and `~` (not), with each condition in parentheses because `&` binds more tightly than `==` and `>`. A missing delivered date (NaT) compares as False, so undelivered shipments drop out on their own.",
+  "category": "types",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Each condition on its own works. Evaluate the two halves separately and look at what they are."
+    },
+    {
+      "stage": 2,
+      "text": "`and` needs one True or False for each side. How many True/False values does each side hold?"
+    },
+    {
+      "stage": 3,
+      "text": "Use the operator that combines two boolean Series row by row, and keep the parentheses around each condition."
+    }
+  ],
+  "topic": "pandas:cleaning",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "ids = late_express()\nassert len(ids) == 45\nassert ids[:3] == [26, 46, 68]\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"shipment_id\": [5, 3, 9, 7, 2], \"service_level\": [\"Express\", \"Express\", \"Standard\", \"Express\", \"Express\"], \"promised_date\": [\"2025-02-01\", \"2025-02-01\", \"2025-02-01\", \"2025-02-03\", \"2025-02-04\"], \"delivered_date\": [\"2025-02-02\", \"2025-01-31\", \"2025-02-05\", None, \"2025-02-09\"]}).to_csv(\"_hidden_ship.csv\", index=False)\nassert late_express(\"_hidden_ship.csv\") == [2, 5]\n",
+    "datasets": [
+      "logistics"
+    ]
+  }
+}

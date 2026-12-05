@@ -1,0 +1,36 @@
+{
+  "id": "py-sort-cost-as-text",
+  "version": 1,
+  "lang": "python",
+  "dataset": "inventory",
+  "title": "The most expensive products list starts with cheaper items",
+  "brief": "Purchasing wants the SKUs of the `n` products with the highest `unit_cost` in `inventory_products.csv`, most expensive first; products with the same cost are listed by SKU in ascending order. `top_cost_skus(n)` returns a list, but its first product costs 96.40 while several products cost more than 100.",
+  "broken": "import csv\n\n\ndef top_cost_skus(n=3, path=\"inventory_products.csv\"):\n    with open(path, newline=\"\") as f:\n        rows = list(csv.DictReader(f))\n    rows.sort(key=lambda r: r[\"unit_cost\"], reverse=True)\n    return [r[\"sku\"] for r in rows[:n]]\n",
+  "fixed": "import csv\nfrom decimal import Decimal\n\n\ndef top_cost_skus(n=3, path=\"inventory_products.csv\"):\n    with open(path, newline=\"\") as f:\n        rows = list(csv.DictReader(f))\n    rows.sort(key=lambda r: (-Decimal(r[\"unit_cost\"]), r[\"sku\"]))\n    return [r[\"sku\"] for r in rows[:n]]\n",
+  "symptom": "top_cost_skus(3) returns ['HW-1014', 'HW-1035', 'PK-1070'] (costs 96.40, 91.85, 90.65); the real top three cost 118.25, 115.40 and 108.95.",
+  "rootCause": "The sort key is the cost as text, and text is compared character by character: \"96.40\" sorts above \"118.25\" because \"9\" comes after \"1\". The key must be a number (Decimal keeps the cents exact). The tie rule is a second trap: `reverse=True` reverses the whole key, so if the key also contained the SKU, ties would come out in descending SKU order. Negate the cost inside the key and sort ascending, so the SKU part stays ascending.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Print the unit_cost of the first five rows after sorting. Do they decrease as numbers?"
+    },
+    {
+      "stage": 2,
+      "text": "Compare `\"96.40\" > \"118.25\"` with `96.40 > 118.25`. What does the sort compare?"
+    },
+    {
+      "stage": 3,
+      "text": "Sort by the cost as a number, highest first, and make sure equal costs still come out in ascending SKU order."
+    }
+  ],
+  "topic": "python:dsa",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "assert top_cost_skus(3) == [\"EL-1203\", \"OF-1217\", \"CL-1091\"]\nassert len(top_cost_skus(5)) == 5\n",
+    "hidden": "with open(\"_hidden_products.csv\", \"w\", newline=\"\") as f:\n    f.write(\"product_id,sku,unit_cost\\n1,ZZ-1,9.50\\n2,BB-2,120.00\\n3,AA-3,120.00\\n4,CC-4,1000.00\\n5,DD-5,99.99\\n\")\nassert top_cost_skus(3, \"_hidden_products.csv\") == [\"CC-4\", \"AA-3\", \"BB-2\"]\nassert top_cost_skus(10, \"_hidden_products.csv\") == [\"CC-4\", \"AA-3\", \"BB-2\", \"DD-5\", \"ZZ-1\"]\n",
+    "datasets": [
+      "inventory"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sql-budget-vs-actual",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "finance",
+  "title": "Budget and actuals both inflated",
+  "brief": "Finance compares each cost centre's 2025 budget with its actual expense (debits minus credits on expense accounts). Both columns are many times larger than the budget file and the ledger say.",
+  "broken": "SELECT cc.name AS cost_centre,\n       SUM(b.amount) AS budget,\n       SUM(jl.debit - jl.credit) AS actual\nFROM cost_centres cc\nJOIN budgets b ON b.cost_centre_id = cc.cost_centre_id\nJOIN journal_entries je ON je.cost_centre_id = cc.cost_centre_id\nJOIN journal_lines jl ON jl.entry_id = je.entry_id\nJOIN accounts a ON a.account_id = jl.account_id\nWHERE a.account_type = 'expense'\nGROUP BY cc.name\nORDER BY cc.name;",
+  "fixed": "WITH budget AS (\n  SELECT cost_centre_id, SUM(amount) AS budget\n  FROM budgets\n  GROUP BY cost_centre_id\n),\nactual AS (\n  SELECT je.cost_centre_id, SUM(jl.debit - jl.credit) AS actual\n  FROM journal_entries je\n  JOIN journal_lines jl ON jl.entry_id = je.entry_id\n  JOIN accounts a ON a.account_id = jl.account_id\n  WHERE a.account_type = 'expense'\n  GROUP BY je.cost_centre_id\n)\nSELECT cc.name AS cost_centre,\n       b.budget,\n       COALESCE(x.actual, 0) AS actual\nFROM cost_centres cc\nJOIN budget b ON b.cost_centre_id = cc.cost_centre_id\nLEFT JOIN actual x ON x.cost_centre_id = cc.cost_centre_id\nORDER BY cc.name;",
+  "symptom": "Engineering shows budget 90547200.00 and actual 45509668.56; every cost centre is inflated the same way.",
+  "rootCause": "Budgets and journal lines are two independent one-to-many children of a cost centre. Joining both at once pairs every budget row with every expense line of the same cost centre (a fan trap), so each budget amount is repeated once per expense line and each line once per budget row. Aggregate each child to one row per cost centre first, then join the totals; keep cost centres with no spend with a LEFT JOIN.",
+  "category": "aggregation",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Sum the budgets table on its own for one cost centre and compare it with the report. By what factor is the report off?"
+    },
+    {
+      "stage": 2,
+      "text": "Count the budget rows and the expense lines of that cost centre. Relate the two counts to the factor you found."
+    },
+    {
+      "stage": 3,
+      "text": "Two separate one-to-many relationships are joined in the same step. Each total should be computed where it has one row per item, before the cost centres are joined together. A cost centre with a budget but no spend must still appear."
+    }
+  ],
+  "topic": "sql:aggregations",
+  "difficulty": "Hard",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "cost_centre",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO cost_centres (cost_centre_id, name, division) VALUES (90, 'Regression Lab', 'Operations');\nINSERT INTO budgets (budget_id, cost_centre_id, account_id, budget_month, amount) VALUES (9001, 90, 9, '2025-12-01', 500.00);"
+  }
+}

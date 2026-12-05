@@ -1,0 +1,185 @@
+{
+  "id": "finance-bank-reconciliation",
+  "version": 1,
+  "dataset": "finance",
+  "title": "Year-end bank reconciliation",
+  "problem": "\"We close the 2025 books this week and the cash in our ledger does not agree with the bank. I need every difference explained: bank lines with no ledger entry, lines the import duplicated, ledger postings the bank has not processed yet, and a final proof that the explained items account for the whole gap.\" (Financial Controller)",
+  "tables": [
+    "bank_transactions",
+    "journal_entries",
+    "journal_lines",
+    "accounts"
+  ],
+  "objectives": [
+    "Find unmatched rows with IS NULL.",
+    "Detect duplicated imports by a business reference.",
+    "Classify unmatched lines with CASE and a subquery.",
+    "Find ledger postings with no bank line (anti-join) and prove the reconciliation."
+  ],
+  "tasks": [
+    {
+      "id": "unmatched-lines",
+      "title": "Bank lines with no ledger match",
+      "prompt": "List the bank feed lines that have no matching ledger entry (`matched_entry_id` is empty). Return `bank_txn_id`, `posted_date`, `amount` and `reference`, ordered by `bank_txn_id`.",
+      "reference": "SELECT bank_txn_id, posted_date, amount, reference\nFROM bank_transactions\nWHERE matched_entry_id IS NULL\nORDER BY bank_txn_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "bank_txn_id",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only bank_transactions. An unmatched line has NULL in matched_entry_id."
+        },
+        {
+          "stage": 2,
+          "text": "Filter on the missing match and sort by the bank line id."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE the match column IS NULL (comparing with = NULL never matches anything), ORDER BY the bank line id."
+        }
+      ],
+      "explanation": "IS NULL is the only test that finds missing values: matched_entry_id = NULL evaluates to NULL for every row and returns nothing. These lines are the bank side of the reconciliation difference.",
+      "topic": "sql:validation",
+      "difficulty": "Easy",
+      "finding": "{rows} bank lines have no ledger entry."
+    },
+    {
+      "id": "duplicate-references",
+      "title": "Duplicated imports",
+      "prompt": "Bank references that appear more than once in the feed. Return `reference` and `times`, ordered by `reference`.",
+      "reference": "SELECT reference, COUNT(*) AS times\nFROM bank_transactions\nGROUP BY reference\nHAVING COUNT(*) > 1\nORDER BY reference",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "reference",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only bank_transactions. Each real bank movement has its own reference."
+        },
+        {
+          "stage": 2,
+          "text": "Group by reference and keep only the groups with more than one row."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: GROUP BY reference, HAVING on COUNT(*), ORDER BY reference."
+        }
+      ],
+      "explanation": "A reference identifies one bank movement, so a reference with two rows means the import loaded it twice. HAVING filters groups after counting; a WHERE clause cannot use COUNT(*). Grouping by description instead would flag every recurring supplier or customer name.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Medium",
+      "finding": "{rows} references were imported twice or more, starting with {r0c0}."
+    },
+    {
+      "id": "classify-unmatched",
+      "title": "Explain the unmatched lines",
+      "prompt": "Classify each unmatched bank line (no `matched_entry_id`): 'duplicate import' when its `reference` appears more than once in the feed, otherwise 'not in ledger'. Per category: `lines` and `total` amount. Return `category`, `lines` and `total`, ordered by `category`.",
+      "reference": "SELECT CASE\n         WHEN (SELECT COUNT(*) FROM bank_transactions b2 WHERE b2.reference = b.reference) > 1\n           THEN 'duplicate import'\n         ELSE 'not in ledger'\n       END AS category,\n       COUNT(*) AS lines,\n       SUM(b.amount) AS total\nFROM bank_transactions b\nWHERE b.matched_entry_id IS NULL\nGROUP BY 1\nORDER BY 1",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "category",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "bank_transactions only, but you need to look at the whole feed (all lines with the same reference) while classifying the unmatched ones."
+        },
+        {
+          "stage": 2,
+          "text": "For each unmatched line, count how many feed lines share its reference; more than one means a duplicate import. Label with CASE, group by the label, count and sum."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: FROM bank_transactions b WHERE unmatched; CASE WHEN (a correlated COUNT(*) over the feed with the same reference) > 1 THEN … ELSE … END as the category; GROUP BY it; COUNT(*) and SUM(amount)."
+        }
+      ],
+      "explanation": "The correlated subquery counts every feed line with the same reference, including matched ones, so the unmatched copy of a duplicated movement is labelled 'duplicate import'. The rest are genuine bank movements the books never recorded (here, bank service fees). Classifying by the sign of the amount would mix both kinds.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Medium",
+      "finding": "{r0c1} unmatched lines ({r0c2}) are duplicate imports and {r1c1} lines ({r1c2}) are missing from the ledger."
+    },
+    {
+      "id": "outstanding-items",
+      "title": "Ledger cash the bank has not processed",
+      "prompt": "Ledger postings to Cash at bank (account_id 1) that no bank line is matched to, excluding the opening balance entry (source 'opening'). Return `entry_id`, `entry_date`, `source`, `document_ref` and `cash_amount` (debit − credit on the cash line), ordered by `entry_id`.",
+      "reference": "SELECT e.entry_id,\n       e.entry_date,\n       e.source,\n       e.document_ref,\n       l.debit - l.credit AS cash_amount\nFROM journal_entries e\nJOIN journal_lines l ON l.entry_id = e.entry_id AND l.account_id = 1\nWHERE e.source <> 'opening'\n  AND NOT EXISTS (\n    SELECT 1 FROM bank_transactions b\n    WHERE b.matched_entry_id = e.entry_id\n  )\nORDER BY e.entry_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "entry_id",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "journal_entries and journal_lines for the ledger side (account 1 is cash), bank_transactions for the matches."
+        },
+        {
+          "stage": 2,
+          "text": "Take the cash lines of every entry except the opening balance, and keep those for which no bank line points at the entry."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: entries JOIN lines on the entry with the cash account in the ON clause; WHERE source is not the opening AND NOT EXISTS (bank line whose matched entry is this entry); select debit − credit as the cash effect; ORDER BY entry."
+        }
+      ],
+      "explanation": "Each matched bank line points at its ledger entry through matched_entry_id, so NOT EXISTS finds cash postings with no bank counterpart: items in transit at year end. The opening balance is excluded because it is the starting point of both sides, not a movement. debit − credit gives the signed effect on cash.",
+      "topic": "sql:correlated-subqueries",
+      "difficulty": "Hard",
+      "finding": "{rows} ledger postings are still outstanding at the bank; the first is entry {r0c0} ({r0c2}, {r0c4})."
+    },
+    {
+      "id": "reconciliation-proof",
+      "title": "Prove the reconciliation",
+      "prompt": "One row: `book_cash` (balance of Cash at bank in the ledger: sum of debit − credit on account_id 1), `bank_cash` (the bank opened the year at 400000.00; add every feed line except the duplicate imports, i.e. except unmatched lines whose reference appears more than once) and `difference` (book_cash − bank_cash).",
+      "reference": "WITH book AS (\n  SELECT SUM(debit - credit) AS cash\n  FROM journal_lines\n  WHERE account_id = 1\n), bank AS (\n  SELECT 400000.00 + SUM(b.amount) AS cash\n  FROM bank_transactions b\n  WHERE NOT (\n    b.matched_entry_id IS NULL\n    AND (SELECT COUNT(*) FROM bank_transactions b2 WHERE b2.reference = b.reference) > 1\n  )\n)\nSELECT book.cash AS book_cash,\n       bank.cash AS bank_cash,\n       book.cash - bank.cash AS difference\nFROM book, bank",
+      "compare": {
+        "ordered": false,
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "journal_lines for the book balance, bank_transactions for the bank side. Each side is a single total."
+        },
+        {
+          "stage": 2,
+          "text": "Compute the two totals separately (two CTEs), leaving the duplicated copies out of the bank total, then put them side by side and subtract."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH book AS (one SUM over the cash account lines), bank AS (opening amount + SUM of amounts over lines that are NOT (unmatched AND reference occurs more than once)), then select both and their difference from the two one-row CTEs."
+        }
+      ],
+      "explanation": "The book balance is the net of all cash debits and credits, including the opening entry. The bank balance starts from the stated opening and adds every real movement; the duplicated copies are removed because they never happened. What remains in the difference is exactly the outstanding ledger postings (in transit) plus the bank fees the books never recorded, the items found in the previous tasks.",
+      "topic": "sql:cte",
+      "difficulty": "Hard",
+      "finding": "The books show {r0c0} and the bank {r0c1}: a difference of {r0c2} for the reconciling items to explain."
+    }
+  ]
+}

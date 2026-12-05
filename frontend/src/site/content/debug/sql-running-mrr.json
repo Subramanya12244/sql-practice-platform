@@ -1,0 +1,45 @@
+{
+  "id": "sql-running-mrr",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "customer",
+  "title": "Running bookings jump on busy days",
+  "brief": "Finance tracks new monthly recurring revenue booked in September 2025 as a running total, one row per new subscription in start-date order. On days with several new subscriptions, all of that day's rows show the same running total, and it already includes subscriptions listed below them.",
+  "broken": "SELECT subscription_id,\n       start_date,\n       monthly_amount,\n       SUM(monthly_amount) OVER (ORDER BY start_date) AS running_mrr\nFROM subscriptions\nWHERE start_date >= '2025-09-01' AND start_date < '2025-10-01'\nORDER BY start_date, subscription_id;",
+  "fixed": "SELECT subscription_id,\n       start_date,\n       monthly_amount,\n       SUM(monthly_amount) OVER (ORDER BY start_date, subscription_id\n                                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_mrr\nFROM subscriptions\nWHERE start_date >= '2025-09-01' AND start_date < '2025-10-01'\nORDER BY start_date, subscription_id;",
+  "symptom": "The five subscriptions that started on 2025-09-06 (ids 520 to 524) all show running_mrr 5653.00, although the first of them adds only 448.00 to the 448.00 booked before that day.",
+  "rootCause": "With ORDER BY and no frame clause, a window aggregate uses RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which includes every peer row: rows with the same start_date. So all subscriptions on one day get the day's full total. A row-by-row running total needs a unique ordering (start_date, subscription_id) and a ROWS frame, which stops at the current row.",
+  "category": "window",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Only rows that share a start_date are wrong. Compare the running total on the first and the last row of 2025-09-06."
+    },
+    {
+      "stage": 2,
+      "text": "A window with ORDER BY but no explicit frame uses a default frame. Find out what that default does with rows that tie on the ORDER BY value."
+    },
+    {
+      "stage": 3,
+      "text": "Two things decide which rows are in the frame for the current row: whether the ordering can tell tied rows apart, and whether the frame counts rows or ranges of values."
+    }
+  ],
+  "topic": "sql:window-functions",
+  "difficulty": "Hard",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "start_date",
+          "desc": false
+        },
+        {
+          "column": "subscription_id",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO subscriptions (subscription_id, customer_id, plan_id, seats, monthly_amount, start_date, end_date, status, cancel_reason) VALUES\n  (9001, 445, 2, 4, 60.00, '2025-09-06', NULL, 'active', NULL);"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "py-chained-assignment-cancelled",
+  "version": 1,
+  "lang": "python",
+  "dataset": "ecommerce",
+  "title": "Cancelled orders still count as revenue",
+  "brief": "Before revenue is reported, cancelled orders in `ecommerce_orders.csv` must have their `total` set to 0; they stay in the table for the cancellation report. `clean_orders()` runs without an error, yet revenue still includes the cancelled orders.",
+  "broken": "import pandas as pd\n\n\ndef clean_orders(path=\"ecommerce_orders.csv\"):\n    df = pd.read_csv(path)\n    df[df[\"status\"] == \"cancelled\"][\"total\"] = 0\n    return df\n",
+  "fixed": "import pandas as pd\n\n\ndef clean_orders(path=\"ecommerce_orders.csv\"):\n    df = pd.read_csv(path)\n    df.loc[df[\"status\"] == \"cancelled\", \"total\"] = 0\n    return df\n",
+  "symptom": "After clean_orders() the cancelled orders still total 3561.86, and pandas prints SettingWithCopyWarning: A value is trying to be set on a copy of a slice from a DataFrame.",
+  "rootCause": "`df[mask]` builds a new DataFrame (a copy of the matching rows), and `[\"total\"] = 0` then sets the column on that temporary copy, which is thrown away at once. df itself never changes. This is chained assignment: two indexing steps, the first of which returns a copy. Do the row selection and the column selection in one indexing call on the original frame (`.loc[rows, column] = value`). pandas warns about it (SettingWithCopyWarning; ChainedAssignmentError with copy-on-write), but a warning does not stop the script, so the wrong numbers flow on.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Read every line the run prints, not only the result: pandas says something about this line."
+    },
+    {
+      "stage": 2,
+      "text": "Ask what `df[df[\"status\"] == \"cancelled\"]` returns: the rows of df itself, or a new object holding those rows?"
+    },
+    {
+      "stage": 3,
+      "text": "Select the rows and the column in a single indexing operation on df, so the assignment goes to df and not to an intermediate result."
+    }
+  ],
+  "topic": "pandas:cleaning",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "orders = clean_orders()\nassert len(orders) == 356\nassert orders.loc[orders[\"status\"] == \"cancelled\", \"total\"].sum() == 0\nassert round(orders[\"total\"].sum(), 2) == 59127.81\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"order_id\": [1, 2, 3], \"total\": [10.0, 20.0, 30.0], \"status\": [\"cancelled\", \"delivered\", \"cancelled\"]}).to_csv(\"_hidden_orders.csv\", index=False)\ncleaned = clean_orders(\"_hidden_orders.csv\")\nassert cleaned[\"total\"].tolist() == [0.0, 20.0, 0.0]\nassert cleaned[\"status\"].tolist() == [\"cancelled\", \"delivered\", \"cancelled\"]\n",
+    "datasets": [
+      "ecommerce"
+    ]
+  }
+}

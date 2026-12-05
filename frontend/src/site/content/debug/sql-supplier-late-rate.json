@@ -1,0 +1,41 @@
+{
+  "id": "sql-supplier-late-rate",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "inventory",
+  "title": "Every supplier is always late",
+  "brief": "Procurement wants, per supplier, the purchase orders that have been received (fully or partly), how many of those arrived after the expected date, and the late percentage. The report says every supplier is late 100 percent of the time.",
+  "broken": "SELECT s.name AS supplier,\n       COUNT(*) AS received_pos,\n       SUM(CASE WHEN po.received_date > po.expected_date THEN 1 ELSE 0 END) AS late_pos,\n       ROUND(100.0 * SUM(CASE WHEN po.received_date > po.expected_date THEN 1 ELSE 0 END) / COUNT(*), 1) AS late_pct\nFROM purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE po.received_date > po.expected_date\nGROUP BY s.name\nORDER BY s.name;",
+  "fixed": "SELECT s.name AS supplier,\n       COUNT(*) AS received_pos,\n       SUM(CASE WHEN po.received_date > po.expected_date THEN 1 ELSE 0 END) AS late_pos,\n       ROUND(100.0 * SUM(CASE WHEN po.received_date > po.expected_date THEN 1 ELSE 0 END) / COUNT(*), 1) AS late_pct\nFROM purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE po.received_date IS NOT NULL\nGROUP BY s.name\nORDER BY s.name;",
+  "symptom": "Every supplier shows late_pct 100.0 and received_pos equal to late_pos, for example Brackenfold Supply 18 and 18.",
+  "rootCause": "WHERE runs before grouping, so filtering on lateness removes every on-time purchase order before anything is counted. The denominator then equals the numerator and the rate is always 100. The row filter must keep the whole population (received purchase orders) and the late condition belongs inside the aggregate, which the CASE expression already does.",
+  "category": "group-by",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "received_pos equals late_pos for every supplier. Check which rows are still there when COUNT(*) runs."
+    },
+    {
+      "stage": 2,
+      "text": "Write down the order the clauses run in: FROM, WHERE, GROUP BY, SELECT. Which of them removes the on-time purchase orders?"
+    },
+    {
+      "stage": 3,
+      "text": "A rate needs the whole population in the group and the condition only in the numerator. The query already has a conditional numerator; the population filter is the part to look at."
+    }
+  ],
+  "topic": "sql:group-by-having",
+  "difficulty": "Easy",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "supplier",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO purchase_orders (po_id, supplier_id, warehouse_id, product_id, order_date, expected_date, received_date, quantity_ordered, quantity_received, unit_cost, status) VALUES\n  (9001, 1, 1, 1, '2025-03-01', '2025-03-10', '2025-03-08', 50, 20, 5.00, 'partial'),\n  (9002, 1, 1, 1, '2025-03-01', '2025-03-10', NULL, 50, NULL, 5.00, 'open');"
+  }
+}

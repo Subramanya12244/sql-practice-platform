@@ -1,0 +1,36 @@
+{
+  "id": "py-event-count-missing-key",
+  "version": 1,
+  "lang": "python",
+  "dataset": "customer",
+  "title": "Event counter stops on the first row",
+  "brief": "Product wants to know how often each kind of activity event happens in `customer_activity_events.csv`. `events_per_type(path)` should return a dict from event type to the number of events of that type. It stops on the first row of the real file.",
+  "broken": "import csv\n\n\ndef events_per_type(path=\"customer_activity_events.csv\"):\n    counts = {}\n    with open(path, newline=\"\") as f:\n        for row in csv.DictReader(f):\n            counts[row[\"event_type\"]] += 1\n    return counts\n",
+  "fixed": "import csv\n\n\ndef events_per_type(path=\"customer_activity_events.csv\"):\n    counts = {}\n    with open(path, newline=\"\") as f:\n        for row in csv.DictReader(f):\n            counts[row[\"event_type\"]] = counts.get(row[\"event_type\"], 0) + 1\n    return counts\n",
+  "symptom": "events_per_type() raises KeyError: 'login' on the first row.",
+  "rootCause": "`counts[key] += 1` means `counts[key] = counts[key] + 1`, and reading `counts[key]` raises KeyError when the key is not in the dict yet. The first time each event type appears there is no count to add 1 to. Start a missing key at 0 (dict.get with a default, setdefault, collections.defaultdict(int) or collections.Counter). Listing the known event types up front is not a fix: the next new event type breaks it again, and types that never occur would be reported with a count of 0.",
+  "category": "dicts",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Read the error: which key is missing, and what is in `counts` at the moment the first row is processed?"
+    },
+    {
+      "stage": 2,
+      "text": "`+= 1` has to read the old value before it can add to it. A type seen for the first time has no old value."
+    },
+    {
+      "stage": 3,
+      "text": "Make the count of a type that is not in the dict yet start from zero, without listing the event types by hand."
+    }
+  ],
+  "topic": "python:processing",
+  "difficulty": "Easy",
+  "check": {
+    "tests": "counts = events_per_type()\nassert counts[\"login\"] == 2067\nassert sum(counts.values()) == 3484\nassert len(counts) == 4\n",
+    "hidden": "with open(\"_hidden_events.csv\", \"w\", newline=\"\") as f:\n    f.write(\"event_id,customer_id,event_date,event_type\\n1,1,2025-01-01,login\\n2,1,2025-01-01,api_call\\n3,2,2025-01-02,api_call\\n\")\nassert events_per_type(\"_hidden_events.csv\") == {\"login\": 1, \"api_call\": 2}\nwith open(\"_hidden_none.csv\", \"w\", newline=\"\") as f:\n    f.write(\"event_id,customer_id,event_date,event_type\\n\")\nassert events_per_type(\"_hidden_none.csv\") == {}\n",
+    "datasets": [
+      "customer"
+    ]
+  }
+}

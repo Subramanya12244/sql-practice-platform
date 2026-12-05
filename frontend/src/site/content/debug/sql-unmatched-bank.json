@@ -1,0 +1,41 @@
+{
+  "id": "sql-unmatched-bank",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "finance",
+  "title": "No unmatched bank transactions",
+  "brief": "Month-end close needs the bank transactions that are not matched to any journal entry, counted and summed per month. The query returns nothing, but the reconciliation screen lists several unmatched transactions.",
+  "broken": "SELECT to_char(posted_date, 'YYYY-MM') AS month,\n       COUNT(*) AS unmatched,\n       SUM(amount) AS amount\nFROM bank_transactions\nWHERE matched_entry_id = NULL\nGROUP BY to_char(posted_date, 'YYYY-MM')\nORDER BY month;",
+  "fixed": "SELECT to_char(posted_date, 'YYYY-MM') AS month,\n       COUNT(*) AS unmatched,\n       SUM(amount) AS amount\nFROM bank_transactions\nWHERE matched_entry_id IS NULL\nGROUP BY to_char(posted_date, 'YYYY-MM')\nORDER BY month;",
+  "symptom": "The query runs without an error and returns 0 rows.",
+  "rootCause": "NULL means unknown, so matched_entry_id = NULL is unknown for every row, even rows whose value is NULL, and WHERE keeps only true rows. Testing for a missing value needs the IS NULL predicate.",
+  "category": "null",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Count the rows where matched_entry_id has no value using a query that does not filter at all. Then look at how the report's filter tests for that."
+    },
+    {
+      "stage": 2,
+      "text": "Try SELECT NULL = NULL; and look at the result."
+    },
+    {
+      "stage": 3,
+      "text": "Equality with NULL is never true. SQL has a separate predicate for asking whether a value is missing."
+    }
+  ],
+  "topic": "sql:validation",
+  "difficulty": "Easy",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "month",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO bank_transactions (bank_txn_id, posted_date, amount, description, reference, matched_entry_id) VALUES\n  (9001, '2025-12-30', -42.50, 'Card fee adjustment', 'REG-1', NULL),\n  (9002, '2025-06-15', 120.00, 'Unidentified deposit', 'REG-2', NULL);"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "py-nan-equality-active",
+  "version": 1,
+  "lang": "python",
+  "dataset": "hr",
+  "title": "Active headcount comes back empty",
+  "brief": "HR needs the number of current employees per department from `hr_employees.csv`. A current employee is one with no termination date. `active_headcount()` returns a dict department_id -> count, but the dashboard shows no one at all, and no error is raised.",
+  "broken": "import pandas as pd\n\n\ndef active_headcount(path=\"hr_employees.csv\"):\n    df = pd.read_csv(path)\n    active = df[df[\"termination_date\"] == None]\n    return active.groupby(\"department_id\").size().to_dict()\n",
+  "fixed": "import pandas as pd\n\n\ndef active_headcount(path=\"hr_employees.csv\"):\n    df = pd.read_csv(path)\n    active = df[df[\"termination_date\"].isna()]\n    return active.groupby(\"department_id\").size().to_dict()\n",
+  "symptom": "active_headcount() returns {} (an empty dict), so every department shows 0 current employees.",
+  "rootCause": "read_csv turns an empty cell into NaN, not None, and a missing value is never equal to anything, itself included: `series == None` and `series == np.nan` are False on every row. The filter keeps no rows, so the group-by has nothing to count. Test for missing values with `.isna()` (or `.notna()`). Filtering on another column that happens to be empty for the same rows, such as termination_reason, is not a fix: the two columns do not always agree.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Print `(df[\"termination_date\"] == None).sum()` and `df[\"termination_date\"].head()`. What does an empty cell become?"
+    },
+    {
+      "stage": 2,
+      "text": "A missing value in pandas does not compare equal to anything, not even to another missing value."
+    },
+    {
+      "stage": 3,
+      "text": "Use the pandas method made for detecting missing values on the termination date column itself."
+    }
+  ],
+  "topic": "pandas:cleaning",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "heads = active_headcount()\nassert sum(heads.values()) == 242\nassert heads[1] == 75\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"employee_id\": [1, 2, 3, 4, 5], \"department_id\": [10, 10, 20, 20, 30], \"termination_date\": [None, \"2024-05-31\", None, \"2024-01-15\", \"2025-02-28\"], \"termination_reason\": [None, \"Resignation\", None, None, \"Redundancy\"]}).to_csv(\"_hidden_emp.csv\", index=False)\nassert active_headcount(\"_hidden_emp.csv\") == {10: 1, 20: 1}\n",
+    "datasets": [
+      "hr"
+    ]
+  }
+}

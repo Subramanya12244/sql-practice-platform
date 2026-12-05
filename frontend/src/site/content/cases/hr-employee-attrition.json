@@ -1,0 +1,194 @@
+{
+  "id": "hr-employee-attrition",
+  "version": 1,
+  "dataset": "hr",
+  "title": "Why are people leaving?",
+  "problem": "\"Leadership keeps saying we lose too many people. Before we spend money on retention I want facts: why people leave, how the trend has moved since 2017, which departments lost the most people in 2025, whether new hires leave in their first year, and whether low performers are the ones who walk out.\" (Director of People Operations)",
+  "tables": [
+    "employees",
+    "departments",
+    "performance_reviews"
+  ],
+  "objectives": [
+    "Work with NULL termination fields that mean 'still employed'.",
+    "Count leavers by reason, by year and by department.",
+    "Use the right denominator for an attrition rate (everyone employed during the period).",
+    "Compute tenure with date arithmetic and bucket ratings with CASE."
+  ],
+  "tasks": [
+    {
+      "id": "leavers-by-reason",
+      "title": "Leavers by reason",
+      "prompt": "How many employees have left, per termination reason? Current employees (no termination date) are not leavers. Return `termination_reason` and `leavers`, most leavers first, ties by `termination_reason`.",
+      "reference": "SELECT termination_reason, COUNT(*) AS leavers\nFROM employees\nWHERE termination_date IS NOT NULL\nGROUP BY termination_reason\nORDER BY leavers DESC, termination_reason",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "leavers",
+            "desc": true
+          },
+          {
+            "column": "termination_reason",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only the employees table is needed. Current employees have NULL in both termination columns."
+        },
+        {
+          "stage": 2,
+          "text": "Exclude the current employees first, then group the remaining rows by their reason and count them."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: a WHERE that keeps rows whose termination date is present (IS NOT NULL, never = NULL), GROUP BY the reason, COUNT, ORDER BY the count descending and then the reason."
+        }
+      ],
+      "explanation": "termination_date IS NOT NULL keeps only people who have left. Without it, GROUP BY would also produce a NULL group holding every current employee. The count per reason is then sorted with the reason as a tie-breaker so the order is fully defined.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Easy",
+      "finding": "{r0c0} is the main reason people leave ({r0c1} leavers); {r1c0} follows with {r1c1}."
+    },
+    {
+      "id": "leavers-per-year",
+      "title": "The attrition trend",
+      "prompt": "Number of leavers per calendar year of their termination date. Return `year` (an integer) and `leavers`, ordered by `year`.",
+      "reference": "SELECT EXTRACT(YEAR FROM termination_date)::int AS year, COUNT(*) AS leavers\nFROM employees\nWHERE termination_date IS NOT NULL\nGROUP BY EXTRACT(YEAR FROM termination_date)::int\nORDER BY year",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "year",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Again only employees. The year that matters is the year of the termination date, not the hire date."
+        },
+        {
+          "stage": 2,
+          "text": "Keep leavers, extract the year from the termination date, group by it and count."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: EXTRACT(YEAR FROM …) cast to integer as the group key, WHERE on the termination date being present, COUNT per year, ORDER BY the year."
+        }
+      ],
+      "explanation": "EXTRACT(YEAR FROM termination_date) gives the leaving year and the cast makes it a whole number. Grouping on the hire year instead would count when people joined, a different question. Current employees are excluded because their termination date is NULL.",
+      "topic": "sql:date-time",
+      "difficulty": "Easy",
+      "finding": "Leavers rose from {r0c1} in {r0c0} to {r8c1} in {r8c0}."
+    },
+    {
+      "id": "attrition-2025",
+      "title": "2025 attrition by department",
+      "prompt": "2025 attrition per department. Employees in scope are everyone employed at any point in 2025: hired on or before 2025-12-31 and either still employed or terminated on or after 2025-01-01. Leavers are those in scope with a termination date. Return `name` (department), `leavers`, `employees` (in scope) and `attrition_pct` (100 × leavers / employees, 1 decimal), highest `attrition_pct` first.",
+      "reference": "SELECT d.name,\n       COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) AS leavers,\n       COUNT(*) AS employees,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_date IS NOT NULL) / COUNT(*), 1) AS attrition_pct\nFROM employees e\nJOIN departments d ON d.department_id = e.department_id\nWHERE e.hire_date <= DATE '2025-12-31'\n  AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01')\nGROUP BY d.department_id, d.name\nORDER BY attrition_pct DESC, d.department_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "attrition_pct",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "employees joined to departments. The hard part is the population: people who were on the payroll at some point during 2025."
+        },
+        {
+          "stage": 2,
+          "text": "Filter to the 2025 population first (hired by year end, and not gone before the year started). Inside that population, count all rows and, separately, the rows with a termination date."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE hire date ≤ year end AND (termination date IS NULL OR termination date ≥ year start), with the parentheses; GROUP BY department; a conditional count for leavers, COUNT(*) for the population, and 100.0 × one ÷ the other rounded to 1 decimal."
+        }
+      ],
+      "explanation": "The WHERE clause keeps only people employed at some point in 2025, so anyone who left in earlier years is excluded from both counts. Within that set, every termination date is in 2025, so COUNT(*) FILTER (WHERE termination_date IS NOT NULL) counts 2025 leavers. Multiplying by 100.0 forces numeric division (integer division would truncate to 0). The parentheses around the OR matter: without them the hire-date condition would bind only to the first branch.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Medium",
+      "finding": "{r0c0} had the highest 2025 attrition: {r0c1} of {r0c2} people left ({r0c3}%)."
+    },
+    {
+      "id": "first-year-leavers",
+      "title": "Do new hires leave in their first year?",
+      "prompt": "For each employment type, among employees who have left: how many left, and how many of those left less than 365 days after their hire date. Return `employment_type`, `leavers`, `first_year_leavers` and `first_year_pct` (100 × first_year_leavers / leavers, 1 decimal), ordered by `employment_type`.",
+      "reference": "SELECT employment_type,\n       COUNT(*) AS leavers,\n       COUNT(*) FILTER (WHERE termination_date - hire_date < 365) AS first_year_leavers,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE termination_date - hire_date < 365) / COUNT(*), 1) AS first_year_pct\nFROM employees\nWHERE termination_date IS NOT NULL\nGROUP BY employment_type\nORDER BY employment_type",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "employment_type",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only employees. In PostgreSQL, subtracting one date from another gives a whole number of days."
+        },
+        {
+          "stage": 2,
+          "text": "Restrict to leavers, group by employment type, then count all leavers and, conditionally, those whose tenure in days is under 365."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE on the termination date being present; GROUP BY employment type; COUNT(*), a conditional count on (termination date − hire date) < 365, and the percentage of the second over the first."
+        }
+      ],
+      "explanation": "date − date returns an integer number of days, so termination_date − hire_date < 365 marks first-year exits. The denominator is leavers, not all employees, because the question is what share of departures happen in the first year. Rows of current employees are removed by the WHERE clause.",
+      "topic": "sql:date-time",
+      "difficulty": "Medium",
+      "finding": "{r0c3}% of {r0c0} leavers went within their first year, against {r1c3}% for {r1c0} staff."
+    },
+    {
+      "id": "voluntary-by-rating",
+      "title": "Do low performers leave?",
+      "prompt": "Take every 2024 performance review whose employee was still employed on 2025-01-01 (no termination date, or terminated on or after 2025-01-01). Put each into a band from its rating: 'Deferred' when the rating is NULL, 'High (4-5)' for 4 or 5, 'Mid (3)' for 3, otherwise 'Low (1-2)'. Per band, count the employees and how many of them left voluntarily (termination_reason = 'Voluntary'). Return `band`, `employees`, `voluntary_leavers` and `voluntary_pct` (1 decimal), ordered by `band`.",
+      "reference": "SELECT CASE\n         WHEN r.rating IS NULL THEN 'Deferred'\n         WHEN r.rating >= 4 THEN 'High (4-5)'\n         WHEN r.rating = 3 THEN 'Mid (3)'\n         ELSE 'Low (1-2)'\n       END AS band,\n       COUNT(*) AS employees,\n       COUNT(*) FILTER (WHERE e.termination_reason = 'Voluntary') AS voluntary_leavers,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE e.termination_reason = 'Voluntary') / COUNT(*), 1) AS voluntary_pct\nFROM performance_reviews r\nJOIN employees e ON e.employee_id = r.employee_id\nWHERE r.review_year = 2024\n  AND (e.termination_date IS NULL OR e.termination_date >= DATE '2025-01-01')\nGROUP BY band\nORDER BY band",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "band",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "performance_reviews joined to employees. The rating can be NULL (a deferred review) and NULL must get its own band."
+        },
+        {
+          "stage": 2,
+          "text": "Filter to 2024 reviews of people still employed when 2025 started, label each review with a CASE expression, then group by that label and count overall and voluntary leavers."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: a CASE whose first branch tests the rating IS NULL (before any comparison), then ≥ 4, = 3, ELSE; WHERE on review year and on the termination date (NULL or on/after the year start); GROUP BY the band; COUNT(*), a conditional count on the reason, and the percentage."
+        }
+      ],
+      "explanation": "CASE checks its branches in order. NULL fails every comparison, so without an explicit IS NULL branch a deferred review would fall through to ELSE and be counted as 'Low (1-2)'. The termination filter removes people who left during 2024, who could not leave in 2025. Because every voluntary leaver left after 2025-01-01, the conditional count gives the 2025 voluntary exits per band.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Hard",
+      "finding": "Voluntary exit rates were {r1c3}% for High, {r3c3}% for Mid and {r2c3}% for Low rated staff."
+    }
+  ]
+}

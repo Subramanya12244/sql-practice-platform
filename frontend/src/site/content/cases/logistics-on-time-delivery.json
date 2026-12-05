@@ -1,0 +1,195 @@
+{
+  "id": "logistics-on-time-delivery",
+  "version": 1,
+  "dataset": "logistics",
+  "title": "On-time delivery before the carrier renewals",
+  "problem": "\"Customers complain about late deliveries and our carrier contracts are up for renewal. Show me where every shipment stands at year end, rank the carriers on on-time delivery, the monthly trend, the lanes with the most late deliveries, and whether winter and long distances are to blame. On time means delivered on or before the promised date.\" (Head of Logistics)",
+  "tables": [
+    "shipments",
+    "carriers",
+    "lanes",
+    "depots"
+  ],
+  "objectives": [
+    "Compute an on-time rate over the right population (delivered shipments).",
+    "Group by a month derived from a date.",
+    "Join a table twice under two aliases (origin and destination depots).",
+    "Bucket shipments on two dimensions with CASE."
+  ],
+  "tasks": [
+    {
+      "id": "status-snapshot",
+      "title": "Where every shipment stands",
+      "prompt": "Number of shipments per `status` at the end of 2025. Return `status` and `shipments`, ordered by `status`.",
+      "reference": "SELECT status, COUNT(*) AS shipments\nFROM shipments\nGROUP BY status\nORDER BY status",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "status",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only the shipments table is needed: each row is one shipment with its current status."
+        },
+        {
+          "stage": 2,
+          "text": "Group the shipments by their status value and count the rows in each group."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: GROUP BY status with COUNT(*) (not a count of a nullable column such as the delivered date), ORDER BY status."
+        }
+      ],
+      "explanation": "A status profile is the first check: only 'delivered' shipments have a delivered date, so on-time rates must be computed on that subset. Shipments in transit, lost or returned are reported separately.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r0c1} shipments were delivered; {r1c1} are in transit, {r2c1} lost and {r3c1} returned."
+    },
+    {
+      "id": "on-time-by-carrier",
+      "title": "Carrier ranking",
+      "prompt": "For delivered shipments (status 'delivered'), per carrier: deliveries, on-time deliveries (`delivered_date` on or before `promised_date`) and the on-time percentage (1 decimal). Return `name` (carrier), `delivered`, `on_time` and `on_time_pct`, best `on_time_pct` first.",
+      "reference": "SELECT c.name,\n       COUNT(*) AS delivered,\n       COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) AS on_time,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) / COUNT(*), 1) AS on_time_pct\nFROM shipments s\nJOIN carriers c ON c.carrier_id = s.carrier_id\nWHERE s.status = 'delivered'\nGROUP BY c.carrier_id, c.name\nORDER BY on_time_pct DESC, c.carrier_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "on_time_pct",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "shipments and carriers. Only delivered shipments can be on time or late."
+        },
+        {
+          "stage": 2,
+          "text": "Restrict to delivered shipments, group by carrier, count all and conditionally the on-time ones, then divide."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: shipments JOIN carriers; WHERE status is delivered; GROUP BY carrier; COUNT(*), a count filtered on delivered date ≤ promised date, and 100.0 × one ÷ the other rounded to 1 decimal; ORDER BY the rate descending."
+        }
+      ],
+      "explanation": "The status filter makes the denominator delivered shipments only. Without it, lost, returned and in-transit shipments would count as 'not on time' and penalise carriers for shipments that are still moving. The comparison ≤ treats delivery on the promised day as on time.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Medium",
+      "finding": "{r0c0} is the most reliable carrier ({r0c3}% on time); {r4c0} the least ({r4c3}%)."
+    },
+    {
+      "id": "monthly-on-time",
+      "title": "The monthly trend",
+      "prompt": "For delivered shipments, per month of the pick-up date (`ship_date`): deliveries, on-time deliveries and on-time percentage (1 decimal). Return `month` (YYYY-MM), `delivered`, `on_time` and `on_time_pct`, ordered by `month`.",
+      "reference": "SELECT to_char(ship_date, 'YYYY-MM') AS month,\n       COUNT(*) AS delivered,\n       COUNT(*) FILTER (WHERE delivered_date <= promised_date) AS on_time,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE delivered_date <= promised_date) / COUNT(*), 1) AS on_time_pct\nFROM shipments\nWHERE status = 'delivered'\nGROUP BY to_char(ship_date, 'YYYY-MM')\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only shipments. The month is taken from the pick-up date, not the delivery date."
+        },
+        {
+          "stage": 2,
+          "text": "Keep delivered shipments, label them with the YYYY-MM of the ship date, then count and compute the rate per label."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE delivered; GROUP BY to_char of the ship date; COUNT(*), the on-time filtered count, the rounded percentage; ORDER BY the label."
+        }
+      ],
+      "explanation": "Grouping by the ship-date month assigns each shipment to the month it left, which is how the network's performance is planned. Using the delivered date would move late December pick-ups into January and change both months.",
+      "topic": "sql:date-time",
+      "difficulty": "Medium",
+      "finding": "On-time delivery was {r0c3}% in {r0c0}, {r5c3}% in {r5c0} and {r11c3}% in {r11c0}."
+    },
+    {
+      "id": "late-lanes",
+      "title": "The lanes with the most late deliveries",
+      "prompt": "The five lanes with the most late deliveries (delivered after the promised date), among delivered shipments. Return `origin` (origin depot name), `destination` (destination depot name), `late` and `delivered`, most `late` first; break ties by `lane_id` (lowest first).",
+      "reference": "SELECT o.name AS origin,\n       d.name AS destination,\n       COUNT(*) FILTER (WHERE s.delivered_date > s.promised_date) AS late,\n       COUNT(*) AS delivered\nFROM shipments s\nJOIN lanes l ON l.lane_id = s.lane_id\nJOIN depots o ON o.depot_id = l.origin_depot_id\nJOIN depots d ON d.depot_id = l.destination_depot_id\nWHERE s.status = 'delivered'\nGROUP BY l.lane_id, o.name, d.name\nORDER BY late DESC, l.lane_id\nLIMIT 5",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "late",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "shipments, lanes, and depots twice: once for the origin and once for the destination, each under its own alias."
+        },
+        {
+          "stage": 2,
+          "text": "Join each delivered shipment to its lane and both depots, group by lane, count late and all deliveries, sort by late (lane id breaks ties) and keep five."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: shipments JOIN lanes JOIN depots AS origin ON the origin key JOIN depots AS destination ON the destination key; WHERE delivered; GROUP BY the lane and both names; the late filtered count and COUNT(*); ORDER BY late descending, then lane; LIMIT 5."
+        }
+      ],
+      "explanation": "lanes stores two depot ids, so depots is joined twice with different aliases to get both names. The lane id is in GROUP BY and ORDER BY so that tied lanes are cut at five in a defined way. Counting late with > (strictly after the promise) is the complement of the on-time rule.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Hard",
+      "finding": "The worst lane is {r0c0} to {r0c1}: {r0c2} late out of {r0c3} deliveries."
+    },
+    {
+      "id": "winter-long-haul",
+      "title": "Is it winter or distance?",
+      "prompt": "For delivered shipments, split by `season` ('winter' when the ship date is in December, January or February, otherwise 'other') and `distance_band` ('long' when the lane's `distance_km` is over 700, otherwise 'short'). Per combination: deliveries and on-time percentage (1 decimal). Return `season`, `distance_band`, `delivered` and `on_time_pct`, ordered by `season`, then `distance_band`.",
+      "reference": "SELECT CASE WHEN EXTRACT(MONTH FROM s.ship_date) IN (12, 1, 2) THEN 'winter' ELSE 'other' END AS season,\n       CASE WHEN l.distance_km > 700 THEN 'long' ELSE 'short' END AS distance_band,\n       COUNT(*) AS delivered,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) / COUNT(*), 1) AS on_time_pct\nFROM shipments s\nJOIN lanes l ON l.lane_id = s.lane_id\nWHERE s.status = 'delivered'\nGROUP BY 1, 2\nORDER BY season, distance_band",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "season",
+            "desc": false
+          },
+          {
+            "column": "distance_band",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "shipments for dates, lanes for the distance."
+        },
+        {
+          "stage": 2,
+          "text": "Derive two labels per delivered shipment with CASE (season from the month of the ship date, band from the distance), group by both, then count and compute the on-time rate."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: two CASE expressions (one on EXTRACT(MONTH FROM ship date) IN (…), one on distance > 700); WHERE delivered; GROUP BY both labels; COUNT(*) and the rounded on-time percentage; ORDER BY season, band."
+        }
+      ],
+      "explanation": "Two CASE expressions create a 2 × 2 grid of season and distance. EXTRACT(MONTH …) IN (12, 1, 2) picks the winter months regardless of year. Comparing the four cells shows whether lateness rises with winter, with distance, or with both.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Hard",
+      "finding": "Winter long-haul deliveries were {r2c3}% on time, against {r1c3}% for short trips outside winter."
+    }
+  ]
+}

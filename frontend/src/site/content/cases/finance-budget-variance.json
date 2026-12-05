@@ -1,0 +1,158 @@
+{
+  "id": "finance-budget-variance",
+  "version": 1,
+  "dataset": "finance",
+  "title": "Monthly results and budget variance",
+  "problem": "\"Our monthly result swings a lot and in some months we lost money. The board also asked which cost centres went over their 2025 budget, and on which accounts. Revenue is credits minus debits on revenue accounts, expenses are debits minus credits on expense accounts.\" (FP&A Manager)",
+  "tables": [
+    "journal_entries",
+    "journal_lines",
+    "accounts",
+    "budgets",
+    "cost_centres"
+  ],
+  "objectives": [
+    "Aggregate a double-entry ledger by account type and month.",
+    "Filter aggregated months with HAVING.",
+    "Compare budget and actual from tables at different grains without fan-out.",
+    "Pre-aggregate each side before joining."
+  ],
+  "tasks": [
+    {
+      "id": "monthly-revenue",
+      "title": "Revenue per month",
+      "prompt": "Revenue per month of 2025: credits minus debits on accounts whose `account_type` is 'revenue', by the month of the entry date. Return `month` (YYYY-MM) and `revenue`, ordered by `month`.",
+      "reference": "SELECT to_char(e.entry_date, 'YYYY-MM') AS month,\n       SUM(l.credit - l.debit) AS revenue\nFROM journal_lines l\nJOIN journal_entries e ON e.entry_id = l.entry_id\nJOIN accounts a ON a.account_id = l.account_id\nWHERE a.account_type = 'revenue'\nGROUP BY to_char(e.entry_date, 'YYYY-MM')\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "journal_lines has the amounts, journal_entries the date and accounts the account type."
+        },
+        {
+          "stage": 2,
+          "text": "Join lines to their entry and account, keep revenue accounts, label by month and sum credit minus debit."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: three-table join; WHERE on the account type; GROUP BY the YYYY-MM label of the entry date; SUM(credit − debit); ORDER BY the label."
+        }
+      ],
+      "explanation": "Revenue accounts have a credit normal balance, so credit − debit is positive revenue. The date lives on the entry header, so lines are joined to entries to get the month. Filtering on account_type keeps cash, receivables and expense lines out.",
+      "topic": "sql:date-time",
+      "difficulty": "Easy",
+      "finding": "Revenue was {r0c1} in {r0c0} and {r11c1} in {r11c0}."
+    },
+    {
+      "id": "loss-months",
+      "title": "Months that lost money",
+      "prompt": "Months of 2025 with a negative net result. Per month: `revenue` (credits − debits on revenue accounts), `expenses` (debits − credits on expense accounts) and `net` (revenue − expenses). Return `month` (YYYY-MM), `revenue`, `expenses` and `net` for the loss-making months only, ordered by `month`.",
+      "reference": "SELECT to_char(e.entry_date, 'YYYY-MM') AS month,\n       SUM(CASE WHEN a.account_type = 'revenue' THEN l.credit - l.debit ELSE 0 END) AS revenue,\n       SUM(CASE WHEN a.account_type = 'expense' THEN l.debit - l.credit ELSE 0 END) AS expenses,\n       SUM(CASE WHEN a.account_type IN ('revenue', 'expense') THEN l.credit - l.debit ELSE 0 END) AS net\nFROM journal_lines l\nJOIN journal_entries e ON e.entry_id = l.entry_id\nJOIN accounts a ON a.account_id = l.account_id\nGROUP BY to_char(e.entry_date, 'YYYY-MM')\nHAVING SUM(CASE WHEN a.account_type IN ('revenue', 'expense') THEN l.credit - l.debit ELSE 0 END) < 0\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Same three tables. Revenue and expenses come from different rows (different accounts) of the same month."
+        },
+        {
+          "stage": 2,
+          "text": "Group by month and use conditional sums to build revenue and expenses side by side; then keep only the months whose net is below zero. The month filter needs the aggregates, so it goes after grouping."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: GROUP BY the month label; SUM(CASE WHEN type is revenue THEN credit − debit ELSE 0 END), the same pattern for expenses with debit − credit, and a net; HAVING the net < 0; ORDER BY month."
+        }
+      ],
+      "explanation": "Conditional SUM(CASE …) splits one set of lines into revenue and expenses per month. For both account types, credit − debit is the contribution to profit (positive for revenue, negative for expenses), so summing it over both types gives the net. HAVING filters on that aggregate after grouping; WHERE cannot see aggregates.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Medium",
+      "finding": "{rows} months lost money; the first was {r0c0} with a net of {r0c3}."
+    },
+    {
+      "id": "budget-vs-actual",
+      "title": "Budget versus actual by cost centre",
+      "prompt": "For each cost centre: its 2025 budget (sum of `budgets.amount`), its actual spend (debits − credits on expense accounts, counting only accounts that appear in the budgets table), and `variance` = actual − budget. Return `name` (cost centre), `budget`, `actual` and `variance`, highest `variance` first.",
+      "reference": "WITH b AS (\n  SELECT cost_centre_id, SUM(amount) AS budget\n  FROM budgets\n  GROUP BY cost_centre_id\n), a AS (\n  SELECT e.cost_centre_id, SUM(l.debit - l.credit) AS actual\n  FROM journal_lines l\n  JOIN journal_entries e ON e.entry_id = l.entry_id\n  JOIN accounts ac ON ac.account_id = l.account_id\n  WHERE ac.account_type = 'expense'\n    AND l.account_id IN (SELECT account_id FROM budgets)\n  GROUP BY e.cost_centre_id\n)\nSELECT c.name,\n       b.budget,\n       COALESCE(a.actual, 0) AS actual,\n       COALESCE(a.actual, 0) - b.budget AS variance\nFROM cost_centres c\nJOIN b ON b.cost_centre_id = c.cost_centre_id\nLEFT JOIN a ON a.cost_centre_id = c.cost_centre_id\nORDER BY variance DESC",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "variance",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "budgets (cost centre, account, month) on one side; journal_lines, journal_entries (for the cost centre) and accounts (for the type) on the other; cost_centres for the name."
+        },
+        {
+          "stage": 2,
+          "text": "Aggregate each side to one row per cost centre on its own, then join the two summaries. Joining the raw tables first would multiply rows."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH budget AS (SUM per cost centre from budgets), actual AS (SUM(debit − credit) per cost centre over expense lines whose account is IN the budgeted accounts), then cost_centres JOIN budget LEFT JOIN actual; COALESCE the actual; variance = actual − budget; ORDER BY variance descending."
+        }
+      ],
+      "explanation": "Each CTE collapses its table to one row per cost centre before the join, so no budget row is repeated for each journal line (fan-out). The account filter keeps unbudgeted expenses (such as bank fees) out of the actual figure, so like is compared with like. A positive variance is an overspend.",
+      "topic": "sql:cte",
+      "difficulty": "Medium",
+      "finding": "{r0c0} overspent the most: {r0c2} against a budget of {r0c1} ({r0c3} over)."
+    },
+    {
+      "id": "overspend-lines",
+      "title": "Which budget lines were overspent?",
+      "prompt": "Per budget line (cost centre and account pair that has a budget): the 2025 budget, the actual (debits − credits for that cost centre on that account) and `variance` = actual − budget. Return only overspent lines (variance > 0): `cost_centre` (name), `account` (account name), `budget`, `actual` and `variance`, highest `variance` first.",
+      "reference": "WITH b AS (\n  SELECT cost_centre_id, account_id, SUM(amount) AS budget\n  FROM budgets\n  GROUP BY cost_centre_id, account_id\n), a AS (\n  SELECT e.cost_centre_id, l.account_id, SUM(l.debit - l.credit) AS actual\n  FROM journal_lines l\n  JOIN journal_entries e ON e.entry_id = l.entry_id\n  GROUP BY e.cost_centre_id, l.account_id\n)\nSELECT c.name AS cost_centre,\n       ac.name AS account,\n       b.budget,\n       COALESCE(a.actual, 0) AS actual,\n       COALESCE(a.actual, 0) - b.budget AS variance\nFROM b\nJOIN cost_centres c ON c.cost_centre_id = b.cost_centre_id\nJOIN accounts ac ON ac.account_id = b.account_id\nLEFT JOIN a ON a.cost_centre_id = b.cost_centre_id AND a.account_id = b.account_id\nWHERE COALESCE(a.actual, 0) - b.budget > 0\nORDER BY variance DESC",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "variance",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "budgets has twelve monthly rows per budget line; journal_lines has many rows per pair. Both need the same grain (cost centre, account) before they meet."
+        },
+        {
+          "stage": 2,
+          "text": "Sum budgets per (cost centre, account) and actuals per (cost centre, account) separately, join on both keys, then keep the pairs with a positive variance."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH budget AS (… GROUP BY cost centre, account), actual AS (lines JOIN entries … GROUP BY cost centre, account), then budget JOIN names, LEFT JOIN actual ON both keys; WHERE the variance > 0; ORDER BY variance descending."
+        }
+      ],
+      "explanation": "Joining budgets directly to journal lines would pair each of the twelve monthly budget rows with every matching journal line, multiplying both sums. Aggregating each side to (cost_centre_id, account_id) first gives one row per budget line on each side. Starting from the budget summary and LEFT JOINing actuals keeps budget lines with no spend (actual 0).",
+      "topic": "sql:cte",
+      "difficulty": "Hard",
+      "finding": "The biggest overspend is the {r0c0} cost centre on the {r0c1} account: {r0c4} over a budget of {r0c2}."
+    }
+  ]
+}

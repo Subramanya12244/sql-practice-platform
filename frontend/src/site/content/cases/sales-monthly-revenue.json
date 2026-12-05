@@ -1,0 +1,155 @@
+{
+  "id": "sales-monthly-revenue",
+  "version": 1,
+  "dataset": "sales",
+  "title": "Monthly revenue for the board pack",
+  "problem": "\"The board wants a one-page revenue trend for 2025: orders per month, net revenue per month, month-over-month growth and the cumulative year-to-date figure. Cancelled orders are not revenue, but I want to see how many there were. Use the order date for the month.\" (Chief Financial Officer)",
+  "tables": [
+    "orders",
+    "order_items"
+  ],
+  "objectives": [
+    "Bucket orders by calendar month with date functions.",
+    "Count conditionally with FILTER or CASE in one pass.",
+    "Compare each month with the previous one using LAG.",
+    "Build a running total and a cumulative share with window frames."
+  ],
+  "tasks": [
+    {
+      "id": "orders-per-month",
+      "title": "Orders and cancellations per month",
+      "prompt": "For each month of 2025: the number of completed orders and the number of cancelled orders. Return `month` (text in the form YYYY-MM), `completed_orders` and `cancelled_orders`, ordered by `month`.",
+      "reference": "SELECT to_char(order_date, 'YYYY-MM') AS month,\n       COUNT(*) FILTER (WHERE status = 'completed') AS completed_orders,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_orders\nFROM orders\nGROUP BY to_char(order_date, 'YYYY-MM')\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Everything is on the orders table: order_date gives the month and status tells completed from cancelled."
+        },
+        {
+          "stage": 2,
+          "text": "Turn the order date into a YYYY-MM label, group by that label, and count the two statuses separately in the same query."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: one GROUP BY on the month label (to_char with a year-month pattern); two conditional counts, either COUNT(*) FILTER (WHERE …) or SUM(CASE WHEN … THEN 1 ELSE 0 END); ORDER BY the label."
+        }
+      ],
+      "explanation": "to_char(order_date, 'YYYY-MM') turns each date into a sortable month label, so grouping by it gives one row per month and ordering by it is chronological. COUNT(*) FILTER (WHERE …) counts only the rows that meet its condition, which splits completed and cancelled orders in a single pass.",
+      "topic": "sql:date-time",
+      "difficulty": "Easy",
+      "finding": "{r0c0} had {r0c1} completed and {r0c2} cancelled orders; {r11c0} had {r11c1} completed and {r11c2} cancelled."
+    },
+    {
+      "id": "monthly-revenue",
+      "title": "Net revenue per month",
+      "prompt": "Net revenue of completed orders per month of 2025 (net line revenue = quantity × unit_price × (100 − discount_pct) / 100). Return `month` (YYYY-MM) and `revenue` (2 decimals), ordered by `month`.",
+      "reference": "SELECT to_char(o.order_date, 'YYYY-MM') AS month,\n       ROUND(SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100), 2) AS revenue\nFROM orders o\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status = 'completed'\nGROUP BY to_char(o.order_date, 'YYYY-MM')\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "The month comes from orders.order_date; the money comes from order_items. Join them on the order key."
+        },
+        {
+          "stage": 2,
+          "text": "Keep completed orders, label each line with its order's month, then sum the discounted line amounts per month."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: FROM orders JOIN order_items, filter on status, GROUP BY the YYYY-MM label, SUM of the discounted line amount rounded to 2 decimals, ORDER BY the label."
+        }
+      ],
+      "explanation": "Joining orders to their lines puts the order date next to every line amount. Filtering status = 'completed' before grouping keeps cancelled orders out of the sum. The month label from to_char groups and sorts the months, and the discount is applied per line before SUM.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "Revenue was {r0c1} in {r0c0} and {r11c1} in {r11c0}."
+    },
+    {
+      "id": "month-over-month",
+      "title": "Month-over-month growth",
+      "prompt": "Using completed-order net revenue per month, show the growth against the previous month. Return `month` (YYYY-MM), `revenue` (2 decimals), `prev_revenue` (the previous month's revenue, 2 decimals; NULL for January) and `change_pct` (100 × (revenue − prev_revenue) / prev_revenue, 1 decimal; NULL for January), ordered by `month`.",
+      "reference": "WITH m AS (\n  SELECT to_char(o.order_date, 'YYYY-MM') AS month,\n         SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100) AS revenue\n  FROM orders o\n  JOIN order_items i ON i.order_id = o.order_id\n  WHERE o.status = 'completed'\n  GROUP BY to_char(o.order_date, 'YYYY-MM')\n)\nSELECT month,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(LAG(revenue) OVER (ORDER BY month), 2) AS prev_revenue,\n       ROUND(100 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1) AS change_pct\nFROM m\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Start from the monthly revenue of the previous task. You need a value from another row (the month before), which is what LAG does."
+        },
+        {
+          "stage": 2,
+          "text": "Put monthly revenue in a CTE, then read the previous row's revenue with a window ordered by month. January has no previous row, so its values stay NULL."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH monthly AS (…), then from it: month, rounded revenue, LAG(revenue) OVER (ORDER BY …) rounded, and the percentage change built from revenue and that LAG value, rounded to 1 decimal."
+        }
+      ],
+      "explanation": "The CTE gives one row per month. LAG(revenue) OVER (ORDER BY month) returns the revenue of the row just before in month order, so it is NULL for the first month and the change is NULL there too (NULL in any arithmetic gives NULL). Ordering the window by month descending would read the next month instead and flip every comparison.",
+      "topic": "sql:window-functions",
+      "difficulty": "Medium",
+      "finding": "{r11c0} closed at {r11c1}, a change of {r11c3}% on the month before."
+    },
+    {
+      "id": "year-to-date",
+      "title": "Year-to-date revenue and cumulative share",
+      "prompt": "For each month: completed-order net revenue, the running total from January up to that month, and that running total as a share of the full-year revenue. Return `month` (YYYY-MM), `revenue` (2 decimals), `ytd_revenue` (2 decimals) and `ytd_pct` (100 × ytd_revenue / full-year revenue, 1 decimal), ordered by `month`.",
+      "reference": "WITH m AS (\n  SELECT to_char(o.order_date, 'YYYY-MM') AS month,\n         SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100) AS revenue\n  FROM orders o\n  JOIN order_items i ON i.order_id = o.order_id\n  WHERE o.status = 'completed'\n  GROUP BY to_char(o.order_date, 'YYYY-MM')\n)\nSELECT month,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(SUM(revenue) OVER (ORDER BY month), 2) AS ytd_revenue,\n       ROUND(100 * SUM(revenue) OVER (ORDER BY month) / SUM(revenue) OVER (), 1) AS ytd_pct\nFROM m\nORDER BY month",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "month",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Two different totals are needed for every month: a cumulative one (January up to this month) and a fixed one (the whole year). Both are window sums over the monthly rows."
+        },
+        {
+          "stage": 2,
+          "text": "From a CTE of monthly revenue, take a running SUM ordered by month, and a SUM over all rows with an empty window. Divide the first by the second for the share."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH monthly AS (…), then: SUM(revenue) OVER (ORDER BY …) for the running total, SUM(revenue) OVER () for the year, and 100 × running ÷ year rounded to 1 decimal."
+        }
+      ],
+      "explanation": "SUM(revenue) OVER (ORDER BY month) uses the default frame (from the first row up to the current row), so it accumulates month by month. SUM(revenue) OVER () has no ORDER BY, so every row sees the same full-year total. Dividing the running total by the year total gives the cumulative share, which reaches 100.0 in December.",
+      "topic": "sql:window-business",
+      "difficulty": "Hard",
+      "finding": "By {r5c0} the year-to-date revenue was {r5c2}, {r5c3}% of the year; the full year closed at {r11c2}."
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "id": "logistics-delivery-exceptions",
+  "version": 1,
+  "dataset": "logistics",
+  "title": "Exceptions, failed attempts and noisy scans",
+  "problem": "\"Our tracking feed drives the customer notifications. I want to know which exceptions happen most, whether an exception really means a late delivery, which carrier sends duplicate scans that inflate our counts, and how often each carrier delivers at the first attempt.\" (Customer Service Lead)",
+  "tables": [
+    "tracking_events",
+    "shipments",
+    "carriers"
+  ],
+  "objectives": [
+    "Count shipments, not events, when a shipment can have several events.",
+    "Flag shipments with EXISTS instead of a fan-out join.",
+    "Find duplicate rows by the columns that define a scan.",
+    "Compute a first-attempt delivery rate with NOT EXISTS."
+  ],
+  "tasks": [
+    {
+      "id": "exception-reasons",
+      "title": "The most common exceptions",
+      "prompt": "Per exception reason (events with `event_type` = 'exception'): the number of distinct shipments that had at least one such exception. Return `reason` and `shipments`, most first, ties by `reason`.",
+      "reference": "SELECT reason, COUNT(DISTINCT shipment_id) AS shipments\nFROM tracking_events\nWHERE event_type = 'exception'\nGROUP BY reason\nORDER BY shipments DESC, reason",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "shipments",
+            "desc": true
+          },
+          {
+            "column": "reason",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only tracking_events. The reason column is also filled for failed delivery attempts and lost shipments, not only for exceptions."
+        },
+        {
+          "stage": 2,
+          "text": "Keep exception events, group by reason and count distinct shipments."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WHERE on the event type; GROUP BY reason; COUNT(DISTINCT shipment); ORDER BY that count descending, then reason."
+        }
+      ],
+      "explanation": "Filtering event_type = 'exception' excludes the reasons attached to delivery_failed and declared_lost events (address issues, recipient unavailable, not traced). COUNT(DISTINCT shipment_id) counts shipments, so a shipment with two scans for the same reason would count once.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r0c0} is the most common exception ({r0c1} shipments), out of {rows} exception reasons."
+    },
+    {
+      "id": "exception-impact",
+      "title": "Does an exception mean a late delivery?",
+      "prompt": "For delivered shipments, compare those with at least one exception event and those without. Return `had_exception` ('yes' or 'no'), `delivered`, `on_time` (delivered on or before the promised date) and `on_time_pct` (1 decimal), ordered by `had_exception`.",
+      "reference": "SELECT CASE WHEN EXISTS (\n         SELECT 1 FROM tracking_events t\n         WHERE t.shipment_id = s.shipment_id AND t.event_type = 'exception'\n       ) THEN 'yes' ELSE 'no' END AS had_exception,\n       COUNT(*) AS delivered,\n       COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) AS on_time,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE s.delivered_date <= s.promised_date) / COUNT(*), 1) AS on_time_pct\nFROM shipments s\nWHERE s.status = 'delivered'\nGROUP BY 1\nORDER BY 1",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "had_exception",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "shipments for the dates, tracking_events for the exceptions. Every shipment has several tracking events (pick-up, depot scans, delivery), and only some of them are exceptions."
+        },
+        {
+          "stage": 2,
+          "text": "Give each delivered shipment a yes/no flag from an existence check on its exception events, then group by the flag. Joining the events table directly risks repeating or losing shipments."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: CASE WHEN EXISTS (correlated subquery on tracking_events for this shipment and the exception type) THEN … ELSE … END as the group; WHERE delivered; COUNT(*), the on-time filtered count and the percentage; ORDER BY the flag."
+        }
+      ],
+      "explanation": "EXISTS returns true or false once per shipment, so every shipment is counted exactly once whatever events it has. A LEFT JOIN to tracking_events followed by WHERE event_type = 'exception' would throw away every shipment without an exception (the WHERE runs after the join), and joining all events would count each shipment once per scan. The result shows that most shipments with an exception arrive late, but not all: some exceptions are recovered in time.",
+      "topic": "sql:correlated-subqueries",
+      "difficulty": "Medium",
+      "finding": "With an exception, {r1c3}% of deliveries were on time; without, {r0c3}%."
+    },
+    {
+      "id": "duplicate-scans",
+      "title": "Who sends duplicate scans?",
+      "prompt": "A duplicated scan is a group of tracking events with the same `shipment_id`, `event_date`, `event_type` and `depot_id` that occurs more than once. Per carrier of the shipment, count the duplicated scans (groups, not rows). Show only carriers with at least one. Return `name` (carrier) and `duplicated_scans`, most first.",
+      "reference": "WITH d AS (\n  SELECT shipment_id, event_date, event_type, depot_id\n  FROM tracking_events\n  GROUP BY shipment_id, event_date, event_type, depot_id\n  HAVING COUNT(*) > 1\n)\nSELECT c.name, COUNT(*) AS duplicated_scans\nFROM d\nJOIN shipments s ON s.shipment_id = d.shipment_id\nJOIN carriers c ON c.carrier_id = s.carrier_id\nGROUP BY c.carrier_id, c.name\nORDER BY duplicated_scans DESC, c.carrier_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "duplicated_scans",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "tracking_events to find the duplicates, shipments to reach the carrier, carriers for the name."
+        },
+        {
+          "stage": 2,
+          "text": "First find the duplicate groups (group by the four columns that define a scan, keep groups with more than one row). Then attach the carrier and count groups per carrier."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH dupes AS (… GROUP BY the four scan columns HAVING COUNT(*) > 1), then dupes JOIN shipments JOIN carriers; GROUP BY carrier; COUNT(*); ORDER BY it descending."
+        }
+      ],
+      "explanation": "Grouping by the four columns that define a scan puts copies of the same scan together; HAVING keeps only groups with copies. Counting rows of the CTE counts duplicated scans once each. Joining to shipments and carriers afterwards attributes every duplicate to the carrier whose feed sent it.",
+      "topic": "sql:validation",
+      "difficulty": "Medium",
+      "finding": "{r0c0} sent {r0c1} duplicated scans."
+    },
+    {
+      "id": "first-attempt-rate",
+      "title": "Delivered at the first attempt",
+      "prompt": "For delivered shipments, per carrier: deliveries, deliveries with no failed attempt (no event with `event_type` = 'delivery_failed') and the first-attempt percentage (1 decimal). Return `name` (carrier), `delivered`, `first_attempt` and `first_attempt_pct`, highest `first_attempt_pct` first.",
+      "reference": "SELECT c.name,\n       COUNT(*) AS delivered,\n       COUNT(*) FILTER (WHERE NOT EXISTS (\n         SELECT 1 FROM tracking_events t\n         WHERE t.shipment_id = s.shipment_id AND t.event_type = 'delivery_failed'\n       )) AS first_attempt,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE NOT EXISTS (\n         SELECT 1 FROM tracking_events t\n         WHERE t.shipment_id = s.shipment_id AND t.event_type = 'delivery_failed'\n       )) / COUNT(*), 1) AS first_attempt_pct\nFROM shipments s\nJOIN carriers c ON c.carrier_id = s.carrier_id\nWHERE s.status = 'delivered'\nGROUP BY c.carrier_id, c.name\nORDER BY first_attempt_pct DESC, c.carrier_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "first_attempt_pct",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "shipments and carriers, plus tracking_events to look for failed attempts. A shipment can fail more than once before it is delivered."
+        },
+        {
+          "stage": 2,
+          "text": "Per delivered shipment, test whether any failed-attempt event exists; count the shipments where none does, per carrier, and divide by all deliveries."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: shipments JOIN carriers; WHERE delivered; GROUP BY carrier; COUNT(*) and a count FILTER (WHERE NOT EXISTS (failed-attempt event for this shipment)); the percentage; ORDER BY it descending."
+        }
+      ],
+      "explanation": "NOT EXISTS checks each shipment once for any delivery_failed event, so shipments with two failed attempts are not double counted. Joining the failed events instead would add one row per failure and inflate the delivered count. The rate is the share of deliveries that needed no second visit.",
+      "topic": "sql:correlated-subqueries",
+      "difficulty": "Hard",
+      "finding": "{r0c0} delivers at the first attempt most often ({r0c3}%); {r4c0} least often ({r4c3}%)."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sql-net-revenue-discount",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "sales",
+  "title": "Discounts never reach net revenue",
+  "brief": "The category report has a gross and a net revenue column. Net is meant to take each line's discount percentage off. The pricing team ran a large discount campaign this year, yet the report shows no effect of it in any category.",
+  "broken": "SELECT p.category,\n       ROUND(SUM(i.quantity * i.unit_price), 2) AS gross_revenue,\n       ROUND(SUM(i.quantity * i.unit_price * (1 - i.discount_pct / 100)), 2) AS net_revenue\nFROM order_items i\nJOIN products p ON p.product_id = i.product_id\nJOIN orders o ON o.order_id = i.order_id\nWHERE o.status = 'completed'\nGROUP BY p.category\nORDER BY p.category;",
+  "fixed": "SELECT p.category,\n       ROUND(SUM(i.quantity * i.unit_price), 2) AS gross_revenue,\n       ROUND(SUM(i.quantity * i.unit_price * (1 - i.discount_pct / 100.0)), 2) AS net_revenue\nFROM order_items i\nJOIN products p ON p.product_id = i.product_id\nJOIN orders o ON o.order_id = i.order_id\nWHERE o.status = 'completed'\nGROUP BY p.category\nORDER BY p.category;",
+  "symptom": "net_revenue equals gross_revenue in all four categories, for example Electronics 43683.60 and 43683.60.",
+  "rootCause": "discount_pct is an integer column and 100 is an integer literal, so PostgreSQL does integer division: 10 / 100 and 20 / 100 are both 0. The factor (1 - 0) is 1 and every line keeps its full price. Make one side of the division non-integer (100.0, or discount_pct::numeric) so the percentage keeps its fraction.",
+  "category": "types",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Net equals gross to the cent, so the discount factor must be 1 on every line. Find which part of the expression should make it smaller."
+    },
+    {
+      "stage": 2,
+      "text": "Evaluate the discount part on its own for a 20 percent line: SELECT 20 / 100. Compare that with what you expected."
+    },
+    {
+      "stage": 3,
+      "text": "Look at the types of both operands of that division. PostgreSQL chooses the kind of division from the operand types, not from the result you want."
+    }
+  ],
+  "topic": "sql:aggregations",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "category",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO orders (order_id, customer_id, order_date, status) VALUES (9001, 1, '2025-12-31', 'completed');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES (90001, 9001, 1, 3, 40.00, 15);"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sql-paid-revenue",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "ecommerce",
+  "title": "Paid revenue is higher than sales",
+  "brief": "The monthly paid-orders report counts orders that have a captured payment and sums their totals. In some months it reports more paid orders and more revenue than the shop actually sold.",
+  "broken": "SELECT to_char(o.order_date, 'YYYY-MM') AS month,\n       COUNT(*) AS paid_orders,\n       SUM(o.total) AS revenue\nFROM orders o\nJOIN payments p ON p.order_id = o.order_id\nWHERE p.status = 'captured'\nGROUP BY to_char(o.order_date, 'YYYY-MM')\nORDER BY month;",
+  "fixed": "SELECT to_char(o.order_date, 'YYYY-MM') AS month,\n       COUNT(*) AS paid_orders,\n       SUM(o.total) AS revenue\nFROM orders o\nWHERE EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.order_id AND p.status = 'captured')\nGROUP BY to_char(o.order_date, 'YYYY-MM')\nORDER BY month;",
+  "symptom": "2025-01 reports 59 paid orders and revenue 11029.60, but only 56 January orders have a captured payment.",
+  "rootCause": "Some orders are paid in two captured payments (split tender). Joining payments returns one row per payment, so those orders appear twice and their total is added twice. The payments table is only needed to decide whether an order counts; test that with EXISTS (a semi-join), which never multiplies order rows.",
+  "category": "aggregation",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Look for orders that appear more than once in the joined rows before grouping. What do their payment rows have in common?"
+    },
+    {
+      "stage": 2,
+      "text": "Count captured payments per order. The report assumes a number that the data does not guarantee."
+    },
+    {
+      "stage": 3,
+      "text": "The payments table is only used as a yes or no test per order, but the join turns it into extra rows. Ask whether an order has a captured payment without producing a row per payment, and avoid shortcuts that drop genuinely equal totals."
+    }
+  ],
+  "topic": "sql:aggregations",
+  "difficulty": "Hard",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "month",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO orders (order_id, user_id, cart_id, order_date, item_count, subtotal, discount, shipping, total, coupon_code, status) VALUES\n  (9001, 1, 1, '2025-05-10', 1, 40.00, 0.00, 0.00, 40.00, NULL, 'delivered'),\n  (9002, 2, 1, '2025-05-11', 1, 40.00, 0.00, 0.00, 40.00, NULL, 'delivered');\nINSERT INTO payments (payment_id, order_id, paid_date, method, amount, status, provider_ref) VALUES\n  (90001, 9001, '2025-05-10', 'card', 40.00, 'captured', 'REG-1'),\n  (90002, 9002, '2025-05-11', 'card', 40.00, 'captured', 'REG-2');"
+  }
+}

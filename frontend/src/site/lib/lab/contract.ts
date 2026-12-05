@@ -250,3 +250,114 @@ export interface LabActivityRecord {
 }
 
 export const LAB_RECORD_TASK_CAP = 64;
+
+// ---------------------------------------------------------------------------------------------
+// Stage 2 content (coordinator, 2026-12-05). One canonical file per item, one loader (lib/lab/content.ts).
+//   content/cases/<id>.json  -> CaseStudyDoc       (SQL case studies on a lab dataset)
+//   content/debug/<id>.json  -> DebugChallengeDoc  (broken SQL or Python, the learner fixes it)
+// Validators for this content live in lib/lab/checks/*.ts (not lib/lab/validators/: that would sit next to validators.ts and
+// make `./validators` ambiguous). They compare RESULTS (row sets via compareResults, Python test outcomes), never code text.
+// ---------------------------------------------------------------------------------------------
+
+/** Hint stages 1..3 never contain the answer (Phase 5 rule 6). Stage 4 is the reference solution plus the explanation, built
+ * by the UI from `reference` and `explanation`, so it is not authored as a hint. */
+export interface LabHint {
+  stage: 1 | 2 | 3;
+  text: string;
+}
+
+export type LabDifficulty = "Easy" | "Medium" | "Hard";
+
+/** How a learner's SQL result is compared with the reference result (both run on PGlite against the same dataset). */
+export interface ResultCompareSpec {
+  /** true: row order matters (the task asks for an ordering). false: compared as a multiset. Tied rows under `orderBy` may swap. */
+  ordered: boolean;
+  /** Top-level ORDER BY keys of the reference, for tie tolerance when `ordered` (compareResults `orderBy`). */
+  orderBy?: { column: string; desc: boolean }[];
+  /** Column names must match the reference's (compareResults does; keep true unless the task says names are free). */
+  columnNames?: true;
+}
+
+export interface CaseTask {
+  /** kebab-case, unique within the case; the item ref is `case:<caseId>#<taskId>`. */
+  id: string;
+  title: string;
+  /** What the learner must produce, including required output columns and order. */
+  prompt: string;
+  /** Reference SQL, executed on PGlite in tests; its result is the expected result. Never shown before stage 4. */
+  reference: string;
+  compare: ResultCompareSpec;
+  hints: LabHint[];
+  /** Why the reference works; shown at stage 4 and after a pass. */
+  explanation: string;
+  /** Existing Phase 5 TopicId or a LAB_TOPIC_PROPOSALS id. */
+  topic: string;
+  difficulty: LabDifficulty;
+  /**
+   * Optional sentence for the case summary, filled from the LEARNER's own passing result: `{r<row>c<col>}` tokens (0-based)
+   * are replaced by that cell's text, `{rows}` by the row count. Rendered only when the task passed.
+   */
+  finding?: string;
+}
+
+export interface CaseStudyDoc {
+  id: string;
+  version: 1;
+  /** Lab dataset slug (content/datasets/<slug>). */
+  dataset: string;
+  title: string;
+  /** The business problem, in the voice of the stakeholder asking. */
+  problem: string;
+  /** Tables of the dataset the case uses (each must exist in the dataset). */
+  tables: string[];
+  objectives: string[];
+  tasks: CaseTask[];
+}
+
+/** Python checks: assert-style test code run after the learner's code in Pyodide (same harness as lib/tasks.ts runPythonTask). */
+export interface PyCheckSpec {
+  /** Visible tests (shown to the learner). */
+  tests: string;
+  /** Regression tests on a different input, run only after `tests` pass; never shown. */
+  hidden: string;
+  /** Lab datasets whose tables are written to the virtual FS as CSV (`datasetCsvName(slug, table)`) before the run. */
+  datasets?: string[];
+}
+
+/** SQL checks: the learner's fixed query result is compared with `fixed`'s result on the primary data, and again on a
+ * regression variant of the data (`regressionSql` is run first, inside the same transaction) so a fix that only matches
+ * one data set fails. */
+export interface SqlCheckSpec {
+  compare: ResultCompareSpec;
+  /** DML applied before the regression comparison (e.g. inserts a row with a NULL or a duplicate). Required. */
+  regressionSql: string;
+}
+
+export interface DebugChallengeDoc {
+  /** kebab-case; item ref `debug:<id>`. */
+  id: string;
+  version: 1;
+  lang: "sql" | "python";
+  /** SQL: a lab dataset slug or "northwind". Python: optional lab dataset slug the code reads as CSV. */
+  dataset?: string;
+  title: string;
+  /** The situation: who noticed what. Does not name the bug. */
+  brief: string;
+  /** The broken code the learner starts from. Tests prove it FAILS the checks. */
+  broken: string;
+  /** The reference fix. Tests prove it PASSES the checks. Never shown before stage 4. */
+  fixed: string;
+  /** What is visibly wrong when the broken code runs (verified against its real output). */
+  symptom: string;
+  /** Root cause explanation; shown at stage 4 and after a pass. */
+  rootCause: string;
+  /** Mistake Notebook category: a value classifySqlMistake / classifyPyMistake can return (lib/mistakes.ts). */
+  category: string;
+  hints: LabHint[];
+  topic: string;
+  difficulty: LabDifficulty;
+  check: SqlCheckSpec | PyCheckSpec;
+}
+
+export const CASE_REF = (caseId: string, taskId: string) => `case:${caseId}#${taskId}` as const;
+export const DEBUG_REF = (id: string) => `debug:${id}` as const;

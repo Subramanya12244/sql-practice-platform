@@ -1,0 +1,36 @@
+{
+  "id": "py-nan-fillna-average",
+  "version": 1,
+  "lang": "python",
+  "dataset": "customer",
+  "title": "Satisfaction scores look far worse than the survey tool says",
+  "brief": "Support reports the average satisfaction score (1 to 5) per ticket priority from `customer_support_tickets.csv`. Customers rate only some tickets; a ticket nobody rated has an empty score. The survey tool says the averages are about 3.5, but this report shows scores close to 2. Make `satisfaction_by_priority()` agree with the survey tool: the average of the given scores per priority, rounded to 2 decimals.",
+  "broken": "import pandas as pd\n\n\ndef satisfaction_by_priority(path=\"customer_support_tickets.csv\"):\n    df = pd.read_csv(path)\n    df[\"satisfaction_score\"] = df[\"satisfaction_score\"].fillna(0)\n    return df.groupby(\"priority\")[\"satisfaction_score\"].mean().round(2).to_dict()\n",
+  "fixed": "import pandas as pd\n\n\ndef satisfaction_by_priority(path=\"customer_support_tickets.csv\"):\n    df = pd.read_csv(path)\n    rated = df.dropna(subset=[\"satisfaction_score\"])\n    return rated.groupby(\"priority\")[\"satisfaction_score\"].mean().round(2).to_dict()\n",
+  "symptom": "satisfaction_by_priority() returns {'High': 2.0, 'Low': 1.99, 'Normal': 2.18, 'Urgent': 2.49}; on rated tickets alone the averages are between 3.36 and 3.69.",
+  "rootCause": "An unrated ticket has no score. Filling it with 0 turns 'no answer' into the worst possible answer (below the 1 to 5 scale): it adds nothing to the sum but one to the count, so every average drops. pandas aggregations such as mean() already skip NaN, which is the right meaning here (sum of given scores divided by the number of given scores). Fill a missing value only when the filler is a real value for the question being asked.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Count how many tickets in each priority have a score and how many do not, then compute one average by hand."
+    },
+    {
+      "stage": 2,
+      "text": "What does a 0 do to an average on a 1 to 5 scale? Is a missing rating really a rating of 0?"
+    },
+    {
+      "stage": 3,
+      "text": "Average only the tickets that have a score. pandas can do that for you if you leave the missing values as missing."
+    }
+  ],
+  "topic": "pandas:cleaning",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "scores = satisfaction_by_priority()\nassert scores[\"Normal\"] == 3.57\nassert all(1 <= v <= 5 for v in scores.values())\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"ticket_id\": [1, 2, 3, 4, 5], \"priority\": [\"High\", \"High\", \"High\", \"Low\", \"Low\"], \"satisfaction_score\": [5, None, 3, None, 2]}).to_csv(\"_hidden_tickets.csv\", index=False)\nassert satisfaction_by_priority(\"_hidden_tickets.csv\") == {\"High\": 4.0, \"Low\": 2.0}\n",
+    "datasets": [
+      "customer"
+    ]
+  }
+}

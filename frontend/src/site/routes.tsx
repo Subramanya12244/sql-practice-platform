@@ -59,6 +59,8 @@ import { loadExercise, loadExerciseIndex } from "./lib/pyExercises";
 import { ProjectPage, ProjectsIndexPage } from "./pages/ProjectsPages";
 import { DataQualityPage } from "./pages/DataQualityPage";
 import { DataProfilerPage } from "./pages/DataProfilerPage";
+// Phase 6 datasets UI: lazy pages behind thin route elements (hook; see docs/roadmap/PHASE6_DATASETS_UI_NOTES.md).
+import { DatasetDetailRoute, DatasetsRoute, datasetDetailLoad, datasetDetailPaths, datasetsIndexLoad } from "./components/lab6/datasets/DatasetRoutes";
 import { loadAllProjects, loadProject, loadProjectIndex } from "./lib/projects";
 import { ScenarioPage, ScenariosPage } from "./pages/ScenarioPages";
 import { loadScenario, loadScenarioIndex } from "./lib/scenarios";
@@ -401,6 +403,8 @@ export const routes: SiteRoute[] = [
   { path: "/settings/motion", element: <MotionStudioRoute />, load: base, paths: one("/settings/motion") },
   { path: "/data-quality", element: <DataQualityPage />, load: base, paths: one("/data-quality") },
   { path: "/data-profiler", element: <DataProfilerPage />, load: base, paths: one("/data-profiler") },
+  { path: "/datasets", element: <DatasetsRoute />, load: () => datasetsIndexLoad(base), paths: one("/datasets") },
+  { path: "/datasets/:slug", element: <DatasetDetailRoute />, load: ({ slug }) => datasetDetailLoad(base, slug), paths: datasetDetailPaths },
   {
     path: "/projects-lab",
     element: <ProjectsIndexPage />,

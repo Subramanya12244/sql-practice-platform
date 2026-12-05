@@ -1,0 +1,162 @@
+{
+  "id": "sales-top-products",
+  "version": 1,
+  "dataset": "sales",
+  "title": "Which products earn the revenue?",
+  "problem": "\"We are planning next year's range. The catalogue has 18 products in four categories, and before we cut or promote anything I need to know which products and categories really bring in money. Count completed orders only: cancelled orders never shipped. I also want to see how concentrated revenue is inside each category, and which product leads in each sales region.\" (Head of Merchandising)",
+  "tables": [
+    "order_items",
+    "orders",
+    "products",
+    "customers",
+    "regions"
+  ],
+  "objectives": [
+    "Compute net line revenue after the line discount.",
+    "Aggregate revenue by category and by product, keeping only completed orders.",
+    "Express each product as a share of its own category with a window function.",
+    "Pick the top product per region without losing regions."
+  ],
+  "tasks": [
+    {
+      "id": "revenue-by-category",
+      "title": "Revenue by category",
+      "prompt": "Net revenue per product category from completed orders. A line's net revenue is quantity × unit_price × (100 − discount_pct) / 100. Return `category` and `revenue` (rounded to 2 decimals), highest revenue first.",
+      "reference": "SELECT p.category,\n       ROUND(SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100), 2) AS revenue\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.status = 'completed'\nGROUP BY p.category\nORDER BY revenue DESC",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "revenue",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Quantities, prices and discounts are on order_items; the category is on products and the order status is on orders. You need all three tables."
+        },
+        {
+          "stage": 2,
+          "text": "Join every order line to its order and its product, keep only completed orders, then add up the net line revenue for each category."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: FROM order_items, JOIN orders and products on their keys, filter on the order status, GROUP BY the category, SUM the discounted line amount and round it, then sort by that total, largest first."
+        }
+      ],
+      "explanation": "Each order line is joined to its order (for the status) and its product (for the category). The WHERE clause drops cancelled orders before grouping, so their lines never reach the SUM. The discount is applied per line as (100 − discount_pct) / 100 before summing, and ROUND(…, 2) formats the total. ORDER BY revenue DESC puts the biggest category first.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r0c0} is the largest category with {r0c1} of completed revenue; {r3c0} is the smallest with {r3c1}."
+    },
+    {
+      "id": "top-five-products",
+      "title": "The five best sellers",
+      "prompt": "The five products with the highest net revenue from completed orders (net line revenue = quantity × unit_price × (100 − discount_pct) / 100). Return `product_id`, `name`, `units` (total quantity sold) and `revenue` (2 decimals), highest revenue first.",
+      "reference": "SELECT p.product_id,\n       p.name,\n       SUM(i.quantity) AS units,\n       ROUND(SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100), 2) AS revenue\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nJOIN products p ON p.product_id = i.product_id\nWHERE o.status = 'completed'\nGROUP BY p.product_id, p.name\nORDER BY revenue DESC\nLIMIT 5",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "revenue",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Same three tables as the category task (order_items, orders, products), but the grain is now one row per product."
+        },
+        {
+          "stage": 2,
+          "text": "Group by the product, compute both the quantity total and the discounted revenue total, sort by revenue and keep only the first five rows."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: the same joins and status filter, GROUP BY the product key and name, two aggregates (units and rounded revenue), ORDER BY revenue descending, then LIMIT."
+        }
+      ],
+      "explanation": "Grouping by product_id (and name, so it can be selected) gives one row per product. SUM(i.quantity) counts units and the second SUM applies each line's discount before adding. Sorting by revenue and LIMIT 5 keeps the top five. Forgetting the discount would rank by list value, which over-states products that are often discounted.",
+      "topic": "sql:category-product-analytics",
+      "difficulty": "Easy",
+      "finding": "The best seller is {r0c1} with {r0c3} from {r0c2} units; fifth place is {r4c1} with {r4c3}."
+    },
+    {
+      "id": "share-of-category",
+      "title": "How concentrated is each category?",
+      "prompt": "For every product: its net revenue from completed orders and its share of its own category's revenue, as a percentage with 1 decimal. Return `category`, `name`, `revenue` (2 decimals) and `pct_of_category`; order by `category`, then `pct_of_category` from highest to lowest.",
+      "reference": "WITH r AS (\n  SELECT p.product_id, p.category, p.name,\n         SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100) AS revenue\n  FROM order_items i\n  JOIN orders o ON o.order_id = i.order_id\n  JOIN products p ON p.product_id = i.product_id\n  WHERE o.status = 'completed'\n  GROUP BY p.product_id, p.category, p.name\n)\nSELECT category,\n       name,\n       ROUND(revenue, 2) AS revenue,\n       ROUND(100 * revenue / SUM(revenue) OVER (PARTITION BY category), 1) AS pct_of_category\nFROM r\nORDER BY category, pct_of_category DESC",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "category",
+            "desc": false
+          },
+          {
+            "column": "pct_of_category",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "First you need revenue per product (as in the previous task). The category total is a second level of aggregation over those product rows."
+        },
+        {
+          "stage": 2,
+          "text": "Compute product revenue in a CTE, then divide each product's revenue by the sum of revenue over the products of the same category. A window function gives that category total without collapsing the rows."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH per-product revenue AS (… GROUP BY product …); in the outer query divide each product row by a window SUM of revenue partitioned by category, multiply by 100, round to 1 decimal, and sort by category and the share."
+        }
+      ],
+      "explanation": "The CTE produces one row per product with its net revenue. SUM(revenue) OVER (PARTITION BY category) attaches the category total to every product row without grouping them away, so 100 × revenue / category total is the product's share. Using OVER () instead would divide by the grand total and give each product's share of all revenue, not of its category.",
+      "topic": "sql:window-functions",
+      "difficulty": "Medium",
+      "finding": "In {r0c0}, {r0c1} alone brings {r0c3}% of the category's revenue."
+    },
+    {
+      "id": "best-product-per-region",
+      "title": "Top product in each region",
+      "prompt": "For each sales region (of the customer who placed the order), the product with the highest net revenue from completed orders in that region. If two products tie, keep the one with the lower `product_id`. Return `region` (the region name), `name` (the product name) and `revenue` (2 decimals); one row per region, ordered by `region`.",
+      "reference": "WITH r AS (\n  SELECT g.name AS region, p.product_id, p.name,\n         SUM(i.quantity * i.unit_price * (100 - i.discount_pct) / 100) AS revenue\n  FROM order_items i\n  JOIN orders o ON o.order_id = i.order_id\n  JOIN customers c ON c.customer_id = o.customer_id\n  JOIN regions g ON g.region_id = c.region_id\n  JOIN products p ON p.product_id = i.product_id\n  WHERE o.status = 'completed'\n  GROUP BY g.name, p.product_id, p.name\n), ranked AS (\n  SELECT r.*, ROW_NUMBER() OVER (PARTITION BY region ORDER BY revenue DESC, product_id) AS rn\n  FROM r\n)\nSELECT region, name, ROUND(revenue, 2) AS revenue\nFROM ranked\nWHERE rn = 1\nORDER BY region",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "region",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "The region belongs to the customer, so the path is order_items to orders to customers to regions, plus products for the name. This is a top-1-per-group problem."
+        },
+        {
+          "stage": 2,
+          "text": "Aggregate revenue per (region, product) first. Then number the products inside each region from highest revenue down, and keep only the first one of every region."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: CTE 1 = revenue per region and product; CTE 2 adds ROW_NUMBER() OVER (PARTITION BY the region ORDER BY revenue descending, then the product key); the outer query keeps row number 1 and sorts by region."
+        }
+      ],
+      "explanation": "The first CTE sums net revenue for every region and product pair. ROW_NUMBER() restarts at 1 in each region (PARTITION BY region) and orders by revenue descending with product_id as the tie-breaker, so exactly one row per region gets rn = 1. Without PARTITION BY the numbering would run across all regions and only a single row would survive.",
+      "topic": "sql:window-functions",
+      "difficulty": "Hard",
+      "finding": "Across {rows} regions, the leader in {r0c0} is {r0c1} with {r0c2}."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "py-month-without-year",
+  "version": 1,
+  "lang": "python",
+  "dataset": "hr",
+  "title": "Monthly hiring trend has only twelve points",
+  "brief": "HR wants a hiring trend from `hr_employees.csv`: the number of hires in each calendar month since the company started, as a pandas Series indexed by `YYYY-MM` month labels in date order. The chart drawn from `monthly_hires()` has only twelve points, and January towers over every other month.",
+  "broken": "import pandas as pd\n\n\ndef monthly_hires(path=\"hr_employees.csv\"):\n    df = pd.read_csv(path, parse_dates=[\"hire_date\"])\n    return df.groupby(df[\"hire_date\"].dt.month).size()\n",
+  "fixed": "import pandas as pd\n\n\ndef monthly_hires(path=\"hr_employees.csv\"):\n    df = pd.read_csv(path, parse_dates=[\"hire_date\"])\n    return df.groupby(df[\"hire_date\"].dt.strftime(\"%Y-%m\")).size()\n",
+  "symptom": "monthly_hires() has 12 rows with the index [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]: every January from 2017 to 2025 is added into one bar.",
+  "rootCause": "`.dt.month` is the month number alone (1 to 12), so grouping by it puts January 2017, January 2018 and every later January into one group. The data covers nine years, so the trend needs the year and the month together as the key: a `YYYY-MM` label (`dt.strftime(\"%Y-%m\")`) or a monthly period (`dt.to_period(\"M\")`). Both also sort in date order.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Print the index of the result. How many distinct months does the data cover, from the first hire date to the last?"
+    },
+    {
+      "stage": 2,
+      "text": "Which part of a date does `.dt.month` keep, and which part does it drop?"
+    },
+    {
+      "stage": 3,
+      "text": "Group by a key that holds both the year and the month of each hire date, formatted as the brief asks."
+    }
+  ],
+  "topic": "pandas:timeseries",
+  "difficulty": "Medium",
+  "check": {
+    "tests": "trend = monthly_hires()\nassert len(trend) == 107\nassert trend[\"2017-01\"] == 22\nassert str(trend.index[0]) == \"2017-01\"\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"employee_id\": [1, 2, 3, 4], \"hire_date\": [\"2024-01-08\", \"2025-01-06\", \"2024-01-29\", \"2024-11-04\"]}).to_csv(\"_hidden_hires.csv\", index=False)\nt = monthly_hires(\"_hidden_hires.csv\")\nassert [str(i) for i in t.index] == [\"2024-01\", \"2024-11\", \"2025-01\"]\nassert t.tolist() == [2, 1, 1]\n",
+    "datasets": [
+      "hr"
+    ]
+  }
+}

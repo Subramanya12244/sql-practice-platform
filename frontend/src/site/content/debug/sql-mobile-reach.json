@@ -1,0 +1,41 @@
+{
+  "id": "sql-mobile-reach",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "ecommerce",
+  "title": "Users vanish from the channel report",
+  "brief": "Marketing wants, for each acquisition channel, how many users signed up and how many mobile sessions those users had. The users column is lower than the user table for every channel; users who never used a phone are missing.",
+  "broken": "SELECT u.acquisition_channel,\n       COUNT(DISTINCT u.user_id) AS users,\n       COUNT(s.session_id) AS mobile_sessions\nFROM users u\nLEFT JOIN sessions s ON s.user_id = u.user_id\nWHERE s.device = 'mobile'\nGROUP BY u.acquisition_channel\nORDER BY u.acquisition_channel;",
+  "fixed": "SELECT u.acquisition_channel,\n       COUNT(DISTINCT u.user_id) AS users,\n       COUNT(s.session_id) AS mobile_sessions\nFROM users u\nLEFT JOIN sessions s ON s.user_id = u.user_id AND s.device = 'mobile'\nGROUP BY u.acquisition_channel\nORDER BY u.acquisition_channel;",
+  "symptom": "users per channel reads email 72, organic 87, paid_search 93, referral 115, social 88: 455 users, while the users table has 520.",
+  "rootCause": "A LEFT JOIN keeps users without a matching session by filling the session columns with NULL. The WHERE clause runs after the join and s.device = 'mobile' is not true for those NULL rows, nor for users whose sessions are all on other devices, so they are removed and the LEFT JOIN behaves like an INNER JOIN. A condition on the optional table belongs in the ON clause, where it limits which sessions match without removing users.",
+  "category": "join",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "The users count is too low, so whole users disappear. Find a user with no mobile session and follow their rows through the query."
+    },
+    {
+      "stage": 2,
+      "text": "After the LEFT JOIN, what are the session columns for a user with no matching session? Then check what the WHERE clause does with that row."
+    },
+    {
+      "stage": 3,
+      "text": "The join type is right, but a filter on the optional table is applied at the wrong step. The filter should decide which sessions match, not which users survive."
+    }
+  ],
+  "topic": "sql:left-join",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "acquisition_channel",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO users (user_id, signup_date, acquisition_channel, region, marketing_opt_in) VALUES (9001, '2025-06-30', 'email', 'North', 1);\nINSERT INTO sessions (session_id, user_id, session_date, device, traffic_source, pages_viewed, furthest_step) VALUES (90001, 9001, '2025-06-30', 'desktop', 'email', 3, 'product');"
+  }
+}

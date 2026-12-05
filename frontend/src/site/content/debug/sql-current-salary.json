@@ -1,0 +1,41 @@
+{
+  "id": "sql-current-salary",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "hr",
+  "title": "Average salary for one person only",
+  "brief": "Compensation wants the average current salary of active employees per department, where current salary is each employee's most recent salary_history row. The report has a single department with one employee in it.",
+  "broken": "WITH latest AS (\n  SELECT s.employee_id, s.annual_salary,\n         ROW_NUMBER() OVER (ORDER BY s.effective_date DESC, s.salary_id DESC) AS rn\n  FROM salary_history s\n)\nSELECT d.name AS department,\n       COUNT(*) AS employees,\n       ROUND(AVG(l.annual_salary), 2) AS avg_current_salary\nFROM latest l\nJOIN employees e ON e.employee_id = l.employee_id\nJOIN departments d ON d.department_id = e.department_id\nWHERE l.rn = 1\n  AND e.termination_date IS NULL\nGROUP BY d.name\nORDER BY d.name;",
+  "fixed": "WITH latest AS (\n  SELECT s.employee_id, s.annual_salary,\n         ROW_NUMBER() OVER (PARTITION BY s.employee_id ORDER BY s.effective_date DESC, s.salary_id DESC) AS rn\n  FROM salary_history s\n)\nSELECT d.name AS department,\n       COUNT(*) AS employees,\n       ROUND(AVG(l.annual_salary), 2) AS avg_current_salary\nFROM latest l\nJOIN employees e ON e.employee_id = l.employee_id\nJOIN departments d ON d.department_id = e.department_id\nWHERE l.rn = 1\n  AND e.termination_date IS NULL\nGROUP BY d.name\nORDER BY d.name;",
+  "symptom": "One row comes back: Engineering, employees 1, avg_current_salary 84600.00.",
+  "rootCause": "ROW_NUMBER() without PARTITION BY numbers the whole salary_history table as one sequence, so rn = 1 marks only the single newest row in the company instead of the newest row per employee. The window needs PARTITION BY s.employee_id so numbering restarts for every employee.",
+  "category": "window",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "One row survives the rn = 1 filter. Run the CTE alone, sorted by rn, and see how far the numbering goes."
+    },
+    {
+      "stage": 2,
+      "text": "The numbering should start again at 1 for each employee. Check which part of the OVER clause decides where numbering restarts."
+    },
+    {
+      "stage": 3,
+      "text": "ORDER BY inside OVER only sorts. A separate part of the window definition splits the rows into independent groups, and this window has none."
+    }
+  ],
+  "topic": "sql:window-functions",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "department",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO salary_history (salary_id, employee_id, effective_date, annual_salary, job_level, change_reason) VALUES\n  (90001, 1, '2026-01-01', 180000.00, 4, 'Market adjustment');"
+  }
+}

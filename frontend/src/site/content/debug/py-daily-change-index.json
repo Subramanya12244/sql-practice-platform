@@ -1,0 +1,32 @@
+{
+  "id": "py-daily-change-index",
+  "version": 1,
+  "lang": "python",
+  "title": "Day-over-day change crashes on every input",
+  "brief": "The dashboard shows how much revenue changed from one day to the next. `daily_changes(totals)` takes the daily totals in date order and should return one change per pair of consecutive days (later day minus earlier day), so a week of 7 totals gives 6 changes. It crashes on every input.",
+  "broken": "def daily_changes(totals):\n    changes = []\n    for i in range(len(totals)):\n        changes.append(totals[i + 1] - totals[i])\n    return changes\n",
+  "fixed": "def daily_changes(totals):\n    changes = []\n    for i in range(1, len(totals)):\n        changes.append(totals[i] - totals[i - 1])\n    return changes\n",
+  "symptom": "daily_changes([120, 150, 90, 90]) raises IndexError: list index out of range.",
+  "rootCause": "The loop visits every index from 0 to len(totals) - 1 and reads `totals[i + 1]`. On the last index that is one past the end, so the list raises IndexError. n values have only n - 1 consecutive pairs: the loop must run one step fewer, starting at the second element and comparing it with the one before it (or stopping one element early).",
+  "category": "lists",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Write down the indexes the loop visits for a list of 4 totals, and the index it reads on each step."
+    },
+    {
+      "stage": 2,
+      "text": "4 days have only 3 day-to-day changes. How many times does the loop body run?"
+    },
+    {
+      "stage": 3,
+      "text": "Change the range so the loop never reads past the last element: pair each element with its neighbour, starting where a neighbour exists."
+    }
+  ],
+  "topic": "python:fundamentals",
+  "difficulty": "Easy",
+  "check": {
+    "tests": "assert daily_changes([120, 150, 90, 90]) == [30, -60, 0]\nassert len(daily_changes([5, 6, 7, 8, 9, 10, 11])) == 6\n",
+    "hidden": "assert daily_changes([]) == []\nassert daily_changes([42]) == []\nassert daily_changes([10, 4]) == [-6]\nassert daily_changes([1, 3, 6, 10, 15]) == [2, 3, 4, 5]\n"
+  }
+}

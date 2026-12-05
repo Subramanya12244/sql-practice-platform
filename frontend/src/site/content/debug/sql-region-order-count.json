@@ -1,0 +1,41 @@
+{
+  "id": "sql-region-order-count",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "sales",
+  "title": "Every region has too many orders",
+  "brief": "Sales operations sends a weekly table of completed orders and gross revenue per region. Finance confirms the revenue figures, but the order system says the whole company completed 744 orders in 2025, and the four regional order counts add up to far more than that.",
+  "broken": "SELECT r.name AS region,\n       COUNT(o.order_id) AS orders,\n       SUM(i.quantity * i.unit_price) AS gross_revenue\nFROM regions r\nJOIN customers c ON c.region_id = r.region_id\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status = 'completed'\nGROUP BY r.name\nORDER BY r.name;",
+  "fixed": "SELECT r.name AS region,\n       COUNT(DISTINCT o.order_id) AS orders,\n       SUM(i.quantity * i.unit_price) AS gross_revenue\nFROM regions r\nJOIN customers c ON c.region_id = r.region_id\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items i ON i.order_id = o.order_id\nWHERE o.status = 'completed'\nGROUP BY r.name\nORDER BY r.name;",
+  "symptom": "The orders column reads East 431, North 391, South 470, West 596: 1888 in total against 744 completed orders. gross_revenue (for example East 21661.20) matches finance.",
+  "rootCause": "Joining order_items gives one row per order line, not per order. COUNT(o.order_id) counts those line rows, so an order with three lines is counted three times. Revenue is right because it really is a sum over lines. Count each order once (COUNT(DISTINCT o.order_id)), or aggregate the lines per order before joining.",
+  "category": "aggregation",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Revenue is right and only the order count is wrong. Ask what one row of the joined result represents before GROUP BY runs."
+    },
+    {
+      "stage": 2,
+      "text": "Run the query without GROUP BY for a single order_id and count the rows you get back for that one order."
+    },
+    {
+      "stage": 3,
+      "text": "COUNT counts rows, and the last join multiplies the rows of each order. The count must ignore the repeats that join creates for the same order."
+    }
+  ],
+  "topic": "sql:aggregations",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "region",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO orders (order_id, customer_id, order_date, status) VALUES (9001, 1, '2025-02-03', 'completed');\nINSERT INTO order_items (item_id, order_id, product_id, quantity, unit_price, discount_pct) VALUES\n  (90001, 9001, 1, 1, 10.00, 0), (90002, 9001, 2, 1, 10.00, 0), (90003, 9001, 3, 2, 5.00, 0), (90004, 9001, 4, 1, 7.50, 0);"
+  }
+}

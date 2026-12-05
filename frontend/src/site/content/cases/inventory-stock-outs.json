@@ -1,0 +1,154 @@
+{
+  "id": "inventory-stock-outs",
+  "version": 1,
+  "dataset": "inventory",
+  "title": "Why do the shelves run empty?",
+  "problem": "\"Our pickers keep finding empty locations. I need to know which warehouses run out most, which products are behind it, whether that is just discontinued stock we stopped buying (expected) or a replenishment failure on active products (not acceptable), and what is at or below its reorder point right now.\" (Operations Manager)",
+  "tables": [
+    "stock_snapshots",
+    "warehouses",
+    "products"
+  ],
+  "objectives": [
+    "Count events at the right grain (snapshot rows versus warehouse-product pairs).",
+    "Separate discontinued products from active ones with a nullable date.",
+    "Find the latest snapshot with a subquery.",
+    "Keep every warehouse in a per-warehouse count with LEFT JOIN."
+  ],
+  "tasks": [
+    {
+      "id": "zero-stock-by-warehouse",
+      "title": "Empty locations per warehouse",
+      "prompt": "Each weekly snapshot row records one product in one warehouse. Count the snapshot rows with zero stock (`on_hand` = 0) per warehouse. Return `name` (warehouse) and `zero_snapshots`, ordered by `name`.",
+      "reference": "SELECT w.name, COUNT(*) AS zero_snapshots\nFROM stock_snapshots s\nJOIN warehouses w ON w.warehouse_id = s.warehouse_id\nWHERE s.on_hand = 0\nGROUP BY w.warehouse_id, w.name\nORDER BY w.name",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "name",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "stock_snapshots has one row per product, warehouse and week; warehouses has the names."
+        },
+        {
+          "stage": 2,
+          "text": "Keep the rows with nothing on hand, group them by warehouse and count rows."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: snapshots JOIN warehouses, WHERE on_hand is zero, GROUP BY the warehouse, COUNT(*), ORDER BY the warehouse name."
+        }
+      ],
+      "explanation": "Every row with on_hand = 0 is one product found empty in one weekly count, so COUNT(*) per warehouse measures how often locations were empty. Counting distinct products instead would answer a different question (how many products were ever empty).",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r2c0} recorded the most empty snapshot rows ({r2c1}); {r1c0} the fewest ({r1c1})."
+    },
+    {
+      "id": "stockout-pairs",
+      "title": "How widespread are stock-outs?",
+      "prompt": "One row with two numbers: `pairs`, the number of distinct warehouse-product pairs that were out of stock on at least one snapshot, and `zero_snapshots`, the number of snapshot rows with zero stock.",
+      "reference": "SELECT (SELECT COUNT(*)\n        FROM (SELECT DISTINCT warehouse_id, product_id\n              FROM stock_snapshots\n              WHERE on_hand = 0) d) AS pairs,\n       COUNT(*) AS zero_snapshots\nFROM stock_snapshots\nWHERE on_hand = 0",
+      "compare": {
+        "ordered": false,
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only stock_snapshots. The same product can be empty in two warehouses, and that is two pairs."
+        },
+        {
+          "stage": 2,
+          "text": "The row count is a plain filtered COUNT. For the pairs, first reduce the zero rows to distinct (warehouse, product) combinations and count those."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: COUNT(*) over the zero rows for one column; for the other, a subquery that selects DISTINCT warehouse and product from the zero rows, counted by an outer COUNT(*) (or a CTE)."
+        }
+      ],
+      "explanation": "SELECT DISTINCT warehouse_id, product_id collapses repeated weeks of the same empty location into one pair, and COUNT(*) over that derived table counts pairs. COUNT(DISTINCT product_id) would merge the same product across warehouses and under-count. The second column counts every zero row.",
+      "topic": "sql:correlated-subqueries",
+      "difficulty": "Medium",
+      "finding": "{r0c0} warehouse-product pairs ran out at least once, across {r0c1} empty snapshot rows."
+    },
+    {
+      "id": "worst-active-skus",
+      "title": "Active products that keep running out",
+      "prompt": "Ignore discontinued products (`discontinued_date` is set): they are expected to run out. For active products, the five with the most zero-stock snapshot rows. Return `sku`, `name`, `zero_snapshots` and `warehouses` (number of distinct warehouses where it hit zero), most `zero_snapshots` first, ties by `sku`.",
+      "reference": "SELECT p.sku,\n       p.name,\n       COUNT(*) AS zero_snapshots,\n       COUNT(DISTINCT s.warehouse_id) AS warehouses\nFROM stock_snapshots s\nJOIN products p ON p.product_id = s.product_id\nWHERE s.on_hand = 0\n  AND p.discontinued_date IS NULL\nGROUP BY p.product_id, p.sku, p.name\nORDER BY zero_snapshots DESC, p.sku\nLIMIT 5",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "zero_snapshots",
+            "desc": true
+          },
+          {
+            "column": "sku",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "stock_snapshots joined to products. A product is active when its discontinued date is NULL."
+        },
+        {
+          "stage": 2,
+          "text": "Keep zero-stock rows of active products, group by product, count the rows and the distinct warehouses, sort and keep five."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: snapshots JOIN products; WHERE on_hand is zero AND the discontinued date IS NULL; GROUP BY the product; COUNT(*) and COUNT(DISTINCT warehouse); ORDER BY the count descending then sku; LIMIT 5."
+        }
+      ],
+      "explanation": "Filtering discontinued_date IS NULL removes the two discontinued products, which top the raw list only because they are no longer reordered. What remains are active products running out, which point at a replenishment problem. COUNT(DISTINCT warehouse_id) shows whether the problem is local or network-wide.",
+      "topic": "sql:group-by-having",
+      "difficulty": "Medium",
+      "finding": "{r0c1} ({r0c0}) is the active product that runs out most: {r0c2} empty snapshots in {r0c3} warehouses."
+    },
+    {
+      "id": "below-reorder-now",
+      "title": "At or below reorder point today",
+      "prompt": "On the latest snapshot date, count per warehouse the active products (no `discontinued_date`) whose `on_hand` is at or below the product's `reorder_point`. Every warehouse must appear, even with 0. Return `name` (warehouse) and `items`, ordered by `name`.",
+      "reference": "SELECT w.name, COUNT(x.product_id) AS items\nFROM warehouses w\nLEFT JOIN (\n  SELECT s.warehouse_id, s.product_id\n  FROM stock_snapshots s\n  JOIN products p ON p.product_id = s.product_id\n  WHERE s.snapshot_date = (SELECT MAX(snapshot_date) FROM stock_snapshots)\n    AND p.discontinued_date IS NULL\n    AND s.on_hand <= p.reorder_point\n) x ON x.warehouse_id = w.warehouse_id\nGROUP BY w.warehouse_id, w.name\nORDER BY w.name",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "name",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "warehouses (every one must appear), stock_snapshots for the latest stock, products for the reorder point and the discontinued date."
+        },
+        {
+          "stage": 2,
+          "text": "Find the latest snapshot date with a subquery, build the set of active products at or below their reorder point on that date, and attach it to warehouses with an outer join so a warehouse with none still shows 0."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: warehouses LEFT JOIN (snapshots JOIN products, WHERE snapshot date = (MAX of snapshot dates) AND active AND on hand ≤ reorder point); GROUP BY warehouse; COUNT of a column from the joined side (not COUNT(*)), ORDER BY name."
+        }
+      ],
+      "explanation": "The scalar subquery returns the most recent snapshot date, so the inner set holds only today's position. Products with a discontinued date are excluded because nobody will reorder them. LEFT JOIN from warehouses plus COUNT(x.product_id) returns 0 for a warehouse with no qualifying row, where COUNT(*) would return 1 and an inner join would drop the warehouse.",
+      "topic": "sql:left-join",
+      "difficulty": "Hard",
+      "finding": "On the latest snapshot {r0c0} had {r0c1}, {r1c0} {r1c1} and {r2c0} {r2c1} active items at or below reorder point."
+    }
+  ]
+}

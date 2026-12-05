@@ -1,0 +1,41 @@
+{
+  "id": "sql-coupon-exclusion",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "ecommerce",
+  "title": "Excluding one coupon removes most orders",
+  "brief": "Finance wants monthly order counts and revenue for orders that are not cancelled, leaving out orders placed with the WELCOME10 promotion. The counts are a small fraction of what the order system shows, although only a few orders used that coupon.",
+  "broken": "SELECT to_char(order_date, 'YYYY-MM') AS month,\n       COUNT(*) AS orders,\n       SUM(total) AS revenue\nFROM orders\nWHERE status <> 'cancelled'\n  AND coupon_code <> 'WELCOME10'\nGROUP BY to_char(order_date, 'YYYY-MM')\nORDER BY month;",
+  "fixed": "SELECT to_char(order_date, 'YYYY-MM') AS month,\n       COUNT(*) AS orders,\n       SUM(total) AS revenue\nFROM orders\nWHERE status <> 'cancelled'\n  AND coupon_code IS DISTINCT FROM 'WELCOME10'\nGROUP BY to_char(order_date, 'YYYY-MM')\nORDER BY month;",
+  "symptom": "Six months show 44 orders in total (2025-01: 6 orders, revenue 1119.37), out of 334 orders that are not cancelled.",
+  "rootCause": "Most orders have no coupon, so coupon_code is NULL. NULL <> 'WELCOME10' is unknown, not true, and WHERE drops it, so every order without a coupon disappears. Use a NULL-safe comparison (coupon_code IS DISTINCT FROM 'WELCOME10', or coupon_code IS NULL OR coupon_code <> 'WELCOME10').",
+  "category": "null",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Count how many orders have each coupon_code value, including orders that have none. Compare that with the orders the report keeps."
+    },
+    {
+      "stage": 2,
+      "text": "Evaluate the coupon condition by hand for an order whose coupon_code is NULL. Is the result true?"
+    },
+    {
+      "stage": 3,
+      "text": "A comparison with NULL never returns true or false. The filter needs a form of inequality that treats a missing coupon as different from WELCOME10."
+    }
+  ],
+  "topic": "sql:case-conditional",
+  "difficulty": "Easy",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "month",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO orders (order_id, user_id, cart_id, order_date, item_count, subtotal, discount, shipping, total, coupon_code, status) VALUES\n  (9001, 1, 1, '2025-03-15', 2, 80.00, 12.00, 0.00, 68.00, 'SUMMER15', 'delivered'),\n  (9002, 1, 1, '2025-03-16', 1, 25.00, 0.00, 4.99, 29.99, NULL, 'delivered');"
+  }
+}

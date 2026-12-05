@@ -1,0 +1,157 @@
+{
+  "id": "hr-department-performance",
+  "version": 1,
+  "dataset": "hr",
+  "title": "Department performance review",
+  "problem": "\"Next month each department head presents to the executive team. I want the same fact sheet for every department: current headcount, how people were rated in 2024, what we pay today, and how many people were promoted in 2025. Some reviews were deferred and have no rating; do not count those as zeros.\" (Chief Operating Officer)",
+  "tables": [
+    "departments",
+    "employees",
+    "performance_reviews",
+    "salary_history"
+  ],
+  "objectives": [
+    "Count only current employees.",
+    "Average a nullable rating without turning NULL into 0.",
+    "Pick the latest row per employee from a history table.",
+    "Keep departments with no matching rows using LEFT JOIN."
+  ],
+  "tasks": [
+    {
+      "id": "active-headcount",
+      "title": "Current headcount",
+      "prompt": "Active headcount per department on 2025-12-31 (employees with no termination date). Return `name` (department) and `headcount`, largest first.",
+      "reference": "SELECT d.name, COUNT(*) AS headcount\nFROM employees e\nJOIN departments d ON d.department_id = e.department_id\nWHERE e.termination_date IS NULL\nGROUP BY d.department_id, d.name\nORDER BY headcount DESC, d.department_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "headcount",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "employees for the people, departments for the name. A current employee has no termination date."
+        },
+        {
+          "stage": 2,
+          "text": "Keep current employees, group them by department and count."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: FROM employees JOIN departments, a WHERE on the termination date being missing, GROUP BY the department, COUNT, ORDER BY the count descending."
+        }
+      ],
+      "explanation": "termination_date IS NULL keeps only people still employed on the snapshot date. Grouping by department_id and name counts each department once even if two had the same name, and the count is sorted largest first.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r0c0} is the largest department with {r0c1} people; {r6c0} is the smallest with {r6c1}."
+    },
+    {
+      "id": "ratings-2024",
+      "title": "2024 review ratings",
+      "prompt": "For 2024 reviews, per department: the number of reviews with a rating, the number of deferred reviews (no rating), and the average rating of the rated reviews (2 decimals). Return `name`, `rated`, `deferred` and `avg_rating`, highest `avg_rating` first.",
+      "reference": "SELECT d.name,\n       COUNT(r.rating) AS rated,\n       COUNT(*) - COUNT(r.rating) AS deferred,\n       ROUND(AVG(r.rating), 2) AS avg_rating\nFROM performance_reviews r\nJOIN employees e ON e.employee_id = r.employee_id\nJOIN departments d ON d.department_id = e.department_id\nWHERE r.review_year = 2024\nGROUP BY d.department_id, d.name\nORDER BY avg_rating DESC, d.department_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "avg_rating",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Reviews belong to employees and employees to departments, so you need three tables. A deferred review has a NULL rating."
+        },
+        {
+          "stage": 2,
+          "text": "Filter to the 2024 review year, group by department, and let the aggregate functions handle NULL: COUNT(column) and AVG skip NULLs, COUNT(*) does not."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: three-table join, WHERE on the review year, GROUP BY department; COUNT of the rating column, COUNT(*) minus that, and AVG of the rating rounded to 2 decimals; ORDER BY the average descending."
+        }
+      ],
+      "explanation": "COUNT(r.rating) counts only non-NULL ratings and COUNT(*) counts every review, so their difference is the number of deferred reviews. AVG ignores NULL, so deferred reviews do not drag the average down. Writing AVG(COALESCE(rating, 0)) would treat a deferred review as a 0 rating and lower every department with deferrals.",
+      "topic": "sql:aggregations",
+      "difficulty": "Medium",
+      "finding": "{r0c0} had the highest average 2024 rating ({r0c3}); {r6c0} the lowest ({r6c3})."
+    },
+    {
+      "id": "current-salary",
+      "title": "What we pay today",
+      "prompt": "Average current annual salary of active employees per department. An employee's current salary is their salary_history row with the latest `effective_date`. Return `name`, `employees` and `avg_salary` (2 decimals), highest `avg_salary` first.",
+      "reference": "WITH latest AS (\n  SELECT DISTINCT ON (employee_id) employee_id, annual_salary\n  FROM salary_history\n  ORDER BY employee_id, effective_date DESC\n)\nSELECT d.name,\n       COUNT(*) AS employees,\n       ROUND(AVG(l.annual_salary), 2) AS avg_salary\nFROM latest l\nJOIN employees e ON e.employee_id = l.employee_id\nJOIN departments d ON d.department_id = e.department_id\nWHERE e.termination_date IS NULL\nGROUP BY d.department_id, d.name\nORDER BY avg_salary DESC, d.department_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "avg_salary",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "salary_history holds every pay change, so an employee has several rows. Only the most recent one is their current salary. Join to employees (active filter) and departments (name)."
+        },
+        {
+          "stage": 2,
+          "text": "First reduce salary_history to one row per employee (the latest effective date), then join and average per department, keeping only current employees."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH latest AS (one row per employee: DISTINCT ON (employee) with an ORDER BY on employee and effective date descending, or ROW_NUMBER() = 1), then join latest to employees and departments, filter active, GROUP BY department, COUNT and rounded AVG."
+        }
+      ],
+      "explanation": "DISTINCT ON (employee_id) keeps the first row of each employee in the ORDER BY order, and ordering by effective_date DESC makes that first row the latest salary. Averaging all history rows instead would mix in old, lower salaries and under-state pay. The active filter is applied after the join, on the employees table.",
+      "topic": "sql:cte",
+      "difficulty": "Medium",
+      "finding": "{r0c0} pays the most on average ({r0c2}); {r6c0} the least ({r6c2})."
+    },
+    {
+      "id": "promotions-2025",
+      "title": "Who got promoted in 2025?",
+      "prompt": "Per department: the active headcount on 2025-12-31, how many of those active employees received a promotion in 2025 (a salary_history row with change_reason = 'Promotion' and an effective_date in 2025), and that number as a percentage of the headcount (1 decimal). Every department must appear, including any with no promotions (show 0). Return `name`, `headcount`, `promoted` and `promoted_pct`, highest `promoted_pct` first.",
+      "reference": "WITH promoted AS (\n  SELECT DISTINCT employee_id\n  FROM salary_history\n  WHERE change_reason = 'Promotion'\n    AND effective_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'\n)\nSELECT d.name,\n       COUNT(*) AS headcount,\n       COUNT(p.employee_id) AS promoted,\n       ROUND(100.0 * COUNT(p.employee_id) / COUNT(*), 1) AS promoted_pct\nFROM departments d\nJOIN employees e ON e.department_id = d.department_id AND e.termination_date IS NULL\nLEFT JOIN promoted p ON p.employee_id = e.employee_id\nGROUP BY d.department_id, d.name\nORDER BY promoted_pct DESC, d.department_id",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "promoted_pct",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "You need departments and employees for the headcount, and salary_history for promotions. A department with nobody promoted must still show up with 0."
+        },
+        {
+          "stage": 2,
+          "text": "Build the set of employees promoted in 2025 (one row per employee), then attach it to the active employees with an outer join so employees without a promotion are kept. Count all rows for headcount and only the matched ones for promotions."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH promoted AS (distinct employees with a 2025 promotion row), then departments JOIN active employees LEFT JOIN promoted; GROUP BY department; COUNT(*) for headcount, COUNT of the promoted side's key for promotions, and the percentage."
+        }
+      ],
+      "explanation": "The CTE reduces promotions to distinct employees, so someone promoted twice would still count once. The LEFT JOIN keeps every active employee; for those with no promotion the promoted columns are NULL, and COUNT(p.employee_id) skips them while COUNT(*) still counts them in the headcount. An INNER JOIN to the promotions would drop every unpromoted employee, and with them any department where nobody was promoted.",
+      "topic": "sql:left-join",
+      "difficulty": "Hard",
+      "finding": "{r0c0} promoted the largest share of its people in 2025 ({r0c3}%); {r6c0} promoted {r6c2}."
+    }
+  ]
+}

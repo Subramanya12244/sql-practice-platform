@@ -1,0 +1,45 @@
+{
+  "id": "sql-referral-leaders",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "customer",
+  "title": "Everyone referred exactly one customer",
+  "brief": "Growth wants the ten customers who referred the most other customers, with how many each referred. The leaderboard shows ten customers with one referral each, but the referral team knows several customers have brought in many.",
+  "broken": "SELECT r.customer_id AS referrer_id,\n       r.name AS referrer,\n       COUNT(*) AS referrals\nFROM customers c\nJOIN customers r ON r.customer_id = c.customer_id\nWHERE c.referred_by_customer_id IS NOT NULL\nGROUP BY r.customer_id, r.name\nORDER BY referrals DESC, referrer_id\nLIMIT 10;",
+  "fixed": "SELECT r.customer_id AS referrer_id,\n       r.name AS referrer,\n       COUNT(*) AS referrals\nFROM customers c\nJOIN customers r ON r.customer_id = c.referred_by_customer_id\nWHERE c.referred_by_customer_id IS NOT NULL\nGROUP BY r.customer_id, r.name\nORDER BY referrals DESC, referrer_id\nLIMIT 10;",
+  "symptom": "The ten rows are customers 11, 17, 18, 23, 36, 39, 46, 50, 54 and 55, each with referrals = 1.",
+  "rootCause": "The self-join matches each customer to itself (r.customer_id = c.customer_id), so r is the referred customer, not the one who referred them. Grouping by r then gives every referred customer a count of 1. The join must follow the relationship: the referrer row is the one whose customer_id equals c.referred_by_customer_id.",
+  "category": "join",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Each row of the result has exactly one referral. Look at who appears as the referrer: are they people who referred someone, or people who were referred?"
+    },
+    {
+      "stage": 2,
+      "text": "In a self-join the two aliases play different roles. Decide which alias should be the referred customer and which the referrer, then read the ON condition with that in mind."
+    },
+    {
+      "stage": 3,
+      "text": "The ON condition compares the same column on both aliases, so each row is paired with itself. The pairing has to go through the column that stores the relationship."
+    }
+  ],
+  "topic": "sql:self-join",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "referrals",
+          "desc": true
+        },
+        {
+          "column": "referrer_id",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO customers (customer_id, name, segment_id, region, acquisition_channel, referred_by_customer_id, signup_date)\nSELECT 9000 + g, 'Regression Referral ' || g, 1, 'North', 'referral', 556, DATE '2026-01-01' + g\nFROM generate_series(1, 12) AS g;"
+  }
+}

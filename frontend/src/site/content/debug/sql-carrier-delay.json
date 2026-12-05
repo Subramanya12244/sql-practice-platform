@@ -1,0 +1,41 @@
+{
+  "id": "sql-carrier-delay",
+  "version": 1,
+  "lang": "sql",
+  "dataset": "logistics",
+  "title": "Carriers look later than they are",
+  "brief": "The carrier scorecard shows, per carrier, delivered shipments and the average number of days late, where a shipment delivered on or before its promised date counts as 0 days late. Carriers say the averages are several times higher than their own on-time figures suggest.",
+  "broken": "SELECT c.name AS carrier,\n       COUNT(*) AS delivered,\n       ROUND(AVG(CASE WHEN s.delivered_date > s.promised_date\n                      THEN s.delivered_date - s.promised_date END), 2) AS avg_days_late\nFROM shipments s\nJOIN carriers c ON c.carrier_id = s.carrier_id\nWHERE s.status = 'delivered'\nGROUP BY c.name\nORDER BY c.name;",
+  "fixed": "SELECT c.name AS carrier,\n       COUNT(*) AS delivered,\n       ROUND(AVG(CASE WHEN s.delivered_date > s.promised_date\n                      THEN s.delivered_date - s.promised_date ELSE 0 END), 2) AS avg_days_late\nFROM shipments s\nJOIN carriers c ON c.carrier_id = s.carrier_id\nWHERE s.status = 'delivered'\nGROUP BY c.name\nORDER BY c.name;",
+  "symptom": "avg_days_late is between 1.47 and 1.58 for all five carriers, for example Varrow Freight 1.55 over 388 deliveries.",
+  "rootCause": "A CASE without ELSE returns NULL when no branch matches, so on-time and early deliveries become NULL. AVG ignores NULLs: it divides the late days by the number of late shipments only, not by all delivered shipments. Those shipments mean 0 days late, so the CASE must return 0 for them.",
+  "category": "null",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Compute the average by hand for one carrier: total days late divided by delivered shipments. Compare it with the report."
+    },
+    {
+      "stage": 2,
+      "text": "Find what the CASE expression returns for a shipment delivered on its promised date."
+    },
+    {
+      "stage": 3,
+      "text": "AVG divides by the number of non-NULL values it receives. Make sure every delivered shipment contributes a value, including the ones that were not late."
+    }
+  ],
+  "topic": "sql:aggregations",
+  "difficulty": "Medium",
+  "check": {
+    "compare": {
+      "ordered": true,
+      "orderBy": [
+        {
+          "column": "carrier",
+          "desc": false
+        }
+      ]
+    },
+    "regressionSql": "INSERT INTO shipments (shipment_id, lane_id, carrier_id, service_level, ship_date, promised_date, delivered_date, status, weight_kg, freight_cost) VALUES\n  (9001, 1, 1, 'Standard', '2025-12-01', '2025-12-05', '2025-12-03', 'delivered', 10, 12.00),\n  (9002, 1, 1, 'Standard', '2025-12-01', '2025-12-05', '2025-12-05', 'delivered', 10, 12.00),\n  (9003, 1, 2, 'Standard', '2025-12-01', '2025-12-03', '2025-12-04', 'delivered', 10, 12.00);"
+  }
+}

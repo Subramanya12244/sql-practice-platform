@@ -1,0 +1,36 @@
+{
+  "id": "py-merge-split-payments",
+  "version": 1,
+  "lang": "python",
+  "dataset": "ecommerce",
+  "title": "Delivered revenue is higher than the order book",
+  "brief": "Finance reconciles delivered revenue: the sum of `total` over delivered orders (`ecommerce_orders.csv`) that have at least one captured payment (`ecommerce_payments.csv`). Each order counts once, at its order total. The script's figure is higher than the order book's. Make `delivered_revenue()` return the right figure, rounded to cents.",
+  "broken": "import pandas as pd\n\n\ndef delivered_revenue(orders_path=\"ecommerce_orders.csv\", payments_path=\"ecommerce_payments.csv\"):\n    orders = pd.read_csv(orders_path)\n    payments = pd.read_csv(payments_path)\n    captured = payments[payments[\"status\"] == \"captured\"]\n    delivered = orders[orders[\"status\"] == \"delivered\"]\n    paid = delivered.merge(captured[[\"order_id\", \"method\"]], on=\"order_id\")\n    return round(float(paid[\"total\"].sum()), 2)\n",
+  "fixed": "import pandas as pd\n\n\ndef delivered_revenue(orders_path=\"ecommerce_orders.csv\", payments_path=\"ecommerce_payments.csv\"):\n    orders = pd.read_csv(orders_path)\n    payments = pd.read_csv(payments_path)\n    captured = payments[payments[\"status\"] == \"captured\"]\n    delivered = orders[orders[\"status\"] == \"delivered\"]\n    paid = delivered[delivered[\"order_id\"].isin(captured[\"order_id\"])]\n    return round(float(paid[\"total\"].sum()), 2)\n",
+  "symptom": "delivered_revenue() returns 60255.65, but the delivered orders with a captured payment add up to 57340.13.",
+  "rootCause": "An order can have more than one captured payment: part paid by gift card and the rest by card, or the same amount captured twice. merge() returns one row per matching pair, so such an order appears once per captured payment and its total is added two or more times (a one-to-many join used as if it were one-to-one). The question is only whether a captured payment exists, so filter the orders with isin() (a semi-join), or drop duplicate order ids from the payments before merging. merge(..., validate=\"one_to_one\") would have raised instead of silently inflating the sum.",
+  "category": "wrong-output",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Compare the number of rows in `delivered` with the number of rows in `paid`. Which order ids appear more than once in `paid`?"
+    },
+    {
+      "stage": 2,
+      "text": "A merge returns one row for every matching pair of rows. Look at the payments of an order that appears twice."
+    },
+    {
+      "stage": 3,
+      "text": "You only need to know whether each order has at least one captured payment. Keep one row per order instead of one row per payment."
+    }
+  ],
+  "topic": "pandas:merging",
+  "difficulty": "Hard",
+  "check": {
+    "tests": "assert delivered_revenue() == 57340.13\n",
+    "hidden": "import pandas as pd\npd.DataFrame({\"order_id\": [1, 2, 3, 4], \"total\": [100.0, 50.0, 20.0, 30.0], \"status\": [\"delivered\", \"delivered\", \"delivered\", \"cancelled\"]}).to_csv(\"_hidden_orders.csv\", index=False)\npd.DataFrame({\"payment_id\": [1, 2, 3, 4, 5, 6], \"order_id\": [1, 1, 2, 2, 3, 4], \"method\": [\"gift_card\", \"card\", \"card\", \"card\", \"card\", \"card\"], \"amount\": [25.0, 75.0, 50.0, 50.0, 20.0, 30.0], \"status\": [\"captured\", \"captured\", \"failed\", \"captured\", \"voided\", \"captured\"]}).to_csv(\"_hidden_payments.csv\", index=False)\nassert delivered_revenue(\"_hidden_orders.csv\", \"_hidden_payments.csv\") == 150.0\n",
+    "datasets": [
+      "ecommerce"
+    ]
+  }
+}

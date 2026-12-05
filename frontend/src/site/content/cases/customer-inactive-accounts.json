@@ -1,0 +1,150 @@
+{
+  "id": "customer-inactive-accounts",
+  "version": 1,
+  "dataset": "customer",
+  "title": "Paying customers who stopped using the product",
+  "problem": "\"Some accounts keep paying but nobody logs in any more. They are our next cancellations. Today is 2025-12-31. Show me what we earn per plan, which paying customers have had no activity in the last 90 days, how much monthly revenue that puts at risk by segment (ignore brand-new sign-ups, they may not have started yet), and give my team a call list of the biggest silent accounts.\" (Head of Customer Success)",
+  "tables": [
+    "subscriptions",
+    "plans",
+    "customers",
+    "segments",
+    "activity_events"
+  ],
+  "objectives": [
+    "Identify current subscriptions by status.",
+    "Find rows with no matching recent row (anti-join with NOT EXISTS or LEFT JOIN … IS NULL).",
+    "Place a date condition where it does not turn an outer join into an inner join.",
+    "Keep customers who never had any activity when showing their last activity."
+  ],
+  "tasks": [
+    {
+      "id": "mrr-by-plan",
+      "title": "Monthly recurring revenue by plan",
+      "prompt": "Monthly recurring revenue on 2025-12-31 by plan: active subscriptions (status = 'active') and the sum of their `monthly_amount`. Return `name` (plan), `subscriptions` and `mrr`, ordered by `plan_id` (the plans are numbered from the cheapest).",
+      "reference": "SELECT p.name, COUNT(*) AS subscriptions, SUM(s.monthly_amount) AS mrr\nFROM subscriptions s\nJOIN plans p ON p.plan_id = s.plan_id\nWHERE s.status = 'active'\nGROUP BY p.plan_id, p.name\nORDER BY p.plan_id",
+      "compare": {
+        "ordered": true,
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "subscriptions holds amounts and status, plans holds the plan name. A subscription row can be active, changed (replaced by a plan change) or cancelled."
+        },
+        {
+          "stage": 2,
+          "text": "Keep only the active rows, group them by plan and add up their monthly amounts."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: subscriptions JOIN plans, WHERE on the active status, GROUP BY the plan key and name, COUNT and SUM, ORDER BY the plan key."
+        }
+      ],
+      "explanation": "Only status = 'active' rows are current. Rows with status 'changed' were closed when a customer moved plan, so including them would count the same customer twice. Grouping by plan_id and ordering by it lists the plans from cheapest to most expensive.",
+      "topic": "sql:aggregations",
+      "difficulty": "Easy",
+      "finding": "{r3c0} brings {r3c2} a month from {r3c1} subscriptions, while {r0c0} brings {r0c2} from {r0c1}."
+    },
+    {
+      "id": "inactive-by-plan",
+      "title": "Silent paying customers by plan",
+      "prompt": "Active subscriptions whose customer has no activity event in the 90 days ending 2025-12-31 (no event with `event_date` after 2025-10-02), counted by plan. Return `name` (plan) and `inactive_customers`, ordered by `plan_id`.",
+      "reference": "SELECT p.name, COUNT(*) AS inactive_customers\nFROM subscriptions s\nJOIN plans p ON p.plan_id = s.plan_id\nWHERE s.status = 'active'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM activity_events e\n    WHERE e.customer_id = s.customer_id\n      AND e.event_date > DATE '2025-10-02'\n  )\nGROUP BY p.plan_id, p.name\nORDER BY p.plan_id",
+      "compare": {
+        "ordered": true,
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "subscriptions and plans as before, plus activity_events. You are looking for the absence of recent events: an anti-join."
+        },
+        {
+          "stage": 2,
+          "text": "For each active subscription, check whether its customer has any event after the cut-off date; keep the subscription only when there is none. The date condition belongs inside that check, not in the outer filter."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: the active-subscription query from the previous task plus AND NOT EXISTS (a subquery on activity_events correlated on the customer, with the date condition inside it). If you use LEFT JOIN … IS NULL instead, put the date condition in the ON clause."
+        }
+      ],
+      "explanation": "NOT EXISTS keeps a subscription only when the correlated subquery finds no event for that customer after 2025-10-02. A common mistake is LEFT JOIN activity_events ON customer, then WHERE event_date > cut-off AND event_id IS NULL: the WHERE runs after the join, so the date test on a NULL row is never true and the query finds only customers with no events at all.",
+      "topic": "sql:correlated-subqueries",
+      "difficulty": "Medium",
+      "finding": "{r0c1} {r0c0}, {r1c1} {r1c0}, {r2c1} {r2c0} and {r3c1} {r3c0} subscribers have been silent for 90 days."
+    },
+    {
+      "id": "risk-by-segment",
+      "title": "Revenue at risk by segment",
+      "prompt": "Same silent active subscriptions as before, but leave out customers who signed up after 2025-10-02 (they may simply not have started). Per customer segment: the number of silent customers and their monthly amount at risk. Return `segment` (segment name), `inactive_customers` and `mrr_at_risk`, highest `mrr_at_risk` first.",
+      "reference": "SELECT g.name AS segment,\n       COUNT(*) AS inactive_customers,\n       SUM(s.monthly_amount) AS mrr_at_risk\nFROM subscriptions s\nJOIN customers c ON c.customer_id = s.customer_id\nJOIN segments g ON g.segment_id = c.segment_id\nWHERE s.status = 'active'\n  AND c.signup_date <= DATE '2025-10-02'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM activity_events e\n    WHERE e.customer_id = s.customer_id\n      AND e.event_date > DATE '2025-10-02'\n  )\nGROUP BY g.segment_id, g.name\nORDER BY mrr_at_risk DESC",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "mrr_at_risk",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "The segment is on customers (segment_id) and its name on segments. Keep the anti-join on activity_events from the previous task."
+        },
+        {
+          "stage": 2,
+          "text": "Add the sign-up date condition on customers, swap the grouping from plan to segment, and sum the monthly amount instead of only counting."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: subscriptions JOIN customers JOIN segments; WHERE active AND sign-up on or before the cut-off AND NOT EXISTS (recent event); GROUP BY segment; COUNT and SUM of the monthly amount; ORDER BY that sum descending."
+        }
+      ],
+      "explanation": "The sign-up filter removes customers who joined inside the 90-day window: they had no time to build activity, so they are not silent churn risks. The NOT EXISTS anti-join is unchanged. Summing monthly_amount per segment sizes the revenue that would be lost if these accounts cancelled.",
+      "topic": "sql:correlated-subqueries",
+      "difficulty": "Medium",
+      "finding": "{r0c0} has the most revenue at risk: {r0c1} silent accounts worth {r0c2} a month."
+    },
+    {
+      "id": "call-list",
+      "title": "The call list",
+      "prompt": "The ten largest silent accounts (same definition as the previous task, sign-ups after 2025-10-02 excluded), by monthly amount. Show when each was last active; customers who never had any activity must still appear, with NULL. Return `customer_id`, `name` (customer), `plan` (plan name), `monthly_amount` and `last_activity` (latest event date), highest `monthly_amount` first, ties by `customer_id`.",
+      "reference": "SELECT c.customer_id,\n       c.name,\n       p.name AS plan,\n       s.monthly_amount,\n       MAX(e.event_date) AS last_activity\nFROM subscriptions s\nJOIN customers c ON c.customer_id = s.customer_id\nJOIN plans p ON p.plan_id = s.plan_id\nLEFT JOIN activity_events e ON e.customer_id = s.customer_id\nWHERE s.status = 'active'\n  AND c.signup_date <= DATE '2025-10-02'\nGROUP BY c.customer_id, c.name, p.name, s.monthly_amount\nHAVING MAX(e.event_date) IS NULL OR MAX(e.event_date) <= DATE '2025-10-02'\nORDER BY s.monthly_amount DESC, c.customer_id\nLIMIT 10",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "monthly_amount",
+            "desc": true
+          },
+          {
+            "column": "customer_id",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "subscriptions, customers and plans for the account, activity_events for the last activity. A customer with no events at all has no row to join to."
+        },
+        {
+          "stage": 2,
+          "text": "Use an outer join to the events so customers without any event survive, compute the latest event date per customer, and keep those whose latest date is missing or on or before the cut-off."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: subscriptions JOIN customers JOIN plans LEFT JOIN activity_events; WHERE active and signed up by the cut-off; GROUP BY the customer columns; HAVING the MAX event date IS NULL OR ≤ the cut-off; ORDER BY amount descending then customer; LIMIT 10."
+        }
+      ],
+      "explanation": "LEFT JOIN keeps a subscription even when its customer has no events; MAX(event_date) is then NULL. 'No event after the cut-off' is the same as 'the latest event is on or before the cut-off, or there is none', which HAVING tests after grouping. An INNER JOIN would silently drop the accounts that never used the product at all, the riskiest ones.",
+      "topic": "sql:left-join",
+      "difficulty": "Hard",
+      "finding": "The biggest silent account is customer {r0c0} ({r0c1}, {r0c2}) paying {r0c3} a month."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "py-csv-text-amounts",
+  "version": 1,
+  "lang": "python",
+  "dataset": "sales",
+  "title": "Revenue total crashes on the order lines file",
+  "brief": "Finance wants the gross revenue of every order line in `sales_order_items.csv`: quantity times unit price, before discounts, as an exact `Decimal`. The script was written against a hand-typed list of numbers and crashes the first time it reads the real file. Make `gross_revenue(path)` return the exact total.",
+  "broken": "import csv\nfrom decimal import Decimal\n\n\ndef gross_revenue(path=\"sales_order_items.csv\"):\n    total = Decimal(\"0\")\n    with open(path, newline=\"\") as f:\n        for row in csv.DictReader(f):\n            total += row[\"quantity\"] * row[\"unit_price\"]\n    return total\n",
+  "fixed": "import csv\nfrom decimal import Decimal\n\n\ndef gross_revenue(path=\"sales_order_items.csv\"):\n    total = Decimal(\"0\")\n    with open(path, newline=\"\") as f:\n        for row in csv.DictReader(f):\n            total += int(row[\"quantity\"]) * Decimal(row[\"unit_price\"])\n    return total\n",
+  "symptom": "Calling gross_revenue() stops with TypeError: can't multiply sequence by non-int of type 'str'.",
+  "rootCause": "The csv module never converts anything: every cell of every row is a str. `row[\"quantity\"] * row[\"unit_price\"]` is therefore str times str, which Python rejects (str times int would silently repeat the text instead). Numbers read from a CSV file must be converted explicitly: the quantity with int() and the money column with Decimal(), so the cents stay exact. The hand-typed test data used real numbers, which is why the bug only showed up on the file.",
+  "category": "types",
+  "hints": [
+    {
+      "stage": 1,
+      "text": "Print `row` for the first line of the file and look closely at the type of each value, not only at the digits."
+    },
+    {
+      "stage": 2,
+      "text": "csv.DictReader hands you text. Multiplying two pieces of text is not arithmetic, even when the text looks like numbers."
+    },
+    {
+      "stage": 3,
+      "text": "Convert each value to the right numeric type before multiplying: a whole-number type for the quantity, an exact decimal type for the price."
+    }
+  ],
+  "topic": "python:files",
+  "difficulty": "Easy",
+  "check": {
+    "tests": "from decimal import Decimal\nassert isinstance(gross_revenue(), Decimal)\nassert gross_revenue() == Decimal(\"105903.90\")\n",
+    "hidden": "from decimal import Decimal\nwith open(\"_hidden_items.csv\", \"w\", newline=\"\") as f:\n    f.write(\"item_id,order_id,product_id,quantity,unit_price,discount_pct\\n1,1,1,3,0.10,0\\n2,1,2,1,0.20,10\\n3,2,1,10,19.99,0\\n\")\nassert gross_revenue(\"_hidden_items.csv\") == Decimal(\"200.40\")\nwith open(\"_hidden_empty.csv\", \"w\", newline=\"\") as f:\n    f.write(\"item_id,order_id,product_id,quantity,unit_price,discount_pct\\n\")\nassert gross_revenue(\"_hidden_empty.csv\") == Decimal(\"0\")\n",
+    "datasets": [
+      "sales"
+    ]
+  }
+}

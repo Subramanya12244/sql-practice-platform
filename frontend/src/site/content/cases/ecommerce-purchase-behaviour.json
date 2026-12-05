@@ -1,0 +1,156 @@
+{
+  "id": "ecommerce-purchase-behaviour",
+  "version": 1,
+  "dataset": "ecommerce",
+  "title": "Who buys, and how?",
+  "problem": "\"Before we set next half's marketing budget I want to compare purchase behaviour across groups: how each device converts, whether coupon orders are smaller, how much of our revenue comes from repeat buyers, and which acquisition channels bring customers who come back. Cancelled orders do not count as purchases.\" (Growth Lead)",
+  "tables": [
+    "sessions",
+    "orders",
+    "users"
+  ],
+  "objectives": [
+    "Compute a conversion rate with a conditional count.",
+    "Compare two groups defined by a nullable column.",
+    "Classify customers by their number of orders in a CTE.",
+    "Use the right denominator: buyers, not all users."
+  ],
+  "tasks": [
+    {
+      "id": "conversion-by-device",
+      "title": "Conversion by device",
+      "prompt": "Per device: sessions, purchasing sessions (`furthest_step` = 'purchase') and the conversion rate as a percentage with 2 decimals. Return `device`, `sessions`, `purchases` and `conversion_pct`, ordered by `device`.",
+      "reference": "SELECT device,\n       COUNT(*) AS sessions,\n       COUNT(*) FILTER (WHERE furthest_step = 'purchase') AS purchases,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE furthest_step = 'purchase') / COUNT(*), 2) AS conversion_pct\nFROM sessions\nGROUP BY device\nORDER BY device",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "device",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only sessions. Each session records the furthest funnel step it reached."
+        },
+        {
+          "stage": 2,
+          "text": "Group by device; count all sessions and, conditionally, the purchasing ones; divide."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: GROUP BY device; COUNT(*), a conditional count on the purchase step, and 100.0 × one ÷ the other rounded to 2 decimals."
+        }
+      ],
+      "explanation": "COUNT(*) FILTER (WHERE furthest_step = 'purchase') counts purchasing sessions inside each device group. Multiplying by 100.0 before dividing keeps the division numeric; with two integers PostgreSQL would truncate the rate to 0.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Easy",
+      "finding": "Desktop converts at {r0c3}% against {r1c3}% on mobile and {r2c3}% on tablet."
+    },
+    {
+      "id": "coupon-vs-full-price",
+      "title": "Coupon orders versus full-price orders",
+      "prompt": "For orders that were not cancelled, compare orders with a coupon (`coupon_code` present) and without. Return `coupon` ('coupon' or 'no coupon'), `orders`, `avg_total` (2 decimals) and `avg_items` (average `item_count`, 2 decimals), ordered by `coupon`.",
+      "reference": "SELECT CASE WHEN coupon_code IS NULL THEN 'no coupon' ELSE 'coupon' END AS coupon,\n       COUNT(*) AS orders,\n       ROUND(AVG(total), 2) AS avg_total,\n       ROUND(AVG(item_count), 2) AS avg_items\nFROM orders\nWHERE status <> 'cancelled'\nGROUP BY 1\nORDER BY 1",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "coupon",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only orders. An order without a coupon has NULL in coupon_code."
+        },
+        {
+          "stage": 2,
+          "text": "Exclude cancelled orders, label each order by whether coupon_code is NULL, group by the label and average the total and the item count."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: CASE WHEN coupon_code IS NULL THEN … ELSE … END as the group; WHERE on status; COUNT(*), two rounded AVGs; ORDER BY the label."
+        }
+      ],
+      "explanation": "The CASE turns the nullable coupon_code into two labels; IS NULL is the only correct test for a missing value. Cancelled orders are removed first because they are not purchases. The averages show whether discounted orders are smaller or larger baskets.",
+      "topic": "sql:case-conditional",
+      "difficulty": "Medium",
+      "finding": "Coupon orders average {r0c2} ({r0c3} items) against {r1c2} ({r1c3} items) without a coupon."
+    },
+    {
+      "id": "repeat-buyers",
+      "title": "One-time versus repeat buyers",
+      "prompt": "Using orders that were not cancelled, classify each buying user as 'one-time' (exactly one order) or 'repeat' (two or more). Per class: `buyers`, `orders` and `revenue` (sum of `total`). Return `buyer_type`, `buyers`, `orders` and `revenue`, ordered by `buyer_type`.",
+      "reference": "WITH b AS (\n  SELECT user_id, COUNT(*) AS orders, SUM(total) AS revenue\n  FROM orders\n  WHERE status <> 'cancelled'\n  GROUP BY user_id\n)\nSELECT CASE WHEN orders = 1 THEN 'one-time' ELSE 'repeat' END AS buyer_type,\n       COUNT(*) AS buyers,\n       SUM(orders) AS orders,\n       SUM(revenue) AS revenue\nFROM b\nGROUP BY 1\nORDER BY 1",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "buyer_type",
+            "desc": false
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "Only orders. You need two levels: first per user, then per class of user."
+        },
+        {
+          "stage": 2,
+          "text": "Aggregate non-cancelled orders per user (count and revenue) in a CTE, then label each user by their order count and aggregate the labels."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH per_user AS (user, COUNT(*), SUM(total) … GROUP BY user), then CASE on the per-user count as the class, GROUP BY it, COUNT(*) for buyers and SUMs of the per-user columns."
+        }
+      ],
+      "explanation": "The CTE reduces orders to one row per buyer. The outer query then counts buyers (rows of the CTE) and adds up their orders and revenue per class. Classifying orders directly, without the per-user step, cannot tell how many orders a user has placed.",
+      "topic": "sql:cte",
+      "difficulty": "Medium",
+      "finding": "{r1c1} repeat buyers placed {r1c2} orders worth {r1c3}; {r0c1} one-time buyers brought {r0c3}."
+    },
+    {
+      "id": "repeat-rate-by-channel",
+      "title": "Which channels bring customers back?",
+      "prompt": "Per user `acquisition_channel`: the number of buyers (users with at least one non-cancelled order), how many of them are repeat buyers (two or more non-cancelled orders), and the repeat rate as a percentage of buyers (1 decimal). Users who never bought are not buyers. Return `acquisition_channel`, `buyers`, `repeat_buyers` and `repeat_pct`, highest `repeat_pct` first.",
+      "reference": "WITH b AS (\n  SELECT user_id, COUNT(*) AS orders\n  FROM orders\n  WHERE status <> 'cancelled'\n  GROUP BY user_id\n)\nSELECT u.acquisition_channel,\n       COUNT(*) AS buyers,\n       COUNT(*) FILTER (WHERE b.orders >= 2) AS repeat_buyers,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE b.orders >= 2) / COUNT(*), 1) AS repeat_pct\nFROM b\nJOIN users u ON u.user_id = b.user_id\nGROUP BY u.acquisition_channel\nORDER BY repeat_pct DESC, u.acquisition_channel",
+      "compare": {
+        "ordered": true,
+        "orderBy": [
+          {
+            "column": "repeat_pct",
+            "desc": true
+          }
+        ],
+        "columnNames": true
+      },
+      "hints": [
+        {
+          "stage": 1,
+          "text": "orders for purchase counts, users for the acquisition channel. The denominator is buyers, so users without orders must not be counted."
+        },
+        {
+          "stage": 2,
+          "text": "Count non-cancelled orders per user in a CTE, join that to users for the channel, then per channel count buyers and the buyers with two or more orders."
+        },
+        {
+          "stage": 3,
+          "text": "Shape: WITH per_user AS (user, order count … GROUP BY user), JOIN users; GROUP BY channel; COUNT(*), a conditional count on the per-user count ≥ 2, and the percentage; ORDER BY it descending."
+        }
+      ],
+      "explanation": "Starting from the per-buyer CTE and inner-joining users means only users with at least one non-cancelled order are counted, which is the buyer population. Starting from users with a LEFT JOIN would add every non-buyer to the denominator and turn the repeat rate into a share of all sign-ups.",
+      "topic": "sql:cte",
+      "difficulty": "Hard",
+      "finding": "{r0c0} brings back the most buyers ({r0c3}% repeat); {r4c0} the fewest ({r4c3}%)."
+    }
+  ]
+}
