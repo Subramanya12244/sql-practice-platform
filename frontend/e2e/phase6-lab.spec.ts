@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -11,6 +11,8 @@ test.use({ serviceWorkers: "block" });
 const content = (p: string) => JSON.parse(readFileSync(new URL(`../src/site/content/${p}`, import.meta.url), "utf8"));
 const CASE = content("cases/sales-top-products.json") as { id: string; tasks: { id: string; reference: string; explanation: string }[] };
 const DEBUG = content("debug/sql-region-order-count.json") as { id: string; broken: string; fixed: string; rootCause: string };
+// Every Python debugging challenge: pandas and dataset CSVs go through the real Pyodide worker (2026-12-05 import-scan fix).
+const PY_DEBUG_FILES = readdirSync(new URL("../src/site/content/debug/", import.meta.url)).filter((f) => /^py-.*\.json$/.test(f)).sort();
 
 function watch(page: Page) {
   const problems: string[] = [];
@@ -82,6 +84,24 @@ test("SQL debugging: the broken code fails, the fix passes, the root cause appea
   expect(problems).toEqual([]);
 });
 
+for (const file of PY_DEBUG_FILES) {
+  test(`Python debugging in Pyodide: ${file}: the broken code fails without a missing-module error, the fix passes (desktop only)`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "Pyodide and pandas download once; the desktop run covers the Python path");
+    test.setTimeout(300_000);
+    const d = content(`debug/${file}`) as { id: string; broken: string; fixed: string };
+    const problems = watch(page);
+    await page.goto(`/lab/debug/${d.id}`);
+    await expect(page.getByTestId("debug-check")).toBeEnabled({ timeout: 60_000 });
+    await page.getByTestId("debug-check").click();
+    await expect(page.getByTestId("debug-verdict")).toHaveAttribute("data-ok", "false", { timeout: 240_000 });
+    await expect(page.getByTestId("debug-verdict")).not.toContainText(/No module named|could not start|Failed to load/);
+    await setEditor(page, d.broken.slice(0, 20), d.fixed);
+    await page.getByTestId("debug-check").click();
+    await expect(page.getByTestId("debug-verdict")).toHaveAttribute("data-ok", "true", { timeout: 120_000 });
+    expect(problems).toEqual([]);
+  });
+}
+
 test("debug index filters by language", async ({ page }) => {
   const problems = watch(page);
   await page.goto("/lab/debug");
@@ -115,10 +135,8 @@ test("pipeline: the reference SQL transform and query pass all five stages", asy
 
 test("pipeline: the reference Python transform runs in Pyodide and passes all five stages (desktop only)", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Pyodide and pandas download once; the desktop run covers the Python path");
-  // Seen 2026-12-05 against a private build: Transform fails with "ModuleNotFoundError: No module named 'pandas'". The worker finds
-  // packages with loadPackagesFromImports over code + tests + the CSV file text joined; CSV text is not Python (e.g. 2025-04-14 is a
-  // SyntaxError), so no import is found and pandas is never loaded. Owner: runtime / pyodide.worker.ts. Remove fixme once fixed.
-  test.fixme(true, "pandas is not loaded for the pipeline Python transform (see comment)");
+  // Was fixme until 2026-12-05: pyodide.worker.ts scanned code + tests + CSV text joined for imports; CSV text broke the parse and
+  // pandas was never loaded. The worker now scans each Python source separately.
   test.setTimeout(300_000);
   const problems = watch(page);
   await page.goto("/lab/pipeline");
