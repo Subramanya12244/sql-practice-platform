@@ -8,13 +8,14 @@ import { Seo } from "../lib/seo";
 import { setMistakeUnderstood, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { HelpTooltip } from "../help/HelpTooltip";
-import { buildNotebook, filterNotebook, improvement, recurring, type MistakeKind, type MistakeStatus, type NotebookRow } from "../lib/mistakes";
+import { buildNotebook, filterNotebook, improvement, recurring, type MistakeKind, type MistakeStatus, type NotebookRow, visualNoteHref } from "../lib/mistakes";
 
 const STATUS: Record<MistakeStatus, { label: string; tone: "warn" | "success" | "neutral" }> = {
   open: { label: "Still open", tone: "warn" }, solved: { label: "Solved since", tone: "success" }, understood: { label: "Understood", tone: "neutral" },
 };
 
 function Row({ r }: { r: NotebookRow }) {
+  const note = visualNoteHref(r.path);
   return (
     <li data-help="mistake-row" className="rounded border border-surface-border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -31,6 +32,7 @@ function Row({ r }: { r: NotebookRow }) {
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <ButtonLink to={r.path} variant="secondary" size="sm"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> Retry</ButtonLink>
+        {note && <Link to={note} className="rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45">Visual notes</Link>}
         {r.status === "understood"
           ? <button type="button" onClick={() => setMistakeUnderstood(r.ref, false)} className="rounded px-2.5 py-1 text-xs text-ink-muted hover:text-ink">Mark as not understood</button>
           : <button type="button" onClick={() => setMistakeUnderstood(r.ref, true)} className="inline-flex items-center gap-1 rounded border border-surface-border px-2.5 py-1 text-xs font-medium text-ink hover:border-ink/45"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> I understand this now</button>}

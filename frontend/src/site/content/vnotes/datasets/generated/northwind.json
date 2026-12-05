@@ -1,0 +1,2198 @@
+{
+ "id": "northwind",
+ "counts": {
+  "categories": 8,
+  "suppliers": 29,
+  "products": 77,
+  "customers": 91,
+  "employees": 9,
+  "shippers": 3,
+  "orders": 100,
+  "order_details": 250
+ },
+ "samples": {
+  "customers": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "contact_name",
+    "city",
+    "country"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "Maria Anders",
+     "Berlin",
+     "Germany"
+    ],
+    [
+     "ANATR",
+     "Ana Trujillo Emparedados",
+     "Ana Trujillo",
+     "México D.F.",
+     "Mexico"
+    ],
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "Antonio Moreno",
+     "México D.F.",
+     "Mexico"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "Thomas Hardy",
+     "London",
+     "UK"
+    ]
+   ],
+   "total": 91
+  },
+  "orders": {
+   "columns": [
+    "order_id",
+    "customer_id",
+    "employee_id",
+    "order_date",
+    "shipped_date",
+    "ship_via",
+    "freight"
+   ],
+   "rows": [
+    [
+     10248,
+     "ALFKI",
+     1,
+     "1996-01-01",
+     null,
+     1,
+     "129.69"
+    ],
+    [
+     10249,
+     "ANATR",
+     2,
+     "1997-02-02",
+     "1997-02-05",
+     2,
+     "9.88"
+    ],
+    [
+     10250,
+     "ANTON",
+     3,
+     "1998-03-03",
+     "1998-03-06",
+     3,
+     "58.63"
+    ],
+    [
+     10251,
+     "AROUT",
+     4,
+     "1996-04-04",
+     "1996-04-07",
+     1,
+     "48.53"
+    ]
+   ],
+   "total": 100
+  },
+  "order_details": {
+   "columns": [
+    "order_id",
+    "product_id",
+    "unit_price",
+    "quantity",
+    "discount"
+   ],
+   "rows": [
+    [
+     10248,
+     8,
+     "40.00",
+     9,
+     0.1
+    ],
+    [
+     10249,
+     16,
+     "17.45",
+     11,
+     0
+    ],
+    [
+     10249,
+     29,
+     "97.00",
+     10,
+     0.15
+    ],
+    [
+     10250,
+     10,
+     "31.00",
+     11,
+     0
+    ],
+    [
+     10250,
+     24,
+     "4.50",
+     13,
+     0.05
+    ]
+   ],
+   "total": 250
+  },
+  "products": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "supplier_id",
+    "category_id",
+    "unit_price",
+    "discontinued"
+   ],
+   "rows": [
+    [
+     1,
+     "Chai",
+     1,
+     1,
+     "18.00",
+     false
+    ],
+    [
+     2,
+     "Chang",
+     2,
+     1,
+     "19.00",
+     false
+    ],
+    [
+     3,
+     "Aniseed Syrup",
+     3,
+     2,
+     "10.00",
+     false
+    ],
+    [
+     4,
+     "Chef Anton's Cajun Seasoning",
+     4,
+     2,
+     "22.00",
+     false
+    ],
+    [
+     5,
+     "Chef Anton's Gumbo Mix",
+     5,
+     2,
+     "21.35",
+     true
+    ]
+   ],
+   "total": 77
+  },
+  "categories": {
+   "columns": [
+    "category_id",
+    "category_name",
+    "description"
+   ],
+   "rows": [
+    [
+     1,
+     "Beverages",
+     "Soft drinks, coffees, teas, beers, and ales"
+    ],
+    [
+     2,
+     "Condiments",
+     "Sweet and savory sauces, relishes, spreads, and seasonings"
+    ],
+    [
+     3,
+     "Confections",
+     "Desserts, candies, and sweet breads"
+    ]
+   ],
+   "total": 8
+  },
+  "suppliers": {
+   "columns": [
+    "supplier_id",
+    "company_name",
+    "country"
+   ],
+   "rows": [
+    [
+     1,
+     "Exotic Liquids",
+     "UK"
+    ],
+    [
+     2,
+     "New Orleans Cajun Delights",
+     "USA"
+    ],
+    [
+     3,
+     "Grandma Kelly's Homestead",
+     "USA"
+    ]
+   ],
+   "total": 29
+  },
+  "employees": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "title",
+    "reports_to"
+   ],
+   "rows": [
+    [
+     1,
+     "Nancy",
+     "Davolio",
+     "Sales Representative",
+     2
+    ],
+    [
+     2,
+     "Andrew",
+     "Fuller",
+     "Vice President, Sales",
+     null
+    ],
+    [
+     3,
+     "Janet",
+     "Leverling",
+     "Sales Representative",
+     2
+    ],
+    [
+     4,
+     "Margaret",
+     "Peacock",
+     "Sales Representative",
+     2
+    ],
+    [
+     5,
+     "Steven",
+     "Buchanan",
+     "Sales Manager",
+     2
+    ]
+   ],
+   "total": 9
+  },
+  "shippers": {
+   "columns": [
+    "shipper_id",
+    "company_name",
+    "phone"
+   ],
+   "rows": [
+    [
+     1,
+     "Speedy Express",
+     "(503) 555-9831"
+    ],
+    [
+     2,
+     "United Package",
+     "(503) 555-3199"
+    ],
+    [
+     3,
+     "Federal Shipping",
+     "(503) 555-9931"
+    ]
+   ],
+   "total": 3
+  }
+ },
+ "queries": {
+  "category-revenue": {
+   "columns": [
+    "category_name",
+    "orders",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     31,
+     "29335.52"
+    ],
+    [
+     "Confections",
+     42,
+     "20511.84"
+    ],
+    [
+     "Meat/Poultry",
+     18,
+     "18705.28"
+    ],
+    [
+     "Dairy Products",
+     35,
+     "18329.78"
+    ],
+    [
+     "Seafood",
+     36,
+     "16579.17"
+    ],
+    [
+     "Condiments",
+     30,
+     "15176.76"
+    ],
+    [
+     "Produce",
+     14,
+     "11841.02"
+    ],
+    [
+     "Grains/Cereals",
+     20,
+     "7840.42"
+    ]
+   ],
+   "total": 8
+  },
+  "top-customers": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "orders",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     2,
+     "12905.32"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     1,
+     "9578.85"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     2,
+     "8095.04"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     2,
+     "4703.69"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     3,
+     "4509.46"
+    ]
+   ],
+   "total": 89
+  },
+  "above-average-customers": {
+   "columns": [
+    "customer_id",
+    "revenue",
+    "avg_revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "12905.32",
+     "1554.16"
+    ],
+    [
+     "GOURL",
+     "9578.85",
+     "1554.16"
+    ],
+    [
+     "BOLID",
+     "8095.04",
+     "1554.16"
+    ],
+    [
+     "ALFKI",
+     "4703.69",
+     "1554.16"
+    ],
+    [
+     "BONAP",
+     "4509.46",
+     "1554.16"
+    ]
+   ],
+   "total": 30
+  },
+  "best-product-per-category": {
+   "columns": [
+    "category_name",
+    "product_name",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "Côte de Blaye",
+     "17509.57"
+    ],
+    [
+     "Meat/Poultry",
+     "Thüringer Rostbratwurst",
+     "17437.79"
+    ],
+    [
+     "Confections",
+     "Sir Rodney's Marmalade",
+     "5576.85"
+    ],
+    [
+     "Produce",
+     "Rössle Sauerkraut",
+     "5497.08"
+    ],
+    [
+     "Dairy Products",
+     "Mascarpone Fabioli",
+     "4185.60"
+    ],
+    [
+     "Condiments",
+     "Northwoods Cranberry Sauce",
+     "3148.00"
+    ],
+    [
+     "Seafood",
+     "Gravad lax",
+     "3125.20"
+    ],
+    [
+     "Grains/Cereals",
+     "Gnocchi di nonna Alice",
+     "2559.30"
+    ]
+   ],
+   "total": 8
+  },
+  "employee-managers": {
+   "columns": [
+    "employee_id",
+    "employee",
+    "title",
+    "manager"
+   ],
+   "rows": [
+    [
+     1,
+     "Nancy Davolio",
+     "Sales Representative",
+     "Andrew Fuller"
+    ],
+    [
+     2,
+     "Andrew Fuller",
+     "Vice President, Sales",
+     null
+    ],
+    [
+     3,
+     "Janet Leverling",
+     "Sales Representative",
+     "Andrew Fuller"
+    ],
+    [
+     4,
+     "Margaret Peacock",
+     "Sales Representative",
+     "Andrew Fuller"
+    ],
+    [
+     5,
+     "Steven Buchanan",
+     "Sales Manager",
+     "Andrew Fuller"
+    ],
+    [
+     6,
+     "Michael Suyama",
+     "Sales Representative",
+     "Steven Buchanan"
+    ],
+    [
+     7,
+     "Robert King",
+     "Sales Representative",
+     "Steven Buchanan"
+    ],
+    [
+     8,
+     "Laura Callahan",
+     "Inside Sales Coordinator",
+     "Andrew Fuller"
+    ],
+    [
+     9,
+     "Anne Dodsworth",
+     "Sales Representative",
+     "Steven Buchanan"
+    ]
+   ],
+   "total": 9
+  }
+ },
+ "questionsByTable": {
+  "categories": [
+   {
+    "slug": "q02-category-revenue",
+    "title": "Category Revenue",
+    "number": 2
+   },
+   {
+    "slug": "q09-top-categories-by-number-of-orders",
+    "title": "Top Categories by Number of Orders",
+    "number": 9
+   },
+   {
+    "slug": "q14-highest-revenue-product-per-category",
+    "title": "Highest Revenue Product per Category",
+    "number": 14
+   },
+   {
+    "slug": "q24-highest-revenue-product-per-category-cte-window-function",
+    "title": "Highest Revenue Product per Category (CTE + Window Function)",
+    "number": 24
+   },
+   {
+    "slug": "q35-categories-and-number-of-products",
+    "title": "Categories and Number of Products",
+    "number": 35
+   },
+   {
+    "slug": "q39-categories-and-total-revenue",
+    "title": "Categories and Total Revenue",
+    "number": 39
+   },
+   {
+    "slug": "q47-categories-and-products",
+    "title": "Categories and Products",
+    "number": 47
+   },
+   {
+    "slug": "q52-products-and-categories-full-outer-join",
+    "title": "Products and Categories (FULL OUTER JOIN)",
+    "number": 52
+   },
+   {
+    "slug": "q69-products-in-the-same-category",
+    "title": "Products in the Same Category",
+    "number": 69
+   },
+   {
+    "slug": "q71-employee-category-combinations",
+    "title": "Employee–Category Combinations",
+    "number": 71
+   },
+   {
+    "slug": "q73-supplier-category-combinations",
+    "title": "Supplier–Category Combinations",
+    "number": 73
+   },
+   {
+    "slug": "q76-customer-category-combinations",
+    "title": "Customer–Category Combinations",
+    "number": 76
+   },
+   {
+    "slug": "q80-product-and-category-name-list",
+    "title": "Product and Category Name List",
+    "number": 80
+   },
+   {
+    "slug": "q148-rank-vs-dense-rank-product-prices",
+    "title": "Rank Vs Dense Rank Product Prices",
+    "number": 148
+   },
+   {
+    "slug": "q149-top-3-products-by-revenue-per-category",
+    "title": "Top 3 Products By Revenue Per Category",
+    "number": 149
+   },
+   {
+    "slug": "q174-product-list-per-category-with-string-agg",
+    "title": "Product List Per Category With String Agg",
+    "number": 174
+   },
+   {
+    "slug": "q175-parse-category-description-keywords",
+    "title": "Parse Category Description Keywords",
+    "number": 175
+   },
+   {
+    "slug": "q180-pivot-category-revenue-by-year",
+    "title": "Pivot Category Revenue By Year",
+    "number": 180
+   },
+   {
+    "slug": "q186-update-prices-using-a-join-with-from",
+    "title": "Update Prices Using A Join With FROM",
+    "number": 186
+   },
+   {
+    "slug": "q192-categories-with-a-wide-price-spread",
+    "title": "Categories With A Wide Price Spread",
+    "number": 192
+   },
+   {
+    "slug": "q202-second-highest-price-per-category-without-window-functions",
+    "title": "Second Highest Price Per Category Without Window Functions",
+    "number": 202
+   }
+  ],
+  "customers": [
+   {
+    "slug": "q03-top-10-customers-by-revenue",
+    "title": "Top 10 Customers by Revenue",
+    "number": 3
+   },
+   {
+    "slug": "q05-top-5-customers-by-number-of-orders",
+    "title": "Top 5 Customers by Number of Orders",
+    "number": 5
+   },
+   {
+    "slug": "q06-customers-above-average-revenue",
+    "title": "Customers Above Average Revenue",
+    "number": 6
+   },
+   {
+    "slug": "q08-customers-above-average-order-count",
+    "title": "Customers Above Average Order Count",
+    "number": 8
+   },
+   {
+    "slug": "q10-customers-purchasing-from-most-categories",
+    "title": "Customers Purchasing from Most Categories",
+    "number": 10
+   },
+   {
+    "slug": "q15-customers-above-average-orders-correlated-subquery",
+    "title": "Customers Above Average Orders (Correlated Subquery)",
+    "number": 15
+   },
+   {
+    "slug": "q16-customers-above-average-revenue-correlated-subquery",
+    "title": "Customers Above Average Revenue (Correlated Subquery)",
+    "number": 16
+   },
+   {
+    "slug": "q19-customers-above-average-revenue-using-cte",
+    "title": "Customers Above Average Revenue Using CTE",
+    "number": 19
+   },
+   {
+    "slug": "q20-top-5-customers-by-revenue-using-cte",
+    "title": "Top 5 Customers by Revenue Using CTE",
+    "number": 20
+   },
+   {
+    "slug": "q23-best-customer-per-employee",
+    "title": "Best Customer per Employee",
+    "number": 23
+   },
+   {
+    "slug": "q25-customers-and-order-count",
+    "title": "Customers and Order Count",
+    "number": 25
+   },
+   {
+    "slug": "q26-customers-and-latest-order-date",
+    "title": "Customers and Latest Order Date",
+    "number": 26
+   },
+   {
+    "slug": "q28-customers-with-no-orders",
+    "title": "Customers with No Orders",
+    "number": 28
+   },
+   {
+    "slug": "q31-customers-and-total-revenue",
+    "title": "Customers and Total Revenue",
+    "number": 31
+   },
+   {
+    "slug": "q32-customers-and-distinct-products-purchased",
+    "title": "Customers and Distinct Products Purchased",
+    "number": 32
+   },
+   {
+    "slug": "q33-customers-and-total-orders-shipped",
+    "title": "Customers and Total Orders Shipped",
+    "number": 33
+   },
+   {
+    "slug": "q40-customers-and-average-order-value",
+    "title": "Customers and Average Order Value",
+    "number": 40
+   },
+   {
+    "slug": "q41-customers-and-orders",
+    "title": "Customers and Orders",
+    "number": 41
+   },
+   {
+    "slug": "q45-customers-and-total-revenue-right-join",
+    "title": "Customers and Total Revenue (RIGHT JOIN)",
+    "number": 45
+   },
+   {
+    "slug": "q49-customers-and-average-order-value-right-join",
+    "title": "Customers and Average Order Value (RIGHT JOIN)",
+    "number": 49
+   },
+   {
+    "slug": "q50-top-customer-s-by-revenue-tie-safe-interview-level",
+    "title": "Top Customer(s) by Revenue — Tie-Safe (Interview Level)",
+    "number": 50
+   },
+   {
+    "slug": "q51-customers-and-orders-full-outer-join",
+    "title": "Customers and Orders (FULL OUTER JOIN)",
+    "number": 51
+   },
+   {
+    "slug": "q55-customers-and-total-orders-full-outer-join",
+    "title": "Customers and Total Orders (FULL OUTER JOIN)",
+    "number": 55
+   },
+   {
+    "slug": "q58-customer-revenue-comparison-advanced",
+    "title": "Customer Revenue Comparison (Advanced)",
+    "number": 58
+   },
+   {
+    "slug": "q66-customers-from-the-same-country",
+    "title": "Customers from the Same Country",
+    "number": 66
+   },
+   {
+    "slug": "q67-customers-from-the-same-city",
+    "title": "Customers from the Same City",
+    "number": 67
+   },
+   {
+    "slug": "q70-customers-sharing-the-same-postal-code",
+    "title": "Customers Sharing the Same Postal Code",
+    "number": 70
+   },
+   {
+    "slug": "q74-customer-supplier-combinations",
+    "title": "Customer–Supplier Combinations",
+    "number": 74
+   },
+   {
+    "slug": "q76-customer-category-combinations",
+    "title": "Customer–Category Combinations",
+    "number": 76
+   },
+   {
+    "slug": "q79-customer-and-supplier-contact-directory",
+    "title": "Customer and Supplier Contact Directory",
+    "number": 79
+   },
+   {
+    "slug": "q81-company-name-directory",
+    "title": "Company Name Directory",
+    "number": 81
+   },
+   {
+    "slug": "q82-contact-directory-with-type-label",
+    "title": "Contact Directory with Type Label",
+    "number": 82
+   },
+   {
+    "slug": "q83-master-contact-directory",
+    "title": "Master Contact Directory",
+    "number": 83
+   },
+   {
+    "slug": "q84-master-company-directory",
+    "title": "Master Company Directory",
+    "number": 84
+   },
+   {
+    "slug": "q85-master-location-directory",
+    "title": "Master Location Directory",
+    "number": 85
+   },
+   {
+    "slug": "q86-entity-record-count-summary",
+    "title": "Entity Record Count Summary",
+    "number": 86
+   },
+   {
+    "slug": "q92-countries-with-more-customers-than-employees-and-suppliers",
+    "title": "Countries with More Customers Than Employees and Suppliers",
+    "number": 92
+   },
+   {
+    "slug": "q93-countries-with-balanced-business-entities",
+    "title": "Countries with Balanced Business Entities",
+    "number": 93
+   },
+   {
+    "slug": "q96-countries-with-the-highest-customer-count-above-the-overall-average",
+    "title": "Countries with the Highest Customer Count Above the Overall Average",
+    "number": 96
+   },
+   {
+    "slug": "q97-countries-with-more-customers-than-their-entity-average",
+    "title": "Countries with More Customers Than Their Entity Average",
+    "number": 97
+   },
+   {
+    "slug": "q147-latest-order-per-customer",
+    "title": "Latest Order Per Customer",
+    "number": 147
+   },
+   {
+    "slug": "q154-customer-share-of-total-revenue",
+    "title": "Customer Share Of Total Revenue",
+    "number": 154
+   },
+   {
+    "slug": "q155-customer-revenue-quartiles",
+    "title": "Customer Revenue Quartiles",
+    "number": 155
+   },
+   {
+    "slug": "q156-first-and-latest-product-per-customer",
+    "title": "First And Latest Product Per Customer",
+    "number": 156
+   },
+   {
+    "slug": "q167-customers-inactive-in-last-six-months",
+    "title": "Customers Inactive In Last Six Months",
+    "number": 167
+   },
+   {
+    "slug": "q170-customers-matching-name-patterns",
+    "title": "Customers Matching Name Patterns",
+    "number": 170
+   },
+   {
+    "slug": "q172-split-contact-name-into-first-and-last",
+    "title": "Split Contact Name Into First And Last",
+    "number": 172
+   },
+   {
+    "slug": "q173-normalize-postal-codes-with-replace",
+    "title": "Normalize Postal Codes With Replace",
+    "number": 173
+   },
+   {
+    "slug": "q176-customer-cities-per-country-with-distinct-string-agg",
+    "title": "Customer Cities Per Country With Distinct String Agg",
+    "number": 176
+   },
+   {
+    "slug": "q181-custom-country-sort-order-with-case",
+    "title": "Custom Country Sort Order With CASE",
+    "number": 181
+   },
+   {
+    "slug": "q182-average-order-value-with-nullif-and-coalesce",
+    "title": "Average Order Value With NULLIF And COALESCE",
+    "number": 182
+   },
+   {
+    "slug": "q183-customer-value-segment-summary",
+    "title": "Customer Value Segment Summary",
+    "number": 183
+   },
+   {
+    "slug": "q188-upsert-customers-with-on-conflict",
+    "title": "Upsert Customers With On Conflict",
+    "number": 188
+   },
+   {
+    "slug": "q193-countries-with-repeat-customers",
+    "title": "Countries With Repeat Customers",
+    "number": 193
+   },
+   {
+    "slug": "q194-customers-whose-every-order-shipped-on-time",
+    "title": "Customers Whose Every Order Shipped On Time",
+    "number": 194
+   },
+   {
+    "slug": "q201-each-customer-s-favourite-product-with-lateral",
+    "title": "Each Customer's Favourite Product With LATERAL",
+    "number": 201
+   }
+  ],
+  "employees": [
+   {
+    "slug": "q04-top-5-employees-by-revenue",
+    "title": "Top 5 Employees by Revenue",
+    "number": 4
+   },
+   {
+    "slug": "q07-employees-above-average-revenue",
+    "title": "Employees Above Average Revenue",
+    "number": 7
+   },
+   {
+    "slug": "q12-employees-by-unique-customers-served",
+    "title": "Employees by Unique Customers Served",
+    "number": 12
+   },
+   {
+    "slug": "q17-employees-above-average-revenue-correlated-subquery",
+    "title": "Employees Above Average Revenue (Correlated Subquery)",
+    "number": 17
+   },
+   {
+    "slug": "q21-employees-above-average-revenue-using-multiple-ctes",
+    "title": "Employees Above Average Revenue Using Multiple CTEs",
+    "number": 21
+   },
+   {
+    "slug": "q22-top-employee-by-revenue-using-3-ctes",
+    "title": "Top Employee by Revenue Using 3 CTEs",
+    "number": 22
+   },
+   {
+    "slug": "q23-best-customer-per-employee",
+    "title": "Best Customer per Employee",
+    "number": 23
+   },
+   {
+    "slug": "q34-employees-and-customers-served",
+    "title": "Employees and Customers Served",
+    "number": 34
+   },
+   {
+    "slug": "q37-employees-and-total-revenue-generated",
+    "title": "Employees and Total Revenue Generated",
+    "number": 37
+   },
+   {
+    "slug": "q43-employees-and-orders",
+    "title": "Employees and Orders",
+    "number": 43
+   },
+   {
+    "slug": "q46-employees-and-total-orders",
+    "title": "Employees and Total Orders",
+    "number": 46
+   },
+   {
+    "slug": "q53-employees-and-orders-full-outer-join",
+    "title": "Employees and Orders (FULL OUTER JOIN)",
+    "number": 53
+   },
+   {
+    "slug": "q57-employees-and-total-revenue",
+    "title": "Employees and Total Revenue",
+    "number": 57
+   },
+   {
+    "slug": "q61-employees-without-a-manager",
+    "title": "Employees Without a Manager",
+    "number": 61
+   },
+   {
+    "slug": "q62-employees-who-are-managers",
+    "title": "Employees Who Are Managers",
+    "number": 62
+   },
+   {
+    "slug": "q63-employees-reporting-to-the-same-manager",
+    "title": "Employees Reporting to the Same Manager",
+    "number": 63
+   },
+   {
+    "slug": "q64-employees-having-the-same-job-title",
+    "title": "Employees Having the Same Job Title",
+    "number": 64
+   },
+   {
+    "slug": "q65-employees-hired-in-the-same-year",
+    "title": "Employees Hired in the Same Year",
+    "number": 65
+   },
+   {
+    "slug": "q71-employee-category-combinations",
+    "title": "Employee–Category Combinations",
+    "number": 71
+   },
+   {
+    "slug": "q75-employee-shipper-combinations",
+    "title": "Employee–Shipper Combinations",
+    "number": 75
+   },
+   {
+    "slug": "q77-product-employee-combinations",
+    "title": "Product–Employee Combinations",
+    "number": 77
+   },
+   {
+    "slug": "q82-contact-directory-with-type-label",
+    "title": "Contact Directory with Type Label",
+    "number": 82
+   },
+   {
+    "slug": "q83-master-contact-directory",
+    "title": "Master Contact Directory",
+    "number": 83
+   },
+   {
+    "slug": "q85-master-location-directory",
+    "title": "Master Location Directory",
+    "number": 85
+   },
+   {
+    "slug": "q86-entity-record-count-summary",
+    "title": "Entity Record Count Summary",
+    "number": 86
+   },
+   {
+    "slug": "q92-countries-with-more-customers-than-employees-and-suppliers",
+    "title": "Countries with More Customers Than Employees and Suppliers",
+    "number": 92
+   },
+   {
+    "slug": "q93-countries-with-balanced-business-entities",
+    "title": "Countries with Balanced Business Entities",
+    "number": 93
+   },
+   {
+    "slug": "q97-countries-with-more-customers-than-their-entity-average",
+    "title": "Countries with More Customers Than Their Entity Average",
+    "number": 97
+   },
+   {
+    "slug": "q157-employee-revenue-percentile-rank",
+    "title": "Employee Revenue Percentile Rank",
+    "number": 157
+   },
+   {
+    "slug": "q158-average-gap-between-employee-orders",
+    "title": "Average Gap Between Employee Orders",
+    "number": 158
+   },
+   {
+    "slug": "q164-employee-age-at-hire-and-tenure",
+    "title": "Employee Age At Hire And Tenure",
+    "number": 164
+   },
+   {
+    "slug": "q169-employee-full-name-and-initials",
+    "title": "Employee Full Name And Initials",
+    "number": 169
+   },
+   {
+    "slug": "q179-employee-shipping-status-counts",
+    "title": "Employee Shipping Status Counts",
+    "number": 179
+   },
+   {
+    "slug": "q197-employee-reporting-chain-with-a-recursive-cte",
+    "title": "Employee Reporting Chain With A Recursive CTE",
+    "number": 197
+   },
+   {
+    "slug": "q205-median-and-90th-percentile-order-value-per-employee",
+    "title": "Median And 90th Percentile Order Value Per Employee",
+    "number": 205
+   }
+  ],
+  "order_details": [
+   {
+    "slug": "q01-product-revenue",
+    "title": "Product Revenue",
+    "number": 1
+   },
+   {
+    "slug": "q02-category-revenue",
+    "title": "Category Revenue",
+    "number": 2
+   },
+   {
+    "slug": "q03-top-10-customers-by-revenue",
+    "title": "Top 10 Customers by Revenue",
+    "number": 3
+   },
+   {
+    "slug": "q04-top-5-employees-by-revenue",
+    "title": "Top 5 Employees by Revenue",
+    "number": 4
+   },
+   {
+    "slug": "q06-customers-above-average-revenue",
+    "title": "Customers Above Average Revenue",
+    "number": 6
+   },
+   {
+    "slug": "q07-employees-above-average-revenue",
+    "title": "Employees Above Average Revenue",
+    "number": 7
+   },
+   {
+    "slug": "q09-top-categories-by-number-of-orders",
+    "title": "Top Categories by Number of Orders",
+    "number": 9
+   },
+   {
+    "slug": "q10-customers-purchasing-from-most-categories",
+    "title": "Customers Purchasing from Most Categories",
+    "number": 10
+   },
+   {
+    "slug": "q11-revenue-by-shipper",
+    "title": "Revenue by Shipper",
+    "number": 11
+   },
+   {
+    "slug": "q13-products-sold-above-category-average-quantity",
+    "title": "Products Sold Above Category Average Quantity",
+    "number": 13
+   },
+   {
+    "slug": "q14-highest-revenue-product-per-category",
+    "title": "Highest Revenue Product per Category",
+    "number": 14
+   },
+   {
+    "slug": "q16-customers-above-average-revenue-correlated-subquery",
+    "title": "Customers Above Average Revenue (Correlated Subquery)",
+    "number": 16
+   },
+   {
+    "slug": "q17-employees-above-average-revenue-correlated-subquery",
+    "title": "Employees Above Average Revenue (Correlated Subquery)",
+    "number": 17
+   },
+   {
+    "slug": "q18-customer-revenue-above-employee-average",
+    "title": "Customer Revenue Above Employee Average",
+    "number": 18
+   },
+   {
+    "slug": "q19-customers-above-average-revenue-using-cte",
+    "title": "Customers Above Average Revenue Using CTE",
+    "number": 19
+   },
+   {
+    "slug": "q20-top-5-customers-by-revenue-using-cte",
+    "title": "Top 5 Customers by Revenue Using CTE",
+    "number": 20
+   },
+   {
+    "slug": "q21-employees-above-average-revenue-using-multiple-ctes",
+    "title": "Employees Above Average Revenue Using Multiple CTEs",
+    "number": 21
+   },
+   {
+    "slug": "q22-top-employee-by-revenue-using-3-ctes",
+    "title": "Top Employee by Revenue Using 3 CTEs",
+    "number": 22
+   },
+   {
+    "slug": "q23-best-customer-per-employee",
+    "title": "Best Customer per Employee",
+    "number": 23
+   },
+   {
+    "slug": "q24-highest-revenue-product-per-category-cte-window-function",
+    "title": "Highest Revenue Product per Category (CTE + Window Function)",
+    "number": 24
+   },
+   {
+    "slug": "q27-products-and-total-quantity-sold",
+    "title": "Products and Total Quantity Sold",
+    "number": 27
+   },
+   {
+    "slug": "q29-products-never-ordered",
+    "title": "Products Never Ordered",
+    "number": 29
+   },
+   {
+    "slug": "q30-products-never-ordered-join-key-filter",
+    "title": "Products Never Ordered (Join-Key Filter)",
+    "number": 30
+   },
+   {
+    "slug": "q31-customers-and-total-revenue",
+    "title": "Customers and Total Revenue",
+    "number": 31
+   },
+   {
+    "slug": "q32-customers-and-distinct-products-purchased",
+    "title": "Customers and Distinct Products Purchased",
+    "number": 32
+   },
+   {
+    "slug": "q37-employees-and-total-revenue-generated",
+    "title": "Employees and Total Revenue Generated",
+    "number": 37
+   },
+   {
+    "slug": "q39-categories-and-total-revenue",
+    "title": "Categories and Total Revenue",
+    "number": 39
+   },
+   {
+    "slug": "q40-customers-and-average-order-value",
+    "title": "Customers and Average Order Value",
+    "number": 40
+   },
+   {
+    "slug": "q44-products-and-total-quantity-sold-right-join",
+    "title": "Products and Total Quantity Sold (RIGHT JOIN)",
+    "number": 44
+   },
+   {
+    "slug": "q45-customers-and-total-revenue-right-join",
+    "title": "Customers and Total Revenue (RIGHT JOIN)",
+    "number": 45
+   },
+   {
+    "slug": "q48-suppliers-and-total-revenue",
+    "title": "Suppliers and Total Revenue",
+    "number": 48
+   },
+   {
+    "slug": "q49-customers-and-average-order-value-right-join",
+    "title": "Customers and Average Order Value (RIGHT JOIN)",
+    "number": 49
+   },
+   {
+    "slug": "q50-top-customer-s-by-revenue-tie-safe-interview-level",
+    "title": "Top Customer(s) by Revenue — Tie-Safe (Interview Level)",
+    "number": 50
+   },
+   {
+    "slug": "q56-products-and-total-revenue-full-outer-join",
+    "title": "Products and Total Revenue (FULL OUTER JOIN)",
+    "number": 56
+   },
+   {
+    "slug": "q57-employees-and-total-revenue",
+    "title": "Employees and Total Revenue",
+    "number": 57
+   },
+   {
+    "slug": "q58-customer-revenue-comparison-advanced",
+    "title": "Customer Revenue Comparison (Advanced)",
+    "number": 58
+   },
+   {
+    "slug": "q149-top-3-products-by-revenue-per-category",
+    "title": "Top 3 Products By Revenue Per Category",
+    "number": 149
+   },
+   {
+    "slug": "q150-running-total-of-monthly-revenue",
+    "title": "Running Total Of Monthly Revenue",
+    "number": 150
+   },
+   {
+    "slug": "q151-three-month-moving-average-revenue",
+    "title": "Three Month Moving Average Revenue",
+    "number": 151
+   },
+   {
+    "slug": "q152-month-over-month-revenue-change",
+    "title": "Month Over Month Revenue Change",
+    "number": 152
+   },
+   {
+    "slug": "q154-customer-share-of-total-revenue",
+    "title": "Customer Share Of Total Revenue",
+    "number": 154
+   },
+   {
+    "slug": "q155-customer-revenue-quartiles",
+    "title": "Customer Revenue Quartiles",
+    "number": 155
+   },
+   {
+    "slug": "q156-first-and-latest-product-per-customer",
+    "title": "First And Latest Product Per Customer",
+    "number": 156
+   },
+   {
+    "slug": "q157-employee-revenue-percentile-rank",
+    "title": "Employee Revenue Percentile Rank",
+    "number": 157
+   },
+   {
+    "slug": "q160-revenue-by-quarter",
+    "title": "Revenue By Quarter",
+    "number": 160
+   },
+   {
+    "slug": "q165-orders-by-day-of-week",
+    "title": "Orders By Day Of Week",
+    "number": 165
+   },
+   {
+    "slug": "q166-year-over-year-revenue-growth",
+    "title": "Year Over Year Revenue Growth",
+    "number": 166
+   },
+   {
+    "slug": "q180-pivot-category-revenue-by-year",
+    "title": "Pivot Category Revenue By Year",
+    "number": 180
+   },
+   {
+    "slug": "q182-average-order-value-with-nullif-and-coalesce",
+    "title": "Average Order Value With NULLIF And COALESCE",
+    "number": 182
+   },
+   {
+    "slug": "q183-customer-value-segment-summary",
+    "title": "Customer Value Segment Summary",
+    "number": 183
+   },
+   {
+    "slug": "q187-delete-small-order-lines-with-returning",
+    "title": "Delete Small Order Lines With Returning",
+    "number": 187
+   },
+   {
+    "slug": "q189-create-order-and-lines-with-chained-cte-inserts",
+    "title": "Create Order And Lines With Chained CTE Inserts",
+    "number": 189
+   },
+   {
+    "slug": "q190-create-customer-revenue-summary-table-as-select",
+    "title": "Create Customer Revenue Summary Table As Select",
+    "number": 190
+   },
+   {
+    "slug": "q196-revenue-by-discount-tier",
+    "title": "Revenue By Discount Tier",
+    "number": 196
+   },
+   {
+    "slug": "q198-selling-periods-from-order-dates-gaps-and-islands",
+    "title": "Selling Periods From Order Dates (Gaps And Islands)",
+    "number": 198
+   },
+   {
+    "slug": "q199-customers-making-up-80-of-revenue-pareto",
+    "title": "Customers Making Up 80% Of Revenue (Pareto)",
+    "number": 199
+   },
+   {
+    "slug": "q201-each-customer-s-favourite-product-with-lateral",
+    "title": "Each Customer's Favourite Product With LATERAL",
+    "number": 201
+   },
+   {
+    "slug": "q204-products-shipped-to-germany-and-the-usa-but-not-france",
+    "title": "Products Shipped To Germany And The USA But Not France",
+    "number": 204
+   },
+   {
+    "slug": "q205-median-and-90th-percentile-order-value-per-employee",
+    "title": "Median And 90th Percentile Order Value Per Employee",
+    "number": 205
+   },
+   {
+    "slug": "q206-product-pairs-frequently-bought-together",
+    "title": "Product Pairs Frequently Bought Together",
+    "number": 206
+   },
+   {
+    "slug": "q207-suppliers-with-no-orders-since-june-1998-not-exists-vs-not-in",
+    "title": "Suppliers With No Orders Since June 1998 (NOT EXISTS vs NOT IN)",
+    "number": 207
+   },
+   {
+    "slug": "q208-weekly-revenue-for-q1-1997-with-a-sargable-filter",
+    "title": "Weekly Revenue For Q1 1997 With A Sargable Filter",
+    "number": 208
+   }
+  ],
+  "orders": [
+   {
+    "slug": "q03-top-10-customers-by-revenue",
+    "title": "Top 10 Customers by Revenue",
+    "number": 3
+   },
+   {
+    "slug": "q04-top-5-employees-by-revenue",
+    "title": "Top 5 Employees by Revenue",
+    "number": 4
+   },
+   {
+    "slug": "q05-top-5-customers-by-number-of-orders",
+    "title": "Top 5 Customers by Number of Orders",
+    "number": 5
+   },
+   {
+    "slug": "q06-customers-above-average-revenue",
+    "title": "Customers Above Average Revenue",
+    "number": 6
+   },
+   {
+    "slug": "q07-employees-above-average-revenue",
+    "title": "Employees Above Average Revenue",
+    "number": 7
+   },
+   {
+    "slug": "q08-customers-above-average-order-count",
+    "title": "Customers Above Average Order Count",
+    "number": 8
+   },
+   {
+    "slug": "q09-top-categories-by-number-of-orders",
+    "title": "Top Categories by Number of Orders",
+    "number": 9
+   },
+   {
+    "slug": "q10-customers-purchasing-from-most-categories",
+    "title": "Customers Purchasing from Most Categories",
+    "number": 10
+   },
+   {
+    "slug": "q11-revenue-by-shipper",
+    "title": "Revenue by Shipper",
+    "number": 11
+   },
+   {
+    "slug": "q12-employees-by-unique-customers-served",
+    "title": "Employees by Unique Customers Served",
+    "number": 12
+   },
+   {
+    "slug": "q15-customers-above-average-orders-correlated-subquery",
+    "title": "Customers Above Average Orders (Correlated Subquery)",
+    "number": 15
+   },
+   {
+    "slug": "q16-customers-above-average-revenue-correlated-subquery",
+    "title": "Customers Above Average Revenue (Correlated Subquery)",
+    "number": 16
+   },
+   {
+    "slug": "q17-employees-above-average-revenue-correlated-subquery",
+    "title": "Employees Above Average Revenue (Correlated Subquery)",
+    "number": 17
+   },
+   {
+    "slug": "q18-customer-revenue-above-employee-average",
+    "title": "Customer Revenue Above Employee Average",
+    "number": 18
+   },
+   {
+    "slug": "q19-customers-above-average-revenue-using-cte",
+    "title": "Customers Above Average Revenue Using CTE",
+    "number": 19
+   },
+   {
+    "slug": "q20-top-5-customers-by-revenue-using-cte",
+    "title": "Top 5 Customers by Revenue Using CTE",
+    "number": 20
+   },
+   {
+    "slug": "q21-employees-above-average-revenue-using-multiple-ctes",
+    "title": "Employees Above Average Revenue Using Multiple CTEs",
+    "number": 21
+   },
+   {
+    "slug": "q22-top-employee-by-revenue-using-3-ctes",
+    "title": "Top Employee by Revenue Using 3 CTEs",
+    "number": 22
+   },
+   {
+    "slug": "q23-best-customer-per-employee",
+    "title": "Best Customer per Employee",
+    "number": 23
+   },
+   {
+    "slug": "q25-customers-and-order-count",
+    "title": "Customers and Order Count",
+    "number": 25
+   },
+   {
+    "slug": "q26-customers-and-latest-order-date",
+    "title": "Customers and Latest Order Date",
+    "number": 26
+   },
+   {
+    "slug": "q28-customers-with-no-orders",
+    "title": "Customers with No Orders",
+    "number": 28
+   },
+   {
+    "slug": "q31-customers-and-total-revenue",
+    "title": "Customers and Total Revenue",
+    "number": 31
+   },
+   {
+    "slug": "q32-customers-and-distinct-products-purchased",
+    "title": "Customers and Distinct Products Purchased",
+    "number": 32
+   },
+   {
+    "slug": "q33-customers-and-total-orders-shipped",
+    "title": "Customers and Total Orders Shipped",
+    "number": 33
+   },
+   {
+    "slug": "q34-employees-and-customers-served",
+    "title": "Employees and Customers Served",
+    "number": 34
+   },
+   {
+    "slug": "q37-employees-and-total-revenue-generated",
+    "title": "Employees and Total Revenue Generated",
+    "number": 37
+   },
+   {
+    "slug": "q38-shippers-and-total-orders-handled",
+    "title": "Shippers and Total Orders Handled",
+    "number": 38
+   },
+   {
+    "slug": "q40-customers-and-average-order-value",
+    "title": "Customers and Average Order Value",
+    "number": 40
+   },
+   {
+    "slug": "q41-customers-and-orders",
+    "title": "Customers and Orders",
+    "number": 41
+   },
+   {
+    "slug": "q43-employees-and-orders",
+    "title": "Employees and Orders",
+    "number": 43
+   },
+   {
+    "slug": "q45-customers-and-total-revenue-right-join",
+    "title": "Customers and Total Revenue (RIGHT JOIN)",
+    "number": 45
+   },
+   {
+    "slug": "q46-employees-and-total-orders",
+    "title": "Employees and Total Orders",
+    "number": 46
+   },
+   {
+    "slug": "q49-customers-and-average-order-value-right-join",
+    "title": "Customers and Average Order Value (RIGHT JOIN)",
+    "number": 49
+   },
+   {
+    "slug": "q50-top-customer-s-by-revenue-tie-safe-interview-level",
+    "title": "Top Customer(s) by Revenue — Tie-Safe (Interview Level)",
+    "number": 50
+   },
+   {
+    "slug": "q51-customers-and-orders-full-outer-join",
+    "title": "Customers and Orders (FULL OUTER JOIN)",
+    "number": 51
+   },
+   {
+    "slug": "q53-employees-and-orders-full-outer-join",
+    "title": "Employees and Orders (FULL OUTER JOIN)",
+    "number": 53
+   },
+   {
+    "slug": "q55-customers-and-total-orders-full-outer-join",
+    "title": "Customers and Total Orders (FULL OUTER JOIN)",
+    "number": 55
+   },
+   {
+    "slug": "q57-employees-and-total-revenue",
+    "title": "Employees and Total Revenue",
+    "number": 57
+   },
+   {
+    "slug": "q58-customer-revenue-comparison-advanced",
+    "title": "Customer Revenue Comparison (Advanced)",
+    "number": 58
+   },
+   {
+    "slug": "q147-latest-order-per-customer",
+    "title": "Latest Order Per Customer",
+    "number": 147
+   },
+   {
+    "slug": "q150-running-total-of-monthly-revenue",
+    "title": "Running Total Of Monthly Revenue",
+    "number": 150
+   },
+   {
+    "slug": "q151-three-month-moving-average-revenue",
+    "title": "Three Month Moving Average Revenue",
+    "number": 151
+   },
+   {
+    "slug": "q152-month-over-month-revenue-change",
+    "title": "Month Over Month Revenue Change",
+    "number": 152
+   },
+   {
+    "slug": "q153-days-until-next-customer-order",
+    "title": "Days Until Next Customer Order",
+    "number": 153
+   },
+   {
+    "slug": "q154-customer-share-of-total-revenue",
+    "title": "Customer Share Of Total Revenue",
+    "number": 154
+   },
+   {
+    "slug": "q155-customer-revenue-quartiles",
+    "title": "Customer Revenue Quartiles",
+    "number": 155
+   },
+   {
+    "slug": "q156-first-and-latest-product-per-customer",
+    "title": "First And Latest Product Per Customer",
+    "number": 156
+   },
+   {
+    "slug": "q157-employee-revenue-percentile-rank",
+    "title": "Employee Revenue Percentile Rank",
+    "number": 157
+   },
+   {
+    "slug": "q158-average-gap-between-employee-orders",
+    "title": "Average Gap Between Employee Orders",
+    "number": 158
+   },
+   {
+    "slug": "q159-orders-per-year-and-month",
+    "title": "Orders Per Year And Month",
+    "number": 159
+   },
+   {
+    "slug": "q160-revenue-by-quarter",
+    "title": "Revenue By Quarter",
+    "number": 160
+   },
+   {
+    "slug": "q161-late-shipments-with-days-late",
+    "title": "Late Shipments With Days Late",
+    "number": 161
+   },
+   {
+    "slug": "q162-average-days-to-ship-per-shipper",
+    "title": "Average Days To Ship Per Shipper",
+    "number": 162
+   },
+   {
+    "slug": "q163-unshipped-orders-older-than-30-days",
+    "title": "Unshipped Orders Older Than 30 Days",
+    "number": 163
+   },
+   {
+    "slug": "q165-orders-by-day-of-week",
+    "title": "Orders By Day Of Week",
+    "number": 165
+   },
+   {
+    "slug": "q166-year-over-year-revenue-growth",
+    "title": "Year Over Year Revenue Growth",
+    "number": 166
+   },
+   {
+    "slug": "q167-customers-inactive-in-last-six-months",
+    "title": "Customers Inactive In Last Six Months",
+    "number": 167
+   },
+   {
+    "slug": "q168-first-order-month-cohort-size",
+    "title": "First Order Month Cohort Size",
+    "number": 168
+   },
+   {
+    "slug": "q179-employee-shipping-status-counts",
+    "title": "Employee Shipping Status Counts",
+    "number": 179
+   },
+   {
+    "slug": "q180-pivot-category-revenue-by-year",
+    "title": "Pivot Category Revenue By Year",
+    "number": 180
+   },
+   {
+    "slug": "q182-average-order-value-with-nullif-and-coalesce",
+    "title": "Average Order Value With NULLIF And COALESCE",
+    "number": 182
+   },
+   {
+    "slug": "q183-customer-value-segment-summary",
+    "title": "Customer Value Segment Summary",
+    "number": 183
+   },
+   {
+    "slug": "q189-create-order-and-lines-with-chained-cte-inserts",
+    "title": "Create Order And Lines With Chained CTE Inserts",
+    "number": 189
+   },
+   {
+    "slug": "q190-create-customer-revenue-summary-table-as-select",
+    "title": "Create Customer Revenue Summary Table As Select",
+    "number": 190
+   },
+   {
+    "slug": "q193-countries-with-repeat-customers",
+    "title": "Countries With Repeat Customers",
+    "number": 193
+   },
+   {
+    "slug": "q194-customers-whose-every-order-shipped-on-time",
+    "title": "Customers Whose Every Order Shipped On Time",
+    "number": 194
+   },
+   {
+    "slug": "q198-selling-periods-from-order-dates-gaps-and-islands",
+    "title": "Selling Periods From Order Dates (Gaps And Islands)",
+    "number": 198
+   },
+   {
+    "slug": "q199-customers-making-up-80-of-revenue-pareto",
+    "title": "Customers Making Up 80% Of Revenue (Pareto)",
+    "number": 199
+   },
+   {
+    "slug": "q200-customer-buying-episodes-sessionization",
+    "title": "Customer Buying Episodes (Sessionization)",
+    "number": 200
+   },
+   {
+    "slug": "q201-each-customer-s-favourite-product-with-lateral",
+    "title": "Each Customer's Favourite Product With LATERAL",
+    "number": 201
+   },
+   {
+    "slug": "q203-month-end-open-order-backlog",
+    "title": "Month-End Open Order Backlog",
+    "number": 203
+   },
+   {
+    "slug": "q204-products-shipped-to-germany-and-the-usa-but-not-france",
+    "title": "Products Shipped To Germany And The USA But Not France",
+    "number": 204
+   },
+   {
+    "slug": "q205-median-and-90th-percentile-order-value-per-employee",
+    "title": "Median And 90th Percentile Order Value Per Employee",
+    "number": 205
+   },
+   {
+    "slug": "q207-suppliers-with-no-orders-since-june-1998-not-exists-vs-not-in",
+    "title": "Suppliers With No Orders Since June 1998 (NOT EXISTS vs NOT IN)",
+    "number": 207
+   },
+   {
+    "slug": "q208-weekly-revenue-for-q1-1997-with-a-sargable-filter",
+    "title": "Weekly Revenue For Q1 1997 With A Sargable Filter",
+    "number": 208
+   }
+  ],
+  "products": [
+   {
+    "slug": "q01-product-revenue",
+    "title": "Product Revenue",
+    "number": 1
+   },
+   {
+    "slug": "q02-category-revenue",
+    "title": "Category Revenue",
+    "number": 2
+   },
+   {
+    "slug": "q09-top-categories-by-number-of-orders",
+    "title": "Top Categories by Number of Orders",
+    "number": 9
+   },
+   {
+    "slug": "q10-customers-purchasing-from-most-categories",
+    "title": "Customers Purchasing from Most Categories",
+    "number": 10
+   },
+   {
+    "slug": "q13-products-sold-above-category-average-quantity",
+    "title": "Products Sold Above Category Average Quantity",
+    "number": 13
+   },
+   {
+    "slug": "q14-highest-revenue-product-per-category",
+    "title": "Highest Revenue Product per Category",
+    "number": 14
+   },
+   {
+    "slug": "q24-highest-revenue-product-per-category-cte-window-function",
+    "title": "Highest Revenue Product per Category (CTE + Window Function)",
+    "number": 24
+   },
+   {
+    "slug": "q27-products-and-total-quantity-sold",
+    "title": "Products and Total Quantity Sold",
+    "number": 27
+   },
+   {
+    "slug": "q29-products-never-ordered",
+    "title": "Products Never Ordered",
+    "number": 29
+   },
+   {
+    "slug": "q30-products-never-ordered-join-key-filter",
+    "title": "Products Never Ordered (Join-Key Filter)",
+    "number": 30
+   },
+   {
+    "slug": "q32-customers-and-distinct-products-purchased",
+    "title": "Customers and Distinct Products Purchased",
+    "number": 32
+   },
+   {
+    "slug": "q35-categories-and-number-of-products",
+    "title": "Categories and Number of Products",
+    "number": 35
+   },
+   {
+    "slug": "q36-suppliers-and-number-of-products",
+    "title": "Suppliers and Number of Products",
+    "number": 36
+   },
+   {
+    "slug": "q39-categories-and-total-revenue",
+    "title": "Categories and Total Revenue",
+    "number": 39
+   },
+   {
+    "slug": "q42-products-and-suppliers",
+    "title": "Products and Suppliers",
+    "number": 42
+   },
+   {
+    "slug": "q44-products-and-total-quantity-sold-right-join",
+    "title": "Products and Total Quantity Sold (RIGHT JOIN)",
+    "number": 44
+   },
+   {
+    "slug": "q47-categories-and-products",
+    "title": "Categories and Products",
+    "number": 47
+   },
+   {
+    "slug": "q48-suppliers-and-total-revenue",
+    "title": "Suppliers and Total Revenue",
+    "number": 48
+   },
+   {
+    "slug": "q52-products-and-categories-full-outer-join",
+    "title": "Products and Categories (FULL OUTER JOIN)",
+    "number": 52
+   },
+   {
+    "slug": "q54-suppliers-and-products-full-outer-join",
+    "title": "Suppliers and Products (FULL OUTER JOIN)",
+    "number": 54
+   },
+   {
+    "slug": "q56-products-and-total-revenue-full-outer-join",
+    "title": "Products and Total Revenue (FULL OUTER JOIN)",
+    "number": 56
+   },
+   {
+    "slug": "q68-products-with-the-same-supplier",
+    "title": "Products with the Same Supplier",
+    "number": 68
+   },
+   {
+    "slug": "q69-products-in-the-same-category",
+    "title": "Products in the Same Category",
+    "number": 69
+   },
+   {
+    "slug": "q72-product-shipper-combinations",
+    "title": "Product–Shipper Combinations",
+    "number": 72
+   },
+   {
+    "slug": "q77-product-employee-combinations",
+    "title": "Product–Employee Combinations",
+    "number": 77
+   },
+   {
+    "slug": "q80-product-and-category-name-list",
+    "title": "Product and Category Name List",
+    "number": 80
+   },
+   {
+    "slug": "q148-rank-vs-dense-rank-product-prices",
+    "title": "Rank Vs Dense Rank Product Prices",
+    "number": 148
+   },
+   {
+    "slug": "q149-top-3-products-by-revenue-per-category",
+    "title": "Top 3 Products By Revenue Per Category",
+    "number": 149
+   },
+   {
+    "slug": "q156-first-and-latest-product-per-customer",
+    "title": "First And Latest Product Per Customer",
+    "number": 156
+   },
+   {
+    "slug": "q171-longest-product-names",
+    "title": "Longest Product Names",
+    "number": 171
+   },
+   {
+    "slug": "q174-product-list-per-category-with-string-agg",
+    "title": "Product List Per Category With String Agg",
+    "number": 174
+   },
+   {
+    "slug": "q177-product-price-bands",
+    "title": "Product Price Bands",
+    "number": 177
+   },
+   {
+    "slug": "q178-product-count-and-average-price-per-band",
+    "title": "Product Count And Average Price Per Band",
+    "number": 178
+   },
+   {
+    "slug": "q180-pivot-category-revenue-by-year",
+    "title": "Pivot Category Revenue By Year",
+    "number": 180
+   },
+   {
+    "slug": "q185-raise-prices-for-one-supplier",
+    "title": "Raise Prices For One Supplier",
+    "number": 185
+   },
+   {
+    "slug": "q186-update-prices-using-a-join-with-from",
+    "title": "Update Prices Using A Join With FROM",
+    "number": 186
+   },
+   {
+    "slug": "q189-create-order-and-lines-with-chained-cte-inserts",
+    "title": "Create Order And Lines With Chained CTE Inserts",
+    "number": 189
+   },
+   {
+    "slug": "q191-add-column-and-check-constraint-to-products",
+    "title": "Add Column And Check Constraint To Products",
+    "number": 191
+   },
+   {
+    "slug": "q192-categories-with-a-wide-price-spread",
+    "title": "Categories With A Wide Price Spread",
+    "number": 192
+   },
+   {
+    "slug": "q195-product-names-with-three-or-more-words",
+    "title": "Product Names With Three Or More Words",
+    "number": 195
+   },
+   {
+    "slug": "q201-each-customer-s-favourite-product-with-lateral",
+    "title": "Each Customer's Favourite Product With LATERAL",
+    "number": 201
+   },
+   {
+    "slug": "q202-second-highest-price-per-category-without-window-functions",
+    "title": "Second Highest Price Per Category Without Window Functions",
+    "number": 202
+   },
+   {
+    "slug": "q204-products-shipped-to-germany-and-the-usa-but-not-france",
+    "title": "Products Shipped To Germany And The USA But Not France",
+    "number": 204
+   },
+   {
+    "slug": "q206-product-pairs-frequently-bought-together",
+    "title": "Product Pairs Frequently Bought Together",
+    "number": 206
+   },
+   {
+    "slug": "q207-suppliers-with-no-orders-since-june-1998-not-exists-vs-not-in",
+    "title": "Suppliers With No Orders Since June 1998 (NOT EXISTS vs NOT IN)",
+    "number": 207
+   }
+  ],
+  "shippers": [
+   {
+    "slug": "q11-revenue-by-shipper",
+    "title": "Revenue by Shipper",
+    "number": 11
+   },
+   {
+    "slug": "q33-customers-and-total-orders-shipped",
+    "title": "Customers and Total Orders Shipped",
+    "number": 33
+   },
+   {
+    "slug": "q38-shippers-and-total-orders-handled",
+    "title": "Shippers and Total Orders Handled",
+    "number": 38
+   },
+   {
+    "slug": "q72-product-shipper-combinations",
+    "title": "Product–Shipper Combinations",
+    "number": 72
+   },
+   {
+    "slug": "q75-employee-shipper-combinations",
+    "title": "Employee–Shipper Combinations",
+    "number": 75
+   },
+   {
+    "slug": "q78-supplier-shipper-combinations",
+    "title": "Supplier–Shipper Combinations",
+    "number": 78
+   },
+   {
+    "slug": "q81-company-name-directory",
+    "title": "Company Name Directory",
+    "number": 81
+   },
+   {
+    "slug": "q84-master-company-directory",
+    "title": "Master Company Directory",
+    "number": 84
+   },
+   {
+    "slug": "q162-average-days-to-ship-per-shipper",
+    "title": "Average Days To Ship Per Shipper",
+    "number": 162
+   },
+   {
+    "slug": "q184-insert-new-shipper-with-returning",
+    "title": "Insert New Shipper With Returning",
+    "number": 184
+   }
+  ],
+  "suppliers": [
+   {
+    "slug": "q36-suppliers-and-number-of-products",
+    "title": "Suppliers and Number of Products",
+    "number": 36
+   },
+   {
+    "slug": "q42-products-and-suppliers",
+    "title": "Products and Suppliers",
+    "number": 42
+   },
+   {
+    "slug": "q48-suppliers-and-total-revenue",
+    "title": "Suppliers and Total Revenue",
+    "number": 48
+   },
+   {
+    "slug": "q54-suppliers-and-products-full-outer-join",
+    "title": "Suppliers and Products (FULL OUTER JOIN)",
+    "number": 54
+   },
+   {
+    "slug": "q73-supplier-category-combinations",
+    "title": "Supplier–Category Combinations",
+    "number": 73
+   },
+   {
+    "slug": "q74-customer-supplier-combinations",
+    "title": "Customer–Supplier Combinations",
+    "number": 74
+   },
+   {
+    "slug": "q78-supplier-shipper-combinations",
+    "title": "Supplier–Shipper Combinations",
+    "number": 78
+   },
+   {
+    "slug": "q79-customer-and-supplier-contact-directory",
+    "title": "Customer and Supplier Contact Directory",
+    "number": 79
+   },
+   {
+    "slug": "q81-company-name-directory",
+    "title": "Company Name Directory",
+    "number": 81
+   },
+   {
+    "slug": "q83-master-contact-directory",
+    "title": "Master Contact Directory",
+    "number": 83
+   },
+   {
+    "slug": "q84-master-company-directory",
+    "title": "Master Company Directory",
+    "number": 84
+   },
+   {
+    "slug": "q85-master-location-directory",
+    "title": "Master Location Directory",
+    "number": 85
+   },
+   {
+    "slug": "q86-entity-record-count-summary",
+    "title": "Entity Record Count Summary",
+    "number": 86
+   },
+   {
+    "slug": "q92-countries-with-more-customers-than-employees-and-suppliers",
+    "title": "Countries with More Customers Than Employees and Suppliers",
+    "number": 92
+   },
+   {
+    "slug": "q93-countries-with-balanced-business-entities",
+    "title": "Countries with Balanced Business Entities",
+    "number": 93
+   },
+   {
+    "slug": "q97-countries-with-more-customers-than-their-entity-average",
+    "title": "Countries with More Customers Than Their Entity Average",
+    "number": 97
+   },
+   {
+    "slug": "q207-suppliers-with-no-orders-since-june-1998-not-exists-vs-not-in",
+    "title": "Suppliers With No Orders Since June 1998 (NOT EXISTS vs NOT IN)",
+    "number": 207
+   }
+  ]
+ }
+}

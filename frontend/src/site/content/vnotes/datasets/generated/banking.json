@@ -1,0 +1,721 @@
+{
+ "id": "banking",
+ "counts": {
+  "branches": 8,
+  "customers": 201,
+  "accounts": 282,
+  "transactions": 2304,
+  "loans": 90
+ },
+ "samples": {
+  "transactions": {
+   "columns": [
+    "transaction_id",
+    "account_id",
+    "txn_time",
+    "txn_type",
+    "direction",
+    "amount"
+   ],
+   "rows": [
+    [
+     1374,
+     1,
+     "2024-01-06 09:58:12",
+     "deposit",
+     "C",
+     "1510.10"
+    ],
+    [
+     2192,
+     1,
+     "2024-01-27 05:21:23",
+     "deposit",
+     "C",
+     "2813.56"
+    ],
+    [
+     1548,
+     1,
+     "2024-06-10 02:47:52",
+     "withdrawal",
+     "D",
+     "40.00"
+    ],
+    [
+     1484,
+     1,
+     "2024-08-20 06:59:57",
+     "fee",
+     "D",
+     "35.00"
+    ]
+   ],
+   "total": 2304
+  },
+  "accounts": {
+   "columns": [
+    "account_id",
+    "customer_id",
+    "branch_id",
+    "account_type",
+    "status",
+    "balance"
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     6,
+     "checking",
+     "open",
+     "4793.92"
+    ],
+    [
+     2,
+     2,
+     3,
+     "business",
+     "closed",
+     "0.00"
+    ],
+    [
+     3,
+     3,
+     5,
+     "savings",
+     "open",
+     "5333.92"
+    ],
+    [
+     4,
+     3,
+     6,
+     "business",
+     "open",
+     "193.07"
+    ]
+   ],
+   "total": 282
+  },
+  "customers": {
+   "columns": [
+    "customer_id",
+    "first_name",
+    "last_name",
+    "date_of_birth",
+    "email",
+    "kyc_status"
+   ],
+   "rows": [
+    [
+     10,
+     "Ava",
+     "Williams",
+     "1974-05-20",
+     "ava.williams10@bankmail.example",
+     "verified"
+    ],
+    [
+     201,
+     "Ava",
+     "Williams",
+     "1974-05-20",
+     null,
+     "verified"
+    ]
+   ],
+   "total": 201
+  },
+  "loans": {
+   "columns": [
+    "loan_id",
+    "customer_id",
+    "loan_type",
+    "principal",
+    "interest_rate",
+    "term_months",
+    "status"
+   ],
+   "rows": [
+    [
+     1,
+     110,
+     "personal",
+     "15000.00",
+     "5.99",
+     36,
+     "paid_off"
+    ],
+    [
+     2,
+     108,
+     "personal",
+     "19000.00",
+     "3.50",
+     36,
+     "defaulted"
+    ],
+    [
+     3,
+     56,
+     "student",
+     "21000.00",
+     "9.99",
+     120,
+     "defaulted"
+    ],
+    [
+     4,
+     200,
+     "student",
+     "28000.00",
+     "9.99",
+     120,
+     "paid_off"
+    ]
+   ],
+   "total": 90
+  },
+  "branches": {
+   "columns": [
+    "branch_id",
+    "branch_name",
+    "city",
+    "opened_date"
+   ],
+   "rows": [
+    [
+     1,
+     "New York Main",
+     "New York",
+     "1998-12-03"
+    ],
+    [
+     2,
+     "San Francisco Downtown",
+     "San Francisco",
+     "2013-03-16"
+    ],
+    [
+     3,
+     "Chicago Central",
+     "Chicago",
+     "1995-02-23"
+    ],
+    [
+     4,
+     "Austin Uptown",
+     "Austin",
+     "2018-03-24"
+    ]
+   ],
+   "total": 8
+  }
+ },
+ "queries": {
+  "branch-net-flow": {
+   "columns": [
+    "branch_name",
+    "accounts",
+    "net_flow"
+   ],
+   "rows": [
+    [
+     "San Francisco Downtown",
+     40,
+     "102561.28"
+    ],
+    [
+     "Berlin Mitte",
+     39,
+     "97516.76"
+    ],
+    [
+     "Chicago Central",
+     33,
+     "90515.64"
+    ],
+    [
+     "London City",
+     39,
+     "86525.58"
+    ],
+    [
+     "New York Main",
+     34,
+     "84562.44"
+    ]
+   ],
+   "total": 7
+  },
+  "loan-default-rates": {
+   "columns": [
+    "loan_type",
+    "loans",
+    "principal",
+    "defaulted",
+    "default_pct"
+   ],
+   "rows": [
+    [
+     "student",
+     21,
+     "395000.00",
+     6,
+     "28.6"
+    ],
+    [
+     "personal",
+     30,
+     "331000.00",
+     3,
+     "11.1"
+    ],
+    [
+     "auto",
+     27,
+     "717000.00",
+     1,
+     "3.8"
+    ],
+    [
+     "mortgage",
+     12,
+     "4300000.00",
+     0,
+     "0.0"
+    ]
+   ],
+   "total": 4
+  },
+  "loans-without-accounts": {
+   "columns": [
+    "customer_id",
+    "customer",
+    "loans",
+    "principal"
+   ],
+   "rows": [
+    [
+     36,
+     "Priya Schmidt",
+     1,
+     "22000.00"
+    ],
+    [
+     48,
+     "Mei Reddy",
+     3,
+     "68000.00"
+    ],
+    [
+     60,
+     "Olivia Silva",
+     1,
+     "550000.00"
+    ],
+    [
+     72,
+     "Joseph Smith",
+     2,
+     "43500.00"
+    ],
+    [
+     108,
+     "Sarah Rossi",
+     1,
+     "19000.00"
+    ],
+    [
+     132,
+     "Carlos Anderson",
+     1,
+     "330000.00"
+    ],
+    [
+     144,
+     "Ivan Garcia",
+     1,
+     "11000.00"
+    ]
+   ],
+   "total": 7
+  },
+  "account-running-movement": {
+   "columns": [
+    "transaction_id",
+    "txn_time",
+    "txn_type",
+    "direction",
+    "amount",
+    "running_net"
+   ],
+   "rows": [
+    [
+     1374,
+     "2024-01-06 09:58:12",
+     "deposit",
+     "C",
+     "1510.10",
+     "1510.10"
+    ],
+    [
+     2192,
+     "2024-01-27 05:21:23",
+     "deposit",
+     "C",
+     "2813.56",
+     "4323.66"
+    ],
+    [
+     1548,
+     "2024-06-10 02:47:52",
+     "withdrawal",
+     "D",
+     "40.00",
+     "4283.66"
+    ],
+    [
+     1484,
+     "2024-08-20 06:59:57",
+     "fee",
+     "D",
+     "35.00",
+     "4248.66"
+    ],
+    [
+     472,
+     "2024-09-13 07:40:47",
+     "withdrawal",
+     "D",
+     "99.01",
+     "4149.65"
+    ],
+    [
+     1544,
+     "2024-11-04 14:42:09",
+     "withdrawal",
+     "D",
+     "50.00",
+     "4099.65"
+    ],
+    [
+     1743,
+     "2025-11-11 12:09:52",
+     "transfer_out",
+     "D",
+     "1773.73",
+     "2325.92"
+    ],
+    [
+     266,
+     "2025-11-13 05:38:41",
+     "fee",
+     "D",
+     "12.00",
+     "2313.92"
+    ],
+    [
+     478,
+     "2025-12-13 05:10:25",
+     "withdrawal",
+     "D",
+     "20.00",
+     "2293.92"
+    ]
+   ],
+   "total": 9
+  },
+  "duplicate-postings": {
+   "columns": [
+    "account_id",
+    "txn_time",
+    "txn_type",
+    "amount",
+    "copies",
+    "first_id",
+    "last_id"
+   ],
+   "rows": [
+    [
+     167,
+     "2024-04-23 08:58:40",
+     "withdrawal",
+     "20.00",
+     2,
+     999,
+     2303
+    ],
+    [
+     216,
+     "2025-05-04 04:19:07",
+     "deposit",
+     "1533.99",
+     2,
+     1500,
+     2304
+    ],
+    [
+     254,
+     "2025-05-08 09:29:22",
+     "transfer_in",
+     "2164.17",
+     2,
+     17,
+     2301
+    ],
+    [
+     265,
+     "2025-04-20 14:51:09",
+     "deposit",
+     "1001.60",
+     2,
+     230,
+     2302
+    ]
+   ],
+   "total": 4
+  }
+ },
+ "schema": [
+  {
+   "name": "branches",
+   "columns": [
+    {
+     "name": "branch_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "branch_name",
+     "type": "varchar(60)",
+     "notNull": true
+    },
+    {
+     "name": "city",
+     "type": "varchar(60)",
+     "notNull": true
+    },
+    {
+     "name": "opened_date",
+     "type": "date",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "customers",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "first_name",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "last_name",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "date_of_birth",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "email",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "phone",
+     "type": "varchar(20)"
+    },
+    {
+     "name": "city",
+     "type": "varchar(60)"
+    },
+    {
+     "name": "joined_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "kyc_status",
+     "type": "varchar(10)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "accounts",
+   "columns": [
+    {
+     "name": "account_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "fk": {
+      "table": "customers",
+      "column": "customer_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "branch_id",
+     "type": "integer",
+     "fk": {
+      "table": "branches",
+      "column": "branch_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "account_type",
+     "type": "varchar(10)",
+     "notNull": true
+    },
+    {
+     "name": "opened_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "closed_date",
+     "type": "date"
+    },
+    {
+     "name": "status",
+     "type": "varchar(10)",
+     "notNull": true
+    },
+    {
+     "name": "balance",
+     "type": "numeric(14,2)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "transactions",
+   "columns": [
+    {
+     "name": "transaction_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "account_id",
+     "type": "integer",
+     "fk": {
+      "table": "accounts",
+      "column": "account_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "txn_time",
+     "type": "timestamp",
+     "notNull": true
+    },
+    {
+     "name": "txn_type",
+     "type": "varchar(12)",
+     "notNull": true
+    },
+    {
+     "name": "direction",
+     "type": "char(1)",
+     "notNull": true
+    },
+    {
+     "name": "amount",
+     "type": "numeric(12,2)",
+     "notNull": true
+    },
+    {
+     "name": "counterparty_account_id",
+     "type": "integer",
+     "fk": {
+      "table": "accounts",
+      "column": "account_id"
+     }
+    },
+    {
+     "name": "description",
+     "type": "varchar(120)"
+    }
+   ]
+  },
+  {
+   "name": "loans",
+   "columns": [
+    {
+     "name": "loan_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "fk": {
+      "table": "customers",
+      "column": "customer_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "branch_id",
+     "type": "integer",
+     "fk": {
+      "table": "branches",
+      "column": "branch_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "loan_type",
+     "type": "varchar(12)",
+     "notNull": true
+    },
+    {
+     "name": "principal",
+     "type": "numeric(12,2)",
+     "notNull": true
+    },
+    {
+     "name": "interest_rate",
+     "type": "numeric(5,2)",
+     "notNull": true
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "term_months",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "status",
+     "type": "varchar(10)",
+     "notNull": true
+    }
+   ]
+  }
+ ]
+}

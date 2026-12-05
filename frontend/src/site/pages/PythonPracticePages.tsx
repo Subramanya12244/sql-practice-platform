@@ -359,7 +359,10 @@ export function PythonExercisePage() {
                 : <p className="mt-2 text-xs text-ink-faint">That's every hint.</p>}
             </section>
           )}
-          {topic && <p className="text-sm">Theory: <Link to={`/notes/${topic.slug}`} className="pq-link">{topic.title}</Link></p>}
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {topic && <span>Theory: <Link to={`/notes/${topic.slug}`} className="pq-link">{topic.title}</Link></span>}
+            <Link to={`/visual-notes/python/${ex.slug}`} className="pq-link font-medium">Visual notes</Link>
+          </p>
           {task && (
             <details className="border border-surface-border bg-surface-raised p-4 text-sm">
               <summary className="cursor-pointer font-medium text-ink">Show the tests</summary>
@@ -461,7 +464,7 @@ export function PythonExercisePage() {
 
           {done && (
             <div className={`flex flex-wrap items-center justify-between gap-3 border-y border-surface-border py-3 ${justDone ? "pm-arrive" : ""}`}>
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink"><SolvedStamp decorative className="h-5 w-5" /> Exercise complete <Link to={`/study-notes?add=py:${ex.slug}`} className="pq-link ml-2 text-xs font-medium">Study notes (PDF)</Link></p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink"><SolvedStamp decorative className="h-5 w-5" /> Exercise complete <Link to={`/visual-notes/python/${ex.slug}`} className="pq-link ml-2 text-xs font-medium">Visual notes</Link> <Link to={`/study-notes?add=py:${ex.slug}`} className="pq-link ml-2 text-xs font-medium">Study notes (PDF)</Link></p>
               {next ? <ButtonLink to={`/practice/python/${next.slug}`} size="sm">Next: {next.title} <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
                 : <ButtonLink to="/practice/python" size="sm" variant="secondary">All exercises</ButtonLink>}
             </div>

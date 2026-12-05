@@ -10,6 +10,7 @@
 @import "./styles/fonts.css";
 @import "./styles/ledger.css";
 @import "./styles/tokens.css";
+@import "./styles/vnotes.css"; /* Visual Notes design system (Agent A): in the entry so prerendered and no-JS note pages are styled */
 
 :root,
 html.light {

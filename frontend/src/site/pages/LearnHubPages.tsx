@@ -14,7 +14,7 @@ import { LevelMark, SectionShell, StatusMark, TopicDuration, useLearnModel } fro
 import "../components/learn/learn.css";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { LEARN_PATHS, hoursLabel, pathById, pathModel, type PathModel } from "../lib/learnPaths";
-import { NO_FILTER, SUBJECT_LABEL, topicEyebrow, topicProgress, type TopicFilter } from "../lib/learnTopics";
+import { NO_FILTER, SUBJECT_LABEL, topicEyebrow, topicProgress, type Subject, type TopicBundle, type TopicFilter } from "../lib/learnTopics";
 import { NOTE_CATEGORIES } from "../lib/learning";
 import { dayHref } from "../lib/daily";
 import { isDone } from "../lib/dailyProgress";
@@ -337,6 +337,35 @@ function RowLink({ to, title, sub, aside }: { to: string; title: ReactNode; sub?
   );
 }
 
+/**
+ * The Visual Notes subject overview for a Learn topic. SQL and Data Engineering map one to one; Python topics map to the
+ * Pandas or NumPy overview when the topic is that library's note, else to Python. Data Analytics has no subject note.
+ */
+export function visualSubjectFor(subject: Subject, topicId: string): { id: string; label: string } | null {
+  if (subject === "sql") return { id: "sql", label: "SQL" };
+  if (subject === "engineering") return { id: "data-engineering", label: "Data Engineering" };
+  if (subject !== "python") return null;
+  if (/(^|-)pandas($|-)/.test(topicId)) return { id: "pandas", label: "Pandas" };
+  if (/(^|-)numpy($|-)/.test(topicId)) return { id: "numpy", label: "NumPy" };
+  return { id: "python", label: "Python" };
+}
+
+/** Visual notes for a topic: the subject overview plus one problem note per practice problem the topic already lists. */
+function VisualNotesBlock({ bundle: b }: { bundle: TopicBundle }) {
+  const vs = visualSubjectFor(b.topic.subject, b.topic.id);
+  const problems = [
+    ...b.questions.map((q) => ({ key: `sql:${q.slug}`, to: `/visual-notes/sql/${q.slug}`, label: `Q${q.number} ${q.title}` })),
+    ...b.exercises.map((e) => ({ key: `py:${e.slug}`, to: `/visual-notes/python/${e.slug}`, label: `${e.code} ${e.title}` })),
+  ];
+  if (!vs && problems.length === 0) return null;
+  return (
+    <Block id="vnotes-heading" title="Visual notes">
+      {vs && <ul className="ln-rows"><RowLink to={`/visual-notes/subject/${vs.id}`} title={`${vs.label} at a glance`} sub="Animated sketchnote of the subject: topics, practice counts and a learning order" /></ul>}
+      <ResourceGroup title="Problem notes" items={problems} />
+    </Block>
+  );
+}
+
 export function LearnTopicPage() {
   const { data } = usePage();
   const { view, mounted } = useLearnModel();
@@ -431,6 +460,8 @@ export function LearnTopicPage() {
               </>
             )}
           </Block>
+
+          <VisualNotesBlock bundle={b} />
 
           <WorkspacePracticeBlock items={b.workspace ?? []} />
 

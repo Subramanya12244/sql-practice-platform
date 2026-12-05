@@ -37,6 +37,8 @@ console.log(`[build-site] Client and SSR bundles compiled in ${((Date.now() - bu
 
 const server = await import(pathToFileURL(join(ssrOut, "entry-server.js")).href);
 server.setJsonFetcher(async (p) => JSON.parse(await readFile(join(out, p), "utf8")));
+// Visual Notes: a dataset without authored notes parses its DDL; read it from the built site, not relative to the cwd.
+server.configureDatasetNotes?.({ sqlText: (id) => readFile(join(out, "data", "datasets", `${id}.sql`), "utf8") });
 
 const template = await readFile(join(out, "site.html"), "utf8");
 const paths = await server.allPaths();

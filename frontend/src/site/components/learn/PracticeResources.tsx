@@ -90,9 +90,15 @@ const SHELF: { to: string; label: string; desc: string; count?: (h: LearnHubData
   { to: "/study-notes", label: "Study notes", desc: "Turn solved problems into a PDF guide" },
 ];
 
+/**
+ * Bookmarks the Learn hub counts as "saved" (notes, patterns, maps, problems). Visual Notes favourites share the bookmark list as
+ * `vn:<note id>` but are listed on /visual-notes, so they are left out of this count.
+ */
+export const learnSavedCount = (bookmarks: readonly string[] | undefined): number => (bookmarks ?? []).filter((k) => !k.startsWith("vn:")).length;
+
 export function ResourceShelf({ hub, progress, mounted }: { hub: LearnHubData; progress: Pick<Progress, "read" | "bookmarks">; mounted: boolean }) {
   const read = Object.keys(progress.read ?? {}).length;
-  const saved = progress.bookmarks?.length ?? 0;
+  const saved = learnSavedCount(progress.bookmarks);
   return (
     <SectionShell id="resources-heading" title="Learning resources" help="hub-resources" eyebrow={{ table: "resources", column: "count", type: "int" }}
       note="Reference material to read, revise and look things up."

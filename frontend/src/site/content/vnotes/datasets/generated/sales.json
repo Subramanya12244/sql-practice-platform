@@ -1,0 +1,727 @@
+{
+ "id": "sales",
+ "counts": {
+  "regions": 5,
+  "sales_reps": 25,
+  "customers": 150,
+  "products": 40,
+  "orders": 623,
+  "order_items": 1579,
+  "sales_targets": 184
+ },
+ "samples": {
+  "orders": {
+   "columns": [
+    "order_id",
+    "customer_id",
+    "rep_id",
+    "order_date",
+    "ship_date",
+    "status"
+   ],
+   "rows": [
+    [
+     1,
+     109,
+     4,
+     "2025-08-12",
+     "2025-08-19",
+     "delivered"
+    ],
+    [
+     2,
+     79,
+     5,
+     "2025-12-19",
+     null,
+     "pending"
+    ],
+    [
+     3,
+     116,
+     4,
+     "2024-12-16",
+     "2024-12-26",
+     "delivered"
+    ],
+    [
+     4,
+     9,
+     1,
+     "2025-03-13",
+     "2025-03-18",
+     "delivered"
+    ]
+   ],
+   "total": 623
+  },
+  "order_items": {
+   "columns": [
+    "order_id",
+    "product_id",
+    "quantity",
+    "unit_price",
+    "discount"
+   ],
+   "rows": [
+    [
+     1,
+     14,
+     5,
+     "1400.00",
+     "0.05"
+    ],
+    [
+     1,
+     39,
+     13,
+     "199.99",
+     "0.15"
+    ],
+    [
+     2,
+     2,
+     14,
+     "2499.00",
+     "0.00"
+    ],
+    [
+     2,
+     7,
+     20,
+     "2499.00",
+     "0.00"
+    ],
+    [
+     3,
+     6,
+     9,
+     "999.00",
+     "0.00"
+    ]
+   ],
+   "total": 1579
+  },
+  "customers": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "industry",
+    "region_id",
+    "rep_id"
+   ],
+   "rows": [
+    [
+     1,
+     "Acme Corp",
+     "Education",
+     5,
+     5
+    ],
+    [
+     2,
+     "Globex Corp",
+     "Logistics",
+     5,
+     15
+    ],
+    [
+     3,
+     "Initech Corp",
+     "Healthcare",
+     3,
+     13
+    ],
+    [
+     4,
+     "Umbrella Corp",
+     null,
+     5,
+     15
+    ]
+   ],
+   "total": 150
+  },
+  "products": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "category",
+    "unit_price",
+    "is_discontinued"
+   ],
+   "rows": [
+    [
+     1,
+     "CRM Suite",
+     "Software",
+     "1499.00",
+     false
+    ],
+    [
+     2,
+     "Analytics Pro",
+     "Software",
+     "2499.00",
+     false
+    ],
+    [
+     3,
+     "Security Shield",
+     "Software",
+     "1499.00",
+     false
+    ],
+    [
+     4,
+     "Cloud Backup",
+     "Software",
+     "1499.00",
+     false
+    ]
+   ],
+   "total": 40
+  },
+  "sales_targets": {
+   "columns": [
+    "rep_id",
+    "year",
+    "quarter",
+    "target_amount"
+   ],
+   "rows": [
+    [
+     1,
+     2024,
+     1,
+     "50000.00"
+    ],
+    [
+     1,
+     2024,
+     2,
+     "50000.00"
+    ],
+    [
+     1,
+     2024,
+     3,
+     "50000.00"
+    ],
+    [
+     1,
+     2024,
+     4,
+     "75000.00"
+    ]
+   ],
+   "total": 184
+  },
+  "sales_reps": {
+   "columns": [
+    "rep_id",
+    "first_name",
+    "last_name",
+    "region_id",
+    "hire_date",
+    "is_active"
+   ],
+   "rows": [
+    [
+     1,
+     "Carlos",
+     "Rossi",
+     1,
+     "2022-08-05",
+     true
+    ],
+    [
+     2,
+     "Richard",
+     "Wilson",
+     2,
+     "2025-08-03",
+     true
+    ],
+    [
+     3,
+     "Sofia",
+     "Brown",
+     3,
+     "2022-10-19",
+     true
+    ]
+   ],
+   "total": 25
+  },
+  "regions": {
+   "columns": [
+    "region_id",
+    "region_name"
+   ],
+   "rows": [
+    [
+     1,
+     "North America"
+    ],
+    [
+     2,
+     "Latin America"
+    ],
+    [
+     3,
+     "Europe"
+    ],
+    [
+     4,
+     "Asia Pacific"
+    ],
+    [
+     5,
+     "Middle East & Africa"
+    ]
+   ],
+   "total": 5
+  }
+ },
+ "queries": {
+  "revenue-by-region": {
+   "columns": [
+    "region_name",
+    "orders",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "Latin America",
+     143,
+     "3551239.22"
+    ],
+    [
+     "Asia Pacific",
+     86,
+     "2154910.53"
+    ],
+    [
+     "North America",
+     82,
+     "1978702.81"
+    ],
+    [
+     "Middle East & Africa",
+     72,
+     "1943069.71"
+    ],
+    [
+     "Europe",
+     69,
+     "1866393.07"
+    ]
+   ],
+   "total": 5
+  },
+  "status-mix-by-year": {
+   "columns": [
+    "year",
+    "orders",
+    "cancelled",
+    "returned",
+    "lost_pct"
+   ],
+   "rows": [
+    [
+     2024,
+     136,
+     12,
+     6,
+     "13.2"
+    ],
+    [
+     2025,
+     487,
+     34,
+     17,
+     "10.5"
+    ]
+   ],
+   "total": 2
+  },
+  "customers-never-ordered": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "industry",
+    "region_name"
+   ],
+   "rows": [
+    [
+     3,
+     "Initech Corp",
+     "Healthcare",
+     "Europe"
+    ],
+    [
+     13,
+     "Aperture Corp",
+     "Finance",
+     "North America"
+    ],
+    [
+     23,
+     "Initech Inc",
+     null,
+     "Middle East & Africa"
+    ],
+    [
+     31,
+     "Cyberdyne Inc",
+     "Finance",
+     "Latin America"
+    ],
+    [
+     33,
+     "Aperture Inc",
+     "Healthcare",
+     "Latin America"
+    ]
+   ],
+   "total": 16
+  },
+  "monthly-running-revenue": {
+   "columns": [
+    "month",
+    "revenue",
+    "running_total"
+   ],
+   "rows": [
+    [
+     "2025-01-01",
+     "648790.32",
+     "648790.32"
+    ],
+    [
+     "2025-02-01",
+     "526854.48",
+     "1175644.79"
+    ],
+    [
+     "2025-03-01",
+     "541555.07",
+     "1717199.86"
+    ],
+    [
+     "2025-04-01",
+     "583959.30",
+     "2301159.16"
+    ],
+    [
+     "2025-05-01",
+     "786147.81",
+     "3087306.97"
+    ],
+    [
+     "2025-06-01",
+     "754242.28",
+     "3841549.25"
+    ]
+   ],
+   "total": 12
+  },
+  "quota-attainment": {
+   "columns": [
+    "rep_id",
+    "rep",
+    "target_amount",
+    "actual",
+    "attainment_pct"
+   ],
+   "rows": [
+    [
+     15,
+     "Thomas Smith",
+     "75000.00",
+     "312358.73",
+     "416.5"
+    ],
+    [
+     11,
+     "Jessica Moore",
+     "75000.00",
+     "297395.77",
+     "396.5"
+    ],
+    [
+     20,
+     "Wei Wilson",
+     "50000.00",
+     "174104.98",
+     "348.2"
+    ],
+    [
+     8,
+     "Sofia Patel",
+     "100000.00",
+     "248954.21",
+     "249.0"
+    ],
+    [
+     4,
+     "Kenji Tanaka",
+     "50000.00",
+     "104962.18",
+     "209.9"
+    ]
+   ],
+   "total": 23
+  }
+ },
+ "schema": [
+  {
+   "name": "regions",
+   "columns": [
+    {
+     "name": "region_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "region_name",
+     "type": "varchar(40)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "sales_reps",
+   "columns": [
+    {
+     "name": "rep_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "first_name",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "last_name",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "region_id",
+     "type": "integer",
+     "fk": {
+      "table": "regions",
+      "column": "region_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "hire_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "is_active",
+     "type": "boolean",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "customers",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "company_name",
+     "type": "varchar(80)",
+     "notNull": true
+    },
+    {
+     "name": "contact_email",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "industry",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "region_id",
+     "type": "integer",
+     "fk": {
+      "table": "regions",
+      "column": "region_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "rep_id",
+     "type": "integer",
+     "fk": {
+      "table": "sales_reps",
+      "column": "rep_id"
+     }
+    },
+    {
+     "name": "created_at",
+     "type": "date",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "products",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "product_name",
+     "type": "varchar(80)",
+     "notNull": true
+    },
+    {
+     "name": "category",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "unit_price",
+     "type": "numeric(10,2)",
+     "notNull": true
+    },
+    {
+     "name": "is_discontinued",
+     "type": "boolean",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "orders",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "fk": {
+      "table": "customers",
+      "column": "customer_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "rep_id",
+     "type": "integer",
+     "fk": {
+      "table": "sales_reps",
+      "column": "rep_id"
+     }
+    },
+    {
+     "name": "order_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "ship_date",
+     "type": "date"
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "integer",
+     "pk": true,
+     "fk": {
+      "table": "orders",
+      "column": "order_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "product_id",
+     "type": "integer",
+     "pk": true,
+     "fk": {
+      "table": "products",
+      "column": "product_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "quantity",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "unit_price",
+     "type": "numeric(10,2)",
+     "notNull": true
+    },
+    {
+     "name": "discount",
+     "type": "numeric(4,2)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "sales_targets",
+   "columns": [
+    {
+     "name": "rep_id",
+     "type": "integer",
+     "pk": true,
+     "fk": {
+      "table": "sales_reps",
+      "column": "rep_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "year",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "quarter",
+     "type": "smallint",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "target_amount",
+     "type": "numeric(12,2)",
+     "notNull": true
+    }
+   ]
+  }
+ ]
+}

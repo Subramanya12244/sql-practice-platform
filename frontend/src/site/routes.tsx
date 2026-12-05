@@ -52,6 +52,7 @@ import { DataEngineeringPage } from "./pages/DataEngineeringPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { MotionStudioRoute } from "./pages/MotionStudioRoute";
 import { LazyThemeStudioPage } from "./components/theme/LazyThemeStudio";
+import { loadVisualNotesPages, VisualNoteRoute, VisualNotesHubRoute } from "./components/vnotes/hub/LazyVisualNotes";
 import { PythonExercisePage, PythonPracticeIndexPage } from "./pages/PythonPracticePages";
 import { loadExercise, loadExerciseIndex } from "./lib/pyExercises";
 import { ProjectPage, ProjectsIndexPage } from "./pages/ProjectsPages";
@@ -413,6 +414,27 @@ export const routes: SiteRoute[] = [
     paths: async () => (await loadProjectIndex()).map((p) => `/projects-lab/${p.slug}`),
   },
   { path: "/practice/python/assessment", element: <PythonAssessmentPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/practice/python/assessment") },
+  // Visual Notes (Agent D): the registry and the pages chunk load lazily; load() awaits the chunk so SSR and client navigation render it.
+  {
+    path: "/visual-notes",
+    element: <VisualNotesHubRoute />,
+    load: async () => {
+      const [b, reg] = await Promise.all([base(), import("./lib/vnotes/registry"), loadVisualNotesPages()]);
+      return { ...b, vnotes: await reg.listNotes() };
+    },
+    paths: one("/visual-notes"),
+  },
+  {
+    path: "/visual-notes/:kind/:key",
+    element: <VisualNoteRoute />,
+    load: async ({ kind, key }) => {
+      const vnote = await (await import("./lib/vnotes/registry")).loadNote(kind!, key!);
+      if (!vnote) return null;
+      const [b] = await Promise.all([base(), loadVisualNotesPages()]);
+      return { ...b, vnote };
+    },
+    paths: async () => (await (await import("./lib/vnotes/registry")).listNotes()).map((n) => n.href),
+  },
   { path: "/study-notes", element: <StudyNotesPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/study-notes") },
   { path: "/history", element: <HistoryPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/history") },
   { path: "/practice/python", element: <PythonPracticeIndexPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/practice/python") },

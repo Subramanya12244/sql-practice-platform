@@ -136,6 +136,12 @@ export function mergeMistakes(a: Record<string, Mistake> = {}, b: Record<string,
 
 // ── Notebook view ────────────────────────────────────────────────────────
 export type MistakeStatus = "open" | "solved" | "understood";
+/** The Visual Notes page for a notebook row: SQL questions and Python exercises have one each; Daily rows have none (null). */
+export function visualNoteHref(path: string): string | null {
+  const m = /^\/(questions|practice\/python)\/([a-z0-9-]+)$/.exec(path);
+  return m ? `/visual-notes/${m[1] === "questions" ? "sql" : "python"}/${m[2]}` : null;
+}
+
 export interface NotebookRow {
   ref: string; kind: MistakeKind; topic: string; topicLabel: string; title: string; path: string; difficulty: string;
   categories: { category: string; label: string; count: number }[];

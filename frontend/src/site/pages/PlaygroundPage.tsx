@@ -175,6 +175,7 @@ export function PlaygroundPage() {
         </label>
         <HelpTooltip id="practice-databases" label="What are the practice databases?" />
         <span className="text-sm text-ink-muted">{ds.description}</span>
+        {ds.kind === "builtin" && <Link to={`/visual-notes/dataset/${ds.id}`} className="text-sm font-medium text-ink underline underline-offset-4 hover:text-ink-muted">Visual notes for {ds.title}</Link>}
         <span className="ml-auto flex gap-2">
           <Link to="/data-generator" className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Create a dataset</Link>
           <button type="button" data-help="playground-reset" onClick={reset} className="inline-flex items-center gap-1 rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">

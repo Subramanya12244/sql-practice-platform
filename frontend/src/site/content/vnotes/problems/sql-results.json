@@ -1,0 +1,5239 @@
+{
+ "generatedBy": "src/test/vnotesProblemsSqlResults.test.ts (PGlite, public/data/northwind.sql, runRaw)",
+ "sample": 5,
+ "results": {
+  "q01-product-revenue": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "38",
+     "Côte de Blaye",
+     "17509.57"
+    ],
+    [
+     "29",
+     "Thüringer Rostbratwurst",
+     "17437.79"
+    ],
+    [
+     "20",
+     "Sir Rodney's Marmalade",
+     "5576.85"
+    ],
+    [
+     "28",
+     "Rössle Sauerkraut",
+     "5497.08"
+    ],
+    [
+     "32",
+     "Mascarpone Fabioli",
+     "4185.60"
+    ]
+   ],
+   "total": 75
+  },
+  "q02-category-revenue": {
+   "columns": [
+    "category_id",
+    "category_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "Beverages",
+     "29335.52"
+    ],
+    [
+     "3",
+     "Confections",
+     "20511.84"
+    ],
+    [
+     "6",
+     "Meat/Poultry",
+     "18705.28"
+    ],
+    [
+     "4",
+     "Dairy Products",
+     "18329.78"
+    ],
+    [
+     "8",
+     "Seafood",
+     "16579.17"
+    ]
+   ],
+   "total": 8
+  },
+  "q03-top-10-customers-by-revenue": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.32"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.85"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.04"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.69"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.46"
+    ]
+   ],
+   "total": 10
+  },
+  "q04-top-5-employees-by-revenue": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "32276.55"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "22617.81"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "16311.83"
+    ],
+    [
+     "9",
+     "Anne",
+     "Dodsworth",
+     "14310.56"
+    ],
+    [
+     "1",
+     "Nancy",
+     "Davolio",
+     "13542.17"
+    ]
+   ],
+   "total": 5
+  },
+  "q05-top-5-customers-by-number-of-orders": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "order_count"
+   ],
+   "rows": [
+    [
+     "BONAP",
+     "Bon app'",
+     "3"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "2"
+    ],
+    [
+     "ANATR",
+     "Ana Trujillo Emparedados",
+     "2"
+    ],
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "2"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "2"
+    ]
+   ],
+   "total": 5
+  },
+  "q06-customers-above-average-revenue": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.31996944435"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.849982421845"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.038995417729"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.689996171892"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.461489903778"
+    ]
+   ],
+   "total": 30
+  },
+  "q07-employees-above-average-revenue": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "32276.554447029495"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "22617.81495189443"
+    ]
+   ],
+   "total": 2
+  },
+  "q08-customers-above-average-order-count": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "order_count"
+   ],
+   "rows": [
+    [
+     "BONAP",
+     "Bon app'",
+     "3"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "2"
+    ],
+    [
+     "ANATR",
+     "Ana Trujillo Emparedados",
+     "2"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "2"
+    ],
+    [
+     "BLAUS",
+     "Blauer See Delikatessen",
+     "2"
+    ]
+   ],
+   "total": 10
+  },
+  "q09-top-categories-by-number-of-orders": {
+   "columns": [
+    "category_id",
+    "category_name",
+    "order_count"
+   ],
+   "rows": [
+    [
+     "3",
+     "Confections",
+     "42"
+    ],
+    [
+     "8",
+     "Seafood",
+     "36"
+    ],
+    [
+     "4",
+     "Dairy Products",
+     "35"
+    ],
+    [
+     "1",
+     "Beverages",
+     "31"
+    ],
+    [
+     "2",
+     "Condiments",
+     "30"
+    ]
+   ],
+   "total": 5
+  },
+  "q10-customers-purchasing-from-most-categories": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "category_count"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "5"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "5"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "5"
+    ],
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "5"
+    ],
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "4"
+    ]
+   ],
+   "total": 10
+  },
+  "q11-revenue-by-shipper": {
+   "columns": [
+    "shipper_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "Speedy Express",
+     "52325.26"
+    ],
+    [
+     "3",
+     "Federal Shipping",
+     "45935.76"
+    ],
+    [
+     "2",
+     "United Package",
+     "40058.78"
+    ]
+   ],
+   "total": 3
+  },
+  "q12-employees-by-unique-customers-served": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "unique_customers"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "21"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "11"
+    ],
+    [
+     "3",
+     "Janet",
+     "Leverling",
+     "11"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "11"
+    ],
+    [
+     "7",
+     "Robert",
+     "King",
+     "11"
+    ]
+   ],
+   "total": 8
+  },
+  "q13-products-sold-above-category-average-quantity": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "category_id",
+    "total_qty",
+    "avg_qty_in_category"
+   ],
+   "rows": [
+    [
+     "76",
+     "Lakkalikööri",
+     "1",
+     "112",
+     "68.6666666666666667"
+    ],
+    [
+     "24",
+     "Guaraná Fantástica",
+     "1",
+     "105",
+     "68.6666666666666667"
+    ],
+    [
+     "35",
+     "Steeleye Stout",
+     "1",
+     "99",
+     "68.6666666666666667"
+    ],
+    [
+     "39",
+     "Chartreuse verte",
+     "1",
+     "84",
+     "68.6666666666666667"
+    ],
+    [
+     "38",
+     "Côte de Blaye",
+     "1",
+     "72",
+     "68.6666666666666667"
+    ]
+   ],
+   "total": 38
+  },
+  "q14-highest-revenue-product-per-category": {
+   "columns": [
+    "category_id",
+    "product_id",
+    "product_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "38",
+     "Côte de Blaye",
+     "17509.57"
+    ],
+    [
+     "2",
+     "8",
+     "Northwoods Cranberry Sauce",
+     "3148.00"
+    ],
+    [
+     "3",
+     "20",
+     "Sir Rodney's Marmalade",
+     "5576.85"
+    ],
+    [
+     "4",
+     "32",
+     "Mascarpone Fabioli",
+     "4185.60"
+    ],
+    [
+     "5",
+     "56",
+     "Gnocchi di nonna Alice",
+     "2559.30"
+    ]
+   ],
+   "total": 8
+  },
+  "q15-customers-above-average-orders-correlated-subquery": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "order_count"
+   ],
+   "rows": [
+    [
+     "BONAP",
+     "Bon app'",
+     "3"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "2"
+    ],
+    [
+     "ANATR",
+     "Ana Trujillo Emparedados",
+     "2"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "2"
+    ],
+    [
+     "BLAUS",
+     "Blauer See Delikatessen",
+     "2"
+    ]
+   ],
+   "total": 10
+  },
+  "q16-customers-above-average-revenue-correlated-subquery": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.31996944435"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.849982421845"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.038995417729"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.689996171892"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.461489903778"
+    ]
+   ],
+   "total": 30
+  },
+  "q17-employees-above-average-revenue-correlated-subquery": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "32276.554447029495"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "22617.81495189443"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "16311.827478442863"
+    ]
+   ],
+   "total": 3
+  },
+  "q18-customer-revenue-above-employee-average": {
+   "columns": [
+    "employee_id",
+    "customer_id",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "FURIB",
+     "3221.80"
+    ],
+    [
+     "1",
+     "RANCH",
+     "2937.42"
+    ],
+    [
+     "1",
+     "OLDWO",
+     "2237.30"
+    ],
+    [
+     "1",
+     "EASTC",
+     "1389.95"
+    ],
+    [
+     "1",
+     "WOLZA",
+     "1324.20"
+    ]
+   ],
+   "total": 36
+  },
+  "q19-customers-above-average-revenue-using-cte": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.31996944435"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.849982421845"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.038995417729"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.689996171892"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.461489903778"
+    ]
+   ],
+   "total": 30
+  },
+  "q20-top-5-customers-by-revenue-using-cte": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.31996944435"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.849982421845"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.038995417729"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.689996171892"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.461489903778"
+    ]
+   ],
+   "total": 5
+  },
+  "q21-employees-above-average-revenue-using-multiple-ctes": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "32276.554447029495"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "22617.81495189443"
+    ]
+   ],
+   "total": 2
+  },
+  "q22-top-employee-by-revenue-using-3-ctes": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "32276.55"
+    ]
+   ],
+   "total": 1
+  },
+  "q23-best-customer-per-employee": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "customer_id",
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "Nancy",
+     "Davolio",
+     "FURIB",
+     "Furia Bacalhau e Frutos do Mar",
+     "3221.80"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4379.69"
+    ],
+    [
+     "3",
+     "Janet",
+     "Leverling",
+     "LONEP",
+     "Lonesome Pine Restaurant",
+     "2145.50"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.85"
+    ],
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "FOLKO",
+     "Folk och fä HB",
+     "9159.67"
+    ]
+   ],
+   "total": 8
+  },
+  "q24-highest-revenue-product-per-category-cte-window-function": {
+   "columns": [
+    "category_id",
+    "category_name",
+    "product_id",
+    "product_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "Beverages",
+     "38",
+     "Côte de Blaye",
+     "17509.57"
+    ],
+    [
+     "2",
+     "Condiments",
+     "8",
+     "Northwoods Cranberry Sauce",
+     "3148.00"
+    ],
+    [
+     "3",
+     "Confections",
+     "20",
+     "Sir Rodney's Marmalade",
+     "5576.85"
+    ],
+    [
+     "4",
+     "Dairy Products",
+     "32",
+     "Mascarpone Fabioli",
+     "4185.60"
+    ],
+    [
+     "5",
+     "Grains/Cereals",
+     "56",
+     "Gnocchi di nonna Alice",
+     "2559.30"
+    ]
+   ],
+   "total": 8
+  },
+  "q25-customers-and-order-count": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "order_count"
+   ],
+   "rows": [
+    [
+     "BONAP",
+     "Bon app'",
+     "3"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "2"
+    ],
+    [
+     "BERGS",
+     "Berglunds snabbköp",
+     "2"
+    ],
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "2"
+    ],
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "2"
+    ]
+   ],
+   "total": 91
+  },
+  "q26-customers-and-latest-order-date": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "latest_order_date"
+   ],
+   "rows": [
+    [
+     "VICTE",
+     "Victuailles en stock",
+     "1998-12-28"
+    ],
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "1998-12-24"
+    ],
+    [
+     "LONEP",
+     "Lonesome Pine Restaurant",
+     "1998-12-20"
+    ],
+    [
+     "SEVES",
+     "Seven Seas Imports",
+     "1998-12-16"
+    ],
+    [
+     "CACTU",
+     "Cactus Comidas para llevar",
+     "1998-12-12"
+    ]
+   ],
+   "total": 91
+  },
+  "q27-products-and-total-quantity-sold": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "total_quantity_sold"
+   ],
+   "rows": [
+    [
+     "29",
+     "Thüringer Rostbratwurst",
+     "192"
+    ],
+    [
+     "36",
+     "Inlagd Sill",
+     "162"
+    ],
+    [
+     "32",
+     "Mascarpone Fabioli",
+     "138"
+    ],
+    [
+     "44",
+     "Gula Malacca",
+     "134"
+    ],
+    [
+     "28",
+     "Rössle Sauerkraut",
+     "129"
+    ]
+   ],
+   "total": 77
+  },
+  "q28-customers-with-no-orders": {
+   "columns": [
+    "customer_id",
+    "company_name"
+   ],
+   "rows": [
+    [
+     "PARIS",
+     "Paris spécialités"
+    ],
+    [
+     "FISSA",
+     "FISSA Fabrica Inter. Salchichas"
+    ]
+   ],
+   "total": 2
+  },
+  "q29-products-never-ordered": {
+   "columns": [
+    "product_id",
+    "product_name"
+   ],
+   "rows": [
+    [
+     "17",
+     "Alice Mutton"
+    ],
+    [
+     "9",
+     "Mishi Kobe Niku"
+    ]
+   ],
+   "total": 2
+  },
+  "q30-products-never-ordered-join-key-filter": {
+   "columns": [
+    "product_id",
+    "product_name"
+   ],
+   "rows": [
+    [
+     "17",
+     "Alice Mutton"
+    ],
+    [
+     "9",
+     "Mishi Kobe Niku"
+    ]
+   ],
+   "total": 2
+  },
+  "q31-customers-and-total-revenue": {
+   "columns": [
+    "contact_name",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "Karin Josephs",
+     "884.52"
+    ],
+    [
+     "Rene Phillips",
+     "2237.30"
+    ],
+    [
+     "Fran Wilson",
+     "2145.50"
+    ],
+    [
+     "Pirkko Koskitalo",
+     "781.75"
+    ],
+    [
+     "Giovanni Rovelli",
+     "646.00"
+    ]
+   ],
+   "total": 91
+  },
+  "q32-customers-and-distinct-products-purchased": {
+   "columns": [
+    "contact_name",
+    "distinct_products"
+   ],
+   "rows": [
+    [
+     "Maria Anders",
+     "5"
+    ],
+    [
+     "Ana Trujillo",
+     "3"
+    ],
+    [
+     "Antonio Moreno",
+     "4"
+    ],
+    [
+     "Thomas Hardy",
+     "5"
+    ],
+    [
+     "Christina Berglund",
+     "5"
+    ]
+   ],
+   "total": 91
+  },
+  "q33-customers-and-total-orders-shipped": {
+   "columns": [
+    "contact_name",
+    "shipped_orders"
+   ],
+   "rows": [
+    [
+     "Karin Josephs",
+     "1"
+    ],
+    [
+     "Rene Phillips",
+     "1"
+    ],
+    [
+     "Fran Wilson",
+     "1"
+    ],
+    [
+     "Pirkko Koskitalo",
+     "1"
+    ],
+    [
+     "Giovanni Rovelli",
+     "1"
+    ]
+   ],
+   "total": 91
+  },
+  "q34-employees-and-customers-served": {
+   "columns": [
+    "employee_name",
+    "customers_served"
+   ],
+   "rows": [
+    [
+     "Michael Suyama",
+     "21"
+    ],
+    [
+     "Andrew Fuller",
+     "11"
+    ],
+    [
+     "Janet Leverling",
+     "11"
+    ],
+    [
+     "Margaret Peacock",
+     "11"
+    ],
+    [
+     "Nancy Davolio",
+     "11"
+    ]
+   ],
+   "total": 9
+  },
+  "q35-categories-and-number-of-products": {
+   "columns": [
+    "category_name",
+    "total_products"
+   ],
+   "rows": [
+    [
+     "Grains/Cereals",
+     "7"
+    ],
+    [
+     "Dairy Products",
+     "10"
+    ],
+    [
+     "Meat/Poultry",
+     "6"
+    ],
+    [
+     "Condiments",
+     "12"
+    ],
+    [
+     "Produce",
+     "5"
+    ]
+   ],
+   "total": 8
+  },
+  "q36-suppliers-and-number-of-products": {
+   "columns": [
+    "supplier_name",
+    "total_products"
+   ],
+   "rows": [
+    [
+     "Forêts d'érables",
+     "2"
+    ],
+    [
+     "Tokyo Traders",
+     "3"
+    ],
+    [
+     "Refrescos Americanas LTDA",
+     "3"
+    ],
+    [
+     "Mayumi's",
+     "3"
+    ],
+    [
+     "Formaggi Fortini s.r.l.",
+     "3"
+    ]
+   ],
+   "total": 29
+  },
+  "q37-employees-and-total-revenue-generated": {
+   "columns": [
+    "employee_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Margaret Peacock",
+     "22617.81"
+    ],
+    [
+     "Michael Suyama",
+     "32276.55"
+    ],
+    [
+     "Andrew Fuller",
+     "16311.83"
+    ],
+    [
+     "Anne Dodsworth",
+     "14310.56"
+    ],
+    [
+     "Robert King",
+     "12659.02"
+    ]
+   ],
+   "total": 9
+  },
+  "q38-shippers-and-total-orders-handled": {
+   "columns": [
+    "company_name",
+    "total_orders"
+   ],
+   "rows": [
+    [
+     "United Package",
+     "33"
+    ],
+    [
+     "Speedy Express",
+     "34"
+    ],
+    [
+     "Federal Shipping",
+     "33"
+    ]
+   ],
+   "total": 3
+  },
+  "q39-categories-and-total-revenue": {
+   "columns": [
+    "category_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Grains/Cereals",
+     "7840.42"
+    ],
+    [
+     "Dairy Products",
+     "18329.78"
+    ],
+    [
+     "Meat/Poultry",
+     "18705.28"
+    ],
+    [
+     "Condiments",
+     "15176.76"
+    ],
+    [
+     "Produce",
+     "11841.02"
+    ]
+   ],
+   "total": 8
+  },
+  "q40-customers-and-average-order-value": {
+   "columns": [
+    "contact_name",
+    "average_order_value"
+   ],
+   "rows": [
+    [
+     "Karin Josephs",
+     "884.52"
+    ],
+    [
+     "Fran Wilson",
+     "2145.50"
+    ],
+    [
+     "Rene Phillips",
+     "2237.30"
+    ],
+    [
+     "Pirkko Koskitalo",
+     "781.75"
+    ],
+    [
+     "Giovanni Rovelli",
+     "646.00"
+    ]
+   ],
+   "total": 91
+  },
+  "q41-customers-and-orders": {
+   "columns": [
+    "order_id",
+    "contact_name"
+   ],
+   "rows": [
+    [
+     "10248",
+     "Maria Anders"
+    ],
+    [
+     "10249",
+     "Ana Trujillo"
+    ],
+    [
+     "10250",
+     "Antonio Moreno"
+    ],
+    [
+     "10251",
+     "Thomas Hardy"
+    ],
+    [
+     "10253",
+     "Hanna Moos"
+    ]
+   ],
+   "total": 100
+  },
+  "q42-products-and-suppliers": {
+   "columns": [
+    "product_name",
+    "supplier_name"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Exotic Liquids"
+    ],
+    [
+     "Chang",
+     "New Orleans Cajun Delights"
+    ],
+    [
+     "Aniseed Syrup",
+     "Grandma Kelly's Homestead"
+    ],
+    [
+     "Chef Anton's Cajun Seasoning",
+     "Tokyo Traders"
+    ],
+    [
+     "Chef Anton's Gumbo Mix",
+     "Cooperativa de Quesos"
+    ]
+   ],
+   "total": 77
+  },
+  "q43-employees-and-orders": {
+   "columns": [
+    "order_id",
+    "employee_name"
+   ],
+   "rows": [
+    [
+     "10248",
+     "Nancy Davolio"
+    ],
+    [
+     "10249",
+     "Andrew Fuller"
+    ],
+    [
+     "10250",
+     "Janet Leverling"
+    ],
+    [
+     "10251",
+     "Margaret Peacock"
+    ],
+    [
+     "10253",
+     "Michael Suyama"
+    ]
+   ],
+   "total": 100
+  },
+  "q44-products-and-total-quantity-sold-right-join": {
+   "columns": [
+    "product_name",
+    "total_quantity_sold"
+   ],
+   "rows": [
+    [
+     "Flotemysost",
+     "32.00"
+    ],
+    [
+     "Scottish Longbreads",
+     "80.00"
+    ],
+    [
+     "Manjimup Dried Apples",
+     "43.00"
+    ],
+    [
+     "Outback Lager",
+     "56.00"
+    ],
+    [
+     "Filo Mix",
+     "56.00"
+    ]
+   ],
+   "total": 77
+  },
+  "q45-customers-and-total-revenue-right-join": {
+   "columns": [
+    "contact_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Karin Josephs",
+     "884.52"
+    ],
+    [
+     "Rene Phillips",
+     "2237.30"
+    ],
+    [
+     "Fran Wilson",
+     "2145.50"
+    ],
+    [
+     "Pirkko Koskitalo",
+     "781.75"
+    ],
+    [
+     "Giovanni Rovelli",
+     "646.00"
+    ]
+   ],
+   "total": 91
+  },
+  "q46-employees-and-total-orders": {
+   "columns": [
+    "employee_name",
+    "total_orders"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "11"
+    ],
+    [
+     "Andrew Fuller",
+     "11"
+    ],
+    [
+     "Janet Leverling",
+     "11"
+    ],
+    [
+     "Margaret Peacock",
+     "11"
+    ],
+    [
+     "Steven Buchanan",
+     "0"
+    ]
+   ],
+   "total": 9
+  },
+  "q47-categories-and-products": {
+   "columns": [
+    "product_name",
+    "category_name"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Beverages"
+    ],
+    [
+     "Chang",
+     "Beverages"
+    ],
+    [
+     "Aniseed Syrup",
+     "Condiments"
+    ],
+    [
+     "Chef Anton's Cajun Seasoning",
+     "Condiments"
+    ],
+    [
+     "Chef Anton's Gumbo Mix",
+     "Condiments"
+    ]
+   ],
+   "total": 77
+  },
+  "q48-suppliers-and-total-revenue": {
+   "columns": [
+    "company_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Forêts d'érables",
+     "17828.00"
+    ],
+    [
+     "Tokyo Traders",
+     "3563.43"
+    ],
+    [
+     "Refrescos Americanas LTDA",
+     "2828.27"
+    ],
+    [
+     "Mayumi's",
+     "3750.02"
+    ],
+    [
+     "Formaggi Fortini s.r.l.",
+     "6151.82"
+    ]
+   ],
+   "total": 29
+  },
+  "q49-customers-and-average-order-value-right-join": {
+   "columns": [
+    "contact_name",
+    "average_order_value"
+   ],
+   "rows": [
+    [
+     "Karin Josephs",
+     "884.52"
+    ],
+    [
+     "Fran Wilson",
+     "2145.50"
+    ],
+    [
+     "Rene Phillips",
+     "2237.30"
+    ],
+    [
+     "Pirkko Koskitalo",
+     "781.75"
+    ],
+    [
+     "Giovanni Rovelli",
+     "646.00"
+    ]
+   ],
+   "total": 91
+  },
+  "q50-top-customer-s-by-revenue-tie-safe-interview-level": {
+   "columns": [
+    "contact_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Maria Larsson",
+     "12905.32"
+    ]
+   ],
+   "total": 1
+  },
+  "q51-customers-and-orders-full-outer-join": {
+   "columns": [
+    "contact_name",
+    "order_id"
+   ],
+   "rows": [
+    [
+     "Maria Anders",
+     "10248"
+    ],
+    [
+     "Ana Trujillo",
+     "10249"
+    ],
+    [
+     "Antonio Moreno",
+     "10250"
+    ],
+    [
+     "Thomas Hardy",
+     "10251"
+    ],
+    [
+     "Hanna Moos",
+     "10253"
+    ]
+   ],
+   "total": 102
+  },
+  "q52-products-and-categories-full-outer-join": {
+   "columns": [
+    "product_name",
+    "category_name"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Beverages"
+    ],
+    [
+     "Chang",
+     "Beverages"
+    ],
+    [
+     "Aniseed Syrup",
+     "Condiments"
+    ],
+    [
+     "Chef Anton's Cajun Seasoning",
+     "Condiments"
+    ],
+    [
+     "Chef Anton's Gumbo Mix",
+     "Condiments"
+    ]
+   ],
+   "total": 77
+  },
+  "q53-employees-and-orders-full-outer-join": {
+   "columns": [
+    "employee_name",
+    "order_id"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "10248"
+    ],
+    [
+     "Andrew Fuller",
+     "10249"
+    ],
+    [
+     "Janet Leverling",
+     "10250"
+    ],
+    [
+     "Margaret Peacock",
+     "10251"
+    ],
+    [
+     "Michael Suyama",
+     "10253"
+    ]
+   ],
+   "total": 101
+  },
+  "q54-suppliers-and-products-full-outer-join": {
+   "columns": [
+    "company_name",
+    "product_name"
+   ],
+   "rows": [
+    [
+     "Exotic Liquids",
+     "Chai"
+    ],
+    [
+     "New Orleans Cajun Delights",
+     "Chang"
+    ],
+    [
+     "Grandma Kelly's Homestead",
+     "Aniseed Syrup"
+    ],
+    [
+     "Tokyo Traders",
+     "Chef Anton's Cajun Seasoning"
+    ],
+    [
+     "Cooperativa de Quesos",
+     "Chef Anton's Gumbo Mix"
+    ]
+   ],
+   "total": 77
+  },
+  "q55-customers-and-total-orders-full-outer-join": {
+   "columns": [
+    "contact_name",
+    "total_orders"
+   ],
+   "rows": [
+    [
+     "Karin Josephs",
+     "1"
+    ],
+    [
+     "Rene Phillips",
+     "1"
+    ],
+    [
+     "Fran Wilson",
+     "1"
+    ],
+    [
+     "Pirkko Koskitalo",
+     "1"
+    ],
+    [
+     "Giovanni Rovelli",
+     "1"
+    ]
+   ],
+   "total": 91
+  },
+  "q56-products-and-total-revenue-full-outer-join": {
+   "columns": [
+    "product_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Flotemysost",
+     "688.00"
+    ],
+    [
+     "Scottish Longbreads",
+     "949.37"
+    ],
+    [
+     "Manjimup Dried Apples",
+     "2279.00"
+    ],
+    [
+     "Outback Lager",
+     "783.75"
+    ],
+    [
+     "Filo Mix",
+     "350.70"
+    ]
+   ],
+   "total": 77
+  },
+  "q57-employees-and-total-revenue": {
+   "columns": [
+    "employee_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Laura Callahan",
+     "12300.75"
+    ],
+    [
+     null,
+     "3506.25"
+    ],
+    [
+     "Margaret Peacock",
+     "22617.81"
+    ],
+    [
+     "Michael Suyama",
+     "32276.55"
+    ],
+    [
+     "Andrew Fuller",
+     "16311.83"
+    ]
+   ],
+   "total": 10
+  },
+  "q58-customer-revenue-comparison-advanced": {
+   "columns": [
+    "contact_name",
+    "total_revenue"
+   ],
+   "rows": [
+    [
+     "Maria Larsson",
+     "12905.32"
+    ]
+   ],
+   "total": 1
+  },
+  "q61-employees-without-a-manager": {
+   "columns": [
+    "employee_name"
+   ],
+   "rows": [
+    [
+     "Andrew Fuller"
+    ]
+   ],
+   "total": 1
+  },
+  "q62-employees-who-are-managers": {
+   "columns": [
+    "employee_name"
+   ],
+   "rows": [
+    [
+     "Andrew Fuller"
+    ],
+    [
+     "Steven Buchanan"
+    ]
+   ],
+   "total": 2
+  },
+  "q63-employees-reporting-to-the-same-manager": {
+   "columns": [
+    "employee_name1",
+    "employee_name2",
+    "manager_name"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "Laura Callahan",
+     "Andrew Fuller"
+    ],
+    [
+     "Nancy Davolio",
+     "Steven Buchanan",
+     "Andrew Fuller"
+    ],
+    [
+     "Nancy Davolio",
+     "Margaret Peacock",
+     "Andrew Fuller"
+    ],
+    [
+     "Nancy Davolio",
+     "Janet Leverling",
+     "Andrew Fuller"
+    ],
+    [
+     "Janet Leverling",
+     "Laura Callahan",
+     "Andrew Fuller"
+    ]
+   ],
+   "total": 13
+  },
+  "q64-employees-having-the-same-job-title": {
+   "columns": [
+    "employee_name1",
+    "employee_name2",
+    "title"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "Anne Dodsworth",
+     "Sales Representative"
+    ],
+    [
+     "Nancy Davolio",
+     "Robert King",
+     "Sales Representative"
+    ],
+    [
+     "Nancy Davolio",
+     "Michael Suyama",
+     "Sales Representative"
+    ],
+    [
+     "Nancy Davolio",
+     "Margaret Peacock",
+     "Sales Representative"
+    ],
+    [
+     "Nancy Davolio",
+     "Janet Leverling",
+     "Sales Representative"
+    ]
+   ],
+   "total": 15
+  },
+  "q65-employees-hired-in-the-same-year": {
+   "columns": [
+    "employee_name1",
+    "employee_name2",
+    "hire_year"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "Janet Leverling",
+     "1992"
+    ],
+    [
+     "Nancy Davolio",
+     "Andrew Fuller",
+     "1992"
+    ],
+    [
+     "Andrew Fuller",
+     "Janet Leverling",
+     "1992"
+    ],
+    [
+     "Margaret Peacock",
+     "Michael Suyama",
+     "1993"
+    ],
+    [
+     "Margaret Peacock",
+     "Steven Buchanan",
+     "1993"
+    ]
+   ],
+   "total": 9
+  },
+  "q66-customers-from-the-same-country": {
+   "columns": [
+    "customer_1_name",
+    "customer_2_name",
+    "country"
+   ],
+   "rows": [
+    [
+     "Maria Anders",
+     "Rita Müller",
+     "Germany"
+    ],
+    [
+     "Maria Anders",
+     "Karin Josephs",
+     "Germany"
+    ],
+    [
+     "Maria Anders",
+     "Horst Kloss",
+     "Germany"
+    ],
+    [
+     "Maria Anders",
+     "Henriette Pfalzheim",
+     "Germany"
+    ],
+    [
+     "Maria Anders",
+     "Alexander Feuer",
+     "Germany"
+    ]
+   ],
+   "total": 287
+  },
+  "q67-customers-from-the-same-city": {
+   "columns": [
+    "customer_1_name",
+    "customer_2_name",
+    "city"
+   ],
+   "rows": [
+    [
+     "Ana Trujillo",
+     "Miguel Angel Paolino",
+     "México D.F."
+    ],
+    [
+     "Ana Trujillo",
+     "Guillermo Fernández",
+     "México D.F."
+    ],
+    [
+     "Ana Trujillo",
+     "Francisco Chang",
+     "México D.F."
+    ],
+    [
+     "Ana Trujillo",
+     "Antonio Moreno",
+     "México D.F."
+    ],
+    [
+     "Antonio Moreno",
+     "Miguel Angel Paolino",
+     "México D.F."
+    ]
+   ],
+   "total": 44
+  },
+  "q68-products-with-the-same-supplier": {
+   "columns": [
+    "product_1_name",
+    "product_2_name",
+    "supplier_id"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Raclette Courdavault",
+     "1"
+    ],
+    [
+     "Chai",
+     "Nord-Ost Matjeshering",
+     "1"
+    ],
+    [
+     "Chang",
+     "Camembert Pierrot",
+     "2"
+    ],
+    [
+     "Chang",
+     "Gorgonzola Telino",
+     "2"
+    ],
+    [
+     "Aniseed Syrup",
+     "Sirop d'érable",
+     "3"
+    ]
+   ],
+   "total": 67
+  },
+  "q69-products-in-the-same-category": {
+   "columns": [
+    "product_1_name",
+    "product_2_name",
+    "category_name"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Lakkalikööri",
+     "Beverages"
+    ],
+    [
+     "Chai",
+     "Rhönbräu Klosterbier",
+     "Beverages"
+    ],
+    [
+     "Chai",
+     "Outback Lager",
+     "Beverages"
+    ],
+    [
+     "Chai",
+     "Laughing Lumberjack Lager",
+     "Beverages"
+    ],
+    [
+     "Chai",
+     "Ipoh Coffee",
+     "Beverages"
+    ]
+   ],
+   "total": 367
+  },
+  "q70-customers-sharing-the-same-postal-code": {
+   "columns": [
+    "contact_name",
+    "contact_name",
+    "postal_code"
+   ],
+   "rows": [
+    [
+     "Patricio Simpson",
+     "Sergio Gutiérrez",
+     "1010"
+    ],
+    [
+     "Patricio Simpson",
+     "Yvonne Moncada",
+     "1010"
+    ],
+    [
+     "Janine Labrune",
+     "Carine Schmitt",
+     "44000"
+    ],
+    [
+     "Yvonne Moncada",
+     "Sergio Gutiérrez",
+     "1010"
+    ],
+    [
+     "Guillermo Fernández",
+     "Miguel Angel Paolino",
+     "05033"
+    ]
+   ],
+   "total": 5
+  },
+  "q71-employee-category-combinations": {
+   "columns": [
+    "employee_name",
+    "category_name"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "Beverages"
+    ],
+    [
+     "Andrew Fuller",
+     "Beverages"
+    ],
+    [
+     "Janet Leverling",
+     "Beverages"
+    ],
+    [
+     "Margaret Peacock",
+     "Beverages"
+    ],
+    [
+     "Steven Buchanan",
+     "Beverages"
+    ]
+   ],
+   "total": 72
+  },
+  "q72-product-shipper-combinations": {
+   "columns": [
+    "product_name",
+    "company_name"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Speedy Express"
+    ],
+    [
+     "Chang",
+     "Speedy Express"
+    ],
+    [
+     "Aniseed Syrup",
+     "Speedy Express"
+    ],
+    [
+     "Chef Anton's Cajun Seasoning",
+     "Speedy Express"
+    ],
+    [
+     "Chef Anton's Gumbo Mix",
+     "Speedy Express"
+    ]
+   ],
+   "total": 231
+  },
+  "q73-supplier-category-combinations": {
+   "columns": [
+    "supplier_name",
+    "category_name"
+   ],
+   "rows": [
+    [
+     "Exotic Liquids",
+     "Beverages"
+    ],
+    [
+     "New Orleans Cajun Delights",
+     "Beverages"
+    ],
+    [
+     "Grandma Kelly's Homestead",
+     "Beverages"
+    ],
+    [
+     "Tokyo Traders",
+     "Beverages"
+    ],
+    [
+     "Cooperativa de Quesos",
+     "Beverages"
+    ]
+   ],
+   "total": 232
+  },
+  "q74-customer-supplier-combinations": {
+   "columns": [
+    "customer_name",
+    "supplier_name"
+   ],
+   "rows": [
+    [
+     "Maria Anders",
+     "Exotic Liquids"
+    ],
+    [
+     "Maria Anders",
+     "New Orleans Cajun Delights"
+    ],
+    [
+     "Maria Anders",
+     "Grandma Kelly's Homestead"
+    ],
+    [
+     "Maria Anders",
+     "Tokyo Traders"
+    ],
+    [
+     "Maria Anders",
+     "Cooperativa de Quesos"
+    ]
+   ],
+   "total": 2639
+  },
+  "q75-employee-shipper-combinations": {
+   "columns": [
+    "employee_name",
+    "company_name"
+   ],
+   "rows": [
+    [
+     "Nancy Davolio",
+     "Speedy Express"
+    ],
+    [
+     "Andrew Fuller",
+     "Speedy Express"
+    ],
+    [
+     "Janet Leverling",
+     "Speedy Express"
+    ],
+    [
+     "Margaret Peacock",
+     "Speedy Express"
+    ],
+    [
+     "Steven Buchanan",
+     "Speedy Express"
+    ]
+   ],
+   "total": 27
+  },
+  "q76-customer-category-combinations": {
+   "columns": [
+    "contact_name",
+    "category_name"
+   ],
+   "rows": [
+    [
+     "Maria Anders",
+     "Beverages"
+    ],
+    [
+     "Ana Trujillo",
+     "Beverages"
+    ],
+    [
+     "Antonio Moreno",
+     "Beverages"
+    ],
+    [
+     "Thomas Hardy",
+     "Beverages"
+    ],
+    [
+     "Christina Berglund",
+     "Beverages"
+    ]
+   ],
+   "total": 728
+  },
+  "q77-product-employee-combinations": {
+   "columns": [
+    "product_name",
+    "employee_name"
+   ],
+   "rows": [
+    [
+     "Chai",
+     "Nancy Davolio"
+    ],
+    [
+     "Chai",
+     "Andrew Fuller"
+    ],
+    [
+     "Chai",
+     "Janet Leverling"
+    ],
+    [
+     "Chai",
+     "Margaret Peacock"
+    ],
+    [
+     "Chai",
+     "Steven Buchanan"
+    ]
+   ],
+   "total": 693
+  },
+  "q78-supplier-shipper-combinations": {
+   "columns": [
+    "supplier_name",
+    "shipper_name"
+   ],
+   "rows": [
+    [
+     "Exotic Liquids",
+     "Speedy Express"
+    ],
+    [
+     "New Orleans Cajun Delights",
+     "Speedy Express"
+    ],
+    [
+     "Grandma Kelly's Homestead",
+     "Speedy Express"
+    ],
+    [
+     "Tokyo Traders",
+     "Speedy Express"
+    ],
+    [
+     "Cooperativa de Quesos",
+     "Speedy Express"
+    ]
+   ],
+   "total": 87
+  },
+  "q79-customer-and-supplier-contact-directory": {
+   "columns": [
+    "contact_name"
+   ],
+   "rows": [
+    [
+     "Charlotte Cooper"
+    ],
+    [
+     "Pedro Afonso"
+    ],
+    [
+     "Yoshi Nagase"
+    ],
+    [
+     "Philip Cramer"
+    ],
+    [
+     "Frédérique Citeaux"
+    ]
+   ],
+   "total": 120
+  },
+  "q80-product-and-category-name-list": {
+   "columns": [
+    "product_name"
+   ],
+   "rows": [
+    [
+     "Pâté chinois"
+    ],
+    [
+     "Camembert Pierrot"
+    ],
+    [
+     "Röd Kaviar"
+    ],
+    [
+     "Rhönbräu Klosterbier"
+    ],
+    [
+     "Sirop d'érable"
+    ]
+   ],
+   "total": 85
+  },
+  "q81-company-name-directory": {
+   "columns": [
+    "company_name"
+   ],
+   "rows": [
+    [
+     "Wilman Kala"
+    ],
+    [
+     "Magazzini Alimentari Riuniti"
+    ],
+    [
+     "The Cracker Box"
+    ],
+    [
+     "Furia Bacalhau e Frutos do Mar"
+    ],
+    [
+     "Lehmanns Marktstand"
+    ]
+   ],
+   "total": 123
+  },
+  "q82-contact-directory-with-type-label": {
+   "columns": [
+    "name",
+    "city",
+    "type"
+   ],
+   "rows": [
+    [
+     "Alejandra Camino",
+     "Madrid",
+     "Customer"
+    ],
+    [
+     "Alexander Feuer",
+     "Leipzig",
+     "Customer"
+    ],
+    [
+     "Ana Trujillo",
+     "México D.F.",
+     "Customer"
+    ],
+    [
+     "Anabela Domingues",
+     "São Paulo",
+     "Customer"
+    ],
+    [
+     "André Fonseca",
+     "Campinas",
+     "Customer"
+    ]
+   ],
+   "total": 100
+  },
+  "q83-master-contact-directory": {
+   "columns": [
+    "name",
+    "city",
+    "entity_type"
+   ],
+   "rows": [
+    [
+     "Alejandra Camino",
+     "Madrid",
+     "Customer"
+    ],
+    [
+     "Alexander Feuer",
+     "Leipzig",
+     "Customer"
+    ],
+    [
+     "Ana Trujillo",
+     "México D.F.",
+     "Customer"
+    ],
+    [
+     "Anabela Domingues",
+     "São Paulo",
+     "Customer"
+    ],
+    [
+     "André Fonseca",
+     "Campinas",
+     "Customer"
+    ]
+   ],
+   "total": 129
+  },
+  "q84-master-company-directory": {
+   "columns": [
+    "company_name",
+    "country",
+    "entity_type"
+   ],
+   "rows": [
+    [
+     "Plutzer Lebensmittel",
+     "Germany",
+     "Supplier"
+    ],
+    [
+     "Aux joyeux ecclésiastiques",
+     "France",
+     "Supplier"
+    ],
+    [
+     "Furia Bacalhau e Frutos do Mar",
+     "Portugal",
+     "Customer"
+    ],
+    [
+     "Wartian Herkku",
+     "Finland",
+     "Customer"
+    ],
+    [
+     "Blondesddsl père et fils",
+     "France",
+     "Customer"
+    ]
+   ],
+   "total": 123
+  },
+  "q85-master-location-directory": {
+   "columns": [
+    "city",
+    "country"
+   ],
+   "rows": [
+    [
+     "Ravenna",
+     "Italy"
+    ],
+    [
+     "Manchester",
+     "UK"
+    ],
+    [
+     "Seattle",
+     "USA"
+    ],
+    [
+     "Tsawassen",
+     "Canada"
+    ],
+    [
+     "Bräcke",
+     "Sweden"
+    ]
+   ],
+   "total": 95
+  },
+  "q86-entity-record-count-summary": {
+   "columns": [
+    "entity_type",
+    "total_records"
+   ],
+   "rows": [
+    [
+     "Employee",
+     "9"
+    ],
+    [
+     "Supplier",
+     "29"
+    ],
+    [
+     "Customer",
+     "91"
+    ]
+   ],
+   "total": 3
+  },
+  "q92-countries-with-more-customers-than-employees-and-suppliers": {
+   "columns": [
+    "country",
+    "total_employees",
+    "total_suppliers",
+    "total_customers"
+   ],
+   "rows": [
+    [
+     "USA",
+     "5",
+     "4",
+     "13"
+    ],
+    [
+     "France",
+     "0",
+     "3",
+     "11"
+    ],
+    [
+     "Germany",
+     "0",
+     "3",
+     "11"
+    ],
+    [
+     "Brazil",
+     "0",
+     "1",
+     "9"
+    ],
+    [
+     "UK",
+     "4",
+     "2",
+     "7"
+    ]
+   ],
+   "total": 19
+  },
+  "q93-countries-with-balanced-business-entities": {
+   "columns": [
+    "country",
+    "total_employees",
+    "total_suppliers",
+    "total_customers"
+   ],
+   "rows": [
+    [
+     "UK",
+     "4",
+     "2",
+     "7"
+    ],
+    [
+     "USA",
+     "5",
+     "4",
+     "13"
+    ]
+   ],
+   "total": 2
+  },
+  "q96-countries-with-the-highest-customer-count-above-the-overall-average": {
+   "columns": [
+    "country",
+    "total_customers",
+    "average_customers"
+   ],
+   "rows": [
+    [
+     "USA",
+     "13",
+     "4.3333333333333333"
+    ]
+   ],
+   "total": 1
+  },
+  "q97-countries-with-more-customers-than-their-entity-average": {
+   "columns": [
+    "country",
+    "total_employees",
+    "total_suppliers",
+    "total_customers",
+    "entity_average"
+   ],
+   "rows": [
+    [
+     "Venezuela",
+     "0",
+     "0",
+     "4",
+     "1.3333333333333333"
+    ],
+    [
+     "Sweden",
+     "0",
+     "2",
+     "2",
+     "1.3333333333333333"
+    ],
+    [
+     "Ireland",
+     "0",
+     "0",
+     "1",
+     "0.33333333333333333333"
+    ],
+    [
+     "Finland",
+     "0",
+     "1",
+     "2",
+     "1.00000000000000000000"
+    ],
+    [
+     "Portugal",
+     "0",
+     "0",
+     "2",
+     "0.66666666666666666667"
+    ]
+   ],
+   "total": 21
+  },
+  "q147-latest-order-per-customer": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "latest_order_id",
+    "latest_order_date",
+    "employee_id"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "10339",
+     "1997-08-08",
+     "2"
+    ],
+    [
+     "ANATR",
+     "Ana Trujillo Emparedados",
+     "10340",
+     "1998-09-09",
+     "3"
+    ],
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "10250",
+     "1998-03-03",
+     "3"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "10342",
+     "1997-11-11",
+     "6"
+    ],
+    [
+     "BERGS",
+     "Berglunds snabbköp",
+     "10343",
+     "1998-12-12",
+     "6"
+    ]
+   ],
+   "total": 89
+  },
+  "q148-rank-vs-dense-rank-product-prices": {
+   "columns": [
+    "category_name",
+    "product_id",
+    "product_name",
+    "unit_price",
+    "price_rank",
+    "price_dense_rank"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "38",
+     "Côte de Blaye",
+     "263.50",
+     "1",
+     "1"
+    ],
+    [
+     "Beverages",
+     "43",
+     "Ipoh Coffee",
+     "46.00",
+     "2",
+     "2"
+    ],
+    [
+     "Beverages",
+     "2",
+     "Chang",
+     "19.00",
+     "3",
+     "3"
+    ],
+    [
+     "Beverages",
+     "1",
+     "Chai",
+     "18.00",
+     "4",
+     "4"
+    ],
+    [
+     "Beverages",
+     "35",
+     "Steeleye Stout",
+     "18.00",
+     "4",
+     "4"
+    ]
+   ],
+   "total": 77
+  },
+  "q149-top-3-products-by-revenue-per-category": {
+   "columns": [
+    "category_name",
+    "revenue_rank",
+    "product_id",
+    "product_name",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "1",
+     "38",
+     "Côte de Blaye",
+     "17509.57"
+    ],
+    [
+     "Beverages",
+     "2",
+     "43",
+     "Ipoh Coffee",
+     "2371.30"
+    ],
+    [
+     "Beverages",
+     "3",
+     "76",
+     "Lakkalikööri",
+     "1914.30"
+    ],
+    [
+     "Condiments",
+     "1",
+     "8",
+     "Northwoods Cranberry Sauce",
+     "3148.00"
+    ],
+    [
+     "Condiments",
+     "2",
+     "44",
+     "Gula Malacca",
+     "2396.24"
+    ]
+   ],
+   "total": 24
+  },
+  "q150-running-total-of-monthly-revenue": {
+   "columns": [
+    "order_month",
+    "monthly_revenue",
+    "running_revenue"
+   ],
+   "rows": [
+    [
+     "1996-01-01",
+     "5217.41",
+     "5217.41"
+    ],
+    [
+     "1996-04-01",
+     "18574.06",
+     "23791.47"
+    ],
+    [
+     "1996-07-01",
+     "19336.35",
+     "43127.82"
+    ],
+    [
+     "1996-10-01",
+     "9197.44",
+     "52325.26"
+    ],
+    [
+     "1997-02-01",
+     "7450.80",
+     "59776.06"
+    ]
+   ],
+   "total": 12
+  },
+  "q151-three-month-moving-average-revenue": {
+   "columns": [
+    "order_month",
+    "monthly_revenue",
+    "months_in_window",
+    "moving_avg_3m"
+   ],
+   "rows": [
+    [
+     "1996-01-01",
+     "5217.41",
+     "1",
+     "5217.41"
+    ],
+    [
+     "1996-04-01",
+     "18574.06",
+     "2",
+     "11895.73"
+    ],
+    [
+     "1996-07-01",
+     "19336.35",
+     "3",
+     "14375.94"
+    ],
+    [
+     "1996-10-01",
+     "9197.44",
+     "3",
+     "15702.61"
+    ],
+    [
+     "1997-02-01",
+     "7450.80",
+     "3",
+     "11994.86"
+    ]
+   ],
+   "total": 12
+  },
+  "q152-month-over-month-revenue-change": {
+   "columns": [
+    "order_month",
+    "monthly_revenue",
+    "prev_month_revenue",
+    "revenue_change",
+    "pct_change"
+   ],
+   "rows": [
+    [
+     "1996-01-01",
+     "5217.41",
+     null,
+     null,
+     null
+    ],
+    [
+     "1996-04-01",
+     "18574.06",
+     "5217.41",
+     "13356.64",
+     "256.00"
+    ],
+    [
+     "1996-07-01",
+     "19336.35",
+     "18574.06",
+     "762.29",
+     "4.10"
+    ],
+    [
+     "1996-10-01",
+     "9197.44",
+     "19336.35",
+     "-10138.91",
+     "-52.43"
+    ],
+    [
+     "1997-02-01",
+     "7450.80",
+     "9197.44",
+     "-1746.63",
+     "-18.99"
+    ]
+   ],
+   "total": 12
+  },
+  "q153-days-until-next-customer-order": {
+   "columns": [
+    "customer_id",
+    "order_id",
+    "order_date",
+    "next_order_id",
+    "next_order_date",
+    "days_until_next_order"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "10248",
+     "1996-01-01",
+     "10339",
+     "1997-08-08",
+     "585"
+    ],
+    [
+     "ALFKI",
+     "10339",
+     "1997-08-08",
+     null,
+     null,
+     null
+    ],
+    [
+     "ANATR",
+     "10249",
+     "1997-02-02",
+     "10340",
+     "1998-09-09",
+     "584"
+    ],
+    [
+     "ANATR",
+     "10340",
+     "1998-09-09",
+     null,
+     null,
+     null
+    ],
+    [
+     "ANTON",
+     "10341",
+     "1996-10-10",
+     "10250",
+     "1998-03-03",
+     "509"
+    ]
+   ],
+   "total": 100
+  },
+  "q154-customer-share-of-total-revenue": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "customer_revenue",
+    "total_revenue",
+    "revenue_share_pct"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.32",
+     "138319.80",
+     "9.33"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.85",
+     "138319.80",
+     "6.93"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.04",
+     "138319.80",
+     "5.85"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.69",
+     "138319.80",
+     "3.40"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.46",
+     "138319.80",
+     "3.26"
+    ]
+   ],
+   "total": 89
+  },
+  "q155-customer-revenue-quartiles": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "customer_revenue",
+    "revenue_quartile"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "Folk och fä HB",
+     "12905.32",
+     "1"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "9578.85",
+     "1"
+    ],
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "8095.04",
+     "1"
+    ],
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "4703.69",
+     "1"
+    ],
+    [
+     "BONAP",
+     "Bon app'",
+     "4509.46",
+     "1"
+    ]
+   ],
+   "total": 89
+  },
+  "q156-first-and-latest-product-per-customer": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "first_product",
+    "latest_product"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "Northwoods Cranberry Sauce",
+     "Ipoh Coffee"
+    ],
+    [
+     "ANATR",
+     "Ana Trujillo Emparedados",
+     "Pavlova",
+     "Tunnbröd"
+    ],
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "Guaraná Fantástica",
+     "Thüringer Rostbratwurst"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "Queso Cabrales",
+     "Chartreuse verte"
+    ],
+    [
+     "BERGS",
+     "Berglunds snabbköp",
+     "Queso Manchego La Pastora",
+     "Zaanse koeken"
+    ]
+   ],
+   "total": 89
+  },
+  "q157-employee-revenue-percentile-rank": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_revenue",
+    "percent_rank",
+    "cume_dist"
+   ],
+   "rows": [
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "32276.55",
+     "1.0000",
+     "1.0000"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "22617.81",
+     "0.8571",
+     "0.8750"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "16311.83",
+     "0.7143",
+     "0.7500"
+    ],
+    [
+     "9",
+     "Anne",
+     "Dodsworth",
+     "14310.56",
+     "0.5714",
+     "0.6250"
+    ],
+    [
+     "1",
+     "Nancy",
+     "Davolio",
+     "13542.17",
+     "0.4286",
+     "0.5000"
+    ]
+   ],
+   "total": 8
+  },
+  "q158-average-gap-between-employee-orders": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "total_orders",
+    "avg_gap_days",
+    "max_gap_days",
+    "diff_vs_team_avg"
+   ],
+   "rows": [
+    [
+     "8",
+     "Laura",
+     "Callahan",
+     "11",
+     "28.20",
+     "75",
+     "-1.42"
+    ],
+    [
+     "7",
+     "Robert",
+     "King",
+     "11",
+     "28.30",
+     "75",
+     "-1.32"
+    ],
+    [
+     "9",
+     "Anne",
+     "Dodsworth",
+     "11",
+     "28.40",
+     "75",
+     "-1.22"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "11",
+     "29.50",
+     "83",
+     "-0.12"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "11",
+     "29.80",
+     "91",
+     "0.18"
+    ]
+   ],
+   "total": 8
+  },
+  "q159-orders-per-year-and-month": {
+   "columns": [
+    "order_year",
+    "order_month",
+    "order_count"
+   ],
+   "rows": [
+    [
+     "1996",
+     "1",
+     "9"
+    ],
+    [
+     "1996",
+     "4",
+     "9"
+    ],
+    [
+     "1996",
+     "7",
+     "8"
+    ],
+    [
+     "1996",
+     "10",
+     "8"
+    ],
+    [
+     "1997",
+     "2",
+     "9"
+    ]
+   ],
+   "total": 12
+  },
+  "q160-revenue-by-quarter": {
+   "columns": [
+    "order_year",
+    "order_quarter",
+    "order_count",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "1996",
+     "1",
+     "9",
+     "5217.41"
+    ],
+    [
+     "1996",
+     "2",
+     "9",
+     "18574.06"
+    ],
+    [
+     "1996",
+     "3",
+     "8",
+     "19336.35"
+    ],
+    [
+     "1996",
+     "4",
+     "8",
+     "9197.44"
+    ],
+    [
+     "1997",
+     "1",
+     "9",
+     "7450.80"
+    ]
+   ],
+   "total": 12
+  },
+  "q161-late-shipments-with-days-late": {
+   "columns": [
+    "order_id",
+    "customer_id",
+    "order_date",
+    "required_date",
+    "shipped_date",
+    "days_late"
+   ],
+   "rows": [
+    [
+     "10340",
+     "ANATR",
+     "1998-09-09",
+     "1998-10-07",
+     "1998-10-16",
+     "9"
+    ],
+    [
+     "10285",
+     "ISLAT",
+     "1997-02-10",
+     "1997-03-10",
+     "1997-03-18",
+     "8"
+    ],
+    [
+     "10329",
+     "TRAIH",
+     "1996-10-26",
+     "1996-11-23",
+     "1996-11-30",
+     "7"
+    ],
+    [
+     "10274",
+     "FRANS",
+     "1998-03-27",
+     "1998-04-24",
+     "1998-04-30",
+     "6"
+    ],
+    [
+     "10263",
+     "CONSH",
+     "1996-04-16",
+     "1996-05-14",
+     "1996-05-18",
+     "4"
+    ]
+   ],
+   "total": 8
+  },
+  "q162-average-days-to-ship-per-shipper": {
+   "columns": [
+    "shipper_id",
+    "company_name",
+    "shipped_orders",
+    "avg_days_to_ship",
+    "max_days_to_ship"
+   ],
+   "rows": [
+    [
+     "2",
+     "United Package",
+     "28",
+     "4.93",
+     "36"
+    ],
+    [
+     "1",
+     "Speedy Express",
+     "29",
+     "5.83",
+     "35"
+    ],
+    [
+     "3",
+     "Federal Shipping",
+     "28",
+     "6.18",
+     "37"
+    ]
+   ],
+   "total": 3
+  },
+  "q163-unshipped-orders-older-than-30-days": {
+   "columns": [
+    "order_id",
+    "customer_id",
+    "order_date",
+    "required_date",
+    "days_open",
+    "past_required_date"
+   ],
+   "rows": [
+    [
+     "10248",
+     "ALFKI",
+     "1996-01-01",
+     "1996-01-15",
+     "1095",
+     "true"
+    ],
+    [
+     "10332",
+     "VINET",
+     "1996-01-01",
+     "1996-01-15",
+     "1095",
+     "true"
+    ],
+    [
+     "10311",
+     "RANCH",
+     "1996-04-08",
+     "1996-04-22",
+     "997",
+     "true"
+    ],
+    [
+     "10290",
+     "LAZYK",
+     "1996-07-15",
+     "1996-07-29",
+     "899",
+     "true"
+    ],
+    [
+     "10269",
+     "FOLKO",
+     "1996-10-22",
+     "1996-11-05",
+     "800",
+     "true"
+    ]
+   ],
+   "total": 14
+  },
+  "q164-employee-age-at-hire-and-tenure": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "birth_date",
+    "hire_date",
+    "age_at_hire",
+    "tenure_years",
+    "tenure_days"
+   ],
+   "rows": [
+    [
+     "3",
+     "Janet",
+     "Leverling",
+     "1963-08-30",
+     "1992-04-01",
+     "28",
+     "6",
+     "2465"
+    ],
+    [
+     "9",
+     "Anne",
+     "Dodsworth",
+     "1966-01-27",
+     "1994-11-15",
+     "28",
+     "4",
+     "1507"
+    ],
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "1963-07-02",
+     "1993-10-17",
+     "30",
+     "5",
+     "1901"
+    ],
+    [
+     "7",
+     "Robert",
+     "King",
+     "1960-05-29",
+     "1994-01-02",
+     "33",
+     "4",
+     "1824"
+    ],
+    [
+     "8",
+     "Laura",
+     "Callahan",
+     "1958-01-09",
+     "1994-03-05",
+     "36",
+     "4",
+     "1762"
+    ]
+   ],
+   "total": 9
+  },
+  "q165-orders-by-day-of-week": {
+   "columns": [
+    "day_number",
+    "day_name",
+    "order_count",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "Monday",
+     "14",
+     "12496.18"
+    ],
+    [
+     "2",
+     "Tuesday",
+     "15",
+     "21052.53"
+    ],
+    [
+     "3",
+     "Wednesday",
+     "13",
+     "19259.98"
+    ],
+    [
+     "4",
+     "Thursday",
+     "14",
+     "24571.98"
+    ],
+    [
+     "5",
+     "Friday",
+     "14",
+     "18905.29"
+    ]
+   ],
+   "total": 7
+  },
+  "q166-year-over-year-revenue-growth": {
+   "columns": [
+    "order_year",
+    "revenue",
+    "prev_year_revenue",
+    "yoy_growth_pct"
+   ],
+   "rows": [
+    [
+     "1996",
+     "52325.26",
+     null,
+     null
+    ],
+    [
+     "1997",
+     "40058.78",
+     "52325.26",
+     "-23.44"
+    ],
+    [
+     "1998",
+     "45935.76",
+     "40058.78",
+     "14.67"
+    ]
+   ],
+   "total": 3
+  },
+  "q167-customers-inactive-in-last-six-months": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "country",
+    "last_order_date",
+    "lifetime_orders",
+    "days_since_last_order"
+   ],
+   "rows": [
+    [
+     "FISSA",
+     "FISSA Fabrica Inter. Salchichas",
+     "Spain",
+     null,
+     "0",
+     null
+    ],
+    [
+     "PARIS",
+     "Paris spécialités",
+     "France",
+     null,
+     "0",
+     null
+    ],
+    [
+     "VINET",
+     "Vins et alcools Chevalier",
+     "France",
+     "1996-01-01",
+     "1",
+     "1095"
+    ],
+    [
+     "QUEDE",
+     "Que Delícia",
+     "Brazil",
+     "1996-01-05",
+     "1",
+     "1091"
+    ],
+    [
+     "HUNGO",
+     "Hungry Owl All-Night Grocers",
+     "Ireland",
+     "1996-01-09",
+     "1",
+     "1087"
+    ]
+   ],
+   "total": 76
+  },
+  "q168-first-order-month-cohort-size": {
+   "columns": [
+    "cohort_year",
+    "cohort_month_num",
+    "new_customers",
+    "cumulative_customers"
+   ],
+   "rows": [
+    [
+     "1996",
+     "1",
+     "9",
+     "9"
+    ],
+    [
+     "1996",
+     "4",
+     "9",
+     "18"
+    ],
+    [
+     "1996",
+     "7",
+     "8",
+     "26"
+    ],
+    [
+     "1996",
+     "10",
+     "8",
+     "34"
+    ],
+    [
+     "1997",
+     "2",
+     "8",
+     "42"
+    ]
+   ],
+   "total": 12
+  },
+  "q169-employee-full-name-and-initials": {
+   "columns": [
+    "employee_id",
+    "full_name",
+    "initials",
+    "login_stem"
+   ],
+   "rows": [
+    [
+     "1",
+     "Nancy Davolio",
+     "ND",
+     "davolio"
+    ],
+    [
+     "2",
+     "Andrew Fuller",
+     "AF",
+     "fuller"
+    ],
+    [
+     "3",
+     "Janet Leverling",
+     "JL",
+     "leverling"
+    ],
+    [
+     "4",
+     "Margaret Peacock",
+     "MP",
+     "peacock"
+    ],
+    [
+     "5",
+     "Steven Buchanan",
+     "SB",
+     "buchanan"
+    ]
+   ],
+   "total": 9
+  },
+  "q170-customers-matching-name-patterns": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "matched_rule"
+   ],
+   "rows": [
+    [
+     "BOTTM",
+     "Bottom-Dollar Markets",
+     "contains market"
+    ],
+    [
+     "GREAL",
+     "Great Lakes Food Market",
+     "contains market"
+    ],
+    [
+     "LACOR",
+     "La corne d'abondance",
+     "starts with La"
+    ],
+    [
+     "LAMAI",
+     "La maison d'Asie",
+     "starts with La"
+    ],
+    [
+     "LAUGB",
+     "Laughing Bacchus Wine Cellars",
+     "starts with La"
+    ]
+   ],
+   "total": 8
+  },
+  "q171-longest-product-names": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "name_length"
+   ],
+   "rows": [
+    [
+     "65",
+     "Louisiana Fiery Hot Pepper Sauce",
+     "32"
+    ],
+    [
+     "7",
+     "Uncle Bob's Organic Dried Pears",
+     "31"
+    ],
+    [
+     "41",
+     "Jack's New England Clam Chowder",
+     "31"
+    ],
+    [
+     "77",
+     "Original Frankfurter grüne Soße",
+     "31"
+    ],
+    [
+     "42",
+     "Singaporean Hokkien Fried Mee",
+     "29"
+    ]
+   ],
+   "total": 10
+  },
+  "q172-split-contact-name-into-first-and-last": {
+   "columns": [
+    "customer_id",
+    "contact_name",
+    "space_pos",
+    "first_name",
+    "last_name"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Maria Anders",
+     "6",
+     "Maria",
+     "Anders"
+    ],
+    [
+     "BLAUS",
+     "Hanna Moos",
+     "6",
+     "Hanna",
+     "Moos"
+    ],
+    [
+     "DRACD",
+     "Sven Ottlieb",
+     "5",
+     "Sven",
+     "Ottlieb"
+    ],
+    [
+     "FRANK",
+     "Peter Franken",
+     "6",
+     "Peter",
+     "Franken"
+    ],
+    [
+     "KOENE",
+     "Philip Cramer",
+     "7",
+     "Philip",
+     "Cramer"
+    ]
+   ],
+   "total": 11
+  },
+  "q173-normalize-postal-codes-with-replace": {
+   "columns": [
+    "customer_id",
+    "country",
+    "postal_code",
+    "clean_code",
+    "original_len",
+    "clean_len"
+   ],
+   "rows": [
+    [
+     "AROUT",
+     "UK",
+     "WA1 1DP",
+     "WA11DP",
+     "7",
+     "6"
+    ],
+    [
+     "BERGS",
+     "Sweden",
+     "S-958 22",
+     "S95822",
+     "8",
+     "6"
+    ],
+    [
+     "BOTTM",
+     "Canada",
+     "T2F 8M4",
+     "T2F8M4",
+     "7",
+     "6"
+    ],
+    [
+     "BSBEV",
+     "UK",
+     "EC2 5NT",
+     "EC25NT",
+     "7",
+     "6"
+    ],
+    [
+     "COMMI",
+     "Brazil",
+     "05432-043",
+     "05432043",
+     "9",
+     "8"
+    ]
+   ],
+   "total": 24
+  },
+  "q174-product-list-per-category-with-string-agg": {
+   "columns": [
+    "category_name",
+    "product_count",
+    "product_list"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "11",
+     "Chai, Chang, Chartreuse verte, Côte de Blaye, Ipoh Coffee, Lakkalikööri, Laughing Lumberjack Lager, Outback Lager, Rhönbräu Klosterbier, Sasquatch Ale, Steeleye Stout"
+    ],
+    [
+     "Condiments",
+     "11",
+     "Aniseed Syrup, Chef Anton's Cajun Seasoning, Genen Shouyu, Grandma's Boysenberry Spread, Gula Malacca, Louisiana Fiery Hot Pepper Sauce, Louisiana Hot Spiced Okra, Northwoods Cranberry Sauce, Original Frankfurter grüne Soße, Sirop d'érable, Vegie-spread"
+    ],
+    [
+     "Confections",
+     "13",
+     "Chocolade, Gumbär Gummibärchen, Maxilaku, NuNuCa Nuß-Nougat-Creme, Pavlova, Schoggi Schokolade, Scottish Longbreads, Sir Rodney's Marmalade, Sir Rodney's Scones, Tarte au sucre, Teatime Chocolate Biscuits, Valkoinen suklaa, Zaanse koeken"
+    ],
+    [
+     "Dairy Products",
+     "10",
+     "Camembert Pierrot, Flotemysost, Geitost, Gorgonzola Telino, Gudbrandsdalsost, Mascarpone Fabioli, Mozzarella di Giovanni, Queso Cabrales, Queso Manchego La Pastora, Raclette Courdavault"
+    ],
+    [
+     "Grains/Cereals",
+     "6",
+     "Filo Mix, Gnocchi di nonna Alice, Gustaf's Knäckebröd, Ravioli Angelo, Tunnbröd, Wimmers gute Semmelknödel"
+    ]
+   ],
+   "total": 8
+  },
+  "q175-parse-category-description-keywords": {
+   "columns": [
+    "category_id",
+    "category_name",
+    "first_keyword",
+    "item_count",
+    "last_item"
+   ],
+   "rows": [
+    [
+     "1",
+     "Beverages",
+     "Soft drinks",
+     "5",
+     "ales"
+    ],
+    [
+     "2",
+     "Condiments",
+     "Sweet and savory sauces",
+     "4",
+     "seasonings"
+    ],
+    [
+     "3",
+     "Confections",
+     "Desserts",
+     "3",
+     "sweet breads"
+    ],
+    [
+     "4",
+     "Dairy Products",
+     "Cheeses",
+     "1",
+     "Cheeses"
+    ],
+    [
+     "5",
+     "Grains/Cereals",
+     "Breads",
+     "4",
+     "cereal"
+    ]
+   ],
+   "total": 8
+  },
+  "q176-customer-cities-per-country-with-distinct-string-agg": {
+   "columns": [
+    "country_code",
+    "country",
+    "customer_count",
+    "city_count",
+    "cities"
+   ],
+   "rows": [
+    [
+     "USA",
+     "USA",
+     "13",
+     "12",
+     "Albuquerque | Anchorage | Boise | Butte | Elgin | Eugene | Kirkland | Lander | Portland | San Francisco | Seattle | Walla Walla"
+    ],
+    [
+     "FRA",
+     "France",
+     "11",
+     "9",
+     "Lille | Lyon | Marseille | Nantes | Paris | Reims | Strasbourg | Toulouse | Versailles"
+    ],
+    [
+     "GER",
+     "Germany",
+     "11",
+     "11",
+     "Aachen | Berlin | Brandenburg | Cunewalde | Frankfurt a.M. | Köln | Leipzig | Mannheim | München | Münster | Stuttgart"
+    ],
+    [
+     "BRA",
+     "Brazil",
+     "9",
+     "4",
+     "Campinas | Resende | Rio de Janeiro | São Paulo"
+    ],
+    [
+     "UK",
+     "UK",
+     "7",
+     "2",
+     "Cowes | London"
+    ]
+   ],
+   "total": 7
+  },
+  "q177-product-price-bands": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "unit_price",
+    "price_band"
+   ],
+   "rows": [
+    [
+     "1",
+     "Chai",
+     "18.00",
+     "Budget"
+    ],
+    [
+     "2",
+     "Chang",
+     "19.00",
+     "Budget"
+    ],
+    [
+     "3",
+     "Aniseed Syrup",
+     "10.00",
+     "Budget"
+    ],
+    [
+     "4",
+     "Chef Anton's Cajun Seasoning",
+     "22.00",
+     "Mid-range"
+    ],
+    [
+     "5",
+     "Chef Anton's Gumbo Mix",
+     "21.35",
+     "Mid-range"
+    ]
+   ],
+   "total": 77
+  },
+  "q178-product-count-and-average-price-per-band": {
+   "columns": [
+    "price_band",
+    "product_count",
+    "min_price",
+    "max_price",
+    "avg_price"
+   ],
+   "rows": [
+    [
+     "Budget",
+     "39",
+     "2.50",
+     "19.50",
+     "13.02"
+    ],
+    [
+     "Mid-range",
+     "31",
+     "20.00",
+     "49.30",
+     "31.59"
+    ],
+    [
+     "Premium",
+     "7",
+     "53.00",
+     "263.50",
+     "105.11"
+    ]
+   ],
+   "total": 3
+  },
+  "q179-employee-shipping-status-counts": {
+   "columns": [
+    "employee_id",
+    "employee_name",
+    "total_orders",
+    "on_time",
+    "late",
+    "unshipped"
+   ],
+   "rows": [
+    [
+     "1",
+     "Nancy Davolio",
+     "11",
+     "8",
+     "1",
+     "2"
+    ],
+    [
+     "2",
+     "Andrew Fuller",
+     "11",
+     "8",
+     "1",
+     "2"
+    ],
+    [
+     "3",
+     "Janet Leverling",
+     "11",
+     "9",
+     "1",
+     "1"
+    ],
+    [
+     "4",
+     "Margaret Peacock",
+     "11",
+     "8",
+     "1",
+     "2"
+    ],
+    [
+     "6",
+     "Michael Suyama",
+     "22",
+     "17",
+     "2",
+     "3"
+    ]
+   ],
+   "total": 8
+  },
+  "q180-pivot-category-revenue-by-year": {
+   "columns": [
+    "category_name",
+    "rev_1996",
+    "rev_1997",
+    "rev_1998",
+    "rev_total"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "11705.40",
+     "4772.42",
+     "12857.70",
+     "29335.52"
+    ],
+    [
+     "Condiments",
+     "6030.69",
+     "5794.68",
+     "3351.39",
+     "15176.76"
+    ],
+    [
+     "Confections",
+     "7799.85",
+     "5119.97",
+     "7592.03",
+     "20511.84"
+    ],
+    [
+     "Dairy Products",
+     "7423.72",
+     "6741.73",
+     "4164.32",
+     "18329.78"
+    ],
+    [
+     "Grains/Cereals",
+     "3416.74",
+     "1981.17",
+     "2442.51",
+     "7840.42"
+    ]
+   ],
+   "total": 8
+  },
+  "q181-custom-country-sort-order-with-case": {
+   "columns": [
+    "sort_group",
+    "country",
+    "customer_id",
+    "company_name"
+   ],
+   "rows": [
+    [
+     "1",
+     "USA",
+     "GREAL",
+     "Great Lakes Food Market"
+    ],
+    [
+     "1",
+     "USA",
+     "HUNGC",
+     "Hungry Coyote Import Store"
+    ],
+    [
+     "1",
+     "USA",
+     "LAZYK",
+     "Lazy K Kountry Store"
+    ],
+    [
+     "1",
+     "USA",
+     "LETSS",
+     "Let's Stop N Shop"
+    ],
+    [
+     "1",
+     "USA",
+     "LONEP",
+     "Lonesome Pine Restaurant"
+    ]
+   ],
+   "total": 33
+  },
+  "q182-average-order-value-with-nullif-and-coalesce": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "order_count",
+    "total_revenue",
+    "avg_order_value",
+    "status"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "2",
+     "4703.69",
+     "2351.84",
+     "active"
+    ],
+    [
+     "BLAUS",
+     "Blauer See Delikatessen",
+     "2",
+     "2041.22",
+     "1020.61",
+     "active"
+    ],
+    [
+     "DRACD",
+     "Drachenblut Delikatessen",
+     "1",
+     "95.62",
+     "95.62",
+     "active"
+    ],
+    [
+     "FRANK",
+     "Frankenversand",
+     "1",
+     "1003.20",
+     "1003.20",
+     "active"
+    ],
+    [
+     "KOENE",
+     "Königlich Essen",
+     "1",
+     "608.68",
+     "608.68",
+     "active"
+    ]
+   ],
+   "total": 11
+  },
+  "q183-customer-value-segment-summary": {
+   "columns": [
+    "segment",
+    "customers",
+    "segment_revenue",
+    "avg_revenue",
+    "revenue_share_pct"
+   ],
+   "rows": [
+    [
+     "High",
+     "3",
+     "30579.21",
+     "10193.07",
+     "22.1"
+    ],
+    [
+     "Medium",
+     "45",
+     "88214.73",
+     "1960.33",
+     "63.8"
+    ],
+    [
+     "Low",
+     "41",
+     "19525.85",
+     "476.24",
+     "14.1"
+    ],
+    [
+     "Inactive",
+     "2",
+     "0.00",
+     "0.00",
+     "0.0"
+    ]
+   ],
+   "total": 4
+  },
+  "q184-insert-new-shipper-with-returning": {
+   "columns": [
+    "shipper_id",
+    "company_name",
+    "phone"
+   ],
+   "rows": [
+    [
+     "4",
+     "Speedy Freight",
+     "(503) 555-0101"
+    ],
+    [
+     "5",
+     "Polar Logistics",
+     "(503) 555-0102"
+    ]
+   ],
+   "total": 2
+  },
+  "q185-raise-prices-for-one-supplier": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "new_price"
+   ],
+   "rows": [
+    [
+     "1",
+     "Chai",
+     "18.90"
+    ],
+    [
+     "30",
+     "Nord-Ost Matjeshering",
+     "27.18"
+    ],
+    [
+     "59",
+     "Raclette Courdavault",
+     "57.75"
+    ]
+   ],
+   "total": 3
+  },
+  "q186-update-prices-using-a-join-with-from": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "category_name",
+    "new_price"
+   ],
+   "rows": [
+    [
+     "10",
+     "Ikura",
+     "Seafood",
+     "34.10"
+    ],
+    [
+     "13",
+     "Konbu",
+     "Seafood",
+     "6.60"
+    ],
+    [
+     "18",
+     "Carnarvon Tigers",
+     "Seafood",
+     "68.75"
+    ],
+    [
+     "30",
+     "Nord-Ost Matjeshering",
+     "Seafood",
+     "28.48"
+    ],
+    [
+     "36",
+     "Inlagd Sill",
+     "Seafood",
+     "20.90"
+    ]
+   ],
+   "total": 12
+  },
+  "q187-delete-small-order-lines-with-returning": {
+   "columns": [
+    "order_id",
+    "product_id",
+    "quantity",
+    "line_value"
+   ],
+   "rows": [
+    [
+     "10278",
+     "52",
+     "1",
+     "7.00"
+    ],
+    [
+     "10279",
+     "46",
+     "1",
+     "12.00"
+    ],
+    [
+     "10279",
+     "53",
+     "2",
+     "65.60"
+    ],
+    [
+     "10280",
+     "40",
+     "1",
+     "18.40"
+    ],
+    [
+     "10281",
+     "41",
+     "2",
+     "19.30"
+    ]
+   ],
+   "total": 10
+  },
+  "q188-upsert-customers-with-on-conflict": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "city",
+    "postal_code",
+    "action"
+   ],
+   "rows": [
+    [
+     "ALFKI",
+     "Alfreds Futterkiste",
+     "Hamburg",
+     "20095",
+     "updated"
+    ],
+    [
+     "ZZTOP",
+     "ZZ Top Traders",
+     "Houston",
+     "77002",
+     "inserted"
+    ]
+   ],
+   "total": 2
+  },
+  "q189-create-order-and-lines-with-chained-cte-inserts": {
+   "columns": [
+    "order_id",
+    "product_id",
+    "product_name",
+    "quantity",
+    "unit_price",
+    "line_total"
+   ],
+   "rows": [
+    [
+     "10348",
+     "1",
+     "Chai",
+     "10",
+     "18.00",
+     "180.00"
+    ],
+    [
+     "10348",
+     "2",
+     "Chang",
+     "5",
+     "19.00",
+     "95.00"
+    ]
+   ],
+   "total": 2
+  },
+  "q190-create-customer-revenue-summary-table-as-select": {
+   "columns": [
+    "customer_id",
+    "order_count",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "2",
+     "12905.32"
+    ],
+    [
+     "GOURL",
+     "1",
+     "9578.85"
+    ],
+    [
+     "BOLID",
+     "2",
+     "8095.04"
+    ],
+    [
+     "ALFKI",
+     "2",
+     "4703.69"
+    ],
+    [
+     "BONAP",
+     "3",
+     "4509.46"
+    ]
+   ],
+   "total": 10
+  },
+  "q191-add-column-and-check-constraint-to-products": {
+   "columns": [
+    "price_band",
+    "product_count",
+    "min_price"
+   ],
+   "rows": [
+    [
+     "Budget",
+     "39",
+     "2.50"
+    ],
+    [
+     "Mid-range",
+     "31",
+     "20.00"
+    ],
+    [
+     "Premium",
+     "7",
+     "53.00"
+    ]
+   ],
+   "total": 3
+  },
+  "q192-categories-with-a-wide-price-spread": {
+   "columns": [
+    "category_name",
+    "product_count",
+    "min_price",
+    "max_price",
+    "avg_price"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "12",
+     "4.50",
+     "263.50",
+     "37.98"
+    ],
+    [
+     "Meat/Poultry",
+     "6",
+     "7.45",
+     "123.79",
+     "54.01"
+    ],
+    [
+     "Confections",
+     "13",
+     "9.20",
+     "81.00",
+     "25.16"
+    ],
+    [
+     "Seafood",
+     "12",
+     "6.00",
+     "62.50",
+     "20.68"
+    ],
+    [
+     "Dairy Products",
+     "10",
+     "2.50",
+     "55.00",
+     "28.73"
+    ]
+   ],
+   "total": 5
+  },
+  "q193-countries-with-repeat-customers": {
+   "columns": [
+    "country",
+    "ordering_customers",
+    "repeat_customers",
+    "repeat_pct"
+   ],
+   "rows": [
+    [
+     "Sweden",
+     "2",
+     "2",
+     "100.0"
+    ],
+    [
+     "Mexico",
+     "5",
+     "2",
+     "40.0"
+    ],
+    [
+     "Spain",
+     "4",
+     "1",
+     "25.0"
+    ],
+    [
+     "France",
+     "10",
+     "2",
+     "20.0"
+    ],
+    [
+     "Germany",
+     "11",
+     "2",
+     "18.2"
+    ]
+   ],
+   "total": 6
+  },
+  "q194-customers-whose-every-order-shipped-on-time": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "shipped_orders"
+   ],
+   "rows": [
+    [
+     "ANTON",
+     "Antonio Moreno Taquería",
+     "2"
+    ],
+    [
+     "AROUT",
+     "Around the Horn",
+     "2"
+    ],
+    [
+     "BLAUS",
+     "Blauer See Delikatessen",
+     "2"
+    ],
+    [
+     "BLONP",
+     "Blondesddsl père et fils",
+     "2"
+    ],
+    [
+     "BOTTM",
+     "Bottom-Dollar Markets",
+     "1"
+    ]
+   ],
+   "total": 68
+  },
+  "q195-product-names-with-three-or-more-words": {
+   "columns": [
+    "product_id",
+    "product_name",
+    "word_count",
+    "longest_word"
+   ],
+   "rows": [
+    [
+     "7",
+     "Uncle Bob's Organic Dried Pears",
+     "5",
+     "Organic"
+    ],
+    [
+     "41",
+     "Jack's New England Clam Chowder",
+     "5",
+     "Chowder"
+    ],
+    [
+     "65",
+     "Louisiana Fiery Hot Pepper Sauce",
+     "5",
+     "Louisiana"
+    ],
+    [
+     "4",
+     "Chef Anton's Cajun Seasoning",
+     "4",
+     "Seasoning"
+    ],
+    [
+     "5",
+     "Chef Anton's Gumbo Mix",
+     "4",
+     "Anton's"
+    ]
+   ],
+   "total": 24
+  },
+  "q196-revenue-by-discount-tier": {
+   "columns": [
+    "discount_tier",
+    "order_lines",
+    "units",
+    "net_revenue",
+    "avg_quantity"
+   ],
+   "rows": [
+    [
+     "1. No discount",
+     "100",
+     "1920",
+     "48442.75",
+     "19.2"
+    ],
+    [
+     "2. Under 10%",
+     "50",
+     "1000",
+     "33669.89",
+     "20.0"
+    ],
+    [
+     "3. 10% to under 15%",
+     "50",
+     "1080",
+     "33360.69",
+     "21.6"
+    ],
+    [
+     "4. 15% or more",
+     "50",
+     "1080",
+     "22846.47",
+     "21.6"
+    ]
+   ],
+   "total": 4
+  },
+  "q197-employee-reporting-chain-with-a-recursive-cte": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "depth",
+    "path"
+   ],
+   "rows": [
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "0",
+     "Andrew Fuller"
+    ],
+    [
+     "3",
+     "Janet",
+     "Leverling",
+     "1",
+     "Andrew Fuller > Janet Leverling"
+    ],
+    [
+     "8",
+     "Laura",
+     "Callahan",
+     "1",
+     "Andrew Fuller > Laura Callahan"
+    ],
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "1",
+     "Andrew Fuller > Margaret Peacock"
+    ],
+    [
+     "1",
+     "Nancy",
+     "Davolio",
+     "1",
+     "Andrew Fuller > Nancy Davolio"
+    ]
+   ],
+   "total": 9
+  },
+  "q198-selling-periods-from-order-dates-gaps-and-islands": {
+   "columns": [
+    "period_no",
+    "period_start",
+    "period_end",
+    "orders",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "1",
+     "1996-01-01",
+     "1996-01-25",
+     "9",
+     "5217.41"
+    ],
+    [
+     "2",
+     "1996-04-04",
+     "1996-04-28",
+     "9",
+     "18574.06"
+    ],
+    [
+     "3",
+     "1996-07-03",
+     "1996-07-27",
+     "8",
+     "19336.35"
+    ],
+    [
+     "4",
+     "1996-10-02",
+     "1996-10-26",
+     "8",
+     "9197.44"
+    ],
+    [
+     "5",
+     "1997-02-02",
+     "1997-02-26",
+     "9",
+     "7450.80"
+    ]
+   ],
+   "total": 12
+  },
+  "q199-customers-making-up-80-of-revenue-pareto": {
+   "columns": [
+    "customer_id",
+    "revenue",
+    "cumulative_pct"
+   ],
+   "rows": [
+    [
+     "FOLKO",
+     "12905.32",
+     "9.3"
+    ],
+    [
+     "GOURL",
+     "9578.85",
+     "16.3"
+    ],
+    [
+     "BOLID",
+     "8095.04",
+     "22.1"
+    ],
+    [
+     "ALFKI",
+     "4703.69",
+     "25.5"
+    ],
+    [
+     "BONAP",
+     "4509.46",
+     "28.8"
+    ]
+   ],
+   "total": 41
+  },
+  "q200-customer-buying-episodes-sessionization": {
+   "columns": [
+    "customer_id",
+    "buying_episodes",
+    "orders",
+    "span_days"
+   ],
+   "rows": [
+    [
+     "BONAP",
+     "2",
+     "3",
+     "876"
+    ],
+    [
+     "ALFKI",
+     "2",
+     "2",
+     "585"
+    ],
+    [
+     "ANATR",
+     "2",
+     "2",
+     "584"
+    ],
+    [
+     "ANTON",
+     "2",
+     "2",
+     "509"
+    ],
+    [
+     "AROUT",
+     "2",
+     "2",
+     "586"
+    ]
+   ],
+   "total": 10
+  },
+  "q201-each-customer-s-favourite-product-with-lateral": {
+   "columns": [
+    "customer_id",
+    "company_name",
+    "product_name",
+    "units"
+   ],
+   "rows": [
+    [
+     "BOLID",
+     "Bólido Comidas preparadas",
+     "Inlagd Sill",
+     "47"
+    ],
+    [
+     "BLONP",
+     "Blondesddsl père et fils",
+     "Rössle Sauerkraut",
+     "43"
+    ],
+    [
+     "GOURL",
+     "Gourmet Lanchonetes",
+     "Rogede sild",
+     "40"
+    ],
+    [
+     "GREAL",
+     "Great Lakes Food Market",
+     "Chartreuse verte",
+     "40"
+    ],
+    [
+     "SAVEA",
+     "Save-a-lot Markets",
+     "Northwoods Cranberry Sauce",
+     "40"
+    ]
+   ],
+   "total": 89
+  },
+  "q202-second-highest-price-per-category-without-window-functions": {
+   "columns": [
+    "category_name",
+    "product_name",
+    "unit_price"
+   ],
+   "rows": [
+    [
+     "Beverages",
+     "Ipoh Coffee",
+     "46.00"
+    ],
+    [
+     "Condiments",
+     "Northwoods Cranberry Sauce",
+     "40.00"
+    ],
+    [
+     "Confections",
+     "Tarte au sucre",
+     "49.30"
+    ],
+    [
+     "Dairy Products",
+     "Queso Manchego La Pastora",
+     "38.00"
+    ],
+    [
+     "Grains/Cereals",
+     "Wimmers gute Semmelknödel",
+     "33.25"
+    ]
+   ],
+   "total": 8
+  },
+  "q203-month-end-open-order-backlog": {
+   "columns": [
+    "month_end",
+    "open_orders",
+    "avg_age_days"
+   ],
+   "rows": [
+    [
+     "1997-01-31",
+     "5",
+     "278.2"
+    ],
+    [
+     "1997-02-28",
+     "7",
+     "222.1"
+    ],
+    [
+     "1997-03-31",
+     "6",
+     "287.2"
+    ],
+    [
+     "1997-04-30",
+     "6",
+     "317.2"
+    ],
+    [
+     "1997-05-31",
+     "8",
+     "268.1"
+    ]
+   ],
+   "total": 12
+  },
+  "q204-products-shipped-to-germany-and-the-usa-but-not-france": {
+   "columns": [
+    "product_id",
+    "product_name"
+   ],
+   "rows": [
+    [
+     "7",
+     "Uncle Bob's Organic Dried Pears"
+    ],
+    [
+     "8",
+     "Northwoods Cranberry Sauce"
+    ],
+    [
+     "43",
+     "Ipoh Coffee"
+    ],
+    [
+     "46",
+     "Spegesild"
+    ],
+    [
+     "53",
+     "Perth Pasties"
+    ]
+   ],
+   "total": 7
+  },
+  "q205-median-and-90th-percentile-order-value-per-employee": {
+   "columns": [
+    "employee_id",
+    "first_name",
+    "last_name",
+    "orders",
+    "mean_value",
+    "median_value",
+    "p90_value"
+   ],
+   "rows": [
+    [
+     "4",
+     "Margaret",
+     "Peacock",
+     "11",
+     "2056.16",
+     "1486.90",
+     "3745.64"
+    ],
+    [
+     "2",
+     "Andrew",
+     "Fuller",
+     "11",
+     "1482.89",
+     "1090.98",
+     "2414.99"
+    ],
+    [
+     "6",
+     "Michael",
+     "Suyama",
+     "22",
+     "1467.12",
+     "1005.19",
+     "2711.74"
+    ],
+    [
+     "7",
+     "Robert",
+     "King",
+     "11",
+     "1150.82",
+     "1003.20",
+     "1945.71"
+    ],
+    [
+     "9",
+     "Anne",
+     "Dodsworth",
+     "11",
+     "1300.96",
+     "900.12",
+     "2135.79"
+    ]
+   ],
+   "total": 8
+  },
+  "q206-product-pairs-frequently-bought-together": {
+   "columns": [
+    "product_a",
+    "name_a",
+    "product_b",
+    "name_b",
+    "orders_together"
+   ],
+   "rows": [
+    [
+     "25",
+     "NuNuCa Nuß-Nougat-Creme",
+     "32",
+     "Mascarpone Fabioli",
+     "5"
+    ],
+    [
+     "29",
+     "Thüringer Rostbratwurst",
+     "36",
+     "Inlagd Sill",
+     "5"
+    ],
+    [
+     "21",
+     "Sir Rodney's Scones",
+     "28",
+     "Rössle Sauerkraut",
+     "4"
+    ],
+    [
+     "24",
+     "Guaraná Fantástica",
+     "29",
+     "Thüringer Rostbratwurst",
+     "4"
+    ],
+    [
+     "33",
+     "Geitost",
+     "40",
+     "Boston Crab Meat",
+     "4"
+    ]
+   ],
+   "total": 71
+  },
+  "q207-suppliers-with-no-orders-since-june-1998-not-exists-vs-not-in": {
+   "columns": [
+    "supplier_id",
+    "company_name"
+   ],
+   "rows": [
+    [
+     "1",
+     "Exotic Liquids"
+    ],
+    [
+     "5",
+     "Cooperativa de Quesos"
+    ],
+    [
+     "7",
+     "Pavlova, Ltd."
+    ],
+    [
+     "12",
+     "Plutzer Lebensmittel"
+    ],
+    [
+     "17",
+     "Svensk Sjöföda AB"
+    ]
+   ],
+   "total": 7
+  },
+  "q208-weekly-revenue-for-q1-1997-with-a-sargable-filter": {
+   "columns": [
+    "week_start",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "1996-12-30",
+     "0"
+    ],
+    [
+     "1997-01-06",
+     "0"
+    ],
+    [
+     "1997-01-13",
+     "0"
+    ],
+    [
+     "1997-01-20",
+     "0"
+    ],
+    [
+     "1997-01-27",
+     "1351.07"
+    ]
+   ],
+   "total": 13
+  }
+ }
+}

@@ -147,4 +147,7 @@ export interface PageData {
   learnHub?: import("./lib/learnLoad").LearnHubData;
   /** Learn hub: one topic with its resolved notes, practice, projects and Daily phases. */
   learnTopic?: import("./lib/learnTopics").TopicBundle;
+  /** Visual Notes: one note (note page) or the light list of every note (hub). Type-only imports: nothing joins the entry chunk. */
+  vnote?: import("./lib/vnotes/types").VisualNote;
+  vnotes?: import("./lib/vnotes/types").NoteMeta[];
 }

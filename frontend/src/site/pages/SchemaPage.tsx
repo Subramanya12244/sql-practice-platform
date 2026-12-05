@@ -33,6 +33,9 @@ export function SchemaPage() {
         title="Northwind database schema"
         intro="Every practice question runs on these 8 tables. Orders link customers, employees and shippers; order_details links orders to products, which belong to categories and suppliers."
       />
+      <p className="-mt-4 mb-6 text-sm text-ink-muted">
+        Prefer a guided walk-through? <Link to="/visual-notes/dataset/northwind" className="font-medium text-ink underline underline-offset-4 hover:text-ink-muted">Visual notes for Northwind</Link>: tables, keys, join paths and example queries, drawn step by step.
+      </p>
 
       <section aria-labelledby="er" data-help="schema-er">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

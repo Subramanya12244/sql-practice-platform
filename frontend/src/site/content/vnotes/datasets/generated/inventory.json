@@ -1,0 +1,821 @@
+{
+ "id": "inventory",
+ "counts": {
+  "warehouses": 6,
+  "suppliers": 20,
+  "categories": 14,
+  "products": 76,
+  "stock_levels": 268,
+  "purchase_orders": 240,
+  "stock_movements": 1670
+ },
+ "samples": {
+  "stock_levels": {
+   "columns": [
+    "warehouse_id",
+    "product_id",
+    "quantity_on_hand",
+    "last_counted"
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     771,
+     "2025-11-19"
+    ],
+    [
+     1,
+     2,
+     92,
+     "2025-08-29"
+    ],
+    [
+     1,
+     3,
+     542,
+     "2025-07-03"
+    ],
+    [
+     1,
+     4,
+     124,
+     null
+    ]
+   ],
+   "total": 268
+  },
+  "products": {
+   "columns": [
+    "product_id",
+    "sku",
+    "product_name",
+    "category_id",
+    "supplier_id",
+    "unit_cost",
+    "reorder_level"
+   ],
+   "rows": [
+    [
+     1,
+     "SKU-01007",
+     "Wood Screw #8",
+     7,
+     3,
+     "79.00",
+     100
+    ],
+    [
+     2,
+     "SKU-01014",
+     "Wood Screw #8 (Bulk)",
+     7,
+     14,
+     "395.00",
+     25
+    ],
+    [
+     3,
+     "SKU-01021",
+     "Drywall Screw",
+     7,
+     9,
+     "0.25",
+     10
+    ],
+    [
+     4,
+     "SKU-01028",
+     "Drywall Screw (Bulk)",
+     7,
+     6,
+     "124.95",
+     50
+    ]
+   ],
+   "total": 76
+  },
+  "stock_movements": {
+   "columns": [
+    "movement_id",
+    "warehouse_id",
+    "product_id",
+    "movement_type",
+    "quantity",
+    "moved_at"
+   ],
+   "rows": [
+    [
+     990,
+     5,
+     20,
+     "adjustment",
+     -5,
+     "2024-03-07 12:40:22"
+    ],
+    [
+     667,
+     5,
+     20,
+     "shipment",
+     -45,
+     "2024-03-31 07:27:17"
+    ],
+    [
+     711,
+     5,
+     20,
+     "shipment",
+     -6,
+     "2024-04-22 07:13:21"
+    ],
+    [
+     561,
+     5,
+     20,
+     "shipment",
+     -43,
+     "2024-05-15 13:57:56"
+    ]
+   ],
+   "total": 1670
+  },
+  "purchase_orders": {
+   "columns": [
+    "po_id",
+    "supplier_id",
+    "warehouse_id",
+    "product_id",
+    "quantity",
+    "order_date",
+    "received_date",
+    "status"
+   ],
+   "rows": [
+    [
+     1,
+     9,
+     4,
+     3,
+     50,
+     "2024-06-11",
+     "2024-06-22",
+     "received"
+    ],
+    [
+     2,
+     6,
+     5,
+     66,
+     200,
+     "2025-06-15",
+     null,
+     "draft"
+    ],
+    [
+     3,
+     5,
+     3,
+     21,
+     200,
+     "2024-06-22",
+     "2024-07-08",
+     "received"
+    ],
+    [
+     4,
+     12,
+     3,
+     74,
+     200,
+     "2024-07-30",
+     "2024-08-16",
+     "received"
+    ]
+   ],
+   "total": 240
+  },
+  "categories": {
+   "columns": [
+    "category_id",
+    "name",
+    "parent_id"
+   ],
+   "rows": [
+    [
+     1,
+     "Hardware",
+     null
+    ],
+    [
+     5,
+     "Fasteners",
+     1
+    ],
+    [
+     7,
+     "Screws",
+     5
+    ],
+    [
+     8,
+     "Bolts",
+     5
+    ]
+   ],
+   "total": 14
+  },
+  "warehouses": {
+   "columns": [
+    "warehouse_id",
+    "name",
+    "city",
+    "capacity_units",
+    "is_active"
+   ],
+   "rows": [
+    [
+     1,
+     "East Hub",
+     "Newark",
+     50000,
+     true
+    ],
+    [
+     2,
+     "West Hub",
+     "Reno",
+     60000,
+     true
+    ],
+    [
+     3,
+     "Central DC",
+     "Memphis",
+     80000,
+     true
+    ],
+    [
+     4,
+     "North Depot",
+     "Minneapolis",
+     20000,
+     true
+    ],
+    [
+     5,
+     "South Depot",
+     "Houston",
+     25000,
+     true
+    ],
+    [
+     6,
+     "Old Annex",
+     "Cleveland",
+     8000,
+     false
+    ]
+   ],
+   "total": 6
+  }
+ },
+ "queries": {
+  "below-reorder-level": {
+   "columns": [
+    "warehouse",
+    "sku",
+    "product_name",
+    "quantity_on_hand",
+    "reorder_level"
+   ],
+   "rows": [
+    [
+     "Central DC",
+     "SKU-01147",
+     "Pliers",
+     0,
+     50
+    ],
+    [
+     "East Hub",
+     "SKU-01056",
+     "Deck Screw (Bulk)",
+     0,
+     50
+    ],
+    [
+     "East Hub",
+     "SKU-01133",
+     "Adjustable Wrench",
+     0,
+     50
+    ],
+    [
+     "East Hub",
+     "SKU-01392",
+     "Respirator (Bulk)",
+     0,
+     10
+    ],
+    [
+     "East Hub",
+     "SKU-01462",
+     "Packing Tape (Bulk)",
+     0,
+     25
+    ],
+    [
+     "North Depot",
+     "SKU-01511",
+     "Circular Saw",
+     0,
+     25
+    ]
+   ],
+   "total": 24
+  },
+  "warehouse-stock-value": {
+   "columns": [
+    "warehouse",
+    "capacity_units",
+    "products",
+    "units",
+    "fill_pct",
+    "stock_value"
+   ],
+   "rows": [
+    [
+     "Central DC",
+     80000,
+     57,
+     19235,
+     "24.0",
+     "2143459.99"
+    ],
+    [
+     "South Depot",
+     25000,
+     54,
+     17158,
+     "68.6",
+     "1631021.26"
+    ],
+    [
+     "West Hub",
+     60000,
+     48,
+     18724,
+     "31.2",
+     "1587566.65"
+    ],
+    [
+     "North Depot",
+     20000,
+     53,
+     21734,
+     "108.7",
+     "1566009.81"
+    ],
+    [
+     "East Hub",
+     50000,
+     56,
+     20585,
+     "41.2",
+     "1404949.68"
+    ],
+    [
+     "Old Annex",
+     8000,
+     0,
+     0,
+     "0.0",
+     "0.00"
+    ]
+   ],
+   "total": 6
+  },
+  "suppliers-without-pos": {
+   "columns": [
+    "supplier_id",
+    "supplier_name",
+    "country",
+    "products"
+   ],
+   "rows": [
+    [
+     2,
+     "BlueRiver Parts",
+     "Germany",
+     0
+    ],
+    [
+     18,
+     "Redwood Timber",
+     "Germany",
+     0
+    ],
+    [
+     19,
+     "Summit Safety",
+     "Germany",
+     0
+    ],
+    [
+     20,
+     "Titan Fixtures",
+     "Germany",
+     0
+    ]
+   ],
+   "total": 4
+  },
+  "top-shipped-per-warehouse": {
+   "columns": [
+    "warehouse",
+    "product_name",
+    "units_shipped",
+    "rnk"
+   ],
+   "rows": [
+    [
+     "Central DC",
+     "Box Small (Bulk)",
+     323,
+     1
+    ],
+    [
+     "Central DC",
+     "Ear Plugs (Bulk)",
+     317,
+     2
+    ],
+    [
+     "East Hub",
+     "Angle Grinder (Bulk)",
+     320,
+     1
+    ],
+    [
+     "East Hub",
+     "Screwdriver Set (Bulk)",
+     284,
+     2
+    ],
+    [
+     "North Depot",
+     "Adjustable Wrench",
+     364,
+     1
+    ],
+    [
+     "North Depot",
+     "Ear Plugs (Bulk)",
+     265,
+     2
+    ]
+   ],
+   "total": 10
+  },
+  "category-paths": {
+   "columns": [
+    "path",
+    "depth",
+    "products"
+   ],
+   "rows": [
+    [
+     "Electrical",
+     1,
+     0
+    ],
+    [
+     "Electrical > Cables",
+     2,
+     8
+    ],
+    [
+     "Electrical > Lighting",
+     2,
+     9
+    ],
+    [
+     "Hardware",
+     1,
+     0
+    ],
+    [
+     "Hardware > Fasteners",
+     2,
+     0
+    ],
+    [
+     "Hardware > Fasteners > Bolts",
+     3,
+     6
+    ],
+    [
+     "Hardware > Fasteners > Screws",
+     3,
+     8
+    ]
+   ],
+   "total": 14
+  }
+ },
+ "schema": [
+  {
+   "name": "warehouses",
+   "columns": [
+    {
+     "name": "warehouse_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "name",
+     "type": "varchar(60)",
+     "notNull": true
+    },
+    {
+     "name": "city",
+     "type": "varchar(60)",
+     "notNull": true
+    },
+    {
+     "name": "capacity_units",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "is_active",
+     "type": "boolean",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "suppliers",
+   "columns": [
+    {
+     "name": "supplier_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "supplier_name",
+     "type": "varchar(80)",
+     "notNull": true
+    },
+    {
+     "name": "country",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "contact_email",
+     "type": "varchar(120)"
+    },
+    {
+     "name": "rating",
+     "type": "smallint"
+    }
+   ]
+  },
+  {
+   "name": "categories",
+   "columns": [
+    {
+     "name": "category_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "name",
+     "type": "varchar(60)",
+     "notNull": true
+    },
+    {
+     "name": "parent_id",
+     "type": "integer",
+     "fk": {
+      "table": "categories",
+      "column": "category_id"
+     }
+    }
+   ]
+  },
+  {
+   "name": "products",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "sku",
+     "type": "varchar(20)",
+     "notNull": true
+    },
+    {
+     "name": "product_name",
+     "type": "varchar(80)",
+     "notNull": true
+    },
+    {
+     "name": "category_id",
+     "type": "integer",
+     "fk": {
+      "table": "categories",
+      "column": "category_id"
+     }
+    },
+    {
+     "name": "supplier_id",
+     "type": "integer",
+     "fk": {
+      "table": "suppliers",
+      "column": "supplier_id"
+     }
+    },
+    {
+     "name": "unit_cost",
+     "type": "numeric(10,2)",
+     "notNull": true
+    },
+    {
+     "name": "reorder_level",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "is_discontinued",
+     "type": "boolean",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "stock_levels",
+   "columns": [
+    {
+     "name": "warehouse_id",
+     "type": "integer",
+     "pk": true,
+     "fk": {
+      "table": "warehouses",
+      "column": "warehouse_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "product_id",
+     "type": "integer",
+     "pk": true,
+     "fk": {
+      "table": "products",
+      "column": "product_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "quantity_on_hand",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "last_counted",
+     "type": "date"
+    }
+   ]
+  },
+  {
+   "name": "purchase_orders",
+   "columns": [
+    {
+     "name": "po_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "supplier_id",
+     "type": "integer",
+     "fk": {
+      "table": "suppliers",
+      "column": "supplier_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "warehouse_id",
+     "type": "integer",
+     "fk": {
+      "table": "warehouses",
+      "column": "warehouse_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "product_id",
+     "type": "integer",
+     "fk": {
+      "table": "products",
+      "column": "product_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "quantity",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "unit_cost",
+     "type": "numeric(10,2)",
+     "notNull": true
+    },
+    {
+     "name": "order_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "expected_date",
+     "type": "date"
+    },
+    {
+     "name": "received_date",
+     "type": "date"
+    },
+    {
+     "name": "status",
+     "type": "varchar(10)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "stock_movements",
+   "columns": [
+    {
+     "name": "movement_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "warehouse_id",
+     "type": "integer",
+     "fk": {
+      "table": "warehouses",
+      "column": "warehouse_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "product_id",
+     "type": "integer",
+     "fk": {
+      "table": "products",
+      "column": "product_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "movement_type",
+     "type": "varchar(12)",
+     "notNull": true
+    },
+    {
+     "name": "quantity",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "moved_at",
+     "type": "timestamp",
+     "notNull": true
+    },
+    {
+     "name": "po_id",
+     "type": "integer",
+     "fk": {
+      "table": "purchase_orders",
+      "column": "po_id"
+     }
+    },
+    {
+     "name": "note",
+     "type": "varchar(120)"
+    }
+   ]
+  }
+ ]
+}

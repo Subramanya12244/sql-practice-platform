@@ -1,0 +1,1353 @@
+{
+ "exercises": {
+  "numpy-group-sum-bincount": {
+   "inputs": {
+    "group_ids": {
+     "dtype": "int64",
+     "kind": "array",
+     "shape": [
+      3
+     ],
+     "values": [
+      0,
+      2,
+      0
+     ]
+    },
+    "values": {
+     "dtype": "float64",
+     "kind": "array",
+     "shape": [
+      3
+     ],
+     "values": [
+      1.5,
+      4.0,
+      2.5
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "sum_by_group(group_ids, values, 4)",
+     "output": {
+      "dtype": "float64",
+      "kind": "array",
+      "shape": [
+       4
+      ],
+      "values": [
+       4.0,
+       0.0,
+       4.0,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  "numpy-minmax-scale": {
+   "inputs": {
+    "values": {
+     "dtype": "int64",
+     "kind": "array",
+     "shape": [
+      3
+     ],
+     "values": [
+      2,
+      4,
+      6
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "minmax_scale(values)",
+     "output": {
+      "dtype": "float64",
+      "kind": "array",
+      "shape": [
+       3
+      ],
+      "values": [
+       0.0,
+       0.5,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  "numpy-moving-sum": {
+   "inputs": {
+    "values": {
+     "dtype": "int64",
+     "kind": "array",
+     "shape": [
+      4
+     ],
+     "values": [
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "moving_sum(values, 2)",
+     "output": {
+      "dtype": "float64",
+      "kind": "array",
+      "shape": [
+       3
+      ],
+      "values": [
+       3.0,
+       5.0,
+       7.0
+      ]
+     }
+    }
+   ]
+  },
+  "numpy-vectorised-zscore": {
+   "inputs": {
+    "values": {
+     "dtype": "int64",
+     "kind": "array",
+     "shape": [
+      10
+     ],
+     "values": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      100
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "flag_outliers(values, threshold=2)",
+     "output": {
+      "dtype": "bool",
+      "kind": "array",
+      "shape": [
+       10
+      ],
+      "values": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       true
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-clean-dataframe": {
+   "inputs": {
+    "raw": {
+     "columns": [
+      "id",
+      "name",
+      "amount",
+      "signup"
+     ],
+     "dtypes": [
+      "float64",
+      "object",
+      "object",
+      "object"
+     ],
+     "index": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "1.0",
+       " Ann ",
+       "10",
+       "2024-01-02"
+      ],
+      [
+       "1.0",
+       "Ann",
+       "5",
+       "2024-01-03"
+      ],
+      [
+       "2.0",
+       null,
+       "x",
+       "bad"
+      ],
+      [
+       "NaN",
+       "Zed",
+       "1",
+       null
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "clean(raw)",
+     "output": {
+      "columns": [
+       "id",
+       "name",
+       "amount",
+       "signup"
+      ],
+      "dtypes": [
+       "int64",
+       "object",
+       "float64",
+       "datetime64[ns]"
+      ],
+      "index": [
+       0,
+       1
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        1,
+        "Ann",
+        "10.0",
+        "2024-01-02"
+       ],
+       [
+        2,
+        "unknown",
+        "0.0",
+        "NaT"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-daily-resample": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "ts",
+      "amount"
+     ],
+     "dtypes": [
+      "object",
+      "int64"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "2024-03-03 08:00",
+       4
+      ],
+      [
+       "2024-03-01 09:00",
+       10
+      ],
+      [
+       "2024-03-01 17:30",
+       5
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "daily_revenue(df).to_frame()",
+     "output": {
+      "columns": [
+       "revenue"
+      ],
+      "dtypes": [
+       "float64"
+      ],
+      "index": [
+       "2024-03-01",
+       "2024-03-02",
+       "2024-03-03"
+      ],
+      "index_name": "date",
+      "kind": "dataframe",
+      "rows": [
+       [
+        "15.0"
+       ],
+       [
+        "0.0"
+       ],
+       [
+        "4.0"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-dedupe-latest": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "id",
+      "updated_at",
+      "value"
+     ],
+     "dtypes": [
+      "int64",
+      "object",
+      "object"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       2,
+       "2024-01-02",
+       "b"
+      ],
+      [
+       1,
+       "2024-01-01",
+       "a"
+      ],
+      [
+       1,
+       "2024-01-03",
+       "c"
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "latest_per_id(df)",
+     "output": {
+      "columns": [
+       "id",
+       "updated_at",
+       "value"
+      ],
+      "dtypes": [
+       "int64",
+       "object",
+       "object"
+      ],
+      "index": [
+       0,
+       1
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        1,
+        "2024-01-03",
+        "c"
+       ],
+       [
+        2,
+        "2024-01-02",
+        "b"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-fix-dtypes": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "order_id",
+      "order_date",
+      "qty",
+      "status"
+     ],
+     "dtypes": [
+      "object",
+      "object",
+      "object",
+      "object"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "1",
+       "2024-01-05",
+       "2",
+       " Shipped"
+      ],
+      [
+       "2",
+       "bad",
+       "",
+       "NEW "
+      ],
+      [
+       "3",
+       "2024-02-01",
+       "5",
+       "shipped"
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "fix_dtypes(df)",
+     "output": {
+      "columns": [
+       "order_id",
+       "order_date",
+       "qty",
+       "status"
+      ],
+      "dtypes": [
+       "int64",
+       "datetime64[ns]",
+       "Int64",
+       "category"
+      ],
+      "index": [
+       0,
+       1,
+       2
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        1,
+        "2024-01-05",
+        2,
+        "shipped"
+       ],
+       [
+        2,
+        "NaT",
+        "<NA>",
+        "new"
+       ],
+       [
+        3,
+        "2024-02-01",
+        5,
+        "shipped"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-group-share-transform": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "employee",
+      "dept",
+      "salary"
+     ],
+     "dtypes": [
+      "object",
+      "object",
+      "int64"
+     ],
+     "index": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "ann",
+       "A",
+       300
+      ],
+      [
+       "bob",
+       "B",
+       100
+      ],
+      [
+       "cy",
+       "A",
+       100
+      ],
+      [
+       "di",
+       "B",
+       100
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "add_dept_stats(df)",
+     "output": {
+      "columns": [
+       "employee",
+       "dept",
+       "salary",
+       "dept_total",
+       "share",
+       "rank"
+      ],
+      "dtypes": [
+       "object",
+       "object",
+       "int64",
+       "int64",
+       "float64",
+       "int64"
+      ],
+      "index": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        "ann",
+        "A",
+        300,
+        400,
+        "0.75",
+        1
+       ],
+       [
+        "bob",
+        "B",
+        100,
+        200,
+        "0.5",
+        1
+       ],
+       [
+        "cy",
+        "A",
+        100,
+        400,
+        "0.25",
+        2
+       ],
+       [
+        "di",
+        "B",
+        100,
+        200,
+        "0.5",
+        1
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-groupby-agg": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "category",
+      "order_id",
+      "qty",
+      "price"
+     ],
+     "dtypes": [
+      "object",
+      "int64",
+      "int64",
+      "float64"
+     ],
+     "index": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "A",
+       1,
+       2,
+       "5.0"
+      ],
+      [
+       "A",
+       1,
+       1,
+       "5.0"
+      ],
+      [
+       "B",
+       2,
+       4,
+       "5.0"
+      ],
+      [
+       "C",
+       3,
+       3,
+       "5.0"
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "category_summary(df)",
+     "output": {
+      "columns": [
+       "category",
+       "orders",
+       "revenue",
+       "share"
+      ],
+      "dtypes": [
+       "object",
+       "int64",
+       "float64",
+       "float64"
+      ],
+      "index": [
+       0,
+       1,
+       2
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        "B",
+        1,
+        "20.0",
+        "0.4"
+       ],
+       [
+        "A",
+        1,
+        "15.0",
+        "0.3"
+       ],
+       [
+        "C",
+        1,
+        "15.0",
+        "0.3"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-idempotent-upsert": {
+   "inputs": {
+    "existing": {
+     "columns": [
+      "id",
+      "name",
+      "score"
+     ],
+     "dtypes": [
+      "int64",
+      "object",
+      "float64"
+     ],
+     "index": [
+      0,
+      1
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       1,
+       "a",
+       "1.0"
+      ],
+      [
+       2,
+       "b",
+       "2.0"
+      ]
+     ]
+    },
+    "incoming": {
+     "columns": [
+      "id",
+      "name",
+      "score"
+     ],
+     "dtypes": [
+      "int64",
+      "object",
+      "float64"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       2,
+       "B",
+       "20.0"
+      ],
+      [
+       3,
+       "C",
+       "30.0"
+      ],
+      [
+       3,
+       "D",
+       "31.0"
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "upsert(existing, incoming)",
+     "output": {
+      "columns": [
+       "id",
+       "name",
+       "score"
+      ],
+      "dtypes": [
+       "int64",
+       "object",
+       "float64"
+      ],
+      "index": [
+       0,
+       1,
+       2
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        1,
+        "a",
+        "1.0"
+       ],
+       [
+        2,
+        "B",
+        "20.0"
+       ],
+       [
+        3,
+        "D",
+        "31.0"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-merge-anti-join": {
+   "inputs": {
+    "customers": {
+     "columns": [
+      "customer_id",
+      "name"
+     ],
+     "dtypes": [
+      "int64",
+      "object"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       10,
+       "Ann"
+      ],
+      [
+       10,
+       "Dup"
+      ],
+      [
+       20,
+       "Bob"
+      ]
+     ]
+    },
+    "orders": {
+     "columns": [
+      "order_id",
+      "customer_id",
+      "amount"
+     ],
+     "dtypes": [
+      "int64",
+      "float64",
+      "float64"
+     ],
+     "index": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       1,
+       "10.0",
+       "5.0"
+      ],
+      [
+       2,
+       "99.0",
+       "7.0"
+      ],
+      [
+       3,
+       "10.0",
+       "1.0"
+      ],
+      [
+       4,
+       "NaN",
+       "2.0"
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "enrich(orders, customers)",
+     "output": {
+      "columns": [
+       "order_id",
+       "customer_id",
+       "amount",
+       "name"
+      ],
+      "dtypes": [
+       "int64",
+       "float64",
+       "float64",
+       "object"
+      ],
+      "index": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        1,
+        "10.0",
+        "5.0",
+        "Ann"
+       ],
+       [
+        2,
+        "99.0",
+        "7.0",
+        "UNKNOWN"
+       ],
+       [
+        3,
+        "10.0",
+        "1.0",
+        "Ann"
+       ],
+       [
+        4,
+        "NaN",
+        "2.0",
+        "UNKNOWN"
+       ]
+      ]
+     }
+    },
+    {
+     "call": "orphan_orders(orders, customers)",
+     "output": {
+      "columns": [
+       "order_id",
+       "customer_id",
+       "amount"
+      ],
+      "dtypes": [
+       "int64",
+       "float64",
+       "float64"
+      ],
+      "index": [
+       0,
+       1
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        2,
+        "99.0",
+        "7.0"
+       ],
+       [
+        4,
+        "NaN",
+        "2.0"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-merge-validate": {
+   "inputs": {
+    "customers": {
+     "columns": [
+      "customer_id",
+      "region"
+     ],
+     "dtypes": [
+      "object",
+      "object"
+     ],
+     "index": [
+      0,
+      1
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "c2",
+       "US"
+      ],
+      [
+       "c1",
+       "EU"
+      ]
+     ]
+    },
+    "orders": {
+     "columns": [
+      "order_id",
+      "customer_id",
+      "amount"
+     ],
+     "dtypes": [
+      "int64",
+      "object",
+      "float64"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       1,
+       "c1",
+       "10.0"
+      ],
+      [
+       2,
+       "c9",
+       "5.0"
+      ],
+      [
+       3,
+       "c2",
+       "7.5"
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "attach_customers(orders, customers)",
+     "output": {
+      "columns": [
+       "order_id",
+       "customer_id",
+       "amount",
+       "region"
+      ],
+      "dtypes": [
+       "int64",
+       "object",
+       "float64",
+       "object"
+      ],
+      "index": [
+       0,
+       1,
+       2
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        1,
+        "c1",
+        "10.0",
+        "EU"
+       ],
+       [
+        2,
+        "c9",
+        "5.0",
+        "UNKNOWN"
+       ],
+       [
+        3,
+        "c2",
+        "7.5",
+        "US"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-monthly-pivot": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "category",
+      "date",
+      "revenue"
+     ],
+     "dtypes": [
+      "object",
+      "object",
+      "int64"
+     ],
+     "index": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "toys",
+       "2024-02-03",
+       7
+      ],
+      [
+       "books",
+       "2024-01-05",
+       10
+      ],
+      [
+       "books",
+       "2024-02-01",
+       5
+      ],
+      [
+       "books",
+       "2024-01-20",
+       2
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "monthly_pivot(df)",
+     "output": {
+      "columns": [
+       "category",
+       "2024-01",
+       "2024-02"
+      ],
+      "dtypes": [
+       "object",
+       "int64",
+       "int64"
+      ],
+      "index": [
+       0,
+       1
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        "books",
+        12,
+        5
+       ],
+       [
+        "toys",
+        0,
+        7
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-null-report": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "a",
+      "b",
+      "c"
+     ],
+     "dtypes": [
+      "float64",
+      "float64",
+      "int64"
+     ],
+     "index": [
+      0,
+      1,
+      2
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "1.0",
+       "NaN",
+       1
+      ],
+      [
+       "NaN",
+       "NaN",
+       2
+      ],
+      [
+       "3.0",
+       "1.0",
+       3
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "null_report(df)",
+     "output": {
+      "columns": [
+       "column",
+       "nulls",
+       "pct"
+      ],
+      "dtypes": [
+       "object",
+       "int64",
+       "float64"
+      ],
+      "index": [
+       0,
+       1
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        "b",
+        2,
+        "66.7"
+       ],
+       [
+        "a",
+        1,
+        "33.3"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "pandas-rolling-store-average": {
+   "inputs": {
+    "df": {
+     "columns": [
+      "store",
+      "date",
+      "sales"
+     ],
+     "dtypes": [
+      "object",
+      "object",
+      "int64"
+     ],
+     "index": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "index_name": null,
+     "kind": "dataframe",
+     "rows": [
+      [
+       "B",
+       "2024-01-02",
+       100
+      ],
+      [
+       "A",
+       "2024-01-03",
+       60
+      ],
+      [
+       "A",
+       "2024-01-01",
+       10
+      ],
+      [
+       "A",
+       "2024-01-02",
+       20
+      ],
+      [
+       "B",
+       "2024-01-01",
+       50
+      ]
+     ]
+    }
+   },
+   "results": [
+    {
+     "call": "rolling_store_avg(df, window=2)",
+     "output": {
+      "columns": [
+       "store",
+       "date",
+       "sales",
+       "avg"
+      ],
+      "dtypes": [
+       "object",
+       "object",
+       "int64",
+       "float64"
+      ],
+      "index": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "index_name": null,
+      "kind": "dataframe",
+      "rows": [
+       [
+        "A",
+        "2024-01-01",
+        10,
+        "10.0"
+       ],
+       [
+        "A",
+        "2024-01-02",
+        20,
+        "15.0"
+       ],
+       [
+        "A",
+        "2024-01-03",
+        60,
+        "40.0"
+       ],
+       [
+        "B",
+        "2024-01-01",
+        50,
+        "50.0"
+       ],
+       [
+        "B",
+        "2024-01-02",
+        100,
+        "75.0"
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "numpy": "2.5.5",
+ "pandas": "2.3.3",
+ "python": "3.14.6"
+}

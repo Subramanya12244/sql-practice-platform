@@ -42,6 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/data-engineering", label: "Learning tracks", desc: "Python, ETL, warehousing, Spark, Airflow, dbt, cloud" },
       { to: "/notes", label: "SQL notes", desc: "65 topics, beginner to expert" },
       { to: "/study-notes", label: "Visual study notes", desc: "PDFs of your completed problems" },
+      { to: "/visual-notes", label: "Visual notes", desc: "Animated sketchnotes for datasets, subjects and every problem" },
       { to: "/mindmaps", label: "Mind maps" },
       { to: "/patterns", label: "SQL patterns" },
       { to: "/concepts", label: "Concept guides" },

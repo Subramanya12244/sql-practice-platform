@@ -463,6 +463,7 @@ export function QuestionPage() {
           )}
           <div className="flex shrink-0 flex-wrap gap-2 text-xs">
             <Link to={`/ai-tutor?q=${q.slug}`} className="border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Open in query helper</Link>
+            <Link to={`/visual-notes/sql/${q.slug}`} className="border border-accent px-2.5 py-1.5 font-medium text-ink hover:bg-hover/5">Visual notes</Link>
             <Link to={`/study-notes?add=${q.slug}`} className="border border-surface-border px-2.5 py-1.5 text-ink-muted hover:text-ink">Study notes (PDF)</Link>
             <button type="button" className={`border px-2.5 py-1.5 hover:text-ink ${vizFresh ? "border-accent text-ink" : "border-surface-border text-ink-muted"}`}
               onClick={() => { setVizStarted(true); setVizPin(null); goTab("visualize"); }}>

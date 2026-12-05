@@ -8,6 +8,8 @@ import { setJsonFetcher } from "./lib/data";
 import { redactPageData } from "./lib/pyExercises";
 
 export { setJsonFetcher };
+/** Visual Notes: the build gives dataset notes a DDL reader for the built site, so the fallback never depends on the working directory. */
+export { configureDatasetNotes } from "./lib/vnotes/providers/datasets";
 
 /** Every concrete path to prerender. */
 export async function allPaths(): Promise<string[]> {

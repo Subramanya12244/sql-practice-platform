@@ -1,0 +1,344 @@
+/*
+ * Visual Notes design system (owner: Agent A). Imported by components/vnotes/Paper.tsx, so it ships in whichever chunk holds
+ * the Visual Notes components (see docs/roadmap/VISUAL_NOTES_A_NOTES.md, "CSS inclusion").
+ *
+ * The sheet is paper in both themes: every colour below is a fixed ink value from lib/vnotes/ink.ts, never a site token that
+ * flips in dark mode. Handwriting (VN Hand = Kalam) is for headings, labels and annotations only; body text is VN Text (the
+ * site's Inter), code is VN Mono (JetBrains Mono). No animation timing here: hidden/animated states live in
+ * styles/vnotes-motion.css (Agent D) under [data-vn-playing].
+ */
+
+/* ── Fonts ─────────────────────────────────────────────────────────────── */
+/* Kalam (SIL OFL 1.1, Indian Type Foundry), Latin subset, see fonts/VN-KALAM-OFL.txt. */
+@font-face {
+  font-family: "VN Hand";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/vn-kalam-latin-400.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2212, U+221E, U+2260, U+2264-2265;
+}
+@font-face {
+  font-family: "VN Hand";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/vn-kalam-latin-700.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2212, U+221E, U+2260, U+2264-2265;
+}
+/* Aliases of the site faces (same files, so the browser fetches each once). */
+@font-face {
+  font-family: "VN Text";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "VN Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Sheet ─────────────────────────────────────────────────────────────── */
+.vn-paper {
+  --vn-sheet: #fffefb;
+  --vn-graphite: #2a2a2e;
+  --vn-muted: #55555b;
+  --vn-faint: #b9bcc4;
+  --vn-code-bg: #f6f4ee;
+  --vn-yellow: #ffe46b;
+  --vn-blue: #1d5fa6;
+  --vn-green: #237a4b;
+  --vn-orange: #b4500e;
+  --vn-purple: #6a3d9a;
+  --vn-hand: "VN Hand", "Kalam", "Segoe Print", "Bradley Hand", cursive;
+  --vn-text: "VN Text", "Inter", "Inter Fallback", system-ui, sans-serif;
+  --vn-mono: "VN Mono", "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, Menlo, monospace;
+  --vn-rule-gap: 1.75rem;
+  color-scheme: light;
+  container: vnpaper / inline-size;
+  position: relative;
+  background-color: var(--vn-sheet);
+  color: var(--vn-graphite);
+  font-family: var(--vn-text);
+  font-size: 1rem;
+  line-height: 1.65;
+  border-radius: 3px 5px 4px 6px;
+  box-shadow: 0 1px 0 rgba(28, 25, 22, 0.05), 0 0 0 1px rgba(28, 25, 22, 0.07), 0 14px 32px -18px rgba(28, 25, 22, 0.35);
+  -webkit-font-smoothing: antialiased;
+}
+html.dark .vn-paper { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px -18px rgba(0, 0, 0, 0.8); }
+.vn-sheet { padding: 1.25rem 1rem 1.5rem; }
+@container vnpaper (min-width: 600px) { .vn-sheet { padding: 2rem 2.25rem 2.25rem; } }
+@container vnpaper (min-width: 900px) { .vn-sheet { padding: 2.75rem 3.25rem 3rem; } }
+
+.vn-paper[data-vn-paper="ruled"] {
+  background-image:
+    linear-gradient(to right, transparent 2.25rem, rgba(239, 199, 199, 0.9) 2.25rem, rgba(239, 199, 199, 0.9) calc(2.25rem + 1px), transparent calc(2.25rem + 1px)),
+    linear-gradient(to bottom, transparent calc(var(--vn-rule-gap) - 1px), #d9e3ee calc(var(--vn-rule-gap) - 1px));
+  background-size: 100% 100%, 100% var(--vn-rule-gap);
+  background-position: 0 0, 0 0.9rem;
+}
+.vn-paper[data-vn-paper="dotted"] {
+  background-image: radial-gradient(circle, #cfd6de 1px, transparent 1.4px);
+  background-size: 1.25rem 1.25rem;
+  background-position: 0.6rem 0.6rem;
+}
+.vn-paper[data-vn-paper="grid"] {
+  background-image: linear-gradient(#e3e9f0 1px, transparent 1px), linear-gradient(90deg, #e3e9f0 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem;
+  background-position: -1px -1px;
+}
+
+/* Text basics inside the sheet. */
+.vn-paper p { margin: 0; }
+.vn-paper strong { font-weight: 700; }
+.vn-ic {
+  font-family: var(--vn-mono);
+  font-size: 0.86em;
+  background: #f0eee7;
+  border: 1px solid #e2dfd5;
+  border-radius: 4px 3px 5px 3px;
+  padding: 0.05em 0.32em;
+  overflow-wrap: anywhere;
+}
+.vn-a { color: var(--vn-blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.vn-a:hover { text-decoration-thickness: 2px; }
+.vn-paper :focus-visible { outline: 2px solid var(--vn-graphite); outline-offset: 2px; border-radius: 3px; }
+
+/* ── Section ───────────────────────────────────────────────────────────── */
+.vn-section { margin: 0 0 2.75rem; }
+.vn-section:last-child { margin-bottom: 0.5rem; }
+.vn-sec-head { display: flex; align-items: center; gap: 0.65rem; margin: 0 0 1.1rem; }
+.vn-h2 {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0;
+  padding-bottom: 0.4rem;
+  font-family: var(--vn-hand);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 1.2rem + 1.1vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+.vn-h2 .vn-glyph { width: 1rem; height: 1rem; align-self: center; }
+.vn-uline { position: absolute; left: -0.2rem; bottom: -0.15rem; width: calc(100% + 0.6rem); height: 12px; overflow: visible; pointer-events: none; }
+
+.vn-sec-body { display: flex; flex-direction: column; gap: 1.1rem; }
+.vn-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.vn-main { min-width: 0; }
+.vn-gutter { display: flex; flex-direction: column; gap: 0.5rem; padding-left: 1.25rem; }
+@container vnpaper (min-width: 900px) {
+  .vn-section:not([data-layout="wide"]):not([data-layout="two-col"]) .vn-row { grid-template-columns: minmax(0, 1fr) 12.5rem; column-gap: 2rem; }
+  .vn-section:not([data-layout="wide"]):not([data-layout="two-col"]) .vn-gutter { grid-column: 2; padding-left: 0; padding-top: 0.25rem; }
+  .vn-section:not([data-layout="wide"]):not([data-layout="two-col"]) .vn-main { grid-column: 1; }
+  /* A row that only has margin notes (section starting with one) keeps them in the gutter too. */
+  .vn-section:not([data-layout="wide"]):not([data-layout="two-col"]) .vn-row:not(:has(.vn-main)) .vn-gutter { grid-column: 2; }
+}
+@container vnpaper (min-width: 760px) {
+  .vn-section[data-layout="two-col"] .vn-sec-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 2.25rem; align-items: start; }
+}
+
+/* ── Badge, glyphs, marks ──────────────────────────────────────────────── */
+.vn-badge { position: relative; display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; color: var(--vn-graphite); }
+.vn-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vn-badge-n { position: relative; font-family: var(--vn-hand); font-weight: 700; font-size: 1.02rem; line-height: 1; padding-top: 0.12em; }
+.vn-badge-sm { width: 1.45rem; height: 1.45rem; }
+.vn-badge-sm .vn-badge-n { font-size: 0.85rem; }
+.vn-badge-lg { width: 2.5rem; height: 2.5rem; }
+.vn-badge-lg .vn-badge-n { font-size: 1.35rem; }
+.vn-glyph { display: inline-block; flex: none; width: 0.95rem; height: 0.95rem; overflow: visible; vertical-align: -0.1em; }
+.vn-mk { display: block; width: 1.1rem; height: 1.1rem; overflow: visible; color: var(--vn-graphite); }
+.vn-hl {
+  color: inherit;
+  background: linear-gradient(100deg, rgba(255, 228, 107, 0) 0.4%, rgba(255, 228, 107, 0.95) 2%, rgba(255, 228, 107, 0.85) 96%, rgba(255, 228, 107, 0) 99.6%);
+  border-radius: 0.6em 0.25em 0.7em 0.3em;
+  padding: 0.05em 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ── Prose and lists ───────────────────────────────────────────────────── */
+.vn-prose { max-width: 72ch; }
+.vn-prose-tone { display: flex; gap: 0.55rem; align-items: flex-start; border-left: 3px solid var(--vn-i); padding-left: 0.7rem; }
+.vn-prose-tone .vn-glyph { margin-top: 0.3rem; }
+.vn-bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; max-width: 72ch; }
+.vn-bullets li { display: grid; grid-template-columns: 1.65rem minmax(0, 1fr); align-items: start; }
+.vn-bmark { display: flex; justify-content: flex-start; padding-top: 0.22rem; }
+.vn-bullets-number .vn-bmark { padding-top: 0.05rem; }
+
+/* ── Callouts (wobbly hand-drawn border; label + glyph is the grayscale cue) ─ */
+.vn-callout {
+  position: relative;
+  margin-top: 0.85rem;
+  padding: 1.05rem 1.1rem 0.85rem;
+  background: var(--vn-w);
+  border: 2px solid var(--vn-i);
+  border-radius: 255px 14px 225px 16px / 16px 225px 14px 255px;
+  max-width: 76ch;
+  break-inside: avoid;
+}
+.vn-callout[data-shape="1"] { border-radius: 14px 225px 16px 255px / 225px 16px 255px 14px; }
+.vn-callout[data-shape="2"] { border-radius: 220px 18px 240px 12px / 12px 240px 18px 220px; }
+.vn-callout[data-shape="3"] { border-radius: 16px 255px 12px 225px / 255px 12px 225px 16px; }
+.vn-callout[data-dash="dash"] { border-style: dashed; }
+.vn-callout[data-dash="dot"] { border-style: dotted; border-width: 3px; }
+.vn-callout-tag {
+  position: absolute;
+  top: -0.82rem;
+  left: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.45rem;
+  background: var(--vn-sheet);
+  color: var(--vn-i);
+  font-family: var(--vn-hand);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  rotate: -1.2deg;
+}
+.vn-callout-title { font-family: var(--vn-hand); font-weight: 700; font-size: 1.2rem; line-height: 1.3; color: var(--vn-i); margin-bottom: 0.15rem; }
+
+/* ── Margin notes ──────────────────────────────────────────────────────── */
+.vn-margin {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  color: var(--vn-i);
+  font-family: var(--vn-hand);
+  font-size: 1.05rem;
+  line-height: 1.3;
+  rotate: -1.5deg;
+}
+.vn-margin .vn-ic { font-size: 0.8em; }
+.vn-marrow { flex: none; width: 1.9rem; height: 1.15rem; margin-top: 0.1rem; overflow: visible; }
+.vn-margin .vn-glyph { margin-top: 0.25rem; }
+
+/* ── Code ──────────────────────────────────────────────────────────────── */
+.vn-codefig { margin: 0; break-inside: avoid; }
+.vn-code {
+  container: vncode / inline-size;
+  position: relative;
+  padding: 1.6rem 0.4rem 0.8rem 0;
+  background: var(--vn-code-bg);
+  border: 1.5px solid var(--vn-graphite);
+  border-radius: 12px 16px 10px 14px / 14px 10px 16px 12px;
+  font-family: var(--vn-mono);
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: var(--vn-graphite);
+}
+.vn-code-lang { position: absolute; top: 0.3rem; right: 0.75rem; font-family: var(--vn-hand); font-size: 0.85rem; color: var(--vn-muted); }
+.vn-line { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: start; }
+.vn-ln { text-align: right; padding-right: 0.85rem; color: var(--vn-muted); font-size: 0.75rem; line-height: 2.16; user-select: none; }
+.vn-lc { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; min-width: 0; }
+.vn-line[data-annotated] .vn-lc { background: linear-gradient(transparent 62%, rgba(255, 228, 107, 0.6) 62%, rgba(255, 228, 107, 0.6) 92%, transparent 92%); }
+.vn-t-kw { font-weight: 700; }
+.vn-t-cm { color: var(--vn-muted); font-style: italic; }
+.vn-annos { grid-column: 2; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.1rem 0.5rem 0.4rem 0; }
+.vn-anno { display: flex; align-items: flex-start; gap: 0.35rem; color: var(--vn-i); font-family: var(--vn-hand); font-size: 1rem; line-height: 1.3; }
+.vn-anno .vn-mk { color: var(--vn-i); rotate: 180deg; margin-top: 0.12rem; }
+.vn-anno .vn-ic { font-size: 0.78em; }
+@container vncode (min-width: 620px) {
+  .vn-line { grid-template-columns: 2.5rem minmax(0, 1fr) minmax(10rem, 15rem); }
+  .vn-annos { grid-column: 3; padding: 0.05rem 0.6rem 0 0.75rem; border-left: 1.5px dashed var(--vn-faint); }
+}
+
+/* ── Steps ─────────────────────────────────────────────────────────────── */
+.vn-steps { list-style: none; margin: 0; padding: 0; max-width: 72ch; }
+.vn-steps li { position: relative; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0.7rem; padding-bottom: 1rem; }
+.vn-steps li:last-child { padding-bottom: 0; }
+.vn-steps li:not(:last-child)::before { content: ""; position: absolute; left: 0.94rem; top: 2.2rem; bottom: 0.2rem; border-left: 2px dashed var(--vn-faint); }
+.vn-steps .vn-badge { margin-top: 0.05rem; }
+.vn-step-title { display: flex; align-items: center; gap: 0.4rem; font-family: var(--vn-hand); font-weight: 700; font-size: 1.18rem; line-height: 1.35; color: var(--vn-i); }
+.vn-step-md { margin-top: 0.1rem; }
+
+/* ── Glossary ──────────────────────────────────────────────────────────── */
+.vn-gloss { margin: 0; display: grid; gap: 0.55rem; max-width: 76ch; }
+.vn-gloss-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem 1rem; padding-bottom: 0.5rem; border-bottom: 1px dashed var(--vn-faint); }
+.vn-gloss-row:last-child { border-bottom: 0; }
+.vn-gloss dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; }
+.vn-gloss dd { margin: 0; }
+.vn-term { font-family: var(--vn-mono); font-weight: 700; font-size: 0.92rem; color: var(--vn-i); overflow-wrap: anywhere; }
+.vn-tag { font-family: var(--vn-hand); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; padding: 0 0.4rem; border: 1.5px solid currentColor; border-radius: 10px 4px 9px 5px / 5px 9px 4px 10px; color: var(--vn-graphite); }
+@container vnpaper (min-width: 620px) { .vn-gloss-row { grid-template-columns: 13rem minmax(0, 1fr); } }
+
+/* ── Compare ───────────────────────────────────────────────────────────── */
+.vn-compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@container vnpaper (min-width: 680px) { .vn-compare-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.vn-side {
+  padding: 0.85rem 0.9rem 0.95rem;
+  border: 2px solid var(--vn-i);
+  border-radius: 14px 225px 16px 255px / 225px 16px 255px 14px;
+  background: color-mix(in srgb, var(--vn-w) 55%, var(--vn-sheet));
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.vn-side + .vn-side { border-radius: 255px 14px 225px 16px / 16px 225px 14px 255px; }
+.vn-side-title { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-family: var(--vn-hand); font-weight: 700; font-size: 1.25rem; line-height: 1.25; color: var(--vn-i); }
+.vn-side-body { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.vn-verdict { display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 0.75rem; font-family: var(--vn-hand); font-size: 1.12rem; line-height: 1.4; }
+.vn-verdict .vn-mk { margin-top: 0.25rem; }
+.vn-verdict .vn-ic { font-size: 0.8em; }
+
+/* ── Figures (diagrams) ────────────────────────────────────────────────── */
+.vn-figure { margin: 0.25rem 0; break-inside: avoid; min-width: 0; }
+.vn-svg-wrap { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.vn-svg { margin-inline: auto; }
+.vn-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vn-cap { margin-top: 0.4rem; text-align: center; font-family: var(--vn-hand); font-size: 1rem; line-height: 1.35; color: var(--vn-muted); }
+.vn-cap .vn-ic { font-size: 0.8em; }
+.vn-figure[data-vn-diagram="doodle"] { display: flex; align-items: center; gap: 0.75rem; }
+.vn-figure[data-vn-diagram="doodle"] .vn-svg-wrap { width: 6.5rem; flex: none; }
+.vn-figure[data-vn-diagram="doodle"] .vn-cap { text-align: left; margin: 0; }
+
+/* ── Spoiler gate ──────────────────────────────────────────────────────── */
+.vn-spoiler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.1rem;
+  border: 2px dashed var(--vn-muted);
+  border-radius: 225px 14px 255px 16px / 16px 255px 14px 225px;
+  background: repeating-linear-gradient(-45deg, rgba(42, 42, 46, 0.035) 0 6px, transparent 6px 12px);
+}
+.vn-spoiler-text { flex: 1 1 16rem; font-family: var(--vn-hand); font-size: 1.08rem; line-height: 1.35; color: var(--vn-graphite); }
+.vn-reveal {
+  font-family: var(--vn-hand);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--vn-graphite);
+  background: var(--vn-sheet);
+  border: 2px solid var(--vn-graphite);
+  border-radius: 14px 225px 16px 255px / 225px 16px 255px 14px;
+  padding: 0.45rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.vn-reveal:hover:not(:disabled) { background: var(--vn-yellow); }
+.vn-reveal:disabled { cursor: not-allowed; opacity: 0.6; }
+
+/* ── Print: plain white, no pattern, no shadow; keep blocks whole. ─────────── */
+@media print {
+  .vn-paper { background: #fff !important; box-shadow: none !important; border-radius: 0; }
+  .vn-sheet { padding: 0; }
+  .vn-section { break-before: auto; }
+  .vn-sec-head { break-after: avoid; }
+  .vn-reveal { display: none; }
+  .vn-callout, .vn-side, .vn-code, .vn-figure, .vn-steps li { break-inside: avoid; }
+  .vn-a { color: inherit; }
+}

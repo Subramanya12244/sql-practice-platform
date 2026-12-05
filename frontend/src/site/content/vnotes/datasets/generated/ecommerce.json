@@ -1,0 +1,742 @@
+{
+ "id": "ecommerce",
+ "counts": {
+  "users": 250,
+  "categories": 20,
+  "products": 58,
+  "orders": 700,
+  "order_items": 1218,
+  "payments": 707,
+  "reviews": 321
+ },
+ "samples": {
+  "categories": {
+   "columns": [
+    "category_id",
+    "name",
+    "parent_id"
+   ],
+   "rows": [
+    [
+     1,
+     "Electronics",
+     null
+    ],
+    [
+     3,
+     "Clothing",
+     null
+    ],
+    [
+     6,
+     "Computers",
+     1
+    ],
+    [
+     8,
+     "Laptops",
+     6
+    ],
+    [
+     15,
+     "Shoes",
+     3
+    ],
+    [
+     16,
+     "Running Shoes",
+     15
+    ]
+   ],
+   "total": 20
+  },
+  "orders": {
+   "columns": [
+    "order_id",
+    "user_id",
+    "order_date",
+    "status",
+    "shipping_country",
+    "coupon_code"
+   ],
+   "rows": [
+    [
+     1,
+     219,
+     "2025-12-01 11:46:09",
+     "paid",
+     "Germany",
+     null
+    ],
+    [
+     2,
+     211,
+     "2025-12-31 16:02:16",
+     "delivered",
+     "Canada",
+     null
+    ],
+    [
+     3,
+     147,
+     "2025-08-20 15:03:09",
+     "delivered",
+     "USA",
+     null
+    ],
+    [
+     4,
+     221,
+     "2025-01-12 10:38:30",
+     "delivered",
+     "UK",
+     null
+    ]
+   ],
+   "total": 700
+  },
+  "payments": {
+   "columns": [
+    "payment_id",
+    "order_id",
+    "amount",
+    "method",
+    "status",
+    "paid_at"
+   ],
+   "rows": [
+    [
+     52,
+     53,
+     "2012.97",
+     "paypal",
+     "failed",
+     "2025-08-09 02:09:44"
+    ],
+    [
+     53,
+     53,
+     "2012.97",
+     "paypal",
+     "success",
+     "2025-08-09 02:12:44"
+    ],
+    [
+     706,
+     53,
+     "2012.97",
+     "paypal",
+     "success",
+     "2025-08-09 02:12:44"
+    ]
+   ],
+   "total": 707
+  },
+  "order_items": {
+   "columns": [
+    "order_item_id",
+    "order_id",
+    "product_id",
+    "quantity",
+    "unit_price"
+   ],
+   "rows": [
+    [
+     1,
+     1,
+     36,
+     1,
+     "49.99"
+    ],
+    [
+     2,
+     2,
+     6,
+     2,
+     "299.99"
+    ],
+    [
+     3,
+     2,
+     40,
+     1,
+     "99.99"
+    ],
+    [
+     4,
+     3,
+     11,
+     1,
+     "149.99"
+    ]
+   ],
+   "total": 1218
+  },
+  "products": {
+   "columns": [
+    "product_id",
+    "name",
+    "category_id",
+    "price",
+    "stock",
+    "is_active"
+   ],
+   "rows": [
+    [
+     1,
+     "Pixel",
+     5,
+     "999.99",
+     240,
+     true
+    ],
+    [
+     2,
+     "Pixel Plus",
+     5,
+     "49.99",
+     227,
+     true
+    ],
+    [
+     3,
+     "Galaxy",
+     5,
+     "999.99",
+     260,
+     true
+    ],
+    [
+     4,
+     "Galaxy Plus",
+     5,
+     "299.99",
+     203,
+     true
+    ]
+   ],
+   "total": 58
+  },
+  "users": {
+   "columns": [
+    "user_id",
+    "username",
+    "country",
+    "signup_date",
+    "is_deleted"
+   ],
+   "rows": [
+    [
+     1,
+     "robertt1",
+     "USA",
+     "2025-10-28",
+     false
+    ],
+    [
+     2,
+     "jennifers2",
+     "UK",
+     "2025-06-30",
+     false
+    ],
+    [
+     3,
+     "liamk3",
+     "USA",
+     "2024-11-11",
+     false
+    ],
+    [
+     4,
+     "ahmedr4",
+     "Singapore",
+     "2025-12-17",
+     false
+    ]
+   ],
+   "total": 250
+  },
+  "reviews": {
+   "columns": [
+    "review_id",
+    "product_id",
+    "user_id",
+    "rating",
+    "title"
+   ],
+   "rows": [
+    [
+     1,
+     11,
+     141,
+     5,
+     "Meh"
+    ],
+    [
+     2,
+     3,
+     218,
+     4,
+     "Love it"
+    ],
+    [
+     3,
+     29,
+     213,
+     5,
+     "Terrible quality"
+    ],
+    [
+     4,
+     5,
+     121,
+     5,
+     "Terrible quality"
+    ]
+   ],
+   "total": 321
+  }
+ },
+ "queries": {
+  "revenue-by-top-category": {
+   "columns": [
+    "top_category",
+    "orders",
+    "revenue"
+   ],
+   "rows": [
+    [
+     "Electronics",
+     328,
+     "246785.91"
+    ],
+    [
+     "Clothing",
+     214,
+     "131279.31"
+    ],
+    [
+     "Home & Kitchen",
+     96,
+     "73792.85"
+    ],
+    [
+     "Books",
+     106,
+     "2508.53"
+    ]
+   ],
+   "total": 4
+  },
+  "payment-failure-by-method": {
+   "columns": [
+    "method",
+    "attempts",
+    "succeeded",
+    "failed",
+    "failure_pct"
+   ],
+   "rows": [
+    [
+     "bank_transfer",
+     118,
+     92,
+     19,
+     "16.1"
+    ],
+    [
+     "paypal",
+     108,
+     85,
+     17,
+     "15.7"
+    ],
+    [
+     "card",
+     356,
+     285,
+     52,
+     "14.6"
+    ],
+    [
+     "gift_card",
+     125,
+     98,
+     17,
+     "13.6"
+    ]
+   ],
+   "total": 4
+  },
+  "reviews-without-purchase": {
+   "columns": [
+    "review_id",
+    "user_id",
+    "product_id",
+    "rating"
+   ],
+   "rows": [
+    [
+     321,
+     5,
+     1,
+     1
+    ]
+   ],
+   "total": 1
+  },
+  "order-sequence": {
+   "columns": [
+    "user_id",
+    "order_id",
+    "order_date",
+    "order_no",
+    "days_since_previous"
+   ],
+   "rows": [
+    [
+     1,
+     587,
+     "2025-11-10 14:56:07",
+     1,
+     null
+    ],
+    [
+     1,
+     323,
+     "2025-12-16 01:55:41",
+     2,
+     "35"
+    ],
+    [
+     1,
+     155,
+     "2025-12-25 13:59:07",
+     3,
+     "10"
+    ],
+    [
+     1,
+     36,
+     "2025-12-25 16:06:56",
+     4,
+     "0"
+    ],
+    [
+     2,
+     43,
+     "2025-10-05 08:52:30",
+     1,
+     null
+    ],
+    [
+     3,
+     476,
+     "2025-01-07 07:37:49",
+     1,
+     null
+    ]
+   ],
+   "total": 700
+  },
+  "double-charges": {
+   "columns": [
+    "order_id",
+    "successful_payments",
+    "charged"
+   ],
+   "rows": [
+    [
+     53,
+     2,
+     "4025.94"
+    ],
+    [
+     384,
+     2,
+     "179.90"
+    ]
+   ],
+   "total": 2
+  }
+ },
+ "schema": [
+  {
+   "name": "users",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "username",
+     "type": "varchar(40)",
+     "notNull": true
+    },
+    {
+     "name": "email",
+     "type": "varchar(120)",
+     "notNull": true
+    },
+    {
+     "name": "full_name",
+     "type": "varchar(80)"
+    },
+    {
+     "name": "country",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "signup_date",
+     "type": "date",
+     "notNull": true
+    },
+    {
+     "name": "is_deleted",
+     "type": "boolean",
+     "notNull": true
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "name": "categories",
+   "columns": [
+    {
+     "name": "category_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "name",
+     "type": "varchar(60)",
+     "notNull": true
+    },
+    {
+     "name": "parent_id",
+     "type": "integer",
+     "fk": {
+      "table": "categories",
+      "column": "category_id"
+     }
+    }
+   ]
+  },
+  {
+   "name": "products",
+   "columns": [
+    {
+     "name": "product_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)",
+     "notNull": true
+    },
+    {
+     "name": "category_id",
+     "type": "integer",
+     "fk": {
+      "table": "categories",
+      "column": "category_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "price",
+     "type": "numeric(10,2)",
+     "notNull": true
+    },
+    {
+     "name": "stock",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "is_active",
+     "type": "boolean",
+     "notNull": true
+    },
+    {
+     "name": "created_at",
+     "type": "date",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "orders",
+   "columns": [
+    {
+     "name": "order_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "user_id",
+     "type": "integer",
+     "fk": {
+      "table": "users",
+      "column": "user_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "order_date",
+     "type": "timestamp",
+     "notNull": true
+    },
+    {
+     "name": "status",
+     "type": "varchar(12)",
+     "notNull": true
+    },
+    {
+     "name": "shipping_country",
+     "type": "varchar(40)"
+    },
+    {
+     "name": "coupon_code",
+     "type": "varchar(20)"
+    }
+   ]
+  },
+  {
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "order_item_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "order_id",
+     "type": "integer",
+     "fk": {
+      "table": "orders",
+      "column": "order_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "product_id",
+     "type": "integer",
+     "fk": {
+      "table": "products",
+      "column": "product_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "quantity",
+     "type": "integer",
+     "notNull": true
+    },
+    {
+     "name": "unit_price",
+     "type": "numeric(10,2)",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "payments",
+   "columns": [
+    {
+     "name": "payment_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "order_id",
+     "type": "integer",
+     "fk": {
+      "table": "orders",
+      "column": "order_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "amount",
+     "type": "numeric(10,2)",
+     "notNull": true
+    },
+    {
+     "name": "method",
+     "type": "varchar(20)",
+     "notNull": true
+    },
+    {
+     "name": "status",
+     "type": "varchar(10)",
+     "notNull": true
+    },
+    {
+     "name": "paid_at",
+     "type": "timestamp",
+     "notNull": true
+    }
+   ]
+  },
+  {
+   "name": "reviews",
+   "columns": [
+    {
+     "name": "review_id",
+     "type": "integer",
+     "pk": true,
+     "notNull": true
+    },
+    {
+     "name": "product_id",
+     "type": "integer",
+     "fk": {
+      "table": "products",
+      "column": "product_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "user_id",
+     "type": "integer",
+     "fk": {
+      "table": "users",
+      "column": "user_id"
+     },
+     "notNull": true
+    },
+    {
+     "name": "rating",
+     "type": "smallint",
+     "notNull": true
+    },
+    {
+     "name": "title",
+     "type": "varchar(100)"
+    },
+    {
+     "name": "body",
+     "type": "text"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp",
+     "notNull": true
+    }
+   ]
+  }
+ ]
+}

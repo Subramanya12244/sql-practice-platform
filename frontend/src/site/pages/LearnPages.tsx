@@ -162,6 +162,10 @@ export function LessonPage() {
             </div>
           </>
         )}
+        <p className="mt-8 text-sm text-ink-muted">
+          Visual notes: <Link to="/visual-notes/subject/sql" className="font-medium text-ink underline underline-offset-4 hover:text-ink-muted">SQL at a glance</Link>
+          {related.map((q) => q && <span key={q.slug}> · <Link to={`/visual-notes/sql/${q.slug}`} className="text-ink underline underline-offset-4 hover:text-ink-muted">Q{q.number} {q.title}</Link></span>)}
+        </p>
         <nav className="mt-10 flex justify-between gap-4 border-t border-surface-border pt-6 text-sm" aria-label="Lessons">
           {prev ? (
             <Link to={`/learn/${prev.slug}`} className="inline-flex items-center gap-1 text-ink underline underline-offset-4 hover:text-ink-muted"><ChevronLeft className="h-4 w-4" aria-hidden /> {prev.title}</Link>
