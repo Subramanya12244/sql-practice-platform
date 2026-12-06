@@ -46,7 +46,7 @@ beforeAll(async () => {
                  CREATE SCHEMA run_other; CREATE TABLE run_other.secret (id int); INSERT INTO run_other.secret VALUES (42);`);
   for (const id of IDS) loaded[id] = await loadScenario(id);
 }, 60_000);
-afterAll(async () => pg?.close());
+afterAll(async () => pg?.close(), 60_000);
 
 const sqlRt = (db: SqlDb = pg as unknown as SqlDb, reset?: () => void): PipelineRuntimes => ({ sql: { db: async () => db, ...(reset ? { reset } : {}) } });
 const ref = (l: LoadedScenario) => ({ transform: { lang: "sql" as const, code: l.scenario.reference.sql }, analyse: l.scenario.analyse.reference });

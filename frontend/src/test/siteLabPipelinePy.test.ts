@@ -61,11 +61,13 @@ function cpython(bin: string, limitMs = 30_000): PyRuntime & { stops: number } {
 
 let pg: PGlite;
 const loaded: Record<string, LoadedScenario> = {};
+// PGlite is only needed when the Python suite runs; booting and closing an unused one timed out the hook on a busy CI runner.
 beforeAll(async () => {
+  if (!PY) return;
   pg = new PGlite();
   for (const id of ["orders", "shipments", "transactions"]) loaded[id] = await loadScenario(id);
 }, 60_000);
-afterAll(async () => pg?.close());
+afterAll(async () => pg?.close(), 60_000);
 
 const rt = (py: PyRuntime): PipelineRuntimes => ({ sql: { db: async () => pg as unknown as SqlDb }, python: py });
 const py = (l: LoadedScenario, code: string) => ({ transform: { lang: "python" as const, code }, analyse: l.scenario.analyse.reference });

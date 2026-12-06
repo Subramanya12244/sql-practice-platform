@@ -117,7 +117,7 @@ describe(`${slug} dataset: PGlite and Python parity`, () => {
     loadMs = performance.now() - t2;
     console.info(`[dataset] ${slug} toSql=${(t1 - t0).toFixed(1)} ms (${sqlBytes} B, gzip ${gzipSync(sql).length} B); PGlite boot=${(t2 - t1).toFixed(0)} ms; DDL+INSERT exec=${loadMs.toFixed(1)} ms (node)`);
   }, 60_000);
-  afterAll(async () => pg?.close());
+  afterAll(async () => pg?.close(), 60_000);
 
   it("row counts and checksums on PGlite equal the canonical fingerprint", async () => {
     const expected = fingerprint(doc);

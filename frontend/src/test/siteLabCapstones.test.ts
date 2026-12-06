@@ -140,7 +140,7 @@ describe.each(Object.entries(CAPSTONES))("%s on the %s dataset (SQL, PGlite)", (
     db = pg as unknown as SqlDb;
     project = (await loadAllProjects()).find((p) => p.slug === slug)!;
   }, 120_000);
-  afterAll(async () => { await pg?.close(); });
+  afterAll(async () => { await pg?.close(); }, 60_000);
 
   it("every SQL task: the reference passes, the starter fails, every wrong solution fails", async () => {
     const bad: string[] = [];

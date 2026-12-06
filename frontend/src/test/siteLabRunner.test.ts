@@ -25,7 +25,7 @@ beforeAll(async () => {
   pg = new PGlite();
   await pg.exec(toSql(doc));
 }, 60_000);
-afterAll(async () => pg?.close());
+afterAll(async () => pg?.close(), 60_000);
 
 const calls: string[] = [];
 const ok = { id: "always", describe: "", check: () => ({ validator: "always", ok: true, checks: [] }) };

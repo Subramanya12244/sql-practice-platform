@@ -156,7 +156,7 @@ describe("runSqlDebugCheck on PGlite", () => {
     await pg.exec("CREATE TABLE t (id int PRIMARY KEY, v int); INSERT INTO t VALUES (1, NULL), (2, 3), (3, NULL);");
     exec = sqlExecFor(pg);
   }, 60_000);
-  afterAll(async () => pg?.close());
+  afterAll(async () => pg?.close(), 60_000);
 
   it("the reference passes both phases", async () => {
     const r = await runSqlDebugCheck(DOC, DOC.fixed, exec);
