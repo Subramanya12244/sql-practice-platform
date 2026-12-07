@@ -9,6 +9,7 @@ import { DatasetSchema } from "../components/lab6/datasets/DatasetSchema";
 import { DatasetTableSection, PREVIEW_ROWS } from "../components/lab6/datasets/DatasetTableSection";
 import { DatasetOutcomes } from "../components/lab6/datasets/DatasetOutcomes";
 import { datasetMeta, datasetPath, type DatasetMeta, type WithDatasets } from "../components/lab6/datasets/meta";
+import { DatasetUsedIn } from "../components/lab/DatasetUsedIn";
 
 type Load = { slug: string; doc: DatasetDoc | null; missing: boolean; error: string | null };
 
@@ -64,6 +65,8 @@ export function DatasetDetailPage() {
         ] : []}
       />
       {meta ? <DatasetHead meta={meta} /> : <h1 className="pt-12 font-display text-h1 text-ink">Dataset</h1>}
+      {meta ? <p className="mt-4 text-sm text-ink-muted" data-testid="dataset-visual-notes">Study it visually: <a href={`/visual-notes/dataset/lab-${slug}`} className="text-ink underline underline-offset-2 hover:text-accent">Visual Notes for this dataset</a> (tables, keys, every outcome query drawn step by step, downloadable as a PDF).</p> : null}
+      {meta && <DatasetUsedIn slug={slug} />}
       {current.doc ? <DatasetBody doc={current.doc} /> : <BodyWait error={current.error} onRetry={() => setAttempt((n) => n + 1)} />}
     </Container>
   );

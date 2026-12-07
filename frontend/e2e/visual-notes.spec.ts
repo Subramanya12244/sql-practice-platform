@@ -43,7 +43,7 @@ test.describe("Visual Notes", () => {
     await expect(page.getByRole("link", { name: /Customers Above Average Revenue/ }).first()).toBeVisible();
     await page.getByRole("button", { name: "Clear", exact: true }).click();
     await page.getByRole("combobox", { name: "Subject", exact: true }).selectOption("pandas");
-    await expect(count).toContainText("13 of 331"); // 12 problem notes + the Pandas subject note
+    await expect(count).toContainText("13 of 338"); // 12 problem notes + the Pandas subject note (338 = 331 + 7 lab dataset notes)
     await page.getByRole("button", { name: "Clear", exact: true }).click();
 
     // Favourite a note, then find it (and the visit) on the hub.
@@ -141,7 +141,7 @@ test.describe("Visual Notes", () => {
 
   test("downloads: PDF, dataset and topic collections, diagram SVG and PNG", async ({ page, isMobile }, info) => {
     test.skip(isMobile, "downloads run once, on desktop");
-    test.setTimeout(240_000);
+    test.setTimeout(420_000);
     const dir = info.outputPath("downloads");
     fs.mkdirSync(dir, { recursive: true });
     const menuItem = async (name: string | RegExp) => {
@@ -151,12 +151,31 @@ test.describe("Visual Notes", () => {
       await d.saveAs(to);
       return to;
     };
-    const statusText = () => page.locator('[role="status"][aria-live="polite"]').filter({ hasText: /PDF/ }).first();
+    /** Collections open the study-book dialog (D-03): build, then save every part. */
+    const bookFrom = async (name: RegExp) => {
+      await page.getByRole("button", { name: "Download", exact: true }).click();
+      await page.getByRole("menuitem", { name }).first().click();
+      const dialog = page.getByTestId("vn-study-book");
+      await dialog.getByTestId("vn-book-start").click();
+      await expect(dialog.getByTestId("vn-book-result")).toBeVisible({ timeout: 200_000 });
+      const status = (await dialog.getByTestId("vn-book-result").locator("p").first().textContent()) ?? "";
+      const files: string[] = [];
+      const saves = dialog.getByTestId("vn-book-result").getByRole("button", { name: "Save PDF" });
+      for (let i = 0; i < await saves.count(); i++) {
+        const [d] = await Promise.all([page.waitForEvent("download"), saves.nth(i).click()]);
+        const to = path.join(dir, d.suggestedFilename());
+        await d.saveAs(to);
+        files.push(to);
+      }
+      await dialog.getByRole("button", { name: "Close" }).click();
+      return { status, files };
+    };
 
     await page.goto(Q06);
     const pdf = await menuItem("Download PDF");
     expect(fs.readFileSync(pdf).subarray(0, 5).toString()).toBe("%PDF-");
-    const topic = await menuItem(/Download topic collection/);
+    const topicBook = await bookFrom(/Download topic collection/);
+    const topic = topicBook.files[0];
     expect(fs.readFileSync(topic).subarray(0, 5).toString()).toBe("%PDF-");
     const svg = await menuItem(/: download SVG/);
     expect(fs.readFileSync(svg, "utf8")).toContain("<svg");
@@ -166,15 +185,93 @@ test.describe("Visual Notes", () => {
     await page.goto(NORTHWIND);
     const single = await menuItem("Download PDF");
     expect(fs.statSync(single).size).toBeGreaterThan(10_000);
-    const coll = await menuItem(/Download dataset collection/);
+    const collBook = await bookFrom(/Download dataset collection \(with 150 related problem notes\)/);
+    // 151 notes (the dataset note + its 150 problem notes) in parts of at most 40: nothing is dropped any more.
+    expect(collBook.status).toMatch(/151 of 151 notes, \d+ pages in 4 parts/);
+    expect(collBook.files).toHaveLength(4);
+    const coll = collBook.files[0];
     expect(fs.statSync(coll).size).toBeGreaterThan(fs.statSync(single).size);
-    // 40 notes = the dataset note + the first 39 of its 150 related problem notes.
-    await expect(statusText()).toContainText(/first 39 of 150 related problem notes \(limit 40 notes per PDF\)/);
 
     const rec = await page.evaluate(() => JSON.parse(localStorage.getItem("sqlp.vnotes.downloads.v1") ?? "{}") as Record<string, string>);
     expect(Object.keys(rec)).toEqual(expect.arrayContaining(["sql:q06-customers-above-average-revenue", "dataset:northwind"]));
-    expect(Object.keys(rec).length).toBeGreaterThan(40);
+    expect(Object.keys(rec).length).toBeGreaterThan(150);
     fs.writeFileSync(path.join(dir, "files.json"), JSON.stringify({ pdf, topic, svg, png, single, coll }, null, 2));
+  });
+
+  test("study book from the hub: multi-select, preview, ZIP, parts and cancel", async ({ page, isMobile }, info) => {
+    test.skip(isMobile, "exports run once, on desktop");
+    test.setTimeout(240_000);
+    const dir = info.outputPath("book");
+    fs.mkdirSync(dir, { recursive: true });
+    const errors = watchErrors(page);
+    await page.goto("/visual-notes");
+    await page.getByTestId("vn-select-mode").click();
+    const boxes = page.getByTestId("vn-select");
+    for (let i = 0; i < 3; i++) await boxes.nth(i).check();
+    await expect(page.getByTestId("vn-select-bar")).toContainText("3 notes selected");
+    await page.getByTestId("vn-build-book").click();
+    const dialog = page.getByTestId("vn-study-book");
+    await dialog.getByTestId("vn-book-start").click();
+    await expect(dialog.getByTestId("vn-book-result")).toContainText(/Ready: 3 of 3 notes, \d+ pages/, { timeout: 120_000 });
+    await expect(dialog.getByTestId("vn-book-preview").locator("canvas").first()).toBeVisible({ timeout: 60_000 });
+    await expect(dialog.getByTestId("vn-book-missing")).toHaveCount(0);
+    const [d] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Save PDF" }).first().click()]);
+    const book = path.join(dir, d.suggestedFilename());
+    await d.saveAs(book);
+    expect(fs.readFileSync(book).subarray(0, 5).toString()).toBe("%PDF-");
+    await dialog.getByRole("button", { name: "Close" }).click();
+
+    // The same selection as a ZIP of one PDF per note (+ CONTENTS.txt).
+    await page.getByTestId("vn-build-zip").click();
+    await dialog.getByTestId("vn-book-start").click();
+    await expect(dialog.getByTestId("vn-zip-result")).toContainText(/Ready: 3 of 3 PDFs/, { timeout: 120_000 });
+    const [z] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Save ZIP" }).click()]);
+    const zip = path.join(dir, z.suggestedFilename());
+    await z.saveAs(zip);
+    expect(fs.readFileSync(zip).subarray(0, 2).toString()).toBe("PK");
+    await dialog.getByRole("button", { name: "Close" }).click();
+
+    // Every note: parts of at most 40; Cancel stops the build and saves nothing.
+    await page.getByTestId("vn-select-shown").click();
+    await expect(page.getByTestId("vn-select-bar")).toContainText("338 notes selected");
+    await page.getByTestId("vn-build-book").click();
+    await dialog.getByTestId("vn-book-start").click();
+    await expect(dialog.getByTestId("vn-book-progress")).toContainText(/part 1 of 9/);
+    await dialog.getByTestId("vn-book-cancel").click();
+    await expect(dialog.getByText("Cancelled. Nothing was saved.")).toBeVisible();
+    await expect(dialog.getByTestId("vn-book-start")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("lab dataset notes: namespaced, cross-linked with their practice namesakes and /datasets", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/visual-notes/dataset/lab-hr");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("HR analytics (lab dataset)");
+    await expect(page.locator("article[data-vn-note]")).toContainText("Which dataset is this?");
+    await expect(page.locator('a[href="/visual-notes/dataset/hr"]').first()).toBeAttached();
+    await page.goto("/visual-notes/dataset/hr");
+    await expect(page.locator('a[href="/visual-notes/dataset/lab-hr"]').first()).toBeAttached();
+    await page.goto("/datasets/hr");
+    await expect(page.getByTestId("dataset-visual-notes").getByRole("link")).toHaveAttribute("href", "/visual-notes/dataset/lab-hr");
+    // Study materials cross-link each other (D-07).
+    await page.goto("/study-notes");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My solved-problem PDFs");
+    for (const href of ["/visual-notes", "/study-notes", "/notes", "/shortcuts", "/mindmaps"]) {
+      await page.goto(href);
+      await expect(page.getByTestId("study-materials")).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("Motion Studio minimal: no autoplay; idle scrolling moves the section counter", async ({ page }) => {
+    await page.goto("/visual-notes");
+    await page.evaluate((v) => localStorage.setItem("sqlp.motionStudio.v1", v), JSON.stringify(prefsForProfile("minimal")));
+    await page.goto(Q06);
+    const status = page.getByTestId("vn-player-status");
+    await expect(status).toContainText("Ready to play. Section 1 of");
+    await expect(page.locator("article[data-vn-note]")).not.toHaveAttribute("data-vn-playing");
+    await page.mouse.wheel(0, 2500);
+    await expect(status).not.toContainText("Section 1 of");
   });
 
   test("entry points link into Visual Notes", async ({ page }) => {

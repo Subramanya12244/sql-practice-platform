@@ -24,14 +24,14 @@ export function SchemaPage() {
     <Container>
       <Seo
         title="Northwind Database Schema & ER Diagram (PostgreSQL)"
-        description="The Northwind sample database explained: all 8 tables, columns, data types, primary keys and foreign keys, with an entity-relationship diagram for SQL practice."
+        description={`The Northwind sample database explained: all ${schema.length} tables, columns, data types, primary keys and foreign keys, with an entity-relationship diagram for SQL practice.`}
         path="/schema"
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Schema", path: "/schema" }])]}
       />
       <PageHeader
         eyebrow="Reference"
         title="Northwind database schema"
-        intro="Every practice question runs on these 8 tables. Orders link customers, employees and shippers; order_details links orders to products, which belong to categories and suppliers."
+        intro={`Every practice question runs on these ${schema.length} tables. Orders link customers, employees and shippers; order_details links orders to products, which belong to categories and suppliers.`}
       />
       <p className="-mt-4 mb-6 text-sm text-ink-muted">
         Prefer a guided walk-through? <Link to="/visual-notes/dataset/northwind" className="font-medium text-ink underline underline-offset-4 hover:text-ink-muted">Visual notes for Northwind</Link>: tables, keys, join paths and example queries, drawn step by step.

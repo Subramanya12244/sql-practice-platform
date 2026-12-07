@@ -142,13 +142,23 @@ await writeFile(join(out, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${
 if (inlineHashes.size > 5) throw new Error(`Unexpected inline scripts: ${inlineHashes.size} distinct (page data must stay JSON)`);
 const supabase = (process.env.VITE_SUPABASE_URL || loadEnv("production", root, "VITE_").VITE_SUPABASE_URL || "").replace(/\/$/, "");
 const supa = supabase ? new URL(supabase).origin : "";
+// jsdelivr is allowed only under the two pinned package paths the app loads (audit F-13), not the whole CDN (any npm package).
+// Read from the source constants so a version bump cannot leave the policy behind.
+const cdnPath = async (file, re) => {
+  const m = re.exec(await readFile(join(root, file), "utf8"));
+  if (!m) throw new Error(`CSP: no pinned jsdelivr URL found in ${file}`);
+  return m[1];
+};
+const monacoCdn = await cdnPath("src/site/lib/monacoLoad.ts", /"(https:\/\/cdn\.jsdelivr\.net\/npm\/monaco-editor@[\d.]+\/)min\/vs"/);
+const pyodideCdn = await cdnPath("src/site/lib/pyodide.worker.ts", /"(https:\/\/cdn\.jsdelivr\.net\/pyodide\/v[\d.]+\/)full\/"/);
+const cdn = `${monacoCdn} ${pyodideCdn}`;
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'wasm-unsafe-eval' ${[...inlineHashes].join(" ")} https://cdn.jsdelivr.net https://static.cloudflareinsights.com`,
-  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
-  "font-src 'self' data: https://cdn.jsdelivr.net",
+  `script-src 'self' 'wasm-unsafe-eval' ${[...inlineHashes].join(" ")} ${cdn} https://static.cloudflareinsights.com`,
+  `style-src 'self' 'unsafe-inline' ${monacoCdn}`,
+  `font-src 'self' data: ${monacoCdn}`,
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' https://cdn.jsdelivr.net https://api.github.com https://cloudflareinsights.com${supa ? ` ${supa} ${supa.replace(/^https/, "wss")}` : ""}`,
+  `connect-src 'self' ${cdn} https://api.github.com https://cloudflareinsights.com${supa ? ` ${supa} ${supa.replace(/^https/, "wss")}` : ""}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

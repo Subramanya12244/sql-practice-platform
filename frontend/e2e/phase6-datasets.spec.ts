@@ -49,7 +49,9 @@ test("index lists every dataset with table and row counts", async ({ page }) => 
   await list.getByRole("link", { name: "Sales analytics" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Sales analytics" })).toBeVisible();
   // Since stage 5 the header trail (navigation.ts: Labs > Datasets) links Datasets too; use the page's own trail.
-  await page.locator("#lab6-datasets-page").getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Datasets" }).click();
+  // B-04 (stage 2): one trail per page. The page hands its items to the layout, which draws a single trail (header from md up,
+  // above the content on phones), so use whichever trail is visible.
+  await page.getByRole("navigation", { name: "Breadcrumb" }).locator("visible=true").getByRole("link", { name: "Datasets" }).click();
   await expect(page.getByTestId("dataset-counts")).toHaveCount(n);
   expect(problems).toEqual([]);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, CalendarRange, CheckCircle2, Circle, Download, FolderGit2, MessageSquareText, Printer, Share2, UserRound } from "lucide-react";
+import { Briefcase, CalendarRange, CheckCircle2, Circle, Download, FolderGit2, Gauge, ListChecks, MessageSquareText, Printer, Share2, Timer, UserRound } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Container, EmptyState, PageHeader, ProgressBar } from "../components/ui";
 import { Seo } from "../lib/seo";
@@ -8,10 +8,10 @@ import { HelpTooltip } from "../help/HelpTooltip";
 import { recordAnswer, setPlan, setPortfolioInfo, today, useProgress } from "../lib/progress";
 import {
   COMPANY_TYPES, ROLE_PATHS, answerQueue, hoursNeeded, interviewQA, isDone, keyTerms, nextAnswerState, planItems,
-  portfolioMarkdown, schedule, termCoverage, type AnswerCard, type AnswerRating, type PlanSettings, type Portfolio, type RoleId,
+  labEvidence, portfolioMarkdown, schedule, termCoverage, type AnswerCard, type AnswerRating, type PlanSettings, type Portfolio, type RoleId,
 } from "../lib/career";
-import { getProjectProgress, projectStatus } from "../lib/projects";
-import { getRuns, runDatasets } from "../lib/dataQuality";
+import { getProjectProgress, isSelfChecked, projectStatus } from "../lib/projects";
+import { LAB_ITEMS } from "../lib/lab/items";
 import { NOTE_CATEGORIES, loadAllNotes } from "../lib/learning";
 import { topicScores } from "../lib/insights";
 import { SITE_URL } from "../lib/seo";
@@ -44,6 +44,11 @@ const TOOLS = [
   { to: "/career/companies", help: "career-companies", icon: Briefcase, title: "Prep by company type", text: "What interviews at product companies, startups, services firms, banks and retailers tend to focus on, and what to practise." },
   { to: "/career/answers", help: "career-answers", icon: MessageSquareText, title: "Answer practice", text: "Say or type your answer to real interview questions, then compare it with a model answer and rate yourself." },
   { to: "/portfolio", help: "career-portfolio", icon: UserRound, title: "Portfolio", text: "A summary of your verified practice, projects and checks that you can print or export as Markdown." },
+  // E-15: the rest of the Career tools, so the hub lists every one of them.
+  { to: "/interview", help: "career-interview-sets", icon: ListChecks, title: "Interview question sets", text: "SQL question lists by role (analyst, engineer, FAANG-style, top 20), ordered easy to hard, with the topics each set covers." },
+  { to: "/mock-interview", help: "career-mock", icon: Timer, title: "Mock interview", text: "A timed, graded set of SQL questions, with a report of what you solved and what to revise." },
+  { to: "/readiness", help: "career-readiness", icon: Gauge, title: "Interview readiness", text: "An SQL estimate built from your own submits, plus your Python, lab and project evidence shown on its own." },
+  { to: "/portfolio/export", help: "career-portfolio-export", icon: FolderGit2, title: "Portfolio export", text: "A ZIP or a private GitHub repository with your passing SQL, Python and project code, and honest project READMEs." },
 ];
 
 export function CareerPage() {
@@ -290,7 +295,8 @@ export function AnswerPracticePage() {
 
       {cur ? (
         <section className={`${card} mt-4`} aria-label="Question">
-          <p className="text-xs text-ink-faint">From <Link to={`/notes/${cur.note}`} className="underline">{cur.noteTitle}</Link></p>
+          {/* E-16: every note is a Learn topic, whose page links its graded exercises and projects. */}
+          <p className="text-xs text-ink-faint">From <Link to={`/notes/${cur.note}`} className="underline">{cur.noteTitle}</Link> · <Link to={`/learn/topic/${cur.note}`} className="underline" data-testid="answer-practise-topic">Practise this topic</Link></p>
           <h2 className="mt-1 font-display text-xl font-bold text-ink">{cur.question}</h2>
           <label htmlFor="my-answer" className="sr-only">Your answer</label>
           <textarea id="my-answer" rows={5} value={text} maxLength={4000} placeholder="Your answer…" onChange={(e) => { setText(e.target.value); writeDraft(cur.key, e.target.value); }} className={`${input} mt-3 w-full`} />
@@ -333,13 +339,15 @@ export function buildPortfolio(data: PageData, progress: ReturnType<typeof usePr
   const projects = (data.projectTasks ?? []).map((pt) => {
     const meta = data.projects?.find((p) => p.slug === pt.slug);
     const p = browser ? getProjectProgress(pt.slug) : { tasks: {}, checklist: {} };
-    const automated = pt.tasks.filter((t) => t.type !== "checklist");
+    // E-06: executed checks only (design decisions are not "automated checks"); E-08: self-checked completion is said.
+    const automated = pt.tasks.filter((t) => t.type === "sql" || t.type === "python");
     return {
       slug: pt.slug, title: meta?.title ?? pt.slug, status: projectStatus({ tasks: pt.tasks }, p),
       passed: automated.filter((t) => p.tasks[t.id]?.passed).length, automated: automated.length,
-      repo: p.submission?.url, reviewerApproved: p.submission?.review?.status === "Completed",
+      repo: p.submission?.url, reviewerApproved: p.submission?.review?.status === "Completed", selfChecked: isSelfChecked({ tasks: pt.tasks }, p),
     };
   }).filter((p) => p.status !== "Not started");
+  const isCap = (slug: string) => slug.startsWith("capstone-");
   const mocks = progress.mocks ?? [];
   const best = mocks.reduce<(typeof mocks)[number] | null>((b, m) => (!b || m.solved / m.total > b.solved / b.total ? m : b), null);
   const answers = Object.values(progress.answers ?? {});
@@ -362,7 +370,11 @@ export function buildPortfolio(data: PageData, progress: ReturnType<typeof usePr
     python: Object.keys(progress.lessons ?? {}).filter((k) => k.startsWith("py:")).length,
     scenarios: Object.keys(progress.lessons ?? {}).filter((k) => k.startsWith("scenario:")).length,
     mocks: { count: mocks.length, best: best ? `${best.solved}/${best.total}` : null },
-    quality: browser ? runDatasets().map((d) => ({ dataset: d, score: Math.max(...getRuns(d).map((r) => r.score ?? 0)) })).filter((q) => q.score > 0) : [],
+    // E-09: the data-quality lab's score (a dataset's rule pass rate) is no longer shown as learner evidence; lab passes are.
+    lab: browser ? labEvidence(progress.events, progress.lessons, LAB_ITEMS, {
+      completed: projects.filter((p) => isCap(p.slug) && p.status === "Completed").length,
+      inProgress: projects.filter((p) => isCap(p.slug) && p.status !== "Completed").length,
+    }) : [],
     answers: { practiced: answers.length, nailed: answers.filter((a) => a.rating === "nailed").length },
   };
 }
@@ -422,7 +434,7 @@ export function PortfolioPage() {
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stat("SQL solved independently", pf.sql.independent, `${pf.sql.assisted} more with hints`)}
-        {stat("Projects completed", pf.projects.filter((p) => p.status === "Completed").length, `${pf.projects.filter((p) => p.reviewerApproved).length} reviewer approved`)}
+        {stat("Projects completed", pf.projects.filter((p) => p.status === "Completed").length, `${pf.projects.filter((p) => p.reviewerApproved).length} reviewer approved · ${pf.projects.filter((p) => p.status === "Completed" && p.selfChecked && !p.reviewerApproved).length} self-checked`)}
         {stat("Mock interviews", pf.mocks.count, pf.mocks.best ? `best ${pf.mocks.best}` : undefined)}
         {stat("Answers practised", pf.answers.practiced, `${pf.answers.nailed} self-rated complete`)}
       </div>
@@ -436,7 +448,7 @@ export function PortfolioPage() {
             <li key={p.slug} className={card}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <Link to={`/projects-lab/${p.slug}`} className="font-semibold text-ink hover:underline">{p.title}</Link>
-                <span className="text-xs text-ink-muted">{p.status}{p.reviewerApproved ? " · reviewer approved" : ""} · {p.passed}/{p.automated} checks</span>
+                <span className="text-xs text-ink-muted">{p.status}{p.reviewerApproved ? " · reviewer approved" : p.status === "Completed" && p.selfChecked ? " · self-checked (manual steps not verified)" : p.status === "Completed" ? " · verified by checks" : ""} · {p.passed}/{p.automated} checks</span>
               </div>
               {p.repo && <a href={p.repo} className="mt-1 block break-all text-sm text-ink underline" target="_blank" rel="noopener noreferrer nofollow">{p.repo}</a>}
             </li>
@@ -468,7 +480,16 @@ export function PortfolioPage() {
           <ul className="mt-2 space-y-1 text-sm text-ink-muted">
             <li>{mounted ? pf.python : 0} Python exercises passed</li>
             <li>{mounted ? pf.scenarios : 0} business scenarios solved</li>
-            {pf.quality.map((q) => <li key={q.dataset}>Data quality on {q.dataset}: best {q.score}%</li>)}
+          </ul>
+          <h2 className="mt-6 font-display text-xl font-bold text-ink">Lab work</h2>
+          <ul className="mt-2 space-y-1 text-sm text-ink-muted" data-testid="portfolio-lab">
+            {(pf.lab ?? []).map((l) => (
+              <li key={l.key} className="flex justify-between gap-3">
+                <Link to={l.to} className="text-ink-muted hover:text-ink hover:underline">{l.title}</Link>
+                <span className="font-mono text-xs text-ink">{mounted ? l.done : 0}{l.total ? `/${l.total}` : ""} passed{l.assisted ? ` · ${l.assisted} with help` : ""}</span>
+              </li>
+            ))}
+            {!mounted && <li>Your lab passes appear here.</li>}
           </ul>
         </section>
       </div>

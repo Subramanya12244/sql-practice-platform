@@ -1,4 +1,5 @@
 import type { HelpContentModule } from "../types";
+import { CONTENT_COUNTS as C } from "../../lib/contentRegistry";
 
 /** Learn library, interview prep and career tools. Every control, route and number here was read from the page source. */
 const mod: HelpContentModule = {
@@ -21,10 +22,10 @@ const mod: HelpContentModule = {
         "Continue where you stopped, with recommendations that each say which of your own actions they come from.",
         "Compare four learning paths (SQL Developer, Python for Data, Data Analyst, Data Engineer) by level, planned study time and your real progress, then open one for its lessons, notes, practice and final project.",
         "Search the topic library and filter it by subject, difficulty, topic and resource type; open a topic to see its note, practice, patterns, mind maps, projects and interview questions together.",
-        "Work through the free SQL course: 18 lessons from SELECT to transactions, 61 exercises in all, graded in your browser.",
-        "Read theory notes: 167 topics, 65 of them on SQL and the rest on Python and data engineering tracks. Mark each one as read so the dashboard and mind maps can show your progress.",
-        "Look up one of 22 reusable query patterns (duplicates, top N per group, running totals, gaps and islands and more).",
-        "Open 33 short concept guides, 17 zoomable mind maps and a searchable syntax reference with runnable examples.",
+        `Work through the free SQL course: ${C.sqlLessons} lessons from SELECT to transactions, ${C.sqlLessonExercises} exercises in all, graded in your browser.`,
+        `Read theory notes: ${C.theoryNotes} topics, ${C.sqlNotes} of them on SQL and the rest on Python and data engineering tracks. Mark each one as read so the dashboard and mind maps can show your progress.`,
+        `Look up one of ${C.patterns} reusable query patterns (duplicates, top N per group, running totals, gaps and islands and more).`,
+        `Open ${C.concepts} short concept guides, ${C.mindmaps} zoomable mind maps (${C.sqlMindmaps} SQL, ${C.trackMindmaps} data engineering tracks) and a searchable syntax reference with runnable examples.`,
         "Revise with flashcards that come back on a schedule, then turn solved problems into a PDF study guide.",
       ],
       howTo: [
@@ -88,7 +89,7 @@ const mod: HelpContentModule = {
         { label: "Revision queue", to: "/review", why: "Solved problems come back on a schedule" },
       ],
       recommendations: [
-        { label: "The SQL course", to: "/learn/path/sql-developer", why: "18 lessons with graded exercises" },
+        { label: "The SQL course", to: "/learn/path/sql-developer", why: `${C.sqlLessons} lessons with graded exercises` },
         { label: "SQL roadmap mind map", to: "/mindmaps/sql-roadmap", why: "See the whole subject on one map" },
         { label: "Window functions concept guide", to: "/concepts/window-functions", why: "A short guide to the hardest common topic" },
         { label: "Top N per group pattern", to: "/patterns/top-n-per-group", why: "One of the most asked interview shapes" },

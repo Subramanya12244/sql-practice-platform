@@ -1,0 +1,8 @@
+{
+ "path": "/practice/python/average-ignoring-none",
+ "project": "desktop",
+ "axe": "4.10.3",
+ "passes": 29,
+ "incomplete": 3,
+ "violations": []
+}

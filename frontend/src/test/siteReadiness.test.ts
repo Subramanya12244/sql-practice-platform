@@ -50,3 +50,39 @@ describe("assistance tracking", () => {
     resetProgress();
   });
 });
+
+// E-14 / D11 (master audit stage 2): Python and project evidence beside the SQL estimate, from the event log and progress only.
+describe("evidence beyond SQL", () => {
+  it("Python: passes from events or lesson keys; a reveal or stage 2+ hint before the first pass is assisted", async () => {
+    const { pythonEvidence } = await import("../site/lib/readiness");
+    const ev = [
+      { ref: "py:a", t: "attempt", ok: false, at: "2026-12-01T10:00:00Z" },
+      { ref: "py:a", t: "attempt", ok: true, at: "2026-12-01T10:05:00Z" },
+      { ref: "py:b", t: "reveal", at: "2026-12-01T11:00:00Z" },
+      { ref: "py:b", t: "attempt", ok: true, at: "2026-12-01T11:05:00Z" },
+      { ref: "py:c", t: "attempt", ok: false, at: "2026-12-01T12:00:00Z" },
+      { ref: "sql:1", t: "attempt", ok: true, at: "2026-12-01T12:00:00Z" },
+    ];
+    expect(pythonEvidence(ev, { "py:old": "2026-11-01T00:00:00Z" })).toEqual({ attempted: 4, passed: 3, independent: 2, assisted: 1 });
+    expect(pythonEvidence(undefined, undefined)).toEqual({ attempted: 0, passed: 0, independent: 0, assisted: 0 });
+  });
+  it("Projects: verified, self-checked and reviewer-approved completion are told apart; assisted steps are counted", async () => {
+    const { projectEvidence } = await import("../site/lib/readiness");
+    const sql = (id: string) => ({ id, title: id, type: "sql" as const, instructions: "", starter: "", solution: "", check: "" });
+    const projects = [
+      { slug: "a", dataset: "sales", tasks: [sql("x"), sql("y")] },
+      { slug: "b", dataset: "sales", tasks: [sql("x"), { id: "m", title: "m", type: "checklist" as const, instructions: "", items: ["one"] }] },
+      { slug: "c", dataset: "sales", tasks: [sql("x")] },
+      { slug: "capstone-d", dataset: "ds-sales", tasks: [sql("x")] },
+    ];
+    const at = "2026-12-01T10:00:00Z";
+    const prog: Record<string, import("../site/lib/projects").ProjectProgress> = {
+      a: { tasks: { x: { passed: true, at }, y: { passed: true, at } }, checklist: {} },
+      b: { tasks: { x: { passed: true, at } }, checklist: { m: [true] } },
+      c: { tasks: { x: { passed: false, at } }, checklist: {} },
+      "capstone-d": { tasks: { x: { passed: true, at } }, checklist: {}, submission: { at, review: { status: "Completed" } } },
+    };
+    const events = [{ ref: "project:a#y", t: "reveal", at: "2026-12-01T09:00:00Z" }];
+    expect(projectEvidence(projects, (s) => prog[s], events)).toEqual({ started: 4, completedVerified: 1, completedSelfChecked: 1, reviewerApproved: 1, stepsPassed: 4, stepsAssisted: 1 });
+  });
+});

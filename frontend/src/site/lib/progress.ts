@@ -8,6 +8,7 @@ import { mergeStudy } from "./dailyStudy";
 import { applyMistake, applySolved, applyUnderstood, type MistakeInput } from "./mistakes";
 import { isLabRef } from "./lab/refs";
 import { mergeProgress, mockToRow, progressToRows, progressToState } from "./account";
+import { mergePyStats, sanitizePyStats, type PyStat } from "./pyStats";
 import { dropBadEvents, summarizeProgress, validateProgress, type ProgressSummary } from "./progressValidate";
 import { noteNewerVersion, noteStorageFailure, noteStorageRecovered, noteUnreadable } from "./syncNotices";
 import { STREAK_RULE, browserOffsetMin, dayKey, setDayOffset, streakOf } from "./learnerDay";
@@ -94,6 +95,11 @@ export interface Progress {
    * writers in this file inside their own write(). See lib/learning/events.ts for the dedupe rule.
    */
   events?: AttemptEvent[];
+  /**
+   * Python practice counters per problem slug (lib/pyPractice.ts), so a second device sees what was solved (audit F-03). Additive:
+   * `sqlp.py.stats` stays the local copy and is merged in once (PY_STATS_MIGRATION); the account keeps it in `profiles.state`.
+   */
+  pyStats?: import("./pyStats").PyStats;
 }
 
 /** Receives every change so a signed-in account can mirror it; null when anonymous. */
@@ -154,6 +160,42 @@ export function listProgressBackups(): string[] {
   try { return Object.keys(localStorage).filter((k) => k.startsWith(BACKUP_PREFIX)).sort(); } catch { return []; }
 }
 
+/** Marks that the browser's `sqlp.py.stats` has been merged into the record (F-03). */
+export const PY_STATS_MIGRATION = "py-stats-into-progress";
+const PY_STATS_KEY = "sqlp.py.stats";
+
+/** One-time: merge this browser's `sqlp.py.stats` into the record (in memory; stored and synced with the next write). */
+function withLocalPyStats(p: Progress): Progress {
+  if (p.migrations?.includes(PY_STATS_MIGRATION)) return p;
+  let local: Progress["pyStats"];
+  try { local = sanitizePyStats(JSON.parse(localStorage.getItem(PY_STATS_KEY) ?? "null")); } catch { local = undefined; }
+  if (!local) return p; // nothing to merge: the record loads exactly as stored
+  const pyStats = mergePyStats(p.pyStats, local);
+  return { ...p, ...(pyStats ? { pyStats } : {}), migrations: [...(p.migrations ?? []), PY_STATS_MIGRATION] };
+}
+
+/**
+ * Merge this browser's `sqlp.py.stats` into the record now, if it adds anything (sign-out calls this before its final push, so the
+ * account has every counter before the local copy is cleared). Returns true when the record changed.
+ */
+export function absorbLocalPyStats(): boolean {
+  const p = read();
+  let local: Progress["pyStats"];
+  try { local = sanitizePyStats(JSON.parse(localStorage.getItem(PY_STATS_KEY) ?? "null")); } catch { return false; }
+  const merged = mergePyStats(p.pyStats, local);
+  if (!merged || JSON.stringify(merged) === JSON.stringify(mergePyStats(p.pyStats, p.pyStats))) return false;
+  write({ ...p, pyStats: merged });
+  sink?.state(current);
+  return true;
+}
+
+/** Record one Python problem's counters (called by lib/pyPractice.ts after each check) and mirror them to the account. */
+export function recordPyStat(slug: string, stat: PyStat) {
+  const p = read();
+  write({ ...p, pyStats: mergePyStats({ [slug]: stat }, p.pyStats) });
+  sink?.state(current);
+}
+
 function read(): Progress {
   if (loaded) return current;
   loaded = true;
@@ -182,7 +224,7 @@ function read(): Progress {
     if (usable && lenient.dropped) keepBackup(raw);
     if (usable) {
       const p = lenient.value as Progress;
-      current = migrateProgress({ ...EMPTY, ...p, migrations: p.migrations ?? [] });
+      current = withLocalPyStats(migrateProgress({ ...EMPTY, ...p, migrations: p.migrations ?? [] }));
       setDayOffset(current.tzOffsetMin ?? null);
     } else {
       const key = keepBackup(raw);
@@ -197,9 +239,10 @@ function read(): Progress {
   return current;
 }
 
-function write(next: Progress) {
+function write(next: Progress, opts?: { fresh?: boolean }) {
   // The first write of a record fixes the learner's offset (an old record gets it now; stored dates are not touched).
-  if (next.tzOffsetMin === undefined && next !== EMPTY) next = { ...next, tzOffsetMin: browserOffsetMin() };
+  // A fresh (reset) record is not a learner write, so it stays without an offset, exactly like EMPTY.
+  if (next.tzOffsetMin === undefined && next !== EMPTY && !opts?.fresh) next = { ...next, tzOffsetMin: browserOffsetMin() };
   setDayOffset(next.tzOffsetMin ?? null);
   current = next;
   if (!writeBlocked) {
@@ -638,7 +681,8 @@ export function importProgress(json: string, mode: ImportMode = "merge"): Import
 /** Clear this browser's progress. A signed-in account keeps its own copy: nothing is deleted there. */
 export function resetProgress() {
   resetEventDedupe();
-  write(EMPTY);
+  // A reset record must not pull this browser's old Python counters back in (they stay readable locally, as before).
+  write({ ...EMPTY, migrations: [...(EMPTY.migrations ?? []), PY_STATS_MIGRATION] }, { fresh: true });
   sink?.reset?.();
 }
 
@@ -651,6 +695,9 @@ export function replaceProgress(next: Progress) {
   resetEventDedupe(); // a swapped-in record starts with no memory of recent submissions
   write(next);
 }
+
+/** Run `cb` after every change to the record (local writes, account merges, other tabs). Returns the unsubscribe function. */
+export const subscribeProgress = (cb: () => void) => subscribe(cb);
 
 function subscribe(cb: () => void) {
   listeners.add(cb);

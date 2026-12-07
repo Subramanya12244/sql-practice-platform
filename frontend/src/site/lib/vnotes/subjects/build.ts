@@ -230,7 +230,10 @@ function pyLikeDraft(c: SubjectCatalog, subject: Exclude<NoteSubject, "sql">): D
 
   return {
     subject,
-    summary: `${plural(ex.length, `${title} exercise`)} with visual notes${subject === "python" ? `, in ${plural(practiseGroups.length, "category", "categories")}` : ""}, their concepts and the order to learn them.`,
+    // A-08: the Python subject holds only part of the Python exercises; say so instead of implying it is all of them.
+    summary: subject === "python"
+      ? `${ex.length} of the ${c.exercises.length} Python exercises (the rest are under Pandas, NumPy and Data engineering) with visual notes, in ${plural(practiseGroups.length, "category", "categories")}, their concepts and the order to learn them.`
+      : `${plural(ex.length, `${title} exercise`)} with visual notes, their concepts and the order to learn them.`,
     mindmap,
     practise: [diffTable(practiseGroups, subject === "python" ? "category" : "skill")],
     concepts: [{ type: "bullets", style: "dot", tone: "definition", items: topN(conceptCounts, 12).map(([k, n]) => `**${k}**: ${plural(n, "exercise")}`) }],

@@ -95,7 +95,7 @@ export function ProjectRow({ p, n, tasks, summary, states }: { p: ProjectMeta; n
         <div className="col-start-2 min-w-0 md:col-start-auto">
           <StatusChip s={status} />
           <div className="mt-2 flex justify-between font-mono text-[11px] text-ink-faint">
-            <span>{p.automated} auto · {p.manual} manual</span>
+            <span>{p.automated} auto{p.decisions ? ` · ${p.decisions} decisions` : ""} · {p.manual} manual</span>
             <span className="tabular-nums">{passed}/{p.automated} passed</span>
           </div>
           <ProgressBar className="mt-1" value={passed} max={p.automated || 1} label={`${p.title}: ${passed} of ${p.automated} checks passed`} tone={status === "Completed" ? "success" : "accent"} />

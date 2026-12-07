@@ -3,6 +3,7 @@ import { mergeSessions } from "./solveSessions";
 import { mergeMistakes } from "./mistakes";
 import { mergeDaily } from "./dailyProgress";
 import { mergeEvents, sanitizeEvents } from "./learning/events";
+import { mergePyStats, sanitizePyStats } from "./pyStats";
 import type { Progress, QuestionProgress } from "./progress";
 
 /** Supabase needs an email per account; plain usernames map to this synthetic domain. */
@@ -52,6 +53,8 @@ export interface RemoteState {
   daily?: Progress["daily"];
   /** Attempt event log (Phase 5). Union-merged by id; see lib/learning/events.ts. */
   events?: Progress["events"];
+  /** Python practice counters per problem (F-03); merged with mergePyStats. */
+  pyStats?: Progress["pyStats"];
   /**
    * Per-topic results of mock interviews, keyed by the mock's date to the minute. The mock_sessions table has no column
    * for them, so without this a second device would see the mock total but not its topic breakdown. Last 20 mocks.
@@ -144,6 +147,8 @@ export function mergeProgress(local: Progress, rows: ProgressRow[], state: Remot
     // Union by id, never overwritten. Absent on both sides stays absent (old records are untouched).
     // Account data is untrusted: a malformed remote event is dropped, it must never make the local record unreadable.
     ...(local.events?.length || state.events?.length ? { events: mergeEvents(local.events, sanitizeEvents(state.events)) } : {}),
+    // Python practice counters (F-03): the higher counts and the earliest solve win. Absent on both sides stays absent.
+    ...(local.pyStats || state.pyStats ? { pyStats: mergePyStats(local.pyStats, sanitizePyStats(state.pyStats)) } : {}),
   };
 }
 
@@ -189,7 +194,7 @@ export function progressToRows(p: Progress): ProgressRow[] {
 export const progressToState = (p: Progress): RemoteState => ({
   activeDays: p.activeDays, cards: p.cards, lessons: p.lessons,
   bookmarks: p.bookmarks, read: p.read, dailyGoal: p.dailyGoal, dayCounts: p.dayCounts,
-  plan: p.plan, answers: p.answers, portfolio: p.portfolio, reviews: p.reviews, revision: p.revision, revisionMarks: p.revisionMarks, sessions: p.sessions, mistakes: p.mistakes, daily: p.daily, events: p.events,
+  plan: p.plan, answers: p.answers, portfolio: p.portfolio, reviews: p.reviews, revision: p.revision, revisionMarks: p.revisionMarks, sessions: p.sessions, mistakes: p.mistakes, daily: p.daily, events: p.events, pyStats: p.pyStats,
   mockTopics: mockTopicsOf(p),
   qmeta: Object.fromEntries(
     Object.entries(p.questions)

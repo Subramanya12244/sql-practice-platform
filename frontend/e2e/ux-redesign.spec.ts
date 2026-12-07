@@ -7,13 +7,13 @@ test.beforeEach(async ({ page }) => {
 
 const noHScroll = (page: import("@playwright/test").Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test("homepage: the headline, both calls to action and the four domains", async ({ page }) => {
+test("homepage: the headline, both calls to action and the four paths", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Become a Data Professional." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Start Learning" })).toHaveAttribute("href", "/daily/day/1");
-  await expect(page.getByRole("link", { name: /Explore Curriculum/ })).toHaveAttribute("href", "/daily");
-  for (const t of ["SQL and Databases", "Python and Analytics", "Data Engineering", "Business Intelligence"]) await expect(page.getByRole("heading", { name: t })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Learning journey" }).getByRole("heading")).toHaveText(["Learn", "Practice", "Build", "Prove", "Grow"]);
+  await expect(page.getByRole("link", { name: "Explore Practice" })).toHaveAttribute("href", "/questions");
+  for (const t of ["SQL Developer", "Python for Data", "Data Analyst", "Data Engineer"]) await expect(page.getByRole("heading", { name: t })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Skills in SQL Developer" })).toBeVisible();
   expect(await noHScroll(page)).toBeLessThanOrEqual(1);
 });
 
@@ -31,11 +31,13 @@ test("navigation: six categories, the header trail, and tooltips from the descri
   test.skip(isMobile, "desktop sidebar");
   await page.goto("/etl-builder");
   const side = page.getByRole("navigation", { name: "Main" });
-  await expect(side.getByRole("button")).toHaveText(["Home", "Learn", "Practice", "Labs", "Projects", "Career"]);
+  await expect(side.locator("button[data-nav-group]")).toHaveText(["Home", "Learn", "Practice", "Labs", "Projects", "Career"]);
   await expect(side.locator('[data-nav-group="labs"]')).toHaveAttribute("data-active", "true");
   const trail = page.getByTestId("breadcrumbs");
   await expect(trail).toContainText("Labs");
   await expect(trail).toContainText("ETL pipeline builder");
+  // Older and specialist labs sit under "More" in the group (D13), one click away.
+  await side.locator("button[aria-controls$=\"-more\"]:visible").click();
   await expect(side.getByRole("link", { name: "DAG simulator" })).toHaveAttribute("title", /retries and failures/);
 });
 

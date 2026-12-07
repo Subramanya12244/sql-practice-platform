@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { chartAxisStroke, chartGrid, chartTick, chartTooltip, heatColor } from "../../lib/theme/chartTheme";
 import { PlaybackBar, ProvenanceBadge, VisualShell, usePlayback } from "./Playback";
 import { useReducedMotion } from "../../lib/visual/motion";
 import * as B from "../../lib/visual/business";
@@ -96,7 +97,7 @@ function KpiSection({ mode }: { mode?: string }) {
         <div className={card}>
           <h3 className="mb-1 text-sm font-semibold text-ink">Revenue by month</h3>
           <Chart label={`Monthly revenue, ${where}: ${trend.map((t) => `${t.month} ${money(t.revenue)}`).join(", ")}`} h={180}>
-            <LineChart data={trend}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={48} /><Tooltip /><Line dataKey="revenue" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
+            <LineChart data={trend}><CartesianGrid {...chartGrid} /><XAxis dataKey="month" tick={chartTick} stroke={chartAxisStroke} /><YAxis tick={chartTick} stroke={chartAxisStroke} width={48} /><Tooltip {...chartTooltip} /><Line dataKey="revenue" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
           </Chart>
         </div>
       </div>}
@@ -113,7 +114,7 @@ function WaterfallChart({ bars, shown, label }: { bars: B.WaterfallBar[]; shown:
   const data = bars.map((b, i) => ({ label: b.label, base: i >= shown ? 0 : b.kind === "total" ? 0 : Math.min(b.start, b.end), amount: i >= shown ? 0 : b.kind === "total" ? b.value : Math.abs(b.value), kind: b.kind }));
   return (
     <Chart label={label} h={240}>
-      <BarChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} interval={0} /><YAxis tick={{ fontSize: 10 }} width={50} />
+      <BarChart data={data}><CartesianGrid {...chartGrid} /><XAxis dataKey="label" tick={chartTick} stroke={chartAxisStroke} interval={0} /><YAxis tick={chartTick} stroke={chartAxisStroke} width={50} />
         <Bar dataKey="base" stackId="w" fill="transparent" isAnimationActive={false} /><Bar dataKey="amount" stackId="w" isAnimationActive={false}>{data.map((d, i) => <Cell key={i} fill={COLORS[d.kind]} />)}</Bar></BarChart>
     </Chart>
   );
@@ -197,7 +198,7 @@ function CohortSection() {
           <div className="overflow-x-auto">
             <table className="border-collapse text-[11px] tabular-nums" aria-label="Cohort retention heatmap"><thead><tr><th className="p-1 text-left text-ink-muted">Cohort</th><th className="p-1 text-ink-muted">Size</th>{Array.from({ length: 12 }, (_, k) => <th key={k} className="p-1 text-ink-muted">M{k}</th>)}</tr></thead>
               <tbody>{rows.map((r) => <tr key={r.cohort}><th className="p-1 text-left font-normal text-ink-muted">{B.MONTH_NAMES[r.cohort]}</th><td className="p-1 text-center">{r.size}</td>
-                {r.rates.map((v, k) => <td key={k} className="p-0">{v === null ? <span className="block h-7 w-9" aria-label="not yet observable" /> : <button type="button" aria-label={`${B.MONTH_NAMES[r.cohort]} cohort month ${k}: ${r.active[k]} of ${r.size}, ${pct(v)}`} aria-pressed={cell[0] === r.cohort && cell[1] === k} onClick={() => setCell([r.cohort, k])} className={`block h-7 w-9 border text-center ${cell[0] === r.cohort && cell[1] === k ? "border-ink outline outline-2" : "border-surface-bg"} text-ink`} style={{ background: `rgba(99,102,241,${0.08 + 0.8 * v})` }}>{Math.round(v * 100)}</button>}</td>)}</tr>)}</tbody></table>
+                {r.rates.map((v, k) => <td key={k} className="p-0">{v === null ? <span className="block h-7 w-9" aria-label="not yet observable" /> : <button type="button" aria-label={`${B.MONTH_NAMES[r.cohort]} cohort month ${k}: ${r.active[k]} of ${r.size}, ${pct(v)}`} aria-pressed={cell[0] === r.cohort && cell[1] === k} onClick={() => setCell([r.cohort, k])} className={`block h-7 w-9 border text-center ${cell[0] === r.cohort && cell[1] === k ? "border-ink outline outline-2" : "border-surface-bg"} text-ink`} style={{ background: heatColor(v) }}>{Math.round(v * 100)}</button>}</td>)}</tr>)}</tbody></table>
           </div>
           <p className="mt-1 text-xs text-ink-faint">Cells show percent. Darker means more of the cohort came back. Blank cells are in the future of the data.</p>
         </div>
@@ -212,7 +213,7 @@ function CohortSection() {
         <div className={card}>
           <h3 className="mb-1 text-sm font-semibold text-ink">Average retention by age</h3>
           <Chart label={`Retention by months since first order: ${curve.map((c) => `month ${c.age} ${pct(c.rate)} (${c.eligible} customers observable)`).join("; ")}`} h={170}>
-            <LineChart data={curve.map((c) => ({ age: `M${c.age}`, retention: Math.round(c.rate * 1000) / 10 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={36} unit="%" /><Tooltip /><Line dataKey="retention" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
+            <LineChart data={curve.map((c) => ({ age: `M${c.age}`, retention: Math.round(c.rate * 1000) / 10 }))}><CartesianGrid {...chartGrid} /><XAxis dataKey="age" tick={chartTick} stroke={chartAxisStroke} /><YAxis tick={chartTick} stroke={chartAxisStroke} width={36} unit="%" /><Tooltip {...chartTooltip} /><Line dataKey="retention" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
           </Chart>
           <TextEq><table className="tabular-nums"><thead><tr><th className="pr-3 text-left">age</th><th className="pr-3 text-left">retention</th><th className="text-left">customers observable</th></tr></thead><tbody>{curve.map((c) => <tr key={c.age}><td className="pr-3">M{c.age}</td><td className="pr-3">{pct(c.rate)}</td><td>{c.eligible}</td></tr>)}</tbody></table><p>Recent cohorts are left out of later points because they have not reached that age yet. Without this the curve would fall for the wrong reason.</p></TextEq>
         </div>
@@ -331,7 +332,7 @@ function ChurnSection() {
         <div className={card}>
           <h3 className="mb-1 text-sm font-semibold text-ink">Still active by customer age</h3>
           <Chart label={`Share of subscribers still active by months since start: ${surv.map((s) => `month ${s.age} ${pct(s.rate)} of ${s.eligible} observable`).join("; ")}`} h={170}>
-            <LineChart data={surv.map((s) => ({ age: `M${s.age}`, active: Math.round(s.rate * 1000) / 10 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="age" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} width={36} unit="%" domain={[0, 100]} /><Tooltip /><Line dataKey="active" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
+            <LineChart data={surv.map((s) => ({ age: `M${s.age}`, active: Math.round(s.rate * 1000) / 10 }))}><CartesianGrid {...chartGrid} /><XAxis dataKey="age" tick={chartTick} stroke={chartAxisStroke} /><YAxis tick={chartTick} stroke={chartAxisStroke} width={36} unit="%" domain={[0, 100]} /><Tooltip {...chartTooltip} /><Line dataKey="active" stroke="rgb(var(--color-secondary))" dot isAnimationActive={false} /></LineChart>
           </Chart>
           <TextEq><p>Only subscribers old enough to be observed at each age count, so later points use fewer subscribers.</p><ul className="list-disc pl-4">{surv.map((s) => <li key={s.age}>Month {s.age}: {s.stillActive} of {s.eligible} still active ({pct(s.rate)}).</li>)}</ul></TextEq>
         </div>
@@ -467,7 +468,7 @@ function ForecastSection() {
       </div>}
       right={<div className={card}>
         <Chart label={`Monthly revenue for 24 months and the ${method} forecast of the last 6 months. Forecast values: ${res.forecast.map((v, i) => `month ${19 + i} ${money(v)} versus actual ${money(res.actual[i])}`).join("; ")}.`} h={240}>
-          <LineChart data={data}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="month" tick={{ fontSize: 9 }} interval={1} /><YAxis tick={{ fontSize: 10 }} width={48} /><Tooltip /><Line dataKey="actual" stroke="rgb(var(--color-secondary))" dot={false} isAnimationActive={false} /><Line dataKey="forecast" stroke="rgb(var(--color-warn))" strokeDasharray="4 3" dot isAnimationActive={false} connectNulls /></LineChart>
+          <LineChart data={data}><CartesianGrid {...chartGrid} /><XAxis dataKey="month" tick={{ ...chartTick, fontSize: 9 }} stroke={chartAxisStroke} interval={1} /><YAxis tick={chartTick} stroke={chartAxisStroke} width={48} /><Tooltip {...chartTooltip} /><Line dataKey="actual" stroke="rgb(var(--color-secondary))" dot={false} isAnimationActive={false} /><Line dataKey="forecast" stroke="rgb(var(--color-warn))" strokeDasharray="4 3" dot isAnimationActive={false} connectNulls /></LineChart>
         </Chart>
         <TextEq title="Forecast and errors"><table className="tabular-nums"><thead><tr><th className="pr-3 text-left">Month</th><th className="pr-3 text-left">Actual</th><th className="pr-3 text-left">Forecast</th><th className="text-left">Error</th></tr></thead><tbody>{res.actual.map((a, i) => <tr key={i}><td className="pr-3">{19 + i}</td><td className="pr-3">{money(a)}</td><td className="pr-3">{money(res.forecast[i])}</td><td>{signed(res.errors[i], money)}</td></tr>)}</tbody></table></TextEq>
       </div>}

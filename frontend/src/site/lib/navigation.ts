@@ -1,10 +1,15 @@
+import { CONTENT_COUNTS as C, DAILY_PLAN_SHORT, numberWord } from "./contentRegistry";
+
 /** Site navigation, defined once. Groups render as disclosure sections in the sidebar and an accordion on mobile. */
 export interface NavItem {
+  /** A path, optionally with a query (`/practice/python?lib=pandas`) or a hash. */
   to: string;
   label: string;
   desc?: string;
-  /** Not a page of its own for breadcrumbs (a shortcut into another item's section). */
+  /** Not a page of its own for breadcrumbs (a shortcut into another item's section, or a filtered view of it). */
   noCrumb?: boolean;
+  /** Listed under the group's "More" sub-list, so a long group shows its main destinations first. Still a full nav entry. */
+  more?: boolean;
 }
 export interface NavGroup {
   id: string;
@@ -12,105 +17,119 @@ export interface NavGroup {
   /** Short label for the desktop bar. */
   short?: string;
   to?: string; // a group without items is a plain link
+  /** The group's own landing page: the group crumb links here (Labs → /lab, Career → /career). */
+  hub?: string;
   items?: NavItem[];
 }
 
 /**
- * Six categories: Home, Learn, Practice, Labs, Projects, Career. Every page of the site keeps one entry here.
- * A path appears in one group only, so the sidebar never highlights two groups for one page.
+ * Six destinations: Home, Learn, Practice, Labs, Projects, Career (owner decision D13). Every page of the site keeps one entry here.
+ * A path appears in one group only, so the sidebar never highlights two groups for one page. Long groups put their secondary
+ * entries under "More" (`more: true`); nothing was removed, every route stays reachable from the navigation.
+ * Every count in a `desc` comes from the content registry (lib/contentRegistry.ts); none is typed here.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "home",
     label: "Home",
+    hub: "/",
     items: [
       { to: "/", label: "Home", desc: "What DataForge offers and where to start" },
-      { to: "/dashboard", label: "Dashboard", desc: "Goals, streak, revision, skill mastery and what to do next" },
+      { to: "/dashboard", label: "Dashboard", desc: "Continue where you left off: goals, streak, revision and what to do next" },
       { to: "/progress", label: "Progress", desc: "Solved questions and activity" },
-      { to: "/analytics", label: "Performance analytics", desc: "Solve time, topic strength, activity" },
       { to: "/mistakes", label: "Mistake notebook", desc: "What went wrong, by topic, and if it is fixed" },
-      { to: "/achievements", label: "Achievements & missions", desc: "XP, level, streak, daily missions" },
+      { to: "/analytics", label: "Performance analytics", desc: "Solve time, topic strength, activity", more: true },
+      { to: "/achievements", label: "Achievements & missions", desc: "XP, level, streak, daily missions", more: true },
     ],
   },
   {
     id: "learn",
     label: "Learn",
+    hub: "/learn",
     items: [
-      { to: "/learn", label: "Learning hub", desc: "Four learning paths, a searchable topic library and the curriculum roadmap" },
-      { to: "/daily", label: "Daily Learning", desc: "180-day plan, today's lesson, progress and calendar" },
-      { to: "/daily/day/1", label: "Start at Day 1", desc: "Python from scratch", noCrumb: true },
-      { to: "/data-engineering", label: "Learning tracks", desc: "Python, ETL, warehousing, Spark, Airflow, dbt, cloud" },
-      { to: "/notes", label: "SQL notes", desc: "65 topics, beginner to expert" },
-      { to: "/study-notes", label: "Visual study notes", desc: "PDFs of your completed problems" },
-      { to: "/visual-notes", label: "Visual notes", desc: "Animated sketchnotes for datasets, subjects and every problem" },
-      { to: "/mindmaps", label: "Mind maps" },
-      { to: "/patterns", label: "SQL patterns" },
-      { to: "/concepts", label: "Concept guides" },
-      { to: "/shortcuts", label: "Shortcuts & cheat sheets" },
-      { to: "/flashcards", label: "Flashcards" },
-      { to: "/review", label: "Revision queue", desc: "Spaced review of what you solved" },
-      { to: "/history", label: "History & revision", desc: "Submissions, mistakes, saved solutions" },
+      { to: "/daily", label: "Daily Learning", desc: `${DAILY_PLAN_SHORT}; ${C.dailyLessons} lessons in all` },
+      { to: "/learn", label: "Learning paths", desc: "Four learning paths, a searchable topic library and the curriculum roadmap" },
+      { to: "/visual-notes", label: "Visual Notes", desc: "Animated sketchnotes for every dataset, subject and practice problem" },
+      { to: "/notes", label: "Theory notes", desc: `${C.theoryNotes} topics: ${C.sqlNotes} SQL, ${C.trackNotes} Python and data engineering` },
+      { to: "/mindmaps", label: "Mind maps", desc: `${C.mindmaps} maps of how topics connect` },
+      { to: "/flashcards", label: "Flashcards", desc: "Spaced recall of the questions you solved" },
+      { to: "/review", label: "Revision queue", desc: "Spaced review of what you solved and missed" },
+      { to: "/data-engineering", label: "Learning tracks", desc: "Python, ETL, warehousing, Spark, Airflow, dbt, cloud", more: true },
+      { to: "/patterns", label: "SQL patterns", more: true },
+      { to: "/concepts", label: "Concept guides", more: true },
+      { to: "/shortcuts", label: "Shortcuts & cheat sheets", more: true },
+      { to: "/cheatsheet", label: "SQL cheat sheet", more: true },
+      { to: "/study-notes", label: "My solved-problem PDFs", desc: "Study-note PDFs of the problems you have solved", more: true },
+      { to: "/history", label: "Submission history", desc: "Submissions, saved solutions and what to revise", more: true },
     ],
   },
   {
     id: "practice",
     label: "Practice",
     items: [
-      { to: "/questions", label: "SQL practice", desc: "150 graded questions" },
-      { to: "/practice/python", label: "Python practice", desc: "Runs in your browser" },
-      { to: "/assessment/practice", label: "Practice assessment", desc: "Topic-wise, adaptive, SQL and Python" },
-      { to: "/scenarios", label: "Business scenarios" },
-      { to: "/assessments", label: "Assessments", desc: "Timed, server-graded SQL and Python" },
-      { to: "/practice/python/assessment", label: "Python assessment", desc: "Timed, three problems" },
-      { to: "/interview", label: "Interview sets", desc: "Question sets by role" },
-      { to: "/query-visualizer", label: "SQL query visualizer", desc: "Watch a query run on real rows" },
-      { to: "/playground", label: "SQL playground", desc: "Six practice databases" },
-      { to: "/solution-comparison", label: "Solution comparison" },
-      { to: "/ai-tutor", label: "Query helper", desc: "Hints, explanations and result checks" },
-      { to: "/challenge", label: "Weekly challenge" },
-      { to: "/leaderboard", label: "Leaderboard" },
+      { to: "/questions", label: "SQL practice", desc: `${C.sqlQuestions} graded questions on real PostgreSQL, each with the query visualizer` },
+      { to: "/practice/python", label: "Python practice", desc: `${C.pythonExercises} problems that run in your browser` },
+      { to: "/practice/python?lib=pandas", label: "Pandas", desc: `The ${C.pandasExercises} Python problems that use pandas`, noCrumb: true },
+      { to: "/practice/python?lib=numpy", label: "NumPy", desc: `The ${C.numpyExercises} Python problems that use NumPy`, noCrumb: true },
+      { to: "/assessment/practice", label: "Assessments", desc: "Topic-wise practice assessment: SQL, Python, pandas and NumPy" },
+      { to: "/query-visualizer", label: "SQL Practice Visualizer", desc: "Watch a query run on real rows (also on every SQL question)" },
+      { to: "/playground", label: "SQL playground", desc: `${numberWord(C.practiceDatabases, true)} practice databases`, more: true },
+      { to: "/scenarios", label: "Business scenarios", more: true },
+      { to: "/practice/python/assessment", label: "Python assessment", desc: "Timed, three problems", more: true },
+      { to: "/solution-comparison", label: "Solution comparison", more: true },
+      { to: "/ai-tutor", label: "Query helper", desc: "Hints, explanations and result checks", more: true },
+      { to: "/challenge", label: "Weekly challenge", more: true },
+      { to: "/leaderboard", label: "Leaderboard", more: true },
     ],
   },
   {
     id: "labs",
     label: "Labs",
+    hub: "/lab",
     items: [
       // Phase 6 data engineering lab (stage 5): realistic datasets, case studies, debugging and a pipeline that really runs.
-      { to: "/datasets", label: "Datasets", desc: "Seven generated business datasets: dictionary, preview, CSV" },
+      { to: "/datasets", label: "Datasets", desc: `${numberWord(C.labDatasets, true)} lab datasets: dictionary, preview, CSV` },
       { to: "/lab/cases", label: "SQL case studies", desc: "Business questions on the datasets, checked against a reference" },
       { to: "/lab/debug", label: "Debugging challenges", desc: "Fix broken SQL and Python; hidden data checks the fix" },
       { to: "/lab/pipeline", label: "Pipeline playground", desc: "Extract, validate, transform, load and analyse, really run" },
       { to: "/etl-builder", label: "ETL pipeline builder", desc: "Source to load, with previews and logs" },
-      { to: "/dag-simulator", label: "DAG simulator", desc: "DAGs, retries and failures, Airflow concepts" },
-      { to: "/schema-designer", label: "Schema designer", desc: "Keys, relationships, normalization, indexes" },
       { to: "/dq-exercises", label: "Data quality exercises", desc: "Five dimensions, before and after score" },
-      { to: "/de-scenarios", label: "Data engineering scenarios", desc: "Upserts, late data, retries, reconciliation" },
-      { to: "/data-quality", label: "Data quality lab", desc: "Rules, runs, reports" },
-      { to: "/data-profiler", label: "Data profiler", desc: "Profile your own CSV: types, missing values, duplicates, outliers" },
-      { to: "/debug-lab", label: "Pipeline debugging lab", desc: "Fix broken data pipelines" },
-      { to: "/visual", label: "Visual learning", desc: "Watch code, data, APIs and pipelines run" },
-      { to: "/data-generator", label: "Dataset generator" },
-      { to: "/schema", label: "Northwind schema" },
+      { to: "/lab", label: "All labs", desc: "Every lab and tool on one page" },
+      { to: "/data-quality", label: "Data quality lab", desc: "Rules, runs, reports", more: true },
+      { to: "/debug-lab", label: "Pipeline debugging lab", desc: "Nine guided pipeline bugs (the older lab; see Debugging challenges)", more: true },
+      { to: "/dag-simulator", label: "DAG simulator", desc: "DAGs, retries and failures, Airflow concepts", more: true },
+      { to: "/schema-designer", label: "Schema designer", desc: "Keys, relationships, normalization, indexes", more: true },
+      { to: "/de-scenarios", label: "Data engineering scenarios", desc: "Upserts, late data, retries, reconciliation", more: true },
+      { to: "/data-profiler", label: "Data profiler", desc: "Profile your own CSV: types, missing values, duplicates, outliers", more: true },
+      { to: "/visual", label: "Visual learning", desc: "Watch code, data, APIs and pipelines run", more: true },
+      { to: "/data-generator", label: "Dataset generator", more: true },
+      { to: "/schema", label: "Northwind schema", more: true },
     ],
   },
   {
     id: "projects",
     label: "Projects",
+    hub: "/projects-lab",
     items: [
-      { to: "/projects-lab", label: "Guided projects", desc: "18 guided data projects, six of them capstones, checked automatically" },
+      { to: "/projects-lab", label: "Guided projects", desc: `${C.projects} guided data projects, ${numberWord(C.capstones)} of them capstones, checked automatically` },
+      { to: "/projects-lab?q=capstone", label: "Data engineering capstones", desc: `The ${numberWord(C.capstones)} end-to-end capstones on the lab datasets`, noCrumb: true },
+      { to: "/portfolio", label: "Portfolio", desc: "Your verified work, ready to share" },
       { to: "/portfolio/export", label: "Portfolio export", desc: "ZIP or GitHub repository of your verified work" },
     ],
   },
   {
     id: "career",
     label: "Career",
+    hub: "/career",
     items: [
-      { to: "/career/planner", label: "Study planner", desc: "Week-by-week plan by role" },
-      { to: "/career/companies", label: "Prep by company type" },
-      { to: "/career/answers", label: "Answer practice", desc: "Model answers, spaced review" },
+      { to: "/career", label: "Career hub", desc: "Interview preparation for data analyst and data engineer roles" },
+      { to: "/interview", label: "Interview sets", desc: `${numberWord(C.interviewSets, true)} question sets by role` },
       { to: "/mock-interview", label: "Mock interview", desc: "Timed, graded" },
+      { to: "/career/answers", label: "Answer practice", desc: "Model answers, spaced review" },
+      { to: "/assessments", label: "Skill assessments", desc: "Timed, server-graded SQL and Python (sign-in)" },
       { to: "/readiness", label: "Interview readiness", desc: "Evidence-based estimate" },
-      { to: "/portfolio", label: "Portfolio", desc: "Your verified work, ready to share" },
+      { to: "/career/planner", label: "Study planner", desc: "Week-by-week plan by role", more: true },
+      { to: "/career/companies", label: "Prep by company type", more: true },
     ],
   },
 ];
@@ -124,8 +143,34 @@ export const APPEARANCE_LINKS: (NavItem & { id: "theme" | "motion" })[] = [
   { id: "motion", to: "/settings/motion", label: "Motion Studio", desc: "Motion profile, speed and effects" },
 ];
 
-const baseOf = (to: string) => to.split("#")[0];
+/** The path part of a nav target, without its query or hash. */
+export const baseOf = (to: string) => to.split(/[?#]/)[0];
+const queryOf = (to: string) => { const q = to.split("#")[0].split("?")[1]; return q ? new URLSearchParams(q) : null; };
+/** "/lab/cases/" and "/lab/cases" are the same page (the static host serves both): compare without the trailing slash. */
+const norm = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname);
 const covers = (base: string, pathname: string) => base !== "/" && (pathname === base || pathname.startsWith(`${base}/`));
+
+/**
+ * Is this nav row the page on screen? Exact path, like a NavLink with `end`. Items that share a path are told apart by their query:
+ * `/practice/python?lib=pandas` is current only when the address has `lib=pandas`, and the plain `/practice/python` only when no
+ * sibling's query matches.
+ */
+export function isNavItemCurrent(item: NavItem, rawPath: string, search: string): boolean {
+  const pathname = norm(rawPath);
+  const base = baseOf(item.to);
+  if (base !== pathname) return false;
+  const here = new URLSearchParams(search);
+  const matches = (q: URLSearchParams | null) => !!q && [...q.entries()].every(([k, v]) => here.get(k) === v);
+  const own = queryOf(item.to);
+  if (own) return matches(own);
+  return !NAV_GROUPS.some((g) => g.items?.some((i) => i !== item && baseOf(i.to) === base && matches(queryOf(i.to))));
+}
+
+/** The main and the "More" entries of a group, in order. */
+export function splitItems(group: NavGroup): { main: NavItem[]; more: NavItem[] } {
+  const items = group.items ?? [];
+  return { main: items.filter((i) => !i.more), more: items.filter((i) => i.more) };
+}
 
 /**
  * The navigation item that holds the current path: an exact match, else the item with the longest path that covers it
@@ -133,7 +178,8 @@ const covers = (base: string, pathname: string) => base !== "/" && (pathname ===
  * (`noCrumb`) never win unless they are the exact path. Null when the path is not in the navigation. The sidebar starts its
  * keyboard focus stop on this item.
  */
-export function activeItem(pathname: string): { group: string; item: NavItem; exact: boolean } | null {
+export function activeItem(rawPath: string): { group: string; item: NavItem; exact: boolean } | null {
+  const pathname = norm(rawPath);
   let best: { group: string; item: NavItem; exact: boolean; len: number } | null = null;
   for (const g of NAV_GROUPS) {
     for (const item of g.items ?? []) {
@@ -149,7 +195,8 @@ export function activeItem(pathname: string): { group: string; item: NavItem; ex
 }
 
 /** Which group the current path belongs to (for highlighting). The home page is the Home group. */
-export function activeGroup(pathname: string): string | null {
+export function activeGroup(rawPath: string): string | null {
+  const pathname = norm(rawPath);
   if (pathname === "/") return "home";
   for (const g of NAV_GROUPS) {
     if (g.to && (g.to === "/" ? pathname === "/" : pathname.startsWith(g.to))) return g.id;
@@ -165,7 +212,8 @@ export interface NavCrumb { label: string; to?: string }
  * Detail pages (a note, a lesson, a question) end at their section, which links back to it. Empty for the home page and
  * for pages that are not in the navigation.
  */
-export function breadcrumbFor(pathname: string): NavCrumb[] {
+export function breadcrumbFor(rawPath: string): NavCrumb[] {
+  const pathname = norm(rawPath);
   if (pathname === "/") return [];
   let best: { group: NavGroup; item: NavItem; len: number } | undefined;
   for (const group of NAV_GROUPS) {
@@ -177,5 +225,34 @@ export function breadcrumbFor(pathname: string): NavCrumb[] {
   }
   if (!best) return [];
   const exact = baseOf(best.item.to) === pathname;
-  return [{ label: best.group.label }, exact ? { label: best.item.label } : { label: best.item.label, to: best.item.to }];
+  // The group crumb links to the group's hub, unless that is this page, the home page, or the section crumb's own link.
+  const hub = best.group.hub;
+  const group: NavCrumb = hub && hub !== "/" && hub !== pathname && hub !== baseOf(best.item.to) ? { label: best.group.label, to: hub } : { label: best.group.label };
+  return [group, exact ? { label: best.item.label } : { label: best.item.label, to: best.item.to }];
+}
+
+/**
+ * B-04: the single trail for a page that names its own crumbs (a lesson, a note, a lab page). The navigation group comes first
+ * (linked to its hub), then the page's items. A page's "Lab" or group-name crumb is dropped, a crumb that points at a nav entry
+ * takes that entry's label (so labels match the menu), and a crumb that repeats the previous one's link is dropped.
+ * Without page items it is `breadcrumbFor(pathname)`.
+ */
+export function mergedTrail(pathname: string, pageItems: NavCrumb[] | null): NavCrumb[] {
+  const nav = breadcrumbFor(pathname);
+  if (!pageItems || pageItems.length === 0) return nav;
+  const groupCrumb = nav[0];
+  const labelFor = new Map<string, string>();
+  for (const g of NAV_GROUPS) for (const i of g.items ?? []) if (!i.noCrumb) labelFor.set(i.to, i.label);
+  const groupNames = new Set(NAV_GROUPS.map((g) => g.label.toLowerCase()).concat(["lab"]));
+  const out: NavCrumb[] = groupCrumb ? [groupCrumb] : [];
+  for (const c of pageItems) {
+    if (groupNames.has(c.label.trim().toLowerCase())) continue;
+    const label = (c.to && labelFor.get(c.to)) || c.label;
+    const prev = out[out.length - 1];
+    if (c.to && prev?.to === c.to) continue;
+    out.push(c.to ? { label, to: c.to } : { label });
+  }
+  // The section crumb a page names without a link (an index page) still gets the menu's label.
+  if (groupCrumb && out.length === 2 && !out[1].to && nav[1] && !nav[1].to) out[1] = { label: nav[1].label };
+  return out;
 }

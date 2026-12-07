@@ -139,8 +139,8 @@ export function DataEngineeringPage() {
           <span className="font-display text-lg font-bold tabular-nums text-ink">{totalTopics ? Math.round((100 * totalRead) / totalTopics) : 0}%</span>
         </ProgressRing>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-ink">{totalRead} of {totalTopics} topics read across {TRACKS.length} tracks</p>
-          <p className="text-sm text-ink-muted">Mark a note as read at the end of the page and it counts here, on your dashboard and in the study planner.</p>
+          <p className="font-semibold text-ink">{totalRead} of {totalTopics} data engineering topics read across {TRACKS.length} tracks</p>
+          <p className="text-sm text-ink-muted">SQL ({sqlNotes.length} notes) is listed below and counted on its own. Mark a note as read at the end of the page and it counts here, on your dashboard and in the study planner.</p>
         </div>
       </Card>
 
@@ -162,7 +162,7 @@ export function DataEngineeringPage() {
             );
           })}
         </ul>
-        <p className="row-count mt-2">({tracks.length + 1} tracks)</p>
+        <p className="row-count mt-2">(SQL and {tracks.length} data engineering tracks)</p>
       </nav>
 
       <Card as="section" className="mb-6 scroll-mt-24" >

@@ -9,6 +9,7 @@ import { LabHead, linkClass } from "../components/lab6/shared/LabHead";
 import { casePath, datasetHref, plural, type CaseIndexEntry, type WithLab } from "../components/lab6/shared/meta";
 import { itemStatus } from "../components/lab6/shared/evidence";
 import { useMounted } from "../components/lab6/shared/useMounted";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 const difficultyText = (d: CaseIndexEntry["difficulties"]) => (["Easy", "Medium", "Hard"] as const).map((x) => [x, d.filter((y) => y === x).length] as const).filter(([, n]) => n).map(([x, n]) => `${n} ${x.toLowerCase()}`).join(", ");
 
@@ -26,6 +27,7 @@ export function LabCasesPage() {
           A stakeholder asks a business question; you answer it with SQL on one of the lab datasets. Every task runs on PostgreSQL (PGlite) in your browser and is checked against the result of a reference query on the same data. The case summary is written from your own passing results.
         </p>
       </LabHead>
+      <RelatedPractice group="business-sql" current="/lab/cases" className="mb-6" />
       <ul className="rule-heavy" data-testid="lab-case-list">
         {cases.map((c) => {
           return (

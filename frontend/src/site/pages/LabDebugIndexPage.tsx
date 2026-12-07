@@ -10,6 +10,7 @@ import { LabHead, linkClass } from "../components/lab6/shared/LabHead";
 import { datasetHref, debugPath, type DebugIndexEntry, type WithLab } from "../components/lab6/shared/meta";
 import { itemStatus } from "../components/lab6/shared/evidence";
 import { useMounted } from "../components/lab6/shared/useMounted";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 type Filter = "all" | DebugIndexEntry["lang"];
 const FILTERS: { id: Filter; label: string }[] = [
@@ -34,6 +35,7 @@ export function LabDebugIndexPage() {
           Someone noticed that a query or a script gives the wrong answer. You start from their code, run it to see what goes wrong, and fix it. SQL fixes are checked on the dataset and on a second, altered copy of it; Python fixes on visible and hidden tests. Failed checks go to your <Link to="/mistakes" className={linkClass}>Mistake Notebook</Link>.
         </p>
       </LabHead>
+      <RelatedPractice group="debugging" current="/lab/debug" className="mb-6" />
       <div role="group" aria-label="Filter by language" className="rule-heavy flex flex-wrap gap-x-5 gap-y-1 pt-3" data-testid="debug-filter">
         {FILTERS.map((f) => (
           <button

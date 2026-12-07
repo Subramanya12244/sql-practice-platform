@@ -14,10 +14,13 @@ import type { NoteMeta, NoteProvider, VisualNote } from "../types";
 import { metaOf } from "../types";
 import { getJSON } from "../../data";
 import storedMeta from "../../../content/vnotes/datasets/generated/dataset-meta.json";
+import labStore from "../../../content/vnotes/datasets/generated/lab.json";
 import type { DatasetNoteDeps } from "../datasets/load";
 import type { DatasetIndexEntry } from "../datasets/types";
 
 const STORED = storedMeta as NoteMeta[];
+/** Lab dataset notes (D-01): `dataset:lab-<slug>`, metadata kept equal to the build by src/test/vnotesLabDatasets.test.ts. */
+const LAB_META = (labStore as { meta: NoteMeta[] }).meta;
 const core = () => import("../datasets/load");
 
 let overrides: Partial<DatasetNoteDeps> | null = null;
@@ -37,7 +40,9 @@ async function deps(): Promise<DatasetNoteDeps> {
 export function loadDatasetNote(key: string): Promise<VisualNote | null> {
   let hit = cache.get(key);
   if (!hit) {
-    hit = Promise.all([core(), deps()]).then(([m, d]) => m.loadDatasetNoteWith(key, d));
+    hit = key.startsWith("lab-")
+      ? import("../datasets/labLoad").then((m) => m.loadLabDatasetNote(key))
+      : Promise.all([core(), deps()]).then(([m, d]) => m.loadDatasetNoteWith(key, d));
     hit.catch(() => cache.delete(key));
     cache.set(key, hit);
   }
@@ -59,9 +64,9 @@ export const datasetProvider: NoteProvider = {
     const stored = STORED.filter((m) => ids.has(m.datasetId ?? ""));
     const known = new Set(stored.map((m) => m.datasetId));
     const extra = index.filter((d) => !known.has(d.id));
-    if (!extra.length) return stored;
+    if (!extra.length) return [...stored, ...LAB_META];
     const built = await Promise.all(extra.map((d) => loadDatasetNote(d.id)));
-    return [...stored, ...built.filter((n): n is VisualNote => !!n).map(metaOf)];
+    return [...stored, ...built.filter((n): n is VisualNote => !!n).map(metaOf), ...LAB_META];
   },
   load: loadDatasetNote,
 };

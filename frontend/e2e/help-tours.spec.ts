@@ -1,9 +1,24 @@
 import { test, expect } from "./fixtures";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+/**
+ * Load help/registry.ts through the vite-node CLI in a child process (it uses import.meta.glob and imports JSON, which plain Node
+ * cannot run), the same way `npm run content:registry` runs. No dev server or browser import of /src paths is needed, so the spec
+ * also runs against a built site. A child process with a time limit replaced an in-process vite server, which could hang the worker.
+ */
+function loadSections(): unknown[] {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const bin = fileURLToPath(new URL("../node_modules/.bin/vite-node", import.meta.url));
+  const json = execFileSync(bin, ["e2e/help-sections.print.ts"], { cwd: root, encoding: "utf8", timeout: 120_000, maxBuffer: 32 * 1024 * 1024 });
+  return JSON.parse(json) as unknown[];
+}
 
 /**
  * Every guided tour, run for real. For each step the tour card must appear, and when the step names a target the
  * highlight must land on a visible element, so help can never point at something that is not there.
- * Sections marked `pending` (pages on another branch) are skipped. Reads the registry through the dev server.
+ * Sections marked `pending` (pages on another branch) are skipped. The registry is loaded in the test runner (loadSections), so the
+ * spec also runs against a built site (E2E_BASE_URL), not only the dev server (audit F-16).
  */
 type Step = { id: string; target?: string | string[]; route?: string };
 type Tour = { sectionId: string; title: string; route?: string; home: string; steps: Step[] };
@@ -14,10 +29,10 @@ test("every tour step resolves its target on the real page", async ({ page }, in
   test.setTimeout(900_000);
   test.skip(info.project.name === "mobile", "desktop run is the authority; mobile layout is covered in help-mobile.spec.ts");
   await page.goto("/");
-  const tours: Tour[] = await page.evaluate(async () => {
-    const r = await import(/* @vite-ignore */ "/src/site/help/registry.ts");
-    return r.SECTIONS.filter((s: { pending?: string; tour?: unknown }) => !s.pending && s.tour).map((s: { id: string; title: string; home: string; tour: { route?: string; steps: Step[] } }) => ({ sectionId: s.id, title: s.title, home: s.home, route: s.tour.route, steps: s.tour.steps }));
-  });
+  const SECTIONS = loadSections();
+  const tours: Tour[] = (SECTIONS as unknown as { id: string; title: string; home: string; pending?: string; tour?: { route?: string; steps: Step[] } }[])
+    .filter((s) => !s.pending && s.tour)
+    .map((s) => ({ sectionId: s.id, title: s.title, home: s.home, route: s.tour!.route, steps: s.tour!.steps }));
   expect(tours.length).toBeGreaterThanOrEqual(10);
   const unresolved: string[] = [];
   for (const t of tours) {

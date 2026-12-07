@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, FileText, RotateCcw } from "lucide-react";
-import { loadAllProjects, getProjectProgress } from "../lib/projects";
+import { loadAllProjects, getProjectProgress, labDatasetSlug } from "../lib/projects";
+import { projectPassAssisted, projectTaskRef } from "../lib/lab/record";
+import { getProgress } from "../lib/progress";
 import { buildResumeEntry, readEdits, saveEdit, type ResumeEntry } from "../lib/resume";
 import { Card, EmptyState, ErrorState, SectionHeader, Skeleton } from "./ui";
 
@@ -13,7 +15,16 @@ export function ResumeProjects() {
   useEffect(() => {
     setEdits(readEdits());
     loadAllProjects()
-      .then((ps) => setState({ status: "ready", entries: ps.flatMap((p) => { const e = buildResumeEntry(p, getProjectProgress(p.slug)); return e ? [e] : []; }) }))
+      .then((ps) => {
+        const events = getProgress().events;
+        setState({ status: "ready", entries: ps.flatMap((p) => {
+          const pp = getProjectProgress(p.slug);
+          // A pass after a shown solution, or a decision found by retrying, is marked assisted (E-06, E-07).
+          const assisted = new Set(p.tasks.filter((t) => pp.tasks[t.id]?.passed && projectPassAssisted(events, projectTaskRef(p.slug, t.id, Boolean(labDatasetSlug(p.dataset))), pp.tasks[t.id]?.at)).map((t) => t.id));
+          const e = buildResumeEntry(p, pp, { assisted });
+          return e ? [e] : [];
+        }) });
+      })
       .catch(() => setState({ status: "error", entries: [] }));
   }, []);
 

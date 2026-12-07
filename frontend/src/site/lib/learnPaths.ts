@@ -2,12 +2,13 @@
  * Learning paths, the curriculum roadmap, the continue card and explainable recommendations for the Learn hub.
  *
  * A path is a view over data DataForge already has: its lessons are Daily Learning phases (real lessons, real planned minutes),
- * its notes are note categories, its final project is one of the 12 guided projects. Progress is each learner's own record
+ * its notes are note categories, its final project is one of the guided projects in the Projects Lab. Progress is each learner's own record
  * (Daily days completed, notes read, questions solved). Nothing is blended into one made-up percentage and nothing is
  * counted because a page was opened. Pure functions, no React.
  */
 import { BRANCH_DAYS, COMMON_DAYS, CURRICULUM, PHASE_BY_ID, dayHref, isAuthored, type BranchId, type DayMeta, type PathId as DailyPathId } from "./daily";
 import { hasActivity, isDone, type DailyState } from "./dailyProgress";
+import { CONTENT_COUNTS, numberWord } from "./contentRegistry";
 import type { dailyResume } from "./dailyResume";
 import type { LessonSummary } from "../types";
 import { projectStatus, type ProjectMeta, type ProjectProgress, type ProjectStatus } from "./projects";
@@ -59,7 +60,7 @@ export const LEARN_PATHS: PathDef[] = [
     practice: [
       { label: "SQL practice", to: "/questions", desc: "Graded questions on the Northwind database" },
       { label: "SQL query visualizer", to: "/query-visualizer", desc: "Watch a query run on real rows" },
-      { label: "SQL playground", to: "/playground", desc: "Six practice databases" },
+      { label: "SQL playground", to: "/playground", desc: `${numberWord(CONTENT_COUNTS.practiceDatabases, true)} practice databases` },
     ],
   },
   {

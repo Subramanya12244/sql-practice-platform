@@ -48,6 +48,7 @@ const PRIMITIVES = {
   pageTransitions: /\busePageTransition\b/,
   scrollStory: /\buseGsapContext\b/,
   countUp: /\bCountUp\b/,
+  ambient: /data-df-fx-ambient/,
 };
 
 const report = keys.map((k) => {

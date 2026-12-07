@@ -87,6 +87,7 @@ test("welcome card: shown once, skippable, not shown again, replayable from Sett
 });
 
 test("works in light and dark themes", async ({ page }) => {
+  const seen: string[] = [];
   for (const theme of ["light", "dark"]) {
     await page.goto("/");
     await page.evaluate((t) => { localStorage.setItem("sqlp.theme", t); }, theme);
@@ -95,10 +96,20 @@ test("works in light and dark themes", async ({ page }) => {
     await page.locator('[data-help="help-button"]:visible').first().click();
     const p = page.locator("[data-help-panel]");
     await expect(p).toBeVisible();
-    const bg = await p.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg).toBe(theme === "dark" ? "rgb(13, 19, 33)" : "rgb(255, 255, 255)");
+    // The panel follows the theme's raised-surface token (audit F-16: the old literals predate the Phase 4B paper theme).
+    const { bg, token } = await p.evaluate((el) => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "rgb(var(--color-surface-raised))";
+      document.body.appendChild(probe);
+      const token = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { bg: getComputedStyle(el).backgroundColor, token };
+    });
+    expect(bg).toBe(token);
+    seen.push(bg);
     await page.keyboard.press("Escape");
   }
+  expect(seen[0], "the light and dark panels differ").not.toBe(seen[1]);
 });
 
 test("keyboard: ? opens help, Tab reaches controls, Esc closes and focus returns", async ({ page }) => {

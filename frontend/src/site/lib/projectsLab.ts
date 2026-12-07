@@ -38,7 +38,10 @@ export function taskState(task: TaskRef, progress: ProjectProgress): TaskState {
   return r ? (r.passed ? "passed" : "failed") : "pending";
 }
 
+/** Not a checklist step: graded by the browser (executed checks and design decisions). `nextTask` and completion use this. */
 export const isAutomated = (t: TaskRef) => t.type !== "checklist";
+/** Graded by running the learner's code (E-06: design decisions are not counted as auto-checked). */
+export const isExecuted = (t: Pick<TaskRef, "type">) => t.type === "sql" || t.type === "python";
 export const isFinished = (s: TaskState) => s === "passed" || s === "done";
 
 /** The first automated task that has not passed; once those are done, the first manual step with boxes left. Null when everything is finished. */
@@ -51,21 +54,27 @@ export function nextTask(tasks: TaskRef[], progress: ProjectProgress): TaskRef |
 export interface ProjectProgressSummary {
   status: ProjectStatus;
   group: StatusGroup;
+  /** Executed checks (SQL and Python). */
   automated: number;
   passed: number;
   failed: number;
+  /** Design decisions, and how many are answered correctly. */
+  decisions?: number;
+  decisionsDone?: number;
   manual: number;
   manualDone: number;
   next: TaskRef | null;
 }
 
 export function summarise(tasks: TaskRef[], progress: ProjectProgress, status: ProjectStatus): ProjectProgressSummary {
-  const auto = tasks.filter(isAutomated);
+  const auto = tasks.filter(isExecuted);
+  const decisions = tasks.filter((t) => t.type === "decision");
   const manual = tasks.filter((t) => !isAutomated(t));
   return {
     status, group: statusGroup(status), automated: auto.length,
     passed: auto.filter((t) => taskState(t, progress) === "passed").length,
     failed: auto.filter((t) => taskState(t, progress) === "failed").length,
+    decisions: decisions.length, decisionsDone: decisions.filter((t) => taskState(t, progress) === "passed").length,
     manual: manual.length, manualDone: manual.filter((t) => taskState(t, progress) === "done").length,
     next: nextTask(tasks, progress),
   };
@@ -119,7 +128,8 @@ export function filterProjects<P extends Pick<ProjectMeta, "slug" | "title" | "d
   });
 }
 
-/** Totals for the header: projects and tasks, and how many of the tasks are checked automatically. */
-export function libraryTotals(projects: Pick<ProjectMeta, "taskCount" | "automated" | "manual">[]) {
-  return { projects: projects.length, tasks: projects.reduce((s, p) => s + p.taskCount, 0), automated: projects.reduce((s, p) => s + p.automated, 0), manual: projects.reduce((s, p) => s + p.manual, 0) };
+/** Totals for the header: projects and tasks, how many are checked by running code, how many are design decisions and manual steps. */
+export function libraryTotals(projects: Pick<ProjectMeta, "taskCount" | "automated" | "manual" | "decisions">[]) {
+  const sum = (f: (p: Pick<ProjectMeta, "taskCount" | "automated" | "manual" | "decisions">) => number) => projects.reduce((s, p) => s + f(p), 0);
+  return { projects: projects.length, tasks: sum((p) => p.taskCount), automated: sum((p) => p.automated), decisions: sum((p) => p.decisions ?? 0), manual: sum((p) => p.manual) };
 }

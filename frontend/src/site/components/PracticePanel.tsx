@@ -12,7 +12,7 @@ import type { Question } from "../types";
 import type { PolicyOption } from "../workspace/adapters/sql/policy";
 import { getDb, getSchemas, runQuery, submitQuery } from "../lib/browserDb";
 import { completeExercise, getProgress, recordAttempt, recordMistake, recordSession, saveDraft, useProgress } from "../lib/progress";
-import { classifySqlMistake } from "../lib/mistakes";
+import { SQL_KIND, classifySqlMistake, sqlFailureKind } from "../lib/mistakes";
 import { SqlReviewPanel } from "./SqlReviewPanel";
 import { noteAttempt, noteExecution } from "../lib/solveSessions";
 import { explainError } from "../lib/errorHelp";
@@ -220,7 +220,7 @@ export default function PracticePanel({
       if (result.correct) completeExercise(lessonKey);
     } else {
       // Classify the failure deterministically for the mistake log.
-      const kind = result.correct ? undefined : explainError(result.feedback[0])?.title ?? (result.diff ? "Wrong result" : "SQL error");
+      const kind = sqlFailureKind(result);
       // false = a duplicate submit inside the dedupe window (double click): nothing below counts it again.
       const counted = recordAttempt(question.number, sql, result.correct, kind);
       if (counted && !result.correct) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(kind, question.topic), graded: true });
@@ -457,7 +457,8 @@ function RowSample({
 }
 
 /** Plain-language help under the results: what an error means, or which rows differ. */
-function Coach({
+/** Exported for tests (audit C-02). */
+export function Coach({
   runError,
   submit,
   onExplain,
@@ -492,7 +493,11 @@ function Coach({
   const message = submit && !submit.correct && submit.feedback[0] && !submit.diff ? submit.feedback[0] : runError && !runError.success ? runError.message : null;
   const help = explainError(message);
   const diff = submit && !submit.correct ? submit.diff : null;
-  if (!help && !diff) return null;
+  // A query that ran but returned other columns, or failed only the hidden test, has no row diff and no PostgreSQL error to explain:
+  // show the grader's own reasons here too, so the Coach is never empty after a failed submit (audit C-02).
+  const kind = submit ? sqlFailureKind(submit) : undefined;
+  const reasons = !help && !diff && submit && (kind === SQL_KIND.columns || kind === SQL_KIND.hidden) ? submit.feedback.filter(Boolean).slice(0, 3) : [];
+  if (!help && !diff && !reasons.length) return null;
   return (
     <div ref={coachRef} className="pm-arrive border-t border-surface-border px-4 py-3 text-sm" role="status">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -524,6 +529,13 @@ function Coach({
             <> <Link to={`/concepts/${help.guide.slug}`} className="pq-link">Read: {help.guide.label}</Link></>
           )}
         </p>
+      )}
+      {reasons.length > 0 && (
+        <div className="mt-1 text-ink">
+          <p><strong>{kind === SQL_KIND.hidden ? "Fails the hidden test data." : "Your columns differ from the expected output."}</strong>{" "}
+            {kind === SQL_KIND.hidden ? "It matches the sample rows, so look for values or ties that only work on this data." : "Compare names (use AS), number and order with the Expected output table."}</p>
+          <ul className="mt-1 list-disc pl-5 text-ink-muted">{reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </div>
       )}
       {diff && (diff.missingCount || diff.extraCount ? (
         <>

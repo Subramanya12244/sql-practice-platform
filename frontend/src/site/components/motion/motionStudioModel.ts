@@ -14,13 +14,14 @@ export const EFFECT_INFO: Record<MotionEffectKey, EffectInfo> = {
   pageTransitions: { key: "pageTransitions", label: "Page transitions", description: "New pages settle in when you move between routes.", pointer: false },
   scrollStory: { key: "scrollStory", label: "Scroll storytelling", description: "Scenes that play as you scroll to them: the home story compositions and the project pipeline.", pointer: false },
   countUp: { key: "countUp", label: "Number count-ups", description: "Figures count up to their value when they change, instead of jumping.", pointer: false },
+  ambient: { key: "ambient", label: "Ambient background", description: "A faint ember glow drifts slowly behind the page. Off unless you choose Expressive or switch it on.", pointer: false },
 };
 
 export interface ProfileInfo { id: MotionProfile; label: string; summary: string }
 export const PROFILE_INFO: readonly ProfileInfo[] = [
   { id: "minimal", label: "Minimal", summary: "Quick feedback only: hover and page transitions. Nothing scrolls into place, numbers do not count." },
   { id: "balanced", label: "Balanced", summary: "The default. Reveals and scroll stories as you read, count-ups, hover and page transitions." },
-  { id: "expressive", label: "Expressive", summary: "Every effect on. DataForge has no extra decorative effects today, so this matches Balanced; new effects will land here first." },
+  { id: "expressive", label: "Expressive", summary: "Everything in Balanced plus the decorative extras: a slow ambient glow behind the page." },
   { id: "reduced", label: "Reduced Motion", summary: "No decorative movement at all. Content simply appears, and every effect is off." },
 ];
 

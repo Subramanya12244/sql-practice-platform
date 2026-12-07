@@ -15,6 +15,7 @@ import { VizView } from "../components/VizView";
 import { addSession } from "../lib/vizHistory";
 import type { Question } from "../types";
 import type { SubmitResult } from "../../types";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
 const key = (slug: string) => `scenario:${slug}`;
@@ -38,6 +39,7 @@ export function ScenariosPage() {
         title="Real-world SQL scenarios"
         intro={`Requirements, not hints: read the business request, decide the approach, write the SQL. Any query that produces the right result passes. You've completed ${done} of ${all.length}.`}
       />
+      <RelatedPractice group="business-sql" current="/scenarios" className="mb-6" />
       {sets.map((d) => {
         const group = all.filter((s) => s.dataset === d.id);
         if (!group.length) return null;

@@ -22,6 +22,9 @@ export default defineConfig({
     outDir: "dist-site",
     emptyOutDir: true,
     rollupOptions: { input: "site.html" },
+    // One stylesheet, linked from every prerendered page (audit F-01). Pages are lazy chunks; with per-chunk CSS a page's styles
+    // (home.css, learn.css, ...) would arrive only with its JavaScript, so the prerendered HTML would paint unstyled first.
+    cssCodeSplit: false,
   },
   // PGlite ships its own wasm/data files; pre-bundling breaks their URLs.
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },

@@ -25,10 +25,12 @@ export interface FakeServer {
   signOuts: number;
   /** Milliseconds every request takes, to let other work happen while a request is in flight. */
   delayMs: number;
+  /** Every request promise REJECTS (fetch itself threw, e.g. TypeError "Failed to fetch"), instead of resolving with an error. */
+  rejectAll: boolean;
 }
 
 export function newServer(): FakeServer {
-  return { progress: new Map(), state: {}, mocks: [], writes: [], profileUpdates: 0, offline: false, failReads: false, failWrites: false, failTables: new Set(), signOuts: 0, delayMs: 0 };
+  return { progress: new Map(), state: {}, mocks: [], writes: [], profileUpdates: 0, offline: false, failReads: false, failWrites: false, failTables: new Set(), signOuts: 0, delayMs: 0, rejectAll: false };
 }
 
 export function resetServer(s: FakeServer) {
@@ -64,7 +66,7 @@ export function makeClient(server: FakeServer, userId = "u1") {
     q.single = () => { single = true; return q; };
     for (const name of ["upsert", "update", "insert", "delete"]) q[name] = (p: unknown) => { op = name; payload = p; return q; };
     q.then = (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) =>
-      (server.delayMs ? new Promise<void>((r) => setTimeout(r, server.delayMs)).then(result) : Promise.resolve(result())).then(res, rej);
+      server.rejectAll ? Promise.reject(new TypeError("Failed to fetch")).then(res, rej) : (server.delayMs ? new Promise<void>((r) => setTimeout(r, server.delayMs)).then(result) : Promise.resolve(result())).then(res, rej);
     return q;
   };
   const session = { user: { id: userId, app_metadata: { provider: "email" } } };

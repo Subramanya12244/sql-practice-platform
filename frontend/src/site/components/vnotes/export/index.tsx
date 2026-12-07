@@ -5,11 +5,13 @@
  * The PDF code itself (pdfmake, fonts, worker) loads only when a download starts.
  * Menu-button pattern: button[aria-haspopup=menu] + role=menu, arrow keys / Home / End, Escape returns focus.
  */
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { buttonClass } from "../../ui";
-import { VN_KEYS, type VisualNote } from "../../../lib/vnotes/types";
+import { VN_KEYS, type NoteId, type VisualNote } from "../../../lib/vnotes/types";
 import { listNoteDiagrams, type NoteDiagram } from "../../../lib/vnotes/pdf/diagramExport";
+
+const StudyBookDialog = lazy(() => import("./StudyBook"));
 
 export interface NoteDownloadMenuProps { note: VisualNote; /** Full note incl. client-only solution sections, when available. */ fullNote?: VisualNote | null }
 
@@ -41,6 +43,9 @@ export default function NoteDownloadMenu({ note, fullNote }: NoteDownloadMenuPro
   const diagrams = useMemo(() => (open ? listNoteDiagrams(source, spoilers) : []), [open, source, spoilers]);
   const datasetId = note.kind === "dataset" ? note.source.datasetId ?? note.id.slice("dataset:".length) : undefined;
   const topic = (note.kind === "sql" || note.kind === "python") && note.topic ? note.topic : undefined;
+  // D-11: offer the dataset collection only when the dataset note links problem notes (all 150 SQL questions use Northwind).
+  const relatedProblems = useMemo(() => [...new Set(note.related.map((r) => r.id).filter((id): id is NoteId => !!id && /^(sql|python):/.test(id)))], [note.related]);
+  const [book, setBook] = useState<{ ids: NoteId[]; title: string; subtitle: string } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -87,8 +92,17 @@ export default function NoteDownloadMenu({ note, fullNote }: NoteDownloadMenuPro
     `PDF downloaded: ${r.notes} note${r.notes === 1 ? "" : "s"}, ${r.pages} page${r.pages === 1 ? "" : "s"}.${pyRedacted ? " The reference solution is not included." : ""}${r.message ? ` ${r.message}` : ""}`;
 
   const downloadPdf = () => run("Building the PDF", async (lib) => done(await lib.downloadNote(source, { ...await opts(), redacted: pyRedacted }, progress)));
-  const downloadDataset = () => run("Collecting the dataset notes", async (lib) => done(await lib.downloadDatasetCollection(datasetId!, { ...await opts(), withProblems: true }, progress)));
-  const downloadTopic = () => run("Collecting the topic notes", async (lib) => done(await lib.downloadTopicCollection(note, await opts(), progress)));
+  // Collections open the study book dialog: progress per note, Cancel, preview, parts past 40 notes, missing notes listed.
+  const downloadDataset = () => { close(); setBook({ ids: [note.id, ...relatedProblems], title: `${note.title} + problems`, subtitle: "Dataset collection" }); };
+  const downloadTopic = async () => {
+    close();
+    try {
+      const lib = await import("../../../lib/vnotes/pdf");
+      setBook({ ids: await lib.topicIds(note), title: `Topic: ${topic}`, subtitle: "Topic collection" });
+    } catch (e) {
+      setStatus({ kind: "error", text: (e as Error)?.message || "The topic notes could not be listed." });
+    }
+  };
   const downloadDiagram = (d: NoteDiagram, format: "svg" | "png") => run(`Exporting ${format.toUpperCase()}`, async (lib) => {
     const { diagramBlob } = await import("../../../lib/vnotes/pdf/diagramExport");
     const blob = await diagramBlob(d, format);
@@ -112,7 +126,7 @@ export default function NoteDownloadMenu({ note, fullNote }: NoteDownloadMenuPro
         <div ref={menu} id={menuId} role="menu" aria-label="Download this note" onKeyDown={onMenuKey}
           className="absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-auto rounded-card border border-surface-border bg-surface-raised p-1.5 shadow-soft">
           <button role="menuitem" type="button" tabIndex={-1} className={item} onClick={downloadPdf}>Download PDF</button>
-          {datasetId && <button role="menuitem" type="button" tabIndex={-1} className={item} onClick={downloadDataset}>Download dataset collection <span className="text-ink-faint">(with related problems)</span></button>}
+          {datasetId && relatedProblems.length > 0 && <button role="menuitem" type="button" tabIndex={-1} className={item} onClick={downloadDataset}>Download dataset collection <span className="text-ink-faint">(with {relatedProblems.length} related problem notes)</span></button>}
           {topic && <button role="menuitem" type="button" tabIndex={-1} className={item} onClick={downloadTopic}>Download topic collection: {topic}</button>}
           <div className="my-1 h-px bg-surface-border" role="separator" />
           {note.kind !== "dataset" && note.kind !== "subject" && (
@@ -139,6 +153,7 @@ export default function NoteDownloadMenu({ note, fullNote }: NoteDownloadMenuPro
           )}
         </div>
       )}
+      {book && <Suspense fallback={null}><StudyBookDialog ids={book.ids} title={book.title} subtitle={book.subtitle} onClose={() => { setBook(null); button.current?.focus(); }} /></Suspense>}
       <p className={`${status ? "mt-1 max-w-xs text-xs" : "sr-only"} ${status?.kind === "error" ? "text-danger" : "text-ink-muted"}`} role={status?.kind === "error" ? "alert" : "status"} aria-live="polite">
         {status?.text ?? ""}
       </p>

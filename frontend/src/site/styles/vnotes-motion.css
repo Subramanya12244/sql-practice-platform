@@ -53,3 +53,8 @@
      `animation` shorthand there resets animation-play-state. */
   html:not([data-df-motion="reduce"]) [data-vn-playing][data-vn-paused] [data-vn-anim][data-vn-on] { animation-play-state: paused !important; }
 }
+
+/* D-12: TOC links and #section deep links land below the sticky site header (top-[4.5rem]) and the sticky Player bar,
+   instead of under them. The Player's own Previous/Next measure the real offset (stuckOffset); this covers plain anchors. */
+[data-vn-section] { scroll-margin-top: 8.5rem; }
+@media (max-width: 639px) { [data-vn-section] { scroll-margin-top: 10rem; } }

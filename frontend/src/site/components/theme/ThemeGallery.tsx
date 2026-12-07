@@ -50,7 +50,7 @@ export function ThemeGallery({ presets, customThemes, activeId, originalMode, on
             def={p.id === "original" ? originalDefinition(originalMode) : p}
             active={activeId === p.id}
             kind="Built-in"
-            description={p.id === "original" ? "Follows your dark / light / system choice." : undefined}
+            description={p.id === "original" ? `${p.description} Follows your dark / light / system choice.` : p.description}
             onSelect={() => onSelect(p.id)}
           />
         ))}

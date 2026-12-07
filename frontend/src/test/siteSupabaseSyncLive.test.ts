@@ -38,7 +38,7 @@ let net = { offline: false };
 const flaky: typeof fetch = (input, init) => (net.offline ? Promise.reject(new TypeError("Failed to fetch")) : fetch(input, init));
 const device = (storage = memoryStorage()) => createClient(URL!, KEY!, { auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storage }, global: { fetch: flaky } });
 
-const REMOTE_KEYS = ["activeDays", "cards", "lessons", "bookmarks", "read", "dailyGoal", "dayCounts", "plan", "answers", "portfolio", "reviews", "revision", "revisionMarks", "sessions", "mistakes", "daily", "events"] as const;
+const REMOTE_KEYS = ["activeDays", "cards", "lessons", "bookmarks", "read", "dailyGoal", "dayCounts", "plan", "answers", "portfolio", "reviews", "revision", "revisionMarks", "sessions", "mistakes", "daily", "events", "pyStats"] as const;
 const stateOf = (p: Progress): RemoteState => ({ ...Object.fromEntries(REMOTE_KEYS.map((k) => [k, p[k]])), qmeta: {} }) as RemoteState;
 const empty = (): Progress => ({ version: 1, questions: {}, activeDays: [], cards: {}, migrations: ["q98-142-to-q147-191"] });
 const study = (id: string, endedAt: string, activeSec: number): StudySession => ({ id, startedAt: new Date(Date.parse(endedAt) - activeSec * 1000).toISOString(), endedAt, activeSec, awaySec: 0 });

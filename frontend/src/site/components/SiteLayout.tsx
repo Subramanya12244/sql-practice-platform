@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronDown, Github, LogOut, Menu, Moon, Palette, Search, Settings, Shield, Sun, UserRound, X } from "lucide-react";
 import { BrandLogo } from "../../components/BrandMark";
 import { BRAND } from "../../brand";
-import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup, breadcrumbFor } from "../lib/navigation";
+import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup, activeItem, isNavItemCurrent, mergedTrail, splitItems, type NavCrumb, type NavItem } from "../lib/navigation";
 import { AppSidebar } from "./AppSidebar";
 import { prefersReducedMotion } from "./Motion";
 import { SearchDialog } from "./SearchDialog";
@@ -12,7 +12,7 @@ import { SITE_NAME } from "../lib/seo";
 import { useMyReviews } from "../lib/reviews";
 import { SyncNotices, SyncStatusLine } from "./SyncNotices";
 import { useSyncStatus } from "../lib/syncQueue";
-import { Breadcrumbs, Container, buttonClass } from "./ui";
+import { BreadcrumbTrail, Container, CrumbTrailContext, buttonClass } from "./ui";
 import { chamferClass } from "./ledger";
 import { useAuth } from "../lib/auth";
 import { NAV_MOTION } from "../lib/navMotion";
@@ -137,6 +137,7 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
   const location = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
+  const [mobileMore, setMobileMore] = useState<string | null>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const drawer = usePresence(open, NAV_MOTION.panelExit);
@@ -163,7 +164,14 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
     setOpen(false);
   }, [location.pathname, location.hash]);
   const current = activeGroup(location.pathname);
-  const crumbs = breadcrumbFor(location.pathname);
+  const here = activeItem(location.pathname);
+  // B-04: one trail. A page that names its own crumbs hands them over (CrumbTrailContext); they are merged under the nav group.
+  const [pageCrumbs, setPageCrumbs] = useState<NavCrumb[] | null>(null);
+  const crumbs = mergedTrail(location.pathname, pageCrumbs);
+  // The drawer opens on the group that holds the current page, so the first thing a phone user sees is where they are.
+  useEffect(() => {
+    if (open) { setMobileGroup(current); setMobileMore(null); }
+  }, [open, current]);
   const showSidebar = !AUTH_PATHS.includes(location.pathname);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -219,7 +227,7 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
           <Link to="/" className="flex shrink-0 items-center" aria-label={`${SITE_NAME} home`}>
             <BrandLogo height={34} compact />
           </Link>
-          {crumbs.length > 0 && <Breadcrumbs items={crumbs} className="ml-2 hidden border-l border-surface-border pl-4 md:block" />}
+          {crumbs.length > 0 && <BreadcrumbTrail items={crumbs} className="ml-2 hidden min-w-0 border-l border-surface-border pl-4 md:block" />}
           <div className="ml-auto hidden items-center gap-1.5 lg:flex">
             {searchButton}
             <HelpButton />
@@ -252,6 +260,17 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
               </div>
               {NAV_GROUPS.map((g, gi) => {
                 const isOpen = mobileGroup === g.id;
+                const { main, more } = splitItems(g);
+                const moreOpen = mobileMore === g.id || (!!here?.item.more && here.group === g.id);
+                const link = (n: NavItem) => {
+                  const isHere = isNavItemCurrent(n, location.pathname, location.search);
+                  return (
+                    <Link key={n.to} to={n.to} onClick={() => setOpen(false)} aria-current={isHere ? "page" : undefined}
+                      className={`-ml-px flex min-h-[40px] items-center border-l-2 px-3 text-sm transition-colors duration-fast hover:bg-hover/5 hover:text-ink ${isHere ? `${chamferClass("tl", "sm")} border-ink font-bold text-ink` : "border-transparent text-ink-muted"}`}>
+                      {n.label}
+                    </Link>
+                  );
+                };
                 return (
                   <div key={g.id} data-flip className="relative">
                     <span aria-hidden className="nav-num nav-num--drawer" data-lit={current === g.id || isOpen ? "true" : "false"}>{String(gi + 1).padStart(2, "0")}</span>
@@ -259,18 +278,19 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
                       className={`nav-group-num flex min-h-[44px] w-full items-center gap-3 border-b border-surface-border pl-11 pr-3 text-sm transition-colors duration-fast hover:bg-hover/5 ${current === g.id ? "font-bold text-ink" : "font-medium text-ink-muted"}`}>
                       <span className="flex-1 text-left">{g.label}</span> <ChevronDown className={`h-4 w-4 transition-transform duration-fast ease-out ${isOpen ? "rotate-180 text-ink" : "text-ink-faint"}`} aria-hidden />
                     </button>
-                    <div data-group-list hidden={!isOpen} className="ml-3 flex flex-col border-l border-surface-border py-0.5">
-                      {g.items!.map((n) => (
-                        <NavLink
-                          key={n.to}
-                          to={n.to}
-                          end
-                          onClick={() => setOpen(false)}
-                          className={({ isActive: here }) => `-ml-px flex min-h-[40px] items-center border-l-2 px-3 text-sm transition-colors duration-fast hover:bg-hover/5 hover:text-ink ${here ? `${chamferClass("tl", "sm")} border-ink font-bold text-ink` : "border-transparent text-ink-muted"}`}
-                        >
-                          {n.label}
-                        </NavLink>
-                      ))}
+                    {/* B-01: no display class on the list itself, so the `hidden` attribute really hides a closed group. */}
+                    <div data-group-list hidden={!isOpen} className="ml-3 border-l border-surface-border py-0.5">
+                      {main.map(link)}
+                      {more.length > 0 && (
+                        <>
+                          <button type="button" onClick={() => setMobileMore((v) => (v === g.id ? null : g.id))} aria-expanded={moreOpen} aria-controls={`mnav-${g.id}-more`}
+                            className="-ml-px flex min-h-[40px] w-full items-center gap-2 border-l-2 border-transparent px-3 text-left font-mono text-xs text-ink-faint hover:bg-hover/5 hover:text-ink">
+                            <span className="flex-1">{moreOpen ? "Less" : `More (${more.length})`}</span>
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-fast ease-out ${moreOpen ? "rotate-180" : ""}`} aria-hidden />
+                          </button>
+                          <div id={`mnav-${g.id}-more`} hidden={!moreOpen}>{more.map(link)}</div>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
@@ -301,11 +321,12 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
             </p>
           </Container>
         )}
-        {children}
+        {crumbs.length > 0 && <Container wide className="pt-3 md:hidden"><BreadcrumbTrail items={crumbs} testId="breadcrumbs-phone" /></Container>}
+        <CrumbTrailContext.Provider value={setPageCrumbs}>{children}</CrumbTrailContext.Provider>
       </main>
 
       {location.pathname === "/" ? <HomeFooter /> : <footer className="rule-heavy mt-16 py-10 text-sm text-ink-muted">
-        <Container className="grid gap-8 sm:grid-cols-2 lg:grid-cols-6">
+        <Container className="grid gap-8 sm:grid-cols-2 lg:grid-cols-7">
           <div className="lg:col-span-2">
             <p><BrandLogo height={30} label="DataForge" /></p>
             <p className="mt-3 max-w-sm">
@@ -315,12 +336,8 @@ export function SiteLayout({ children, loading, error, contentKey }: { children:
               <Github className="h-4 w-4" aria-hidden /> Questions on GitHub
             </a>
           </div>
-          {[
-            { title: "Learn", links: [["/daily", "Daily Learning"], ["/learn", "Learning hub"], ["/learn/path/sql-developer", "Learn SQL (free course)"], ["/notes", "SQL theory notes"], ["/data-engineering", "Data engineering tracks"], ["/patterns", "SQL patterns"], ["/mindmaps", "SQL mind maps"], ["/shortcuts", "SQL shortcuts"], ["/concepts", "SQL concept guides"], ["/cheatsheet", "SQL cheat sheet"], ["/flashcards", "Flashcards"], ["/study-notes", "Visual study notes"], ["/review", "Revision queue"]] },
-            { title: "Practice", links: [["/questions", "All practice questions"], ["/practice/python", "Python for data engineering"], ["/practice/python/assessment", "Timed Python assessment"], ["/scenarios", "Business SQL scenarios"], ["/interview", "SQL interview sets by role"], ["/query-visualizer", "SQL query visualizer"], ["/playground", "Online SQL playground"], ["/solution-comparison", "Compare SQL solutions"], ["/challenge", "Daily and weekly challenges"], ["/leaderboard", "Leaderboard"]] },
-            { title: "Labs and projects", links: [["/etl-builder", "ETL pipeline builder"], ["/dag-simulator", "DAG simulator"], ["/schema-designer", "Schema designer"], ["/dq-exercises", "Data quality exercises"], ["/data-quality", "Data quality lab"], ["/de-scenarios", "Data engineering scenarios"], ["/data-generator", "SQL data generator"], ["/schema", "Northwind schema"], ["/projects-lab", "Guided projects"], ["/debug", "Debug center"]] },
-            { title: "Career", links: [["/career/planner", "Study planner"], ["/career/companies", "Prep by company type"], ["/career/answers", "Answer practice"], ["/mock-interview", "SQL mock interview"], ["/readiness", "Interview readiness"], ["/portfolio", "Portfolio"], ["/history", "History and revision"]] },
-          ].map((col, ci) => (
+          {/* B-07: the footer columns are the navigation's own groups (main entries), so the two never drift apart. */}
+          {NAV_GROUPS.filter((g) => g.id !== "home").map((g) => ({ title: g.label, links: splitItems(g).main.map((i) => [i.to, i.label] as const) })).map((col, ci) => (
             <div key={col.title}>
               <p className="schema-eyebrow min-h-[2.75rem] items-start border-b border-surface-border pb-2"><span data-part="mark">-- {String(ci + 1).padStart(2, "0")}</span> <span data-part="label">{col.title}</span></p>
               <ul className="mt-3 space-y-1.5">

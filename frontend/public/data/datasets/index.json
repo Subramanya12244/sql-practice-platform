@@ -17,7 +17,7 @@
       "Self-referencing hierarchy employees.manager_id (CEO > heads > managers > staff)",
       "Research department has no employees; Legal budget is NULL; Research location_id NULL",
       "One employee has NULL department_id",
-      "Salaries rounded to 1000s: many ties within departments",
+      "Salaries are multiples of 500, most of them whole thousands: many ties within departments",
       "commission_pct only set for Sales; NULL elsewhere",
       "Some emails and phones are NULL; two different employees named Michael Chen",
       "Terminated employees: is_active = FALSE with termination_date",
@@ -50,7 +50,7 @@
       "Status values: pending, shipped, delivered, cancelled, returned",
       "Reps 7 and 19 inactive; reps 24 and 25 have no sales_targets",
       "Fixed price points create ties in unit_price and order totals",
-      "order_items.unit_price may differ from current products.unit_price after discounts"
+      "order_items.unit_price equals the product's list price on every line; discounts are stored separately in order_items.discount"
     ]
   },
   {

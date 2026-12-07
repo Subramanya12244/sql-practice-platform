@@ -85,7 +85,7 @@ export function QueryVisualizerPage() {
               <CodeEditor value={sql} onChange={(v) => { setSql(v); setFmtError(null); }} onRun={() => setRan(sql)} height={260} label="Query to visualize" />
             </Suspense>
           ) : <Skeleton className="h-[260px]" />}
-          <button type="button" onClick={() => setRan(sql)} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface">
+          <button type="button" data-help="viz-go" onClick={() => setRan(sql)} className="inline-flex items-center gap-2 rounded chamfer chamfer-sm bg-ink px-4 py-2 text-sm font-semibold text-surface">
             <Play className="h-4 w-4" aria-hidden /> Visualize
           </button>
           <button type="button" onClick={() => void format()} className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 rounded border border-surface-border px-3 py-2 text-sm font-medium text-ink-muted hover:border-ink/45 hover:text-ink">

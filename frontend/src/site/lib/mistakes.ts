@@ -10,6 +10,8 @@ import type { Progress } from "./progress";
 import type { PyExerciseMeta } from "./pyExercises";
 import { PY_CATEGORIES, type PyStat } from "./pyPractice";
 import type { QuestionSummary } from "../types";
+import type { SubmitResult } from "../../types";
+import { explainError } from "./errorHelp";
 import { DAY_BY_ID, PHASE_BY_ID, dayHref } from "./daily";
 import { RULES, pyTopicId, sqlTopicId } from "./revision";
 import { LAB_TOPIC_IDS, topicById } from "./learning/topics";
@@ -41,7 +43,7 @@ export interface Mistake {
 export const SQL_CATEGORY_LABEL: Record<string, string> = {
   join: "JOIN", "group-by": "GROUP BY / HAVING", aggregation: "Aggregation", window: "Window functions", cte: "CTEs", null: "NULL handling",
   subquery: "Subqueries", "set-ops": "Set operators", schema: "Table or column names", types: "Types and casting", syntax: "Syntax",
-  "wrong-result": "Wrong result", other: "Other",
+  "wrong-result": "Wrong result", columns: "Output columns", "edge-cases": "Hidden edge cases", other: "Other",
 };
 export const PY_CATEGORY_LABEL: Record<string, string> = {
   lists: "Lists and indexing", dicts: "Dictionaries and keys", types: "Types and conversion", names: "Names and functions", syntax: "Syntax and indentation",
@@ -50,6 +52,8 @@ export const PY_CATEGORY_LABEL: Record<string, string> = {
 export const categoryLabel = (kind: MistakeKind, cat: string) => (kind === "sql" ? SQL_CATEGORY_LABEL : PY_CATEGORY_LABEL)[cat] ?? cat;
 
 const TITLE_TO_CATEGORY: [RegExp, string][] = [
+  [/^Wrong columns$/i, "columns"],
+  [/^Hidden test failed$/i, "edge-cases"],
   [/Column not grouped|Aggregate in WHERE/i, "group-by"],
   [/Window function/i, "window"],
   [/Ambiguous column|Unknown table alias/i, "join"],
@@ -74,6 +78,43 @@ export function classifySqlMistake(title: string | null | undefined, topic: stri
   for (const [re, cat] of TITLE_TO_CATEGORY) if (title && re.test(title)) return cat;
   if (!title || /wrong result/i.test(title)) return TOPIC_TO_CATEGORY.find(([re]) => re.test(topic))?.[1] ?? "wrong-result";
   return "other";
+}
+
+// ── SQL failure kinds (audit C-02) ───────────────────────────────────────
+/** Kinds a failed graded SQL submit is filed under (stored in `errorKinds`; the error titles of `errorHelp.ts` are kinds too). */
+export const SQL_KIND = { error: "SQL error", wrong: "Wrong result", columns: "Wrong columns", hidden: "Hidden test failed" } as const;
+const COLUMN_LINE = /^(Rename column|Same columns, different order|Missing column|Unexpected column)/i;
+
+/**
+ * The kind of a failed graded submit, read from the grader's result (`lib/sqlRunner.ts` `submit`). A query that raised gets its
+ * `errorHelp` title, or "SQL error"; a query that ran but returned other columns is "Wrong columns"; one that matched the sample
+ * data but not the hidden test data is "Hidden test failed"; any other wrong output is "Wrong result". `undefined` on a pass.
+ * Before, every failure without a row diff (other columns, hidden test) was filed as "SQL error".
+ */
+export function sqlFailureKind(r: Pick<SubmitResult, "correct" | "feedback" | "diff" | "hidden_failed" | "your_row_count">): string | undefined {
+  if (r.correct) return undefined;
+  if (r.hidden_failed) return SQL_KIND.hidden;
+  const first = r.feedback[0] ?? "";
+  if (COLUMN_LINE.test(first)) return SQL_KIND.columns;
+  const titled = explainError(first)?.title;
+  if (r.diff) return titled ?? SQL_KIND.wrong;
+  // It ran (the grader counted its rows) and there is no row diff: the column count differed.
+  if (r.your_row_count != null) return SQL_KIND.columns;
+  return titled ?? SQL_KIND.error;
+}
+
+/**
+ * The same kinds from free failure text, for the exercise workspace, whose port receives the first feedback message and the failed
+ * test's detail (`workspace/useExerciseSession.ts` `failureText`) rather than the grader's result. Empty text is a wrong result.
+ */
+export function sqlFailureKindFromText(text: string | null | undefined): string {
+  const t = text ?? "";
+  const titled = explainError(t)?.title;
+  if (titled) return titled;
+  if (/hidden test data/i.test(t)) return SQL_KIND.hidden;
+  if (/different output columns|Rename column|Missing column|Unexpected column|Same columns, different order/i.test(t)) return SQL_KIND.columns;
+  if (!t.trim() || /runs successfully, but the result does not match|^The comparison shows/im.test(t)) return SQL_KIND.wrong;
+  return SQL_KIND.error;
 }
 
 /** Python category from the check message or exception text. */
@@ -107,7 +148,9 @@ export interface MistakeInput { ref: string; kind: MistakeKind; topic: string; c
 
 export function applyMistake(prev: Mistake | undefined, i: MistakeInput, now: string): Mistake {
   const base: Mistake = prev ?? { ref: i.ref, kind: i.kind, topic: i.topic, categories: {}, count: 0, runErrors: 0, firstAt: now, lastAt: now };
-  if (!i.graded) return { ...base, runErrors: base.runErrors + 1, lastAt: now, understood: undefined };
+  // Audit C-07: an ungraded Run is exploring, not a wrong answer. It does not clear "I understand this now"; while that mark stands,
+  // lastAt stays put so `mergeMistakes` (which keeps `understood` only when it is not older than lastAt) keeps the mark too.
+  if (!i.graded) return { ...base, runErrors: base.runErrors + 1, lastAt: base.understood ? base.lastAt : now };
   return {
     ...base, topic: i.topic, count: base.count + 1, lastAt: now,
     categories: { ...base.categories, [i.category]: (base.categories[i.category] ?? 0) + 1 },
@@ -140,10 +183,7 @@ export function mergeMistakes(a: Record<string, Mistake> = {}, b: Record<string,
 // ── Notebook view ────────────────────────────────────────────────────────
 export type MistakeStatus = "open" | "solved" | "understood";
 /** The Visual Notes page for a notebook row: SQL questions and Python exercises have one each; Daily rows have none (null). */
-export function visualNoteHref(path: string): string | null {
-  const m = /^\/(questions|practice\/python)\/([a-z0-9-]+)$/.exec(path);
-  return m ? `/visual-notes/${m[1] === "questions" ? "sql" : "python"}/${m[2]}` : null;
-}
+export { visualNoteHref } from "./visualNoteHref";
 
 export interface NotebookRow {
   ref: string; kind: MistakeKind; topic: string; topicLabel: string; title: string; path: string; difficulty: string;
@@ -261,8 +301,12 @@ export function recurring(rows: NotebookRow[], minCount = 3, minQuestions = 2) {
   return [...by.values()].filter((x) => x.count >= minCount && x.questions >= minQuestions).sort((a, b) => b.count - a.count);
 }
 
-/** How many missed challenges are solved now, overall and per topic. */
-export function improvement(rows: NotebookRow[]) {
+/** A row with run errors only (no failed submit or check): shown apart, never counted as a missed challenge (audit C-07). */
+export const isRunOnly = (r: Pick<NotebookRow, "count" | "runErrors">) => r.count === 0 && r.runErrors > 0;
+
+/** How many missed challenges are solved now, overall and per topic. Run-error-only rows are not missed challenges. */
+export function improvement(all: NotebookRow[]) {
+  const rows = all.filter((r) => !isRunOnly(r));
   const done = (r: NotebookRow) => r.status !== "open";
   const topics = new Map<string, { topic: string; label: string; missed: number; fixed: number }>();
   for (const r of rows) {

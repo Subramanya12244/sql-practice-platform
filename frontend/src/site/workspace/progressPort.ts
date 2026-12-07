@@ -15,7 +15,7 @@ import type { ExerciseDef, ProgressPort } from "./types";
 import { completeExercise, markRevealed, recordAttempt, recordHint, recordMistake, recordSession, updateDay } from "../lib/progress";
 import { recordPyAttempt } from "../lib/pyPractice";
 import { createDailyPort } from "./dailyPort";
-import { classifyPyMistake, classifySqlMistake, dailyMistake } from "../lib/mistakes";
+import { classifyPyMistake, classifySqlMistake, dailyMistake, sqlFailureKindFromText } from "../lib/mistakes";
 import { explainError } from "../lib/errorHelp";
 import { noteAttempt, noteExecution, noteHint } from "../lib/solveSessions";
 import { MAX_DRAFT_CHARS, withId } from "../lib/dailyProgress";
@@ -50,8 +50,9 @@ export function createProgressPort(deps: ProgressDeps = STORES): ProgressPort {
       const s = ex.source;
       const ref = sessionRef(ex);
       if (s.kind === "sql-question") {
-        // Same title the SQL practice page files the failure under ("Wrong result" when the query ran but differed).
-        const kind = passed ? undefined : explainError(errorKind)?.title ?? (errorKind ? "SQL error" : "Wrong result");
+        // Same kinds the SQL practice page files the failure under (lib/mistakes.ts SQL_KIND; audit C-02: a wrong result, other
+        // columns or a hidden-test failure were all filed as "SQL error" here because the failure text is never empty).
+        const kind = passed ? undefined : sqlFailureKindFromText(errorKind);
         deps.recordAttempt(s.number, code, passed, kind);
         if (!passed) deps.recordMistake({ ref: `sql:${s.number}`, kind: "sql", topic: ex.topic, category: classifySqlMistake(kind, ex.topic), graded: true });
       } else if (s.kind === "python-exercise") {

@@ -109,7 +109,7 @@ export function ProjectCard({ p, summary }: { p: ProjectMeta; summary?: ProjectP
       </ul>
       <div className="mt-auto pt-3">
         <div className="mb-1 flex justify-between font-mono text-[11px] text-ink-faint">
-          <span>{p.automated} auto-checked · {p.manual} manual</span>
+          <span>{p.automated} auto-checked{p.decisions ? ` · ${p.decisions} decisions` : ""} · {p.manual} manual</span>
           <span className="tabular-nums">{passed}/{p.automated} passed</span>
         </div>
         <ProgressBar value={passed} max={p.automated || 1} label={`${p.title}: ${passed} of ${p.automated} checks passed`} tone={status === "Completed" ? "success" : "accent"} />

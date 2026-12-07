@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup, activeItem } from "../lib/navigation";
+import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup, activeItem, isNavItemCurrent, splitItems, type NavItem } from "../lib/navigation";
 import { nextRovingIndex } from "../lib/navFocus";
 import { Icon } from "./Icon";
 import { chamferClass } from "./ledger";
@@ -30,6 +30,15 @@ export function AppSidebar({ pathname }: { pathname: string }) {
   const [choice, setChoice] = useState<boolean | null>(null);
   const collapsed = choice ?? pathname === "/";
   const [rove, setRove] = useState<string | null>(null);
+  // A group's "More" sub-list starts open when it holds the current page (derived from the URL, so server and client agree).
+  const [openMore, setOpenMore] = useState<Set<string>>(() => new Set(here?.item.more ? [here.group] : []));
+  // The query (`?lib=pandas`) is not part of the prerendered URL: read it after hydration so the first render matches the server.
+  const location = useLocation();
+  const [search, setSearch] = useState("");
+  useEffect(() => setSearch(location.search), [location.search]);
+  useEffect(() => {
+    if (here?.item.more) setOpenMore((s) => (s.has(here.group) ? s : new Set(s).add(here.group)));
+  }, [here?.item.more, here?.group]);
 
   useEffect(() => {
     try { const v = localStorage.getItem(COLLAPSE_KEY); if (v === "1" || v === "0") setChoice(v === "1"); } catch { /* storage unavailable */ }
@@ -74,7 +83,8 @@ export function AppSidebar({ pathname }: { pathname: string }) {
     setRove(el?.dataset.navKey ?? null);
   };
   // The roving stop must always be a row that is on screen: a collapsed group hides its links.
-  const stopValid = (key: string | null) => key !== null && (key.startsWith("g:") || key === "c:toggle" || NAV_GROUPS.some((g) => !collapsed && openGroups.has(g.id) && g.items!.some((n) => `l:${n.to}` === key)));
+  const stopValid = (key: string | null) => key !== null && (key.startsWith("g:") || key === "c:toggle"
+    || NAV_GROUPS.some((g) => !collapsed && openGroups.has(g.id) && (key === `m:${g.id}` || g.items!.some((n) => `l:${n.to}` === key && (!n.more || openMore.has(g.id))))));
   const stop = stopValid(rove) ? rove : `g:${current ?? "home"}`;
   const tab = (key: string): { tabIndex?: number; "data-nav-key": string; onFocus: () => void } => ({
     "data-nav-key": key,
@@ -95,6 +105,25 @@ export function AppSidebar({ pathname }: { pathname: string }) {
             const isActive = current === g.id;
             const isOpen = openGroups.has(g.id) && !collapsed;
             const listId = `nav-${g.id}`;
+            const { main, more } = splitItems(g);
+            const moreOpen = openMore.has(g.id);
+            const row = (n: NavItem) => {
+              const isHere = isNavItemCurrent(n, pathname, search);
+              return (
+                <li key={n.to}>
+                  <Link
+                    to={n.to}
+                    title={n.desc}
+                    data-nav-row=""
+                    aria-current={isHere ? "page" : undefined}
+                    {...tab(`l:${n.to}`)}
+                    className={`-ml-px block border-l-2 px-3 py-1.5 text-sm transition-colors duration-fast ${isHere ? `${chamferClass("tl", "sm")} border-ink font-bold text-ink` : "border-transparent text-ink-muted hover:bg-hover/5 hover:text-ink"}`}
+                  >
+                    <span className="block truncate">{n.label}</span>
+                  </Link>
+                </li>
+              );
+            };
             return (
               <li key={g.id} data-flip className="relative border-b border-surface-border first:border-t">
                 <span aria-hidden className={`nav-num nav-num--rail ${collapsed ? "nav-num--center" : ""}`} data-lit={isActive || isOpen ? "true" : "false"}>{String(gi + 1).padStart(2, "0")}</span>
@@ -114,22 +143,26 @@ export function AppSidebar({ pathname }: { pathname: string }) {
                   {!collapsed && <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-base ease-out ${isOpen ? "rotate-180" : ""}`} aria-hidden />}
                 </button>
                 <ul id={listId} data-group-list hidden={!isOpen} className="mb-2 ml-[1.1rem] border-l border-surface-border">
-                  {g.items!.map((n) => (
-                    <li key={n.to}>
-                      <NavLink
-                        to={n.to}
-                        end
-                        title={n.desc}
+                  {main.map(row)}
+                  {more.length > 0 && (
+                    <li>
+                      <button
+                        type="button"
                         data-nav-row=""
-                        {...tab(`l:${n.to}`)}
-                        className={({ isActive: here }) =>
-                          `-ml-px block border-l-2 px-3 py-1.5 text-sm transition-colors duration-fast ${here ? `${chamferClass("tl", "sm")} border-ink font-bold text-ink` : "border-transparent text-ink-muted hover:bg-hover/5 hover:text-ink"}`
-                        }
+                        {...tab(`m:${g.id}`)}
+                        aria-expanded={moreOpen}
+                        aria-controls={`${listId}-more`}
+                        onClick={() => setOpenMore((s) => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; })}
+                        className="-ml-px flex w-full items-center gap-1.5 border-l-2 border-transparent px-3 py-1.5 text-left font-mono text-xs text-ink-faint transition-colors duration-fast hover:bg-hover/5 hover:text-ink"
                       >
-                        <span className="block truncate">{n.label}</span>
-                      </NavLink>
+                        <span className="flex-1">{moreOpen ? "Less" : `More (${more.length})`}</span>
+                        <ChevronDown className={`h-3 w-3 shrink-0 transition-transform duration-base ease-out ${moreOpen ? "rotate-180" : ""}`} aria-hidden />
+                      </button>
+                      <ul id={`${listId}-more`} hidden={!moreOpen} aria-label={`More in ${g.label}`}>
+                        {more.map(row)}
+                      </ul>
                     </li>
-                  ))}
+                  )}
                 </ul>
               </li>
             );

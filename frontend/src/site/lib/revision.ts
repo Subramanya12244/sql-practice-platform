@@ -368,6 +368,8 @@ function reasonOf(r: RevItem | undefined, manual: boolean, mistakes: number, leg
   if (last && !last.ok) return "missed last time";
   if (mistakes >= RULES.repeatMistakes) return "repeated mistake";
   if (manual && !r) return "marked for revision";
+  // Audit C-10: a Daily exercise missed in the lesson has a mistake and no schedule yet; nothing was marked.
+  if (!r && !legacy && mistakes > 0) return "missed in the lesson";
   if (r) return `stage ${stageOf(r) + 1} review`;
   return legacy ? "solved earlier, first review pending" : "marked for revision";
 }

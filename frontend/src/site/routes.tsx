@@ -3,81 +3,120 @@ import type { ReactElement } from "react";
 import type { PageData } from "./types";
 import { getJSON, loadIndex, loadQuestion, loadSchema, loadTopics } from "./lib/data";
 import { guideSlugs, loadAllGuides, loadCheatsheet, loadGuide, loadLesson, loadLessonSummaries, loadAllSets } from "./lib/content";
-import { HomePage } from "./pages/HomePage";
-import { QuestionsPage } from "./pages/QuestionsPage";
-import { TopicPage } from "./pages/TopicPage";
-import { QuestionPage } from "./pages/QuestionPage";
-import { ConceptsPage } from "./pages/ConceptsPage";
-import { GuidePage } from "./pages/GuidePage";
-import { FlashcardsPage } from "./pages/FlashcardsPage";
-import { CheatsheetPage } from "./pages/CheatsheetPage";
-import { PerformancePage } from "./pages/PerformancePage";
-import { MistakeNotebookPage } from "./pages/MistakeNotebookPage";
-import { EtlBuilderPage } from "./pages/EtlBuilderPage";
-import { DagSimulatorPage } from "./pages/DagSimulatorPage";
-import { SchemaDesignerPage } from "./pages/SchemaDesignerPage";
-import { DeScenariosPage, DqExercisesPage } from "./pages/GuidedLabPages";
-import { ProgressPage } from "./pages/ProgressPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { SchemaPage } from "./pages/SchemaPage";
-import { MockInterviewPage } from "./pages/MockInterviewPage";
-import { AssessmentPracticePage } from "./pages/AssessmentPracticePage";
-import { PlaygroundPage } from "./pages/PlaygroundPage";
-import { AccountPage, LoginPage, ResetPasswordPage, SignupPage } from "./pages/AuthPages";
-import { AdminPage } from "./pages/AdminPage";
-import { DashboardPage, LessonPage } from "./pages/LearnPages";
-import { LearnHubPage, LearnPathPage, LearnTopicPage } from "./pages/LearnHubPages";
 import { learnTopicIds, loadLearnHub, loadLearnTopic } from "./lib/learnLoad";
 import { LEARN_PATHS } from "./lib/learnPaths";
-import { ReviewPage } from "./pages/ReviewPage";
-import { NotePage, NotesIndexPage } from "./pages/NotesPages";
-import { PatternPage, PatternsIndexPage } from "./pages/PatternsPages";
-import { ShortcutDocPage, ShortcutsPage } from "./pages/ShortcutsPages";
-import { MindMapPage, MindMapsIndexPage } from "./pages/MindMapPages";
-import { QueryVisualizerPage } from "./pages/QueryVisualizerPage";
-import { WorkspacePage } from "./pages/WorkspacePage";
-import { ApiVisualPage, BusinessVisualPage, ChartsVisualPage, DataVisualPage, EtlVisualPage, ExcelVisualPage, GitVisualPage, GraphVisualPage, InterviewVisualPage, LinuxVisualPage, PythonVisualPage, StatsVisualPage, TreeVisualPage, VisualHubPage } from "./pages/VisualPages";
-import { SolutionComparisonPage } from "./pages/SolutionComparisonPage";
-import { ReadinessPage } from "./pages/ReadinessPage";
-import { TutorPage } from "./pages/TutorPage";
-import { HistoryPage } from "./pages/HistoryPage";
-import { StudyNotesPage } from "./pages/StudyNotesPage";
-import { CustomQuestionPage } from "./pages/CustomQuestionPage";
-import { AssessmentsPage } from "./pages/AssessmentsPage";
-import { DebugLabPage } from "./pages/DebugLabPage";
-import { DebugCenterPage } from "./pages/DebugCenterPage";
-import { PortfolioExportPage } from "./pages/PortfolioExportPage";
-import { PythonAssessmentPage } from "./pages/PythonAssessmentPage";
-import { DataGeneratorPage } from "./pages/DataGeneratorPage";
-import { DataEngineeringPage } from "./pages/DataEngineeringPage";
-import { SettingsPage } from "./pages/SettingsPage";
-import { MotionStudioRoute } from "./pages/MotionStudioRoute";
 import { LazyThemeStudioPage } from "./components/theme/LazyThemeStudio";
 import { loadVisualNotesPages, VisualNoteRoute, VisualNotesHubRoute } from "./components/vnotes/hub/LazyVisualNotes";
-import { PythonExercisePage, PythonPracticeIndexPage } from "./pages/PythonPracticePages";
 import { loadExercise, loadExerciseIndex } from "./lib/pyExercises";
-import { ProjectPage, ProjectsIndexPage } from "./pages/ProjectsPages";
-import { DataQualityPage } from "./pages/DataQualityPage";
-import { DataProfilerPage } from "./pages/DataProfilerPage";
 // Phase 6 datasets UI: lazy pages behind thin route elements (hook; see docs/roadmap/PHASE6_DATASETS_UI_NOTES.md).
 import { DatasetDetailRoute, DatasetsRoute, datasetDetailLoad, datasetDetailPaths, datasetsIndexLoad } from "./components/lab6/datasets/DatasetRoutes";
 // Phase 6 lab UI: case studies, debugging challenges, pipeline playground (hook; see docs/roadmap/PHASE6_LAB_UI_NOTES.md).
 import { LabCaseRoute, LabCasesRoute, LabDebugIndexRoute, LabDebugRoute, LabPipelineRoute, labCaseLoad, labCasePaths, labCasesLoad, labDebugIndexLoad, labDebugLoad, labDebugPaths, labPipelineLoad } from "./components/lab6/LabRoutes";
 import { loadAllProjects, loadProject, loadProjectIndex } from "./lib/projects";
-import { ScenarioPage, ScenariosPage } from "./pages/ScenarioPages";
 import { loadScenario, loadScenarioIndex } from "./lib/scenarios";
 import { NORTHWIND_INFO, type DatasetInfo } from "./lib/datasets";
 import {
   loadMap, loadMapIndex, loadNote, loadNoteIndex, loadPattern, loadPatternIndex, loadShortcutPage, loadShortcuts, mapsLinking,
 } from "./lib/learning";
-import { ChallengePage, LeaderboardPage, ProfilePage } from "./pages/CommunityPages";
-import { InterviewSetPage, InterviewSetsPage } from "./pages/InterviewSetPages";
-import { AchievementsPage } from "./pages/AchievementsPage";
-import { AnswerPracticePage, CareerPage, CompanyPrepPage, PlannerPage, PortfolioPage } from "./pages/CareerPages";
 import { COMPANY_TYPES } from "./lib/career";
-import { DailyLessonPage, DailyPage } from "./pages/DailyPages";
 import { CURRICULUM, dayHref, findDay, linksFor, loadDay, type PathId } from "./lib/daily";
 import { resolveLinks } from "./lib/dailyLinks";
+import { lazyRoute } from "./lib/lazyPage";
+
+// Route-level code splitting (audit F-01): every page below is its own chunk, preloaded by loadPage and before hydration.
+// See lib/lazyPage.tsx. A new page: add one line here and use it in the table as before.
+const HomePage = lazyRoute(() => import("./pages/HomePage"), (m) => m.HomePage);
+const QuestionsPage = lazyRoute(() => import("./pages/QuestionsPage"), (m) => m.QuestionsPage);
+const TopicPage = lazyRoute(() => import("./pages/TopicPage"), (m) => m.TopicPage);
+const QuestionPage = lazyRoute(() => import("./pages/QuestionPage"), (m) => m.QuestionPage);
+const ConceptsPage = lazyRoute(() => import("./pages/ConceptsPage"), (m) => m.ConceptsPage);
+const GuidePage = lazyRoute(() => import("./pages/GuidePage"), (m) => m.GuidePage);
+const FlashcardsPage = lazyRoute(() => import("./pages/FlashcardsPage"), (m) => m.FlashcardsPage);
+const CheatsheetPage = lazyRoute(() => import("./pages/CheatsheetPage"), (m) => m.CheatsheetPage);
+const PerformancePage = lazyRoute(() => import("./pages/PerformancePage"), (m) => m.PerformancePage);
+const MistakeNotebookPage = lazyRoute(() => import("./pages/MistakeNotebookPage"), (m) => m.MistakeNotebookPage);
+const EtlBuilderPage = lazyRoute(() => import("./pages/EtlBuilderPage"), (m) => m.EtlBuilderPage);
+const DagSimulatorPage = lazyRoute(() => import("./pages/DagSimulatorPage"), (m) => m.DagSimulatorPage);
+const SchemaDesignerPage = lazyRoute(() => import("./pages/SchemaDesignerPage"), (m) => m.SchemaDesignerPage);
+const DeScenariosPage = lazyRoute(() => import("./pages/GuidedLabPages"), (m) => m.DeScenariosPage);
+const DqExercisesPage = lazyRoute(() => import("./pages/GuidedLabPages"), (m) => m.DqExercisesPage);
+const ProgressPage = lazyRoute(() => import("./pages/ProgressPage"), (m) => m.ProgressPage);
+const SchemaPage = lazyRoute(() => import("./pages/SchemaPage"), (m) => m.SchemaPage);
+const MockInterviewPage = lazyRoute(() => import("./pages/MockInterviewPage"), (m) => m.MockInterviewPage);
+const AssessmentPracticePage = lazyRoute(() => import("./pages/AssessmentPracticePage"), (m) => m.AssessmentPracticePage);
+const PlaygroundPage = lazyRoute(() => import("./pages/PlaygroundPage"), (m) => m.PlaygroundPage);
+const AccountPage = lazyRoute(() => import("./pages/AuthPages"), (m) => m.AccountPage);
+const LoginPage = lazyRoute(() => import("./pages/AuthPages"), (m) => m.LoginPage);
+const ResetPasswordPage = lazyRoute(() => import("./pages/AuthPages"), (m) => m.ResetPasswordPage);
+const SignupPage = lazyRoute(() => import("./pages/AuthPages"), (m) => m.SignupPage);
+const AdminPage = lazyRoute(() => import("./pages/AdminPage"), (m) => m.AdminPage);
+const DashboardPage = lazyRoute(() => import("./pages/LearnPages"), (m) => m.DashboardPage);
+const LessonPage = lazyRoute(() => import("./pages/LearnPages"), (m) => m.LessonPage);
+const LearnHubPage = lazyRoute(() => import("./pages/LearnHubPages"), (m) => m.LearnHubPage);
+const LearnPathPage = lazyRoute(() => import("./pages/LearnHubPages"), (m) => m.LearnPathPage);
+const LearnTopicPage = lazyRoute(() => import("./pages/LearnHubPages"), (m) => m.LearnTopicPage);
+const ReviewPage = lazyRoute(() => import("./pages/ReviewPage"), (m) => m.ReviewPage);
+const NotePage = lazyRoute(() => import("./pages/NotesPages"), (m) => m.NotePage);
+const NotesIndexPage = lazyRoute(() => import("./pages/NotesPages"), (m) => m.NotesIndexPage);
+const PatternPage = lazyRoute(() => import("./pages/PatternsPages"), (m) => m.PatternPage);
+const PatternsIndexPage = lazyRoute(() => import("./pages/PatternsPages"), (m) => m.PatternsIndexPage);
+const ShortcutDocPage = lazyRoute(() => import("./pages/ShortcutsPages"), (m) => m.ShortcutDocPage);
+const ShortcutsPage = lazyRoute(() => import("./pages/ShortcutsPages"), (m) => m.ShortcutsPage);
+const MindMapPage = lazyRoute(() => import("./pages/MindMapPages"), (m) => m.MindMapPage);
+const MindMapsIndexPage = lazyRoute(() => import("./pages/MindMapPages"), (m) => m.MindMapsIndexPage);
+const QueryVisualizerPage = lazyRoute(() => import("./pages/QueryVisualizerPage"), (m) => m.QueryVisualizerPage);
+const WorkspacePage = lazyRoute(() => import("./pages/WorkspacePage"), (m) => m.WorkspacePage);
+const ApiVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.ApiVisualPage);
+const BusinessVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.BusinessVisualPage);
+const ChartsVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.ChartsVisualPage);
+const DataVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.DataVisualPage);
+const EtlVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.EtlVisualPage);
+const ExcelVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.ExcelVisualPage);
+const GitVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.GitVisualPage);
+const GraphVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.GraphVisualPage);
+const InterviewVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.InterviewVisualPage);
+const LinuxVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.LinuxVisualPage);
+const PythonVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.PythonVisualPage);
+const StatsVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.StatsVisualPage);
+const TreeVisualPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.TreeVisualPage);
+const VisualHubPage = lazyRoute(() => import("./pages/VisualPages"), (m) => m.VisualHubPage);
+const SolutionComparisonPage = lazyRoute(() => import("./pages/SolutionComparisonPage"), (m) => m.SolutionComparisonPage);
+const ReadinessPage = lazyRoute(() => import("./pages/ReadinessPage"), (m) => m.ReadinessPage);
+const TutorPage = lazyRoute(() => import("./pages/TutorPage"), (m) => m.TutorPage);
+const HistoryPage = lazyRoute(() => import("./pages/HistoryPage"), (m) => m.HistoryPage);
+const StudyNotesPage = lazyRoute(() => import("./pages/StudyNotesPage"), (m) => m.StudyNotesPage);
+const CustomQuestionPage = lazyRoute(() => import("./pages/CustomQuestionPage"), (m) => m.CustomQuestionPage);
+const AssessmentsPage = lazyRoute(() => import("./pages/AssessmentsPage"), (m) => m.AssessmentsPage);
+const DebugLabPage = lazyRoute(() => import("./pages/DebugLabPage"), (m) => m.DebugLabPage);
+const DebugCenterPage = lazyRoute(() => import("./pages/DebugCenterPage"), (m) => m.DebugCenterPage);
+const PortfolioExportPage = lazyRoute(() => import("./pages/PortfolioExportPage"), (m) => m.PortfolioExportPage);
+const PythonAssessmentPage = lazyRoute(() => import("./pages/PythonAssessmentPage"), (m) => m.PythonAssessmentPage);
+const DataGeneratorPage = lazyRoute(() => import("./pages/DataGeneratorPage"), (m) => m.DataGeneratorPage);
+const DataEngineeringPage = lazyRoute(() => import("./pages/DataEngineeringPage"), (m) => m.DataEngineeringPage);
+const SettingsPage = lazyRoute(() => import("./pages/SettingsPage"), (m) => m.SettingsPage);
+const MotionStudioRoute = lazyRoute(() => import("./pages/MotionStudioRoute"), (m) => m.MotionStudioRoute);
+const PythonExercisePage = lazyRoute(() => import("./pages/PythonPracticePages"), (m) => m.PythonExercisePage);
+const PythonPracticeIndexPage = lazyRoute(() => import("./pages/PythonPracticePages"), (m) => m.PythonPracticeIndexPage);
+const ProjectPage = lazyRoute(() => import("./pages/ProjectsPages"), (m) => m.ProjectPage);
+const ProjectsIndexPage = lazyRoute(() => import("./pages/ProjectsPages"), (m) => m.ProjectsIndexPage);
+const DataQualityPage = lazyRoute(() => import("./pages/DataQualityPage"), (m) => m.DataQualityPage);
+const DataProfilerPage = lazyRoute(() => import("./pages/DataProfilerPage"), (m) => m.DataProfilerPage);
+const ScenarioPage = lazyRoute(() => import("./pages/ScenarioPages"), (m) => m.ScenarioPage);
+const ScenariosPage = lazyRoute(() => import("./pages/ScenarioPages"), (m) => m.ScenariosPage);
+const ChallengePage = lazyRoute(() => import("./pages/CommunityPages"), (m) => m.ChallengePage);
+const LeaderboardPage = lazyRoute(() => import("./pages/CommunityPages"), (m) => m.LeaderboardPage);
+const ProfilePage = lazyRoute(() => import("./pages/CommunityPages"), (m) => m.ProfilePage);
+const InterviewSetPage = lazyRoute(() => import("./pages/InterviewSetPages"), (m) => m.InterviewSetPage);
+const InterviewSetsPage = lazyRoute(() => import("./pages/InterviewSetPages"), (m) => m.InterviewSetsPage);
+const AchievementsPage = lazyRoute(() => import("./pages/AchievementsPage"), (m) => m.AchievementsPage);
+const AnswerPracticePage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.AnswerPracticePage);
+const CareerPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.CareerPage);
+const CompanyPrepPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.CompanyPrepPage);
+const PlannerPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.PlannerPage);
+const PortfolioPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.PortfolioPage);
+const DailyLessonPage = lazyRoute(() => import("./pages/DailyPages"), (m) => m.DailyLessonPage);
+const DailyPage = lazyRoute(() => import("./pages/DailyPages"), (m) => m.DailyPage);
 
 export interface SiteRoute {
   path: string;
@@ -412,6 +451,8 @@ export const routes: SiteRoute[] = [
   { path: "/lab/debug", element: <LabDebugIndexRoute />, load: () => labDebugIndexLoad(base), paths: one("/lab/debug") },
   { path: "/lab/debug/:id", element: <LabDebugRoute />, load: ({ id }) => labDebugLoad(base, id), paths: labDebugPaths },
   { path: "/lab/pipeline", element: <LabPipelineRoute />, load: () => labPipelineLoad(base), paths: one("/lab/pipeline") },
+  // Agent B guest edit (D13): `/lab`, the Labs index built from the nav data. Lazy like every page; declared inline to stay one entry.
+  ((LabIndexPage) => ({ path: "/lab", element: <LabIndexPage />, load: base, paths: one("/lab") }))(lazyRoute(() => import("./pages/LabIndexPage"), (m) => m.LabIndexPage)),
   {
     path: "/projects-lab",
     element: <ProjectsIndexPage />,
@@ -427,7 +468,9 @@ export const routes: SiteRoute[] = [
     element: <ProjectPage />,
     load: async ({ slug }) => {
       const project = await loadProject(slug!);
-      return project ? { ...(await base()), project, notes: await loadNoteIndex() } : null;
+      // E-01 / D9 (guest edit, agent E): the page data carries no reference solutions, hidden tests or decision answers.
+      const { publicProject } = await import("./lib/projects");
+      return project ? { ...(await base()), project: publicProject(project), notes: await loadNoteIndex() } : null;
     },
     paths: async () => (await loadProjectIndex()).map((p) => `/projects-lab/${p.slug}`),
   },
@@ -505,10 +548,16 @@ export function matchRoute(pathname: string): { route: SiteRoute; params: Params
   return { route: notFoundRoute, params: {} };
 }
 
+/** Load the chunk of a lazy route element (lib/lazyPage.tsx); resolves at once for an eager element. */
+export function routePreload(route: SiteRoute): Promise<unknown> {
+  const pre = (route.element.type as { preload?: () => Promise<unknown> }).preload;
+  return pre ? pre() : Promise.resolve();
+}
+
 /** Load a page's data; a loader returning null means "not found". */
 export async function loadPage(pathname: string): Promise<{ data: PageData; notFound: boolean }> {
   const { route, params } = matchRoute(pathname);
-  const data = await route.load(params);
+  const [data] = await Promise.all([route.load(params), routePreload(route)]);
   if (data && route !== notFoundRoute) return { data, notFound: false };
   return { data: (await notFoundRoute.load({})) as PageData, notFound: true };
 }

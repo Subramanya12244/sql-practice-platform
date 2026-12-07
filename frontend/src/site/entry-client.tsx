@@ -3,7 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { SiteApp, type InitialPage } from "./SiteApp";
 import { Providers } from "./Providers";
-import { loadPage } from "./routes";
+import { loadPage, matchRoute, notFoundRoute, routePreload } from "./routes";
 import { loadIndex, loadTopics } from "./lib/data";
 import { installChunkRecovery } from "./lib/chunkRecovery";
 import { installMotionRootSync } from "./lib/motion-studio/rootSync";
@@ -34,11 +34,24 @@ function app(initial: InitialPage) {
 
 const pageData = document.getElementById("__PAGE__")?.textContent;
 const embedded: InitialPage | undefined = pageData ? JSON.parse(pageData) : undefined;
+/** Paths compare without a trailing slash (the host drops it, matchRoute ignores it). */
+const samePath = (a: string, b: string) => (a.length > 1 ? a.replace(/\/$/, "") : a) === (b.length > 1 ? b.replace(/\/$/, "") : b);
+
 if (embedded) {
   // Prerendered page. The shared index/topics are left out of the HTML to keep
   // it small; fetch them (browser-cached across pages) so hydration matches.
-  Promise.all([loadIndex(), loadTopics()]).then(([index, topics]) => {
-    hydrateRoot(root, app({ ...embedded, data: { ...embedded.data, index, topics } }));
+  // The page's own chunk (lib/lazyPage.tsx) is fetched in parallel, so the first render is the real page (F-01). A failed chunk
+  // request is not fatal: the page element then keeps the server HTML, and chunkRecovery reloads once.
+  const route = embedded.notFound ? notFoundRoute : matchRoute(embedded.path).route;
+  Promise.all([loadIndex(), loadTopics(), routePreload(route).catch(() => undefined)]).then(([index, topics]) => {
+    const initial = { ...embedded, data: { ...embedded.data, index, topics } };
+    if (samePath(embedded.path, window.location.pathname)) {
+      hydrateRoot(root, app(initial));
+    } else {
+      // The host answered an unknown URL with the prerendered 404 page (rendered for "/404"). The layout reads the real URL
+      // (sidebar, breadcrumbs, active nav), so hydrating would not match (React #418/#423, audit D-13): render it fresh instead.
+      createRoot(root).render(app({ ...initial, path: window.location.pathname, notFound: true }));
+    }
   });
 } else {
   // Dev server (no prerender): load data first, then render.

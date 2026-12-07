@@ -8,6 +8,7 @@ import { PipelineWorkbench } from "../components/lab6/pipeline/PipelineWorkbench
 import { STAGE_LABEL } from "../components/lab6/pipeline/StageList";
 import { useMounted } from "../components/lab6/shared/useMounted";
 import { STAGE_ORDER } from "../lib/lab/contract";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 /**
  * /lab/pipeline (a lazy chunk; see components/lab6/LabRoutes.tsx). The head and the scenario briefs prerender; the dataset, the messy
@@ -24,6 +25,7 @@ export function LabPipelinePage() {
           A messy export goes through five stages: {STAGE_ORDER.map((s) => STAGE_LABEL[s]).join(", ")}. Each one runs real code (PostgreSQL in PGlite, or Python in Pyodide) and passes only when its checks pass. A failed stage stops the run; the stages after it show what blocked them. The source tables come from the <Link to="/datasets" className={linkClass}>lab datasets</Link>.
         </p>
       </LabHead>
+      <RelatedPractice group="data-quality" current="/lab/pipeline" className="mb-6" />
       <ul className="rule-heavy" aria-label="Scenarios" data-testid="pipe-scenarios">
         {list.map((s) => (
           <li key={s.id} className="rule-row py-3">

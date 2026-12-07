@@ -4,9 +4,9 @@
  *   /visual-notes/:kind/:key  one note on paper, with section TOC, Player, download menu and related links
  * Data comes from the route loaders (registry); this module never lists or loads notes itself.
  */
-import { lazy, Suspense, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Download, Eye, Search, Star } from "lucide-react";
+import { ArrowRight, BookOpen, Download, Eye, Search, Star } from "lucide-react";
 import { usePage } from "../SiteApp";
 import type { PageData, QuestionSummary } from "../types";
 import { Seo, breadcrumbs, clip } from "../lib/seo";
@@ -18,7 +18,24 @@ import { PAPER_STYLES, useVnPrefs, writePrefs } from "../lib/vnotes/prefs";
 import { recordRecent, useDownloads, useRecent, type DownloadMap, type RecentNote } from "../lib/vnotes/recent";
 import { noteHref, parseNoteId, vnBookmark, type NoteId, type NoteKind, type NoteMeta, type NoteSubject, type PaperStyle, type RelatedLink, type VisualNote } from "../lib/vnotes/types";
 
+import { StudyMaterialsLinks } from "../components/vnotes/StudyMaterialsLinks";
+
 const NoteDownloadMenu = lazy(() => import("../components/vnotes/export"));
+const StudyBookDialog = lazy(() => import("../components/vnotes/export/StudyBook"));
+
+/** Hub multi-select for the study book (D-03). `null` when selection mode is off. */
+interface Selection { has: (id: string) => boolean; toggle: (id: string) => void; setMany: (ids: string[], on: boolean) => void }
+const SelectionCtx = createContext<Selection | null>(null);
+
+function SelectBox({ n, className = "" }: { n: NoteMeta; className?: string }) {
+  const sel = useContext(SelectionCtx);
+  if (!sel) return null;
+  return (
+    <label className={`flex shrink-0 cursor-pointer items-center p-1.5 ${className}`}>
+      <input type="checkbox" className="h-4 w-4" checked={sel.has(n.id)} onChange={() => sel.toggle(n.id)} aria-label={`Select ${n.title}`} data-testid="vn-select" />
+    </label>
+  );
+}
 
 /** Extra page data the Visual Notes routes add (kept here so types.ts stays untouched; F may move it there). */
 /** Page-data fields of the Visual Notes routes (declared on PageData in types.ts). */
@@ -72,8 +89,9 @@ function Marks({ fav, downloaded }: { fav: boolean; downloaded?: string }) {
 }
 function NoteRow({ n, fav, downloaded }: { n: NoteMeta; fav: boolean; downloaded?: string }) {
   return (
-    <li className="rule-b-row">
-      <Link to={n.href} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 py-2.5 hover:bg-hover/5">
+    <li className="rule-b-row flex items-center">
+      <SelectBox n={n} />
+      <Link to={n.href} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-1 py-2.5 hover:bg-hover/5">
         <span className="min-w-0 flex-1 basis-56 font-medium text-ink">{n.title}</span>
         <span className="flex flex-wrap items-center gap-1.5">
           <Chip>{SUBJECT_LABEL[n.subject]}</Chip>
@@ -87,8 +105,9 @@ function NoteRow({ n, fav, downloaded }: { n: NoteMeta; fav: boolean; downloaded
 }
 function NoteCard({ n, fav, downloaded }: { n: NoteMeta; fav: boolean; downloaded?: string }) {
   return (
-    <li>
-      <Link to={n.href} className="flex h-full flex-col gap-2 rounded-card border border-surface-border bg-surface-raised p-4 transition-[border-color] duration-base hover:border-ink/45">
+    <li className="flex items-start gap-1">
+      <SelectBox n={n} className="mt-3" />
+      <Link to={n.href} className="flex h-full min-w-0 flex-1 flex-col gap-2 rounded-card border border-surface-border bg-surface-raised p-4 transition-[border-color] duration-base hover:border-ink/45">
         <span className="flex items-start gap-2">
           <span className="min-w-0 flex-1 font-display text-lg font-semibold leading-snug text-ink">{n.title}</span>
           <Marks fav={fav} downloaded={downloaded} />
@@ -111,8 +130,15 @@ function TopicGroup({ topic, notes, open: forced, favs, downloads }: { topic: st
   const id = useId();
   useEffect(() => setOpen(forced), [forced]);
   const shown = notes.slice(0, limit);
+  const sel = useContext(SelectionCtx);
+  const allOn = !!sel && notes.every((n) => sel.has(n.id));
   return (
     <section className="border-b border-surface-border" aria-labelledby={`${id}-h`}>
+      {sel && (
+        <button type="button" onClick={() => sel.setMany(notes.map((n) => n.id), !allOn)} className="float-right mt-2.5 px-2 py-1 text-xs font-medium text-ink underline underline-offset-2">
+          {allOn ? "Unselect" : "Select"} all {notes.length}<span className="sr-only"> in {topic}</span>
+        </button>
+      )}
       <h4 id={`${id}-h`} className="m-0">
         <button type="button" aria-expanded={open} aria-controls={`${id}-list`} onClick={() => setOpen(!open)}
           className="flex w-full items-center justify-between gap-3 py-3 text-left font-semibold text-ink hover:bg-hover/5">
@@ -202,19 +228,32 @@ export function VisualNotesHubPage() {
   const favItems = favIds.map((id) => byId.get(id)).filter((n): n is NoteMeta => !!n).map((n) => ({ id: n.id, href: n.href, title: n.title, aside: SUBJECT_LABEL[n.subject] }));
   const downloadedCount = mounted ? notes.filter((n) => downloads[n.id]).length : 0;
 
+  // Study book selection (D-03): kept in memory for this visit; ids in catalogue order.
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const [book, setBook] = useState<"book" | "zip" | null>(null);
+  const selection = useMemo<Selection | null>(() => (selecting ? {
+    has: (id) => picked.has(id),
+    toggle: (id) => setPicked((p) => { const next = new Set(p); if (next.has(id)) next.delete(id); else next.add(id); return next; }),
+    setMany: (ids, on) => setPicked((p) => { const next = new Set(p); for (const id of ids) if (on) next.add(id); else next.delete(id); return next; }),
+  } : null), [selecting, picked]);
+  const pickedIds = useMemo(() => notes.filter((n) => picked.has(n.id)).map((n) => n.id as NoteId), [notes, picked]);
+
   return (
+    <SelectionCtx.Provider value={selection}>
     <Container>
       <Seo
-        title="Visual study notes: SQL, Python, Pandas and NumPy sketchnotes"
+        title="Visual Notes: SQL, Python, Pandas, NumPy and data engineering sketchnotes"
         description="Hand-drawn style study notes for every dataset, subject and practice problem: diagrams, annotated code, common mistakes and takeaways, animated section by section, downloadable as PDF."
         path="/visual-notes"
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Visual notes", path: "/visual-notes" }])]}
       />
       <PageHeader
         eyebrow="Visual notes"
-        title="Visual study notes"
+        title="Visual Notes"
         intro={`${notes.length} notebook pages built from the real datasets, questions and exercises: schemas, query flow, annotated solutions and mistakes, drawn section by section.`}
       />
+      <StudyMaterialsLinks current="/visual-notes" className="-mt-2 mb-6" />
 
       <div className="grid gap-6 md:grid-cols-2" data-testid="vn-shelves">
         <ShelfList title="Recently viewed" empty="Notes you open appear here." items={recentItems} />
@@ -237,9 +276,21 @@ export function VisualNotesHubPage() {
         <Select label="Difficulty" value={f.difficulty} all="Any difficulty" onChange={(v) => set({ difficulty: v })} options={DIFFICULTIES.map((d) => ({ value: d, label: d }))} />
         <Button variant="secondary" size="md" className="col-span-2 md:col-span-1" disabled={!active} onClick={() => setF(EMPTY_FILTERS)}>Clear</Button>
       </form>
-      <p className="mt-3 text-sm text-ink-muted" aria-live="polite" data-testid="vn-result-count">
-        {active ? `${shown.length} of ${notes.length} notes match.` : `${notes.length} notes.`}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <p className="mr-auto text-sm text-ink-muted" aria-live="polite" data-testid="vn-result-count">
+          {active ? `${shown.length} of ${notes.length} notes match.` : `${notes.length} notes.`}
+        </p>
+        {mounted && (
+          <Button variant="secondary" size="sm" aria-pressed={selecting} onClick={() => setSelecting(!selecting)} data-testid="vn-select-mode">
+            <BookOpen className="h-4 w-4" aria-hidden />{selecting ? "Done selecting" : "Select notes for a study book"}
+          </Button>
+        )}
+        {selecting && (
+          <Button variant="ghost" size="sm" onClick={() => selection?.setMany(shown.map((n) => n.id), true)} data-testid="vn-select-shown">
+            Select all {shown.length} shown
+          </Button>
+        )}
+      </div>
 
       {!notes.length && <div className="mt-8"><EmptyState title="No visual notes yet">Notes appear here as soon as they are built.</EmptyState></div>}
       {notes.length > 0 && !shown.length && (
@@ -249,7 +300,7 @@ export function VisualNotesHubPage() {
       {datasetNotes.length > 0 && (
         <section className="mt-10" aria-labelledby="vn-datasets">
           <h2 id="vn-datasets" className="font-display text-2xl font-bold text-ink">Dataset notes <span className="font-mono text-sm font-normal text-ink-faint">({datasetNotes.length})</span></h2>
-          <p className="mt-1 text-sm text-ink-muted">Every table, key and relationship of a practice dataset, with real sample rows and example queries.</p>
+          <p className="mt-1 text-sm text-ink-muted">Every table, key and relationship, with real sample rows and example queries. Practice databases are the ones the SQL Playground loads; lab datasets (marked "lab dataset") are the ones Labs and the capstones use.</p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{datasetNotes.map((n) => <NoteCard key={n.id} n={n} fav={favs.has(n.id)} downloaded={mounted ? downloads[n.id] : undefined} />)}</ul>
         </section>
       )}
@@ -269,7 +320,21 @@ export function VisualNotesHubPage() {
           </div>
         </section>
       )}
+      {selecting && (
+        <div className="sticky bottom-0 z-30 -mx-4 mt-6 flex flex-wrap items-center gap-2 border-t border-surface-border bg-surface/95 px-4 py-3 backdrop-blur" role="region" aria-label="Study book selection" data-testid="vn-select-bar">
+          <span className="mr-auto text-sm text-ink" aria-live="polite">{pickedIds.length} note{pickedIds.length === 1 ? "" : "s"} selected</span>
+          <Button size="sm" disabled={!pickedIds.length} onClick={() => setBook("book")} data-testid="vn-build-book">Build study book (PDF)</Button>
+          <Button variant="secondary" size="sm" disabled={!pickedIds.length} onClick={() => setBook("zip")} data-testid="vn-build-zip">ZIP of PDFs</Button>
+          <Button variant="ghost" size="sm" disabled={!pickedIds.length} onClick={() => setPicked(new Set())}>Clear</Button>
+        </div>
+      )}
+      {book && pickedIds.length > 0 && (
+        <Suspense fallback={null}>
+          <StudyBookDialog ids={pickedIds} title={`My study book (${pickedIds.length} notes)`} subtitle="Study book" initialFormat={book} onClose={() => setBook(null)} />
+        </Suspense>
+      )}
     </Container>
+    </SelectionCtx.Provider>
   );
 }
 

@@ -160,6 +160,8 @@ describe("pre-paint snippet agrees with the TypeScript", () => {
     { name: "expressive on a 2-core device", stored: JSON.stringify(prefsForProfile("expressive")), cores: 2 },
     { name: "corrupt JSON with legacy reduce", stored: "{bad", legacy: "reduce" },
     { name: "future version", stored: JSON.stringify({ ...prefsForProfile("expressive"), version: 9 }) },
+    { name: "saved before the ambient effect existed (expressive, 5 keys)", stored: JSON.stringify({ version: 1, profile: "expressive", speed: "fast", effects: { scrollReveal: true, hover: true, pageTransitions: true, scrollStory: true, countUp: true }, customised: false }) },
+    { name: "saved before the ambient effect existed (custom balanced, 5 keys)", stored: JSON.stringify({ version: 1, profile: "balanced", speed: "slow", effects: { scrollReveal: false, hover: true, pageTransitions: true, scrollStory: true, countUp: false }, customised: true }) },
     { name: "missing effect key", stored: JSON.stringify({ version: 1, profile: "expressive", speed: "normal", effects: { scrollReveal: true } }) },
     { name: "prototype key as profile", stored: JSON.stringify({ ...prefsForProfile("balanced"), profile: "constructor" }) },
   ];

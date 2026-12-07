@@ -5,9 +5,10 @@ import { usePage } from "../SiteApp";
 import { Card, Container, EmptyState, PageHeader, Tabs } from "../components/ui";
 import { Markdown } from "../components/Markdown";
 import { Seo } from "../lib/seo";
-import { useProgress } from "../lib/progress";
-import { savedSolutions, sqlRevision, submissionHistory, type HistoryItem } from "../lib/extras";
-import { overview, readStats } from "../lib/pyPractice";
+import { today, useProgress } from "../lib/progress";
+import { savedSolutions, submissionHistory, type HistoryItem } from "../lib/extras";
+import { revisionList, type RevisionRow } from "../lib/revisionList";
+import { retryHref } from "../lib/mistakes";
 
 type Tab = "history" | "revise" | "saved";
 type PyRun = { at: string; kind: "run" | "check"; ok: boolean; message: string; code?: string };
@@ -32,17 +33,17 @@ export function HistoryPage() {
   const [kind, setKind] = useState<"" | "sql" | "python">("");
   const [result, setResult] = useState<"" | "passed" | "failed">("");
   const [items, setItems] = useState<HistoryItem[] | null>(null);
-  const [pyRevise, setPyRevise] = useState<ReturnType<typeof overview>["revise"]>([]);
+  // The one revision schedule (lib/revision.ts, via lib/revisionList.ts): the same items as /review (audit C-03).
+  const [revise, setRevise] = useState<RevisionRow[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const exercises = data.exercises ?? [];
 
   useEffect(() => {
     setItems(submissionHistory(data.index, progress, exercises, readPyHistories()));
-    setPyRevise(overview(exercises, progress.lessons, readStats()).revise);
+    setRevise(revisionList({ progress, index: data.index, exercises }, today()));
   }, [data.index, data.exercises, progress]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = (items ?? []).filter((h) => (!kind || h.kind === kind) && (!result || (result === "passed") === h.ok));
-  const revise = sqlRevision(data.index, progress);
   const saved = savedSolutions(items ?? []);
 
   return (
@@ -51,7 +52,7 @@ export function HistoryPage() {
       <PageHeader eyebrow="You" title="History and revision" intro="Every check you ran, the problems worth another try, and the last passing version of your own solutions. Stored in this browser; solved status also syncs to your account." />
       <Tabs label="History view" value={tab} onChange={setTab} tabs={[
         { id: "history", label: `Submissions${items ? ` (${items.length})` : ""}` },
-        { id: "revise", label: `To revise (${revise.length + pyRevise.length})` },
+        { id: "revise", label: `To revise${revise ? ` (${revise.filter((r) => r.dueNow).length} due)` : ""}` },
         { id: "saved", label: `Saved solutions${items ? ` (${saved.length})` : ""}` },
       ]} />
 
@@ -83,28 +84,33 @@ export function HistoryPage() {
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-xs text-ink-faint">SQL shows the latest state of each question you practised; Python shows every check.</p>
+            <p className="mt-2 text-xs text-ink-faint">Every graded SQL submit and Python check from the last 120 days. Older SQL practice shows one line with its latest state.</p>
           </>
         )}
 
         {tab === "revise" && (
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card pad="md" as="section" aria-label="SQL to revise">
-              <h2 className="text-sm font-semibold text-ink">SQL</h2>
-              {revise.length ? (
-                <ul className="mt-2 space-y-1.5 text-sm">
-                  {revise.map((r) => <li key={r.q.number} className="flex justify-between gap-2"><Link to={`/questions/${r.q.slug}`} className="truncate text-ink hover:text-ink">Q{r.q.number} {r.q.title}</Link><span className="shrink-0 text-xs text-ink-muted">{r.reason}</span></li>)}
-                </ul>
-              ) : <p className="mt-2 text-sm text-ink-muted">Nothing to revise. Solved questions also come back in the <Link to="/review" className="text-ink hover:underline">review queue</Link>.</p>}
-            </Card>
-            <Card pad="md" as="section" aria-label="Python to revise">
-              <h2 className="text-sm font-semibold text-ink">Python</h2>
-              {pyRevise.length ? (
-                <ul className="mt-2 space-y-1.5 text-sm">
-                  {pyRevise.map((e) => <li key={e.slug} className="flex justify-between gap-2"><Link to={`/practice/python/${e.slug}`} className="truncate text-ink hover:text-ink">{e.code} {e.title}</Link><span className="shrink-0 text-xs text-ink-muted">{progress.lessons?.[`py:${e.slug}`] ? "solved after several failed checks" : "not solved yet"}</span></li>)}
-                </ul>
-              ) : <p className="mt-2 text-sm text-ink-muted">Nothing to revise.</p>}
-            </Card>
+          <div className="space-y-4">
+            <p className="text-sm text-ink-muted">From your revision schedule, the same list as the <Link to="/review" className="text-ink underline underline-offset-2">review queue</Link>: problems you missed, solved with help, or solved a while ago come back at growing gaps.</p>
+            {(["Due now", "Coming up"] as const).map((label) => {
+              const rows = (revise ?? []).filter((r) => r.dueNow === (label === "Due now"));
+              return (
+                <Card key={label} pad="md" as="section" aria-label={label}>
+                  <h2 className="text-sm font-semibold text-ink">{label}</h2>
+                  {rows.length ? (
+                    <ul className="mt-2 space-y-1.5 text-sm">
+                      {rows.slice(0, 50).map((r) => (
+                        <li key={r.ref} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                          <Link to={r.path} className="min-w-0 truncate text-ink hover:underline">{r.title}</Link>
+                          <span className="shrink-0 text-xs text-ink-muted">
+                            {r.topicLabel} · {r.reason}{r.dueNow ? "" : ` · ${r.due}`} · <Link to={retryHref(r.ref)} className="text-ink underline underline-offset-2">Revise</Link>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="mt-2 text-sm text-ink-muted">{label === "Due now" ? "Nothing is due today." : "Nothing scheduled yet. Problems join the schedule when you submit or check them."}</p>}
+                </Card>
+              );
+            })}
           </div>
         )}
 

@@ -22,7 +22,7 @@ const EX = {
 vi.mock("../site/SiteApp", () => ({ usePage: () => ({ data: { exercise: EX, exercises: [EX], notes: [] }, params: {} }) }));
 import { PythonExercisePage } from "../site/pages/PythonPracticePages";
 import { PythonWorkspace } from "../site/components/PythonWorkspace";
-import { getProgress } from "../site/lib/progress";
+import { getProgress, resetProgress } from "../site/lib/progress";
 import { openSession } from "../site/lib/solveSessions";
 import { runPythonTask } from "../site/lib/tasks";
 import { ExerciseWorkspace } from "../site/workspace/ExerciseWorkspace";
@@ -38,7 +38,8 @@ const ok = (): PyResult => ({ ok: true, stdout: "", ms: 4 });
 const ref = `py:${EX.slug}`;
 const stored = (k: string) => localStorage.getItem(k);
 
-beforeEach(() => { calls.length = 0; localStorage.clear(); next = ok; });
+// resetProgress: the record keeps Python counters in memory too (F-03), so clearing localStorage alone leaked them into the next test.
+beforeEach(() => { calls.length = 0; localStorage.clear(); resetProgress(); next = ok; });
 afterEach(cleanup);
 
 describe("PY-010: a start failure is not an attempt (practice page)", () => {
@@ -87,10 +88,9 @@ describe("PY-010: a start failure is not an attempt (practice page)", () => {
     await waitFor(() => expect(calls.length).toBeGreaterThan(before));
     await screen.findByText(/All Tests Passed/);
     expect(screen.queryByRole("alert")).toBeNull();
-    // (The page records a pass twice, through onSolved and onCheckResult: existing behaviour, not part of this change.)
+    // One check, one attempt: the pass is recorded once, in onCheckResult (audit C-01; before, onSolved recorded it a second time).
     const st = JSON.parse(stored("sqlp.py.stats")!)[EX.slug];
-    expect(st.attempts).toBeGreaterThan(0);
-    expect(st.passes).toBe(st.attempts);
+    expect(st).toMatchObject({ attempts: 1, passes: 1 });
   });
 
   it("a genuine failed check (the learner's code is wrong) is still recorded as before", async () => {

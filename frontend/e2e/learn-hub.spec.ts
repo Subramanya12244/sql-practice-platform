@@ -217,7 +217,8 @@ test("the dashboard moved to /dashboard, whole", async ({ page }) => {
 test("navigation: Learning hub is in the Learn group and the Dashboard stays under Home", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop sidebar");
   await page.goto("/learn");
-  await expect(page.getByRole("link", { name: "Learning hub", exact: true }).first()).toHaveAttribute("aria-current", "page");
+  // D13 (stage 2): the /learn entry is labelled "Learning paths" in the regrouped navigation.
+  await expect(page.getByRole("link", { name: "Learning paths", exact: true }).first()).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Home", exact: true }).first().click();
   await expect(page.getByRole("link", { name: "Dashboard", exact: true }).first()).toHaveAttribute("href", "/dashboard");
 });

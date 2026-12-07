@@ -9,7 +9,7 @@ import { PracticeNext } from "./ReviewPage";
 import { Seo } from "../lib/seo";
 import { exportProgress, streak, today as todayKey, useProgress } from "../lib/progress";
 import { ImportProgress, ResetProgress } from "../components/ProgressDataControls";
-import { personalReportHtml, sqlRevision } from "../lib/extras";
+import { personalReportHtml } from "../lib/extras";
 import { useLearnerModel } from "../lib/learning/index";
 import { STATE_LABEL } from "../lib/dashboardModel";
 import type { DomainBlock } from "../lib/learnerView";
@@ -61,7 +61,8 @@ export function ProgressPage() {
       python: { solved: o.solved, total: o.total, accuracy: accuracy({ attempts: Object.values(pyStats).reduce((x, y) => x + y.attempts, 0), passes: Object.values(pyStats).reduce((x, y) => x + y.passes, 0) }) },
       activeTime: { today: formatMinutes(t.todayMin), week: formatMinutes(t.weekMin), total: formatMinutes(t.totalMin) },
       streak: days, sqlTopics: reportRows(blocks, ["sql"]), pyTopics: reportRows(blocks, ["python", "pandas", "numpy"]),
-      revise: [...sqlRevision(data.index, progress, 10).map((r) => ({ title: `Q${r.q.number} ${r.q.title}`, reason: r.reason })), ...o.revise.map((e) => ({ title: `${e.code} ${e.title}`, reason: "Python: failed checks" }))],
+      // The one revision schedule (audit C-03, guest edit by C): the same items as /review, due first.
+      revise: (await import("../lib/revisionList")).revisionList({ progress, index: data.index, exercises }, today, 20).map((r) => ({ title: r.title, reason: r.dueNow ? r.reason : `${r.reason}, due ${r.due}` })),
       mocks: [...(progress.mocks ?? [])].reverse().slice(0, 10).map((m) => ({ date: m.date.slice(0, 10), solved: m.solved, total: m.total })),
     });
     const a = document.createElement("a");

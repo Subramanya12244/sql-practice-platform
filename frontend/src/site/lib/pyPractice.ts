@@ -7,7 +7,8 @@
  * `python_submitted` learning event, so the server keeps the full attempt history.
  */
 import { getExerciseStage, PY_STAGES, type PyExerciseMeta } from "./pyExercises";
-import { isWriteBlocked, schedulePython, sessionFactsFor } from "./progress";
+import { getProgress, isWriteBlocked, recordPyStat, schedulePython, sessionFactsFor, subscribeProgress } from "./progress";
+import { mergePyStats, type PyStat } from "./pyStats";
 import { appendEvent } from "./learning/events";
 
 export const PY_CATEGORIES = [
@@ -28,12 +29,21 @@ export const PY_SKILLS: Record<string, string> = {
 export const categoryLabel = (slug: string) => PY_CATEGORIES.find((c) => c.slug === slug)?.label ?? slug;
 export const pyKey = (slug: string) => `py:${slug}`;
 
-export interface PyStat { attempts: number; passes: number; firstSolvedAt?: string; lastAt: string; lastOk: boolean }
+export type { PyStat } from "./pyStats";
 const STATS = "sqlp.py.stats";
 const BUS = new Set<() => void>();
 
-export function readStats(): Record<string, PyStat> {
+/** This browser's counters (`sqlp.py.stats`). */
+function readLocalStats(): Record<string, PyStat> {
   try { return JSON.parse(localStorage.getItem(STATS) ?? "{}"); } catch { return {}; }
+}
+
+/**
+ * Counters per problem: this browser's copy merged with the synced record's (F-03), so a problem solved on another device shows as
+ * solved here once the account has synced.
+ */
+export function readStats(): Record<string, PyStat> {
+  return mergePyStats(readLocalStats(), getProgress().pyStats) ?? {};
 }
 /**
  * `code` (the submitted source) lets the event log tell a double click (same code, same verdict, inside 2 s: one attempt)
@@ -54,10 +64,20 @@ export function recordPyAttempt(slug: string, ok: boolean, at = new Date().toISO
   // Revision schedule: failed checks since the last pass decide whether a pass was "slow".
   schedulePython(slug, ok, s.lastOk ? 0 : s.attempts - s.passes);
   all[slug] = { attempts: s.attempts + 1, passes: s.passes + (ok ? 1 : 0), firstSolvedAt: s.firstSolvedAt ?? (ok ? at : undefined), lastAt: at, lastOk: ok };
-  try { localStorage.setItem(STATS, JSON.stringify(all)); } catch { /* storage full or blocked */ }
+  if (all[slug].firstSolvedAt === undefined) delete all[slug].firstSolvedAt;
+  const local = readLocalStats();
+  local[slug] = all[slug];
+  try { localStorage.setItem(STATS, JSON.stringify(local)); } catch { /* storage full or blocked */ }
+  // The synced copy (F-03): the account gets it with the next state write.
+  if (!isWriteBlocked()) recordPyStat(slug, all[slug]);
   BUS.forEach((f) => f());
 }
-export function subscribeStats(f: () => void) { BUS.add(f); return () => { BUS.delete(f); }; }
+/** Also fires when the account merges counters from another device into the record. */
+export function subscribeStats(f: () => void) {
+  BUS.add(f);
+  const off = subscribeProgress(f);
+  return () => { BUS.delete(f); off(); };
+}
 
 export type PyStatus = "solved" | "attempted" | "new";
 export const statusOf = (slug: string, done: Record<string, string> | undefined, stats: Record<string, PyStat>): PyStatus =>

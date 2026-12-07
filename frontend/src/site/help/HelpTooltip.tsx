@@ -74,7 +74,7 @@ export function HelpTooltip({ id, label, className = "" }: { id: string; label: 
         onMouseLeave={() => { if (!pinned) setOpen(false); }}
         onFocus={() => setOpen(true)}
         onBlur={(e) => { if (!pinned && !pop.current?.contains(e.relatedTarget as Node)) setOpen(false); }}
-        className="inline-flex h-5 w-5 items-center justify-center rounded text-ink-faint transition-colors duration-fast hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
+        className="inline-flex h-6 w-6 items-center justify-center rounded text-ink-faint transition-colors duration-fast hover:text-ink focus-visible:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
       >
         <CircleHelp className="h-4 w-4" aria-hidden />
       </button>

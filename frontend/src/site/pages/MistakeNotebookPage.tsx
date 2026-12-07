@@ -9,7 +9,7 @@ import { setMistakeUnderstood, useProgress } from "../lib/progress";
 import { readStats, type PyStat } from "../lib/pyPractice";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { isLabRef } from "../lib/lab/refs";
-import { buildNotebook, filterNotebook, improvement, isRepeated, recurring, retryHref, reviewTopicOf, topicReviewHref, type MistakeKind, type MistakeStatus, type NotebookLabItem, type NotebookRow, visualNoteHref } from "../lib/mistakes";
+import { buildNotebook, filterNotebook, improvement, isRepeated, isRunOnly, recurring, retryHref, reviewTopicOf, topicReviewHref, type MistakeKind, type MistakeStatus, type NotebookLabItem, type NotebookRow, visualNoteHref } from "../lib/mistakes";
 
 const STATUS: Record<MistakeStatus, { label: string; tone: "warn" | "success" | "neutral" }> = {
   open: { label: "Still open", tone: "warn" }, solved: { label: "Solved since", tone: "success" }, understood: { label: "Understood", tone: "neutral" },
@@ -71,9 +71,11 @@ export function MistakeNotebookPage() {
     for (const r of filterNotebook(all ?? [], { kind })) m.set(r.topic, r.topicLabel);
     return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [all, kind]);
+  // Audit C-07: rows with run errors only are exploring, not missed challenges. They are listed apart, below the groups.
+  const runOnly = useMemo(() => rows.filter(isRunOnly), [rows]);
   const groups = useMemo(() => {
     const m = new Map<string, NotebookRow[]>();
-    for (const r of rows) m.set(`${r.kind === "sql" ? "SQL" : "Python"} · ${r.topicLabel}`, [...(m.get(`${r.kind === "sql" ? "SQL" : "Python"} · ${r.topicLabel}`) ?? []), r]);
+    for (const r of rows.filter((x) => !isRunOnly(x))) m.set(`${r.kind === "sql" ? "SQL" : "Python"} · ${r.topicLabel}`, [...(m.get(`${r.kind === "sql" ? "SQL" : "Python"} · ${r.topicLabel}`) ?? []), r]);
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
   }, [rows]);
   const rec = useMemo(() => recurring(all ?? []), [all]);
@@ -96,7 +98,7 @@ export function MistakeNotebookPage() {
           <div data-help="mistakes-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard label="Challenges missed" value={imp.missed} />
             <StatCard label="Fixed since" value={imp.fixed} hint={imp.missed ? `${Math.round((imp.fixed / imp.missed) * 100)}% of missed` : undefined} />
-            <StatCard label="Still open" value={all.filter((r) => r.status === "open").length} />
+            <StatCard label="Still open" value={all.filter((r) => r.status === "open" && !isRunOnly(r)).length} />
             <StatCard label="Recurring kinds" value={rec.length} hint="same mistake on 2+ challenges" />
           </div>
 
@@ -130,6 +132,14 @@ export function MistakeNotebookPage() {
               <ul className="mt-2 space-y-2">{list.map((r) => <Row key={r.ref} r={r} due={progress.revision?.[r.ref]?.due} />)}</ul>
             </section>
           ))}
+
+          {runOnly.length > 0 && (
+            <section aria-label="Run errors while exploring">
+              <h2 className="text-sm font-semibold text-ink">Run errors while exploring <span className="font-normal text-ink-faint">({runOnly.length})</span></h2>
+              <p className="mt-1 text-xs text-ink-muted">A Run that raised an error, with no failed submit or check. Not counted as a missed challenge.</p>
+              <ul className="mt-2 space-y-2">{runOnly.map((r) => <Row key={r.ref} r={r} due={progress.revision?.[r.ref]?.due} />)}</ul>
+            </section>
+          )}
 
           <section data-help="mistakes-improvement" aria-label="Improvement by topic">
             <SectionHeader title="Improvement" description="How many missed challenges in each topic are solved now." />

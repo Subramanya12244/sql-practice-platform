@@ -112,7 +112,11 @@ test("the navigation reaches Datasets, SQL case studies, Debugging challenges an
       nav = page.locator("#mobile-nav");
     }
     const link = nav.getByRole("link", { name, exact: true });
-    if (!(await link.isVisible())) await nav.getByRole("button", { name: "Labs" }).click();
+    // Open the Labs group only if it is closed. Reading aria-expanded (not isVisible) avoids a race with the drawer's opening
+    // animation, where an instant visibility check said "hidden" and the click then closed the already open group (stage 3 QA).
+    const labs = nav.getByRole("button", { name: "Labs", exact: true });
+    await expect(labs).toBeVisible();
+    if ((await labs.getAttribute("aria-expanded")) !== "true") await labs.click();
     await expect(link).toHaveAttribute("href", href);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));

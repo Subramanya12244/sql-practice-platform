@@ -33,7 +33,8 @@ test("library: 18 projects, the task totals, and every card has an icon, level, 
   await expect(page.getByRole("heading", { level: 1, name: "Projects lab" })).toBeVisible();
   const cards = page.locator("[data-project]");
   await expect(cards).toHaveCount(18);
-  await expect(page.getByText(/134 tasks · 127 auto-checked/)).toBeVisible();
+  // E-06 (stage 2): design decisions are no longer counted as auto-checked. 127 graded = 103 auto-checked + 24 decisions; 7 manual.
+  await expect(page.getByText(/134 tasks · 103 auto-checked · 24 design decisions/)).toBeVisible();
   for (const card of await cards.all()) {
     await expect(card.locator("svg").first()).toBeVisible();
     await expect(card.getByRole("list", { name: "Technologies" })).toBeVisible();
@@ -200,7 +201,8 @@ test("project page: a real check runs against PostgreSQL: the starter does not p
   await expect(panel.getByRole("status")).toContainText("Check passed", { timeout: 120_000 });
   const roadmapFirst = page.getByRole("list", { name: "Task roadmap" }).getByRole("listitem").first();
   await expect(roadmapFirst.getByLabel("Passed")).toBeVisible();
-  const autos = all.filter((t) => t.type !== "checklist").length;
+  // E-06 (stage 2): design decisions are counted apart, so "automated checks" are the SQL and Python tasks only.
+  const autos = all.filter((t) => t.type === "sql" || t.type === "python").length;
   await expect(page.locator("[data-help='project-progress']").getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
   await expect(page.getByText(new RegExp(`1/${autos}`)).first()).toBeVisible();
   await expect(panel.getByRole("link", { name: /Next task:/ })).toBeVisible();

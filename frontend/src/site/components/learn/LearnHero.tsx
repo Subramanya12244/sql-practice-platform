@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button, ButtonLink, Skeleton } from "../ui";
 import { HeatBar, Rule, SchemaEyebrow } from "../ledger";
-import { CURRICULUM, isAuthored } from "../../lib/daily";
+import { CONTENT_COUNTS } from "../../lib/contentRegistry";
 import { dailyResume } from "../../lib/dailyResume";
 import { continueTarget, recommend } from "../../lib/learnPaths";
 import type { LearnHubData } from "../../lib/learnLoad";
@@ -11,7 +11,8 @@ import type { DailyView } from "../../lib/useDaily";
 import { ago } from "./shared";
 import "./learn.css";
 
-const LESSONS = CURRICULUM.days.filter((d) => isAuthored(d.id)).length;
+// Audit A-01/A-11 (decision D1): one source for the Daily figures, and both explained (180-day plan, 270 lessons in all).
+const { dailyLessons: LESSONS, dailyPlanDays, dailyCoreDays } = CONTENT_COUNTS;
 
 /** Where the learner left off, and why each suggestion is there. Real activity only: a new learner sees a start prompt. */
 function ContinueBlock({ hub, view, mounted }: { hub: LearnHubData; view: DailyView; mounted: boolean }) {
@@ -94,7 +95,7 @@ export function LearnHero({ hub, view, mounted, onSearch }: { hub: LearnHubData;
         <SchemaEyebrow>Learn</SchemaEyebrow>
         <h1 id="learn-title" className="ln-title mt-5">Learn data skills, in the right order</h1>
         <p className="mt-6 max-w-xl text-lead text-ink-muted">
-          Four paths, a topic library and a {LESSONS}-lesson plan, all tracking the same progress. Pick a path, or look up a single topic.
+          Four paths, a topic library and the {dailyPlanDays}-day Daily Learning plan ({dailyCoreDays} common days, then an Analyst or Engineer path: {LESSONS} lessons in all), all tracking the same progress. Pick a path, or look up a single topic.
         </p>
         <form role="search" onSubmit={submit} className="mt-8 flex max-w-xl gap-2" data-help="hub-search">
           <label className="relative min-w-0 flex-1">

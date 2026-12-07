@@ -1,0 +1,528 @@
+{
+ "meta": [
+  {
+   "id": "dataset:lab-customer",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "Customer analytics (lab dataset)",
+   "summary": "Two years of customers for a subscription software product: segments, plans, subscriptions, product activity and support tickets.",
+   "href": "/visual-notes/dataset/lab-customer",
+   "topic": "Datasets",
+   "datasetId": "lab-customer",
+   "tags": [
+    "lab",
+    "customer",
+    "segments",
+    "plans",
+    "customers",
+    "subscriptions",
+    "activity_events",
+    "support_tickets"
+   ],
+   "sectionCount": 18,
+   "status": "complete"
+  },
+  {
+   "id": "dataset:lab-ecommerce",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "E-commerce funnel and payments (lab dataset)",
+   "summary": "Six months of a consumer web shop: users, website sessions with their furthest funnel step, carts, orders, payment attempts and returns.",
+   "href": "/visual-notes/dataset/lab-ecommerce",
+   "topic": "Datasets",
+   "datasetId": "lab-ecommerce",
+   "tags": [
+    "lab",
+    "ecommerce",
+    "users",
+    "sessions",
+    "carts",
+    "orders",
+    "payments",
+    "returns"
+   ],
+   "sectionCount": 18,
+   "status": "complete"
+  },
+  {
+   "id": "dataset:lab-finance",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "Finance and reconciliation (lab dataset)",
+   "summary": "A year of double-entry bookkeeping for a small software and consulting studio: chart of accounts, cost centres, journal entries and lines, the bank feed and monthly budgets.",
+   "href": "/visual-notes/dataset/lab-finance",
+   "topic": "Datasets",
+   "datasetId": "lab-finance",
+   "tags": [
+    "lab",
+    "finance",
+    "cost_centres",
+    "accounts",
+    "journal_entries",
+    "journal_lines",
+    "bank_transactions",
+    "budgets"
+   ],
+   "sectionCount": 21,
+   "status": "complete"
+  },
+  {
+   "id": "dataset:lab-hr",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "HR analytics (lab dataset)",
+   "summary": "Nine years of workforce records for a growing software company: departments, employees, salary history and performance reviews.",
+   "href": "/visual-notes/dataset/lab-hr",
+   "topic": "Datasets",
+   "datasetId": "lab-hr",
+   "tags": [
+    "lab",
+    "hr",
+    "departments",
+    "employees",
+    "salary_history",
+    "performance_reviews"
+   ],
+   "sectionCount": 18,
+   "status": "complete"
+  },
+  {
+   "id": "dataset:lab-inventory",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "Inventory and replenishment (lab dataset)",
+   "summary": "One quarter of stock at three distribution centres: warehouses, suppliers, SKUs with reorder settings, purchase orders, every stock movement and weekly snapshots.",
+   "href": "/visual-notes/dataset/lab-inventory",
+   "topic": "Datasets",
+   "datasetId": "lab-inventory",
+   "tags": [
+    "lab",
+    "inventory",
+    "warehouses",
+    "suppliers",
+    "products",
+    "purchase_orders",
+    "stock_movements",
+    "stock_snapshots"
+   ],
+   "sectionCount": 19,
+   "status": "complete"
+  },
+  {
+   "id": "dataset:lab-logistics",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "Logistics and delivery performance (lab dataset)",
+   "summary": "A year of shipments across a fictional regional distribution network: depots, carriers, lanes, shipments with promised and actual delivery dates, and tracking events.",
+   "href": "/visual-notes/dataset/lab-logistics",
+   "topic": "Datasets",
+   "datasetId": "lab-logistics",
+   "tags": [
+    "lab",
+    "logistics",
+    "depots",
+    "carriers",
+    "lanes",
+    "shipments",
+    "tracking_events"
+   ],
+   "sectionCount": 20,
+   "status": "complete"
+  },
+  {
+   "id": "dataset:lab-sales",
+   "kind": "dataset",
+   "subject": "sql",
+   "title": "Sales analytics (lab dataset)",
+   "summary": "A year of orders for a small office-supplies seller: regions, customers, products, orders and order lines.",
+   "href": "/visual-notes/dataset/lab-sales",
+   "topic": "Datasets",
+   "datasetId": "lab-sales",
+   "tags": [
+    "lab",
+    "sales",
+    "regions",
+    "customers",
+    "products",
+    "orders",
+    "order_items"
+   ],
+   "sectionCount": 16,
+   "status": "complete"
+  }
+ ],
+ "datasets": {
+  "customer": {
+   "columns": {
+    "mrr-by-plan": [
+     "name",
+     "subscriptions",
+     "mrr"
+    ],
+    "churn-by-signup-quarter": [
+     "cohort",
+     "customers",
+     "churned",
+     "churn_pct"
+    ],
+    "inactive-paying-customers-by-plan": [
+     "name",
+     "inactive_customers"
+    ],
+    "churn-by-ticket-volume": [
+     "tickets",
+     "customers",
+     "churned",
+     "churn_pct"
+    ]
+   },
+   "cases": [
+    {
+     "id": "customer-churn-drivers",
+     "title": "What drives churn?",
+     "tasks": [
+      "Why customers cancel",
+      "Churn by sign-up cohort",
+      "Does support volume predict churn?",
+      "Satisfaction of churned versus retained customers"
+     ]
+    },
+    {
+     "id": "customer-inactive-accounts",
+     "title": "Paying customers who stopped using the product",
+     "tasks": [
+      "Monthly recurring revenue by plan",
+      "Silent paying customers by plan",
+      "Revenue at risk by segment",
+      "The call list"
+     ]
+    }
+   ],
+   "capstones": [
+    {
+     "slug": "capstone-customer-segmentation",
+     "title": "Capstone: customer segmentation"
+    }
+   ]
+  },
+  "ecommerce": {
+   "columns": {
+    "funnel-reach": [
+     "step",
+     "sessions"
+    ],
+    "conversion-by-device": [
+     "device",
+     "sessions",
+     "purchases",
+     "conversion_pct"
+    ],
+    "double-charges": [
+     "orders",
+     "overcharged"
+    ],
+    "returns-by-reason": [
+     "reason",
+     "requests",
+     "refunded"
+    ]
+   },
+   "cases": [
+    {
+     "id": "ecommerce-duplicate-payments",
+     "title": "Were customers charged twice?",
+     "tasks": [
+      "Profile the payment log",
+      "Orders with more than one capture",
+      "The real double charges",
+      "How much do we refund?",
+      "Reconcile captures against order totals"
+     ]
+    },
+    {
+     "id": "ecommerce-purchase-behaviour",
+     "title": "Who buys, and how?",
+     "tasks": [
+      "Conversion by device",
+      "Coupon orders versus full-price orders",
+      "One-time versus repeat buyers",
+      "Which channels bring customers back?"
+     ]
+    }
+   ],
+   "capstones": [
+    {
+     "slug": "capstone-ecommerce-reporting",
+     "title": "Capstone: e-commerce reporting pipeline"
+    }
+   ]
+  },
+  "finance": {
+   "columns": {
+    "monthly-pnl": [
+     "month",
+     "revenue",
+     "expenses",
+     "net"
+    ],
+    "trial-balance": [
+     "total_debits",
+     "total_credits",
+     "unbalanced_entries"
+    ],
+    "budget-vs-actual": [
+     "name",
+     "budget",
+     "actual",
+     "variance"
+    ],
+    "unmatched-bank-lines": [
+     "lines",
+     "total"
+    ],
+    "duplicate-bank-references": [
+     "reference",
+     "times"
+    ],
+    "open-receivables": [
+     "open_invoices",
+     "open_amount"
+    ],
+    "outstanding-items": [
+     "items",
+     "net_cash"
+    ]
+   },
+   "cases": [
+    {
+     "id": "finance-bank-reconciliation",
+     "title": "Year-end bank reconciliation",
+     "tasks": [
+      "Bank lines with no ledger match",
+      "Duplicated imports",
+      "Explain the unmatched lines",
+      "Ledger cash the bank has not processed",
+      "Prove the reconciliation"
+     ]
+    },
+    {
+     "id": "finance-budget-variance",
+     "title": "Monthly results and budget variance",
+     "tasks": [
+      "Revenue per month",
+      "Months that lost money",
+      "Budget versus actual by cost centre",
+      "Which budget lines were overspent?"
+     ]
+    }
+   ],
+   "capstones": [
+    {
+     "slug": "capstone-finance-transactions",
+     "title": "Capstone: financial transaction analysis"
+    }
+   ]
+  },
+  "hr": {
+   "columns": {
+    "headcount-by-department": [
+     "name",
+     "headcount"
+    ],
+    "attrition-2025-by-department": [
+     "name",
+     "leavers",
+     "employees",
+     "attrition_pct"
+    ],
+    "current-salary-by-department": [
+     "name",
+     "employees",
+     "avg_salary"
+    ],
+    "voluntary-attrition-by-rating": [
+     "band",
+     "employees",
+     "voluntary_leavers",
+     "voluntary_pct"
+    ]
+   },
+   "cases": [
+    {
+     "id": "hr-department-performance",
+     "title": "Department performance review",
+     "tasks": [
+      "Current headcount",
+      "2024 review ratings",
+      "What we pay today",
+      "Who got promoted in 2025?"
+     ]
+    },
+    {
+     "id": "hr-employee-attrition",
+     "title": "Why are people leaving?",
+     "tasks": [
+      "Leavers by reason",
+      "The attrition trend",
+      "2025 attrition by department",
+      "Do new hires leave in their first year?",
+      "Do low performers leave?"
+     ]
+    }
+   ],
+   "capstones": [
+    {
+     "slug": "capstone-hr-workforce",
+     "title": "Capstone: HR workforce analytics"
+    }
+   ]
+  },
+  "inventory": {
+   "columns": {
+    "on-hand-by-warehouse": [
+     "name",
+     "on_hand"
+    ],
+    "stockouts": [
+     "pairs",
+     "zero_snapshots"
+    ],
+    "below-reorder-point": [
+     "name",
+     "items"
+    ],
+    "supplier-late-deliveries": [
+     "name",
+     "received",
+     "late"
+    ],
+    "stock-value": [
+     "stock_value"
+    ]
+   },
+   "cases": [
+    {
+     "id": "inventory-stock-outs",
+     "title": "Why do the shelves run empty?",
+     "tasks": [
+      "Empty locations per warehouse",
+      "How widespread are stock-outs?",
+      "Active products that keep running out",
+      "At or below reorder point today"
+     ]
+    },
+    {
+     "id": "inventory-supplier-reliability",
+     "title": "Supplier reliability review",
+     "tasks": [
+      "Purchase orders by status",
+      "Who delivers late?",
+      "Actual versus promised lead time",
+      "Who short-ships?"
+     ]
+    }
+   ],
+   "capstones": [
+    {
+     "slug": "capstone-inventory-monitoring",
+     "title": "Capstone: inventory monitoring"
+    }
+   ]
+  },
+  "logistics": {
+   "columns": {
+    "on-time-by-carrier": [
+     "name",
+     "delivered",
+     "on_time",
+     "on_time_pct"
+    ],
+    "monthly-on-time": [
+     "month",
+     "delivered",
+     "on_time"
+    ],
+    "late-lanes-top5": [
+     "origin",
+     "destination",
+     "late",
+     "delivered"
+    ],
+    "exception-reasons": [
+     "reason",
+     "shipments"
+    ],
+    "status-at-snapshot": [
+     "status",
+     "shipments"
+    ],
+    "duplicate-scans": [
+     "duplicated_scans"
+    ]
+   },
+   "cases": [
+    {
+     "id": "logistics-delivery-exceptions",
+     "title": "Exceptions, failed attempts and noisy scans",
+     "tasks": [
+      "The most common exceptions",
+      "Does an exception mean a late delivery?",
+      "Who sends duplicate scans?",
+      "Delivered at the first attempt"
+     ]
+    },
+    {
+     "id": "logistics-on-time-delivery",
+     "title": "On-time delivery before the carrier renewals",
+     "tasks": [
+      "Where every shipment stands",
+      "Carrier ranking",
+      "The monthly trend",
+      "The lanes with the most late deliveries",
+      "Is it winter or distance?"
+     ]
+    }
+   ],
+   "capstones": []
+  },
+  "sales": {
+   "columns": {
+    "total-revenue": [
+     "sum"
+    ],
+    "revenue-by-region": [
+     "name",
+     "revenue"
+    ]
+   },
+   "cases": [
+    {
+     "id": "sales-monthly-revenue",
+     "title": "Monthly revenue for the board pack",
+     "tasks": [
+      "Orders and cancellations per month",
+      "Net revenue per month",
+      "Month-over-month growth",
+      "Year-to-date revenue and cumulative share"
+     ]
+    },
+    {
+     "id": "sales-top-products",
+     "title": "Which products earn the revenue?",
+     "tasks": [
+      "Revenue by category",
+      "The five best sellers",
+      "How concentrated is each category?",
+      "Top product in each region"
+     ]
+    }
+   ],
+   "capstones": [
+    {
+     "slug": "capstone-retail-analytics",
+     "title": "Capstone: retail analytics pipeline"
+    }
+   ]
+  }
+ }
+}

@@ -267,8 +267,8 @@ describe("dataset notes via the provider", () => {
     configureDatasetNotes(null);
   });
 
-  it("lists the six built-in datasets, all complete", async () => {
-    const list = await datasetProvider.list();
+  it("lists the six built-in datasets, all complete (lab datasets: vnotesLabDatasets.test.ts)", async () => {
+    const list = (await datasetProvider.list()).filter((m) => !m.id.startsWith("dataset:lab-"));
     expect(list.map((m) => m.id).sort()).toEqual(BUILTIN.map((id) => `dataset:${id}`).sort());
     for (const m of list) {
       expect(m.href).toBe(`/visual-notes/dataset/${m.datasetId}`);
@@ -321,7 +321,7 @@ describe("dataset notes via the provider", () => {
     for (const e of await datasetEntries(DEFAULT_DATASET_DEPS)) fresh.push(metaOf(await buildDatasetEntry(e, DEFAULT_DATASET_DEPS)));
     if (UPDATE) fs.writeFileSync(path.join(GEN_DIR, "dataset-meta.json"), `${JSON.stringify(fresh)}\n`);
     else expect(storedDatasetMeta).toEqual(JSON.parse(JSON.stringify(fresh)));
-    expect(await datasetProvider.list()).toEqual(storedDatasetMeta);
+    expect((await datasetProvider.list()).filter((m) => !m.id.startsWith("dataset:lab-"))).toEqual(storedDatasetMeta);
   });
 
   it("unknown keys return null", async () => {

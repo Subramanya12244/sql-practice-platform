@@ -4,6 +4,7 @@ import { Copy, Play, Search } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Markdown, highlightSql } from "../components/Markdown";
 import { Container, PageHeader } from "../components/ui";
+import { StudyMaterialsLinks } from "../components/vnotes/StudyMaterialsLinks";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { sendTo } from "../lib/handoff";
 import type { ShortcutItem } from "../lib/learning";
@@ -59,6 +60,7 @@ export function ShortcutsPage() {
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Shortcuts", path: "/shortcuts" }])]}
       />
       <PageHeader eyebrow="Quick reference" title="SQL shortcuts" intro={`${total} snippets you can copy or run. Also see the side-by-side comparisons and the one-page interview revision.`} />
+      <StudyMaterialsLinks current="/shortcuts" className="-mt-2 mb-4" />
       <div className="mb-4 flex flex-wrap gap-2 text-sm">
         <Link to="/shortcuts/comparisons" className="rounded border border-surface-border bg-surface-raised px-3 py-1.5 font-medium text-ink underline underline-offset-2 hover:border-ink/45">Quick comparisons →</Link>
         <Link to="/shortcuts/interview-revision" className="rounded border border-surface-border bg-surface-raised px-3 py-1.5 font-medium text-ink underline underline-offset-2 hover:border-ink/45">Interview quick revision →</Link>

@@ -10,6 +10,7 @@ import { runPython } from "../lib/pyRunner";
 import { runPythonTask, type TestCounts } from "../lib/tasks";
 import { track } from "../lib/activity";
 import scenarios from "../content/debug/scenarios.json";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 interface Scenario {
@@ -40,6 +41,7 @@ export function DebugLabPage() {
       {!s ? (
         <>
           <PageHeader eyebrow="Practice" title="Pipeline debugging lab" intro="Each scenario is a small, real pipeline with one bug that has reached production. Inspect the code and data, run it, diagnose the cause, fix it and pass the validation checks." />
+          <RelatedPractice group="debugging" current="/debug-lab" className="mb-6" />
           <div className="grid gap-6 lg:grid-cols-3">
             {LEVELS.map((lvl) => (
               <section key={lvl} aria-label={lvl}>

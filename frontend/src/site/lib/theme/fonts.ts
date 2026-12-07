@@ -1,5 +1,5 @@
 /**
- * Theme Studio fonts: a short catalogue of faces that need NO download beyond what the page already has. Instrument Serif, Inter and
+ * Theme Studio fonts: a catalogue of faces that need NO download beyond what the page already has. Instrument Serif, Inter and
  * JetBrains Mono are self-hosted (styles/fonts.css, with size-adjusted fallbacks); the system stacks ship with the device. The public
  * site sends no request to a font host (the CSP has none), so the Studio does not offer web fonts it would have to fetch.
  * Every stack ends in system fonts, so a failed font load leaves a readable page.
@@ -38,6 +38,17 @@ export const FONT_CATALOG: readonly FontEntry[] = [
   { id: "system-serif", label: "System serif", roles: ["heading", "body"], family: "", weights: [400, 700], stack: SERIF_FALLBACK, system: true, note: "Your device's serif face (Georgia on most systems)." },
   { id: "system-sans", label: "System sans", roles: ["heading", "body"], family: "", weights: [400, 500, 600, 700], stack: SANS_FALLBACK, system: true, note: "Your device's interface font." },
   { id: "system-mono", label: "System mono", roles: ["code", "heading"], family: "", weights: [400, 500, 600, 700], stack: MONO_FALLBACK, system: true, note: "Your device's code font." },
+  // Character stacks (audit F-11): faces most devices already have, grouped by style, so the picker offers real variety with no
+  // download and no font host. Each list goes from the best-known face per platform to a generic family, so every device shows
+  // something of that style or the generic face. Weights are the ones those faces commonly ship; the browser synthesises others.
+  { id: "system-humanist", label: "Humanist sans", roles: ["heading", "body"], family: "", weights: [400, 700], stack: 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif', system: true, note: "Warm, open letters (Seravek, Calibri, Ubuntu)." },
+  { id: "system-geometric", label: "Geometric sans", roles: ["heading", "body"], family: "", weights: [400, 700], stack: 'Avenir, "Avenir Next LT Pro", Montserrat, Corbel, "URW Gothic", source-sans-pro, sans-serif', system: true, note: "Round, even shapes (Avenir, Corbel, URW Gothic)." },
+  { id: "system-industrial", label: "Industrial sans", roles: ["heading"], family: "", weights: [400, 700], stack: 'Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif', system: true, note: "Narrow, engineered headings (Bahnschrift, DIN)." },
+  { id: "system-rounded", label: "Rounded sans", roles: ["heading", "body"], family: "", weights: [400, 700], stack: 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, sans-serif', system: true, note: "Soft, friendly letters (SF Rounded where available)." },
+  { id: "system-transitional", label: "Transitional serif", roles: ["heading", "body"], family: "", weights: [400, 700], stack: 'Charter, "Bitstream Charter", "Sitka Text", Cambria, serif', system: true, note: "Sturdy reading serif (Charter, Cambria)." },
+  { id: "system-old-style", label: "Old-style serif", roles: ["heading", "body"], family: "", weights: [400, 700], stack: '"Iowan Old Style", "Palatino Linotype", "URW Palladio L", P052, serif', system: true, note: "Bookish, calligraphic serif (Iowan, Palatino)." },
+  { id: "system-slab", label: "Slab serif", roles: ["heading"], family: "", weights: [400, 700], stack: 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif', system: true, note: "Blocky, typewriter-like headings (Rockwell)." },
+  { id: "system-code-alt", label: "Alternative code", roles: ["code"], family: "", weights: [400, 700], stack: '"Cascadia Code", "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace', system: true, note: "Another code face (Cascadia Code, Menlo, Consolas)." },
 ] as const;
 
 const BY_ID = new Map(FONT_CATALOG.map((f) => [f.id, f] as const));

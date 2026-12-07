@@ -1,0 +1,8 @@
+{
+ "path": "/daily",
+ "project": "mobile",
+ "axe": "4.10.3",
+ "passes": 34,
+ "incomplete": 1,
+ "violations": []
+}

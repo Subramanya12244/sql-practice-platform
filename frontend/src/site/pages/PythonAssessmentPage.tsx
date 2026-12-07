@@ -7,7 +7,8 @@ import { Markdown } from "../components/Markdown";
 import { Badge, Button, Card, Container, Difficulty, PageHeader, SegmentedProgress, Skeleton } from "../components/ui";
 import { StatCard } from "../components/Figure";
 import { Seo } from "../lib/seo";
-import { completeExercise, useProgress } from "../lib/progress";
+import { completeExercise, recordMistake, useProgress } from "../lib/progress";
+import { classifyPyMistake } from "../lib/mistakes";
 import { loadExercise, type PyExercise } from "../lib/pyExercises";
 import { runPython } from "../lib/pyRunner";
 import { runPythonTask } from "../lib/tasks";
@@ -15,6 +16,7 @@ import { pickAssessment } from "../lib/extras";
 import { recordPyAttempt, splitHints } from "../lib/pyPractice";
 import { track } from "../lib/activity";
 import { HelpTooltip } from "../help/HelpTooltip";
+import { AssessFlows } from "../components/assess/AssessFlows";
 
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 const ACTIVE = "sqlp.pyassess.active";
@@ -81,7 +83,7 @@ export function PythonAssessmentPage() {
       <Seo title="Timed Python Assessment for Data Engineers" description="Three Python data engineering problems (Easy, Medium, Hard) against the clock, graded by visible and hidden tests in your browser." path="/practice/python/assessment" />
       <nav aria-label="Breadcrumb" className="text-sm text-ink-faint"><Link to="/practice/python" className="hover:text-ink">Python practice</Link></nav>
       {!active && (
-        <PageHeader eyebrow="Assessment" title="Timed Python assessment" intro="One Easy, one Medium and one Hard problem against the clock. Hints and solutions are hidden until you finish; each problem is graded by its visible and hidden tests." />
+        <><PageHeader eyebrow="Assessment" title="Timed Python assessment" intro="One Easy, one Medium and one Hard problem against the clock. Hints and solutions are hidden until you finish; each problem is graded by its visible and hidden tests." /><AssessFlows current="/practice/python/assessment" /></>
       )}
 
       {!mounted ? <Skeleton className="h-64" /> : active ? (
@@ -170,6 +172,8 @@ function Running({ active, left, onUpdate, onFinish }: { active: Active; left: n
     // Hidden test sources and solutions stay hidden; only the verdict and counts are shown.
     setMsg({ ok: r.ok, text: outcome.text, kind: outcome.kind, visible: entry.visible, hidden: entry.hidden });
     recordPyAttempt(slug, r.ok);
+    // Audit C-08: a failed graded check goes to the mistake notebook, as on the practice page (same call, same category rule).
+    if (!r.ok && code.trim()) recordMistake({ ref: `py:${slug}`, kind: "python", topic: ex.category || "other", category: classifyPyMistake(r.message), graded: true });
     track("python_submitted", `py:${slug}`, { passed: r.ok, assessment: true });
     if (r.ok) completeExercise(`py:${slug}`);
     onUpdate({ ...active, passed: { ...active.passed, [slug]: active.passed[slug] || r.ok }, checks: { ...active.checks, [slug]: (active.checks[slug] ?? 0) + 1 }, log: { ...active.log, [slug]: [...(active.log?.[slug] ?? []), entry].slice(-30) } });

@@ -8,7 +8,8 @@ import { Loader2, FlaskConical } from "lucide-react";
 import type { SubmitResult } from "../../../types";
 import type { Question } from "../../types";
 import { loadQuestion } from "../../lib/data";
-import { completeExercise } from "../../lib/progress";
+import { completeExercise, recordMistake } from "../../lib/progress";
+import { classifyPyMistake } from "../../lib/mistakes";
 import { loadExercise, type PyExercise } from "../../lib/pyExercises";
 import { recordPyAttempt, splitHints } from "../../lib/pyPractice";
 import { runPython } from "../../lib/pyRunner";
@@ -85,6 +86,8 @@ export function PyItem({ slug, onAttempt }: { slug: string; onAttempt: (passed: 
     const v = r.counts?.visible, h = r.counts?.hidden;
     setMsg({ ok: r.ok, limit: outcome.kind === "limit", text: outcome.text, ...(v ? { visible: [v.passed, v.total] as [number, number] } : {}), ...(h ? { hidden: [h.passed, h.total] as [number, number] } : {}) });
     recordPyAttempt(slug, r.ok, new Date().toISOString(), code); // a normal attempt event; the assess event is written when the item closes
+    // Audit C-08: a failed graded check goes to the mistake notebook, as on the practice page (same call, same category rule).
+    if (!r.ok && code.trim()) recordMistake({ ref: `py:${slug}`, kind: "python", topic: ex.category || "other", category: classifyPyMistake(r.message), graded: true });
     track("python_submitted", `py:${slug}`, { passed: r.ok, assessment: true });
     if (r.ok) completeExercise(`py:${slug}`);
     onAttempt(r.ok);

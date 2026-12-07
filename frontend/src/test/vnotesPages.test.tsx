@@ -7,6 +7,7 @@ import { metaOf, VN_KEYS, type NoteMeta, type VisualNote } from "../site/lib/vno
 import { getProgress, recordAttempt, replaceProgress } from "../site/lib/progress";
 import { readRecent } from "../site/lib/vnotes/recent";
 import { readPrefs } from "../site/lib/vnotes/prefs";
+import { setMotionProfile } from "../site/lib/motion-studio";
 
 const page = vi.hoisted(() => ({ value: { data: {} as Record<string, unknown>, params: {} as Record<string, string>, path: "/visual-notes" } }));
 vi.mock("../site/SiteApp", () => ({ usePage: () => page.value }));
@@ -194,6 +195,30 @@ describe("note page", () => {
     notePage();
     expect(root()).not.toHaveAttribute("data-vn-playing");
     expect(screen.getByLabelText("Animation speed")).toHaveValue("2");
+  });
+
+  it("idle: the counter and the TOC follow the scroll position (D-12)", async () => {
+    notePage(FIXTURE_NOTE, [], true);
+    const secs = Array.from(document.querySelectorAll<HTMLElement>("[data-vn-section]"));
+    // Sections 1-3 have scrolled above the stuck Player bar; section 4 is still below it.
+    secs.forEach((el, i) => { el.getBoundingClientRect = () => ({ top: i < 3 ? -200 + i * 50 : 600, bottom: 900, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) }); });
+    fireEvent.scroll(window);
+    await waitFor(() => expect(screen.getByTestId("vn-player-status")).toHaveTextContent(/Section 3 of 4/));
+    const toc = screen.getByRole("navigation", { name: "Sections" });
+    expect(within(toc).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "location")[0]).toHaveAttribute("href", `#vn-${FIXTURE_NOTE.sections[2].id}`);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(screen.getByTestId("vn-player-status")).toHaveTextContent(/Playing\. Section 3 of 4/);
+  });
+
+  it("Motion Studio 'minimal' profile: no autoplay, but Play still draws the note (D-08)", () => {
+    act(() => { setMotionProfile("minimal"); });
+    notePage();
+    expect(root()).not.toHaveAttribute("data-vn-playing");
+    expect(document.querySelector("[data-vn-on]")).toBeNull();
+    expect(screen.getByTestId("vn-player-status")).toHaveTextContent("Ready to play");
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(root()).toHaveAttribute("data-vn-playing");
+    act(() => { setMotionProfile("balanced"); });
   });
 
   it("reduced motion: complete note, Play disabled with a reason and a link to motion settings", () => {

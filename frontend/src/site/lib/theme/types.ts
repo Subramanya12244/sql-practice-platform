@@ -35,7 +35,7 @@ export type ThemeColorKey = keyof ThemeColors;
 export type FontId = string; // key of `FONT_CATALOG` in `lib/theme/fonts.ts` (B)
 
 export interface ThemeFonts {
-  heading: FontId; // default "space-grotesk" for new custom themes
+  heading: FontId; // default "instrument-serif" (ORIGINAL_FONTS) for new custom themes
   body: FontId; // default "inter"
   code: FontId; // default "jetbrains-mono"
   headingWeight: number; // only weights the chosen family supports

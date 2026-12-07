@@ -27,7 +27,9 @@ export function ResultsPanel({ session: s }: { session: ExerciseSession }) {
           {v.tests.map((t, i) => (
             <li key={i} className="flex items-start gap-2 text-xs">
               {t.passed ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-label="passed" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" aria-label="failed" />}
-              <span className="text-ink"><span className="font-medium">{t.hidden ? "Hidden test" : t.name}</span>{t.detail && !t.hidden ? <span className="text-ink-muted">: {t.detail}</span> : null}</span>
+              {/* Audit C-14: a failed check says so first, and its detail sits on its own line, so "Output matches the expected
+                  output: Line 1 ..." no longer reads as a pass. */}
+              <span className="text-ink">{!t.passed && <span className="font-semibold text-danger">Failed · </span>}<span className="font-medium">{t.hidden ? "Hidden test" : t.name}</span>{t.detail && !t.hidden ? <span className="block text-ink-muted">{t.detail}</span> : null}</span>
             </li>
           ))}
         </ul>

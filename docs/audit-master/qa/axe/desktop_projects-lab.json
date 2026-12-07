@@ -1,0 +1,8 @@
+{
+ "path": "/projects-lab",
+ "project": "desktop",
+ "axe": "4.10.3",
+ "passes": 34,
+ "incomplete": 2,
+ "violations": []
+}

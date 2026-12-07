@@ -59,10 +59,14 @@ jobs:
       - name: Check Python examples and tasks
         working-directory: .
         run: python scripts/check_python_blocks.py
+      - name: Check the content registry is up to date
+        run: npm run check:content-registry
       - name: Prerender production site
         run: npm run build:site
       - name: Check prerendered pages for failed Suspense boundaries
         run: npm run check:prerender
+      - name: Check the entry bundle size budget
+        run: npm run check:bundle
       - name: Deploy to Cloudflare
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
         run: npx --yes wrangler@4.157.0 deploy -c wrangler.jsonc

@@ -9,19 +9,45 @@ import { CountUp } from "../components/Motion";
 import { PracticeQuestionRow, QuestionGrid, TopicProgress } from "../components/practice-motion/QuestionListMotion";
 import { applyOverride, overrideKey, useContent } from "../lib/contentOverrides";
 import { Seo, breadcrumbs } from "../lib/seo";
-import { useProgress } from "../lib/progress";
+import { today, useProgress } from "../lib/progress";
+import { useUrlFilter } from "../lib/useUrlFilter";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { NextQuestionLink } from "../components/learn/WorkspacePractice";
 
 const LEVELS = ["All", "Easy", "Medium", "Hard"] as const;
+type Level = (typeof LEVELS)[number];
+
+/** The part of the filter kept in the address (audit C-05): `?topic=<slug>&difficulty=easy|medium|hard&q=<text>`. */
+export interface QuestionUrlFilter { topic: string; level: Level; query: string }
+const NO_URL_FILTER: QuestionUrlFilter = { topic: "", level: "All", query: "" };
+/** Unknown values are ignored (a topic that is not in the index is dropped where it is used), so a stale link never breaks the page. */
+export function questionFilterFromSearch(search: string): QuestionUrlFilter {
+  const p = new URLSearchParams(search);
+  const d = (p.get("difficulty") ?? "").toLowerCase();
+  const level = LEVELS.find((l) => l !== "All" && l.toLowerCase() === d) ?? "All";
+  return { topic: (p.get("topic") ?? "").trim().toLowerCase(), level, query: p.get("q") ?? "" };
+}
+export function questionFilterToSearch(f: QuestionUrlFilter): string {
+  const p = new URLSearchParams();
+  if (f.topic) p.set("topic", f.topic);
+  if (f.level !== "All") p.set("difficulty", f.level.toLowerCase());
+  if (f.query) p.set("q", f.query);
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
 
 export function QuestionsPage() {
   const { data } = usePage();
   const progress = useProgress();
-  const [query, setQuery] = useState("");
-  const [level, setLevel] = useState<(typeof LEVELS)[number]>("All");
+  const [urlFilter, setUrlFilter] = useUrlFilter(NO_URL_FILTER, questionFilterFromSearch, questionFilterToSearch);
+  const { query, level } = urlFilter;
+  const setQuery = (v: string) => setUrlFilter({ ...urlFilter, query: v });
+  const setLevel = (v: Level) => setUrlFilter({ ...urlFilter, level: v });
+  const topicFilter = data.topics.find((t) => t.slug === urlFilter.topic);
   const [trapsOnly, setTrapsOnly] = useState(false);
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
+  // Tried at least once (a graded submit) and not solved yet (audit C-06).
+  const [triedOnly, setTriedOnly] = useState(false);
   const navigate = useNavigate();
   const content = useContent();
   // Admin overrides (migration 010): disabled questions leave the lists; title/difficulty edits apply.
@@ -34,15 +60,20 @@ export function QuestionsPage() {
         const hard = ["Hard", "Advanced", "Expert"].includes(item.difficulty);
         if (level === "Hard" ? !hard : item.difficulty !== level) return false;
       }
+      if (topicFilter && item.topic !== topicFilter.slug) return false;
       if (trapsOnly && !item.hadMistakes) return false;
       if (unsolvedOnly && progress.questions[item.number]?.solvedAt) return false;
+      if (triedOnly && !(progress.questions[item.number]?.attempts && !progress.questions[item.number]?.solvedAt)) return false;
       if (!q) return true;
       return [item.title, item.topicLabel, ...item.concepts].join(" ").toLowerCase().includes(q) || `q${item.number}` === q;
     });
-  }, [index, query, level, trapsOnly, unsolvedOnly, progress.questions]);
+  }, [index, query, level, topicFilter, trapsOnly, unsolvedOnly, triedOnly, progress.questions]);
 
-  const filtering = query || level !== "All" || trapsOnly || unsolvedOnly;
+  const filtering = query || level !== "All" || topicFilter || trapsOnly || unsolvedOnly || triedOnly;
   const isSolved = (n: number) => Boolean(progress.questions[n]?.solvedAt);
+  const isTried = (n: number) => Boolean(progress.questions[n]?.attempts) && !isSolved(n);
+  const day = today();
+  const isDue = (n: number) => { const r = progress.revision?.[`sql:${n}`]; return Boolean(r && r.due <= day); };
   const doneIn = (topic: string) => index.filter((q) => q.topic === topic && isSolved(q.number)).length;
   const totalIn = (topic: string) => index.filter((q) => q.topic === topic).length;
   const solvedTotal = data.index.filter((q) => isSolved(q.number)).length;
@@ -132,13 +163,23 @@ export function QuestionsPage() {
           <HelpTooltip id="difficulty-levels" label="What do the difficulty levels mean?" />
         </div>
         <label className="flex min-h-[40px] items-center gap-2 px-1 text-sm text-ink-muted">
-          <input type="checkbox" checked={trapsOnly} onChange={(e) => setTrapsOnly(e.target.checked)} className="accent-[rgb(var(--color-ink))]" />
+          <input type="checkbox" checked={trapsOnly} onChange={(e) => setTrapsOnly(e.target.checked)} className="h-5 w-5 accent-[rgb(var(--color-ink))]" />
           Common traps only
         </label>
         <label className="flex min-h-[40px] items-center gap-2 px-1 text-sm text-ink-muted">
-          <input type="checkbox" checked={unsolvedOnly} onChange={(e) => setUnsolvedOnly(e.target.checked)} className="accent-[rgb(var(--color-ink))]" />
+          <input type="checkbox" checked={unsolvedOnly} onChange={(e) => setUnsolvedOnly(e.target.checked)} className="h-5 w-5 accent-[rgb(var(--color-ink))]" />
           Unsolved only
         </label>
+        <label className="flex min-h-[40px] items-center gap-2 px-1 text-sm text-ink-muted">
+          <input type="checkbox" checked={triedOnly} onChange={(e) => setTriedOnly(e.target.checked)} className="h-5 w-5 accent-[rgb(var(--color-ink))]" />
+          Tried, not solved
+        </label>
+        {topicFilter && (
+          <span className="flex min-h-[40px] items-center gap-2 px-1 text-sm text-ink">
+            Topic: <strong>{topicFilter.label}</strong>
+            <button type="button" className="pq-link text-xs" onClick={() => setUrlFilter({ ...urlFilter, topic: "" })} aria-label={`Clear the topic filter ${topicFilter.label}`}>Clear</button>
+          </span>
+        )}
         <button type="button" onClick={random} className={buttonClass("secondary", "sm")}>
           <Shuffle className="h-4 w-4" aria-hidden /> Random
         </button>
@@ -150,13 +191,13 @@ export function QuestionsPage() {
           <p className="mb-2 font-mono text-xs text-ink-muted" aria-live="polite">{filtered.length} matching questions</p>
           {filtered.length ? (
             <ul className="pq-list">
-              {filtered.map((q) => <PracticeQuestionRow key={q.slug} q={q} solved={isSolved(q.number)} fresh={fresh.has(q.number)} showTopic />)}
+              {filtered.map((q) => <PracticeQuestionRow key={q.slug} q={q} solved={isSolved(q.number)} tried={isTried(q.number)} due={isDue(q.number)} fresh={fresh.has(q.number)} showTopic />)}
             </ul>
           ) : (
             <div className="border-t border-surface-border py-6">
               <p className="font-semibold text-ink">No questions match</p>
               <p className="mt-1 text-sm text-ink-muted">Try a different word, or loosen the filters.</p>
-              <button type="button" className={`${buttonClass("secondary", "sm")} mt-3`} onClick={() => { setQuery(""); setLevel("All"); setTrapsOnly(false); setUnsolvedOnly(false); }}>Clear all filters</button>
+              <button type="button" className={`${buttonClass("secondary", "sm")} mt-3`} onClick={() => { setUrlFilter(NO_URL_FILTER); setTrapsOnly(false); setUnsolvedOnly(false); setTriedOnly(false); }}>Clear all filters</button>
             </div>
           )}
           <RowCount count={filtered.length} noun="row" className="mt-2" />
@@ -175,7 +216,7 @@ export function QuestionsPage() {
                 </span>
               </div>
               <ul className="pq-list">
-                {rows.map((q) => <PracticeQuestionRow key={q.slug} q={q} solved={isSolved(q.number)} fresh={fresh.has(q.number)} />)}
+                {rows.map((q) => <PracticeQuestionRow key={q.slug} q={q} solved={isSolved(q.number)} tried={isTried(q.number)} due={isDue(q.number)} fresh={fresh.has(q.number)} />)}
               </ul>
               <RowCount count={rows.length} noun="row" className="mt-2" />
             </section>

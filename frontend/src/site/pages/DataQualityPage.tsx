@@ -11,6 +11,7 @@ import {
   type QualityRun, type Rule, type RuleResult, type RuleType,
 } from "../lib/dataQuality";
 import type { SchemaTable } from "../types";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 const sel = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 const NEEDS_REF: RuleType[] = ["foreign_key", "missing_records", "reconciliation", "row_count"];
@@ -188,6 +189,7 @@ export function DataQualityPage() {
         title="Data quality lab"
         intro="Pick a dataset, build validation rules, run them, inspect failing records and track the score over time. Every rule is SQL you can read, run on an isolated copy of the data."
       />
+      <RelatedPractice group="data-quality" current="/data-quality" className="mb-6" />
 
       <section aria-labelledby="dq-dataset" className="mb-6 flex flex-wrap items-center gap-3">
         <h2 id="dq-dataset" className="sr-only">Dataset selection</h2>

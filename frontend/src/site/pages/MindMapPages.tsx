@@ -9,6 +9,7 @@ import { LinkRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { walkNodes, type MapNode } from "../lib/learning";
 import { recordVisit, useProgress, type Progress } from "../lib/progress";
+import { TRACKS } from "../lib/tracks";
 import type { NodeStatus } from "../components/MindMapCanvas";
 
 const MindMapCanvas = lazy(() => import("../components/MindMapCanvas"));
@@ -23,18 +24,24 @@ export function nodeStatus(n: MapNode, p: Progress): NodeStatus {
   return "none";
 }
 
+/** The maps that belong to a data engineering track (tracks.json `mindmap`); every other map is a SQL map (audit A-09). */
+const TRACK_MAPS = new Set(TRACKS.map((t) => t.mindmap));
+const isTrackMap = (slug: string) => TRACK_MAPS.has(slug);
+
 export function MindMapsIndexPage() {
   const { data } = usePage();
   const maps = data.mindmaps ?? [];
+  const trackCount = maps.filter((m) => isTrackMap(m.slug)).length;
   return (
     <Container>
       <Seo
-        title="Interactive SQL Mind Maps — Joins, Window Functions, Execution Order"
-        description="Interactive SQL mind maps: the full SQL roadmap, execution order, joins, aggregation, window functions, PostgreSQL and indexing. Click a node to learn or practice."
+        title="Interactive Mind Maps — SQL and Data Engineering"
+        description="Interactive mind maps for SQL (the full roadmap, execution order, joins, aggregation, window functions, PostgreSQL and indexing) and for each data engineering track. Click a node to learn or practice."
         path="/mindmaps"
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Mind maps", path: "/mindmaps" }])]}
       />
-      <PageHeader eyebrow="Visual learning" title="SQL mind maps" intro="Zoom, expand and search each map. Nodes link to notes, patterns and practice questions, and turn green as you learn them." />
+      <PageHeader eyebrow="Visual learning" title="Mind maps" intro={`${maps.length - trackCount} SQL maps and ${trackCount} data engineering track maps. Zoom, expand and search each map. Nodes link to notes, patterns and practice questions, and turn green as you learn them.`} />
+      <p className="-mt-2 mb-4 text-sm text-ink-muted" data-testid="study-materials">More study materials: <Link to="/visual-notes" className="text-ink underline underline-offset-2 hover:text-accent">Visual Notes</Link> · <Link to="/notes" className="text-ink underline underline-offset-2 hover:text-accent">Theory notes</Link> · <Link to="/shortcuts" className="text-ink underline underline-offset-2 hover:text-accent">Shortcuts &amp; cheat sheets</Link> · <Link to="/study-notes" className="text-ink underline underline-offset-2 hover:text-accent">My solved-problem PDFs</Link></p>
       <LinkRows noun="map" items={maps.map((m) => ({ key: m.slug, to: `/mindmaps/${m.slug}`, title: m.title, note: m.description, meta: `${m.nodes} nodes` }))}
         renderLink={(it, cls) => <Link to={it.to} className={cls}>{it.title}</Link>} />
     </Container>
@@ -82,7 +89,7 @@ export function MindMapPage() {
   return (
     <Container wide className="pt-6">
       <Seo
-        title={`${m.title} — Interactive SQL Mind Map`}
+        title={`${m.title} — Interactive ${isTrackMap(m.slug) ? "" : "SQL "}Mind Map`}
         description={m.description}
         path={path}
         jsonLd={[

@@ -14,7 +14,7 @@ import { heapBytesOf } from "./pyHeap";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
 
 interface Pyodide {
-  loadPackagesFromImports(code: string): Promise<void>;
+  loadPackagesFromImports(code: string, opts?: { messageCallback?: (m: string) => void; errorCallback?: (m: string) => void }): Promise<void>;
   runPythonAsync(code: string, opts?: { globals?: unknown }): Promise<unknown>;
   globals: { get(name: string): (...a: unknown[]) => unknown };
   setStdout(o: { batched: (s: string) => void }): void;
@@ -22,6 +22,13 @@ interface Pyodide {
 }
 
 let py: Promise<Pyodide> | null = null;
+
+/**
+ * Audit C-13: the package loader's progress lines ("Loading numpy, pandas", "numpy already loaded from default channel", "No new
+ * packages to load") are not the learner's output, so they stay out of stdout. Loader errors go to the console; a failed load
+ * still rejects and is reported as a "load" failure below.
+ */
+const LOADER_QUIET = { messageCallback: () => {}, errorCallback: (m: string) => console.warn(m) };
 
 /**
  * Starting Pyodide (and downloading numpy/pandas) needs the CDN. A request that hangs must end as a "could not start" failure well
@@ -160,7 +167,7 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
   // `ast` and finds nothing at all when the parse fails, so data files (CSV, JSON) joined into the code hid `import pandas`.
   const sources = [code, tests ?? "", ...Object.entries(files ?? {}).filter(([name]) => name.endsWith(".py")).map(([, text]) => text)].filter((s) => s.trim());
   try {
-    await withTimeout(sources.reduce((chain, s) => chain.then(() => p.loadPackagesFromImports(s)), Promise.resolve()), START_LIMIT_MS, `Downloading Python packages took longer than ${START_LIMIT_MS / 1000}s`);
+    await withTimeout(sources.reduce((chain, s) => chain.then(() => p.loadPackagesFromImports(s, LOADER_QUIET)), Promise.resolve()), START_LIMIT_MS, `Downloading Python packages took longer than ${START_LIMIT_MS / 1000}s`);
   } catch (err) {
     self.postMessage({
       id,

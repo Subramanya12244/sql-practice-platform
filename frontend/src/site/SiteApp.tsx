@@ -4,6 +4,7 @@ import type { PageData } from "./types";
 import { loadPage, matchRoute, notFoundRoute } from "./routes";
 import { SiteLayout } from "./components/SiteLayout";
 import { startActivityTracking } from "./lib/activity";
+import { RouteErrorBoundary } from "../components/ErrorBoundary";
 
 export interface InitialPage {
   path: string;
@@ -67,7 +68,8 @@ export function SiteApp({ initial }: { initial: InitialPage }) {
   return (
     <PageCtx.Provider value={{ ...page, params, loading }}>
       <SiteLayout loading={loading} error={error} contentKey={page.path}>
-        {element}
+        {/* A page that throws keeps the layout and navigation (audit F-06); navigating resets it. */}
+        <RouteErrorBoundary resetKey={page.path}>{element}</RouteErrorBoundary>
       </SiteLayout>
     </PageCtx.Provider>
   );

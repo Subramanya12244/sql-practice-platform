@@ -7,11 +7,16 @@ import { runPythonTask, runSqlTask, type PythonTask, type SqlTask } from "../../
 import { profileSql, qualityScore, readProfile, runExerciseQuery, type GuidedExercise, type ProfileResult } from "../../lib/lab/guided";
 import { Badge, Button, Skeleton } from "../ui";
 import { HelpTooltip } from "../../help/HelpTooltip";
+import { useProgress } from "../../lib/progress";
+import { olderLabPassed, recordOlderLabCheck, recordOlderLabReveal, type OlderLab } from "../../lib/lab/record";
 
 const CodeEditor = lazy(() => import("../CodeEditor"));
-type Done = Record<string, { at: string; checks: number }>;
-const read = (k: string): Done => { try { return JSON.parse(localStorage.getItem(k) ?? "{}") as Done; } catch { return {}; } };
-const write = (k: string, v: Done) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked: progress is kept for this visit only */ } };
+/**
+ * Passes (E-11 / D12) go through the shared progress record and event log (`recordOlderLabCheck`: an attempt event, and a
+ * `guided:<lab>:<id>` lesson key on a pass). The lab's old localStorage key is still read (never deleted), so earlier passes
+ * keep showing as done; see lib/lab/record.ts.
+ */
+const labOf = (storageKey: string): OlderLab => (storageKey.endsWith(".de") ? "de" : "dq");
 const tablesOf = (e: GuidedExercise) => e.inputs.map((i) => i.match(/^(\w+)\(/)?.[1]).filter((x): x is string => Boolean(x));
 
 function Result({ r }: { r: { columns: string[]; rows: unknown[][] } }) {
@@ -28,9 +33,11 @@ function Result({ r }: { r: { columns: string[]; rows: unknown[][] } }) {
 /** Brief, editor, run/check, hints, explanation and (for the quality lab) a before/after quality score. */
 export function GuidedWorkspace({ items, storageKey, groupBy }: { items: GuidedExercise[]; storageKey: string; groupBy: "dimension" | "level" }) {
   const [params, setParams] = useSearchParams();
-  const [done, setDone] = useState<Done>({});
+  const lab = labOf(storageKey);
+  const progress = useProgress();
   const [mounted, setMounted] = useState(false);
-  useEffect(() => { setDone(read(storageKey)); setMounted(true); }, [storageKey]);
+  useEffect(() => { setMounted(true); }, []);
+  const done = useMemo(() => (mounted ? olderLabPassed(lab, progress.lessons) : new Set<string>()), [mounted, lab, progress.lessons]);
   // ?e= selects an exercise. It is read after hydration (like the other query-driven pages): the prerendered HTML has no
   // query string, so choosing from the URL during the first render would not match it and React would report a mismatch.
   // Links, back and forward still work: every change to the query updates `wanted` through the effect.
@@ -42,7 +49,7 @@ export function GuidedWorkspace({ items, storageKey, groupBy }: { items: GuidedE
     for (const i of items) m.set((groupBy === "dimension" ? i.dimension : i.level) ?? "Other", [...(m.get((groupBy === "dimension" ? i.dimension : i.level) ?? "Other") ?? []), i]);
     return [...m.entries()];
   }, [items, groupBy]);
-  const doneCount = items.filter((i) => done[i.id]).length;
+  const doneCount = items.filter((i) => done.has(i.id)).length;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -54,19 +61,19 @@ export function GuidedWorkspace({ items, storageKey, groupBy }: { items: GuidedE
             <ul className="mt-1 space-y-1">
               {list.map((i) => (
                 <li key={i.id}><button type="button" onClick={() => setParams({ e: i.id })} aria-current={i.id === current.id} className={`flex w-full items-start gap-2 rounded border px-2 py-1.5 text-left text-sm ${i.id === current.id ? "border-ink bg-surface-soft text-ink" : "border-surface-border text-ink-muted hover:border-ink/45"}`}>
-                  {mounted && done[i.id] ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Completed" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden />}<span>{i.title}</span>
+                  {mounted && done.has(i.id) ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Completed" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden />}<span>{i.title}</span>
                 </button></li>
               ))}
             </ul>
           </div>
         ))}
       </nav>
-      <ExerciseView key={current.id} e={current} passed={Boolean(done[current.id])} onPass={(checks) => { const next = { ...done, [current.id]: { at: new Date().toISOString(), checks } }; setDone(next); write(storageKey, next); }} />
+      <ExerciseView key={current.id} e={current} passed={done.has(current.id)} onResult={(ok, ms) => { recordOlderLabCheck(lab, current.id, { ok, ms }); }} onReveal={() => { recordOlderLabReveal(lab, current.id); }} />
     </div>
   );
 }
 
-function ExerciseView({ e, passed, onPass }: { e: GuidedExercise; passed: boolean; onPass: (checks: number) => void }) {
+function ExerciseView({ e, passed, onResult, onReveal }: { e: GuidedExercise; passed: boolean; onResult: (ok: boolean, ms?: number) => void; onReveal: () => void }) {
   const isSql = e.task.type === "sql";
   const dataset = `guided-${e.id}`;
   const [code, setCode] = useState(e.task.starter);
@@ -109,11 +116,11 @@ function ExerciseView({ e, passed, onPass }: { e: GuidedExercise; passed: boolea
   }
   async function check() {
     setBusy("check"); setOut(null);
-    const n = checks + 1; setChecks(n);
+    setChecks(checks + 1);
     const r = isSql ? await runSqlTask(e.task as SqlTask, code, q) : await runPythonTask(e.task as PythonTask, code, runPython);
     setOut({ ok: r.ok, text: r.ok ? "All checks passed." : friendly(r.message) });
+    if (!r.phase) onResult(r.ok, r.ms); // a start failure or Stop is not an attempt
     if (r.ok) {
-      onPass(n);
       if (isSql && e.profile) {
         const a = await q(`${code.trim().replace(/;?\s*$/, ";")}\n${profileSql(e.profile.after)}`);
         if (a.success && a.rows[0]) setScore((s) => (s ? { ...s, after: readProfile(a.rows[0]) } : s));
@@ -170,7 +177,7 @@ function ExerciseView({ e, passed, onPass }: { e: GuidedExercise; passed: boolea
       </section>
 
       {passed && <section aria-label="Explanation" className="rounded-card border border-success/30 bg-success-dim p-3 text-sm text-ink"><h3 className="font-semibold">Why this works</h3><p className="mt-1">{e.explanation}</p></section>}
-      {!passed && <p className="text-xs text-ink-faint">{checks >= 3 ? <button type="button" onClick={() => setShowSolution((v) => !v)} className="text-ink underline underline-offset-2">{showSolution ? "Hide" : "Show"} a worked solution</button> : "A worked solution unlocks after three checks."}</p>}
+      {!passed && <p className="text-xs text-ink-faint">{checks >= 3 ? <button type="button" onClick={() => { if (!showSolution) onReveal(); setShowSolution((v) => !v); }} className="text-ink underline underline-offset-2">{showSolution ? "Hide" : "Show"} a worked solution</button> : "A worked solution unlocks after three checks."}</p>}
       {!passed && showSolution && <pre tabIndex={0} className="max-h-60 overflow-auto rounded bg-surface-soft p-2 font-mono text-xs text-ink">{e.task.solution}</pre>}
       <p className="text-xs text-ink-faint">Your progress is saved on this device. <Link to="/data-engineering" className="text-ink hover:underline">More data engineering</Link></p>
     </article>

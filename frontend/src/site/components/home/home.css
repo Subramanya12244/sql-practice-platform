@@ -34,7 +34,8 @@
 @container hm (min-width: 56rem) { .hm-head__body { grid-column: 3 / span 9; } .hm-margin--head { padding-top: 0.9rem; } }
 .hm-head__intro { max-width: 40rem; margin-top: 1rem; color: var(--hm-muted); line-height: 1.6; }
 
-.hm-link { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--hm-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+/* min-height: a 24 px touch target for these standalone links (WCAG 2.2 AA 2.5.8, audit F-08); the text does not move. */
+.hm-link { display: inline-flex; align-items: center; min-height: 24px; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--hm-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .hm-link:hover { text-decoration-thickness: 2px; }
 
 /* ── Hero ───────────────────────────────────────────────────────────────── */
@@ -262,7 +263,7 @@
 .hm-stamp__go { margin-top: auto; padding-top: 0.25rem; font-size: 0.8125rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .hm-sheet__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
 
-/* ── The index: areas, journey, tools, topics ───────────────────────────── */
+/* ── The index: paths, library, topics ───────────────────────────────────── */
 .hm-domains__list { list-style: none; margin: 1.5rem 0 0; padding: 0; }
 .hm-domain { row-gap: 1rem; align-items: start; padding-block: 2rem; border-top: 1px solid var(--hm-strong); }
 @container hm (min-width: 56rem) { .hm-domain__main { grid-column: 3 / span 5; } .hm-domain__tracks { grid-column: 9 / -1; } }
@@ -274,22 +275,24 @@
 .hm-domain__tracks a { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--hm-line); font-size: 0.9375rem; color: var(--hm-ink); }
 .hm-domain__tracks a:hover span { text-decoration: underline; }
 .hm-domains__foot { margin-top: 0.5rem; }
+.hm-skills { max-width: 30rem; margin: 1rem 0 0; padding: 0; list-style: none; counter-reset: hm-skill; border-top: 1px solid var(--hm-line); }
+.hm-skills li { counter-increment: hm-skill; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 0.45rem 0; border-bottom: 1px solid var(--hm-line); font-size: 0.875rem; line-height: 1.5; color: var(--hm-ink); }
+.hm-skills li::before { content: counter(hm-skill, decimal-leading-zero); font: 0.75rem/1.9 var(--font-mono); color: var(--hm-faint); }
+.hm-domain__start { max-width: 30rem; margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; color: var(--hm-muted); }
+/* The library: three ruled ledgers side by side (Visual Notes, lab datasets, projects). */
+.hm-show__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 2.5rem; margin-top: 1rem; }
+@container hm (min-width: 56rem) { .hm-show__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hm-show__h { margin-top: 0.35rem; font-family: var(--font-serif); font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--hm-ink); }
+.hm-show__list { list-style: none; margin: 0.75rem 0 0; padding: 0; border-top: 3px solid var(--hm-ink); }
+.hm-show__list a { display: block; padding: 0.6rem 0; border-bottom: 1px solid var(--hm-line); color: var(--hm-ink); }
+.hm-show__list b { display: block; font-weight: 600; }
+.hm-show__list span { display: block; margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.45; color: var(--hm-muted); }
+.hm-show__list--mono b { font-family: var(--font-mono); font-weight: 500; }
+.hm-show__list a:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
+.hm-show__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0.75rem; }
 @container hm (min-width: 56rem) { .hm-domains__foot { padding-left: calc((100% - 11 * var(--hm-gap)) / 12 * 2 + var(--hm-gap) * 2); } }
-@container hm (min-width: 56rem) { .hm-journey__list, .hm-tools__body, .hm-topics__body { grid-column: 3 / -1; } }
-.hm-journey__list { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 3px solid var(--hm-ink); }
-.hm-journey__list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem 1.5rem; align-items: baseline; padding: 0.9rem 0; border-bottom: 1px solid var(--hm-line); }
-@container hm (min-width: 48rem) { .hm-journey__list > li { grid-template-columns: 7rem minmax(0, 1fr) auto; } }
-.hm-journey__step { font: 600 0.8125rem/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hm-ink); }
-.hm-journey__body { font-size: 0.9375rem; color: var(--hm-muted); }
-.hm-journey__links { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; }
-.hm-tools__body { margin-top: 1rem; }
-.hm-tools__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 3rem; border-top: 3px solid var(--hm-ink); }
-@container hm (min-width: 48rem) { .hm-tools__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.hm-tool { display: block; padding: 0.9rem 0; border-bottom: 1px solid var(--hm-line); }
-.hm-tool__t { display: block; font-weight: 600; color: var(--hm-ink); }
-.hm-tool__b { display: block; margin-top: 0.2rem; font-size: 0.9rem; line-height: 1.5; color: var(--hm-muted); }
-.hm-tool:hover .hm-tool__t { text-decoration: underline; }
-.hm-tools__foot, .hm-topics__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+@container hm (min-width: 56rem) { .hm-topics__body, .hm-show__cols { grid-column: 3 / -1; } }
+.hm-topics__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
 .hm-topics__list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 2.5rem; border-top: 3px solid var(--hm-ink); }
 @container hm (min-width: 40rem) { .hm-topics__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container hm (min-width: 72rem) { .hm-topics__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -315,3 +318,12 @@
 @media (min-width: 1280px) { .hm-foot__nav { grid-column: auto; } }
 .hm-foot__nav a { padding: 0.45rem 0; color: var(--hm-muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .hm-foot__nav a:hover { color: var(--hm-ink); }
+/* B-08: the goal choice. Four ruled toggles; the chosen one is bone on charcoal (pressed), never ember (ember means earned). */
+.hm-goals { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.hm-goal { --edge: var(--hm-strong); min-height: 40px; padding: 0.35rem 0.85rem; border: 1px solid var(--hm-strong); background: transparent; color: var(--hm-ink); font-size: 0.875rem; font-weight: 500; }
+.hm-goal:hover { background: rgb(var(--color-hover) / 0.06); }
+.hm-goal[aria-pressed="true"] { background: var(--hm-ink); color: rgb(var(--color-surface)); border-color: var(--hm-ink); font-weight: 600; }
+/* B-05: under the hero's buttons, what "Continue learning" opens (a returning learner only). */
+.hm-resume { margin-top: 0.75rem; max-width: 34rem; font-size: 0.875rem; color: var(--hm-muted); }
+.hm-resume span { font-family: var(--font-mono); font-size: 0.75rem; text-transform: lowercase; color: var(--hm-faint); }
+.hm-inventory__note { margin-top: 0.5rem; max-width: 34rem; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; color: var(--hm-muted); }

@@ -27,6 +27,8 @@ import { useDaily, useMasteredIds } from "../lib/useDaily";
 import { skillRows } from "../lib/skills";
 import { dueHint, nextActions, projectActivity, projectsBeforeMount } from "../lib/dashboardModel";
 import { getProjectProgress } from "../lib/projects";
+import { continueTarget } from "../lib/continueTarget";
+import { firstStep, useLearnerGoal } from "../lib/learnerGoal";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
 
@@ -256,8 +258,12 @@ function LearnDashboard() {
   const deRead = deNotes.filter((n) => progress.read?.[n.slug]).length;
   const pyTotal = data.exercises?.length ?? 0;
   const pyDone = Object.keys(progress.lessons ?? {}).filter((k) => k.startsWith("py:")).length;
-  const continueItem = progress.recent?.[0];
-  const isNew = mounted && g.xp === 0 && !progress.recent?.length;
+  // B-09: the same "continue" target as Home (lib/continueTarget.ts): the newest unfinished Daily lesson, question, problem, lab
+  // item or project task; the last page read only when nothing is unfinished. The first step for a new learner follows their goal.
+  const continueItem = mounted ? continueTarget(progress, { sql: data.index, python: data.exercises, projects: data.projects }) : null;
+  const [learnerGoal] = useLearnerGoal();
+  const start = firstStep(learnerGoal);
+  const isNew = mounted && g.xp === 0 && !continueItem;
   const name = profile?.username;
   const [minutes, setMinutes] = useState<string[]>([]);
   useEffect(() => { setMinutes(activeMinutes()); return subscribeActivity(() => setMinutes(activeMinutes())); }, []);
@@ -302,7 +308,8 @@ function LearnDashboard() {
                 ? "Start with a lesson or a first SQL question. Your goal, streak and progress fill in from what you actually do."
                 : "Everything below comes from your own activity on this device" + (name ? " and your synced account." : ".")}
             </p>
-            <p className="df-bigfig mt-6" aria-label={mounted ? `${doneToday} of ${goal} learning actions today` : "Today's learning actions"}>
+            <p className="df-bigfig mt-6">
+              <span className="sr-only">{mounted ? `${doneToday} of ${goal} learning actions today` : "Today's learning actions"}</span>
               <span aria-hidden="true">{mounted ? doneToday : "—"}<small>/{goal}</small></span>
             </p>
             <p className="mt-2 font-mono text-xs text-ink-muted">learning actions today · goal {goal}</p>
@@ -316,9 +323,9 @@ function LearnDashboard() {
             </label>
             <div className="mt-6 flex flex-wrap gap-2">
               {continueItem ? (
-                <ButtonLink to={continueItem.path}>Continue: {continueItem.title.length > 32 ? `${continueItem.title.slice(0, 32)}…` : continueItem.title}</ButtonLink>
+                <ButtonLink to={continueItem.href}>Continue: {continueItem.title.length > 32 ? `${continueItem.title.slice(0, 32)}…` : continueItem.title}</ButtonLink>
               ) : (
-                <ButtonLink to={data.lessons?.[0] ? `/learn/${data.lessons[0].slug}` : "/questions"}>Start the first lesson</ButtonLink>
+                <ButtonLink to={start.href}>Start the first lesson</ButtonLink>
               )}
               <ButtonLink to="/questions" variant="secondary">Practice SQL</ButtonLink>
               {!name && <ButtonLink to="/signup?next=/learn" variant="ghost">Sync across devices</ButtonLink>}
@@ -347,7 +354,7 @@ function LearnDashboard() {
         <HeatStrip weeks={weeks} today={day} />
       </Sheet>
 
-      <p className="mt-6 text-sm"><Link to="/study-notes" className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted">Visual study notes</Link> <span className="text-ink-muted">· turn what you have solved into a PDF study guide</span></p>
+      <p className="mt-6 text-sm"><Link to="/study-notes" className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted">My solved-problem PDFs</Link> <span className="text-ink-muted">· turn what you have solved into a PDF study guide</span></p>
 
       <ChallengeLedger day={day} />
 

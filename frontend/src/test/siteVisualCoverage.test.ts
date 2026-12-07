@@ -130,7 +130,10 @@ describe("lesson files are untouched", () => {
     const lines = (a: string[]) => execFileSync("git", a, { cwd: top, encoding: "utf8" }).split("\n").map((l) => l.trim()).filter(Boolean);
     const changed = lines(["diff", "--name-only", "--", rel]);
     const untracked = lines(["ls-files", "--others", "--exclude-standard", "--", rel]);
-    expect(untracked.filter((f) => !f.startsWith(`${rel}/workspace/`)), "untracked content files outside content/workspace").toEqual([]);
+    // Two generated data files added by the master product audit (stage 2), not lesson files: the content registry (A-04,
+    // `npm run content:registry`) and the lab-dataset Visual Notes store (D, checked by vnotesLabDatasets.test.ts).
+    const NEW_DATA_FILES = [`${rel}/registry.json`, `${rel}/vnotes/datasets/generated/lab.json`];
+    expect(untracked.filter((f) => !f.startsWith(`${rel}/workspace/`) && !NEW_DATA_FILES.includes(f)), "untracked content files outside content/workspace").toEqual([]);
     const allowedFiles = Object.keys(ALLOWED_HINT_EDITS).map((d) => `${rel}/daily/days/${d}.json`);
     expect(changed.filter((f) => !allowedFiles.includes(f)), "tracked content files changed outside the allowed hint edits").toEqual([]);
     for (const f of changed) {

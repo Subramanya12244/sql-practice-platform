@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
+import { chartAnimate, chartAxisStroke, chartGrid, chartTick, chartTooltip, heatColor } from "../../lib/theme/chartTheme";
 import { AGGS, CHART_TYPES, DEFAULT_SPEC, DIMS, MEASURES, adviseChart, axisRange, buildChart, dimValues, type Agg, type ChartSpec, type ChartType, type Dim, type Measure } from "../../lib/visual/chartData";
 
 const sel = "rounded border border-surface-border bg-surface px-1.5 py-1 text-xs text-ink";
@@ -28,7 +29,7 @@ function Heat({ grid }: { grid: NonNullable<ReturnType<typeof buildChart>["grid"
   const flat = grid.cells.flat(), lo = Math.min(...flat), hi = Math.max(...flat);
   return (
     <table className="border-collapse text-xs" aria-label="Heatmap"><thead><tr><th />{grid.cols.map((c) => <th key={c} className="px-2 py-1 text-ink-muted">{c}</th>)}</tr></thead>
-      <tbody>{grid.rows.map((r, i) => <tr key={r}><th className="pr-2 text-right text-ink-muted">{r}</th>{grid.cells[i].map((v, j) => <td key={j} className="border border-surface-bg px-2 py-1.5 text-center tabular-nums text-ink" style={{ background: `rgba(99,102,241,${0.12 + 0.75 * ((v - lo) / (hi - lo || 1))})` }}>{Math.round(v)}</td>)}</tr>)}</tbody></table>
+      <tbody>{grid.rows.map((r, i) => <tr key={r}><th className="pr-2 text-right text-ink-muted">{r}</th>{grid.cells[i].map((v, j) => <td key={j} className="border border-surface-bg px-2 py-1.5 text-center tabular-nums text-ink" style={{ background: heatColor((v - lo) / (hi - lo || 1)) }}>{Math.round(v)}</td>)}</tr>)}</tbody></table>
   );
 }
 
@@ -63,13 +64,13 @@ export function ChartExplorer() {
           {model.rowCount === 0 ? <p className="p-4 text-sm text-ink-muted">The filters leave no rows.</p> : (
             <div className="h-64 w-full">
               {(spec.type === "bar" || spec.type === "histogram") && (
-                <ResponsiveContainer><BarChart data={spec.type === "bar" ? pts : (model.bins ?? []).map((b) => ({ label: `${b.from}–${b.to}`, value: b.count }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} /><YAxis domain={spec.type === "bar" ? range : [0, "auto"]} tick={{ fontSize: 10 }} /><Tooltip /><Bar dataKey="value" fill="rgb(var(--color-secondary))" /></BarChart></ResponsiveContainer>)}
+                <ResponsiveContainer><BarChart data={spec.type === "bar" ? pts : (model.bins ?? []).map((b) => ({ label: `${b.from}–${b.to}`, value: b.count }))}><CartesianGrid {...chartGrid} /><XAxis dataKey="label" tick={chartTick} stroke={chartAxisStroke} /><YAxis domain={spec.type === "bar" ? range : [0, "auto"]} tick={chartTick} stroke={chartAxisStroke} /><Tooltip {...chartTooltip} /><Bar isAnimationActive={chartAnimate()} dataKey="value" fill="rgb(var(--color-secondary))" /></BarChart></ResponsiveContainer>)}
               {(spec.type === "line" || spec.type === "timeseries") && (
-                <ResponsiveContainer><LineChart data={pts}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fontSize: 10 }} /><YAxis domain={range} tick={{ fontSize: 10 }} /><Tooltip /><Line dataKey="value" stroke="rgb(var(--color-secondary))" dot /></LineChart></ResponsiveContainer>)}
+                <ResponsiveContainer><LineChart data={pts}><CartesianGrid {...chartGrid} /><XAxis dataKey="label" tick={chartTick} stroke={chartAxisStroke} /><YAxis domain={range} tick={chartTick} stroke={chartAxisStroke} /><Tooltip {...chartTooltip} /><Line isAnimationActive={chartAnimate()} dataKey="value" stroke="rgb(var(--color-secondary))" dot /></LineChart></ResponsiveContainer>)}
               {spec.type === "pie" && (
-                <ResponsiveContainer><PieChart><Pie data={pts} dataKey="value" nameKey="label" outerRadius={90} label>{pts.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer>)}
+                <ResponsiveContainer><PieChart><Pie isAnimationActive={chartAnimate()} data={pts} dataKey="value" nameKey="label" outerRadius={90} label>{pts.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}</Pie><Tooltip {...chartTooltip} /></PieChart></ResponsiveContainer>)}
               {spec.type === "scatter" && (
-                <ResponsiveContainer><ScatterChart><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" dataKey="x" name={spec.measure} tick={{ fontSize: 10 }} /><YAxis type="number" dataKey="y" name={spec.measure2} tick={{ fontSize: 10 }} /><Tooltip /><Scatter data={model.scatter} fill="rgb(var(--color-secondary))" /></ScatterChart></ResponsiveContainer>)}
+                <ResponsiveContainer><ScatterChart><CartesianGrid {...chartGrid} /><XAxis type="number" dataKey="x" name={spec.measure} tick={chartTick} stroke={chartAxisStroke} /><YAxis type="number" dataKey="y" name={spec.measure2} tick={chartTick} stroke={chartAxisStroke} /><Tooltip {...chartTooltip} /><Scatter isAnimationActive={chartAnimate()} data={model.scatter} fill="rgb(var(--color-secondary))" /></ScatterChart></ResponsiveContainer>)}
               {spec.type === "box" && model.box && <BoxPlot stats={model.box} />}
               {spec.type === "heatmap" && model.grid && <Heat grid={model.grid} />}
             </div>

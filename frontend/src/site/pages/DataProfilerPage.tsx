@@ -5,6 +5,7 @@ import { Badge, Button, Card, Container, EmptyState, PageHeader, SectionHeader }
 import { StatCard } from "../components/Figure";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { MAX_ROWS, ProfileError, fmt, issuesOf, profileCsv, reportMarkdown, type ColumnProfile, type Profile } from "../lib/csvProfile";
+import { RelatedPractice } from "../components/lab/RelatedPractice";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -129,6 +130,7 @@ export function DataProfilerPage() {
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Data profiler", path: "/data-profiler" }])]}
       />
       <PageHeader eyebrow="Data quality" title="Data profiler" intro="Drop in a CSV and see what is in it before you use it: column types, missing values, duplicates, values that do not fit, and outliers. Everything is computed in your browser; the file is never uploaded." />
+      <RelatedPractice group="data-quality" current="/data-profiler" className="mb-6" />
 
       <div className="grid gap-4 pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <Card as="section" aria-labelledby="dp-input">

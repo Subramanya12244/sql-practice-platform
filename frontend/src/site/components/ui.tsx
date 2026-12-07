@@ -1,6 +1,6 @@
 import { InlineMarkdown } from "./Markdown";
 import { CountUp, useSettled } from "./Motion";
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import type { QuestionSummary } from "../types";
@@ -47,11 +47,30 @@ export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title:
 
 export interface Crumb { label: string; to?: string }
 
-/** Where the page sits: Group / Section / Page. The last item is the current page. */
+/**
+ * B-04: one breadcrumb trail per page. Inside the site layout a page's own `<Breadcrumbs>` does not draw a second trail: it hands
+ * its items to the layout, which merges them under the navigation group and draws a single trail (in the header on wide screens,
+ * above the content on phones). Outside the layout (tests, embeds) it renders as before.
+ */
+export const CrumbTrailContext = createContext<((items: Crumb[] | null) => void) | null>(null);
+
 export function Breadcrumbs({ items, className = "" }: { items: Crumb[]; className?: string }) {
+  const register = useContext(CrumbTrailContext);
+  const key = JSON.stringify(items);
+  useEffect(() => {
+    if (!register) return;
+    register(JSON.parse(key) as Crumb[]);
+    return () => register(null);
+  }, [register, key]);
+  if (register) return null;
+  return <BreadcrumbTrail items={items} className={className} />;
+}
+
+/** The trail itself. The layout draws it; pages use `Breadcrumbs`. */
+export function BreadcrumbTrail({ items, className = "", testId = "breadcrumbs" }: { items: Crumb[]; className?: string; testId?: string }) {
   if (items.length === 0) return null;
   return (
-    <nav aria-label="Breadcrumb" data-testid="breadcrumbs" className={`text-xs text-ink-faint ${className}`}>
+    <nav aria-label="Breadcrumb" data-testid={testId} className={`text-xs text-ink-faint ${className}`}>
       <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
         {items.map((c, i) => {
           const last = i === items.length - 1;

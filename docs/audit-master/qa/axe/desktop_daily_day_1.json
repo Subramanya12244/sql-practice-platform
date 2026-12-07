@@ -1,0 +1,8 @@
+{
+ "path": "/daily/day/1",
+ "project": "desktop",
+ "axe": "4.10.3",
+ "passes": 32,
+ "incomplete": 1,
+ "violations": []
+}

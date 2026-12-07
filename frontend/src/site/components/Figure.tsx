@@ -57,7 +57,13 @@ export function LinkRows({ items, noun = "row", label, as: Tag = "ul", renderLin
  * Questions as ruled rows (number in the gutter, title, topic, difficulty with its word, a written "Solved") ending in the psql footer.
  * Replaces a grid of `QuestionCard` boxes on the pages that list a handful of questions. `solved` says which numbers are done.
  */
-export function QuestionRows({ questions, solved, label }: { questions: QuestionSummary[]; solved?: (q: QuestionSummary) => boolean; label?: string }) {
+export function QuestionRows({ questions, solved, label, status, noteHref }: {
+  questions: QuestionSummary[]; solved?: (q: QuestionSummary) => boolean; label?: string;
+  /** Optional learner state for a row that is not solved (audit C-04): tried without a pass, or due for review. */
+  status?: (q: QuestionSummary) => "tried" | "due" | undefined;
+  /** Optional Visual Notes link for a row (audit C-04); null hides it. */
+  noteHref?: (q: QuestionSummary) => string | null;
+}) {
   return (
     <div>
       <ul aria-label={label} className="border-t-[3px] border-ink">
@@ -71,6 +77,9 @@ export function QuestionRows({ questions, solved, label }: { questions: Question
             <p className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-faint sm:col-start-3 sm:justify-end">
               <span>{q.topicLabel}</span>
               {q.hadMistakes && <span className="inline-flex items-center gap-1 text-warn"><AlertTriangle className="h-3 w-3" aria-hidden />trap</span>}
+              {noteHref?.(q) && <Link to={noteHref(q)!} className="text-ink-muted underline underline-offset-2 hover:text-ink">Visual note</Link>}
+              {status?.(q) === "due" && <span data-status="due" className="font-semibold text-warn">Review due</span>}
+              {status?.(q) === "tried" && <span data-status="tried" className="text-ink-muted">Tried</span>}
               {solved?.(q) && <span className="font-semibold text-success"><span aria-hidden>✓ </span>Solved</span>}
               <Difficulty level={q.difficulty} />
             </p>

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from "react";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { recordOlderLabCheck, recordOlderLabReveal } from "../../lib/lab/record";
 import { INDEX_DEMO, EXERCISES, checkDecompose, checkDesign, checkPick, planNodeTypes, type DecomposeExercise, type DesignExercise, type PickExercise } from "../../lib/lab/designExercises";
 import { TYPES, emptySchema, newColumn, relationships, toDdl, toSchemaTables, validateSchema, type Col, type Schema, type Tbl } from "../../lib/lab/schemaDesign";
 import { deleteDoc, listDocs, loadDoc, saveDoc } from "../../lib/lab/store";
@@ -108,7 +109,8 @@ function Designer({ schema, setSchema, exId, setExId }: { schema: Schema; setSch
         {issues.length > 0 && <ul aria-label="Design problems" className="space-y-1 text-xs">{issues.map((i, n) => <li key={n} className={i.level === "error" ? "text-danger" : "text-warn"}>{i.level === "error" ? "Problem: " : "Tip: "}{i.text}</li>)}</ul>}
         {exercise && (
           <div className="space-y-2">
-            <Button onClick={() => setCheck(checkDesign(exercise, schema))}>Check my design</Button>
+            {/* E-11 / D12: every check is an attempt event and a pass a `guided:schema:<id>` lesson key (lib/lab/record.ts). */}
+            <Button onClick={() => { const r = checkDesign(exercise, schema); setCheck(r); recordOlderLabCheck("schema", exercise.id, { ok: r.ok }); }}>Check my design</Button>
             {check && <div role="status" className={`rounded px-3 py-2 text-sm ${check.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{check.ok ? <><p className="font-medium"><CheckCircle2 className="mr-1 inline h-4 w-4" aria-hidden />That works.</p><p className="mt-1 text-ink">{exercise.explain}</p></> : <ul className="list-disc pl-4">{check.messages.map((m) => <li key={m}>{m}</li>)}</ul>}</div>}
           </div>
         )}
@@ -162,8 +164,8 @@ function ExerciseCard({ e }: { e: PickExercise | DecomposeExercise }) {
         </>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={() => setRes(e.kind === "pick-columns" ? checkPick(e, picked) : checkDecompose(e, text))}>Check</Button>
-        <button type="button" onClick={() => setReveal((v) => !v)} className="text-xs text-ink-muted hover:text-ink">{reveal ? "Hide" : "Show"} the worked solution</button>
+        <Button size="sm" onClick={() => { const r = e.kind === "pick-columns" ? checkPick(e, picked) : checkDecompose(e, text); setRes(r); recordOlderLabCheck("schema", e.id, { ok: r.ok }); }}>Check</Button>
+        <button type="button" onClick={() => { if (!reveal) recordOlderLabReveal("schema", e.id); setReveal((v) => !v); }} className="text-xs text-ink-muted hover:text-ink">{reveal ? "Hide" : "Show"} the worked solution</button>
       </div>
       {res && <div role="status" className={`mt-2 rounded px-3 py-2 text-sm ${res.ok ? "bg-success-dim text-success" : "bg-danger-dim text-danger"}`}>{res.ok ? <><p className="font-medium">Correct.</p><p className="mt-1 text-ink">{e.explain}</p></> : <ul className="list-disc pl-4">{res.messages.map((m) => <li key={m}>{m}</li>)}</ul>}</div>}
       {reveal && <div className="mt-2 rounded border border-surface-border p-2 text-xs text-ink-muted"><p className="font-medium text-ink">Worked solution</p>{e.kind === "pick-columns" ? <p>{e.answer.join(", ")}. {e.explain}</p> : <><pre className="mt-1 font-mono text-ink">{e.solution.map((p) => p.join(", ")).join("\n")}</pre><p className="mt-1">{e.explain}</p></>}</div>}

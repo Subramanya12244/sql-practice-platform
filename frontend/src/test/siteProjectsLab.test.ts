@@ -23,9 +23,12 @@ describe("library totals are the real content", () => {
     const t = libraryTotals(meta);
     expect(t.projects).toBe(18);
     expect(t.tasks).toBe(lists.reduce((s, l) => s + l.tasks.length, 0));
-    expect(t.automated + t.manual).toBe(t.tasks);
+    // E-06 (master audit stage 2, intended): design decisions are counted on their own, not as auto-checked.
+    expect(t.automated + t.decisions + t.manual).toBe(t.tasks);
+    expect(t.automated).toBe(lists.reduce((s, l) => s + l.tasks.filter((x) => x.type === "sql" || x.type === "python").length, 0));
+    expect(t.decisions).toBe(lists.reduce((s, l) => s + l.tasks.filter((x) => x.type === "decision").length, 0));
     // eslint-disable-next-line no-console
-    console.log(`PROJECT TOTALS projects=${t.projects} tasks=${t.tasks} automated=${t.automated} manual=${t.manual}`);
+    console.log(`PROJECT TOTALS projects=${t.projects} tasks=${t.tasks} automated=${t.automated} decisions=${t.decisions} manual=${t.manual}`);
   });
 
   it("every project has its own icon", () => {

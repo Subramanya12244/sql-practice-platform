@@ -11,6 +11,8 @@ import { dailyChallenge } from "../../lib/extras";
 import { projectActivity } from "../../lib/dashboardModel";
 import { getProjectProgress } from "../../lib/projects";
 import type { DailyView } from "../../lib/useDaily";
+import type { ContinueTarget } from "../../lib/continueTarget";
+import { GOALS, firstStep, goalById, type GoalId } from "../../lib/learnerGoal";
 import {
   getActiveProject, getFrequentMistakes, getOverallProgressSummary, getRecentCompletions, getRecommendedNextPython, getRecommendedNextSql, weekActivity,
 } from "../../lib/dashboard";
@@ -37,7 +39,7 @@ function QueueRow({ keyText, kind, title, children, action }: { keyText: string;
  * Everything that depends on the visitor or the day is read after mount (the prerendered page has none), so server and first client
  * render match. Laid out as a ruled queue beside a narrow side ledger; nothing is a card.
  */
-export function HomeNext({ dailyView, started }: { dailyView: DailyView; started: boolean }) {
+export function HomeNext({ dailyView, started, cont, goal, onGoal }: { dailyView: DailyView; started: boolean; cont?: ContinueTarget | null; goal?: GoalId | null; onGoal?: (id: GoalId | null) => void }) {
   const { data } = usePage();
   const progress = useProgress();
   const [stats, setStats] = useState<Record<string, PyStat>>({});
@@ -78,12 +80,26 @@ export function HomeNext({ dailyView, started }: { dailyView: DailyView; started
               {summary.streakDays > 0 && <span>streak <b>{summary.streakDays}</b> {summary.streakDays === 1 ? "day" : "days"}</span>}
               <span>sql <b>{summary.sqlSolved}</b> / {summary.sqlTotal}</span>
               <span>python <b>{summary.pyPassed}</b> / {summary.pyTotal}</span>
+              {returning && <Link to="/dashboard" className="hm-link">Your dashboard</Link>}
             </span>
           }
         />
         <div className="hm-grid hm-next__grid">
           <div className="hm-next__queue">
-            <DailyResume view={dailyView} />
+            {/* B-09: the newest unfinished activity, when it is not the Daily lesson (which has its own row just below). */}
+            {cont && cont.kind !== "daily" && (
+              <QueueRow
+                keyText="resume"
+                kind={<SchemaEyebrow as="p" table="continue" column={cont.kind} type={cont.label.toLowerCase()} />}
+                title={cont.title}
+                action={<ButtonLink to={cont.href} size="sm">Continue</ButtonLink>}
+              >
+                <p className="hm-q__text">{cont.kind === "reading" ? "The last page you read." : "Where you left off: not finished yet."}</p>
+              </QueueRow>
+            )}
+
+            {/* B-08: a new learner picks a goal in one step; the first step follows it. A returning learner resumes the programme. */}
+            {returning ? <DailyResume view={dailyView} /> : <StartHere goal={goal ?? null} onGoal={onGoal} />}
 
             {recSql && (
               <QueueRow
@@ -122,7 +138,7 @@ export function HomeNext({ dailyView, started }: { dailyView: DailyView; started
               </QueueRow>
             )}
 
-            <section aria-labelledby="daily" className="hm-q hm-q--today">
+            {returning && <section aria-labelledby="daily" className="hm-q hm-q--today">
               <RowGutter value={challenge ? challenge.level : "today"} width={6} className="hm-q__key" />
               <div className="hm-q__body">
                 <SchemaEyebrow as="p" table="today" column="challenge" type={day ?? "date"} />
@@ -138,16 +154,16 @@ export function HomeNext({ dailyView, started }: { dailyView: DailyView; started
                   </ul>
                 ) : <p className="hm-q__text">Loading today's challenges</p>}
               </div>
-            </section>
+            </section>}
 
-            <QueueRow
+            {returning && <QueueRow
               keyText="mock"
               kind={<SchemaEyebrow as="p" table="next" column="mock_interview" type="timed" />}
               title="5 questions. One timer. No hints."
               action={<Link to="/mock-interview" className="hm-link">Start a mock interview</Link>}
             >
               <p className="hm-q__text">Simulate a real SQL screen, then review what you missed.</p>
-            </QueueRow>
+            </QueueRow>}
           </div>
 
           <aside className="hm-next__side" aria-label="Your week and what to review">
@@ -197,6 +213,38 @@ export function HomeNext({ dailyView, started }: { dailyView: DailyView; started
             )}
           </aside>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * B-08: where a new learner starts. One question with four answers (the existing learning paths), no questionnaire. The choice is
+ * kept in this browser (lib/learnerGoal.ts) and only changes the recommended first step; nothing is locked. Before a choice the
+ * first step is Daily Learning Day 1, as everywhere else on the site.
+ */
+function StartHere({ goal, onGoal }: { goal: GoalId | null; onGoal?: (id: GoalId | null) => void }) {
+  const chosen = goalById(goal);
+  const step = firstStep(goal);
+  return (
+    <section className="hm-q hm-q--daily" aria-labelledby="start-here">
+      <RowGutter value="start" width={6} className="hm-q__key" />
+      <div className="hm-q__body">
+        <SchemaEyebrow as="p" table="next" column="goal" type={chosen ? chosen.label.toLowerCase() : "pick one"} />
+        <h3 id="start-here" className="hm-q__title">What are you aiming for?</h3>
+        <div className="hm-goals" role="group" aria-label="Your goal">
+          {GOALS.map((g) => (
+            <button key={g.id} type="button" aria-pressed={goal === g.id} onClick={() => onGoal?.(goal === g.id ? null : g.id)} className="hm-goal chamfer chamfer-sm chamfer-edge" title={g.who}>
+              {g.label}
+            </button>
+          ))}
+        </div>
+        <p className="hm-q__text">{chosen ? chosen.who : "Pick one to get a recommended first step. You can change it any time, and every page stays open."}</p>
+        <p className="hm-q__meta">First step: <span>{step.title}</span></p>
+      </div>
+      <div className="hm-q__act">
+        <ButtonLink to={step.href}>Start here</ButtonLink>
+        {chosen ? <Link to={chosen.path} className="hm-link">The {chosen.label.toLowerCase()} path</Link> : <Link to="/learn" className="hm-link">See the four paths</Link>}
       </div>
     </section>
   );

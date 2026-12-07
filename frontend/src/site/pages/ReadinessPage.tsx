@@ -6,7 +6,10 @@ import { QuestionRows } from "../components/Figure";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { Seo } from "../lib/seo";
 import { today, useProgress } from "../lib/progress";
-import { assessReadiness, type Dimension, type Level, type TopicReadiness } from "../lib/readiness";
+import { assessReadiness, projectEvidence, pythonEvidence, type Dimension, type Level, type ProjectEvidence, type TopicReadiness } from "../lib/readiness";
+import { labEvidence } from "../lib/career";
+import { LAB_ITEMS } from "../lib/lab/items";
+import { getProjectProgress, loadAllProjects } from "../lib/projects";
 import { dueQuestions } from "../lib/insights";
 
 const LEVEL_TONE: Record<Level, string> = {
@@ -69,6 +72,16 @@ export function ReadinessPage() {
     .filter((n) => !progress.read?.[n.slug] && n.questions.some((num) => focus.some((t) => data.index.find((q) => q.number === num)?.topic === t.topic)))
     .slice(0, 5);
   const due = day ? dueQuestions(data.index, progress, day).length : 0;
+  // E-14 / D11: Python, lab and project evidence beside the SQL estimate (never blended into its number). Browser-only records,
+  // read after mount; the project list is loaded lazily, only on this page.
+  const [projects, setProjects] = useState<ProjectEvidence | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadAllProjects().then((all) => { if (live) setProjects(projectEvidence(all, getProjectProgress, progress.events)); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [progress.events]);
+  const py = day ? pythonEvidence(progress.events, progress.lessons) : null;
+  const lab = day && projects ? labEvidence(progress.events, progress.lessons, LAB_ITEMS, { completed: 0, inProgress: 0 }).filter((l) => l.key !== "capstones") : [];
 
   return (
     <Container>
@@ -116,6 +129,40 @@ export function ReadinessPage() {
             <p className="mt-1 text-ink-muted">{due} question(s) due in the <Link to="/review" className="text-ink underline">review queue</Link>. Active on {r.consistency} of the last 14 days.</p>
             <p className="mt-1 text-ink-muted">Suggested next check: <strong className="text-ink">{r.nextAssessment}</strong>, after a <Link to="/mock-interview" className="text-ink underline">mock interview</Link>.</p>
             {r.repeatedMistakes.length > 0 && <p className="mt-1 text-ink-muted">Repeated mistakes: {r.repeatedMistakes.map(([k, n]) => `${k} ×${n}`).join(", ")}</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-10" aria-labelledby="beyond-sql" data-testid="readiness-beyond-sql">
+        <h2 id="beyond-sql" className="font-display text-xl font-bold text-ink">Python, labs and projects</h2>
+        <p className="mt-1 text-sm text-ink-muted">What you have done beyond SQL questions, counted from your own attempts. Shown on its own: it is not part of the SQL estimate above.</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          <div className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
+            <h3 className="font-semibold text-ink"><Link to="/practice/python" className="hover:underline">Python practice</Link></h3>
+            {py ? (
+              <ul className="mt-2 space-y-1 text-ink-muted">
+                <li><strong className="font-mono text-ink">{py.passed}</strong> problems passed ({py.independent} independently, {py.assisted} after a hint or the solution)</li>
+                <li><strong className="font-mono text-ink">{py.attempted - py.passed}</strong> attempted, not passed yet</li>
+              </ul>
+            ) : <p className="mt-2 text-ink-muted">Your Python attempts appear here.</p>}
+          </div>
+          <div className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
+            <h3 className="font-semibold text-ink"><Link to="/datasets" className="hover:underline">Labs</Link></h3>
+            {lab.length ? (
+              <ul className="mt-2 space-y-1 text-ink-muted">
+                {lab.map((l) => <li key={l.key}><Link to={l.to} className="hover:text-ink hover:underline">{l.title}</Link>: <strong className="font-mono text-ink">{l.done}</strong>{l.total ? ` of ${l.total}` : ""} passed{l.assisted ? ` (${l.assisted} with help)` : ""}</li>)}
+              </ul>
+            ) : <p className="mt-2 text-ink-muted">Your lab passes appear here.</p>}
+          </div>
+          <div className="rounded-card border border-surface-border bg-surface-raised p-4 text-sm">
+            <h3 className="font-semibold text-ink"><Link to="/projects-lab" className="hover:underline">Projects</Link></h3>
+            {projects ? (
+              <ul className="mt-2 space-y-1 text-ink-muted">
+                <li><strong className="font-mono text-ink">{projects.completedVerified}</strong> completed and verified by checks{projects.reviewerApproved ? `, ${projects.reviewerApproved} reviewer approved` : ""}</li>
+                {projects.completedSelfChecked > 0 && <li><strong className="font-mono text-ink">{projects.completedSelfChecked}</strong> completed with self-checked manual steps</li>}
+                <li><strong className="font-mono text-ink">{projects.stepsPassed}</strong> SQL and Python steps passed{projects.stepsAssisted ? ` (${projects.stepsAssisted} assisted)` : ""} in {projects.started} started project{projects.started === 1 ? "" : "s"}</li>
+              </ul>
+            ) : <p className="mt-2 text-ink-muted">Your project checks appear here.</p>}
           </div>
         </div>
       </section>

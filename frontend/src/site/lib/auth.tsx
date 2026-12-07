@@ -5,10 +5,12 @@ import { accountsEnabled, getSupabase, send } from "./supabase";
 import { clearLocalData, setDataSink, startDataSync } from "./dataSync";
 import { clearActivity, flush as flushActivity, setActivitySink, track, type ActivitySink } from "./activity";
 import { looksLikeEmail, usernameToEmail } from "./account";
-import { getProgress, replaceProgress, resetProgress, setProgressSink } from "./progress";
+import { absorbLocalPyStats, getProgress, replaceProgress, resetProgress, setProgressSink } from "./progress";
 import { createProgressSync, getActiveSync, setActiveSync } from "./progressSync";
 import { syncQueue } from "./syncQueue";
 import { clearUnsyncedSignOut, raiseUnsyncedSignOut } from "./syncNotices";
+import { clearLearnerData, clearSyncedCopies } from "./localData";
+import { withTimeout } from "./withTimeout";
 
 export interface Profile {
   id: string;
@@ -19,6 +21,16 @@ export interface Profile {
   public_profile?: boolean;
   created_at?: string;
 }
+
+export interface SignOutOptions {
+  /** Sign out even though the latest progress may not be on the account (the learner chose "sign out anyway"). */
+  force?: boolean;
+  /** Also remove this account's browser-only work from this browser (D10). Permanent; never the default. */
+  removeLocalData?: boolean;
+}
+
+/** Longest wait for one network step of sign-out (activity flush, the Supabase sign-out call). Mutable for tests only. */
+export const signOutLimits = { stepMs: 5000 };
 
 interface AuthState {
   enabled: boolean;
@@ -33,8 +45,10 @@ interface AuthState {
   /**
    * Signs out. If the latest progress did not reach the account, nothing is erased and `signedOut` is false: a notice
    * explains and offers a backup. `{ force: true }` (the learner chose "sign out anyway") signs out and clears this browser.
+   * `{ removeLocalData: true }` (an explicit, opt-in choice) also removes the learner's browser-only work (lib/localData.ts).
+   * Every network step has a time limit (signOutLimits.stepMs), so a stalled connection cannot hang sign-out (audit F-04).
    */
-  signOut(opts?: { force?: boolean }): Promise<{ signedOut: boolean }>;
+  signOut(opts?: SignOutOptions): Promise<{ signedOut: boolean }>;
   changePassword(password: string): Promise<void>;
   audit(action: string, detail?: Record<string, unknown>): void;
   /** Re-read the profile row after the user changes it (e.g. public profile). */
@@ -87,6 +101,16 @@ function activitySink(sb: SupabaseClient, userId: string): ActivitySink {
       return results.every((r) => !r || !r.error);
     },
   };
+}
+
+/** Remove supabase-js's stored session (`sb-<project>-auth-token`, plus its PKCE verifier) from this browser. */
+export function dropStoredSession(storage: Pick<Storage, "length" | "key" | "removeItem"> | null = typeof localStorage === "undefined" ? null : localStorage) {
+  if (!storage) return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && /^sb-.+-auth-token(-code-verifier)?$/.test(k)) keys.push(k); }
+    keys.forEach((k) => storage.removeItem(k));
+  } catch { /* storage blocked: nothing stored either */ }
 }
 
 const AuthCtx = createContext<AuthState | null>(null);
@@ -178,11 +202,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(friendlyAuthError(error.message));
   }, []);
 
-  const signOut = useCallback(async (opts?: { force?: boolean }) => {
+  const signOut = useCallback(async (opts?: SignOutOptions) => {
     const sb = await getSupabase();
     const sync = getActiveSync();
+    // Python counters kept only in this browser go into the record first, so the final push carries them (F-03).
+    if (sync) absorbLocalPyStats();
     if (!opts?.force && sync) {
-      // Push once and look at the result. If the account does not have everything, do not erase anything here.
+      // Push once and look at the result (finalFlush has its own 8 s limit). If the account does not have everything, do not erase anything here.
       const synced = await sync.finalFlush();
       if (!synced) {
         raiseUnsyncedSignOut();
@@ -190,19 +216,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     clearUnsyncedSignOut();
-    if (session) await Promise.resolve(sb.from("audit_log").insert({ user_id: session.user.id, action: "logout", detail: {} })).catch(() => undefined);
+    // The audit row is best effort: started, never awaited.
+    if (session) send(sb.from("audit_log").insert({ user_id: session.user.id, action: "logout", detail: {} }));
     setProgressSink(null);
     setActiveSync(null);
     stopSyncRef.current?.();
     setDataSink(null);
-    await flushActivity();
+    // Each network step is time-limited: a stalled request must not keep the learner signed in (F-04).
+    await withTimeout(flushActivity(), signOutLimits.stepMs, "activity flush timed out").catch(() => undefined);
     setActivitySink(null);
-    await sb.auth.signOut();
+    // supabase-js removes the local session even when the server call fails. If the call stalls instead, drop the stored session
+    // here so this browser is signed out anyway (the server session then simply expires).
+    const done = await withTimeout(Promise.resolve(sb.auth.signOut()), signOutLimits.stepMs, "sign-out timed out").then(() => true, () => false);
+    if (!done) {
+      dropStoredSession();
+      setSession(null);
+      setProfile(null);
+    }
     // Account progress lives on the server (it was confirmed above, or the learner chose to sign out anyway):
     // don't leave it in a shared browser.
     resetProgress();
     clearLocalData();
     clearActivity();
+    clearSyncedCopies();
+    // Browser-only work is removed only when the learner asked for it (D10).
+    if (opts?.removeLocalData) clearLearnerData();
     return { signedOut: true };
   }, [session]);
 

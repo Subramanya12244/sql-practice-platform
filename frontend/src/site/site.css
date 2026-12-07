@@ -551,3 +551,25 @@ html.theme-transition *::after {
 
 /* A fieldset sizes to its content by default, so a wide form inside one pushes the whole page sideways on a phone. */
 fieldset { min-width: 0; }
+
+/* Motion Studio "Ambient background" (audit F-12, decision D5): a faint ember glow drifting slowly behind the page. Opt-in only:
+   on when <html data-df-fx-ambient="on">, which the Motion Studio sets for the Expressive profile or the switch, never under
+   reduced motion (the attribute is "off" then), never in print. Transform-only animation on one fixed layer behind the content. */
+html[data-df-fx-ambient="on"] body::before {
+  content: "";
+  position: fixed;
+  inset: -25vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40vmax 30vmax at 30% 35%, rgb(var(--color-accent) / 0.08), transparent 70%),
+    radial-gradient(35vmax 28vmax at 72% 68%, rgb(var(--color-secondary) / 0.06), transparent 70%);
+  /* Two passes (out and back, about a minute and a half), then it rests: nothing on the site moves forever for decoration. */
+  animation: df-ambient-drift calc(48s * var(--motion-scale, 1)) ease-in-out 2 alternate both;
+}
+@keyframes df-ambient-drift {
+  from { transform: translate3d(-4vmax, -3vmax, 0) rotate(0deg); }
+  to { transform: translate3d(4vmax, 3vmax, 0) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) { html[data-df-fx-ambient="on"] body::before { animation: none; display: none; } }
+@media print { html[data-df-fx-ambient] body::before { display: none; } }

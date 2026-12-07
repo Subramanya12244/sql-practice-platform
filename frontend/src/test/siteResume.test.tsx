@@ -56,6 +56,17 @@ describe("resume entry: evidence only", () => {
   it("falls back to the description when there is no business-problem section", () => {
     expect(businessProblem({ body: "## Steps\n\nx", description: "From the description." })).toBe("From the description.");
   });
+  // E-03, E-06 (master audit stage 2).
+  it("reads a capstone's 'Problem statement'", () => {
+    expect(businessProblem({ body: "## Problem statement\n\nRetail needs a tested pipeline.\n\n## Dataset\n\nx", description: "Fallback." })).toBe("Retail needs a tested pipeline.");
+  });
+  it("design decisions are listed but not counted as automated checks, and assisted passes are marked", () => {
+    const decision = { id: "d", title: "Pick the grain", type: "decision" as const, instructions: "", options: ["a", "b"], answer: 0, why: ["", ""] };
+    const e = buildResumeEntry(project({ tasks: [sql("a", "Load"), decision] }), prog({ tasks: pass("a", "d") }), { assisted: new Set(["d"]) })!;
+    expect(e.evidence).toMatchObject({ automatedPassed: 1, automatedTotal: 1 });
+    expect(e.text).toContain("- Pick the grain (Design decision, assisted)");
+    expect(buildResumeEntry(project({ tasks: [sql("a", "Load"), decision] }), prog({ tasks: pass("d") }))).toBeNull(); // a decision alone proves no code
+  });
 });
 
 describe("resume entries from the real project content", () => {

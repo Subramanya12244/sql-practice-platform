@@ -22,6 +22,7 @@ import { AssessClock } from "./AssessClock";
 import { PyItem, SqlItem } from "./AssessItems";
 import { AssessResults, type ItemMeta } from "./AssessResults";
 import { AssessSetup } from "./AssessSetup";
+import { AssessFlows } from "./AssessFlows";
 import {
   type ActiveRun, assistedHints, clearRunStorage, closeCurrent, currentItem, finishRun, firstTryOf, loadRun, openNext, saveRun, startRun, unreachedOf, withAttempt, type RunItem,
 } from "./assessSession";
@@ -200,6 +201,7 @@ export default function PracticeAssessment() {
         title="Practice assessment"
         intro="Pick SQL, Python, Pandas or NumPy topics and answer real tasks, graded in your browser. The difficulty can adapt to how you do, and the result shows what to work on next."
       />
+      <AssessFlows current="/assessment/practice" />
       <AssessSetup catalogue={cat} topics={learner.topics} models={learner.models} ready={learner.ready} history={history} onStart={start} />
     </>
   );

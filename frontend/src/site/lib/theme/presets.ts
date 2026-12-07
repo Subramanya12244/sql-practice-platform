@@ -3,7 +3,7 @@
  * Built-in themes. Data only. Every preset is audited by src/test/siteThemePresets.test.ts: WCAG AA for text, muted
  * text, accent as text, on-accent fills, code colours, status colours, focus ring and chart colours, computed from this data.
  *
- *   original         "Forged ledger": exactly what the site ships, two variants (charcoal and bone, paper). `deriveTokens` returns {} for it;
+ *   original         "Forged ledger", the original orange and black (owner decision D4): exactly what the site ships, two variants (charcoal and bone, paper). `deriveTokens` returns {} for it;
  *                    its CSS lives in site.css. The colours below DESCRIBE those values (a test compares them with site.css) so the Studio
  *                    can show and edit a copy. Ember is its accent; bone (charcoal on paper) is its "primary" (the action fill).
  *   arctic-light     the owner's palette (Deep Petrol, Ocean Teal, Signal Mint, Pale Ice, Cloud Background), exact hex values.
@@ -84,7 +84,7 @@ export const PRESETS: PresetDefinition[] = [
   {
     id: ORIGINAL_ID,
     name: ORIGINAL_NAME,
-    description: "The site as it ships: warm charcoal and bone, an ember accent for earned state, and a paper variant.",
+    description: "The original orange and black: warm charcoal with an ember-orange accent and bone buttons, plus a paper variant.",
     mode: "dark",
     colors: ORIGINAL_DARK,
     variants: ORIGINAL_VARIANTS,

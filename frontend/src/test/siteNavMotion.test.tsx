@@ -238,7 +238,15 @@ describe("mobile menu (UX-014)", () => {
     await user.click(toggle);
     const nav = await screen.findByRole("navigation", { name: "Mobile" });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // The drawer opens on the current page's group (Learn); a tap closes it, and a closed group's list is really hidden (B-01).
     const learn = screen.getAllByRole("button", { name: "Learn" }).find((b) => nav.contains(b))!;
+    expect(learn).toHaveAttribute("aria-expanded", "true");
+    const lists = [...nav.querySelectorAll<HTMLElement>("[data-group-list]")];
+    expect(lists.filter((l) => !l.hidden)).toHaveLength(1);
+    for (const l of lists) expect(l.className).not.toMatch(/(^|\s)(flex|grid|block)(\s|$)/);
+    await user.click(learn);
+    expect(learn).toHaveAttribute("aria-expanded", "false");
+    expect(lists.every((l) => l.hidden)).toBe(true);
     await user.click(learn);
     expect(learn).toHaveAttribute("aria-expanded", "true");
     act(() => { learn.focus(); });

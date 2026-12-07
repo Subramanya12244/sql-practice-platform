@@ -45,6 +45,8 @@ export function InterviewSetPage() {
   const path = `/interview/${set.slug}`;
   const qs = set.questions.map((slug) => data.index.find((q) => q.slug === slug)).filter((q) => q !== undefined);
   const solved = qs.filter((q) => progress.questions[q.number]?.solvedAt).length;
+  // E-16: the topics this set tests, from its own questions, each linking to the topic page (its notes and more questions).
+  const topics = [...new Map(qs.map((q) => [q.topic, { slug: q.topic, label: q.topicLabel, n: qs.filter((x) => x.topic === q.topic).length }])).values()];
 
   return (
     <Container className="pt-6">
@@ -81,6 +83,15 @@ export function InterviewSetPage() {
         <p className="mt-2 text-sm text-ink-muted">{qs.length} questions · you've solved {solved}</p>
         <Markdown source={set.body} className="mt-6" />
       </article>
+      {topics.length > 0 && (
+        <section aria-labelledby="set-topics" className="mt-8 max-w-3xl" data-testid="interview-set-topics">
+          <h2 id="set-topics" className="font-display text-lg font-bold text-ink">Topics in this set</h2>
+          <p className="mt-1 text-sm text-ink-muted">Revise a topic's notes and practise more of its questions before the set.</p>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {topics.map((t) => <li key={t.slug}><Link to={`/topics/${t.slug}`} className="text-ink underline underline-offset-2 hover:decoration-2">{t.label}</Link> <span className="font-mono text-xs text-ink-faint">{t.n}</span></li>)}
+          </ul>
+        </section>
+      )}
       <div className="mt-8"><QuestionRows questions={qs} solved={(q) => !!progress.questions[q.number]?.solvedAt} /></div>
     </Container>
   );

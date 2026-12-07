@@ -9,6 +9,13 @@ import { buildDatasetNote } from "./build";
 import { fromSchemaJson, parseDdl, type SchemaJsonTable } from "./schema";
 import type { DatasetContent, DatasetGenerated, DatasetIndexEntry } from "./types";
 import { AUTHORED_DATASETS } from "../../../content/vnotes/datasets";
+import labStore from "../../../content/vnotes/datasets/generated/lab.json";
+
+/** Lab dataset with the same id as a practice dataset, from the stored lab metadata (D-02). */
+function labNamesake(id: string): { key: string; title: string } | null {
+  const m = (labStore as { meta: { id: string; title: string }[] }).meta.find((x) => x.id === `dataset:lab-${id}`);
+  return m ? { key: `lab-${id}`, title: m.title.replace(/ \(lab dataset\)$/, "") } : null;
+}
 
 export interface DatasetNoteDeps {
   /** Entries of public/data/datasets/index.json (Northwind is added by the loader). */
@@ -62,8 +69,9 @@ export async function buildDatasetEntry(entry: DatasetIndexEntry, deps: DatasetN
     return buildDatasetNote({ entry, tables: fromSchemaJson(await deps.northwindSchema()), schemaSource: "public/data/schema.json", content: authored?.content, generated: authored?.generated });
   }
   const schemaSource = `the DDL of public/data/datasets/${entry.id}.sql`;
+  const namesake = labNamesake(entry.id);
   if (authored?.generated.schema) {
-    return buildDatasetNote({ entry, tables: authored.generated.schema, schemaSource, content: authored.content, generated: authored.generated });
+    return buildDatasetNote({ entry, tables: authored.generated.schema, schemaSource, content: authored.content, generated: authored.generated, labNamesake: namesake });
   }
   let tables: ReturnType<typeof parseDdl> = [];
   try {
@@ -71,7 +79,7 @@ export async function buildDatasetEntry(entry: DatasetIndexEntry, deps: DatasetN
   } catch {
     tables = [];
   }
-  return buildDatasetNote({ entry, tables, schemaSource, content: authored?.content, generated: authored?.generated });
+  return buildDatasetNote({ entry, tables, schemaSource, content: authored?.content, generated: authored?.generated, labNamesake: namesake });
 }
 
 export async function loadDatasetNoteWith(key: string, deps: DatasetNoteDeps): Promise<VisualNote | null> {

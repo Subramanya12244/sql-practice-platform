@@ -124,6 +124,27 @@ const ALT_RE = /\b(how (would|could|do|can) you|alternative|rewrite|without|inst
 /** A follow-up that describes another way to solve or extend the query (it carries code or names a different construct). */
 export const isAlternative = (f: { question: string; answer: string }) => ALT_RE.test(f.question) && (/```|`[^`]+`/.test(f.answer) || f.answer.length > 120);
 
+/**
+ * "Reading the result" (master audit D-06): an interpretation built only from verified facts — the real result's row count
+ * and columns, the order the checker enforces (sortRequired/orderBy, the same flags the submit check uses) and NULLs seen in
+ * the real first rows. Nothing is inferred from the question text.
+ */
+export function readingTheResult(r: SqlResult, q: Pick<Question, "sortRequired" | "orderBy">): NoteBlock {
+  const n = r.total;
+  const cols = r.columns.map((c) => `\`${c}\``);
+  const lines: string[] = [];
+  lines.push(n === 0
+    ? `The reference query returns **no rows** on the practice Northwind: an empty result is what matches there.`
+    : `**${n} row${n === 1 ? "" : "s"}**, ${r.columns.length === 1 ? `one column (${cols[0]})` : `${r.columns.length} columns (${cols.join(", ")})`}${n === 1 ? ": one summary row, not a list" : ""}.`);
+  if (n > r.rows.length && r.rows.length) lines.push(`The table shows the first ${r.rows.length}; on the practice data your query should return all ${n}.`);
+  if (q.sortRequired && q.orderBy?.length) {
+    lines.push(`Order is checked: sorted by ${q.orderBy.map((o) => `\`${o.column}\` ${o.desc ? "from highest to lowest" : "from lowest to highest"}`).join(", then ")}.`);
+  } else if (n > 1) lines.push("Order is not checked: any row order is accepted, as long as the rows match.");
+  const nullCols = r.columns.filter((_, i) => r.rows.some((row) => row[i] === null));
+  if (nullCols.length) lines.push(`${nullCols.map((c) => `\`${c}\``).join(", ")} ${nullCols.length === 1 ? "is" : "are"} NULL in some of the rows shown: keep those rows, they are part of the answer.`);
+  return { type: "callout", tone: "result", title: "Reading the result", md: lines.join(" ") };
+}
+
 function expectedColumns(expectedOutput: string): { columns: string[]; rows: string[][] } | null {
   const t = mdParts(expectedOutput).find((p) => p.kind === "table");
   if (!t || t.kind !== "table" || t.rows.length < 2) return null;
@@ -223,6 +244,7 @@ export function buildSqlNote(q: Question, deps: SqlNoteDeps): VisualNote {
     checks.push(`reference SQL ran on northwind: ${deps.result.total} row${deps.result.total === 1 ? "" : "s"}`);
   } else miss("output", "real output rows (reference query result not precomputed)");
   if (q.sortRequired && q.orderBy?.length) outBlocks.push({ type: "margin", md: `Row order matters: ${q.orderBy.map((o) => `\`${o.column}\`${o.desc ? " DESC" : ""}`).join(", ")}`, tone: "warning" });
+  if (deps.result) outBlocks.push(readingTheResult(deps.result, q));
   if (outBlocks.length) sec({ id: "output", heading: "Expected output", layout: "wide", blocks: outBlocks });
 
   // 12 Common mistakes

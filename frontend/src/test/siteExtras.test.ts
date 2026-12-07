@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyChallenge, personalReportHtml, savedSolutions, sqlRevision, submissionHistory } from "../site/lib/extras";
+import { dailyChallenge, personalReportHtml, savedSolutions, submissionHistory } from "../site/lib/extras";
 import type { Progress } from "../site/lib/progress";
 import type { PyExerciseMeta } from "../site/lib/pyExercises";
 import type { QuestionSummary } from "../site/types";
@@ -19,14 +19,14 @@ describe("learner extras", () => {
     expect(dailyChallenge("2026-11-03", sql, py)).toEqual(a);
     expect(dailyChallenge("2026-11-02", sql, py).level).toBe("Easy");
   });
-  it("lists questions to revise and history with saved solutions", () => {
+  // `sqlRevision` was removed (audit C-03): what to revise comes from lib/revision.ts (see siteMasterHistoryParity.test.tsx).
+  it("lists history with saved solutions", () => {
     const index = [Q(1, "Easy"), Q(2, "Easy"), Q(3, "Hard")];
     const progress = base({
       1: { attempts: 4, practiced: true, startedAt: "2026-11-01T10:00:00Z", lastSql: "select 1" },
       2: { attempts: 1, practiced: true, solvedAt: "2026-11-02T10:00:00Z", assisted: true, lastSql: "select 2" },
       3: { attempts: 1, practiced: true, solvedAt: "2026-11-03T10:00:00Z", lastSql: "select 3" },
     });
-    expect(sqlRevision(index, progress).map((r) => r.q.number)).toEqual([1, 2]);
     const h = submissionHistory(index, progress, [P("a", "Easy")], { a: [
       { at: "2026-11-04T10:00:00Z", kind: "check", ok: true, message: "ok", code: "def f(): ..." },
       { at: "2026-11-03T09:00:00Z", kind: "check", ok: false, message: "fail" },

@@ -4,127 +4,113 @@ import { ButtonLink, ProgressBar } from "../ui";
 import { RowCount, RowGutter, SchemaEyebrow } from "../ledger";
 import { DrawRule, HomeHead } from "./HomeParts";
 import { CURRICULUM, PATHS, dayHref, isAuthored } from "../../lib/daily";
+import { LEARN_PATHS } from "../../lib/learnPaths";
+import { datasetSlugs } from "../../lib/lab/datasets/loader";
+import type { ProjectMeta } from "../../lib/projects";
+import subjectMeta from "../../lib/vnotes/subjects/subject-meta.json";
 import { dailyResume } from "../../lib/dailyResume";
 import type { DailyView } from "../../lib/useDaily";
 import "./home.css";
 
-/** The four areas DataForge teaches. Every link opens a page that exists. */
-const DOMAINS: { tag: string; title: string; body: string; to: string; tracks: { label: string; to: string }[] }[] = [
-  {
-    tag: "SQL", title: "SQL and Databases", to: "/questions",
-    body: "Write queries on a real PostgreSQL copy of Northwind, then watch each clause run on real rows.",
-    tracks: [{ label: "SQL practice", to: "/questions" }, { label: "Query visualizer", to: "/query-visualizer" }, { label: "SQL notes", to: "/notes" }, { label: "Database design", to: "/schema-designer" }],
-  },
-  {
-    tag: "PYTHON", title: "Python and Analytics", to: "/practice/python",
-    body: "Python, NumPy, pandas and statistics, with code that runs in your browser and shows what changed.",
-    tracks: [{ label: "Python practice", to: "/practice/python" }, { label: "pandas and NumPy", to: "/visual/data" }, { label: "Statistics lab", to: "/visual/stats" }, { label: "Code time machine", to: "/visual/python" }],
-  },
-  {
-    tag: "PIPELINES", title: "Data Engineering", to: "/data-engineering",
-    body: "Pipelines, orchestration, data quality and warehousing, built and run on sample data.",
-    tracks: [{ label: "Learning tracks", to: "/data-engineering" }, { label: "ETL builder", to: "/etl-builder" }, { label: "DAG simulator", to: "/dag-simulator" }, { label: "Data quality", to: "/dq-exercises" }],
-  },
-  {
-    tag: "ANALYTICS", title: "Business Intelligence", to: "/scenarios",
-    body: "Turn data into answers: business scenarios, charts, spreadsheets and the analyst path of the programme.",
-    tracks: [{ label: "Business scenarios", to: "/scenarios" }, { label: "Chart explorer", to: "/visual/charts" }, { label: "Business lab", to: "/visual/business" }, { label: "Excel lab", to: "/visual/excel" }],
-  },
-];
+/** The Visual Notes subject maps (generated registry metadata, a 2 kB JSON): title, one-line summary and their real page. */
+const SUBJECT_MAPS = (subjectMeta as { title: string; summary: string; href: string }[]).map(({ title, summary, href }) => ({ title, summary, href }));
 
-/** Four areas as a ruled index: the name in the serif, what it is, and its tracks as ruled link rows. No card, no icon, no chip. */
-export function LearningDomains() {
+/**
+ * B-07: one index of what you learn, replacing the three overlapping sections (areas, journey, tools). The four learning paths that
+ * exist (lib/learnPaths.ts) as ruled rows: who it is for, the skills it builds in order, where it starts, and its own practice.
+ * Everything is read from the path definitions, so the home page never says something the path page does not.
+ */
+export function HomePaths() {
   return (
-    <section aria-labelledby="domains" className="hm-section hm-domains">
+    <section aria-labelledby="home-paths" className="hm-section hm-domains">
       <div className="hm-wrap">
         <DrawRule />
-        <HomeHead id="domains" eyebrow={<SchemaEyebrow>what you can learn</SchemaEyebrow>} title="Four areas, one connected path" />
+        <HomeHead
+          id="home-paths"
+          eyebrow={<SchemaEyebrow table="paths" column="skills" type="in order" />}
+          title="Four paths, the skills each one builds"
+          intro="For beginners aiming at data analyst or data engineer roles, and anyone sharpening SQL or Python for interviews. Pick one; every page stays open to you."
+        />
         <ul className="hm-domains__list">
-          {DOMAINS.map((d) => (
-            <li key={d.title} className="hm-domain hm-grid">
-              <div className="hm-margin"><SchemaEyebrow>{d.tag}</SchemaEyebrow></div>
+          {LEARN_PATHS.map((p) => (
+            <li key={p.id} className="hm-domain hm-grid">
+              <div className="hm-margin"><SchemaEyebrow>{p.subject.toUpperCase()}</SchemaEyebrow></div>
               <div className="hm-domain__main">
-                <h3 className="hm-domain__title"><Link to={d.to}>{d.title}</Link></h3>
-                <p className="hm-domain__body">{d.body}</p>
+                <h3 className="hm-domain__title"><Link to={`/learn/path/${p.id}`}>{p.title}</Link></h3>
+                <p className="hm-domain__body">{p.tagline}</p>
+                <ol className="hm-skills" aria-label={`Skills in ${p.title}`}>
+                  {p.objectives.slice(0, 3).map((o) => <li key={o}>{o}</li>)}
+                </ol>
+                <p className="hm-domain__start">{p.prerequisites[0]}</p>
               </div>
-              <ul className="hm-domain__tracks" aria-label={`${d.title} tracks`}>
-                {d.tracks.map((t) => (
+              <ul className="hm-domain__tracks" aria-label={`${p.title}: where to go`}>
+                <li><Link to={`/learn/path/${p.id}`}><span>Open the {p.title} path</span><ArrowRight className="h-4 w-4" aria-hidden /></Link></li>
+                {p.practice.slice(0, 3).map((t) => (
                   <li key={t.to}><Link to={t.to}><span>{t.label}</span><ArrowRight className="h-4 w-4" aria-hidden /></Link></li>
                 ))}
               </ul>
             </li>
           ))}
         </ul>
-        <RowCount count={DOMAINS.length} className="hm-domains__foot" />
+        <RowCount count={LEARN_PATHS.length} noun="path" className="hm-domains__foot" />
       </div>
     </section>
   );
 }
 
-const JOURNEY: { step: string; body: string; links: { label: string; to: string }[] }[] = [
-  { step: "Learn", body: "One guided lesson a day, plus notes, mind maps and cheat sheets.", links: [{ label: "Daily Learning", to: "/daily" }, { label: "Notes", to: "/notes" }] },
-  { step: "Practice", body: "Graded SQL and Python on real data, with hints that do not give the answer away.", links: [{ label: "SQL", to: "/questions" }, { label: "Python", to: "/practice/python" }] },
-  { step: "Build", body: "Guided projects and labs: pipelines, schemas and data quality checks.", links: [{ label: "Projects", to: "/projects-lab" }, { label: "ETL builder", to: "/etl-builder" }] },
-  { step: "Prove", body: "Timed assessments and mock interviews, with an evidence-based readiness view.", links: [{ label: "Assessments", to: "/assessments" }, { label: "Readiness", to: "/readiness" }] },
-  { step: "Grow", body: "A study plan by role, answer practice and a portfolio of verified work.", links: [{ label: "Study planner", to: "/career/planner" }, { label: "Portfolio", to: "/portfolio" }] },
-];
-
-/** The learning journey as a table: stage, what happens there, where to go. */
-export function LearningJourney() {
-  return (
-    <section aria-labelledby="journey" className="hm-section hm-section--tight hm-journey">
-      <div className="hm-wrap">
-        <DrawRule />
-        <HomeHead id="journey" eyebrow={<SchemaEyebrow table="journey" column="stage" type="5 values" />} title="Learn, practise, build, prove, grow" />
-        <div className="hm-grid">
-          <div className="hm-margin" />
-          <ol className="hm-journey__list" aria-label="Learning journey">
-            {JOURNEY.map(({ step, body, links }) => (
-              <li key={step}>
-                <h3 className="hm-journey__step">{step}</h3>
-                <p className="hm-journey__body">{body}</p>
-                <ul className="hm-journey__links">
-                  {links.map((l) => <li key={l.to}><Link to={l.to} className="hm-link">{l.label}</Link></li>)}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
+/** Up to three projects that show the range: the first of each level, with a capstone in place of the last when there is one. */
+function showcaseProjects(projects: ProjectMeta[]): ProjectMeta[] {
+  const pick = (f: (p: ProjectMeta) => boolean) => projects.find(f);
+  const out = [pick((p) => p.level === "Beginner"), pick((p) => p.level === "Intermediate"), pick((p) => /^capstone/i.test(p.title)) ?? pick((p) => p.level === "Advanced")];
+  return out.filter((p, i): p is ProjectMeta => !!p && out.indexOf(p) === i);
 }
 
-const TOOLS: { title: string; body: string; to: string }[] = [
-  { title: "SQL Query Visualizer", body: "Watch a query run clause by clause on real rows: joins match, filters drop rows, groups form.", to: "/query-visualizer" },
-  { title: "Python workspace", body: "Write Python in an editor with tests, hints and output, all running in your browser.", to: "/practice/python" },
-  { title: "ETL Pipeline Builder", body: "Wire a source, transformations, validation and a destination, then run it and read the log.", to: "/etl-builder" },
-  { title: "DAG Simulator", body: "See task dependencies, retries and failures play out, the way an orchestrator runs them.", to: "/dag-simulator" },
-  { title: "Data Quality Exercises", body: "Find nulls, duplicates and bad types, fix them and see the quality score change.", to: "/dq-exercises" },
-  { title: "Schema Designer", body: "Design tables, keys and relationships and generate the DDL.", to: "/schema-designer" },
-];
-
-/** Six tools as a dense two-column ruled index. */
-export function FeaturedTools() {
+/**
+ * B-07: what you work with, as three ruled ledgers side by side: the Visual Notes subject maps, the lab datasets and a few guided
+ * projects. Real records only (the subject-map registry, the dataset folders, the project index); each list ends with its row count
+ * and a link to the whole collection.
+ */
+export function HomeShowcase({ projects }: { projects: ProjectMeta[] }) {
+  const datasets = datasetSlugs();
+  const picks = showcaseProjects(projects);
   return (
-    <section aria-labelledby="tools" className="hm-section hm-section--tight hm-tools">
+    <section aria-labelledby="home-showcase" className="hm-section hm-section--tight hm-show">
       <div className="hm-wrap">
         <DrawRule />
-        <HomeHead id="tools" eyebrow={<SchemaEyebrow table="tools" column="name" type="text" />} title="Learn by doing, not just reading" />
+        <HomeHead id="home-showcase" eyebrow={<SchemaEyebrow table="library" column="kind" type="text" />} title="Notes to study, data to query, projects to ship" />
         <div className="hm-grid">
           <div className="hm-margin" />
-          <div className="hm-tools__body">
-            <ul className="hm-tools__list">
-              {TOOLS.map(({ title, body, to }) => (
-                <li key={to}>
-                  <Link to={to} className="hm-tool"><span className="hm-tool__t">{title}</span><span className="hm-tool__b">{body}</span></Link>
-                </li>
-              ))}
-            </ul>
-            <div className="hm-tools__foot">
-              <RowCount count={TOOLS.length} />
-              <Link to="/visual" className="hm-link">All visual tools <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-            </div>
+          <div className="hm-show__cols">
+            <section aria-labelledby="show-vnotes" className="hm-show__col">
+              <SchemaEyebrow as="p" table="visual_notes" column="subject" type="map" />
+              <h3 id="show-vnotes" className="hm-show__h">Visual Notes</h3>
+              <ul className="hm-show__list">
+                {SUBJECT_MAPS.map((n) => (
+                  <li key={n.href}><Link to={n.href}><b>{n.title}</b><span>{n.summary}</span></Link></li>
+                ))}
+              </ul>
+              <div className="hm-show__foot"><RowCount count={SUBJECT_MAPS.length} noun="map" /><Link to="/visual-notes" className="hm-link">All Visual Notes</Link></div>
+            </section>
+            <section aria-labelledby="show-datasets" className="hm-show__col">
+              <SchemaEyebrow as="p" table="lab" column="dataset" type="table" />
+              <h3 id="show-datasets" className="hm-show__h">Lab datasets</h3>
+              <ul className="hm-show__list hm-show__list--mono">
+                {datasets.map((d) => (
+                  <li key={d}><Link to={`/datasets/${d}`}><b>lab.{d}</b><span>dictionary, preview, CSV</span></Link></li>
+                ))}
+              </ul>
+              <div className="hm-show__foot"><RowCount count={datasets.length} noun="dataset" /><Link to="/lab" className="hm-link">All labs</Link></div>
+            </section>
+            <section aria-labelledby="show-projects" className="hm-show__col">
+              <SchemaEyebrow as="p" table="projects" column="level" type="text" />
+              <h3 id="show-projects" className="hm-show__h">Guided projects</h3>
+              <ul className="hm-show__list">
+                {picks.map((p) => (
+                  <li key={p.slug}><Link to={`/projects-lab/${p.slug}`}><b>{p.title}</b><span>{p.level} · {p.technologies.slice(0, 3).join(", ")}</span></Link></li>
+                ))}
+              </ul>
+              <div className="hm-show__foot"><RowCount count={picks.length} noun="project" /><Link to="/projects-lab" className="hm-link">All {projects.length} projects</Link></div>
+            </section>
           </div>
         </div>
       </div>

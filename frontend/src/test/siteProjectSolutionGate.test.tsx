@@ -1,7 +1,7 @@
 // Phase 6 review I1: "Show a solution" on a project task. The reference solution is not in the server HTML or in the DOM until
 // asked for; while the task is not passed the learner confirms first; on a capstone, opening it writes one `reveal` event for
-// cap:<slug>#<task>, so a later pass is assisted (Phase 5 rule, signals S5/S13). Non-capstone projects get the same gate but write
-// no event (their passes never fed the learner model).
+// cap:<slug>#<task>, so a later pass is assisted (Phase 5 rule, signals S5/S13). Non-capstone projects get the same gate and,
+// since E-07 (master audit stage 2), write a `reveal` event for project:<slug>#<task> (intended change: it used to write none).
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
@@ -82,7 +82,7 @@ describe("in the browser", () => {
     expect(reveals(`cap:${CAP}#${t.id}`)).toHaveLength(1);
   });
 
-  it("non-capstone project: same gate, no lab event", () => {
+  it("non-capstone project: same gate, one project: reveal event (E-07)", () => {
     const p = projects.find((x) => !x.slug.startsWith("capstone-") && x.tasks.some((t) => t.type === "sql" || t.type === "python"))!;
     page.data = { project: p };
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -93,7 +93,8 @@ describe("in the browser", () => {
     if (line) expect(container.textContent).not.toContain(line);
     fireEvent.click(screen.getAllByRole("button", { name: "Show a solution" })[0]);
     if (line) expect(container.textContent).toContain(line);
-    expect((getProgress().events ?? []).length).toBe(before);
+    expect((getProgress().events ?? []).length).toBe(before + 1);
+    expect(reveals(`project:${p.slug}#${t.id}`)).toHaveLength(1);
   });
 });
 

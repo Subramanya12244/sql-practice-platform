@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { DailyResume, FeaturedTools, LearningDomains, LearningJourney } from "../site/components/home/HomeSections";
+import { DailyResume, HomePaths, HomeShowcase } from "../site/components/home/HomeSections";
+import { LEARN_PATHS } from "../site/lib/learnPaths";
+import type { ProjectMeta } from "../site/lib/projects";
 import { dailyResume, lastVisitedDay } from "../site/lib/dailyResume";
 import { Breadcrumbs, Badge } from "../site/components/ui";
 import { matchRoute } from "../site/routes";
@@ -11,24 +13,36 @@ import type { DailyState } from "../site/lib/dailyProgress";
 const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 const seq = sequenceFor(undefined);
 
-describe("homepage sections: no dead links", () => {
-  it("every link in the domains, journey and tools opens a real page", () => {
-    const { container } = wrap(<><LearningDomains /><LearningJourney /><FeaturedTools /></>);
+const projects = [
+  { slug: "python-data-cleaning", title: "Python data cleaning", level: "Beginner", technologies: ["Python", "pandas"] },
+  { slug: "sales-analytics-pipeline", title: "Sales analytics pipeline", level: "Intermediate", technologies: ["PostgreSQL", "SQL"] },
+  { slug: "capstone-hr-workforce", title: "Capstone: HR workforce analytics", level: "Advanced", technologies: ["PostgreSQL", "SQL", "pandas"] },
+] as unknown as ProjectMeta[];
+
+describe("homepage sections: no dead links (B-07)", () => {
+  it("every link in the paths index and the library opens a real page", () => {
+    const { container } = wrap(<><HomePaths /><HomeShowcase projects={projects} /></>);
     const hrefs = [...container.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
-    expect(hrefs.length).toBeGreaterThan(30);
+    expect(hrefs.length).toBeGreaterThan(25);
     for (const h of new Set(hrefs)) expect(matchRoute(h).route.path, `${h} is not a route`).not.toBe("*");
   });
 
-  it("shows the four learning domains and the five journey steps in order", () => {
-    wrap(<><LearningDomains /><LearningJourney /></>);
-    for (const t of ["SQL and Databases", "Python and Analytics", "Data Engineering", "Business Intelligence"]) expect(screen.getByRole("heading", { name: t })).toBeTruthy();
-    const steps = within(screen.getByRole("list", { name: "Learning journey" })).getAllByRole("heading").map((h) => h.textContent);
-    expect(steps).toEqual(["Learn", "Practice", "Build", "Prove", "Grow"]);
+  it("shows the four learning paths with the skills each builds, in order", () => {
+    wrap(<HomePaths />);
+    for (const p of LEARN_PATHS) {
+      expect(screen.getByRole("heading", { name: p.title })).toBeTruthy();
+      const skills = within(screen.getByRole("list", { name: `Skills in ${p.title}` })).getAllByRole("listitem").map((li) => li.textContent);
+      expect(skills).toEqual(p.objectives.slice(0, 3));
+    }
   });
 
-  it("features the six tools the brief names", () => {
-    wrap(<FeaturedTools />);
-    for (const t of ["SQL Query Visualizer", "Python workspace", "ETL Pipeline Builder", "DAG Simulator", "Data Quality Exercises", "Schema Designer"]) expect(screen.getByText(t)).toBeTruthy();
+  it("the library lists the Visual Notes subject maps, every lab dataset and real projects (a capstone among them)", () => {
+    wrap(<HomeShowcase projects={projects} />);
+    expect(screen.getByRole("heading", { name: "Visual Notes" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /SQL: subject map/ }).getAttribute("href")).toBe("/visual-notes/subject/sql");
+    expect(screen.getByRole("link", { name: /lab\.finance/ }).getAttribute("href")).toBe("/datasets/finance");
+    expect(screen.getByRole("link", { name: /Capstone: HR workforce analytics/ }).getAttribute("href")).toBe("/projects-lab/capstone-hr-workforce");
+    expect(screen.getByText("(3 projects)")).toBeTruthy();
   });
 });
 

@@ -13,7 +13,9 @@ describe("profile defaults and speed scale", () => {
   it("each profile row switches on what the contract says", () => {
     expect(PROFILE_EFFECTS.minimal).toMatchObject({ scrollReveal: false, hover: true, pageTransitions: true, scrollStory: false, countUp: false });
     expect(PROFILE_EFFECTS.balanced).toMatchObject({ scrollReveal: true, scrollStory: true, countUp: true, hover: true, pageTransitions: true });
-    expect(Object.values(PROFILE_EFFECTS.expressive).every(Boolean)).toBe(true); // same set as Balanced today: the site has no further effect
+    expect(Object.values(PROFILE_EFFECTS.expressive).every(Boolean)).toBe(true); // Balanced plus the decorative extras (D5)
+    expect(PROFILE_EFFECTS.balanced.ambient).toBe(false); // opt-in: never on by default
+    expect(PROFILE_EFFECTS.expressive).not.toEqual(PROFILE_EFFECTS.balanced); // audit F-12: Expressive is distinct
     expect(Object.values(PROFILE_EFFECTS.reduced).some(Boolean)).toBe(false);
     expect(DEFAULT_MOTION_PREFS.profile).toBe("balanced");
   });

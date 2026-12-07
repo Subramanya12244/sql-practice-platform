@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { PyExplainBox } from "../components/visual/PyExplainBox";
-import { WorkspaceLink } from "../components/WorkspaceLink";
+import { WorkspaceLink, workspaceUrl } from "../components/WorkspaceLink";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, Circle, CircleDot, Lightbulb, Search, X } from "lucide-react";
 import { Icon } from "../components/Icon";
@@ -10,10 +10,14 @@ import { Button, ButtonLink, Card, Container, EmptyState, PageHeader, ProgressBa
 import { SchemaEyebrow } from "../components/ledger";
 import { DifficultyGlyph, SolvedStamp } from "../components/practice-motion/Glyphs";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
-import { completeExercise, recordMistake, recordSession, toggleBookmark, useProgress } from "../lib/progress";
+import { completeExercise, recordMistake, recordSession, today, toggleBookmark, useProgress } from "../lib/progress";
+import { revisionList } from "../lib/revisionList";
+import { useUrlFilter } from "../lib/useUrlFilter";
+import { topicOfPython } from "../lib/learning/topics";
 import { classifyPyMistake } from "../lib/mistakes";
+import { CONTENT_COUNTS } from "../lib/contentRegistry";
 import { PY_CATEGORIES, PY_SKILLS, accuracy, categoryLabel, filterExercises, overview, readStats, recordPyAttempt, splitHints, statusOf, subscribeStats, type PyFilter, type PyStat } from "../lib/pyPractice";
-import { exerciseNeighbours, getExerciseStage, loadExerciseTask, PY_STAGES } from "../lib/pyExercises";
+import { exerciseNeighbours, getExerciseStage, loadExerciseTask, PY_STAGES, type PyExerciseMeta } from "../lib/pyExercises";
 import type { PythonTask } from "../lib/tasks";
 import { track } from "../lib/activity";
 import { applyOverride, overrideKey, useContent } from "../lib/contentOverrides";
@@ -41,6 +45,44 @@ function useStats() {
   return { stats, mounted };
 }
 
+/** Library a Python exercise practises, by the learner-model taxonomy (lib/learning/topics.ts): pandas, NumPy or plain Python. */
+export const libOf = (e: Pick<PyExerciseMeta, "category" | "concepts" | "topic">): "pandas" | "numpy" | "python" => {
+  const d = topicOfPython({ category: e.category, concepts: e.concepts, topic: e.topic }).split(":")[0];
+  return d === "pandas" || d === "numpy" ? d : "python";
+};
+const LIBS = ["pandas", "numpy"] as const;
+type PyListFilter = PyFilter & { lib: "" | (typeof LIBS)[number] };
+const NO_PY_FILTER: PyListFilter = { q: "", difficulty: "", category: "", stage: "", skill: "", status: "", lib: "" };
+/**
+ * The list filter in the address (audit C-05): `?lib=pandas|numpy&category=<slug>&difficulty=easy|medium|hard&stage=<n>&q=`. The nav
+ * links to `?lib=pandas` and `?lib=numpy`. Unknown values are ignored.
+ */
+export function pyFilterFromSearch(search: string): PyListFilter {
+  const p = new URLSearchParams(search);
+  const lib = (p.get("lib") ?? "").toLowerCase();
+  const cat = p.get("category") ?? "";
+  const d = (p.get("difficulty") ?? "").toLowerCase();
+  const stage = p.get("stage") ?? "";
+  return {
+    ...NO_PY_FILTER,
+    q: p.get("q") ?? "",
+    lib: (LIBS as readonly string[]).includes(lib) ? (lib as PyListFilter["lib"]) : "",
+    category: PY_CATEGORIES.some((c) => c.slug === cat) ? cat : "",
+    difficulty: ["Easy", "Medium", "Hard"].find((x) => x.toLowerCase() === d) ?? "",
+    stage: PY_STAGES.some((s) => String(s.stage) === stage) ? stage : "",
+  };
+}
+export function pyFilterToSearch(f: PyListFilter): string {
+  const p = new URLSearchParams();
+  if (f.lib) p.set("lib", f.lib);
+  if (f.category) p.set("category", f.category);
+  if (f.difficulty) p.set("difficulty", f.difficulty.toLowerCase());
+  if (f.stage) p.set("stage", f.stage);
+  if (f.q) p.set("q", f.q);
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
+
 const SELECT = "max-w-full min-w-0 border border-[color:var(--color-border-strong)] bg-surface px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";
 
 export function PythonPracticeIndexPage() {
@@ -51,18 +93,20 @@ export function PythonPracticeIndexPage() {
   const all = (data.exercises ?? []).flatMap((e) => applyOverride(e, content.overrides.get(overrideKey("python", e.slug))) ?? []);
   const { stats, mounted } = useStats();
   const done = mounted ? progress.lessons : undefined;
-  const [f, setF] = useState<PyFilter>({ q: "", difficulty: "", category: "", stage: "", skill: "", status: "" });
+  const [f, setFilter] = useUrlFilter(NO_PY_FILTER, pyFilterFromSearch, pyFilterToSearch);
+  const setF = (next: PyListFilter | ((x: PyListFilter) => PyListFilter)) => setFilter(typeof next === "function" ? next(f) : next);
   const [viewMode, setViewMode] = useState<"stages" | "categories">("stages");
-  const set = (k: keyof PyFilter) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+  const set = (k: keyof PyListFilter) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const o = overview(all, done, stats);
-  const shown = filterExercises(all, f, done, stats);
+  const shown = filterExercises(all, f, done, stats).filter((e) => !f.lib || libOf(e) === f.lib);
   const bookmarked = (progress.bookmarks ?? []).filter((k) => k.startsWith("py:")).map((k) => all.find((e) => key(e.slug) === k)).filter((e) => e !== undefined);
   const skills = [...new Set(all.map((e) => e.skill).filter(Boolean))].sort();
+  const pyRevise = mounted ? revisionList({ progress, index: data.index, exercises: all }, today()).filter((r) => r.kind === "python").slice(0, 6) : [];
   return (
     <Container>
       <Seo
-        title="Python Practice for Data Engineers — 170 Problems Graded in Your Browser"
-        description="170 Python problems for data engineering: parsing CSV, JSON and logs, pandas and NumPy, cleaning and validating records, deduplication, incremental loads, retries, checkpoints, generators and pipeline design. Runs and grades in your browser."
+        title={`Python Practice for Data Engineers — ${CONTENT_COUNTS.pythonExercises} Problems Graded in Your Browser`}
+        description={`${CONTENT_COUNTS.pythonExercises} Python problems for data engineering: parsing CSV, JSON and logs, pandas and NumPy, cleaning and validating records, deduplication, incremental loads, retries, checkpoints, generators and pipeline design. Runs and grades in your browser.`}
         path="/practice/python"
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Python practice", path: "/practice/python" }])]}
       />
@@ -169,11 +213,12 @@ export function PythonPracticeIndexPage() {
         </Card>
       </section>
 
-      {mounted && (o.recent.length > 0 || o.revise.length > 0 || bookmarked.length > 0) && (
+      {mounted && (o.recent.length > 0 || pyRevise.length > 0 || bookmarked.length > 0) && (
         <section aria-label="Continue" className="mt-4 grid gap-4 md:grid-cols-3">
           {[
             { title: "Recent submissions", items: o.recent.map((r) => ({ ex: r.ex, note: `${r.stat.lastOk ? "passed" : "failed"} · ${r.stat.attempts} check${r.stat.attempts === 1 ? "" : "s"}`, ok: r.stat.lastOk })) },
-            { title: "Revise", items: o.revise.map((e) => ({ ex: e, note: `${stats[e.slug].attempts - stats[e.slug].passes} failed check${stats[e.slug].attempts - stats[e.slug].passes === 1 ? "" : "s"}`, ok: false })) },
+            // From the one revision schedule (audit C-03), the same Python items /review lists, due first.
+            { title: "Revise", items: pyRevise.flatMap((r) => { const ex = all.find((e) => key(e.slug) === r.ref); return ex ? [{ ex, note: r.dueNow ? r.reason : `${r.reason} · ${r.due}`, ok: false }] : []; }) },
             { title: "Bookmarked", items: bookmarked.slice(0, 6).map((e) => ({ ex: e, note: e.difficulty, ok: Boolean(progress.lessons?.[key(e.slug)]) })) },
           ].map((col) => (
             <Card key={col.title} pad="sm">
@@ -210,6 +255,9 @@ export function PythonPracticeIndexPage() {
               <option key={s.stage} value={String(s.stage)}>Stage {s.stage}: {s.name}</option>
             ))}
           </select>
+          <select aria-label="Library" value={f.lib} onChange={(e) => set("lib")(e.target.value)} className={SELECT}>
+            <option value="">Python, pandas and NumPy</option><option value="pandas">pandas only</option><option value="numpy">NumPy only</option>
+          </select>
           <select aria-label="Category" value={f.category} onChange={(e) => set("category")(e.target.value)} className={SELECT}>
             <option value="">All categories</option>{PY_CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.short}</option>)}
           </select>
@@ -219,7 +267,7 @@ export function PythonPracticeIndexPage() {
           <select aria-label="Status" value={f.status} onChange={(e) => set("status")(e.target.value)} className={SELECT}>
             <option value="">Any status</option><option value="new">Not started</option><option value="attempted">Attempted</option><option value="solved">Solved</option>
           </select>
-          {(f.q || f.difficulty || f.category || f.stage || f.skill || f.status) && <Button variant="ghost" size="sm" onClick={() => setF({ q: "", difficulty: "", category: "", stage: "", skill: "", status: "" })}>Clear filters</Button>}
+          {(f.q || f.difficulty || f.category || f.stage || f.skill || f.status || f.lib) && <Button variant="ghost" size="sm" onClick={() => setF(NO_PY_FILTER)}>Clear filters</Button>}
         </div>
         <p className="mt-2 text-xs text-ink-muted" aria-live="polite">{shown.length} of {all.length} problems</p>
         {shown.length === 0 ? (
@@ -399,9 +447,10 @@ export function PythonExercisePage() {
               { name: "main.py", content: `# Interactive testing for ${ex.title}\nfrom solution import *\n\nprint("Testing ${ex.title}...")\n` },
               { name: "helper.py", content: `# Helper utilities or sample data for ${ex.title}\n` },
             ]}
+            // A pass reaches both callbacks (PythonWorkspace calls onCheckResult, then onSolved). The attempt is recorded once, in
+            // onCheckResult; recording it here too stored a second attempt and pass for the same check (audit C-01).
             onSolved={() => {
               completeExercise(key(ex.slug));
-              recordPyAttempt(ex.slug, true);
             }}
             onCheckResult={(res, c) => {
               setLastCode(c);
@@ -422,6 +471,11 @@ export function PythonExercisePage() {
             externalCode={restoreCode}
             height={600}
           />
+          {/* Audit C-13: real line-by-line tracing lives in the workspace; say so next to the editor (no second tracer here). */}
+          <p className="text-xs text-ink-muted">
+            Want to see each line run, with variables?{" "}
+            <Link to={workspaceUrl(`py:${ex.slug}`)} data-testid="py-step-through" className="font-medium text-ink underline underline-offset-2">Step through it in the workspace</Link>
+          </p>
 
           {/* Below the editor, not above it: a Run adds a line here, and above the editor it pushed the editor down on stacked layouts. */}
           {history.length > 0 && (

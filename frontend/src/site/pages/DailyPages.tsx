@@ -17,6 +17,7 @@ import { setDailyPath, updateDay } from "../lib/progress";
 import { track } from "../lib/activity";
 import { useDaily, useMounted, useToday, type DailyView } from "../lib/useDaily";
 import type { ResolvedLink } from "../lib/dailyLinks";
+import { visualNoteHref } from "../lib/visualNoteHref";
 
 // ── Dashboard ────────────────────────────────────────────────────────────
 export function DailyPage() {
@@ -60,7 +61,8 @@ const STEPS: { id: StepId; label: string; short: string }[] = [
   { id: "complete", label: "Complete day", short: "Complete" },
 ];
 
-function Resources({ links }: { links: ResolvedLink[] }) {
+/** Exported for tests (audit C-11). */
+export function Resources({ links }: { links: ResolvedLink[] }) {
   if (!links.length) return null;
   return (
     <Card>
@@ -73,6 +75,12 @@ function Resources({ links }: { links: ResolvedLink[] }) {
               <span className="min-w-0"><span className="block text-[11px] uppercase tracking-wide text-ink-faint">{l.kind}</span><span className="block truncate font-medium text-ink group-hover:text-ink">{l.title}</span></span>
               <ExternalLink className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
             </Link>
+            {/* Audit C-11: a related SQL question or Python exercise has a Visual Note; link it next to the practice. */}
+            {visualNoteHref(l.path) && (
+              <Link to={visualNoteHref(l.path)!} className="mt-1 inline-block px-1 text-xs text-ink-muted underline underline-offset-2 hover:text-ink">
+                Visual note<span className="sr-only">: {l.title}</span>
+              </Link>
+            )}
           </li>
         ))}
       </ul>

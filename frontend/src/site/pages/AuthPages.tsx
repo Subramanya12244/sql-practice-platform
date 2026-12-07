@@ -354,6 +354,7 @@ export function AccountPage() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const signingOut = useRef(false);
+  const [removeLocal, setRemoveLocal] = useState(false);
   useEffect(() => {
     if (enabled && ready && !session && !signingOut.current) navigate("/login?next=/account", { replace: true });
   }, [enabled, ready, session, navigate]);
@@ -435,7 +436,15 @@ export function AccountPage() {
             <section aria-labelledby="acc-session" className="rule-heavy py-5">
               <h2 id="acc-session" className="font-display text-lg font-bold text-ink">Sign out</h2>
               <p className="mt-1 text-sm text-ink-muted">Signing out removes your synced data from this browser. It stays safe in your account.</p>
-              <Button variant="secondary" onClick={() => { signingOut.current = true; void signOut().then((r) => { if (r.signedOut) navigate("/"); else signingOut.current = false; }); }} className="mt-3">
+              {/* D10 / F-02: browser-only work is removed only on this explicit choice. */}
+              <label className="mt-3 flex max-w-prose items-start gap-2 text-sm text-ink">
+                <input type="checkbox" className="mt-1 h-4 w-4" checked={removeLocal} onChange={(e) => setRemoveLocal(e.target.checked)} />
+                <span>
+                  Also remove this account&apos;s data from this browser
+                  <span className="block text-ink-muted">Python check history and code, lab and assessment drafts, saved queries and résumé edits are kept only in this browser. Ticking this deletes them for good. Theme and motion settings stay.</span>
+                </span>
+              </label>
+              <Button variant="secondary" onClick={() => { signingOut.current = true; void signOut({ removeLocalData: removeLocal }).then((r) => { if (r.signedOut) navigate("/"); else signingOut.current = false; }); }} className="mt-3">
                 Sign out
               </Button>
             </section>

@@ -2,6 +2,8 @@ import type { QuestionSummary, Topic } from "../types";
 import type { NoteMeta } from "./learning";
 import type { Progress } from "./progress";
 import { normalizeDifficulty } from "./data";
+import { isSelfChecked, labDatasetSlug, projectStatus, type Project, type ProjectProgress } from "./projects";
+import { projectPassAssisted, projectTaskRef } from "./lab/record";
 
 /** Minimum number of questions practiced in a topic before it is scored at all. */
 export const MIN_EVIDENCE = 3;
@@ -160,4 +162,56 @@ export function assessReadiness(index: QuestionSummary[], topics: Topic[], notes
         ? `Not enough evidence yet: an overall estimate needs at least 3 topics with ${MIN_EVIDENCE}+ practiced questions each (you have ${assessed.length}).`
         : `Based on ${practicedTotal} practiced questions across ${assessed.length} topics.`,
   };
+}
+
+// ── Evidence beyond SQL (E-14 / D11) ───────────────────────────────────────────────────────────────────────────────────
+/**
+ * Python, lab and project evidence for the readiness page, read from the event log and the progress records only. It is shown
+ * beside the SQL estimate, never blended into its number: each line says exactly what it counts.
+ */
+export interface PythonEvidence { attempted: number; passed: number; independent: number; assisted: number }
+type Ev = { ref: string; t: string; ok?: boolean; lvl?: number; at: string };
+
+/**
+ * Python problems: a problem is passed when a graded attempt passed (or its lesson key `py:<slug>` is set, for passes recorded
+ * before the event log); it is assisted when the solution was revealed, or a stage 2+ hint was used, before the first pass.
+ */
+export function pythonEvidence(events: readonly Ev[] | undefined, lessons: Record<string, string> | undefined): PythonEvidence {
+  const byRef = new Map<string, Ev[]>();
+  for (const e of events ?? []) if (e.ref.startsWith("py:")) byRef.set(e.ref, [...(byRef.get(e.ref) ?? []), e]);
+  const passedRefs = new Set(Object.keys(lessons ?? {}).filter((k) => k.startsWith("py:")));
+  let assisted = 0;
+  for (const [ref, list] of byRef) {
+    const first = list.filter((e) => e.t === "attempt" && e.ok).sort((a, b) => a.at.localeCompare(b.at))[0];
+    if (!first) continue;
+    passedRefs.add(ref);
+    if (list.some((e) => e.at <= first.at && (e.t === "reveal" || (e.t === "hint" && (e.lvl ?? 0) >= 2)))) assisted++;
+  }
+  const attempted = new Set([...byRef.keys(), ...passedRefs]).size;
+  return { attempted, passed: passedRefs.size, independent: passedRefs.size - assisted, assisted };
+}
+
+export interface ProjectEvidence { started: number; completedVerified: number; completedSelfChecked: number; reviewerApproved: number; stepsPassed: number; stepsAssisted: number }
+
+/** Projects Lab: started and completed projects (verified by checks, self-checked, reviewer approved) and executed steps passed. */
+export function projectEvidence(
+  projects: readonly Pick<Project, "slug" | "dataset" | "tasks">[],
+  progressOf: (slug: string) => ProjectProgress,
+  events: readonly { ref: string; t: string; ok?: boolean; kind?: string; at: string }[] | undefined,
+): ProjectEvidence {
+  const out: ProjectEvidence = { started: 0, completedVerified: 0, completedSelfChecked: 0, reviewerApproved: 0, stepsPassed: 0, stepsAssisted: 0 };
+  for (const p of projects) {
+    const pp = progressOf(p.slug);
+    const status = projectStatus(p, pp);
+    if (status === "Not started") continue;
+    out.started++;
+    if (pp.submission?.review?.status === "Completed") out.reviewerApproved++;
+    else if (status === "Completed") { if (isSelfChecked(p, pp)) out.completedSelfChecked++; else out.completedVerified++; }
+    for (const t of p.tasks) {
+      if ((t.type !== "sql" && t.type !== "python") || !pp.tasks[t.id]?.passed) continue;
+      out.stepsPassed++;
+      if (projectPassAssisted(events, projectTaskRef(p.slug, t.id, Boolean(labDatasetSlug(p.dataset))), pp.tasks[t.id]?.at)) out.stepsAssisted++;
+    }
+  }
+  return out;
 }

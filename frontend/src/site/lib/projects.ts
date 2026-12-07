@@ -15,7 +15,11 @@ export interface Project {
   body: string;
   tasks: Task[];
 }
-export type ProjectMeta = Omit<Project, "body" | "tasks"> & { taskCount: number; automated: number; manual: number };
+/**
+ * `automated`: tasks graded by running the learner's code (SQL or Python). `decisions`: design-decision tasks, graded in the
+ * browser against a fixed option (not counted as auto-checked, E-06). `manual`: checklist steps (self-attested).
+ */
+export type ProjectMeta = Omit<Project, "body" | "tasks"> & { taskCount: number; automated: number; decisions?: number; manual: number };
 
 const files = import.meta.glob("../content/projects/*.md", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
 const list = (v?: string) => (v ?? "").replace(/^\[|\]$/g, "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -49,10 +53,39 @@ export const loadProjectIndex = async (): Promise<ProjectMeta[]> =>
   (await loadAllProjects()).map(({ body: _b, tasks, ...m }) => ({
     ...m,
     taskCount: tasks.length,
-    automated: tasks.filter((t) => t.type !== "checklist").length,
+    automated: tasks.filter((t) => t.type === "sql" || t.type === "python").length,
+    decisions: tasks.filter((t) => t.type === "decision").length,
     manual: tasks.filter((t) => t.type === "checklist").length,
   }));
 export const loadProject = async (slug: string) => (await loadAllProjects()).find((p) => p.slug === slug);
+
+/**
+ * D9 / E-01: the copy of a project that goes into the prerendered page data. Reference solutions, hidden Python tests,
+ * explanations and decision answers are removed, so they are not in the server HTML. The page fetches the full project
+ * (`loadFullProject`, one lazy Markdown chunk) only when the learner checks a Python task, answers a decision or reveals a
+ * solution. SQL `check` queries stay: the browser needs them to grade. Grading is client-side, so a determined learner can
+ * still find the answers in the JavaScript; this keeps them out of view-source and makes a reveal a recorded event.
+ */
+export function redactTask(t: Task): Task {
+  switch (t.type) {
+    case "sql": return { ...t, solution: "" };
+    case "python": {
+      const { hidden: _h, explanation: _e, ...rest } = t;
+      return { ...rest, solution: "", redacted: true };
+    }
+    case "decision": return { ...t, answer: -1, why: [] };
+    default: return t;
+  }
+}
+export const publicProject = (p: Project): Project => ({ ...p, tasks: p.tasks.map(redactTask) });
+
+/** The full project for one slug: loads only that project's Markdown chunk (the file name is the slug, checked by a test). */
+export async function loadFullProject(slug: string): Promise<Project | undefined> {
+  const load = files[`../content/projects/${slug}.md`];
+  if (!load) return loadProject(slug);
+  const p = parseProject(await load(), slug);
+  return p.slug === slug ? p : loadProject(slug);
+}
 
 /**
  * Phase 6 capstones name a lab dataset as `dataset: ds-<slug>` (the PGlite id from `pgDatasetId` in lib/lab/datasets/loader.ts).
@@ -173,4 +206,45 @@ export function isRepoUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * E-18: what a project's own definition says it exercises and what completes it, derived only from its front matter and tasks
+ * (no invented text). Works on the redacted page copy: titles, types and checklist items are never redacted.
+ */
+export interface ProjectOutline {
+  technologies: string[];
+  /** Task titles by kind, in task order. */
+  sql: string[];
+  python: string[];
+  decisions: string[];
+  checklists: { title: string; items: number }[];
+}
+export function projectOutline(p: Pick<Project, "technologies" | "tasks">): ProjectOutline {
+  const of = (type: Task["type"]) => p.tasks.filter((t) => t.type === type).map((t) => t.title);
+  return {
+    technologies: p.technologies,
+    sql: of("sql"),
+    python: of("python"),
+    decisions: of("decision"),
+    checklists: p.tasks.flatMap((t) => (t.type === "checklist" ? [{ title: t.title, items: t.items.length }] : [])),
+  };
+}
+
+/** True for a task copy from the page data whose reference parts were removed by `redactTask` (E-01). */
+export function isRedactedTask(t: Task): boolean {
+  if (t.type === "python") return Boolean(t.redacted);
+  if (t.type === "sql") return !t.solution;
+  if (t.type === "decision") return !(t.answer >= 0) || !t.why?.length;
+  return false;
+}
+
+/**
+ * The capstones and the lab dataset each uses (`dataset: ds-<slug>`), for the dataset pages' "Used in" block (E-13). Loads only
+ * the capstone files, lazily, after mount.
+ */
+export async function loadCapstoneIndex(): Promise<{ slug: string; title: string; datasetSlug: string }[]> {
+  const caps = Object.entries(files).filter(([p]) => /\/capstone-[^/]+\.md$/.test(p));
+  const all = await Promise.all(caps.map(async ([p, load]) => parseProject(await load(), p.split("/").pop()!.replace(/\.md$/, ""))));
+  return all.flatMap((p) => { const d = labDatasetSlug(p.dataset); return d ? [{ slug: p.slug, title: p.title, datasetSlug: d }] : []; }).sort((a, b) => a.title.localeCompare(b.title));
 }

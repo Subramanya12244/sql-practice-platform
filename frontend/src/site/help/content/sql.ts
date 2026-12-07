@@ -1,4 +1,9 @@
 import type { HelpContentModule } from "../types";
+import { CONTENT_COUNTS, numberWord } from "../../lib/contentRegistry";
+
+/** "six" / "Six": the playground databases (Northwind + public/data/datasets), from the content registry. */
+const dbs = numberWord(CONTENT_COUNTS.practiceDatabases);
+const Dbs = numberWord(CONTENT_COUNTS.practiceDatabases, true);
 
 /**
  * SQL help: practice questions, the playground and the query visualizer.
@@ -90,7 +95,7 @@ const mod: HelpContentModule = {
         "Use Same tab while you iterate and New tab when you want to compare two results side by side.",
       ],
       related: [
-        { label: "SQL playground", to: "/playground", why: "Free-form querying on six practice databases" },
+        { label: "SQL playground", to: "/playground", why: `Free-form querying on ${dbs} practice databases` },
         { label: "Query visualizer", to: "/query-visualizer", why: "See any query step by step" },
         { label: "Northwind schema", to: "/schema", why: "All tables, keys and relationships" },
         { label: "Mistake Notebook", to: "/mistakes", why: "Review the errors you made" },
@@ -116,7 +121,7 @@ const mod: HelpContentModule = {
           { id: "run", title: "4. Run it", body: "Run All executes your query and shows the result. It never grades and never changes the data.", how: "Click Run All, or press Ctrl+Enter (Cmd+Enter on a Mac).", target: ["#editor button[title=\"Run the entire editor contents\"]"] },
           { id: "results", title: "5. Inspect the results", body: "Check the columns, the row count and the values against the Expected output. If there is an error, the Coach below explains it.", how: "Click a column heading to sort. Use Copy, CSV or JSON to export.", target: ["[data-help=\"query-results\"]"] },
           { id: "visualize", title: "6. Open the Query Visualizer", body: "This tab shows your query one clause at a time with real rows, plus its structure and PostgreSQL's plan. It is a good way to see why the result looks the way it does.", how: "Run your query first, then open this tab and press Visualize my query.", target: ["#tab-visualize"] },
-          { id: "submit", title: "7. Submit", body: "Submit grades your query by comparing its result with the reference result, then on hidden extra data. A pass marks the question Solved. A fail tells you which rows are missing or extra.", how: "Click Submit. If it fails, fix and submit again. Hints and Solution are on the tabs.", target: ["#editor button[class*=\"border-accent/40\"]"] },
+          { id: "submit", title: "7. Submit", body: "Submit grades your query by comparing its result with the reference result, then on hidden extra data. A pass marks the question Solved. A fail tells you which rows are missing or extra.", how: "Click Submit. If it fails, fix and submit again. Hints and Solution are on the tabs.", target: ["#editor [data-help=\"sql-submit\"]"] },
         ],
       },
       topics: [
@@ -136,18 +141,18 @@ const mod: HelpContentModule = {
     {
       id: "sql-playground",
       title: "SQL playground",
-      blurb: "Query six practice databases freely, explore their schemas, and save, re-run and export your work.",
+      blurb: `Query ${dbs} practice databases freely, explore their schemas, and save, re-run and export your work.`,
       icon: "table",
       routes: ["/playground", "/schema"],
       home: "/playground",
       keywords: ["playground", "sandbox", "database", "dataset", "schema", "er diagram", "export", "csv", "json", "saved queries", "history", "reset database", "custom dataset", "hr", "sales", "ecommerce", "banking", "inventory"],
       overview: {
-        what: "The playground is a free SQL editor with no questions and no grading. You pick one of six practice databases, write any query and see the result. The Schema page shows the Northwind tables and how they connect.",
+        what: `The playground is a free SQL editor with no questions and no grading. You pick one of ${dbs} practice databases, write any query and see the result. The Schema page shows the Northwind tables and how they connect.`,
         why: "Real analysts explore data before they answer questions. Here you can try an idea, look at the tables, and learn how the data is shaped, without worrying about a score.",
         when: "Use it to test a query idea, to practise on a different database, or to look at table structure before a graded question.",
       },
       canDo: [
-        "Choose from six practice databases: Northwind, HR & Employees, Sales Pipeline, E-commerce Store, Retail Banking and Warehouse Inventory.",
+        `Choose from ${dbs} practice databases: Northwind, HR & Employees, Sales Pipeline, E-commerce Store, Retail Banking and Warehouse Inventory.`,
         "Use your own datasets made on the Data generator page. They stay in this browser.",
         "Read each table's columns, row count and keys, preview the first 20 rows, or open an ER diagram.",
         "Load a ready-made example query on Northwind with one click.",
@@ -230,7 +235,7 @@ const mod: HelpContentModule = {
         id: "sql-playground",
         title: "A tour of the SQL playground",
         steps: [
-          { id: "database", title: "Pick a database", body: "Choose one of six practice databases. Each is separate, so queries on one never touch another.", how: "Open the selector and pick a database. Your own datasets appear in a second group.", target: ["[data-help=\"playground-database\"]", "select"] },
+          { id: "database", title: "Pick a database", body: `Choose one of ${dbs} practice databases. Each is separate, so queries on one never touch another.`, how: "Open the selector and pick a database. Your own datasets appear in a second group.", target: ["[data-help=\"playground-database\"]", "select"] },
           { id: "explore", title: "Explore the schema", body: "The left panel lists tables with row counts. Preview shows the first rows. The other tabs draw an ER diagram and keep your History and Saved queries.", how: "Click Preview beside a table, or switch tabs.", target: ["[data-help=\"playground-side\"]"] },
           { id: "write", title: "Write a query", body: "Type SQL in the editor. Example buttons above load ready-made Northwind queries.", how: "Click into the editor and write SELECT ... FROM, or press an example.", target: ["[data-help=\"playground-editor\"] .monaco-editor", "[data-help=\"playground-editor\"]"] },
           { id: "run", title: "Run it", body: "Run All executes the whole editor. Nothing is graded and changes are rolled back.", how: "Click Run All or press Ctrl+Enter (Cmd+Enter on a Mac).", target: ["[data-help=\"playground-editor\"] button[title=\"Run the entire editor contents\"]"] },
@@ -240,7 +245,7 @@ const mod: HelpContentModule = {
         ],
       },
       topics: [
-        { id: "practice-databases-list", kind: "concept", title: "The six practice databases", body: "Northwind: customers, orders, products and employees. HR & Employees: departments, jobs and a manager hierarchy. Sales Pipeline: regions, reps, customers and quotas. E-commerce Store: users, products, orders, payments and reviews. Retail Banking: branches, accounts, transactions and loans. Warehouse Inventory: warehouses, suppliers, stock and purchase orders.", keywords: ["northwind", "hr", "sales", "ecommerce", "banking", "inventory", "dataset list"] },
+        { id: "practice-databases-list", kind: "concept", title: `The ${dbs} practice databases`, body: "Northwind: customers, orders, products and employees. HR & Employees: departments, jobs and a manager hierarchy. Sales Pipeline: regions, reps, customers and quotas. E-commerce Store: users, products, orders, payments and reviews. Retail Banking: branches, accounts, transactions and loans. Warehouse Inventory: warehouses, suppliers, stock and purchase orders.", keywords: ["northwind", "hr", "sales", "ecommerce", "banking", "inventory", "dataset list"] },
         { id: "custom-datasets", kind: "workflow", title: "Use your own dataset", body: "Create a dataset on the Data generator page and it appears in the Database selector under Your datasets (this browser).", steps: ["Press Create a dataset.", "Generate or import data and save it.", "Come back to the playground and pick it under Your datasets (this browser)."], keywords: ["generate", "import", "custom data"] },
         { id: "queries-are-rolled-back", kind: "concept", title: "Why nothing you run changes the data", body: "Every query runs inside a transaction that is rolled back at the end. You can try DELETE or UPDATE safely. You will see its effect in that run, and the next run starts from clean data.", keywords: ["rollback", "transaction", "safe", "delete", "update", "insert"] },
         { id: "error-relation-does-not-exist", kind: "error", title: "relation \"x\" does not exist", body: "The table is not in the selected database, or the name is misspelled. Check the Database selector, then look at the Schema tab for the exact table names.", keywords: ["42P01", "no such table", "table not found"] },
@@ -325,7 +330,7 @@ const mod: HelpContentModule = {
       ],
       related: [
         { label: "SQL practice", to: "/questions", why: "Every question has a Visualize query tab" },
-        { label: "SQL playground", to: "/playground", why: "Run queries on six databases" },
+        { label: "SQL playground", to: "/playground", why: `Run queries on ${dbs} databases` },
         { label: "Northwind schema", to: "/schema", why: "The tables the visualizer reads" },
       ],
       recommendations: [
@@ -341,7 +346,7 @@ const mod: HelpContentModule = {
         steps: [
           { id: "presets", title: "Start from an example", body: "The preset buttons load ready-made queries: a join with grouping, a LEFT JOIN, a window function and DISTINCT.", how: "Click a preset, or write your own query.", target: ["main div.mb-3.flex.flex-wrap.gap-2"] },
           { id: "editor", title: "The query to visualize", body: "Write or edit a SELECT here. It runs on Northwind in your browser, and every run is rolled back.", how: "Click into the editor and type.", target: ["[aria-label=\"Query to visualize\"]"] },
-          { id: "go", title: "Press Visualize", body: "This builds the views for your query: stages, structure, diagrams and plan.", how: "Click Visualize or press Ctrl+Enter (Cmd+Enter).", target: ["main button.inline-flex.bg-accent"] },
+          { id: "go", title: "Press Visualize", body: "This builds the views for your query: stages, structure, diagrams and plan.", how: "Click Visualize or press Ctrl+Enter (Cmd+Enter).", target: ["[data-help=\"viz-go\"]"] },
           { id: "tabs", title: "Five views of one query", body: "Logical steps, Flow diagram, Relationships, Structure and Execution plan. Each answers a different question about the query.", how: "Click a tab. They appear after you press Visualize.", target: ["[role=\"tablist\"]"] },
           { id: "stages", title: "Step through the clauses", body: "Each stage shows rows in and rows out, so you can see where rows disappear or multiply. The highlighted part of the SQL is the clause you are viewing.", how: "Click a stage name, or use Back and Next.", target: ["ol[aria-label=\"Stages\"]"] },
           { id: "badges", title: "Read the badges", body: "Executed means real rows from running part of your query. Parsed means read from the text only. Plan · EXPLAIN is PostgreSQL's plan. Estimated means the planner guessed.", how: "Hover a badge for a short explanation.", target: ["span[title^=\"Real rows\"]", "span[title^=\"Derived from\"]"] },
@@ -384,7 +389,7 @@ const mod: HelpContentModule = {
     { id: "schema-explorer", term: "Schema explorer", short: "Lists the database's tables and columns with their types, and marks primary keys and foreign keys. Use it to find the right column names before you write SQL.", more: "A primary key identifies a row. A foreign key points to a row in another table.", section: "sql-playground", keywords: ["schema", "tables", "columns", "er diagram", "primary key", "foreign key"] },
     { id: "difficulty-levels", term: "Difficulty levels", short: "Questions are tagged Easy, Medium or Hard. Hard also holds the few Advanced and Expert ones. Start with Easy and move up as you solve more.", section: "sql-practice", keywords: ["easy", "medium", "hard", "level"] },
     { id: "hint-levels", term: "Hint levels", short: "Five steps of help: concept, first hint, step-by-step hints, a detailed explanation and the full solution. Each opens only when you ask. Levels 2 to 5 mark a later solve as assisted.", section: "sql-practice", keywords: ["hints", "stuck", "solution", "assisted"] },
-    { id: "practice-databases", term: "Practice databases", short: "Six separate databases you can query: Northwind, HR & Employees, Sales Pipeline, E-commerce Store, Retail Banking and Warehouse Inventory. Graded questions use Northwind.", section: "sql-playground", keywords: ["datasets", "choose database", "hr", "sales", "banking", "inventory"] },
+    { id: "practice-databases", term: "Practice databases", short: `${Dbs} separate databases you can query: Northwind, HR & Employees, Sales Pipeline, E-commerce Store, Retail Banking and Warehouse Inventory. Graded questions use Northwind.`, section: "sql-playground", keywords: ["datasets", "choose database", "hr", "sales", "banking", "inventory"] },
     { id: "query-visualizer-stages", term: "Query visualizer stages", short: "The steps SQL logically applies to a query: FROM and joins, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY and LIMIT. Each shows rows in and out.", more: "This is the defined order, not always the order PostgreSQL physically uses.", section: "query-visualizer", keywords: ["logical steps", "clause order", "processing order"] },
     { id: "provenance-badges", term: "Provenance badges", short: "Small labels showing where a block's information came from. Executed: real rows from running your clauses. Parsed: read from the text only. Plan · EXPLAIN: PostgreSQL's plan. Estimated: planner guesses.", section: "query-visualizer", keywords: ["executed", "parsed", "estimated", "source", "badge"] },
   ],

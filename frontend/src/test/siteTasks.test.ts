@@ -31,6 +31,22 @@ describe("task engine", () => {
     expect(interpretCheck({ success: true, columns: ["x"], rows: [[1]] }).ok).toBe(false);
   }, 60_000);
 
+  it("E-20: a search_path the learner's SQL sets can't point the check at another schema", async () => {
+    const pg = new PGlite();
+    await pg.exec(northwind);
+    const db = pg as unknown as SqlDb;
+    const task: SqlTask = {
+      id: "t", title: "t", type: "sql", instructions: "", starter: "", solution: "",
+      check: "SELECT (COUNT(*) = 8) AS ok, 'staging_categories should have 8 rows' AS message FROM staging_categories",
+    };
+    const run = (sql: string) => execute(db, sql);
+    const shadowSchema = "CREATE TABLE staging_categories AS SELECT * FROM categories LIMIT 3; CREATE SCHEMA fake; CREATE TABLE fake.staging_categories AS SELECT * FROM categories; SET search_path = fake, public";
+    expect((await runSqlTask(task, shadowSchema, run)).ok).toBe(false);
+    // Temporary tables are left to the checks themselves (the capstones fingerprint their sources); one the check reads is still found.
+    expect((await runSqlTask(task, "CREATE TEMP TABLE staging_categories AS SELECT * FROM categories", run)).ok).toBe(true);
+    expect((await execute(db, "SHOW search_path")).rows[0][0]).not.toMatch(/fake/);
+  }, 60_000);
+
   it("maps python runner outcomes to clear messages", async () => {
     const task = { id: "p", title: "p", type: "python" as const, instructions: "", starter: "", solution: "", tests: "assert f() == 1" };
     const fake = (r: object) => async () => ({ ok: false, stdout: "", ms: 1, ...r });

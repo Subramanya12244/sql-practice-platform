@@ -10,7 +10,7 @@ const run = (...args: string[]) => JSON.parse(execFileSync(process.execPath, [sc
 describe("check-motion-wiring", () => {
   it("every MotionEffectKey has a consumer in src outside lib/motion-studio and the Studio", () => {
     const r = run();
-    expect(r.report.map((x) => x.key).sort()).toEqual(["countUp", "hover", "pageTransitions", "scrollReveal", "scrollStory"]);
+    expect(r.report.map((x) => x.key).sort()).toEqual(["ambient", "countUp", "hover", "pageTransitions", "scrollReveal", "scrollStory"]);
     expect(r.failed).toEqual([]);
     for (const x of r.report) expect(x.readers.length, x.key).toBeGreaterThan(0);
   });

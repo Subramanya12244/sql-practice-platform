@@ -4,9 +4,10 @@ import { usePage } from "../SiteApp";
 import { Container } from "../components/ui";
 import { RowCount, SchemaEyebrow } from "../components/ledger";
 import { Seo, breadcrumbs } from "../lib/seo";
+import { CONTENT_COUNTS, numberWord } from "../lib/contentRegistry";
 import { datasetPath, indexEntry, plural, totalRows, type DatasetIndexEntry, type WithDatasets } from "../components/lab6/datasets/meta";
 
-const DESCRIPTION = "Original business datasets to practise SQL and Python on: data dictionaries, schema diagrams, sample rows, documented outcomes with reference SQL, and CSV downloads.";
+const DESCRIPTION = "The lab datasets: original business data for the SQL case studies, debugging challenges, pipeline playground and capstone projects, with data dictionaries, schema diagrams, sample rows, documented outcomes with reference SQL, and CSV downloads.";
 
 /**
  * /datasets. The list is metadata (titles, context, table and row counts) and is prerendered from page data. After a client-side
@@ -41,9 +42,16 @@ export function DatasetsPage() {
         <SchemaEyebrow className="mb-2">Lab</SchemaEyebrow>
         <h1 className="font-display text-h1 text-ink">Datasets</h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-muted">
-          Realistic business data to query in your browser. Each dataset explains the situation behind it and states its licence and how
-          it was made, and has a data dictionary, a schema diagram, sample rows, documented outcomes with their reference SQL, and a CSV
-          download per table.
+          The {CONTENT_COUNTS.labDatasets} lab datasets: realistic business data that the SQL case studies, debugging challenges, pipeline
+          playground and capstone projects run on in your browser. Each dataset explains the situation behind it and states its licence
+          and how it was made, and has a data dictionary, a schema diagram, sample rows, documented outcomes with their reference SQL, and
+          a CSV download per table.
+        </p>
+        {/* Audit A-06: the playground's practice databases are a separate family, and four names repeat across the two. */}
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">
+          These are not the {numberWord(CONTENT_COUNTS.practiceDatabases)} practice databases of the{" "}
+          <Link to="/playground" className="font-medium text-ink underline underline-offset-4 hover:text-ink-muted">SQL playground</Link>{" "}
+          (Northwind and {numberWord(CONTENT_COUNTS.practiceDatabases - 1)} others). Where a name appears in both, such as HR or sales, the data is different.
         </p>
       </header>
 

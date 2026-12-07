@@ -7,7 +7,7 @@
  * removed otherwise) so older code and other tabs agree. Invalid, malformed or future-versioned JSON is ignored, never repaired
  * in place and never thrown on.
  */
-import { DEFAULT_MOTION_PREFS, PROFILE_EFFECTS, type MotionEffectKey, type MotionEffects, type MotionPrefs, type MotionProfile, type MotionSpeed } from "./types";
+import { DEFAULT_MOTION_PREFS, OPTIONAL_EFFECT_KEYS, PROFILE_EFFECTS, type MotionEffectKey, type MotionEffects, type MotionPrefs, type MotionProfile, type MotionSpeed } from "./types";
 
 export const MOTION_STORAGE_KEY = "sqlp.motionStudio.v1";
 export const LEGACY_REDUCE_KEY = "sqlp.visual.reduceMotion";
@@ -46,6 +46,8 @@ export function parseMotionPrefs(raw: string | null | undefined): MotionPrefs | 
   const effects = {} as MotionEffects;
   for (const k of EFFECT_KEYS) {
     const b = (e as Record<string, unknown>)[k];
+    // A key added after the preference was saved is absent: it reads as off, so the saved choice loads unchanged.
+    if (b === undefined && OPTIONAL_EFFECT_KEYS.includes(k)) { effects[k] = false; continue; }
     if (typeof b !== "boolean") return null;
     effects[k] = b;
   }

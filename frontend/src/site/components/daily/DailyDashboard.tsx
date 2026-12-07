@@ -15,6 +15,7 @@ import {
   type CalendarKind, type DayStatus,
 } from "../../lib/dailyProgress";
 import { STREAK_RULE, setDailyPath, streakOf } from "../../lib/progress";
+import { dueItemsOn } from "../../lib/revision";
 import { useMasteredIds, useToday, type DailyView } from "../../lib/useDaily";
 import { HelpTooltip } from "../../help/HelpTooltip";
 import "../daily-motion/hover.css";
@@ -95,6 +96,10 @@ export function ProgrammeOverview({ view }: { view: DailyView }) {
   const streak = today ? streakOf(progress.activeDays, today, STREAK_RULE) : 0;
   const totalMin = seq.reduce((s, d) => s + d.minutes, 0);
   const authored = seq.filter((d) => isAuthored(d.id)).length;
+  // Audit A-01/A-03 (decision D1): say what 180 and 270 mean, scope the hours to the days shown, and mention unwritten
+  // lessons only when there are some. Same figures as lib/contentRegistry.ts DAILY_PLAN_LINE, read from the curriculum.
+  const { totalDays, commonDays } = CURRICULUM.programme;
+  const lessonsInAll = CURRICULUM.days.filter((d) => isAuthored(d.id)).length;
   return (
     <section data-help="daily-overview" aria-labelledby="overview">
       <Rule weight="heavy" />
@@ -103,7 +108,10 @@ export function ProgrammeOverview({ view }: { view: DailyView }) {
         <SchemaEyebrow table="programme" column="day" type="1..180" />
       </div>
       <p className="mt-1 max-w-3xl text-sm text-ink-muted">
-        {state.path ? `${seq.length} days · ${PATHS.find((p) => p.id === state.path)?.title} path` : "90 common days, then choose a path (180 days in all)"}. About {hours(totalMin)} of study in total, around 2 hours a day. {authored} of {seq.length} lessons are written so far; the rest show their topics and prerequisites.
+        {state.path
+          ? `${seq.length}-day plan: the ${commonDays}-day common curriculum, then the ${PATHS.find((p) => p.id === state.path)?.title} path. About ${hours(totalMin)} of study in total, around 2 hours a day.`
+          : `${totalDays}-day plan: a ${commonDays}-day common curriculum, then one ${totalDays - commonDays}-day path (Analyst or Engineer). ${lessonsInAll} lessons in all. About ${hours(totalMin)} of study for the common curriculum, around 2 hours a day.`}
+        {authored < seq.length && ` ${authored} of ${seq.length} lessons on this plan are written; the rest show their topics and prerequisites.`}
       </p>
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-surface-border py-4 sm:grid-cols-3 lg:grid-cols-6" aria-label="Programme readings">
         <Reading label="complete" figure={<><CountUp value={stats.percent} format={(n) => `${Math.round(n)}%`} /></>} />
@@ -191,19 +199,27 @@ export function RevisionPanel({ view }: { view: DailyView }) {
   const today = useToday();
   const { state, revisions } = view;
   if (!today) return null;
-  const due = dueRevisions(state, revisions, today);
-  const weak = Object.entries(state.days).filter(([, r]) => r.completedAt && r.check && r.check.last < 0.6).map(([id]) => id);
-  const ids = [...new Set([...due, ...weak])];
+  // Audit C-10: the one due selector (lib/revision.ts `dueItemsOn`) for completed days (`day:`) and missed Daily exercises
+  // (`daily:<day>#<exercise>`), so this list agrees with /review. Days with a weak knowledge check stay as an extra reason.
+  const why = new Map<string, string[]>();
+  const add = (id: string, reason: string) => why.set(id, [...new Set([...(why.get(id) ?? []), reason])]);
+  for (const d of dueItemsOn({ progress: view.progress, index: [], exercises: [] }, today)) {
+    if (d.ref.startsWith("day:")) add(d.ref.slice(4), "review due");
+    else if (d.ref.startsWith("daily:")) { const [dayId, ex] = d.ref.slice(6).split("#"); add(dayId, `exercise ${ex} missed`); }
+  }
+  for (const id of dueRevisions(state, revisions, today)) add(id, "review due");
+  for (const [id, r] of Object.entries(state.days)) if (r.completedAt && r.check && r.check.last < 0.6) add(id, "knowledge check below 60%");
+  const ids = [...why.keys()];
   const upcoming = Object.entries(revisions).filter(([k, r]) => k.startsWith("day:") && state.days[k.slice(4)]?.completedAt && r.due > today).sort((a, b) => a[1].due.localeCompare(b[1].due)).slice(0, 3);
   const all = sequenceFor(state.path).concat(BRANCH_DAYS.analyst, BRANCH_DAYS.engineer);
   return (
     <section id="revision" data-help="daily-revision" aria-labelledby="rev-h">
       <Rule weight="heavy" />
       <h2 id="rev-h" className="pt-3 font-display text-xl font-bold text-ink">Revision schedule</h2>
-      <p className="mt-1 max-w-3xl text-sm text-ink-muted">Completed days come back at growing gaps (1, 3, 7, 14, 30 days). A clean knowledge check moves a day up a step.</p>
+      <p className="mt-1 max-w-3xl text-sm text-ink-muted">Completed days come back at growing gaps (1, 3, 7, 14, 30 days). A clean knowledge check moves a day up a step. A missed exercise brings its day back the next day.</p>
       <div className="mt-4">
         {ids.length === 0 ? (
-          <p className="text-sm text-ink-muted">{Object.values(state.days).some((r) => r.completedAt) ? "Nothing is due for revision today." : "Finish a day to start its revision schedule."}</p>
+          <p className="text-sm text-ink-muted">{Object.values(state.days).some((r) => r.completedAt) || Object.keys(view.progress.mistakes ?? {}).some((k) => k.startsWith("daily:")) ? "Nothing is due for revision today." : "Finish a day to start its revision schedule."}</p>
         ) : (
           <ul>
             {ids.map((id) => {
@@ -211,7 +227,7 @@ export function RevisionPanel({ view }: { view: DailyView }) {
               if (!d) return null;
               return (
                 <li key={id} className="flex items-baseline justify-between gap-3 border-t border-surface-border py-2 text-sm">
-                  <span><span className="font-mono text-xs text-ink-faint">Day {d.day}</span> <span className="font-medium text-ink">{d.title}</span></span>
+                  <span><span className="font-mono text-xs text-ink-faint">Day {d.day}</span> <span className="font-medium text-ink">{d.title}</span> <span className="text-xs text-ink-muted">· {why.get(id)!.join(" · ")}</span></span>
                   <Link to={dayHref(d)} className="font-medium text-ink underline underline-offset-4">Revise <span aria-hidden="true">→</span></Link>
                 </li>
               );

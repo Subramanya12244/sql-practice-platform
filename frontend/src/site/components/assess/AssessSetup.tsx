@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Timer } from "lucide-react";
 import type { AssessmentSpec, Domain, ItemRef, Topic, TopicMastery } from "../../lib/learning/contract";
 import { ASSESS_RULES, type AssessmentHistoryRow, clampCount, fixedMixText, poolFor } from "../../lib/learning/assess";
@@ -19,12 +19,33 @@ export interface AssessSetupProps {
   onStart: (spec: AssessmentSpec) => void;
 }
 
+/**
+ * Deep link into the setup (audit C-05): `?topics=sql:joins,sql:grouping` (or `?topic=`) and `?domains=sql,python` (or
+ * `?domain=`). Topics without domains imply their own domains. The seed only pre-fills the form; nothing starts on its own.
+ */
+export function assessSeedFromSearch(search: string): { domains?: Domain[]; topics?: string[] } {
+  const p = new URLSearchParams(search);
+  const list = (...keys: string[]) => keys.flatMap((k) => p.getAll(k)).flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+  const isDomain = (v: string): v is Domain => (DOMAIN_ORDER as readonly string[]).includes(v);
+  const topics = [...new Set(list("topics", "topic"))];
+  let domains = [...new Set(list("domains", "domain").filter(isDomain))];
+  if (!domains.length) domains = [...new Set(topics.map((t) => t.split(":")[0]).filter(isDomain))];
+  return { ...(domains.length ? { domains } : {}), ...(topics.length ? { topics } : {}) };
+}
+
 export function AssessSetup({ catalogue, topics, models, ready, history, onStart }: AssessSetupProps) {
   const [domains, setDomains] = useState<Domain[]>(["sql", "python"]);
   const [picked, setPicked] = useState<string[]>([]);
   const [count, setCount] = useState(8);
   const [minutes, setMinutes] = useState<number | null>(null);
   const [progression, setProgression] = useState<"adaptive" | "fixed">("adaptive");
+  const [seeded, setSeeded] = useState(false);
+  useEffect(() => {
+    // After mount, so the prerendered form and the first client render match.
+    const seed = assessSeedFromSearch(window.location.search);
+    if (seed.domains) setDomains(seed.domains);
+    if (seed.topics) { setPicked(seed.topics); setSeeded(true); }
+  }, []);
 
   const perDomain = useMemo(() => {
     const m = new Map<Domain, number>();
@@ -68,7 +89,7 @@ export function AssessSetup({ catalogue, topics, models, ready, history, onStart
           <p className="mt-2 text-xs text-ink-muted">Mix as many as you like. Pandas and NumPy items are Python exercises, run in your browser.</p>
         </fieldset>
 
-        <details className="mt-6">
+        <details className="mt-6" open={seeded || undefined}>
           <summary className="cursor-pointer text-sm font-semibold text-ink">Narrow to topics (optional){chosenTopics.length ? `: ${chosenTopics.length} chosen` : ": all topics"}</summary>
           <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
             {shownTopics.map((t) => (

@@ -12,6 +12,7 @@ import { runQuery } from "../lib/browserDb";
 import { runPython } from "../lib/pyRunner";
 import { pyCasesProgram, pyFingerprints, readCases, sqlFingerprint, type AttemptResult, type PublicItem } from "../lib/assessment";
 import { track } from "../lib/activity";
+import { AssessFlows } from "../components/assess/AssessFlows";
 
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 const ACTIVE = "sqlp.assess.active";
@@ -84,7 +85,7 @@ export function AssessmentsPage() {
   return (
     <Container wide className="pt-6">
       <Seo title="Assessments" description="Timed SQL and Python assessments graded by the server: no hints, hidden checks, results after submission." path="/assessments" noindex />
-      {!active && <PageHeader eyebrow="Assessment mode" title="Assessments" intro="Timed, no hints and no answers until you submit. Your code runs in your browser; the server checks a fingerprint of the result against the expected one, so the expected output and reference solutions are never sent to your browser before you submit." />}
+      {!active && <><PageHeader eyebrow="Assessment mode" title="Assessments" intro="Timed, no hints and no answers until you submit. Your code runs in your browser; the server checks a fingerprint of the result against the expected one, so the expected output and reference solutions are never sent to your browser before you submit." /><AssessFlows current="/assessments" /></>}
       {err && <p role="alert" className="mb-4 rounded border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">{err}</p>}
       {!accountsEnabled ? <EmptyState icon={ClipboardCheck} title="Accounts are not enabled on this deployment">Assessments record attempts on the server.</EmptyState>
         : !ready ? <Skeleton className="h-64" />

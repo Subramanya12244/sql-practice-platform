@@ -23,19 +23,28 @@ Every page is prerendered to static HTML with JSON-LD, a sitemap and `robots.txt
 
 ### What's on it
 
+Counts below match `frontend/src/site/content/registry.json` (regenerate with `npm run content:registry` in `frontend/`; `src/test/contentRegistry.test.ts` fails when it drifts). Pages read the same file, so update it rather than these lines first.
+
 **Learn**
-- `/learn`: dashboard with daily goal, revision queue, recommendations and bookmarks.
-- `/notes`: 65 SQL theory notes. `/patterns`: 22 problem-solving patterns. `/mindmaps`: 17 interactive mind maps. `/shortcuts`: quick reference and comparisons. `/flashcards`.
-- `/data-engineering`: 7 tracks with 102 topics (Python, ETL/ELT, data warehousing, Spark, Airflow, dbt, cloud). Each topic has notes, an architecture diagram, exercises and interview questions. The registry is `frontend/src/site/content/tracks.json`.
+- `/daily`: Daily Learning, a 180-day plan: a 90-day common curriculum (Python, SQL, NumPy, pandas, statistics), then one 90-day path, Data Analyst or Data Engineer. 270 lessons in all, every one written, each with theory, runnable examples, guided and independent exercises and a knowledge check.
+- `/learn`: the learning hub: four learning paths, a searchable topic library (178 topics), the curriculum roadmap, and the free SQL course (18 lessons, 61 graded exercises).
+- `/notes`: 167 theory notes, 65 on SQL and 102 on Python and the data engineering tracks. `/patterns`: 22 problem-solving patterns. `/concepts`: 33 concept guides. `/mindmaps`: 17 interactive mind maps (10 SQL, 7 track maps). `/shortcuts`: quick reference and comparisons. `/flashcards`: one card per SQL question (150).
+- `/data-engineering`: 7 tracks with 102 topics (Python, ETL/ELT, data warehousing, Spark, Airflow, dbt, cloud), plus the 65 SQL notes. Each topic has notes, an architecture diagram, exercises and interview questions. The track list is `frontend/src/site/content/tracks.json`.
+- `/visual-notes`: Visual Notes, 338 animated sketchnotes (13 dataset notes: the 6 practice databases and the 7 lab datasets; 5 subject maps; 150 SQL questions; 170 Python exercises), each downloadable as a PDF. `/study-notes`: My solved-problem PDFs, study notes for the problems you have solved.
 
 **Practice**
-- `/questions`: 150 graded SQL questions on Northwind (50 Easy, 60 Medium, 40 Hard). A result is correct when its rows match the reference result on the visible data and on hidden test rows added in a rolled-back transaction, so hard-coded answers fail.
-- `/practice/python`: 170 Python problems (PY-001 to PY-170; 58 Easy, 71 Medium, 41 Hard), graded by visible and hidden tests in Pyodide (10 s limit, in-memory files, no network, `js` and `micropip` imports blocked). Each has input/output format, constraints, examples, hints and an explanation shown after you pass. `scripts/check_python_blocks.py` proves every solution passes and every starter fails.
-- `/interview`: question sets by role. `/scenarios`: 16 business scenarios. `/challenge`: weekly challenge.
-- `/playground`: six practice databases, each isolated, with schema explorer, ER diagram, history and export.
+- `/questions`: 150 graded SQL questions on Northwind in 16 topics (50 Easy, 60 Medium, 40 Hard). A result is correct when its rows match the reference result on the visible data and on hidden test rows added in a rolled-back transaction, so hard-coded answers fail.
+- `/practice/python`: 170 Python problems (PY-001 to PY-170; 58 Easy, 71 Medium, 41 Hard; 12 of them pandas and 4 NumPy), graded by visible and hidden tests in Pyodide (10 s limit, in-memory files, no network, `js` and `micropip` imports blocked). Each has input/output format, constraints, examples, hints and an explanation shown after you pass. `scripts/check_python_blocks.py` proves every solution passes and every starter fails.
+- `/interview`: 4 question sets by role. `/scenarios`: 16 business scenarios on the practice databases. `/challenge`: weekly challenge.
+- `/playground`: six practice databases (Northwind, HR, sales, e-commerce, banking, inventory), each isolated, with schema explorer, ER diagram, history and export.
+
+**Labs**
+- `/datasets`: 7 lab datasets (customer, e-commerce, finance, HR, inventory, logistics, sales) with data dictionaries, schema diagrams, sample rows, documented outcomes and CSV downloads. They are a separate family from the playground's practice databases, even where a name repeats.
+- `/lab/cases`: 14 SQL case studies (60 graded tasks) on the lab datasets. `/lab/debug`: 30 debugging challenges (15 SQL, 15 Python). `/lab/pipeline`: 3 pipeline scenarios run through extract, validate, transform, load and analyse.
+- Older guided labs: `/dq-exercises` (12 data quality exercises), `/de-scenarios` (10 data engineering scenarios), `/debug-lab` (9 pipeline debugging scenarios), `/etl-builder`, `/dag-simulator`, `/schema-designer`.
 
 **Projects and data quality**
-- `/projects-lab`: 12 projects with 69 tasks. SQL tasks run in one rolled-back transaction; Python tasks run against tests. A project is Completed when every automated check passes. A project with manual steps is Completed only after an admin approves it.
+- `/projects-lab`: 18 projects, 12 guided projects and 6 capstones on the lab datasets, with 134 tasks: 103 auto-checked (74 SQL, 29 Python) and 24 design decisions, so 127 graded, plus 7 manual steps. SQL tasks run in one rolled-back transaction; Python tasks run against tests. A project is Completed when every automated check and design decision passes. A project with manual steps is Completed only after an admin approves it.
 - `/data-quality`: NULL, duplicate, key, type, schema, date, outlier, reconciliation, row-count and business rules, with a score, failing records and run comparison.
 - `/data-generator`: reproducible datasets with controllable NULLs, duplicates, orphans and invalid values.
 
@@ -47,7 +56,7 @@ Every page is prerendered to static HTML with JSON-LD, a sitemap and `robots.txt
 **Career**
 - `/career/planner`: week-by-week plan for data analyst, data engineer or analytics engineer roles. Items tick off only from evidence: a note read, a question solved, a project completed.
 - `/career/companies`: how interviews tend to differ at product companies, startups, services firms, banks and retailers. General guidance; no company is named.
-- `/career/answers`: more than 400 interview questions from the notes. Answer first, compare with the model answer, rate yourself; missed questions come back sooner.
+- `/career/answers`: 640 interview questions from the notes. Answer first, compare with the model answer, rate yourself; missed questions come back sooner.
 - `/portfolio`: your verified record, with imported solves listed separately and reviewer approval shown on projects. Export to Markdown, print to PDF, or copy a public share link.
 
 Site-wide search opens with ⌘K. Content is Markdown and JSON under `frontend/src/site/content/`, in the format in [docs/CONTENT_SPEC.md](docs/CONTENT_SPEC.md).
@@ -128,10 +137,10 @@ npx wrangler deploy -c wrangler.jsonc
 
 `.github/workflows/deploy.yml` runs on every push to `main` and on manual `workflow_dispatch`. It executes end-to-end verification before releasing:
 1. **TypeScript compilation:** `npx tsc -b` validates types across the entire frontend project.
-2. **Frontend unit & integration suite:** `npx vitest run` runs 47 test files with 333 tests, including PGlite PostgreSQL execution, Pyodide worker queue and watchdog lifecycle tests, component contracts, virtual filesystem guards, and Supabase RLS migrations 001–006.
+2. **Frontend unit & integration suite:** `npx vitest run` runs the 325 test files (11,556 tests: 11,517 pass and 39 are skipped, among them the 6 live Supabase tests that need staging credentials) in `frontend/src/test`, including PGlite PostgreSQL execution, Pyodide worker queue and watchdog lifecycle tests, component contracts, virtual filesystem guards, and Supabase RLS migrations 001–006.
 3. **Backend unit tests:** `pytest backend/tests` tests schema inference, SQL query validation, and dataset parsers.
 4. **Python content verification:** `python scripts/check_python_blocks.py` tests all 170 Python practice problems (PY-001 through PY-170) plus all project tasks and lesson examples against reference solutions and test assertions.
-5. **Static site prerendering:** `npm run build:site` prerenders 662 static HTML pages, sitemap.xml, robots.txt, and 150 OpenGraph cards.
+5. **Static site prerendering:** `npm run build:site` prerenders 1,563 static HTML pages (1,536 listed in sitemap.xml), robots.txt and 150 OpenGraph cards. The workflow first checks the content registry is current (`npm run check:content-registry`) and afterwards checks the entry bundle stays within its gzip budget (`npm run check:bundle`).
 6. **Cloudflare Workers deploy:** deploys static assets and server worker to Cloudflare (when `CLOUDFLARE_API_TOKEN` is present).
 
 Set these under the repo's **Settings → Secrets and variables → Actions**:
@@ -155,9 +164,9 @@ Add `https://dataforge.dataforge-learn.workers.dev/` as a URL-prefix property in
 ## Tests
 
 ```bash
-cd frontend && npx vitest run        # frontend: 47 test files, 333 tests
+cd frontend && npx vitest run        # frontend: 325 test files, 11,556 tests
 cd backend && pytest backend/tests   # backend: schema inference, SQL validation, parsers
-python3 scripts/check_python_blocks.py # native Python verification (all 150 problems)
+python3 scripts/check_python_blocks.py # native Python verification (all 170 problems)
 ```
 
 The testing architecture operates on two distinct layers:

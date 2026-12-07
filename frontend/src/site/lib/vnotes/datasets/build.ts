@@ -16,6 +16,8 @@ export interface DatasetNoteInput {
   schemaSource: string;
   content?: DatasetContent | null;
   generated?: DatasetGenerated | null;
+  /** The lab dataset with the same id, when there is one (D-02): the note says which is which and links to it. */
+  labNamesake?: { key: string; title: string } | null;
 }
 
 /** Kinds every authored dataset note must show (the data of all six built-in datasets supports them). */
@@ -42,7 +44,7 @@ function columnFacts(c: ErTable["columns"][number]): string {
   return bits.join(", ");
 }
 
-function keysTable(tables: ErTable[]): TableBlock {
+export function keysTable(tables: ErTable[]): TableBlock {
   return {
     type: "table",
     columns: ["table", "primary key", "foreign keys"],
@@ -55,7 +57,7 @@ function keysTable(tables: ErTable[]): TableBlock {
   };
 }
 
-function relationBullets(tables: ErTable[]): NoteBlock[] {
+export function relationBullets(tables: ErTable[]): NoteBlock[] {
   const rels = relationsOf(tables);
   const self = rels.filter((r) => r.from.table === r.to.table);
   const out: NoteBlock[] = [
@@ -89,7 +91,7 @@ function tableOfCounts(tables: ErTable[], counts: Record<string, number> | undef
 const sec = (s: NoteSection): NoteSection => s;
 
 export function buildDatasetNote(input: DatasetNoteInput): VisualNote {
-  const { entry, tables, schemaSource, content, generated } = input;
+  const { entry, tables, schemaSource, content, generated, labNamesake } = input;
   const rels = relationsOf(tables);
   const problems = erProblems(tables, rels);
   const checks: string[] = [];
@@ -110,6 +112,10 @@ export function buildDatasetNote(input: DatasetNoteInput): VisualNote {
     blocks: [
       { type: "doodle", name: "database", caption: `${entry.title}: ${plural(tables.length, "table")}${generated ? `, ${Object.values(generated.counts).reduce((a, b) => a + b, 0).toLocaleString("en-US")} rows` : ""}` },
       ...(content ? content.intro.map((md): NoteBlock => ({ type: "prose", md })) : [{ type: "prose", md: entry.description } as NoteBlock]),
+      ...(labNamesake ? [{
+        type: "callout", tone: "warning", title: "Which dataset is this?",
+        md: `This is the **practice database** "${entry.title}" that the SQL Playground loads. Labs use a different dataset with the same short name, "${labNamesake.title}" ([its notes](/visual-notes/dataset/${labNamesake.key})). The two have different tables and rows.`,
+      } as NoteBlock] : []),
       ...(tables.length ? [tableOfCounts(tables, generated?.counts, content)] : []),
     ],
   }));
@@ -300,6 +306,7 @@ export function buildDatasetNote(input: DatasetNoteInput): VisualNote {
 
   related.unshift(
     { kind: "dataset", href: "/playground", label: `Query ${entry.title} in the SQL playground` },
+    ...(labNamesake ? [{ kind: "note" as const, id: noteId("dataset", labNamesake.key), href: `/visual-notes/dataset/${labNamesake.key}`, label: `Lab dataset "${labNamesake.title}" (a different dataset)` }] : []),
     { kind: "note", id: noteId("subject", "sql"), href: "/visual-notes/subject/sql", label: "SQL subject map" },
   );
   for (const c of content?.concepts ?? []) if (c.guide) related.push({ kind: "concept", href: `/concepts/${c.guide}`, label: c.label });

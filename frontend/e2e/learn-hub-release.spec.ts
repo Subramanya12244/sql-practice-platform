@@ -105,7 +105,8 @@ test("release: a filtered library survives a refresh and back/forward", async ({
 
 test("release: breadcrumbs follow the page and a direct link to a topic works", async ({ page, isMobile }) => {
   test.skip(isMobile, "the header breadcrumb is hidden below 768 px");
-  for (const [path, last] of [["/learn", "Learning hub"], ["/learn/path/sql-developer", "Learning hub"], ["/learn/topic/left-join", "Learning hub"], ["/dashboard", "Dashboard"]] as const) {
+  // D13: the /learn hub is labelled "Learning paths" in the navigation and the trail.
+  for (const [path, last] of [["/learn", "Learning paths"], ["/learn/path/sql-developer", "Learning paths"], ["/learn/topic/left-join", "Learning paths"], ["/dashboard", "Dashboard"]] as const) {
     await page.goto(path);
     const crumbs = page.getByTestId("breadcrumbs");
     await expect(crumbs, path).toContainText(last);

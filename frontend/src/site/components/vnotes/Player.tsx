@@ -92,6 +92,8 @@ export function Player({ root, sections, contentKey, autoplayAllowed = true, onS
   // never hydrated (see LazyVisualNotes), so the first client render already has the real config: no flash before autoplay.
   const reduced = cfg.reduced;
   const smooth = !cfg.reduced;
+  /** Motion Studio profile "minimal": the Play button still works, but the drawing does not start by itself (read-only use of F's prefs). */
+  const minimalProfile = cfg.prefs.profile === "minimal";
   const smoothRef = useRef(smooth);
   smoothRef.current = smooth;
   const onSectionRef = useRef(onSectionChange);
@@ -147,7 +149,8 @@ export function Player({ root, sections, contentKey, autoplayAllowed = true, onS
     } else if (prevState === "playing" || prevState === "paused") {
       // Same content, controller rebuilt (React StrictMode re-run, motion setting changed back): continue at that section.
       c.startAt(prevSection, prevState === "playing");
-    } else if (!autoplayed.current && autoplayAllowed && prefs.autoplay && collected.length) {
+    } else if (!autoplayed.current && autoplayAllowed && prefs.autoplay && !minimalProfile && collected.length) {
+      // Motion Studio "minimal" (D-08) asks for less motion than balanced: the note stays still until the learner presses Play.
       autoplayed.current = true;
       c.play();
     } else {
@@ -199,6 +202,31 @@ export function Player({ root, sections, contentKey, autoplayAllowed = true, onS
       const ahead = dom.current.findIndex((s, i) => i > c.section && s.el.getBoundingClientRect().top < window.innerHeight * 0.5 && s.el.getBoundingClientRect().bottom > 0);
       if (ahead < 0) return;
       if (c.state === "playing") { autoScrollUntil.current = Date.now() + 1000; c.goTo(ahead, true); } else c.showAll();
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  }, [state]);
+
+  // D-12: while not playing (idle, showing everything, done, reduced motion) the counter and the TOC follow the reader's
+  // scroll: the current section is the last one whose top has passed under the stuck Player bar. In idle, Play then starts here.
+  useEffect(() => {
+    if (state === "playing" || state === "paused" || typeof window === "undefined") return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const els = dom.current;
+      if (!els.length) return;
+      const line = stuckOffset(playerRef.current) + 8;
+      let idx = 0;
+      els.forEach((s, i) => { if (s.el.getBoundingClientRect().top <= line) idx = i; });
+      // At the very bottom the last short sections can never reach the line: treat the end of the page as the last section.
+      const se = document.scrollingElement;
+      if (se && se.scrollHeight > se.clientHeight && se.scrollTop + se.clientHeight >= se.scrollHeight - 2) idx = els.length - 1;
+      const c = ctrl.current;
+      if (c && c.state === "idle") c.section = idx;
+      setSection((cur) => (cur === idx ? cur : idx));
+      onSectionRef.current?.(idx);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
     window.addEventListener("scroll", onScroll, { passive: true });

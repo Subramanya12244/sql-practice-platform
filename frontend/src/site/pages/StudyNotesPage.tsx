@@ -13,6 +13,8 @@ import { collectItems, renderPdf, type Selection } from "../lib/notes/generate";
 import { copyToAccount, deleteNote, listNotes, noteBlob, saveNote, type StoredNote } from "../lib/notes/library";
 import type { FontReport } from "../lib/notes/pdf.worker";
 
+import { StudyMaterialsLinks } from "../components/vnotes/StudyMaterialsLinks";
+
 const PdfViewer = lazy(() => import("../components/PdfViewer"));
 
 const MAX_ITEMS = 60;
@@ -132,8 +134,9 @@ export function StudyNotesPage() {
 
   return (
     <Container wide>
-      <Seo title="Visual Learning Notes" description="Turn completed SQL and Python problems into PDF study notes with schemas, query-flow diagrams, code and explanations." path="/study-notes" noindex />
-      <PageHeader eyebrow="Study notes" title="Visual Learning Notes" intro="Pick problems you have completed and download a PDF study guide: real schema diagrams, query-flow and logic diagrams drawn from the code, highlighted code, explanations and expected output." />
+      <Seo title="My solved-problem PDFs" description="Turn completed SQL and Python problems into PDF study notes with schemas, query-flow diagrams, code and explanations." path="/study-notes" noindex />
+      <PageHeader eyebrow="Study notes" title="My solved-problem PDFs" intro="Pick problems you have completed and download a PDF study guide: real schema diagrams, query-flow and logic diagrams drawn from the code, highlighted code, explanations and expected output. For the hand-drawn notes of every dataset and problem, with study books and ZIP downloads, use Visual Notes." />
+      <StudyMaterialsLinks current="/study-notes" className="-mt-2 mb-4" />
       <Tabs label="Study notes view" value={tab} onChange={setTab} tabs={[{ id: "create", label: "Create notes" }, { id: "library", label: `My Study Notes${notes ? ` (${notes.length})` : ""}` }]} />
       {err && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded border border-danger/30 bg-danger-dim px-4 py-3 text-sm text-danger">

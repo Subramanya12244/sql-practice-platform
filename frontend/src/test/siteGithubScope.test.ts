@@ -9,7 +9,8 @@ describe("GitHub permission: ask for the least that works", () => {
   it("the wider permission is described honestly, including that it covers other private repositories", () => {
     expect(GITHUB_ACCESS_TEXT.private.detail).toMatch(/all your private repositories/);
     expect(GITHUB_ACCESS_TEXT.public.detail).toMatch(/cannot see your private ones/);
-    expect(GITHUB_ACCESS_TEXT.private.detail).toMatch(/never stores the token/);
+    // Audit F-14: the token is not saved by DataForge, but supabase-js keeps it in the browser session until sign-out; say so.
+    expect(GITHUB_ACCESS_TEXT.private.detail).toMatch(/does not save it itself; it stays in this browser's sign-in session until you sign out/);
   });
   it("a public-only token cannot create a private repository; a wider token can create either", () => {
     expect(scopeAllows("public", false)).toBe(true);

@@ -13,7 +13,7 @@ import { buildGraphs } from "../site/lib/queryGraph";
 import { setJsonFetcher } from "../site/lib/data";
 import type { Question, SchemaTable } from "../site/types";
 import { metaOf, type ErBlock, type FlowBlock, type NoteBlock, type VisualNote } from "../site/lib/vnotes/types";
-import { SQL_REQUIRED_SECTIONS, buildSqlNote, pitfallCompare } from "../site/lib/vnotes/problems/sqlNote";
+import { SQL_REQUIRED_SECTIONS, buildSqlNote, pitfallCompare, readingTheResult } from "../site/lib/vnotes/problems/sqlNote";
 import { SQL_SYNTAX, SYNTAX_SCRATCH_DDL, parsableSql } from "../site/lib/vnotes/problems/sqlSyntax";
 import { conceptGlossary } from "../site/lib/vnotes/problems/sqlConcepts";
 import { SQL_OVERRIDES } from "../site/content/vnotes/problems/sql-overrides";
@@ -196,5 +196,28 @@ describe("relevant-syntax library", () => {
       }
     }
     expect(failed).toEqual([]);
+  });
+});
+
+describe("Reading the result (D-06): only verified facts", () => {
+  it("states row count, columns, checked order and NULLs seen in the real rows", () => {
+    const b = readingTheResult({ columns: ["name", "region"], rows: [["A", null], ["B", "WA"]], total: 12 }, { sortRequired: true, orderBy: [{ column: "name", desc: true }] } as never);
+    expect(b).toMatchObject({ type: "callout", title: "Reading the result" });
+    const md = (b as { md: string }).md;
+    expect(md).toContain("**12 rows**, 2 columns (`name`, `region`)");
+    expect(md).toContain("first 2; on the practice data your query should return all 12");
+    expect(md).toContain("Order is checked: sorted by `name` from highest to lowest");
+    expect(md).toContain("`region` is NULL in some of the rows shown");
+  });
+  it("unsorted, single-row and empty results", () => {
+    const md = (r: Parameters<typeof readingTheResult>[0], sort = false) => (readingTheResult(r, { sortRequired: sort, orderBy: null } as never) as { md: string }).md;
+    expect(md({ columns: ["a", "b"], rows: [["1", "2"], ["3", "4"]], total: 2 })).toContain("Order is not checked");
+    expect(md({ columns: ["n"], rows: [["7"]], total: 1 })).toBe("**1 row**, one column (`n`): one summary row, not a list.");
+    expect(md({ columns: ["n"], rows: [], total: 0 })).toContain("returns **no rows**");
+  });
+  it("every built SQL note with a real result carries the block in its output section", async () => {
+    const n = await sqlProvider.load(Object.values(files)[0].slug);
+    const out = n!.sections.find((s) => s.id === "output")!;
+    expect(out.blocks.some((b) => b.type === "callout" && (b as { title?: string }).title === "Reading the result")).toBe(true);
   });
 });

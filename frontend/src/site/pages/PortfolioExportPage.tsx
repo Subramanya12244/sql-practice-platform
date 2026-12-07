@@ -9,7 +9,9 @@ import { useAuth } from "../lib/auth";
 import { accountsEnabled, getSupabase } from "../lib/supabase";
 import { getExecs } from "../lib/vizHistory";
 import { minePython } from "../lib/notes/generate";
-import { getProjectProgress, loadAllProjects, projectStatus, type Project } from "../lib/projects";
+import { getProjectProgress, isSelfChecked, labDatasetSlug, loadAllProjects, projectStatus, type Project } from "../lib/projects";
+import { projectPassAssisted, projectTaskRef } from "../lib/lab/record";
+import { portfolioStatus } from "../lib/portfolioExport";
 import { PY_CATEGORIES } from "../lib/pyPractice";
 import { GITHUB_ACCESS_TEXT, buildExport, githubScope, pushToGitHub, scopeAllows, zipFiles, type ExportSelection, type GithubAccess } from "../lib/portfolioExport";
 import { downloadText } from "../lib/workspace";
@@ -30,14 +32,22 @@ export function PortfolioExportPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [gh, setGh] = useState<{ token: string | null; checked: boolean }>({ token: null, checked: false });
   const [repo, setRepo] = useState("dataforge-portfolio");
-  const [isPrivate, setIsPrivate] = useState(false);
-  // What the learner agrees to share before connecting; asking for the smallest permission that works.
-  const [access, setAccess] = useState<GithubAccess>("public");
+  // D8: repositories are private by default (the page copy says so). Private needs GitHub's wider `repo` scope; the learner can
+  // choose public-only access instead, which also switches the repository to public.
+  const [isPrivate, setIsPrivate] = useState(true);
+  // What the learner agrees to share before connecting; asking for the smallest permission that works for the choice.
+  const [access, setAccess] = useState<GithubAccess>("private");
   const [grantedAccess] = useState<GithubAccess | null>(() => { try { return (sessionStorage.getItem("sqlp.gh.access") as GithubAccess | null) ?? null; } catch { return null; } });
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; url?: string } | null>(null);
 
-  useEffect(() => { setMounted(true); void loadAllProjects().then(setProjects); }, []);
+  useEffect(() => {
+    setMounted(true);
+    void loadAllProjects().then(setProjects);
+    // /portfolio/export?project=<slug> (the "Export this project" link on a project page) pre-selects that project.
+    const want = new URLSearchParams(location.search).get("project");
+    if (want && /^[a-z0-9-]+$/.test(want)) setPick((s) => new Set(s).add(`project:${want}`));
+  }, []);
   useEffect(() => { if (profile?.username && !author) setAuthor(profile.username); }, [profile?.username]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!accountsEnabled || !session) return setGh({ token: null, checked: true });
@@ -45,22 +55,32 @@ export function PortfolioExportPage() {
     void getSupabase().then((sb) => sb.auth.getSession()).then(({ data: s }) => setGh({ token: s.session?.provider_token ?? null, checked: true }));
   }, [session]);
 
+  // E-10: only questions solved here (not imported), and only a query that was graded correct: a correct submit in the visualizer
+  // history. `lastSql` is the latest submit of any kind, so it is used only when the newest attempt in the event log passed.
   const sqlItems = useMemo(() => (mounted ? data.index.flatMap((q) => {
     const p = progress.questions[q.number];
-    if (!p?.solvedAt) return [];
-    const sql = getExecs(`q${q.number}`).find((e) => e.kind === "submit" && e.correct)?.sql ?? p.lastSql;
+    if (!p?.solvedAt || !p.practiced || p.imported) return [];
+    const attempts = (progress.events ?? []).filter((e) => e.ref === `sql:${q.number}` && e.t === "attempt");
+    const newestIsOk = attempts.length > 0 && attempts[attempts.length - 1].ok === true;
+    const sql = getExecs(`q${q.number}`).find((e) => e.kind === "submit" && e.correct)?.sql ?? (newestIsOk ? p.lastSql : undefined);
     return sql?.trim() ? [{ number: q.number, slug: q.slug, title: q.title, topic: q.topicLabel, difficulty: q.difficulty, objective: q.problemShort ?? q.takeaway ?? "", sql }] : [];
-  }) : []), [mounted, data.index, progress.questions]);
+  }) : []), [mounted, data.index, progress.questions, progress.events]);
   const pyItems = useMemo(() => (mounted ? (data.exercises ?? []).flatMap((e) => {
     if (!progress.lessons?.[`py:${e.slug}`]) return [];
     const source = minePython(e.slug);
     return source ? [{ code: e.code, slug: e.slug, title: e.title, category: cat(e.category), difficulty: e.difficulty, source }] : [];
   }) : []), [mounted, data.exercises, progress.lessons]);
+  // E-02, E-08: each project carries the learner's passing code per task, and what backs a Completed status. A project with no
+  // passed task has nothing to show, so it is not offered.
   const projItems = useMemo(() => projects.flatMap((p) => {
     const pp = getProjectProgress(p.slug);
     const status = projectStatus(p, pp);
-    return status === "Not started" ? [] : [{ project: p, status, tasksPassed: Object.entries(pp.tasks).filter(([, t]) => t.passed).map(([id]) => id), repoUrl: pp.submission?.url }];
-  }), [projects]);
+    const tasksPassed = p.tasks.filter((t) => pp.tasks[t.id]?.passed).map((t) => t.id);
+    if (status === "Not started" || !tasksPassed.length) return [];
+    const capstone = Boolean(labDatasetSlug(p.dataset));
+    const passed = Object.fromEntries(tasksPassed.map((id) => [id, { code: pp.tasks[id]?.code, at: pp.tasks[id]!.at, assisted: projectPassAssisted(progress.events, projectTaskRef(p.slug, id, capstone), pp.tasks[id]?.at) }]));
+    return [{ project: p, status, tasksPassed, repoUrl: pp.submission?.url, selfChecked: isSelfChecked(p, pp), reviewerApproved: pp.submission?.review?.status === "Completed", passed }];
+  }), [projects, progress.events]);
 
   const toggle = (k: string) => setPick((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const selection: ExportSelection = {
@@ -111,7 +131,7 @@ export function PortfolioExportPage() {
           <div className="min-w-0 space-y-4">
             {group("SQL solutions", sqlItems.map((q) => ({ key: `sql:${q.number}`, text: `Q${q.number} ${q.title}`, sub: `${q.topic} · ${q.difficulty}` })))}
             {group("Python solutions", pyItems.map((p) => ({ key: `py:${p.slug}`, text: `${p.code} ${p.title}`, sub: `${p.category} · ${p.difficulty} · your last passing code` })))}
-            {group("Projects", projItems.map((e) => ({ key: `project:${e.project.slug}`, text: e.project.title, sub: `${e.status} · README with architecture and design decisions` })))}
+            {group("Projects", projItems.map((e) => ({ key: `project:${e.project.slug}`, text: e.project.title, sub: `${portfolioStatus(e)} · README${e.project.tasks.some((t) => t.type === "decision") ? ", design decisions" : ""} and the code of ${e.tasksPassed.filter((id) => e.project.tasks.some((t) => t.id === id && (t.type === "sql" || t.type === "python"))).length} passed step(s)` })))}
           </div>
           <div className="min-w-0 space-y-4">
             <Card pad="md" as="section" aria-label="Export">
@@ -120,7 +140,15 @@ export function PortfolioExportPage() {
               <p className="mt-3 text-xs text-ink-muted">{count} item{count === 1 ? "" : "s"} selected · {Object.keys(files).length} files</p>
               <ul className="mt-1 max-h-40 overflow-y-auto font-mono text-[11px] text-ink-muted">{Object.keys(files).map((f) => <li key={f}><button type="button" className="hover:text-ink" onClick={() => setPreview(f)}><FileCode2 className="mr-1 inline h-3 w-3" aria-hidden />{f}</button></li>)}</ul>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button disabled={!count || !!busy} onClick={async () => { const blob = await zipFiles(files, repo || "dataforge-portfolio"); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${repo || "dataforge-portfolio"}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }}><Download className="h-4 w-4" aria-hidden /> Download ZIP</Button>
+                <Button disabled={!count || !!busy} onClick={async () => {
+                  // Audit F-15: a failed chunk load or zip error shows a message instead of an unhandled rejection; busy blocks double clicks.
+                  setBusy("Building the ZIP…");
+                  try {
+                    const blob = await zipFiles(files, repo || "dataforge-portfolio"); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${repo || "dataforge-portfolio"}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+                  } catch (e) {
+                    setMsg({ ok: false, text: `The ZIP could not be built (${e instanceof Error ? e.message : String(e)}). Reload the page and try again, or download the README only.` });
+                  } finally { setBusy(null); }
+                }}><Download className="h-4 w-4" aria-hidden /> Download ZIP</Button>
                 <Button variant="ghost" disabled={!count} onClick={() => downloadText("README.md", files["README.md"], "text/markdown")}>README only</Button>
               </div>
             </Card>
@@ -130,7 +158,7 @@ export function PortfolioExportPage() {
                 : !gh.checked ? <p className="mt-1 text-sm text-ink-muted">Checking…</p>
                   : !gh.token ? (
                     <>
-                      <p className="mt-1 text-sm text-ink-muted">Connect your GitHub account to create a repository from this export. DataForge never stores your GitHub token: it is used from this browser session only, and only when you press Create.</p>
+                      <p className="mt-1 text-sm text-ink-muted">Connect your GitHub account to create a repository from this export. DataForge does not save your GitHub token itself. It stays in this browser's sign-in session until you sign out, and is used only when you press Create.</p>
                       <fieldset className="mt-2 space-y-1.5">
                         <legend className="text-sm font-medium text-ink">What should DataForge be allowed to do?</legend>
                         {(["public", "private"] as GithubAccess[]).map((a) => (

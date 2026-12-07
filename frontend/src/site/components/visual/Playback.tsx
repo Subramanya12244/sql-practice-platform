@@ -42,7 +42,7 @@ export function PlaybackBar({ pb, labels }: { pb: ReturnType<typeof usePlayback>
         <span role="status" aria-live="polite" className="text-xs tabular-nums text-ink-muted">Step {count ? index + 1 : 0} of {count}</span>
       </div>
       <input type="range" min={0} max={Math.max(0, count - 1)} value={index} onChange={(e) => dispatch({ type: "seek", index: Number(e.target.value) })} disabled={count < 2}
-        aria-label="Timeline" aria-valuetext={labels?.[index] ?? `Step ${index + 1} of ${count}`} className="w-full accent-[var(--color-accent,#6366f1)]" />
+        aria-label="Timeline" aria-valuetext={labels?.[index] ?? `Step ${index + 1} of ${count}`} className="w-full accent-[rgb(var(--color-accent))]" />
     </div>
   );
 }

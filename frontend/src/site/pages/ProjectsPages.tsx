@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Loader2, Play, FlaskConical } from "lucide-react";
 import { usePage } from "../SiteApp";
@@ -17,11 +17,12 @@ import { useUrlFilter } from "../lib/useUrlFilter";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { registerDataset, runQuery } from "../lib/browserDb";
 import { runPython } from "../lib/pyRunner";
-import { runPythonTask, runSqlTask, type Task, type TaskResult, type PythonTask } from "../lib/tasks";
-import { COMPLETION_RULE, ensureProjectDataset, getProjectProgress, isRepoUrl, isSelfChecked, labDatasetSlug, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
+import { runPythonTask, runSqlTask, type DecisionTask, type Task, type TaskResult, type PythonTask } from "../lib/tasks";
+import { COMPLETION_RULE, ensureProjectDataset, getProjectProgress, isRedactedTask, isRepoUrl, isSelfChecked, labDatasetSlug, loadFullProject, projectOutline, projectStatus, saveProjectProgress, withTaskResult, type Project, type ProjectProgress } from "../lib/projects";
 import type { ExecuteResult } from "../../types";
 import { track } from "../lib/activity";
-import { recordProjectCheck, recordProjectReveal } from "../lib/lab/record";
+import { projectPassAssisted, projectTaskRef, recordProjectCheck, recordProjectReveal } from "../lib/lab/record";
+import { useProgress } from "../lib/progress";
 import { ProjectCelebration } from "../components/ProjectCelebration";
 import { PythonWorkspace } from "../components/PythonWorkspace";
 import { HelpTooltip } from "../help/HelpTooltip";
@@ -90,7 +91,7 @@ export function ProjectsIndexPage() {
       <section data-help="projects-stats" aria-label="Library totals" className="mb-10">
         <Rule weight="heavy" />
         <dl className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-4 pt-3 sm:gap-x-8">
-          <div><dt className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">Projects</dt><dd className="mt-1 font-mono text-figure tabular-nums leading-none text-ink">{totals.projects}</dd><dd className="mt-1.5 font-mono text-xs text-ink-muted">{totals.tasks} tasks · {totals.automated} auto-checked</dd></div>
+          <div><dt className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">Projects</dt><dd className="mt-1 font-mono text-figure tabular-nums leading-none text-ink">{totals.projects}</dd><dd className="mt-1.5 font-mono text-xs text-ink-muted">{totals.tasks} tasks · {totals.automated} auto-checked · {totals.decisions} design decisions</dd></div>
           <div><dt className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">In progress</dt><dd className="mt-1 font-mono text-figure tabular-nums leading-none text-ink">{active}</dd><dd className="mt-1.5 text-xs text-ink-muted">Started, not yet completed</dd></div>
           <div><dt className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">Completed</dt><dd className="mt-1 font-mono text-figure tabular-nums leading-none text-ink">{done}</dd><dd className="mt-1.5 text-xs text-ink-muted">All checks passed or approved</dd></div>
         </dl>
@@ -129,8 +130,14 @@ export function ProjectsIndexPage() {
   );
 }
 
-function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }: {
+function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next, fullTask, loadedTask, events }: {
   task: Task;
+  /** The full task (solution, hidden tests, decision answer), fetched on demand: the page data carries a redacted copy (E-01). */
+  fullTask: () => Promise<Task>;
+  /** The full task once the project has been fetched, or null. */
+  loadedTask: Task | null;
+  /** The learner's event log, to show whether a pass was assisted. */
+  events: ReturnType<typeof useProgress>["events"];
   /** Position in the project, shown as 01, 02 ... and matching the task roadmap. */
   taskNo: number;
   project: Project;
@@ -149,17 +156,34 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
   // A result read back from storage is shown as it was; only one that arrives while you are here animates.
   const [fresh, setFresh] = useState(false);
 
-  const record = (r: TaskResult) => {
+  const capstone = Boolean(labDatasetSlug(project.dataset));
+  /** `submitted`: the code that was graded (the Python workspace passes its own solution.py; SQL uses this panel's editor). */
+  const record = (r: TaskResult, submitted: string = code, kind?: string) => {
     if (r.phase) return; // Python did not start, or was stopped: not an attempt (see withTaskResult)
     setFresh(true);
     setResult(r);
-    onChange(withTaskResult(progress, task.id, r, code, new Date().toISOString()));
-    if (labDatasetSlug(project.dataset)) recordProjectCheck(project.slug, task.id, r); // Phase 6 capstone evidence (cap: ref)
+    onChange(withTaskResult(progress, task.id, r, submitted, new Date().toISOString()));
+    // Learner-model evidence for every project (E-07): cap:<slug>#<task> for capstones, project:<slug>#<task> for the others.
+    recordProjectCheck(project.slug, task.id, { ...r, kind }, capstone);
   };
 
   const passedNow = Boolean(result?.ok || saved?.passed);
-  // Phase 6 review I1: a capstone reveal is evidence (`reveal` event for cap:<slug>#<task>), so a later pass is assisted.
-  const onReveal = () => { if (labDatasetSlug(project.dataset)) recordProjectReveal(project.slug, task.id); };
+  // A reveal is evidence for every project (Phase 6 review I1, E-07): a later pass is assisted.
+  const onReveal = () => { recordProjectReveal(project.slug, task.id, capstone); };
+  const assisted = Boolean(saved?.passed) && projectPassAssisted(events, projectTaskRef(project.slug, task.id, capstone), saved?.at);
+  const solutionOf = async () => { const t = await fullTask(); return "solution" in t ? t.solution : ""; };
+  // A Python task needs its hidden tests to grade: fetch the full task once the panel is on screen (E-01).
+  const panelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (task.type !== "python" || !isRedactedTask(task)) return;
+    const el = panelRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") { void fullTask().catch(() => undefined); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); void fullTask().catch(() => undefined); }
+    }, { rootMargin: "400px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [task, fullTask]);
 
   // A lab dataset (Phase 6 capstones, `ds-<slug>`) is registered on first use; other datasets resolve at once.
   const sqlOn = async (sql: string) => { await ensureProjectDataset(project.dataset); return runQuery(sql, project.dataset); };
@@ -191,19 +215,20 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
   }
 
   return (
-    <section className={`my-8 scroll-mt-20 border-l-[3px] pl-4 transition-colors duration-base ${result ? (result.ok ? "border-success" : "border-danger") : "border-surface-border"}`} aria-labelledby={`task-${task.id}`}>
+    <section ref={panelRef} className={`my-8 scroll-mt-20 border-l-[3px] pl-4 transition-colors duration-base ${result ? (result.ok ? "border-success" : "border-danger") : "border-surface-border"}`} aria-labelledby={`task-${task.id}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-surface-border pt-3">
         <h3 id={`task-${task.id}`} className="flex items-baseline gap-2.5 text-lg font-semibold text-ink">
           <span className="font-mono text-xs font-medium tabular-nums text-ink-faint">{String(taskNo).padStart(2, "0")}</span>
           {task.title}
-          {result?.ok && <Icon icon={CheckCircle2} size="button" className="self-center text-success" label="Passed" />}
+          {result?.ok && <Icon icon={CheckCircle2} size="button" className="self-center text-success" label={assisted ? "Passed (assisted)" : "Passed"} />}
+          {result?.ok && assisted && <span className="self-center font-mono text-[11px] font-normal uppercase tracking-wider text-ink-faint" title="Passed after the solution was shown, or after a wrong answer">assisted</span>}
         </h3>
         <span className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">{task.type === "sql" ? `SQL · ${labDatasetSlug(project.dataset) ?? project.dataset}` : task.type === "python" ? "Python" : task.type === "decision" ? "Design decision" : "Manual step"}</span>
       </div>
       <Markdown source={task.instructions} className="mt-2 text-sm" />
       {(task.type === "sql" || task.type === "python") && <LinkedExerciseList items={exercisesForTask(project.slug, task.id)} />}
       {task.type === "decision" ? (
-        <DecisionBlock task={task} result={result} onAnswer={(ok) => record({ ok, message: ok ? "Good choice." : "Not the best fit here: read why below." })} />
+        <DecisionBlock task={task} resolve={async () => (await fullTask()) as DecisionTask} result={result} onAnswer={(ok) => record({ ok, message: ok ? "Good choice." : "Not the best fit here: read why below." }, "", "decision")} />
       ) : task.type === "checklist" ? (
         <ul className="mt-2 space-y-1 text-sm">
           {task.items.map((item, i) => (
@@ -225,16 +250,16 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
           <PythonWorkspace
             slug={`proj-${project.slug}-${task.id}`}
             title={task.title}
-            task={task as PythonTask}
+            task={(loadedTask ?? task) as PythonTask}
             mode="project"
             height={380}
-            onCheckResult={(r) => {
-              record({ ok: r.ok, message: r.message });
+            onCheckResult={(r, submitted) => {
+              record({ ok: r.ok, message: r.message }, submitted);
               if (r.output) setOutput(r.output);
             }}
           />
           {result && <ResultBanner ok={result.ok} message={result.message} fresh={fresh} nextTitle={next?.title} nextHref={next ? `#task-${next.id}` : undefined} />}
-          <SolutionReveal className="mt-2 text-xs text-ink-faint" lang="python" solution={task.solution} passed={passedNow} assisted={Boolean(labDatasetSlug(project.dataset))} onReveal={onReveal} />
+          <SolutionReveal className="mt-2 text-xs text-ink-faint" lang="python" solution={task.solution} load={solutionOf} passed={passedNow} onReveal={onReveal} />
         </div>
       ) : (
         <div className="mt-3 space-y-2">
@@ -249,7 +274,7 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
               {busy ? <Icon icon={Loader2} size="button" className="animate-spin" /> : <Icon icon={FlaskConical} size="button" />} Check
             </Button>
             <span className="hidden items-center self-center text-xs text-ink-faint sm:inline-flex">Ctrl or ⌘ + Enter checks your answer</span>
-            <SolutionReveal className="basis-full text-xs text-ink-faint" lang="sql" solution={task.solution} passed={passedNow} assisted={Boolean(labDatasetSlug(project.dataset))} onReveal={onReveal} />
+            <SolutionReveal className="basis-full text-xs text-ink-faint" lang="sql" solution={"solution" in task ? task.solution : ""} load={solutionOf} passed={passedNow} onReveal={onReveal} />
           </div>
           {result && <ResultBanner ok={result.ok} message={result.message} fresh={fresh} nextTitle={next?.title} nextHref={next ? `#task-${next.id}` : undefined} />}
           {preview && (preview.success ? <SampleTable caption={`Result of the last statement (${preview.row_count ?? preview.rows.length} rows; rolled back)`} columns={preview.columns} rows={preview.rows} /> : <p className="text-sm text-danger">{preview.message}</p>)}
@@ -261,18 +286,23 @@ function TaskPanel({ task, taskNo, project, progress, onChange, mounted, next }:
 }
 
 /**
- * "Show a solution" (Phase 6 review I1): the reference is not in the server HTML or the DOM until asked for, and while the task is
- * not passed the learner confirms first. `onReveal` runs once, when it opens (capstones record a `reveal` event there).
+ * "Show a solution" (Phase 6 review I1, E-01): the reference is not in the server HTML, the page data or the DOM until asked for.
+ * The page data carries a redacted task, so the solution is fetched (`load`) when the learner opens it; a full task (tests, or a
+ * client navigation) shows it at once. While the task is not passed the learner confirms first. `onReveal` runs once, when it
+ * opens, and records a `reveal` event for every project, so a later pass counts as assisted.
  */
-function SolutionReveal({ solution, lang, passed, assisted, onReveal, className }: { solution: string; lang: "sql" | "python"; passed: boolean; assisted: boolean; onReveal: () => void; className?: string }) {
+function SolutionReveal({ solution, load, lang, passed, onReveal, className }: { solution: string; load: () => Promise<string>; lang: "sql" | "python"; passed: boolean; onReveal: () => void; className?: string }) {
   const [open, setOpen] = useState(false);
+  const [text, setText] = useState<string | null>(solution || null);
+  const [failed, setFailed] = useState(false);
   if (!open) {
     return (
       <div className={className}>
         <button type="button" className="cursor-pointer py-1.5 underline-offset-2 hover:underline" onClick={() => {
-          if (!passed && !confirm(`Show the reference solution? Try the task yourself first.${assisted ? " A pass after looking counts as assisted." : ""}`)) return;
+          if (!passed && !confirm("Show the reference solution? Try the task yourself first. A pass after looking counts as assisted.")) return;
           onReveal();
           setOpen(true);
+          if (!text) load().then((t) => setText(t || null), () => setFailed(true));
         }}>Show a solution</button>
       </div>
     );
@@ -280,8 +310,44 @@ function SolutionReveal({ solution, lang, passed, assisted, onReveal, className 
   return (
     <div className={className}>
       <p className="py-1.5">Reference solution</p>
-      <Markdown source={"```" + lang + "-syntax\n" + solution + "\n```"} />
+      {text ? <Markdown source={"```" + lang + "-syntax\n" + text + "\n```"} />
+        : failed ? <p role="alert" className="text-danger">The solution could not be loaded. Check your connection and reload the page.</p>
+          : <p role="status">Loading the solution…</p>}
     </div>
+  );
+}
+
+/** E-18: "What this project shows" and "Completion criteria", derived from the project's own tasks (`projectOutline`). */
+function ProjectOutlineBlock({ project }: { project: Project }) {
+  const o = projectOutline(project);
+  const ds = labDatasetSlug(project.dataset) ?? project.dataset;
+  const ticks = o.checklists.reduce((n, c) => n + c.items, 0);
+  const group = (label: string, titles: string[]) => titles.length > 0 && (
+    <li><span className="font-semibold text-ink">{label}:</span> {titles.join("; ")}</li>
+  );
+  return (
+    <section className="mt-6 grid max-w-4xl gap-6 border-b border-surface-border pb-5 md:grid-cols-2" aria-label="Project outline" data-testid="project-outline">
+      <div>
+        <h2 className="font-display text-lg font-bold text-ink">What this project shows</h2>
+        <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
+          {o.technologies.length > 0 && <li><span className="font-semibold text-ink">Technologies:</span> {o.technologies.join(", ")}</li>}
+          {group(`SQL on ${ds}`, o.sql)}
+          {group("Python", o.python)}
+          {group("Design choices", o.decisions)}
+          {group("Hands-on steps", o.checklists.map((c) => c.title))}
+        </ul>
+      </div>
+      <div>
+        <h2 className="font-display text-lg font-bold text-ink">Completion criteria</h2>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
+          {o.sql.length > 0 && <li>Pass all {o.sql.length} SQL check{o.sql.length === 1 ? "" : "s"}: your SQL runs on the {ds} data in your browser, then a check query tests what it produced.</li>}
+          {o.python.length > 0 && <li>Pass all {o.python.length} Python check{o.python.length === 1 ? "" : "s"}: your code runs against the task's tests in your browser.</li>}
+          {o.decisions.length > 0 && <li>Pick the right option in all {o.decisions.length} design decision{o.decisions.length === 1 ? "" : "s"}.</li>}
+          {o.checklists.length > 0 && <li>Tick all {ticks} box{ticks === 1 ? "" : "es"} in {o.checklists.length} hands-on step{o.checklists.length === 1 ? "" : "s"}. These are self-checked: nothing verifies them, and the portfolio says so.</li>}
+          <li>A reviewer's decision on a submission takes precedence.</li>
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -294,6 +360,27 @@ export function ProjectPage() {
   const [url, setUrl] = useState("");
   const [notes, setNotes] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const { events } = useProgress();
+  // E-01: the page data holds a redacted copy; the full project (one Markdown chunk) is fetched on the first check, answer or reveal.
+  const [full, setFull] = useState<Project | null>(null);
+  const fullLoad = useRef<Promise<Project> | null>(null);
+  useEffect(() => { fullLoad.current = null; setFull(null); }, [project.slug]);
+  const getFull = useCallback((): Promise<Project> => {
+    if (!project.tasks.some(isRedactedTask)) return Promise.resolve(project);
+    fullLoad.current ??= loadFullProject(project.slug).then((p) => {
+      if (!p) throw new Error(`Project ${project.slug} not found`);
+      setFull(p);
+      return p;
+    });
+    fullLoad.current.catch(() => { fullLoad.current = null; }); // a failed fetch can be retried
+    return fullLoad.current;
+  }, [project]);
+  const fullTaskOf = useCallback((id: string) => async (): Promise<Task> => {
+    const p = await getFull();
+    const t = p.tasks.find((x) => x.id === id);
+    if (!t) throw new Error(`Task ${id} not found`);
+    return t;
+  }, [getFull]);
 
   useEffect(() => {
     if (labDatasetSlug(project.dataset)) void ensureProjectDataset(project.dataset).catch(() => undefined); // retried on Run/Check
@@ -314,8 +401,12 @@ export function ProjectPage() {
     saveProjectProgress(project.slug, p, submitted);
   };
   const status = projectStatus(project, progress);
-  const automated = project.tasks.filter((t) => t.type !== "checklist");
+  // E-06: "automated checks" are the tasks graded by running code; design decisions are counted on their own.
+  const automated = project.tasks.filter((t) => t.type === "sql" || t.type === "python");
   const passed = automated.filter((t) => progress.tasks[t.id]?.passed).length;
+  const decisions = project.tasks.filter((t) => t.type === "decision");
+  const decided = decisions.filter((t) => progress.tasks[t.id]?.passed).length;
+  const manualCount = project.tasks.filter((t) => t.type === "checklist").length;
   const parts = useMemo(() => project.body.split(/<!--task:([^>]+)-->/), [project.body]);
   const taskRefs: TaskRef[] = useMemo(() => project.tasks.map((t) => ({ id: t.id, type: t.type, title: t.title })), [project.tasks]);
   const upNext = nextTask(taskRefs, progress);
@@ -354,7 +445,8 @@ export function ProjectPage() {
         </div>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <h1 className="min-w-0 font-serif text-h1 text-ink">{project.title}</h1>
-          <Link to="/study-notes" className={buttonClass("secondary", "sm", "shrink-0")} title="Export notes and study guide as PDF">Export Notes (PDF)</Link>
+          {/* E-19: export this project's README and passing code (the export page pre-selects it); /study-notes stays in the nav. */}
+          <Link to={`/portfolio/export?project=${project.slug}`} className={buttonClass("secondary", "sm", "shrink-0")} title="Export this project's README and your passing code" data-testid="project-export">Export this project (README)</Link>
         </div>
         <p className="mt-2 max-w-3xl text-ink-muted">{project.description}</p>
         <p className="mt-2 font-mono text-xs text-ink-muted">
@@ -368,7 +460,8 @@ export function ProjectPage() {
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-ink-muted">
           <strong className="font-mono text-ink">{passed}/{automated.length}</strong> automated checks passed <HelpTooltip id="validation-check" label="How are my answers graded automatically?" /> ·{" "}
-          <strong className="font-mono text-ink">{project.tasks.length - automated.length}</strong> manual review requirements
+          {decisions.length > 0 && <><strong className="font-mono text-ink">{decided}/{decisions.length}</strong> design decisions ·{" "}</>}
+          <strong className="font-mono text-ink">{manualCount}</strong> manual review requirements
         </span>
         {upNext && passed > 0 && passed < automated.length && (
           <a href={`#task-${upNext.id}`} className={buttonClass("primary", "sm")}>
@@ -389,7 +482,7 @@ export function ProjectPage() {
       <div data-help="project-flow" className="mt-6 border-y border-surface-border py-3">
         <p className="font-mono text-[11px] uppercase tracking-wider text-ink-faint">Pipeline architecture and validation flow</p>
         <p className="mt-2 font-mono text-xs text-ink">
-          <span className="whitespace-nowrap">Dataset: {project.dataset}</span> <span className="text-ink-faint">→</span>{" "}
+          <span className="whitespace-nowrap">Dataset: {labDatasetSlug(project.dataset) ?? project.dataset}</span> <span className="text-ink-faint">→</span>{" "}
           <span className="whitespace-nowrap font-semibold">{project.technologies.slice(0, 2).join(" + ")} pipeline</span> <span className="text-ink-faint">→</span>{" "}
           <span className="whitespace-nowrap">{automated.length} automated checks</span> <span className="text-ink-faint">→</span>{" "}
           <span className="whitespace-nowrap">Production deliverable</span>
@@ -397,6 +490,8 @@ export function ProjectPage() {
       </div>
 
       <ProjectPipeline project={project} progress={progress} />
+
+      <ProjectOutlineBlock project={project} />
 
       {mounted && (
         <ProjectCelebration
@@ -416,7 +511,7 @@ export function ProjectPage() {
             (() => {
               const task = project.tasks.find((t) => t.id === part);
               // Remount once saved progress has loaded: the panel seeds its result and code from it on first render.
-              return task ? <TaskPanel key={`${part}:${mounted}`} task={task} taskNo={project.tasks.indexOf(task) + 1} project={project} progress={progress} onChange={update} mounted={mounted} next={after(task.id)} /> : null;
+              return task ? <TaskPanel key={`${part}:${mounted}`} task={task} taskNo={project.tasks.indexOf(task) + 1} project={project} progress={progress} onChange={update} mounted={mounted} next={after(task.id)} fullTask={fullTaskOf(task.id)} loadedTask={full?.tasks.find((x) => x.id === task.id) ?? null} events={events} /> : null;
             })()
           ),
         )}
@@ -454,29 +549,47 @@ export function ProjectPage() {
   );
 }
 
-/** Pick one option; after answering, every option shows why it is or isn't the right call. */
-function DecisionBlock({ task, result, onAnswer }: { task: import("../lib/tasks").DecisionTask; result: { ok: boolean } | null | undefined; onAnswer: (ok: boolean) => void }) {
+/**
+ * Pick one option; after answering, every option shows why it is or isn't the right call. The page data has no answer (E-01), so
+ * the full task is fetched on the first pick. Every pick is recorded; a right answer after a wrong one is a pass marked assisted
+ * (E-06), read from the event log.
+ */
+function DecisionBlock({ task, resolve, result, onAnswer }: { task: DecisionTask; resolve: () => Promise<DecisionTask>; result: { ok: boolean } | null | undefined; onAnswer: (ok: boolean) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
-  const answered = picked !== null;
+  const [graded, setGraded] = useState<DecisionTask | null>(isRedactedTask(task) ? null : task);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const answered = picked !== null && graded !== null;
+  async function pick(i: number) {
+    setFailed(false);
+    let full = graded;
+    if (!full) {
+      setBusy(true);
+      try { full = await resolve(); setGraded(full); } catch { setFailed(true); return; } finally { setBusy(false); }
+    }
+    setPicked(i);
+    onAnswer(i === full.answer);
+  }
   return (
     <div className="mt-3 space-y-2">
-      <fieldset className="space-y-1.5" disabled={answered}>
+      <fieldset className="space-y-1.5" disabled={answered || busy} aria-busy={busy}>
         <legend className="sr-only">{task.title}</legend>
         {task.options.map((o, i) => {
-          const right = i === task.answer;
+          const right = answered && i === graded!.answer;
           const tone = !answered ? "border-surface-border hover:border-[color:var(--color-border-strong)]" : right ? "border-success bg-success-dim" : i === picked ? "border-danger bg-danger-dim" : "border-surface-border opacity-80";
           return (
             <label key={i} className={`block border-l-[3px] p-2.5 text-sm ${tone}`}>
               <span className="flex items-start gap-2">
-                <input type="radio" name={`d-${task.id}`} className="mt-1" checked={picked === i} onChange={() => { setPicked(i); onAnswer(i === task.answer); }} />
+                <input type="radio" name={`d-${task.id}`} className="mt-1" checked={picked === i} onChange={() => { void pick(i); }} />
                 <span className="text-ink"><Markdown source={o} className="inline" /></span>
               </span>
-              {answered && <span className={`mt-1 block pl-6 text-xs ${right ? "text-success" : "text-ink-muted"}`}>{right ? "Best fit: " : i === picked ? "Not the best fit: " : ""}{task.why[i]}</span>}
+              {answered && <span className={`mt-1 block pl-6 text-xs ${right ? "text-success" : "text-ink-muted"}`}>{right ? "Best fit: " : i === picked ? "Not the best fit: " : ""}{graded!.why[i]}</span>}
             </label>
           );
         })}
       </fieldset>
-      {answered && <button type="button" className="text-xs text-ink-muted underline hover:text-ink" onClick={() => setPicked(null)}>Try again</button>}
+      {failed && <p role="alert" className="text-xs text-danger">The answer could not be loaded. Check your connection and try again.</p>}
+      {answered && <button type="button" className="text-xs text-ink-muted underline hover:text-ink" onClick={() => setPicked(null)}>Try again <span className="text-ink-faint">(a later right answer counts as assisted)</span></button>}
       {!answered && result?.ok && <p className="text-xs text-success">Answered correctly before.</p>}
     </div>
   );

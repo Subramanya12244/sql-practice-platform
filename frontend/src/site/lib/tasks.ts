@@ -74,11 +74,16 @@ export function interpretCheck(res: ExecuteResult): TaskResult {
   return { ok, message: ok ? "Check passed." : msg || "Check failed." };
 }
 
+export const CHECK_GUARD = "SET LOCAL search_path = public, pg_catalog;";
+
 export async function runSqlTask(task: SqlTask, userSql: string, run: RunSql): Promise<TaskResult> {
   if (!userSql.trim()) return { ok: false, message: "Write some SQL first." };
   const started = performance.now();
   const body = userSql.trim().replace(/;?\s*$/, ";");
-  const res = await run(`${body}\n${task.check}`);
+  // E-20: the check resolves names the way the task author wrote them, whatever search_path the learner's SQL set. SET LOCAL lasts only
+  // until the runner's ROLLBACK. pg_temp is left implicit (searched first), so the capstone checks' own source-fingerprint test still
+  // sees, and names, a temporary table that shadows a source table.
+  const res = await run(`${body}\n${CHECK_GUARD}\n${task.check}`);
   return { ...interpretCheck(res), ms: Math.round(performance.now() - started) };
 }
 

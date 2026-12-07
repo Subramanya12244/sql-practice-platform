@@ -11,6 +11,7 @@ import { guideFaq } from "../lib/frontmatter";
 import { NOTE_CATEGORIES, headings } from "../lib/learning";
 import { markNoteRead, recordVisit, useProgress } from "../lib/progress";
 import { noteStatus } from "../lib/noteStatus";
+import { useUrlFilter } from "../lib/useUrlFilter";
 import { practiceLinks } from "../lib/notePractice";
 
 // The rule lives in lib/noteStatus.ts so the Learn hub shows the same status; re-exported for existing imports.
@@ -22,33 +23,65 @@ function StatusIcon({ s }: { s: ReturnType<typeof noteStatus> }) {
   return <Circle className="h-4 w-4 shrink-0 text-ink-faint" aria-label="Not read" />;
 }
 
+type NoteSubject = "all" | "sql" | "de";
+const SUBJECTS: { id: NoteSubject; label: string }[] = [
+  { id: "all", label: "All subjects" },
+  { id: "sql", label: "SQL" },
+  { id: "de", label: "Python and data engineering" },
+];
+const parseSubject = (search: string): NoteSubject => {
+  const v = new URLSearchParams(search).get("subject");
+  return v === "sql" || v === "de" ? v : "all";
+};
+const serializeSubject = (v: NoteSubject) => (v === "all" ? "" : `?subject=${v}`);
+const GROUP_OF = new Map(NOTE_CATEGORIES.map((c) => [c.slug, c.group]));
+
+/**
+ * `/notes`: every theory note, SQL and the data engineering tracks (audit A-02, decision D2: "Theory notes" with a subject
+ * filter; the route and the list are unchanged). Counts come from the page's own note list, split by NOTE_CATEGORIES group.
+ */
 export function NotesIndexPage() {
   const { data } = usePage();
   const notes = data.notes ?? [];
   const progress = useProgress();
   const [q, setQ] = useState("");
+  const [subject, setSubject] = useUrlFilter<NoteSubject>("all", parseSubject, serializeSubject);
   const needle = q.trim().toLowerCase();
-  const shown = needle ? notes.filter((n) => `${n.title} ${n.description} ${n.category}`.toLowerCase().includes(needle)) : notes;
+  const inSubject = subject === "all" ? notes : notes.filter((n) => GROUP_OF.get(n.category) === subject);
+  const shown = needle ? inSubject.filter((n) => `${n.title} ${n.description} ${n.category}`.toLowerCase().includes(needle)) : inSubject;
   const readCount = notes.filter((n) => progress.read?.[n.slug]).length;
+  const sqlCount = notes.filter((n) => GROUP_OF.get(n.category) === "sql").length;
+  const countOf = (id: NoteSubject) => (id === "all" ? notes.length : id === "sql" ? sqlCount : notes.length - sqlCount);
 
   return (
     <Container>
       <Seo
-        title="SQL Theory Notes — From SELECT to Window Functions"
-        description="Structured SQL notes for every topic: definitions, syntax, PostgreSQL examples you can run, common mistakes, performance tips and interview questions."
+        title="Theory Notes — SQL, Python and Data Engineering"
+        description="Structured theory notes for SQL, Python and data engineering (ETL, warehousing, Spark, Airflow, dbt, cloud): definitions, syntax, runnable examples, common mistakes and interview questions."
         path="/notes"
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Notes", path: "/notes" }])]}
       />
       <PageHeader
         eyebrow="Theory notes"
-        title="SQL notes"
-        intro={`${notes.length} topics, beginner to expert, each with runnable PostgreSQL examples and interview questions. You've read ${readCount}.`}
+        title="Theory notes"
+        intro={`${notes.length} topics, beginner to expert: ${sqlCount} on SQL with runnable PostgreSQL examples, and ${notes.length - sqlCount} on Python and the data engineering tracks. Each has examples and interview questions. You've read ${readCount}.`}
       />
-      <label className="relative mb-6 block max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-faint" aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter notes…" aria-label="Filter notes"
-          className="w-full rounded border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-ink" />
-      </label>
+      <p className="-mt-2 mb-4 text-sm text-ink-muted" data-testid="study-materials">More study materials: <Link to="/visual-notes" className="text-ink underline underline-offset-2 hover:text-accent">Visual Notes</Link> · <Link to="/shortcuts" className="text-ink underline underline-offset-2 hover:text-accent">Shortcuts &amp; cheat sheets</Link> · <Link to="/mindmaps" className="text-ink underline underline-offset-2 hover:text-accent">Mind maps</Link> · <Link to="/study-notes" className="text-ink underline underline-offset-2 hover:text-accent">My solved-problem PDFs</Link></p>
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <label className="relative block w-full max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-faint" aria-hidden />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter notes…" aria-label="Filter notes"
+            className="w-full rounded border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-ink" />
+        </label>
+        <div role="group" aria-label="Subject" className="flex flex-wrap gap-2">
+          {SUBJECTS.map((s) => (
+            <button key={s.id} type="button" aria-pressed={subject === s.id} onClick={() => setSubject(s.id)}
+              className={`rounded border px-3 py-1.5 text-sm ${subject === s.id ? "border-ink bg-ink text-surface" : "border-surface-border text-ink hover:bg-hover/5"}`}>
+              {s.label} <span className="font-mono text-xs tabular-nums opacity-80">({countOf(s.id)})</span>
+            </button>
+          ))}
+        </div>
+      </div>
       {NOTE_CATEGORIES.map((c) => {
         const group = shown.filter((n) => n.category === c.slug);
         if (!group.length) return null;
@@ -78,7 +111,7 @@ export function NotesIndexPage() {
           </section>
         );
       })}
-      {!shown.length && <p className="text-ink-muted">No notes match “{q}”.</p>}
+      {!shown.length && <p className="text-ink-muted">{needle ? <>No notes match “{q}”.</> : "No notes in this subject."}</p>}
     </Container>
   );
 }

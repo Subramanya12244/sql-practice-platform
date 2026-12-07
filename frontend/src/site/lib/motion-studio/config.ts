@@ -34,7 +34,7 @@ export interface MotionConfigDetail extends MotionConfig {
 /** Hover effects also need a pointer that can hover. */
 export const POINTER_EFFECTS: readonly MotionEffectKey[] = ["hover"];
 
-const OFF: MotionEffects = { scrollReveal: false, hover: false, pageTransitions: false, scrollStory: false, countUp: false };
+const OFF: MotionEffects = { scrollReveal: false, hover: false, pageTransitions: false, scrollStory: false, countUp: false, ambient: false };
 
 /** Pure: build the config from preferences and the environment. Exported for tests and for the pre-paint equivalence test. */
 export function computeMotionConfig(prefs: MotionPrefs, env: { os: boolean; lowEnd: boolean; finePointer: boolean }): MotionConfigDetail {

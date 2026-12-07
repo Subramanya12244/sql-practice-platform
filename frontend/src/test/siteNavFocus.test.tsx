@@ -29,11 +29,13 @@ describe("activeItem", () => {
     expect(activeItem("/")?.item.to).toBe("/");
     expect(activeItem("/notes/left-join")?.item.to).toBe("/notes");
     expect(activeItem("/daily/day/12")?.item.to).toBe("/daily");
-    expect(activeItem("/daily/day/1")?.item.to).toBe("/daily/day/1");
+    expect(activeItem("/daily/day/1")?.item.to).toBe("/daily");
+    expect(activeItem("/practice/python")?.item.to).toBe("/practice/python");
+    expect(activeItem("/lab/cases/x")?.item.to).toBe("/lab/cases");
     expect(activeItem("/nowhere")).toBeNull();
   });
   it("every item path is a route", () => {
-    for (const g of NAV_GROUPS) for (const i of g.items!) expect(matchRoute(i.to.split("#")[0]).route.path, i.to).not.toBe("*");
+    for (const g of NAV_GROUPS) for (const i of g.items!) expect(matchRoute(i.to.split(/[?#]/)[0]).route.path, i.to).not.toBe("*");
   });
 });
 

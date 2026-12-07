@@ -30,7 +30,7 @@ describe("model", () => {
     expect(PROFILE_INFO.map((p) => p.id)).toEqual(["minimal", "balanced", "expressive", "reduced"]);
     expect(SPEED_INFO.map((s) => s.id)).toEqual(["slow", "normal", "fast"]);
     expect(profileEnables("reduced")).toEqual([]);
-    expect(profileEnables("expressive")).toHaveLength(5);
+    expect(profileEnables("expressive")).toHaveLength(6);
     expect(enabledLabels(PROFILE_EFFECTS.minimal)).toEqual(["Hover movement", "Page transitions"]);
   });
   it("lockedReason: OS first, then profile, low-end, touch-only (pointer effects only); null otherwise", () => {
@@ -43,19 +43,19 @@ describe("model", () => {
     expect(lockedReason("scrollReveal", { ...base, touchOnly: true })).toBeNull();
   });
   it("stateSummary names profile, Custom, speed and the active count", () => {
-    expect(stateSummary("balanced", "slow", true, 4)).toBe("Balanced (Custom), Slow speed, 4 of 5 effects active");
+    expect(stateSummary("balanced", "slow", true, 4)).toBe("Balanced (Custom), Slow speed, 4 of 6 effects active");
   });
 });
 
 describe("page", () => {
-  it("renders the heading, four profile cards with a line each, three speeds, five labelled switches and the preview samples", () => {
+  it("renders the heading, four profile cards with a line each, three speeds, six labelled switches and the preview samples", () => {
     page();
     expect(screen.getByRole("heading", { level: 1, name: "Motion Studio" })).toBeTruthy();
     for (const p of PROFILE_INFO) { const card = screen.getByTestId(`profile-${p.id}`); expect(card.textContent).toContain(p.summary); expect(card.textContent).toContain("Enables:"); }
     expect(screen.getByTestId("profile-balanced").getAttribute("aria-checked")).toBe("true");
     expect(screen.getAllByRole("radio", { name: /Slow|Normal|Fast/ })).toHaveLength(3);
     for (const k of EFFECT_KEYS) expect(within(sw(k).closest("div")!.parentElement!.parentElement!).getByText(EFFECT_INFO[k].label)).toBeTruthy();
-    expect(screen.getAllByRole("switch")).toHaveLength(5);
+    expect(screen.getAllByRole("switch")).toHaveLength(6);
     for (const id of ["scroll", "hover", "count", "transition", "speed"]) expect(screen.getByTestId(`preview-${id}`)).toBeTruthy();
     expect(screen.getByTestId("motion-replay")).toBeTruthy();
   });
@@ -65,7 +65,7 @@ describe("page", () => {
     fireEvent.click(screen.getByTestId("profile-expressive"));
     expect(readMotionPrefs().profile).toBe("expressive");
     for (const k of EFFECT_KEYS) expect(sw(k).getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByTestId("motion-summary").textContent).toBe("Expressive, Normal speed, 5 of 5 effects active");
+    expect(screen.getByTestId("motion-summary").textContent).toBe("Expressive, Normal speed, 6 of 6 effects active");
     expect(screen.getByTestId("preview-count-state").textContent).toBe("Active");
     fireEvent.click(screen.getByTestId("profile-minimal"));
     expect(sw("scrollReveal").getAttribute("aria-checked")).toBe("false");

@@ -4,25 +4,37 @@ import { HomeStory } from "../components/home/HomeStory";
 import { HomeNext } from "../components/home/HomeNext";
 import { ConceptLens } from "../components/home/ConceptLens";
 import { Stamps } from "../components/home/Stamps";
-import { FeaturedTools, LearningDomains, LearningJourney } from "../components/home/HomeSections";
+import { HomePaths, HomeShowcase } from "../components/home/HomeSections";
 import { HomeTopics } from "../components/home/HomeTopics";
 import { dailyResume } from "../lib/dailyResume";
-import { CURRICULUM, dayHref, isAuthored } from "../lib/daily";
+import { dayHref, isAuthored } from "../lib/daily";
+import { CONTENT_COUNTS } from "../lib/contentRegistry";
 import { useDaily } from "../lib/useDaily";
+import { useEffect, useState } from "react";
+import { continueTarget } from "../lib/continueTarget";
+import { firstStep, useLearnerGoal } from "../lib/learnerGoal";
 import { SITE_NAME, SITE_URL, Seo } from "../lib/seo";
 import { BRAND } from "../../brand";
 
 /**
- * `/`: a full-bleed landing page (the sidebar starts collapsed here, see AppSidebar). The order is the argument: the manifesto and a
- * live result set from real Northwind rows, the five-step story, what to do next from the learner's own progress, the concept Lens,
- * the stamp sheet, then the index of everything the site holds. Components live in components/home/; the design rules are in
- * docs/roadmap/PHASE4B_DESIGN_SYSTEM.md.
+ * `/`: a full-bleed landing page (the sidebar starts collapsed here, see AppSidebar). The order: the manifesto and a live result set
+ * from real Northwind rows; what to do next (resume, or pick a goal and start); the five-step story; the four paths and the skills
+ * they build; the concept Lens; the library (Visual Notes, lab datasets, projects); the stamp sheet; the SQL topics.
+ * Components live in components/home/; the design rules are in docs/roadmap/PHASE4B_DESIGN_SYSTEM.md.
  */
 export function HomePage() {
   const { data } = usePage();
   const dailyView = useDaily();
   const daily = dailyResume(dailyView);
-  const startHref = daily.target && isAuthored(daily.target.id) ? dayHref(daily.target) : "/daily";
+  const [goal, setGoal] = useLearnerGoal();
+  // Progress lives in this browser: read after mount, so the prerendered page (and the first client render) is the new-learner page.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const cont = mounted ? continueTarget(dailyView.progress, { sql: data.index, python: data.exercises, projects: data.projects }) : null;
+  // One first step everywhere (Home, dashboard, welcome card): the resume target for a returning learner, else the goal's first lesson.
+  const dailyHref = daily.target && isAuthored(daily.target.id) ? dayHref(daily.target) : "/daily";
+  const started = daily.started || !!cont;
+  const startHref = cont?.href ?? (daily.started ? dailyHref : firstStep(goal).href);
 
   return (
     <div className="hm">
@@ -44,21 +56,23 @@ export function HomePage() {
 
       <HomeHero
         startHref={startHref}
-        started={daily.started}
+        started={started}
+        resume={cont ? { label: cont.label, title: cont.title } : null}
         stats={[
-          { label: "daily_lessons", value: String(CURRICULUM.days.length), to: "/daily" },
-          { label: "sql_questions", value: String(data.index.length), to: "/questions" },
-          { label: "python_problems", value: String(data.exercises?.length ?? 0), to: "/practice/python" },
-          { label: "guided_projects", value: String(data.projects?.length ?? 0), to: "/projects-lab" },
+          // Counts from the content registry (A-04/A-11): the same figures the nav and the hubs show.
+          { label: "daily_lessons", value: String(CONTENT_COUNTS.dailyLessons), to: "/daily" },
+          { label: "sql_questions", value: String(CONTENT_COUNTS.sqlQuestions), to: "/questions" },
+          { label: "python_problems", value: String(CONTENT_COUNTS.pythonExercises), to: "/practice/python" },
+          { label: "guided_projects", value: String(CONTENT_COUNTS.projects), to: "/projects-lab" },
         ]}
       />
+      {/* B-05: what to do next sits right under the hero, so a returning learner resumes without scrolling five screens. */}
+      <HomeNext dailyView={dailyView} started={daily.started} cont={cont} goal={goal} onGoal={setGoal} />
       <HomeStory />
-      <HomeNext dailyView={dailyView} started={daily.started} />
+      <HomePaths />
       <ConceptLens />
+      <HomeShowcase projects={data.projects ?? []} />
       <Stamps projectTasks={data.projectTasks} />
-      <LearningDomains />
-      <LearningJourney />
-      <FeaturedTools />
       <HomeTopics topics={data.topics} />
     </div>
   );

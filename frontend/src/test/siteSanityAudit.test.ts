@@ -12,7 +12,7 @@ describe("Sanity Audit: Navigation and Routing", () => {
     expect(allNavItems.length).toBeGreaterThanOrEqual(30);
 
     for (const item of allNavItems) {
-      const { route } = matchRoute(item.to);
+      const { route } = matchRoute(item.to.split(/[?#]/)[0]);
       expect(route.path, `Route for ${item.to} (${item.label}) not found`).not.toBe("*");
     }
   });

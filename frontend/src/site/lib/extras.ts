@@ -29,28 +29,33 @@ export function dailyChallenge(day: string, sql: QuestionSummary[], py: PyExerci
   return { day, level, sql: pick(sql, "sql"), python: pick(py, "py") };
 }
 
-/** Questions to revisit: unsolved after failed submits, solved only with help, or with repeated error kinds. */
-export function sqlRevision(index: QuestionSummary[], progress: Progress, limit = 20) {
-  return index.flatMap((q) => {
-    const p = progress.questions[q.number];
-    if (!p || !p.attempts) return [];
-    const errors = Object.values(p.errorKinds ?? {}).reduce((s, n) => s + n, 0);
-    const reason = !p.solvedAt ? `${p.attempts} attempt${p.attempts === 1 ? "" : "s"}, not solved yet`
-      : p.assisted || p.revealed ? "solved with help: try it again without hints"
-        : errors >= 3 ? `${errors} wrong submits before solving` : null;
-    return reason ? [{ q, reason, weight: (p.solvedAt ? 0 : 100) + errors + p.attempts }] : [];
-  }).sort((a, b) => b.weight - a.weight || a.q.number - b.q.number).slice(0, limit);
-}
+// `sqlRevision` (a second "what to revise" rule) was removed in audit C-03: lists of what to revise come from the one revision
+// schedule, through lib/revisionList.ts.
 
 export interface HistoryItem { kind: "sql" | "python"; key: string; title: string; path: string; at: string; ok: boolean; detail: string; code?: string }
 
-/** Python checks and runs come from per-problem histories; SQL from per-question progress (latest state). */
+/**
+ * Python checks come from per-problem histories. SQL submits come from the attempt event log (`Progress.events`, one entry per graded
+ * submit, kept for 120 days); a question with no events in the log (older practice) shows one row with its latest state, as before.
+ * Only the newest SQL row carries code: the stored `lastSql` is the last submitted query.
+ */
 export function submissionHistory(index: QuestionSummary[], progress: Progress, py: PyExerciseMeta[],
   pyHist: Record<string, { at: string; kind: "run" | "check"; ok: boolean; message: string; code?: string }[]>): HistoryItem[] {
   const items: HistoryItem[] = [];
+  const sqlEvents = new Map<string, { at: string; ok?: boolean; kind?: string }[]>();
+  for (const e of progress.events ?? []) {
+    if (e.t !== "attempt" || !e.ref.startsWith("sql:")) continue;
+    (sqlEvents.get(e.ref) ?? sqlEvents.set(e.ref, []).get(e.ref)!).push(e);
+  }
   for (const q of index) {
     const p = progress.questions[q.number];
     if (!p?.attempts || !p.practiced) continue;
+    const evs = (sqlEvents.get(`sql:${q.number}`) ?? []).slice().sort((a, b) => a.at.localeCompare(b.at));
+    if (evs.length) {
+      evs.forEach((e, k) => items.push({ kind: "sql", key: `q${q.number}`, title: `Q${q.number} ${q.title}`, path: `/questions/${q.slug}`, at: e.at, ok: Boolean(e.ok),
+        detail: `Submit ${k + 1} of ${evs.length} · ${e.ok ? "passed" : "failed"}${!e.ok && e.kind ? ` · ${e.kind}` : ""}`, code: k === evs.length - 1 ? p.lastSql : undefined }));
+      continue;
+    }
     items.push({ kind: "sql", key: `q${q.number}`, title: `Q${q.number} ${q.title}`, path: `/questions/${q.slug}`, at: p.solvedAt ?? p.startedAt ?? "",
       ok: Boolean(p.solvedAt), detail: `${p.attempts} attempt${p.attempts === 1 ? "" : "s"}${p.solvedAt ? (p.assisted ? " · solved with help" : " · solved") : ""}`, code: p.lastSql });
   }

@@ -443,6 +443,7 @@ export function SqlEditor({
             <button
               type="button"
               className={buttonClass("secondary", "sm", "!min-h-[32px] !px-3 text-xs")}
+              data-help="sql-submit"
               onClick={onSubmit}
               disabled={submitting || !value.trim()}
             >

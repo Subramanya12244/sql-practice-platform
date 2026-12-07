@@ -18,6 +18,9 @@ export interface MotionEffects {
   pageTransitions: boolean; // route-to-route transition
   scrollStory: boolean; // scroll-driven storytelling scenes (pinned or scrubbed): the Home story, the project pipeline
   countUp: boolean; // numbers count up to their value and bars fill when they first appear
+  // Added for D5 (audit F-12): a slow ambient glow drifting behind the page. Opt-in: only the Expressive profile switches it on.
+  // Preferences saved before it existed have no `ambient` field; they load unchanged with it off (see `OPTIONAL_EFFECT_KEYS`).
+  ambient: boolean;
 }
 export type MotionEffectKey = keyof MotionEffects;
 
@@ -35,13 +38,16 @@ export const SPEED_SCALE: Record<MotionSpeed, number> = { slow: 1.6, normal: 1, 
 
 /** Effects each profile switches on. Selecting a profile resets `effects` to its row and `customised` to false. */
 export const PROFILE_EFFECTS: Record<MotionProfile, MotionEffects> = {
-  minimal: { scrollReveal: false, hover: true, pageTransitions: true, scrollStory: false, countUp: false },
-  balanced: { scrollReveal: true, hover: true, pageTransitions: true, scrollStory: true, countUp: true },
-  // The forged-ledger site has no decorative effect beyond these five (no parallax, tilt, ambient backgrounds or cursor effects), so
-  // Expressive switches on the same set as Balanced today. The profile is kept so a future effect can land here first.
-  expressive: { scrollReveal: true, hover: true, pageTransitions: true, scrollStory: true, countUp: true },
-  reduced: { scrollReveal: false, hover: false, pageTransitions: false, scrollStory: false, countUp: false },
+  minimal: { scrollReveal: false, hover: true, pageTransitions: true, scrollStory: false, countUp: false, ambient: false },
+  balanced: { scrollReveal: true, hover: true, pageTransitions: true, scrollStory: true, countUp: true, ambient: false },
+  // Expressive = Balanced plus the decorative extras (D5: opt-in, never the default, never under reduced motion). Today that is the
+  // ambient background. Parallax and 2.5D tilt are not built (D5 "only if time allows"); they would land here first.
+  expressive: { scrollReveal: true, hover: true, pageTransitions: true, scrollStory: true, countUp: true, ambient: true },
+  reduced: { scrollReveal: false, hover: false, pageTransitions: false, scrollStory: false, countUp: false, ambient: false },
 };
+
+/** Effects added after the first release. A stored preference without one of these keys reads it as false (additive migration). */
+export const OPTIONAL_EFFECT_KEYS: readonly MotionEffectKey[] = ["ambient"];
 
 export const DEFAULT_MOTION_PREFS: MotionPrefs = { version: 1, profile: "balanced", speed: "normal", effects: { ...PROFILE_EFFECTS.balanced }, customised: false };
 

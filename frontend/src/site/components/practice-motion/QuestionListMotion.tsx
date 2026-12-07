@@ -20,7 +20,8 @@ import "./practiceMotion.css";
  * elements and nothing else. `fresh` is true for a question solved since the list was last shown. `showTopic` adds the topic
  * name to the concept column (the filtered list is not grouped by topic).
  */
-export const PracticeQuestionRow = memo(function PracticeQuestionRow({ q, solved, fresh = false, showTopic = false }: { q: QuestionSummary; solved?: boolean; fresh?: boolean; showTopic?: boolean }) {
+/** `tried`: submitted at least once and not solved; `due`: on the revision schedule for today or earlier (audit C-06). Both optional. */
+export const PracticeQuestionRow = memo(function PracticeQuestionRow({ q, solved, fresh = false, showTopic = false, tried = false, due = false }: { q: QuestionSummary; solved?: boolean; fresh?: boolean; showTopic?: boolean; tried?: boolean; due?: boolean }) {
   const concepts = q.concepts.slice(0, 2).join(" · ");
   return (
     <li>
@@ -38,6 +39,7 @@ export const PracticeQuestionRow = memo(function PracticeQuestionRow({ q, solved
           <span className="pq-title lg:truncate">{q.title}</span>
           {q.isNew && <span className={`${chamferClass("tr", "sm")} shrink-0 bg-accent-dim px-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-accent-muted`}>New</span>}
           {q.hadMistakes && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warn" aria-label="Common trap" />}
+          {due && <span data-status="due" className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wide text-warn">Review due</span>}
         </span>
         {q.problemShort && <span className="pq-desc"><InlineMarkdown source={q.problemShort} /></span>}
       </span>
@@ -46,7 +48,7 @@ export const PracticeQuestionRow = memo(function PracticeQuestionRow({ q, solved
         <span data-concepts>{concepts || "\u00a0"}</span>
       </span>
       <span className="pq-diff"><DifficultyGlyph level={q.difficulty} /></span>
-      <span className="pq-stamp">{solved && <SolvedStamp />}</span>
+      <span className="pq-stamp">{solved ? <SolvedStamp /> : tried ? <span data-status="tried" className="font-mono text-[10px] uppercase tracking-wide text-ink-muted">Tried</span> : null}</span>
     </Link>
     </li>
   );

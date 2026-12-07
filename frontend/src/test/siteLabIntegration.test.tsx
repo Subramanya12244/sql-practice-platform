@@ -209,7 +209,8 @@ describe("navigation", () => {
     expect(labs.slice(0, 4)).toEqual(["/datasets", "/lab/cases", "/lab/debug", "/lab/pipeline"]);
     expect(activeGroup("/lab/cases/sales-top-products")).toBe("labs");
     expect(activeGroup("/datasets/sales")).toBe("labs");
-    expect(breadcrumbFor("/lab/debug/sql-region-order-count")).toEqual([{ label: "Labs" }, { label: "Debugging challenges", to: "/lab/debug" }]);
-    expect(breadcrumbFor("/lab/pipeline")).toEqual([{ label: "Labs" }, { label: "Pipeline playground" }]);
+    // B stage 2 guest edit: the group crumb now links to the Labs index (/lab, D13).
+    expect(breadcrumbFor("/lab/debug/sql-region-order-count")).toEqual([{ label: "Labs", to: "/lab" }, { label: "Debugging challenges", to: "/lab/debug" }]);
+    expect(breadcrumbFor("/lab/pipeline")).toEqual([{ label: "Labs", to: "/lab" }, { label: "Pipeline playground" }]);
   });
 });

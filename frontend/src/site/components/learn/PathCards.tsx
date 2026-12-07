@@ -45,7 +45,7 @@ export function PathEntry({ m }: { m: PathModel }) {
       <div className="min-w-0 self-end">
         <HeatBar value={m.done} max={m.lessons || 1} label={`${def.title}: ${pathProgressLabel(m)}`} />
         <p className="mt-2 font-mono text-xs text-ink-muted">{pathProgressLabel(m)}</p>
-        {m.next && <p className="mt-1 truncate text-xs text-ink-faint">Next: <span className="text-ink">{m.next.title}</span></p>}
+        {m.next && <p className="mt-1 truncate text-xs text-ink-faint">Next: <span className="text-ink">{m.next.title}</span>{m.next.detail ? ` (${m.next.detail})` : ""}</p>}
         <p className="ln-path__go mt-3 text-sm">View path <span aria-hidden="true">→</span></p>
       </div>
     </article>

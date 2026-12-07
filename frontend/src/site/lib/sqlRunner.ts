@@ -42,6 +42,24 @@ interface RawResult {
  * DELETE or DROP never damages the visitor's in-browser copy of Northwind.
  */
 export async function runRaw(db: SqlDb, sql: string, opts: RunOptions = {}): Promise<RawResult> {
+  // One wrapped transaction at a time per database (stage 3 QA). Two callers on the same connection, for example the visualizer
+  // still stepping while Submit grades, otherwise interleave their BEGIN / setup / ROLLBACK: the grader's hidden rows then meet
+  // rows another run inserted ("duplicate key value violates unique constraint"), and a correct answer fails at random.
+  const prev = txLocks.get(db) ?? Promise.resolve();
+  let release!: () => void;
+  const mine = new Promise<void>((r) => { release = r; });
+  txLocks.set(db, prev.then(() => mine));
+  await prev;
+  try {
+    return await runRawNow(db, sql, opts);
+  } finally {
+    release();
+  }
+}
+
+const txLocks = new WeakMap<object, Promise<void>>();
+
+async function runRawNow(db: SqlDb, sql: string, opts: RunOptions): Promise<RawResult> {
   // The capability policy comes before the first statement of any kind reaches the database.
   let readOnly = false;
   if (opts.policy) {
