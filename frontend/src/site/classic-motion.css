@@ -4,32 +4,21 @@
  * playback speed); everything else that moves is here. Reduced motion (the OS setting and the in-page switch, which is read by
  * useReducedMotion and written to data-reduced="true") shows the same information with nothing moving. */
 
-/* Group colours: one hue per join match group, GROUP BY bucket or window partition. Always paired with a number or a label, never
- * the only signal. "R G B" like the site tokens; each pair holds 3:1 or more against its theme's surface (Phase 4B: re-toned from the saturated
- * web blues and pinks to the warm palette, still six separate hues; the lowest ratio is 4.4:1 on the paper soft surface, 5.4:1 on charcoal). */
-:root,
-html.light {
-  --cx-g0: 28 80 150;
-  --cx-g1: 168 40 90;
-  --cx-g2: 24 104 60;
-  --cx-g3: 146 78 8;
-  --cx-g4: 98 60 160;
-  --cx-g5: 20 110 120;
-}
-html.dark {
-  --cx-g0: 126 168 214;
-  --cx-g1: 232 128 156;
-  --cx-g2: 112 196 142;
-  --cx-g3: 228 178 76;
-  --cx-g4: 176 150 220;
-  --cx-g5: 94 190 190;
+/* Group colours (S9): one tint per join match group, GROUP BY bucket or window partition, taken from the Theme Studio heat ramp so
+ * every preset and custom theme re-skins them (lib/theme/derive.ts keeps heat-1..4 at 3:1 or more against the page). Only four
+ * tints exist, so a tint is never the signal on its own: every grouped card and legend entry also prints its group number. */
+:root {
+  --cx-g0: var(--heat-2);
+  --cx-g1: var(--heat-3);
+  --cx-g2: var(--heat-1);
+  --cx-g3: var(--heat-4);
 }
 .cx-g0 { --cx-c: var(--cx-g0); }
 .cx-g1 { --cx-c: var(--cx-g1); }
 .cx-g2 { --cx-c: var(--cx-g2); }
 .cx-g3 { --cx-c: var(--cx-g3); }
-.cx-g4 { --cx-c: var(--cx-g4); }
-.cx-g5 { --cx-c: var(--cx-g5); }
+/* The printed group number next to the tint. */
+.cx-gkey { flex: none; min-width: 1.1em; padding: 0 0.2em; font-size: 9px; line-height: 1.4; text-align: center; color: rgb(var(--color-ink)); box-shadow: inset 0 0 0 1px rgb(var(--cx-c)); }
 
 /* ---------- row board ---------- */
 
@@ -40,7 +29,7 @@ html.dark {
 .cx-chip { box-sizing: border-box; }
 .cx-has-g { box-shadow: inset 3px 0 0 rgb(var(--cx-c)); }
 .cx-card:focus-visible > .cx-chip,
-.cx-card[aria-current="true"] > .cx-chip { outline: 2px solid rgb(var(--color-accent)); outline-offset: -2px; }
+.cx-card[aria-current="true"] > .cx-chip { outline: 2px solid rgb(var(--color-ink)); outline-offset: -2px; }
 .cx-card[aria-current="true"]:not(:focus-visible) > .cx-chip { outline-style: dashed; }
 .cx-card[data-tone="removed"] .cx-text,
 .cx-card[data-tone="cut"] .cx-text,
@@ -66,7 +55,7 @@ html.dark {
 /* ---------- query text ---------- */
 
 .cx-sql { position: relative; max-height: 14rem; overflow: auto; white-space: pre; overscroll-behavior: contain; tab-size: 2; }
-.cx-mark { color: rgb(var(--color-ink)); border-radius: 0.25rem; padding: 0 0.125rem; box-shadow: 0 0 0 1px rgb(var(--cx-c) / 0.55); background: rgb(var(--cx-c) / 0.18); animation: cx-mark-in var(--motion-enter) var(--ease-out) both; }
+.cx-mark { color: rgb(var(--color-ink)); border-radius: 2px; padding: 0 0.125rem; box-shadow: 0 0 0 1px rgb(var(--cx-c) / 0.55); background: rgb(var(--cx-c) / 0.18); animation: cx-mark-in var(--motion-enter) var(--ease-out) both; }
 @keyframes cx-mark-in { from { opacity: 0.35; } to { opacity: 1; } }
 .cx-mark[data-clause="from"] { --cx-c: var(--color-info); }
 .cx-mark[data-clause="where"] { --cx-c: var(--color-warn); }
@@ -77,6 +66,12 @@ html.dark {
 .cx-mark[data-clause="distinct"] { --cx-c: var(--color-accent); }
 .cx-mark[data-clause="order by"] { --cx-c: var(--color-accent-muted); }
 .cx-mark[data-clause="limit"] { --cx-c: var(--color-ink-faint); }
+/* Set operations and every other clause kind get a colour too: an unset --cx-c drew no mark at all (D-03). */
+.cx-mark[data-clause="union"],
+.cx-mark[data-clause="intersect"],
+.cx-mark[data-clause="except"],
+.cx-mark[data-clause="setop"] { --cx-c: var(--color-steel); }
+.cx-mark { --cx-c: var(--color-accent); }
 .cx-mark:not([data-clause]),
 .cx-mark[data-clause=""] { --cx-c: var(--color-accent); }
 
@@ -84,12 +79,10 @@ html.dark {
 
 .cx-btn { min-height: 2.5rem; min-width: 2.5rem; }
 @media (min-width: 640px) and (pointer: fine) { .cx-btn { min-height: 2rem; min-width: 2rem; } }
-.cx-btn:focus-visible,
-.cx-player:focus-visible,
-.cx-select:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; }
+/* Focus: the site's global 2 px ink ring applies (PHASE4B section 8); nothing here overrides it with the accent. */
 .cx-track { position: relative; height: 2.5rem; display: flex; align-items: center; touch-action: pan-y; }
-.cx-track:has(input:focus-visible) { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; border-radius: 0.5rem; }
-.cx-bar { position: relative; height: 0.5rem; width: 100%; overflow: hidden; border-radius: 9999px; background: rgb(var(--color-surface-soft)); }
+.cx-track:has(input:focus-visible) { outline: 2px solid rgb(var(--color-ink)); outline-offset: 2px; }
+.cx-bar { position: relative; height: 0.5rem; width: 100%; overflow: hidden; background: rgb(var(--color-surface-soft)); }
 .cx-fill { position: absolute; inset: 0; transform-origin: left center; background: rgb(var(--color-accent)); transition: transform var(--motion-slow) var(--ease-out); }
 .cx-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgb(var(--color-surface-raised)); }
 .cx-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

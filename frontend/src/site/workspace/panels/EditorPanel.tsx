@@ -3,6 +3,7 @@
  * plain textarea while it loads, if it fails to load, or when `editor="plain"` (tests, very small screens).
  */
 import { Component, lazy, Suspense, type KeyboardEvent, type ReactNode } from "react";
+import { useStaticCatalog } from "../../lib/sqlEditor/useCatalog";
 
 const CodeEditor = lazy(() => import("../../components/CodeEditor"));
 
@@ -22,17 +23,20 @@ class EditorBoundary extends Component<{ fallback: ReactNode; children: ReactNod
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function EditorPanel({ value, onChange, onRun, language, label, editor = "monaco", height = 260, errorLine, errorMessage }: {
+export function EditorPanel({ value, onChange, onRun, language, label, editor = "monaco", height = 260, errorLine, errorMessage, dataset }: {
   value: string; onChange: (v: string) => void; onRun?: () => void; language: "sql" | "python"; label: string; editor?: "monaco" | "plain"; height?: number;
   errorLine?: number | null; errorMessage?: string;
+  /** SQL: the dataset id, so completion can name its real tables and columns (Northwind: schema.json). */
+  dataset?: string;
 }) {
+  const catalog = useStaticCatalog(language === "sql" ? dataset ?? "northwind" : "none");
   const plain = <PlainEditor value={value} onChange={onChange} onRun={onRun} label={label} rows={Math.max(6, Math.round(height / 22))} />;
   return (
     <div data-testid="workspace-editor">
       {editor === "plain" ? plain : (
         <EditorBoundary fallback={plain}>
           <Suspense fallback={plain}>
-            <CodeEditor value={value} onChange={onChange} onRun={onRun} height={height} label={label} language={language} errorLine={errorLine} errorMessage={errorMessage} />
+            <CodeEditor value={value} onChange={onChange} onRun={onRun} height={height} label={label} language={language} errorLine={errorLine} errorMessage={errorMessage} catalog={language === "sql" ? catalog : null} />
           </Suspense>
         </EditorBoundary>
       )}

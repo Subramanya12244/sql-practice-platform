@@ -361,8 +361,9 @@ describe("the rest of the site is unchanged and has no Cinema (main removed it)"
     const root = path.resolve(process.cwd(), "src/site");
     const files = [
       path.join(root, "components/VizViewClassic.tsx"), path.join(root, "components/visual/RowFlowClassic.tsx"),
-      ...(await readdir(path.join(root, "components/visual/classic"))).map((f) => path.join(root, "components/visual/classic", f)),
-      ...(await readdir(path.join(root, "lib/visual/classic"))).map((f) => path.join(root, "lib/visual/classic", f)),
+      // recursive: nested folders (lib/visual/classic/explain/) are part of the classic layer too
+      ...(await readdir(path.join(root, "components/visual/classic"), { recursive: true, withFileTypes: true })).filter((d) => d.isFile()).map((d) => path.join(d.parentPath, d.name)),
+      ...(await readdir(path.join(root, "lib/visual/classic"), { recursive: true, withFileTypes: true })).filter((d) => d.isFile()).map((d) => path.join(d.parentPath, d.name)),
     ];
     for (const f of files) {
       const t = await readFile(f, "utf8");

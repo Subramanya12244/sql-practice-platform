@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { AlertCircle, CheckCircle2, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, X } from "lucide-react";
-import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, X } from "lucide-react";
+import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels";
+import { useLiveCatalog, useStaticCatalog } from "../lib/sqlEditor/useCatalog";
+import { catalogFromTableSchemas } from "../lib/sqlEditor/catalog";
+import { useMediaQuery } from "./sql-ide/IdeLayout";
 import { WorkspaceSide, type SideTab } from "./WorkspaceSide";
 import { downloadText, safeName } from "../lib/workspace";
 import { addExec } from "../lib/vizHistory";
@@ -246,7 +249,24 @@ export default function PracticePanel({
   const errorMarker = activeResult?.result && !activeResult.result.success && activeResult.result.error_position
     ? { sql: activeResult.sql, position: activeResult.result.error_position, message: activeResult.result.message ?? "SQL error" }
     : null;
+  // What completion, hover and the schema explorer may name (S13): the live catalog once PostgreSQL runs, Northwind's schema.json before.
+  const describeLive = useCallback((d: string) => import("../lib/datasets").then((m) => m.describeDataset(d)), []);
+  const liveCatalog = useLiveCatalog(dataset, ready === "ready", describeLive);
+  const staticCatalog = useStaticCatalog(dataset);
+  const fallbackCatalog = useMemo(() => (schemas.length ? catalogFromTableSchemas(schemas, null, `schemas:${dataset}`) : null), [schemas, dataset]);
+  const catalog = liveCatalog ?? fallbackCatalog ?? staticCatalog;
+  // Tools beside the editor (resizable) from 640 px; on a phone they cover the editor and close with X.
+  const wide = useMediaQuery("(min-width: 640px)");
+  const resultsRef = useRef<ImperativePanelHandle>(null);
+  const [resultsHidden, setResultsHidden] = useState(false);
   const tabBtn = (on: boolean) => `inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors duration-fast ease-out ${on ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"}`;
+
+  const sideNode = side && (
+    <WorkspaceSide tab={side} onTab={setSide} onClose={() => setSide(null)} catalog={catalog} dbReady={ready === "ready"} dataset={dataset} datasetLabel={datasetLabel}
+      historyKey={historyKey} historyVersion={historyVersion} current={current}
+      onInsert={(text) => onEditorChange(/^[\w."]+$/.test(text) ? `${current.replace(/\s*$/, "")} ${text}` : `${current.replace(/\s*$/, "")}\n\n${text}\n`)}
+      onReplace={onEditorChange} />
+  );
 
   return (
     <div
@@ -284,7 +304,8 @@ export default function PracticePanel({
         </span>
       </Toolbar>
       <div className={`relative flex min-h-0 ${full ? "flex-1" : fill ? "h-[680px] lg:h-[80vh] lg:min-h-[560px]" : "h-[620px]"}`}>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <PanelGroup direction="horizontal" autoSaveId="df-practice-tools" className="min-h-0 flex-1">
+        <Panel id="pp-main" order={1} minSize={35} className="flex min-w-0 flex-col">
           <div role="group" aria-label="Query tabs" className="scroll-fade-x flex shrink-0 items-center gap-1 overflow-x-auto border-b border-surface-border bg-surface-overlay px-2 py-1">
             <button type="button" aria-pressed={activeQ === "main"} onClick={() => setActiveQ("main")} className={tabBtn(activeQ === "main")}>Query 1</button>
             {qtabs.map((t) => (
@@ -300,6 +321,12 @@ export default function PracticePanel({
               </button>
             )}
             <span className="ml-auto flex shrink-0 items-center gap-0.5 pl-2">
+              <button type="button" aria-expanded={!resultsHidden} aria-controls="pp-results" title={resultsHidden ? "Show results" : "Hide results"}
+                className="rounded p-1 text-ink-muted hover:bg-hover/5 hover:text-ink"
+                onClick={() => { const r = resultsRef.current; if (!r) return; if (r.isCollapsed()) r.expand(); else r.collapse(); }}>
+                {resultsHidden ? <ChevronUp className="h-3.5 w-3.5" aria-hidden /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden />}
+                <span className="sr-only">{resultsHidden ? "Show results" : "Hide results"}</span>
+              </button>
               <HelpTooltip id="run-query" label="How does running a query work here?" />
               <HelpTooltip id="sql-reset-vs-clear" label="What is the difference between Reset and Clear?" />
             </span>
@@ -316,6 +343,7 @@ export default function PracticePanel({
                 submitting={submitting || ready === "loading"}
                 starterSql={activeQ === "main" ? starter(question) : ""}
                 schemas={schemas}
+                catalog={catalog}
                 resultTarget={target}
                 onResultTargetChange={setTarget}
                 submitLabel="Submit"
@@ -323,10 +351,10 @@ export default function PracticePanel({
                 errorMarker={errorMarker}
               />
             </Panel>
-            <PanelResizeHandle className="group relative h-2 shrink-0 border-y border-surface-border bg-surface-overlay hover:bg-surface-soft" aria-label="Resize editor and results">
+            <PanelResizeHandle className="group relative h-2 shrink-0 border-y border-surface-border bg-surface-overlay hover:bg-surface-soft focus-visible:outline-2" aria-label="Resize editor and results">
               <span className="absolute left-1/2 top-1/2 h-0.5 w-10 -translate-x-1/2 -translate-y-1/2 bg-ink-faint group-hover:bg-ink" aria-hidden />
             </PanelResizeHandle>
-            <Panel defaultSize={42} minSize={15} className="relative min-h-0 overflow-auto" data-help="query-results">
+            <Panel ref={resultsRef} id="pp-results" defaultSize={42} minSize={15} collapsible collapsedSize={0} onCollapse={() => setResultsHidden(true)} onExpand={() => setResultsHidden(false)} className="relative min-h-0 scroll-mt-28 overflow-auto" data-help="query-results">
               <VerdictFlash kind={verdict.kind} nonce={verdict.n} />
               <ResultArrival nonce={arrival.n} kind={arrival.kind}>
                 <ResultsPanel
@@ -340,15 +368,17 @@ export default function PracticePanel({
               </ResultArrival>
             </Panel>
           </PanelGroup>
-        </div>
-        {side && (
-          <div className="absolute inset-0 z-10 animate-slide-in sm:static sm:w-80 sm:shrink-0">
-            <WorkspaceSide tab={side} onTab={setSide} onClose={() => setSide(null)} schemas={schemas} dataset={dataset} datasetLabel={datasetLabel}
-              historyKey={historyKey} historyVersion={historyVersion} current={current}
-              onInsert={(text) => onEditorChange(/^[\w.]+$/.test(text) ? `${current.replace(/\s*$/, "")} ${text}` : `${current.replace(/\s*$/, "")}\n\n${text}\n`)}
-              onReplace={onEditorChange} />
-          </div>
+        </Panel>
+        {side && wide && (
+          <>
+            <PanelResizeHandle className="w-1.5 shrink-0 border-x border-surface-border bg-surface-overlay hover:bg-surface-soft focus-visible:outline-2" aria-label="Resize editor and tools" />
+            <Panel id="pp-tools" order={2} defaultSize={30} minSize={20} maxSize={60} className="min-w-0">
+              {sideNode}
+            </Panel>
+          </>
         )}
+        </PanelGroup>
+        {side && !wide && <div className="absolute inset-0 z-10 animate-slide-in">{sideNode}</div>}
       </div>
       <Coach
         runError={activeResult?.result}

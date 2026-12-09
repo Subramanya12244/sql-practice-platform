@@ -8,8 +8,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { PlanTree, parsePlan, type PlanNode } from "./PlanTree";
-import { Markdown } from "./Markdown";
+import { parsePlan, type PlanNode } from "./PlanTree";
 import { usePlayback } from "./visual/Playback";
 import { SetOpView } from "./visual/SetOpView";
 import { RowFlow } from "./visual/RowFlowClassic";
@@ -22,12 +21,27 @@ import { ClassicStepRail } from "./visual/classic/ClassicStepRail";
 import { ClassicExplain } from "./visual/classic/ClassicExplain";
 import { ClassicTables } from "./visual/classic/ClassicTables";
 import { ClassicTable } from "./visual/classic/ClassicTable";
+import { ClassicModeSwitch } from "./visual/classic/ClassicModeSwitch";
+import { ClassicPlanLedger } from "./visual/classic/ClassicPlanLedger";
+import { ClassicStructureTree } from "./visual/classic/ClassicStructureTree";
+import { ClassicCteGraph } from "./visual/classic/ClassicCteGraph";
+import { ClassicPipelineView } from "./visual/classic/ClassicPipelineView";
+import { ClassicExplainDoc } from "./visual/classic/ClassicExplainDoc";
+import type { StageRun } from "../lib/visual/exec/stageRunner";
+import type { PlanResult } from "../lib/visual/exec/plan";
+import { explainQuery as explainDoc, type ExecInput, type ExplainDoc } from "../lib/visual/classic/explain";
+import { publishVizRun } from "./visual/classic/vizResult";
+import { parseStatement, type LegacyStatement } from "../lib/visual/classic/legacyParse";
+import { onEditorCursor } from "../lib/sqlEditor/editorBridge";
+import { cteGraphFromAnalysis, nodeAt, treeFromAnalysis, cteGraphFromLegacy, refusalFromAnalysis, timelineFromLegacy, treeFromLegacy, ERROR_TITLE, type PlanNodeLike, type Refusal, type TreeNode, type CteNode } from "../lib/visual/classic/viewModel";
 import { teachSteps } from "../lib/visual/classic/teach";
 import { useReducedMotion } from "../lib/visual/motion";
 import { traceRows, type RowTrace } from "../lib/visual/classic/rowTrace";
 import { runQuery } from "../lib/browserDb";
-import { visualize, type Provenance, type Visualization } from "../lib/visualize";
-import { analyze, cteFlow, type Structure } from "../lib/sqlAst";
+import { liveCatalog, visualize, type Provenance, type Visualization } from "../lib/visualize";
+import type { SchemaCatalog } from "../lib/sqlviz/types";
+
+import { analyze, type Structure } from "../lib/sqlAst";
 import { buildGraphs, type GraphResult } from "../lib/queryGraph";
 const QueryDiagrams = lazy(() => import("./QueryDiagram"));
 
@@ -55,9 +69,11 @@ export interface VizSummary {
  * The full visualization for one query: logical stages, parsed structure, and the real plan.
  * Every block is labelled with where its information comes from.
  */
-export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }: {
+export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, schema }: {
   sql: string;
   dataset?: string;
+  /** The editor's live catalog (A's EditorCatalog), when the page has one; otherwise the visualizer reads the dataset's own. */
+  schema?: SchemaCatalog;
   onDone?: (s: VizSummary) => void;
   /** Called with the character range of the clause being viewed (to highlight it in an editor). */
   onClause?: (range: [number, number] | null) => void;
@@ -71,19 +87,33 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
   const [plan, setPlan] = useState<{ node: PlanNode | null; error?: string } | null>(null);
   const [analyzed, setAnalyzed] = useState<{ node: PlanNode | null; error?: string; ms?: number } | null>(null);
   const [counts, setCounts] = useState<{ ctes: Record<string, number | string>; branches: (number | string)[] }>({ ctes: {}, branches: [] });
+  // The parse-tree read of the statement (kind, read-only verdict, CTE ranges) and, for data-changing SQL, the refusal (S3).
+  const [parsed, setParsed] = useState<LegacyStatement | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  // The structure node the learner selected (tree or graph): its text is highlighted in the editor.
+  const [picknode, setPicknode] = useState<string | null>(null);
   const reduced = useReducedMotion();
   // Row-level data for the stage animations: fetched after the stages, never blocks them, and never runs the learner's query.
   const [trace, setTrace] = useState<{ viz: Visualization; t: RowTrace } | null>(null);
   const tracing = useRef<Promise<unknown>>(Promise.resolve());
   // Set when the row trace failed for this visualization: the board stops saying it is looking up row ids.
   const [traceFailed, setTraceFailed] = useState<Visualization | null>(null);
-  const pb = usePlayback(v?.stages.length ?? 0);
+  // C's stage pipeline (lib/visual/exec, runStages): the source of the Learning view (one step per stage of every block). When it is
+  // unavailable (parser not loaded, refused by C's gate, failed), the view falls back to the original visualize() steps.
+  const [pipe, setPipe] = useState<{ key: string; run: StageRun & { analysis: NonNullable<StageRun["analysis"]> } } | null>(null);
+  const pipeRun = pipe && pipe.key === `${dataset}\n${sql.trim().replace(/;\s*$/, "")}` ? pipe.run : null;
+  // S5: the plan view says when planner statistics exist (ANALYZE ran when the dataset loaded).
+  const [planStats, setPlanStats] = useState(false);
+  const pb = usePlayback(pipeRun ? pipeRun.stages.length : v?.stages.length ?? 0);
   const { dispatch } = pb;
   const setStep = useCallback((i: number) => dispatch({ type: "seek", index: i }), [dispatch]);
   const traceT = trace && trace.viz === v ? trace.t : undefined;
   // The one execution state: the SQL highlight, the row board, the tables, the explanation and the progress all render from it.
   const cur = useClassicStep(v, traceT, pb);
   const [tab, setTab] = useState<"logical" | "flow" | "rel" | "structure" | "plan">("logical");
+  // Learning | Database plan (S8): "plan" is the Execution plan tab; Learning returns to the learning tab last open.
+  const lastLearning = useRef<"logical" | "flow" | "rel" | "structure">("logical");
+  if (tab !== "plan") lastLearning.current = tab;
   // Each runQuery is one BEGIN..ROLLBACK on one connection, so two overlapping calls can poison each other (one failing query makes the
   // other report "current transaction is aborted"). Every query this host issues (stages, EXPLAIN, CTE counts, row trace) goes through
   // this queue and runs alone, in the order it was asked for.
@@ -108,14 +138,57 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
     let alive = true;
     setAnalyzed(null);
     setStep(0);
+    setPicknode(null);
+    const ctl = new AbortController();
     (async () => {
-      const [viz, structure, ex] = await Promise.all([visualize(body, run), analyze(body), run(`EXPLAIN (FORMAT JSON) ${body}`)]);
+      // Read the statement first (parse only, nothing runs): data-changing SQL is never stepped through (S3). Plain EXPLAIN is still
+      // offered in Database plan mode, because EXPLAIN without ANALYZE plans the statement and executes nothing.
+      const statement = await parseStatement(body);
+      const refused = statement ? refusalFromAnalysis(statement) : null;
+      if (refused) {
+        const [structure, ex] = await Promise.all([analyze(body), refused.planAllowed ? run(`EXPLAIN (FORMAT JSON) ${body}`) : Promise.resolve(null)]);
+        if (!alive) return;
+        setParsed(statement);
+        setRefusal(refused);
+        setV(null);
+        setSt(structure);
+        setCounts({ ctes: {}, branches: [] });
+        setPlan(ex ? (ex.success ? { node: parsePlan(ex.rows[0]?.[0]) } : { node: null, error: ex.message ?? "EXPLAIN failed" }) : { node: null, error: refused.message });
+        setTab("structure");
+        setVKey(`${dataset}\n${body}`);
+        return;
+      }
+      // The column catalog B needs to resolve `GROUP BY <alias>` exactly (C_STAGE2_NOTES "Follow-ups from B and E"): the editor's when
+      // the page passes it, otherwise one read-only information_schema query (the same visualizer state every time, so no cache).
+      const catalog = schema ?? await liveCatalog(run).catch(() => undefined);
       if (!alive) return;
+      const stagesJob = (async () => {
+        try {
+          const { runStages, browserExecutor } = await import("../lib/visual/exec/stageRunner");
+          const r = await runStages(body, { executor: browserExecutor(dataset), dataset, signal: ctl.signal, ...(catalog ? { schema: catalog } : {}) });
+          return r.safety.ok && !r.cancelled && !r.parseError && r.analysis && r.stages.length ? (r as StageRun & { analysis: NonNullable<StageRun["analysis"]> }) : null;
+        } catch { return null; }
+      })();
+      const planJob = (async (): Promise<PlanResult | null> => {
+        try { const { explainQuery } = await import("../lib/visual/exec/plan"); return await explainQuery(body, { dataset }); } catch { return null; }
+      })();
+      const [viz, structure, cPlan, staged] = await Promise.all([visualize(body, run, catalog ? { schema: catalog } : {}), analyze(body), planJob, stagesJob]);
+      // C's plain EXPLAIN (estimates, READ ONLY); the original EXPLAIN when C's is unavailable.
+      const ex = cPlan?.ok ? { success: true as const, rows: [[JSON.stringify([{ Plan: cPlan.root.raw }])]], message: undefined } : await run(`EXPLAIN (FORMAT JSON) ${body}`);
+      if (!alive) return;
+      setPlanStats(Boolean(cPlan?.ok && cPlan.statistics));
+      setPipe(staged ? { key: `${dataset}\n${body}`, run: staged } : null);
       const node = ex.success ? parsePlan(ex.rows[0]?.[0]) : null;
+      setParsed(statement);
+      setRefusal(null);
       setV(viz);
       setVKey(`${dataset}\n${body}`);
       setSt(structure);
       setPlan(ex.success ? { node } : { node: null, error: ex.message ?? "EXPLAIN failed" });
+      // The run the visualizer made, for the explanation panel beside it (QuestionPage reads it through vizResult).
+      const failedStage = viz.stages.find((x) => x.title === ERROR_TITLE);
+      if (viz.final) publishVizRun(body, { ok: true, columns: viz.final.columns, rows: viz.final.rows, rowCount: viz.final.rowCount });
+      else if (failedStage) publishVizRun(body, { ok: false, error: failedStage.error ?? failedStage.explanation });
       // Each CTE and each set-operation branch is itself a complete query, so running it is safe.
       const c: typeof counts = { ctes: {}, branches: [] };
       if (!structure.volatile.length) {
@@ -144,6 +217,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
     })();
     return () => {
       alive = false;
+      ctl.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [body, dataset]);
@@ -160,10 +234,15 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
   }, [v]);
 
   async function runAnalyze() {
-    // EXPLAIN ANALYZE really runs the query; never overlap it with the row-trace queries.
+    // EXPLAIN ANALYZE really runs the statement: only for a statement the parse tree shows is read-only (S4).
+    if (!analyzeAllowed) return;
+    // Never overlap it with the row-trace queries.
     await tracing.current;
     if (!confirm("EXPLAIN ANALYZE actually runs your query once (8s limit, rolled back). Continue?")) return;
     const started = performance.now();
+    // C's EXPLAIN ANALYZE: re-checks read-only, READ ONLY transaction, rolled back; the original path when C's is unavailable.
+    const c = await import("../lib/visual/exec/plan").then((m) => m.explainQuery(body, { dataset, analyze: true, timing: true })).catch(() => null);
+    if (c) { setAnalyzed(c.ok ? { node: c.root.raw as unknown as PlanNode, ms: Math.round(performance.now() - started) } : { node: null, error: c.message }); return; }
     const r = await run(`EXPLAIN (ANALYZE, FORMAT JSON) ${body}`);
     setAnalyzed(r.success ? { node: parsePlan(r.rows[0]?.[0]), ms: Math.round(performance.now() - started) } : { node: null, error: r.message ?? "failed" });
   }
@@ -172,8 +251,37 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
   const cards = useMemo(() => (v && !v.unsupported ? teachSteps(v, traceT) : []), [v, traceT]);
   const railTitles = useMemo(() => stages.map((x) => x.title), [stages]);
   // The learner's own SQL error (visualize() ends with the stage "Your query has an error"): open on it and say it first.
-  const errStage = useMemo(() => stages.findIndex((x) => x.title === "Your query has an error"), [stages]);
-  const railLabels = useMemo(() => cards.map((c, i) => (i === errStage ? "ERROR" : c.label)), [cards, errStage]);
+  const errStage = useMemo(() => stages.findIndex((x) => x.title === ERROR_TITLE), [stages]);
+  // The timeline model: labels (UNION ALL is labelled UNION ALL), groups and each step's source label.
+  const timeline = useMemo(() => (v && !v.unsupported ? timelineFromLegacy(v, cards, (x) => clauseRange(v, x) ?? undefined) : null), [v, cards]);
+  const railLabels = useMemo(() => timeline?.items.map((x) => x.label) ?? [], [timeline]);
+  const railSources = useMemo(() => timeline?.items.map((x) => x.source), [timeline]);
+  const tree = useMemo(() => (pipeRun ? treeFromAnalysis(pipeRun.analysis, pipeRun.stages, pipeRun.results) : st ? treeFromLegacy(st, counts, parsed) : []), [pipeRun, st, counts, parsed]);
+  const cteGraph = useMemo(() => (pipeRun ? cteGraphFromAnalysis(pipeRun.analysis, pipeRun.stages, pipeRun.results) : st ? cteGraphFromLegacy(st, counts.ctes, parsed) : null), [pipeRun, st, counts, parsed]);
+  // E's explanation (sections A-G) of the pipeline run; pure and synchronous.
+  const doc = useMemo<ExplainDoc | null>(() => {
+    if (!pipeRun) return null;
+    const results: NonNullable<ExecInput["results"]> = {};
+    for (const [id, c] of Object.entries(pipeRun.results)) { const { rows, ...rest } = c; results[id] = { ...rest, sample: rows }; }
+    try { return explainDoc(pipeRun.analysis, { stages: pipeRun.stages, results }); } catch { return null; }
+  }, [pipeRun]);
+  // A tree worth showing beside the steps: the query has CTEs, nested subqueries or set-operation branches.
+  const showTree = Boolean(st && (st.ctes.length || st.subqueries || st.branches.length > 1));
+  const analyzeAllowed = Boolean(parsed?.statement.readOnly.readOnly && parsed.statements.length === 1);
+  // Editor to visualizer (A's bridge): the caret inside a CTE or clause selects that node in the tree (no playback change, no highlight).
+  useEffect(() => onEditorCursor(({ sql: text, offset }) => {
+    if (text.trim().replace(/;\s*$/, "") !== body) return; // the tree describes other text
+    const n = nodeAt(tree, offset - text.indexOf(body));
+    if (n) setPicknode(n.id);
+  }), [tree, body]);
+  // A tree or graph selection seeks to the node's first step but keeps the node's own text highlighted (not that step's clause).
+  const holdRange = useRef<number | null>(null);
+  const selectNode = useCallback((n: { id: string; range?: [number, number]; firstStage?: number }) => {
+    setPicknode(n.id);
+    if (n.firstStage !== undefined) { holdRange.current = n.firstStage; setStep(n.firstStage); }
+    onClause?.(n.range ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setStep]);
   const seekedErr = useRef<Visualization | null>(null);
   useEffect(() => {
     if (!v || errStage < 0 || pb.count !== stages.length || seekedErr.current === v) return;
@@ -182,12 +290,14 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
   }, [v, errStage, stages.length, pb.count, setStep]);
   // A step change (playback or rail) always wins over a stale diagram selection.
   useEffect(() => { setPicked(null); }, [cur?.index]);
-  const rangeStart = cur?.range?.[0];
-  const rangeEnd = cur?.range?.[1];
+  const pipeStage = pipeRun?.stages[Math.min(pb.index, pipeRun.stages.length - 1)];
+  const rangeStart = pipeRun ? pipeStage?.range?.start : cur?.range?.[0];
+  const rangeEnd = pipeRun ? pipeStage?.range?.end : cur?.range?.[1];
   useEffect(() => {
-    if (cur && tab === "logical") onClause?.(rangeStart === undefined || rangeEnd === undefined ? null : [rangeStart, rangeEnd]);
+    if (holdRange.current !== null) { const held = holdRange.current === (pipeRun ? Math.min(pb.index, pipeRun.stages.length - 1) : cur?.index); holdRange.current = null; if (held) return; }
+    if ((cur || pipeStage) && tab === "logical") onClause?.(rangeStart === undefined || rangeEnd === undefined ? null : [rangeStart, rangeEnd]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cur?.index, rangeStart, rangeEnd, v, tab]);
+  }, [cur?.index, pipeStage?.id, rangeStart, rangeEnd, v, tab]);
   /** A box clicked in the Flow diagram: show its clause and move the playback to the step that works on it. */
   const pickClause = useCallback((r: [number, number] | null) => {
     onClause?.(r);
@@ -198,16 +308,45 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
   }, [v, setStep]);
 
   // Loading and empty are different states: loading while this query's stages are being built, empty when they were built and there are none.
-  if (!v || !st || vKey !== `${dataset}\n${body}`) return <p role="status" data-testid="classic-loading" className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Visualizing…</p>;
+  if ((!v && !refusal) || !st || vKey !== `${dataset}\n${body}`) return <p role="status" data-testid="classic-loading" className="flex items-center gap-2 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Visualizing…</p>;
+
+  const setMode = (m: "learning" | "plan") => {
+    if (m === "plan") { setTab("plan"); dispatch({ type: "pause" }); onClause?.(null); } else setTab(lastLearning.current);
+    setPicked(null);
+  };
+  const planView = (
+    <div className="space-y-3 text-sm">
+      <p className="text-ink-muted">How PostgreSQL chose to run this statement on this data: the physical plan, which can differ from the logical order of the Learning view. <Link to="/notes/query-optimization" className="text-ink underline">Reading plans</Link></p>
+      {planStats && <p className="text-xs text-ink-faint">Estimates use planner statistics gathered when this dataset loaded (ANALYZE).</p>}
+      {plan?.node ? <ClassicPlanLedger plan={plan.node as PlanNodeLike} /> : <p className="text-danger">{plan?.error}</p>}
+      {analyzeAllowed
+        ? <button type="button" onClick={runAnalyze} className="rounded border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink">Run EXPLAIN ANALYZE (actual rows and timings)</button>
+        : (
+          <p className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <button type="button" disabled aria-describedby="vizc-analyze-why" className="rounded border border-surface-border px-3 py-1.5 text-xs text-ink-faint">Run EXPLAIN ANALYZE (actual rows and timings)</button>
+            <span id="vizc-analyze-why">EXPLAIN ANALYZE runs the statement, so it is offered only for read-only queries{refusal ? "; this one changes data" : ""}.</span>
+          </p>
+        )}
+      {analyzed && (analyzed.node ? <ClassicPlanLedger plan={analyzed.node as PlanNodeLike} actual ms={analyzed.ms} /> : <p className="text-danger">{analyzed.error}</p>)}
+    </div>
+  );
+
 
   const s = cur?.stage;
   const card = cur?.teach;
-  const failed = errStage >= 0 ? v.stages[errStage] : undefined;
+  const failed = errStage >= 0 ? v?.stages[errStage] : undefined;
   const step = cur?.index ?? 0;
 
   return (
-    <div ref={rootRef} className="vizc space-y-3" data-testid="classic-viz" data-step-index={step} data-step-count={cur?.count ?? 0}>
-      {v.volatile && (
+    <div ref={rootRef} className="vizc space-y-3" data-testid="classic-viz" data-step-index={pipeRun ? Math.min(pb.index, pipeRun.stages.length - 1) : step} data-step-count={pipeRun ? pipeRun.stages.length : cur?.count ?? 0} data-source-pipeline={pipeRun ? "stages" : "original"} data-refused={refusal ? "true" : undefined}>
+      {refusal && (
+        <div role="status" data-testid="classic-refusal" className="rounded border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink">
+          <p className="font-semibold">{refusal.title}</p>
+          <p className="mt-0.5 text-ink-muted">{refusal.message}</p>
+          <p className="mt-1 text-xs text-ink-faint">Nothing was run for the Learning view.{refusal.planAllowed ? " Switch to Database plan to see PostgreSQL's plan." : ""}</p>
+        </div>
+      )}
+      {v?.volatile && (
         <p className="rounded border border-warn/30 bg-warn-dim px-3 py-2 text-xs text-ink">
           Your query uses {v.volatile.join(", ")}, which return different values on each run. Intermediate rows aren't shown because re-running parts of the query wouldn't reproduce your result — the explanation and plan still apply.
         </p>
@@ -219,6 +358,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
           <p className="mt-1 text-xs text-ink-muted">PostgreSQL rejected the query, so the steps before it can only be explained, not run. Fix the error in the editor and visualize again.</p>
         </div>
       )}
+      <ClassicModeSwitch mode={tab === "plan" ? "plan" : "learning"} onChange={setMode} />
       <div role="tablist" className="vizc-tabs flex flex-wrap gap-1 text-xs">
         {([["logical", "Logical steps"], ["flow", "Flow diagram"], ["rel", "Relationships"], ["structure", "Structure"], ["plan", "Execution plan"]] as const).map(([t, label]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setPicked(null); if (t !== "logical") { dispatch({ type: "pause" }); onClause?.(null); } }}
@@ -243,7 +383,35 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
       )}
 
       {tab === "logical" && (
-        v.unsupported ? (
+        !v || refusal ? (
+          <p className="text-sm text-ink-muted">No steps for this statement (see above). The Structure tab shows how it is built.</p>
+        ) : pipeRun ? (
+          <>
+            <div className="vizc-head flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="min-w-0 flex-1 basis-24 text-xs text-ink-faint" title="SQL's logical processing order, block by block (CTEs and subqueries first, then the query that uses them). PostgreSQL may physically execute it differently (see Database plan); the result is the same.">
+                <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: each block's clauses in the order SQL defines them. PostgreSQL may run it differently (see Database plan).</span>
+              </p>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <button type="button" data-testid="classic-reset" onClick={() => dispatch({ type: "restart" })} title="Go back to the first step" className="rounded border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink">Reset</button>
+                <MotionToggle />
+              </div>
+            </div>
+            <ClassicPipelineView run={pipeRun} viz={v.unsupported ? null : v} trace={traceT} traceFailed={traceFailed === v} pb={pb} body={body} rootRef={rootRef} playerRef={playerRef} reduced={reduced} doc={doc} cards={cards} />
+            {tree.length > 0 && (showTree || pipeRun.analysis.textualOrder.length > 1) && (
+              <details className="vizc-structure" open>
+                <summary className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Query structure</summary>
+                <p className="mt-1 text-xs text-ink-faint">Select a part to highlight its text in the editor and go to its first step.</p>
+                <ClassicStructureTree nodes={tree} selected={picknode} onSelect={(n: TreeNode) => selectNode(n)} />
+              </details>
+            )}
+            {doc && (
+              <details className="vizc-doc">
+                <summary className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Explanation of the whole query</summary>
+                <ClassicExplainDoc doc={doc} stageIndex={(id) => pipeRun.stages.findIndex((x) => x.id === id)} onStage={setStep} onRange={(r) => onClause?.(r)} />
+              </details>
+            )}
+          </>
+        ) : v.unsupported ? (
           <p className="text-sm text-ink-muted">{v.unsupported} The Structure tab shows how it's built.</p>
         ) : !cur ? (
           <p role="status" data-testid="classic-no-steps" className="rounded border border-dashed border-surface-border px-3 py-2 text-sm text-ink-muted">This query has no steps to show, so there is nothing to play. The Structure and Execution plan tabs still describe it.</p>
@@ -254,14 +422,14 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
                 <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: the order SQL defines each clause to apply. PostgreSQL may run it differently (see Execution plan).</span>
               </p>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                {s && (s.title === "Your query has an error" ? <span className="rounded bg-danger-dim px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-danger">Error</span> : <SourceBadge s={card?.provenance ?? s.source ?? "parsed"} />)}
+                {s && (s.title === ERROR_TITLE ? <span className="rounded bg-danger-dim px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-danger">Error</span> : <SourceBadge s={card?.provenance ?? s.source ?? "parsed"} />)}
                 <button type="button" data-testid="classic-reset" onClick={() => dispatch({ type: "restart" })} title="Go back to the first step" className="rounded border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink">Reset</button>
                 <MotionToggle />
               </div>
             </div>
             <ClassicStepBar pb={pb} label={railLabels[step]} watch={playerRef} root={rootRef} />
             <div className="vizc-sql"><ClassicSql sql={body} step={cur} /></div>
-            <ClassicStepRail labels={railLabels} titles={railTitles} index={step} onSeek={setStep} />
+            <ClassicStepRail labels={railLabels} titles={railTitles} index={step} onSeek={setStep} groups={timeline?.groups} sources={railSources} />
             <div ref={playerRef} className="vizc-player"><ClassicPlayer pb={pb} count={cur.count} labels={railTitles} keyRoot={rootRef} /></div>
             {s && card && (
               <div className="vizc-stage" data-step-index={step}>
@@ -273,6 +441,13 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
                 <ClassicExplain card={card} index={step} />
                 <ClassicTables stage={s} card={card} index={step} />
               </div>
+            )}
+            {showTree && (
+              <details className="vizc-structure" open>
+                <summary className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Query structure</summary>
+                <p className="mt-1 text-xs text-ink-faint">Select a part to highlight its text in the editor.</p>
+                <ClassicStructureTree nodes={tree} selected={picknode} onSelect={(n: TreeNode) => selectNode(n)} />
+              </details>
             )}
             {v.final && (
               <div className="vizc-final">
@@ -306,7 +481,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
                   </li>
                 ))}
               </ul>
-              <Markdown source={"```mermaid\n" + cteFlow(st) + "\n```"} className="mt-2" />
+              {cteGraph && <div className="mt-2"><ClassicCteGraph graph={cteGraph} selected={picknode} onSelect={(n: CteNode) => selectNode(n)} /></div>}
             </div>
           )}
           {st.branches.length > 1 && (
@@ -322,7 +497,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
                 ))}
               </ol>
               <p className="mt-2 text-xs text-ink-muted">UNION removes duplicates across branches; UNION ALL keeps them; INTERSECT keeps rows in both; EXCEPT keeps rows of the left branch missing from the right.</p>
-              {v.final && <p className="mt-1 text-xs text-ink-muted">Combined result: <strong className="text-ink">{v.final.rowCount}</strong> rows <SourceBadge s="executed" /></p>}
+              {v?.final && <p className="mt-1 text-xs text-ink-muted">Combined result: <strong className="text-ink">{v.final.rowCount}</strong> rows <SourceBadge s="executed" /></p>}
             </div>
           )}
           {st.subqueries > 0 && <p className="text-ink-muted">{st.subqueries} nested subquer{st.subqueries === 1 ? "y" : "ies"} — PostgreSQL may inline or pre-compute them; see the plan.</p>}
@@ -330,19 +505,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause }:
         </div>
       )}
 
-      {tab === "plan" && (
-        <div className="space-y-3 text-sm">
-          <p className="flex flex-wrap items-center gap-2 text-ink-muted"><SourceBadge s="plan" /> <SourceBadge s="estimated" /> How PostgreSQL chose to run your query on this data. Costs and row counts are estimates. <Link to="/notes/query-optimization" className="text-ink underline">Reading plans</Link></p>
-          {plan?.node ? <PlanTree plan={plan.node} /> : <p className="text-danger">{plan?.error}</p>}
-          <button type="button" onClick={runAnalyze} className="rounded border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:text-ink">Run EXPLAIN ANALYZE (actual timings)</button>
-          {analyzed && (
-            <div>
-              <p className="mb-1 text-xs text-ink-faint">Actual run {analyzed.ms !== undefined && `· ${analyzed.ms} ms in this browser`} <SourceBadge s="executed" /></p>
-              {analyzed.node ? <PlanTree plan={analyzed.node} /> : <p className="text-danger">{analyzed.error}</p>}
-            </div>
-          )}
-        </div>
-      )}
+      {tab === "plan" && planView}
     </div>
   );
 }

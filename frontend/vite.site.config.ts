@@ -17,7 +17,20 @@ function siteHtmlFallback(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), siteHtmlFallback()],
+  plugins: [react(), siteHtmlFallback(), {
+    // A (guest edit, sqlviz stage 2): libpg-query starts loading its wasm when imported, from a URL relative to the page
+    // (`/questions/libpg-query.wasm`, a 404 plus console errors on every page that loads the parser). lib/sqlviz/backend.ts
+    // hands it the hashed asset's bytes through loadModule({ wasm }), so the import-time load is dropped. Node keeps working:
+    // loadModule() without bytes still instantiates on demand.
+    name: "libpg-query-no-eager-wasm",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/libpg-query[\\/]wasm[\\/]index\.js$/.test(id.split("?")[0])) return null;
+      const out = code.replace(/^instantiate\(\);[ \t]*$/m, "/* eager instantiate() removed by vite.site.config.ts */");
+      if (out === code) this.warn("libpg-query: the import-time instantiate() call was not found; the wasm may 404 again");
+      return { code: out, map: null };
+    },
+  }],
   build: {
     outDir: "dist-site",
     emptyOutDir: true,

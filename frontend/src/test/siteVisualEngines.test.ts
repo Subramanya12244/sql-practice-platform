@@ -271,7 +271,8 @@ describe("universal explanation", () => {
   const sql = "SELECT c.name, COUNT(*) AS n FROM customers c LEFT JOIN orders o ON o.cid = c.id WHERE c.country = 'NO' GROUP BY c.name HAVING COUNT(*) > 1 ORDER BY n DESC LIMIT 3";
   it("explains SQL steps in processing order from the learner's own query", () => {
     const steps = sqlSteps(sql);
-    const order = ["LEFT JOIN", "FROM", "WHERE", "GROUP BY", "HAVING", "SELECT", "ORDER BY", "LIMIT"].map((k) => steps.findIndex((s) => s.toUpperCase().startsWith(k)));
+    // sqlvizE: FROM (the first relation) now comes before the JOIN steps that extend it (E_AUDIT E-04); it used to be listed after them.
+    const order = ["FROM", "LEFT JOIN", "WHERE", "GROUP BY", "HAVING", "SELECT", "ORDER BY", "LIMIT"].map((k) => steps.findIndex((s) => s.toUpperCase().startsWith(k)));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(steps.join(" ")).toContain("keeps all left rows");

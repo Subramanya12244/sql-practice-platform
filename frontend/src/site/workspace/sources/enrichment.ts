@@ -11,24 +11,53 @@ const files = import.meta.glob("../../content/workspace/enrichment/*.json") as R
 
 export interface EnrichmentFile { version: 1; items: Record<string, ExerciseEnrichment> }
 
-let cache: Promise<Map<string, ExerciseEnrichment>> | null = null;
+/**
+ * Exercise ids carry their domain before the colon ("sql:q01-…", "py:…", "daily:d065#i1"), and every enrichment file holds
+ * items of one domain, named by its prefix (sql-*.json, py-*.json / python-*.json, daily-*.json). So an exercise only needs
+ * the files of its own domain: a SQL question page no longer downloads the Python, pandas and NumPy chunks (sqlviz audit F-05).
+ * A file whose name has no known prefix belongs to every domain, so a new file is never silently skipped.
+ * src/test/siteWorkspaceEnrichmentLazy.test.ts checks that every item sits in a file of its own domain.
+ */
+export function enrichmentFileDomain(path: string): string | null {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  if (name.startsWith("sql-")) return "sql";
+  if (name.startsWith("py-") || name.startsWith("python-")) return "py";
+  if (name.startsWith("daily-")) return "daily";
+  return null;
+}
+export const exerciseDomain = (id: string): string | null => (id.includes(":") ? id.slice(0, id.indexOf(":")) : null);
 
-/** All enrichment items by exercise id. Cached after the first call. A malformed file is skipped, never fatal. */
-export function loadEnrichment(): Promise<Map<string, ExerciseEnrichment>> {
-  cache ??= (async () => {
-    const map = new Map<string, ExerciseEnrichment>();
-    await Promise.all(Object.values(files).map(async (load) => {
-      try {
-        const f = (await load()).default;
-        if (f?.version === 1 && f.items) for (const [id, e] of Object.entries(f.items)) map.set(id, e);
-      } catch { /* skip */ }
-    }));
-    return map;
-  })();
-  return cache;
+const ALL = "*";
+const cache = new Map<string, Promise<Map<string, ExerciseEnrichment>>>();
+
+/**
+ * Enrichment items by exercise id. With a domain, only that domain's files (and files of no known domain) are loaded; without
+ * one, every file is. Cached per domain. A malformed file is skipped, never fatal.
+ */
+export function loadEnrichment(domain?: string | null): Promise<Map<string, ExerciseEnrichment>> {
+  const key = domain ?? ALL;
+  let hit = cache.get(key);
+  if (!hit) {
+    hit = (async () => {
+      const map = new Map<string, ExerciseEnrichment>();
+      const wanted = Object.entries(files).filter(([path]) => {
+        const d = enrichmentFileDomain(path);
+        return key === ALL || d === null || d === key;
+      });
+      await Promise.all(wanted.map(async ([, load]) => {
+        try {
+          const f = (await load()).default;
+          if (f?.version === 1 && f.items) for (const [id, e] of Object.entries(f.items)) map.set(id, e);
+        } catch { /* skip */ }
+      }));
+      return map;
+    })();
+    cache.set(key, hit);
+  }
+  return hit;
 }
 
-export function resetEnrichmentCache() { cache = null; }
+export function resetEnrichmentCache() { cache.clear(); }
 
 const DEBUG_CATEGORIES = new Set([
   "syntax", "join", "filter", "grouping", "aggregation", "null", "window", "performance", "types", "variables", "control-flow",
@@ -85,5 +114,5 @@ export function mergeEnrichment(ex: ExerciseDef, e: ExerciseEnrichment | undefin
 }
 
 export async function enrichExercise(ex: ExerciseDef): Promise<ExerciseDef> {
-  return mergeEnrichment(ex, (await loadEnrichment()).get(ex.id));
+  return mergeEnrichment(ex, (await loadEnrichment(exerciseDomain(ex.id))).get(ex.id));
 }

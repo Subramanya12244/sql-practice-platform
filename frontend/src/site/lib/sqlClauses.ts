@@ -4,6 +4,8 @@
  * subqueries or literals are ignored. Anything it can't handle is reported, never guessed.
  */
 
+import { code as codeTokens, foldIdent, tokenize as tokenizeSql } from "./sqlviz/text";
+
 export type ClauseName = "with" | "select" | "from" | "where" | "group by" | "having" | "window" | "order by" | "limit" | "offset";
 
 export interface ParsedQuery {
@@ -13,6 +15,8 @@ export interface ParsedQuery {
   /** Character ranges of each clause in the original text, for highlighting. Set-operation queries also fill the operator names. */
   ranges: Partial<Record<ClauseName | "union" | "intersect" | "except", [number, number]>>;
   distinct: boolean;
+  /** `(keys)` of `SELECT DISTINCT ON (keys)`, parentheses included; `distinct` is then true and the keys are not in clauses.select. */
+  distinctOn?: string;
   joins: JoinPart[];
   windows: string[];
   unsupported?: string;
@@ -151,10 +155,21 @@ export function parseSelect(input: string): ParsedQuery {
 
   let select = clauses.select ?? "";
   let distinct = false;
-  const d = /^distinct\b(\s+on\s*\([^)]*\))?/i.exec(select);
+  let distinctOn: string | undefined;
+  // DISTINCT ON (keys) is taken out of the SELECT list like plain DISTINCT (B-15): the SELECT stage must not de-duplicate,
+  // and buildQuery puts DISTINCT ON back wherever a caller asks for DISTINCT. Keys may contain parentheses.
+  const d = /^distinct\b/i.exec(select);
   if (d) {
     distinct = true;
-    if (!d[1]) select = select.slice(d[0].length).trim();
+    const on = /^\s*on\s*\(/i.exec(select.slice(d[0].length));
+    if (on) {
+      const open = d[0].length + on[0].length - 1;
+      const close = matchingParen(select, open);
+      if (close > 0) {
+        distinctOn = select.slice(open, close + 1);
+        select = select.slice(close + 1).trim();
+      }
+    } else select = select.slice(d[0].length).trim();
   }
   clauses.select = select;
 
@@ -172,18 +187,81 @@ export function parseSelect(input: string): ParsedQuery {
     if (joins[0] && /,/.test(joins[0].source.replace(/\([^()]*\)/g, ""))) joins[0].kind = "FROM (comma join)";
   }
 
-  const windows = [...select.matchAll(/\b(\w+)\s*\([^()]*\)\s+over\s*\(([^()]*)\)/gi)].map((m) => `${m[1].toUpperCase()}() OVER (${m[2].trim()})`);
-  return { with: withPrefix, clauses, ranges, distinct, joins, windows };
+  const windows = windowCalls(select, clauses.window);
+  return { with: withPrefix, clauses, ranges, distinct, ...(distinctOn ? { distinctOn } : {}), joins, windows };
+}
+
+/** Index of the parenthesis closing the one at `open`, skipping strings and quoted identifiers; -1 when unbalanced. */
+function matchingParen(sql: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < sql.length; i++) {
+    const c = sql[i];
+    if (c === "'" || c === '"') {
+      let j = i + 1;
+      while (j < sql.length && !(sql[j] === c && sql[j + 1] !== c)) j += sql[j] === c ? 2 : 1;
+      i = j;
+      continue;
+    }
+    if (c === "(") depth++;
+    else if (c === ")" && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/**
+ * Window calls of a SELECT list as `NAME() OVER (spec)` (B-14): balanced parentheses in the arguments and in the spec,
+ * `FILTER (WHERE …)` before OVER, and `OVER w` expanded from the WINDOW clause.
+ */
+function windowCalls(select: string, windowClause: string | undefined): string[] {
+  const named = new Map<string, string>();
+  if (windowClause) {
+    const wt = codeTokens(tokenizeSql(windowClause));
+    for (let k = 0; k + 2 < wt.length; k++) {
+      if (wt[k].d === 0 && (wt[k].t === "word" || wt[k].t === "qident") && wt[k + 1].v === "as" && wt[k + 2].v === "(" && wt[k + 2].m > 0) {
+        named.set(foldIdent(windowClause.slice(wt[k].s, wt[k].e)), windowClause.slice(wt[k + 2].e, wt[wt[k + 2].m].s).trim());
+      }
+    }
+  }
+  const t = codeTokens(tokenizeSql(select));
+  const out: string[] = [];
+  for (let k = 1; k < t.length; k++) {
+    if (t[k].t !== "word" || t[k].v !== "over") continue;
+    // The call: name ( args ) [FILTER ( WHERE … )] OVER
+    let j = k - 1;
+    if (t[j]?.v === ")" && t[t[j].m - 1]?.v === "filter") j = t[j].m - 2;
+    if (t[j]?.v !== ")" || t[j].m < 1) continue;
+    const nameTok = t[t[j].m - 1];
+    if (!nameTok || (nameTok.t !== "word" && nameTok.t !== "qident")) continue;
+    const name = select.slice(nameTok.s, nameTok.e).replace(/"/g, "").toUpperCase();
+    const next = t[k + 1];
+    let spec: string | undefined;
+    if (next?.v === "(" && next.m > 0) spec = select.slice(next.e, t[next.m].s).trim();
+    else if (next && (next.t === "word" || next.t === "qident")) {
+      const ref = foldIdent(select.slice(next.s, next.e));
+      spec = named.get(ref) ?? ref;
+    }
+    if (spec === undefined) continue;
+    out.push(`${name}() OVER (${spec})`);
+  }
+  return out;
 }
 
 /** Rebuild a query from parsed parts, overriding some clauses. Undefined drops a clause. */
 export function buildQuery(p: ParsedQuery, parts: { select: string; from?: string; where?: string; groupBy?: string; having?: string; orderBy?: string; limit?: string }): string {
-  const lines = [p.with, `SELECT ${parts.select}`];
+  let select = parts.select;
+  let orderBy = parts.orderBy;
+  // DISTINCT ON: a caller asking for DISTINCT gets the query's own DISTINCT ON (B-15). Which row is kept per key depends on
+  // ORDER BY, so without an explicit ORDER BY the query's own one is kept too; otherwise PostgreSQL would keep arbitrary rows.
+  if (p.distinctOn && /^distinct\s/i.test(select) && !/^distinct\s+on\b/i.test(select)) {
+    select = `DISTINCT ON ${p.distinctOn} ${select.replace(/^distinct\s+/i, "")}`;
+    if (!orderBy && p.clauses["order by"]) orderBy = p.clauses["order by"];
+  }
+  const lines = [p.with, `SELECT ${select}`];
   if (parts.from) lines.push(`FROM ${parts.from}`);
   if (parts.where) lines.push(`WHERE ${parts.where}`);
   if (parts.groupBy) lines.push(`GROUP BY ${parts.groupBy}`);
   if (parts.having) lines.push(`HAVING ${parts.having}`);
-  if (parts.orderBy) lines.push(`ORDER BY ${parts.orderBy}`);
+  if (orderBy) lines.push(`ORDER BY ${orderBy}`);
   if (parts.limit) lines.push(`LIMIT ${parts.limit}`);
   return lines.filter(Boolean).join("\n");
 }

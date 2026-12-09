@@ -1,5 +1,6 @@
 import { forwardRef, type KeyboardEvent, type SyntheticEvent } from "react";
 import { MONACO_LOAD_MESSAGE } from "../lib/monacoLoad";
+import { shortcutFor } from "../lib/sqlEditor/shortcuts";
 
 /** Shown in place of the code editor while Monaco loads. */
 export function EditorLoading({ height = "100%" }: { height?: number | string }) {
@@ -18,6 +19,8 @@ export const EditorFallback = forwardRef<HTMLTextAreaElement, {
   value: string;
   onChange: (v: string) => void;
   onRun?: () => void;
+  /** Ctrl/Cmd+Shift+Enter (SQL editor: run the selected text). */
+  onRunSelection?: () => void;
   onRetry: () => void;
   label: string;
   /** Height in px, or "100%" to fill the parent. */
@@ -25,9 +28,12 @@ export const EditorFallback = forwardRef<HTMLTextAreaElement, {
   onSelect?: (e: SyntheticEvent<HTMLTextAreaElement>) => void;
   /** What still works, appended to the notice (for example that SQL can still be run). */
   note?: string;
-}>(function EditorFallback({ value, onChange, onRun, onRetry, label, height = 220, onSelect, note }, ref) {
+}>(function EditorFallback({ value, onChange, onRun, onRunSelection, onRetry, label, height = 220, onSelect, note }, ref) {
+  // Shortcuts only from this textarea (decision S15), never from a window-level listener.
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onRun?.(); }
+    const s = shortcutFor(e);
+    if (s === "run-all" && onRun) { e.preventDefault(); onRun(); }
+    else if (s === "run-selection" && onRunSelection) { e.preventDefault(); onRunSelection(); }
   };
   return (
     <div className="flex flex-col" style={{ height }} data-testid="editor-fallback">

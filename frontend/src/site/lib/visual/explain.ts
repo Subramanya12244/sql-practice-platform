@@ -4,6 +4,7 @@
  * asks for that last level.
  */
 import { parseSelect } from "../sqlClauses";
+import { groupKeyMeaning } from "./groupKeyText";
 import { classifyPyMistake } from "../mistakes";
 
 export type Lang = "sql" | "python";
@@ -61,12 +62,20 @@ export function sqlSteps(sql: string): string[] {
   const p = parseSelect(sql);
   if (p.unsupported) return [p.unsupported];
   const out: string[] = [];
-  if (p.with) out.push("WITH builds named intermediate results first.");
+  if (p.with) out.push("WITH names intermediate results that the main query reads like tables (a name for a query, not a promise about when it runs).");
+  if (p.clauses.from) out.push(`FROM ${p.clauses.from}: ${CLAUSE_ROLE.from}.`);
   for (const j of p.joins.slice(1)) out.push(`${j.kind} ${j.source}${j.on ? ` ON ${j.on}` : ""}: ${/left/i.test(j.kind) ? "keeps all left rows, NULL where unmatched" : /right/i.test(j.kind) ? "keeps all right rows, NULL where unmatched" : /full/i.test(j.kind) ? "keeps unmatched rows from both sides" : /cross/i.test(j.kind) ? "pairs every row with every row" : "keeps only matching pairs"}.`);
-  for (const c of ["from", "where", "group by", "having"] as const) if (p.clauses[c]) out.push(`${c.toUpperCase()} ${p.clauses[c]}: ${CLAUSE_ROLE[c]}.`);
+  for (const c of ["where", "group by", "having"] as const) {
+    const t = p.clauses[c];
+    if (!t) continue;
+    // GROUP BY 1 / an output alias: say what it names. Input columns are unknown here, so only ordinals are resolved.
+    const km = c === "group by" ? groupKeyMeaning(t, p.clauses.select, undefined) : null;
+    out.push(`${c.toUpperCase()} ${t}${km?.resolved ? ` (${km.meant})` : ""}: ${CLAUSE_ROLE[c]}.`);
+  }
   if (p.windows.length) out.push(`Window function${p.windows.length > 1 ? "s" : ""}: each row gets a value computed over its partition.`);
   if (p.clauses.select) out.push(`SELECT ${p.clauses.select.length > 60 ? `${p.clauses.select.slice(0, 57)}…` : p.clauses.select}: ${CLAUSE_ROLE.select}.`);
-  if (p.distinct) out.push("DISTINCT removes duplicate output rows.");
+  if (p.distinctOn) out.push(`DISTINCT ON ${p.distinctOn}: keeps one row per distinct ON key, the first of each key in the ORDER BY order.`);
+  else if (p.distinct) out.push("DISTINCT removes duplicate output rows.");
   for (const c of ["order by", "limit"] as const) if (p.clauses[c]) out.push(`${c.toUpperCase()} ${p.clauses[c]}: ${CLAUSE_ROLE[c]}.`);
   return out;
 }

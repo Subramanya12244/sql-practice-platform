@@ -1,0 +1,92 @@
+/**
+ * One call to turn a mounted Monaco editor into a DataForge SQL editor (used by `SqlEditor` and by `CodeEditor` in SQL mode).
+ * Imported lazily (`import("…/lib/sqlEditor/attach")`) after Monaco is ready.
+ */
+import type * as Monaco from "monaco-editor";
+import type { EditorCatalog } from "./catalog";
+import { emitEditorCursor, noteEditorFocus, registerEditor, type HighlightKind } from "./editorBridge";
+import { SQL_LANGUAGE_ID, installSqlLanguage, setEngineError, setModelContext, watchDiagnostics } from "./languageService";
+import type { EngineError } from "./markers";
+import { connectSqlviz } from "./sqlvizLink";
+
+export interface SqlEditorSession {
+  setCatalog(catalog: EditorCatalog | null): void;
+  setEngineError(err: EngineError | null): void;
+  dispose(): void;
+}
+
+let seq = 0;
+
+export function attachSqlEditor(editor: Monaco.editor.IStandaloneCodeEditor, monaco: typeof Monaco, opts: { catalog: EditorCatalog | null; bridge?: boolean }): SqlEditorSession {
+  installSqlLanguage(monaco);
+  // B's parser (a 326 KB gzip wasm) loads only once the learner works in the editor (first focus or edit), never for a page view.
+  const intent: Monaco.IDisposable[] = [];
+  const wake = () => { connectSqlviz(); intent.forEach((d) => d.dispose()); intent.length = 0; };
+  intent.push(editor.onDidFocusEditorText(wake), editor.onDidChangeModelContent(wake));
+  const model = editor.getModel();
+  if (model && model.getLanguageId() !== SQL_LANGUAGE_ID) monaco.editor.setModelLanguage(model, SQL_LANGUAGE_ID);
+  let catalog = opts.catalog;
+  if (model) setModelContext(model, { catalog });
+  const disposers: (() => void)[] = [watchDiagnostics(monaco, editor), () => intent.forEach((d) => d.dispose())];
+
+  if (opts.bridge !== false) {
+    const id = `sql-editor-${++seq}`;
+    const decorations = new Map<HighlightKind, Monaco.editor.IEditorDecorationsCollection>();
+    disposers.push(registerEditor({
+      id,
+      getText: () => editor.getModel()?.getValue() ?? "",
+      decorate(ranges, kind) {
+        const m = editor.getModel();
+        if (!m) return;
+        let coll = decorations.get(kind);
+        if (!coll) { coll = editor.createDecorationsCollection(); decorations.set(kind, coll); }
+        coll.set(ranges.map((r) => {
+          const a = m.getPositionAt(r.start);
+          const b = m.getPositionAt(r.end);
+          return { range: new monaco.Range(a.lineNumber, a.column, b.lineNumber, b.column), options: { inlineClassName: kind === "reference" ? "sql-ref-highlight" : "viz-clause-highlight", stickiness: 1 } };
+        }));
+      },
+      reveal(offset) {
+        const m = editor.getModel();
+        if (m) editor.revealLineInCenterIfOutsideViewport(m.getPositionAt(offset).lineNumber);
+      },
+      focus: () => editor.focus(),
+      insert(text) {
+        const sel = editor.getSelection();
+        if (!sel) return;
+        editor.pushUndoStop();
+        editor.executeEdits("insert", [{ range: sel, text, forceMoveMarkers: true }]);
+        editor.pushUndoStop();
+        editor.focus();
+      },
+    }));
+    const focusSub = editor.onDidFocusEditorText(() => noteEditorFocus(id));
+    disposers.push(() => focusSub.dispose());
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sub = editor.onDidChangeCursorSelection(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const m = editor.getModel();
+        const sel = editor.getSelection();
+        if (!m || !sel) return;
+        const a = m.getOffsetAt(sel.getStartPosition());
+        const b = m.getOffsetAt(sel.getEndPosition());
+        emitEditorCursor({ editorId: id, sql: m.getValue(), offset: m.getOffsetAt(sel.getPosition()), selection: a === b ? null : { start: a, end: b } });
+      }, 150);
+    });
+    disposers.push(() => { clearTimeout(timer); sub.dispose(); for (const c of decorations.values()) c.clear(); });
+  }
+
+  return {
+    setCatalog(next) {
+      catalog = next;
+      const m = editor.getModel();
+      if (m) setModelContext(m, { catalog });
+    },
+    setEngineError(err) {
+      const m = editor.getModel();
+      if (m) setEngineError(monaco, m, err);
+    },
+    dispose() { for (const d of disposers) d(); },
+  };
+}

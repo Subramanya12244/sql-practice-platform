@@ -19,6 +19,7 @@ import { fmtCell, keyLabel, splitTopLevel, type FlowFrame, type TraceRow } from 
 import { aggLabel, findAggCalls, firstCalc, shapeSentence, workedLines, shownColumns, type AggCall, type AggGroupData } from "./aggregate";
 import { isRankFn, windowTies } from "./windows";
 import { kindWord } from "./relations";
+import { groupKeyMeaning } from "../groupKeyText";
 import { nullsWord, tieRuns, keyText } from "./order";
 
 const RAIL: Record<Stage["clause"], { label: string; kind: TeachKind }> = {
@@ -86,7 +87,7 @@ function relationParts(x: Ctx, clause: "from" | "where" | "having" | "select"): 
     const label = `${kindWord(s.ref)} (${one(s.ref.sql, 70)})`;
     if (s.error) {
       out.notes.push(s.correlated
-        ? `The ${label} uses columns of the outer row (a correlated subquery), so it has no single result of its own: PostgreSQL evaluates it again for each outer row.`
+        ? `The ${label} uses columns of the outer row (a correlated subquery), so it has no single result of its own. Logically, it is evaluated once per outer row; PostgreSQL's planner may run it differently (for example as a join or anti-join), and the Database plan shows how it actually runs.`
         : `The ${label} could not be run on its own: ${s.error}`);
       continue;
     }
@@ -94,7 +95,7 @@ function relationParts(x: Ctx, clause: "from" | "where" | "having" | "select"): 
     const first = s.rows[0]?.[0];
     const list = s.rows.slice(0, 5).map((r) => fmtCell(r[0])).join(", ");
     if (s.ref.kind === "scalar") {
-      out.lines.push(s.rows.length === 0 ? `The ${label} returned no rows, so its value is NULL.` : s.rows.length === 1 ? `The ${label} returned one value: ${fmtCell(first)}. It is computed once and used as a constant here.` : `The ${label} returned ${rows(s.total)}, but a scalar subquery may return at most one row, so PostgreSQL raises an error.`);
+      out.lines.push(s.rows.length === 0 ? `The ${label} returned no rows, so its value is NULL.` : s.rows.length === 1 ? `The ${label} returned one value: ${fmtCell(first)}. It does not depend on the outer row, so every row here is compared with this same value.` : `The ${label} returned ${rows(s.total)}, but a scalar subquery may return at most one row, so PostgreSQL raises an error.`);
       if (s.rows.length === 1 && first === null) out.notes.push("The scalar subquery returned NULL, so a comparison with it is unknown (NULL), not true: the rows it was meant to keep are removed.");
     } else if (s.ref.kind === "exists") {
       out.lines.push(`The ${label} returned ${rows(s.total)}, so ${s.ref.negated ? "NOT " : ""}EXISTS is ${(s.total ?? 0) > 0 !== s.ref.negated ? "true" : "false"} (EXISTS only asks whether at least one row exists, never what is in it).`);
@@ -248,7 +249,9 @@ const withVerdict = (columns: string[], list: TraceRow[], head: string): { colum
 
 function outcomeText(counts: { true: number; false: number; null: number } | undefined, noun: string): string {
   if (!counts) return "";
-  return `${num(counts.true)} ${noun} give true, ${num(counts.false)} give false${counts.null ? `, ${num(counts.null)} give NULL (unknown)` : ""}`;
+  const give = (n: number) => (n === 1 ? "gives" : "give");
+  const base = noun.replace(/s$/, "");
+  return `${num(counts.true)} ${counts.true === 1 ? base : `${base}s`} ${give(counts.true)} true, ${num(counts.false)} ${give(counts.false)} false${counts.null ? `, ${num(counts.null)} ${give(counts.null)} NULL (unknown)` : ""}`;
 }
 
 function whereCard(x: Ctx): Part {
@@ -361,6 +364,11 @@ function groupCard(x: Ctx): Part {
     };
   }
   const keyNames = s?.columns.slice(0, -1) ?? [];
+  const inputCols = x.viz.stages.find((z) => z.clause === "from")?.sample?.columns;
+  const km = groupKeyMeaning(key, c.select, inputCols?.length ? inputCols : undefined);
+  // "GROUP BY 1 (country)": the key as written, then what it names; the phrases below use the expression, never "the same 1".
+  const keyHead = km.resolved ? `${one(key, 60)} (${one(km.meant, 60)})` : one(key, 80);
+  const keyMeant = km.resolved ? km.meant : key;
   if (g) {
     const sorted = [...g.rows].sort((a, b) => (a.key ?? "") < (b.key ?? "") ? -1 : (a.key ?? "") > (b.key ?? "") ? 1 : 0);
     inputs.push(...snap(`rows entering GROUP BY with their group key · first ${sorted.length} of ${num(rin)}`, "input", [`key: ${g.keyNames.join(", ")}`, ...g.columns], sorted.map((r) => [keyLabel(r.key ?? "[]"), ...r.cells]), rin, 20));
@@ -371,12 +379,12 @@ function groupCard(x: Ctx): Part {
   const top = sizes.slice(0, 3).map((z) => `${keyText(z.key)} (${num(z.n)} rows)`).join(", ");
   const small = all && sizes.length > 1 ? sizes[sizes.length - 1] : undefined;
   const nullGroup = sizes.find((z) => z.key.some((v) => v === null));
-  if (nullGroup) notes.push(`GROUP BY treats NULLs as equal: the ${rows(nullGroup.n)} whose ${keyNames.join(", ") || key} is NULL form one group of their own (shown as NULL), not ${nullGroup.n} separate groups.`);
+  if (nullGroup) notes.push(`GROUP BY treats NULLs as equal: the ${rows(nullGroup.n)} whose ${keyNames.join(", ") || keyMeant} is NULL form one group of their own (shown as NULL), not ${nullGroup.n} separate groups.`);
   if ((st.rowsOut ?? 0) > (s?.rows.length ?? 0)) notes.push(`Only the ${s?.rows.length} largest of ${num(st.rowsOut)} groups are listed; the group count is exact.`);
   return {
-    operation: `GROUP BY ${one(key, 80)}: rows with the same ${one(key, 40)} fall into one group.`,
+    operation: `GROUP BY ${keyHead}: rows with the same ${one(keyMeant, 40)} fall into one group.`,
     what: join([
-      `The ${rows(rin)} gather into ${rows(st.rowsOut, "group")} by ${one(key, 60)}.`,
+      `The ${rows(rin)} gather into ${rows(st.rowsOut, "group")} by ${one(keyMeant, 60)}.`,
       top ? `Largest groups: ${top}${(st.rowsOut ?? 0) > 3 ? ", …" : ""}.` : "",
       small ? `Smallest: ${keyText(small.key)} with ${rows(small.n)}.` : "",
     ]),
@@ -499,8 +507,23 @@ function distinctCard(x: Ctx): Part {
   const outputs = !later && viz.final ? snap(`distinct rows · ${rows(rout)}`, "output", viz.final.columns, viz.final.rows, rout, 20) : [];
   if (later) notes.push("Which rows ORDER BY / LIMIT keep comes next; the final result is shown at those steps.");
   if (x.trace === undefined) notes.push(NO_TRACE);
-  notes.push("DISTINCT compares rows column by column and treats NULL as equal to NULL, so two rows that are both NULL in a column can merge.");
   const prevSample = x.prev?.sample;
+  const on = x.p.distinctOn;
+  if (on) {
+    // DISTINCT ON keeps one row per ON key; the other columns can differ, so rows are dropped, not merged.
+    notes.push("DISTINCT ON treats NULL keys as equal, so all rows whose key is NULL count as one key.");
+    return {
+      operation: `SELECT DISTINCT ON ${one(on, 60)}: keep one row per distinct ON key.`,
+      what: join([`DISTINCT ON keeps one row for each different value of ${one(on, 60)}: ${num(rin)} → ${num(rout)} rows, so ${rows(dup)} with an already-seen key are dropped.`, surv ? `For example ${surv.text} (${surv.badge}).` : ""]),
+      changed: `${num(rin)} → ${num(rout)} rows (${num(dup)} removed).`,
+      why: "DISTINCT ON is PostgreSQL's way to pick one row per key, for example the latest order of each customer.",
+      remember: x.c["order by"]
+        ? "Only the ON key decides which rows are duplicates; the other columns can differ. The row kept is the first of each key in the ORDER BY order, which is why ORDER BY must start with the ON key."
+        : "Only the ON key decides which rows are duplicates; the other columns can differ. With no ORDER BY, which row of each key is kept is not defined.",
+      inputs: prevSample ? snapOf(`rows before DISTINCT ON · ${rows(rin)}`, "input", prevSample, rin, 8) : [], outputs, rowsIn: rin, rowsOut: rout, notes,
+    };
+  }
+  notes.push("DISTINCT compares rows column by column and treats NULL as equal to NULL, so two rows that are both NULL in a column can merge.");
   return {
     operation: `SELECT DISTINCT ${one(x.c.select ?? "", 60)}: remove duplicate output rows.`,
     what: join([`DISTINCT keeps one row for each different combination of the output columns: ${num(rin)} → ${num(rout)} rows, so ${rows(dup, "duplicate")} merge into rows that already exist.`, surv ? `For example ${surv.text} (${surv.badge}).` : ""]),

@@ -409,7 +409,14 @@ export async function traceRows(sql: string, realRun: Run, viz: Visualization): 
   const subRefs = findSubqueries({ select: c.select, from: c.from, where: c.where, having: c.having, "order by": c["order by"] }).filter((x) => x.kind !== "derived").slice(0, 5);
   if (subRefs.length) await guard("subqueries", async () => {
     const list: SubqueryData[] = [];
+    // Correlated subqueries are known from the analyzer, so they are not sent alone just to fail (agent C, guest edit).
+    const { outerDependence } = await import("../exec/standalone");
+    const dependent = await outerDependence(sql);
     for (const ref of subRefs) {
+      if (dependent?.(ref.sql)) {
+        list.push({ ref, columns: [], rows: [], error: "It reads a column of the outer row, so it has no result of its own.", correlated: true });
+        continue;
+      }
       const rel = await relation(`(${ref.sql}) AS _sq`);
       const correlated = Boolean(rel.error && /missing FROM-clause|FROM-clause entry|invalid reference/i.test(rel.error));
       list.push({ ref, ...rel, correlated: correlated || undefined });

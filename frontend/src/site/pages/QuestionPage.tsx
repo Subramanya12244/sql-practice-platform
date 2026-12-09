@@ -1,8 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sendTo } from "../lib/handoff";
-import { VizViewClassic } from "../components/VizViewClassic";
-import { ExplainPanel } from "../components/visual/ExplainPanel";
+// The classic visualizer (about 215 KB) loads only when the Visualize tab renders it (F-03).
+const VizViewClassic = lazy(() => import("../components/VizViewClassic").then((m) => ({ default: m.VizViewClassic })));
+import { ClassicExplainPanel } from "../components/visual/classic/ClassicExplainPanel";
 import { WorkspaceLink } from "../components/WorkspaceLink";
 import { ClassicStaleNotice } from "../components/visual/classic/ClassicStaleNotice";
 import { lastSuccessful, sameSql, vizSource, type VizPin } from "../lib/visual/classic/vizSource";
@@ -26,6 +27,8 @@ import { SOLUTION_LEVEL, stageOfLevel } from "../lib/learning/hintStages";
 import { overrideKey, useContent } from "../lib/contentOverrides";
 import { track } from "../lib/activity";
 import { EditorSkeleton } from "../components/practice-motion/EditorSkeleton";
+import { IdeLayout } from "../components/sql-ide/IdeLayout";
+import { OnboardingSlot } from "../components/sql-ide/OnboardingSlot";
 import { TimerSlot } from "../components/practice-motion/TimerSlot";
 import "../components/practice-motion/practiceMotion.css";
 
@@ -220,9 +223,11 @@ export function QuestionPage() {
         </nav>
       </header>
 
-      {/* Laptop and up: a fixed-height workspace where each side scrolls on its own. */}
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-[calc(100dvh-9.75rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <section className="flex min-h-0 flex-col overflow-hidden border border-surface-border bg-surface" aria-label="Question">
+      {/* Laptop and up: a fixed-height IDE whose two panes resize (mouse or keyboard), collapse and scroll on their own (A, S10). Phones: stacked, with a section switcher. */}
+      <OnboardingSlot className="mt-2" />
+      <IdeLayout storageKey="df-question-split" className="mt-3 lg:h-[calc(100dvh-9.75rem)] lg:min-h-[560px]" leftId="question-pane" rightId="editor" leftLabel="Problem" rightLabel="Editor" sections={[{ id: "pp-results", label: "Results" }]} defaultLeft={46}
+        left={
+        <section id="question-pane" className="flex min-h-0 flex-1 scroll-mt-28 flex-col overflow-hidden border border-surface-border bg-surface" aria-label="Question">
           <div role="tablist" aria-label="Question sections" className="scroll-fade-x flex shrink-0 gap-0.5 overflow-x-auto border-b border-surface-border px-2">
             {tabs.map((t) => (
               <button
@@ -319,18 +324,20 @@ export function QuestionPage() {
                     </div>
                   )}
                   {viz.sql && (
-                    <VizViewClassic
-                      key={viz.sql}
-                      sql={viz.sql}
-                      onClause={(r) => highlightInEditor(viz.sql!, r)}
-                      onDone={(summary) => {
-                        const attempt = execs.find((e) => e.sql === viz.sql)?.attempt ?? getProgress().questions[q.number]?.attempts ?? 0;
-                        addSession(histKey, { sql: viz.sql!, attempt, dataset: "northwind", ...summary });
-                        setSessions(getSessions(histKey));
-                      }}
-                    />
+                    <Suspense fallback={<p role="status" data-testid="classic-loading" className="text-sm text-ink-muted">Visualizing…</p>}>
+                      <VizViewClassic
+                        key={viz.sql}
+                        sql={viz.sql}
+                        onClause={(r) => highlightInEditor(viz.sql!, r)}
+                        onDone={(summary) => {
+                          const attempt = execs.find((e) => e.sql === viz.sql)?.attempt ?? getProgress().questions[q.number]?.attempts ?? 0;
+                          addSession(histKey, { sql: viz.sql!, attempt, dataset: "northwind", ...summary });
+                          setSessions(getSessions(histKey));
+                        }}
+                      />
+                    </Suspense>
                   )}
-                  {(viz.sql ?? latest).trim() && <ExplainPanel ctx={{ lang: "sql", code: viz.sql ?? latest, topic: q.topic, prompt: q.title }} />}
+                  {(viz.sql ?? latest).trim() && <ClassicExplainPanel ctx={{ lang: "sql", code: viz.sql ?? latest, topic: q.topic, prompt: q.title }} exec={execs.find((e) => e.sql === (viz.sql ?? latest))} />}
                 </div>
               )}
             </Panel>
@@ -460,8 +467,9 @@ export function QuestionPage() {
             )}
           </div>
         </section>
-
-        <div ref={panelRef} id="editor" className="flex min-h-0 scroll-mt-16 flex-col gap-3 lg:overflow-y-auto">
+        }
+        right={
+        <div ref={panelRef} id="editor" className="flex min-h-0 flex-1 scroll-mt-28 flex-col gap-3 lg:overflow-y-auto">
           {override?.disabled ? (
             <p role="status" className="border border-warn/40 bg-warn-dim p-4 text-sm text-ink">This question is temporarily unavailable while it is being reviewed. <Link to="/questions" className="pq-link">Choose another question</Link>.</p>
           ) : mounted ? (
@@ -502,7 +510,8 @@ export function QuestionPage() {
             </div>
           )}
         </div>
-      </div>
+        }
+      />
     </Container>
   );
 }

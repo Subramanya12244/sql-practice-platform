@@ -8,7 +8,13 @@ export interface SqlDb {
   exec(
     sql: string,
     options?: { rowMode?: "array" | "object" },
-  ): Promise<{ rows: unknown[]; fields: { name: string }[] }[]>;
+  ): Promise<{ rows: unknown[]; fields: { name: string; dataTypeID?: number }[] }[]>;
+  /** Extended-protocol query with bound parameters (PGlite and PGliteWorker both have it). Optional: only the stage batch uses it. */
+  query?(
+    sql: string,
+    params?: unknown[],
+    options?: { rowMode?: "array" | "object" },
+  ): Promise<{ rows: unknown[]; fields: { name: string; dataTypeID?: number }[] }>;
 }
 
 export const MAX_DISPLAY_ROWS = 1000;
@@ -22,6 +28,51 @@ export interface RunOptions {
   policy?: PolicyOption;
   /** Trusted setup SQL (the hidden test rows). Not checked; it runs before the transaction is narrowed to READ ONLY. */
   setup?: string;
+  /**
+   * Row cap applied inside the database (additive, sqlviz stage 2): a single plain query is read through a cursor, so at most
+   * `maxRows` + 1 rows ever leave the worker. The result then says `truncated`, and `rowCount` is exact when `countAll` is set
+   * (one `SELECT count(*)` over the same query, same transaction). Statements that are not one plain query run as before.
+   */
+  maxRows?: number;
+  countAll?: boolean;
+  /** Cancellation: checked after the per-database lock is acquired; an aborted run sends nothing to the database. */
+  signal?: AbortSignal;
+  /** Open the transaction READ ONLY even without a policy (plain EXPLAIN in Plan Mode: PostgreSQL then refuses any write). */
+  readOnly?: boolean;
+}
+
+/** Thrown when a run was cancelled (stale visualization) before it reached the database. */
+export class RunCancelled extends Error {
+  constructor() {
+    super("Cancelled: a newer run replaced this one.");
+    this.name = "RunCancelled";
+  }
+}
+
+/**
+ * PostgreSQL's error `position` (1-based, in the text that was sent). The PGlite worker RPC only forwards `message`, so the worker
+ * appends the position as a marker (pglite.worker.ts) and this strips it again; an in-process PGlite error already has `position`.
+ */
+export const PG_POSITION_MARKER = "\n@@df-pg-position=";
+/** Remove every position marker (and its number) from a text: for messages that bypassed decodeDbError. */
+export function stripPositionMarker(text: string): string {
+  return text.split(PG_POSITION_MARKER).map((part, i) => (i === 0 ? part : part.replace(/^\d+/, ""))).join("");
+}
+
+export function decodeDbError(err: unknown, shift = 0): unknown {
+  if (!(err instanceof Error)) return err;
+  const at = err.message.indexOf(PG_POSITION_MARKER);
+  let pos = Number((err as { position?: string | number }).position) || undefined;
+  if (at >= 0) {
+    pos = Number(err.message.slice(at + PG_POSITION_MARKER.length)) || pos;
+    err.message = err.message.slice(0, at);
+  }
+  if (err.stack?.includes(PG_POSITION_MARKER)) err.stack = stripPositionMarker(err.stack);
+  if (pos !== undefined) {
+    const p = pos - shift;
+    (err as { position?: number }).position = p > 0 ? p : undefined;
+  }
+  return err;
 }
 
 /** The statement was refused by the policy; nothing was sent to the database. */
@@ -35,6 +86,10 @@ export class PolicyRefusal extends Error {
 interface RawResult {
   columns: string[];
   rows: unknown[][];
+  /** Set only with `maxRows`: more rows existed than were fetched. */
+  truncated?: boolean;
+  /** Set only with `maxRows`: the exact number of rows (with `countAll`, or when not truncated). */
+  rowCount?: number;
 }
 
 /**
@@ -51,6 +106,7 @@ export async function runRaw(db: SqlDb, sql: string, opts: RunOptions = {}): Pro
   txLocks.set(db, prev.then(() => mine));
   await prev;
   try {
+    if (opts.signal?.aborted) throw new RunCancelled();
     return await runRawNow(db, sql, opts);
   } finally {
     release();
@@ -59,14 +115,79 @@ export async function runRaw(db: SqlDb, sql: string, opts: RunOptions = {}): Pro
 
 const txLocks = new WeakMap<object, Promise<void>>();
 
+/** Run `fn` holding the same per-database lock as `runRaw` (the stage batch uses it so it never interleaves with a run or a submit). */
+export async function withTxLock<T>(db: SqlDb, fn: () => Promise<T>): Promise<T> {
+  const prev = txLocks.get(db) ?? Promise.resolve();
+  let release!: () => void;
+  const mine = new Promise<void>((r) => { release = r; });
+  txLocks.set(db, prev.then(() => mine));
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
+}
+
+const CURSOR = "__df_cap";
+const NO_POSITION = Number.MAX_SAFE_INTEGER;
+const CURSOR_PREFIX = `DECLARE ${CURSOR} NO SCROLL CURSOR FOR\n`;
+
+/**
+ * True when `sql` is one plain query a cursor can read: a single SELECT / WITH / VALUES / TABLE statement with no data-changing
+ * keyword and no SELECT INTO (PostgreSQL refuses both in DECLARE). Lexical on purpose (sync, no parser chunk): a false "no" only
+ * means the old path is used, and PostgreSQL itself refuses a cursor over anything else.
+ */
+export function cursorable(sql: string): boolean {
+  const s = stripComments(sql).replace(/"(?:[^"]|"")*"/g, '""').trim().replace(/;\s*$/, "");
+  if (!s || s.includes(";")) return false;
+  if (!/^\(*\s*(select|with|values|table)\b/i.test(s)) return false;
+  return !/\b(insert|update|delete|merge|into|copy|call|do)\b/i.test(s);
+}
+
+async function exec(db: SqlDb, sql: string, shift = 0, rowMode?: "array") {
+  try {
+    return await db.exec(sql, rowMode ? { rowMode } : undefined);
+  } catch (err) {
+    throw decodeDbError(err, shift);
+  }
+}
+
+/** Read a plain query through a cursor: at most `max` + 1 rows are fetched. Runs inside the caller's transaction. */
+async function capped(db: SqlDb, sql: string, max: number, countAll: boolean): Promise<RawResult | null> {
+  const body = sql.replace(/\s*;\s*$/, "");
+  await db.exec("SAVEPOINT __df_cap_sp");
+  try {
+    // Plan for the whole result, as a plain query would (a cursor otherwise optimises for the first 10%).
+    await db.exec(`SET LOCAL cursor_tuple_fraction = 1.0;\n${CURSOR_PREFIX}${body}`);
+  } catch {
+    // The statement could not be declared as a cursor (or has a parse error): undo and let the plain path run it, so its error and
+    // position are exactly what PostgreSQL reports for the learner's own text.
+    await db.exec("ROLLBACK TO SAVEPOINT __df_cap_sp");
+    return null;
+  }
+  // A position reported while fetching would point into the FETCH text, not the learner's: drop it.
+  const [res] = await exec(db, `FETCH FORWARD ${max + 1} FROM ${CURSOR}`, NO_POSITION, "array");
+  await db.exec(`CLOSE ${CURSOR}`);
+  const rows = res.rows as unknown[][];
+  const truncated = rows.length > max;
+  let rowCount: number | undefined = truncated ? undefined : rows.length;
+  if (truncated && countAll) {
+    const [c] = await exec(db, `SELECT count(*) FROM (\n${body}\n) AS __df_n`, NO_POSITION, "array");
+    rowCount = Number((c.rows as unknown[][])[0]?.[0]);
+  }
+  await db.exec("RELEASE SAVEPOINT __df_cap_sp");
+  return { columns: res.fields.map((f) => f.name), rows: truncated ? rows.slice(0, max) : rows, truncated, rowCount };
+}
+
 async function runRawNow(db: SqlDb, sql: string, opts: RunOptions): Promise<RawResult> {
   // The capability policy comes before the first statement of any kind reaches the database.
-  let readOnly = false;
+  let readOnly = Boolean(opts.readOnly);
   if (opts.policy) {
     const { checkSqlPolicy, levelOf } = await import("../workspace/adapters/sql/policy");
     const verdict = await checkSqlPolicy(sql, opts.policy);
-    readOnly = levelOf(opts.policy) === "read-only";
-    if (!verdict.allowed) throw new PolicyRefusal(verdict.reasons, readOnly);
+    readOnly ||= levelOf(opts.policy) === "read-only";
+    if (!verdict.allowed) throw new PolicyRefusal(verdict.reasons, levelOf(opts.policy) === "read-only");
   }
   // Savepoints are fine inside the wrapper; a statement that would end it is not.
   // Only statement starts count, so ON COMMIT DROP or a column named "end" is fine.
@@ -80,7 +201,11 @@ async function runRawNow(db: SqlDb, sql: string, opts: RunOptions): Promise<RawR
     // Read-only exercises: PostgreSQL is the second layer. The trusted setup (hidden rows) runs first, then the transaction is narrowed.
     if (opts.setup) await db.exec(opts.setup);
     if (readOnly) await db.exec("SET TRANSACTION READ ONLY");
-    const results = await db.exec(sql, { rowMode: "array" });
+    if (opts.maxRows !== undefined && cursorable(sql)) {
+      const r = await capped(db, sql, opts.maxRows, Boolean(opts.countAll));
+      if (r) return r;
+    }
+    const results = await exec(db, sql, 0, "array");
     const last = [...results].reverse().find((r) => r.fields.length > 0) ?? results[results.length - 1];
     return {
       columns: last ? last.fields.map((f) => f.name) : [],
@@ -126,18 +251,22 @@ export async function execute(db: SqlDb, sql: string, opts: RunOptions = {}): Pr
   }
   const started = performance.now();
   try {
-    const { columns, rows } = await runRaw(db, sql, opts);
+    // The display cap is applied in the database (cursor) for a plain query; the count stays exact.
+    const { columns, rows, truncated, rowCount } = await runRaw(db, sql, { maxRows: MAX_DISPLAY_ROWS, countAll: true, ...opts });
     return {
       success: true,
       columns,
       rows: rows.slice(0, MAX_DISPLAY_ROWS),
-      row_count: rows.length,
-      truncated: rows.length > MAX_DISPLAY_ROWS,
+      row_count: rowCount ?? rows.length,
+      truncated: truncated ?? rows.length > MAX_DISPLAY_ROWS,
       execution_time_ms: Math.round(performance.now() - started),
     };
   } catch (err) {
     if (err instanceof PolicyRefusal) {
       return { success: false, columns: [], rows: [], error_type: err.readOnly ? "READ_ONLY" : "SQL_POLICY", message: err.message, execution_time_ms: Math.round(performance.now() - started) };
+    }
+    if (err instanceof RunCancelled) {
+      return { success: false, columns: [], rows: [], error_type: "CANCELLED", message: err.message, execution_time_ms: 0 };
     }
     classifyError(err, "SQL_ENGINE_ERROR", "sql_practice");
     return {

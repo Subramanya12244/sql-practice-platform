@@ -26,9 +26,11 @@ export function playerKeyAction(e: Pick<KeyboardEvent, "key" | "altKey" | "ctrlK
   return a;
 }
 
-/** Elements whose keys are never the player's: text fields, lists, the code editor, editable text, the query box (it scrolls with the arrows) and the row board's own Home/End/Up/Down. */
+/** Elements whose keys are never the player's: text fields, lists, the code editor, editable text, the query box (it scrolls with the arrows), the structure tree, the mode switch and the row board's own Home/End/Up/Down. */
 function ownsKey(t: HTMLElement, key: string): boolean {
   if (t.isContentEditable || t.closest(".monaco-editor, [contenteditable='true'], .cx-sql")) return true;
+  // the structure tree and the mode switch move their own focus with the arrows, Home and End (WAI-ARIA tree / radio group)
+  if (t.closest("[role='tree'], [role='radiogroup']")) return true;
   if (["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName)) return true;
   if (t.closest("[data-card]") && ["Home", "End", "ArrowUp", "ArrowDown"].includes(key)) return true;
   return false;

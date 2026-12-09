@@ -1,5 +1,6 @@
 import type { ExecuteResult, SubmitResult, TableSchema } from "../../types";
-import { HIDDEN_ROWS, execute, submit, type RunOptions, type SqlDb } from "./sqlRunner";
+import { HIDDEN_ROWS, decodeDbError, execute, submit, type RunOptions, type SqlDb } from "./sqlRunner";
+import type { BatchItem, BatchOutcome } from "./visual/exec/batch";
 import type { OrderKey } from "./resultCompare";
 
 export const QUERY_TIMEOUT_MS = 8000;
@@ -36,7 +37,7 @@ export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
       const meta = "sql" in src ? { sql: src.sql } : { url: src.url };
       // A distinct id per dataset keeps PGlite's tab-leader election per instance.
       const db = await PGliteWorker.create(w, { id: `sqlp-${dataset}`, meta });
-      return { db: db as unknown as SqlDb, terminate: () => w.terminate() };
+      return { db: withErrorPositions(db as unknown as SqlDb), terminate: () => w.terminate() };
     })().catch((err) => {
       handles.delete(dataset);
       throw err;
@@ -44,6 +45,39 @@ export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
     handles.set(dataset, h);
   }
   return h;
+}
+
+/**
+ * The worker appends PostgreSQL's error position to the message (pglite.worker.ts); strip it here and set `err.position`, so every
+ * caller of the handle sees PostgreSQL's own message and gets the position. Other members pass through, bound to the real object.
+ */
+function withErrorPositions(db: SqlDb): SqlDb {
+  const target = db as unknown as Record<string | symbol, unknown>;
+  return new Proxy(target, {
+    get(t, key) {
+      const v = Reflect.get(t, key, t);
+      if (typeof v !== "function") return v;
+      if (key === "exec" || key === "query") {
+        return async (...args: unknown[]) => {
+          try {
+            return await (v as (...a: unknown[]) => Promise<unknown>).apply(t, args);
+          } catch (err) {
+            throw decodeDbError(err);
+          }
+        };
+      }
+      // Every other method (transaction, sql, describeQuery …): same decoding of a rejection, so the marker never reaches a caller.
+      return (...args: unknown[]) => {
+        let out: unknown;
+        try {
+          out = (v as (...a: unknown[]) => unknown).apply(t, args);
+        } catch (err) {
+          throw decodeDbError(err);
+        }
+        return out instanceof Promise ? out.catch((err: unknown) => { throw decodeDbError(err); }) : out;
+      };
+    },
+  }) as unknown as SqlDb;
 }
 
 /** Throw away a dataset's instance; the next query reloads it from its source (a fresh copy). */
@@ -54,14 +88,16 @@ export function resetDb(dataset = NORTHWIND.id) {
 }
 
 /** A runaway query can't be cancelled inside wasm, so kill the worker and start fresh. */
-async function withTimeout<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset = NORTHWIND.id): Promise<T> {
-  const h = await getDb(dataset);
+async function withTimeout<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset = NORTHWIND.id, budgetMs = QUERY_TIMEOUT_MS): Promise<T> {
+  const hp = getDb(dataset);
+  const h = await hp;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<T>((resolve) => {
     timer = setTimeout(() => {
-      resetDb(dataset);
+      // Only kill the instance this call used: a newer one (started after another caller's timeout) is not this call's to kill.
+      if (handles.get(dataset) === hp) resetDb(dataset);
       resolve(onTimeout());
-    }, QUERY_TIMEOUT_MS);
+    }, budgetMs);
   });
   try {
     return await Promise.race([work(h.db), timeout]);
@@ -139,4 +175,57 @@ export function submitQuery(
     () => ({ correct: false, message: TIMEOUT_MSG, feedback: [], level_changed: false }),
     dataset,
   );
+}
+
+/**
+ * Run one visualization's stage queries as a single batch (lib/visual/exec/batch.ts: one READ ONLY transaction, a savepoint per
+ * stage, rows capped in the database) under ONE wall-clock budget for the whole batch, not 8 s per query.
+ *
+ * - `signal` aborts a stale batch: it stops before its next stage, rolls back and releases the database lock. Nothing is killed.
+ * - When the budget runs out the batch is aborted the same way; if a statement is still running a moment later (a runaway query
+ *   cannot be interrupted inside wasm) the worker is terminated and the next query reloads the dataset.
+ * Items that never ran come back as `{ ok: false, cancelled: true }` (aborted) or with a budget message (timed out).
+ */
+export async function runStageBatch(
+  items: BatchItem[],
+  opts: { dataset?: string; signal?: AbortSignal; budgetMs?: number; onItem?: (index: number, outcome: BatchOutcome) => void; followUp?: (first: BatchOutcome[]) => BatchItem[] } = {},
+): Promise<BatchOutcome[]> {
+  const dataset = opts.dataset ?? NORTHWIND.id;
+  const budgetMs = opts.budgetMs ?? QUERY_TIMEOUT_MS;
+  const { runBatch } = await import("./visual/exec/batch");
+  const hp = getDb(dataset);
+  const h = await hp;
+  const ctl = new AbortController();
+  const onAbort = () => ctl.abort();
+  opts.signal?.addEventListener("abort", onAbort);
+  const partial: BatchOutcome[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let grace: ReturnType<typeof setTimeout> | undefined;
+  const work = runBatch(h.db, items, { signal: ctl.signal, followUp: opts.followUp, onItem: (i, o) => { partial[i] = o; opts.onItem?.(i, o); } });
+  const timedOut = new Promise<"timeout">((resolve) => { timer = setTimeout(() => resolve("timeout"), budgetMs); });
+  try {
+    const first = await Promise.race([work, timedOut]);
+    if (first !== "timeout") return first;
+    ctl.abort();
+    // Give the batch a moment to stop between stages; a statement still running after that is a runaway.
+    const settled = await Promise.race([work.then(() => true, () => true), new Promise<false>((r) => { grace = setTimeout(() => r(false), 300); })]);
+    if (!settled && handles.get(dataset) === hp) resetDb(dataset);
+    const msg = `Stopped: the visualization's time budget (${Math.round(budgetMs / 100) / 10} s) ran out before this step ran.`;
+    const head = items.map((it, i) => {
+      const o = partial[i];
+      if (o && !(o.ok === false && o.cancelled)) return o;
+      return { ok: false as const, key: it.key, error: { message: msg }, elapsedMs: 0 };
+    });
+    // Follow-up results that finished before the budget ran out are kept too.
+    return [...head, ...partial.slice(items.length).filter((o) => o && !(o.ok === false && o.cancelled))];
+  } finally {
+    clearTimeout(timer);
+    clearTimeout(grace);
+    opts.signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+/** Run `work` on a dataset's handle with one budget; on timeout the worker is killed (only if it is still the one used). */
+export function runWithBudget<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset = NORTHWIND.id, budgetMs = QUERY_TIMEOUT_MS): Promise<T> {
+  return withTimeout(work, onTimeout, dataset, budgetMs);
 }

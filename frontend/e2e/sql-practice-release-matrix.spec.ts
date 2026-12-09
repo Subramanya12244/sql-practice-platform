@@ -126,12 +126,15 @@ async function runAll(page: Page, want?: { rows: number; first?: string[] }): Pr
   await table.waitFor({ state: "attached", timeout: 90_000 }).catch(() => undefined);
   let rows: number | null = null;
   if (!small(page)) {
-    const chip = page.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first();
+    // S7: the visualizer's JOIN step now prints exact "N rows" spans of its own (classic-tables), so the row chip is read from the
+    // Results panel only (#pp-results). Before, step 1 was GROUP BY and the first visible "N rows" happened to be the Results chip.
+    const results = page.locator("#pp-results");
+    const chip = results.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first();
     rows = await chip.waitFor({ state: "visible", timeout: 90_000 }).then(async () => Number((await chip.innerText()).replace(/[^\d]/g, ""))).catch(() => null);
     // a second run: the previous run's chip is still on screen until the new result arrives, so wait for the expected count (a real mismatch still shows)
     if (wantRows !== undefined && rows !== wantRows) {
-      await expect.poll(async () => page.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first().innerText().then((t) => Number(t.replace(/[^\d]/g, "")), () => -1), { timeout: 20_000 }).toBe(wantRows).catch(() => undefined);
-      rows = await page.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first().innerText().then((t) => Number(t.replace(/[^\d]/g, "")), () => null);
+      await expect.poll(async () => results.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first().innerText().then((t) => Number(t.replace(/[^\d]/g, "")), () => -1), { timeout: 20_000 }).toBe(wantRows).catch(() => undefined);
+      rows = await results.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first().innerText().then((t) => Number(t.replace(/[^\d]/g, "")), () => null);
     }
   }
   const readFirst = async () => !(await table.count()) ? null
@@ -303,7 +306,9 @@ const MATRIX: Q[] = [
     stages: [st("JOIN", /JOIN/, "SELECT 1 FROM customers", LEFT_ALL), st("WHERE", /^WHERE$/, LEFT_ALL, ORPHANS), st("SELECT", /^SELECT$/, ORPHANS, ORPHANS)] },
   { name: "Three-table JOIN", shots: "dark", sql: "SELECT c.company_name, o.order_id, e.last_name FROM customers c JOIN orders o ON o.customer_id = c.customer_id JOIN employees e ON e.employee_id = o.employee_id WHERE c.country = 'Germany' ORDER BY o.order_id",
     reference: "SELECT c.company_name, o.order_id, e.last_name FROM orders o, customers c, employees e WHERE o.customer_id = c.customer_id AND e.employee_id = o.employee_id AND c.country = 'Germany' ORDER BY o.order_id",
-    stages: [st("JOIN", /JOIN/, "SELECT 1 FROM customers", "SELECT 1 FROM orders o, customers c, employees e WHERE o.customer_id = c.customer_id AND e.employee_id = o.employee_id"), st("WHERE", /^WHERE$/, "SELECT 1 FROM orders o, customers c, employees e WHERE o.customer_id = c.customer_id AND e.employee_id = o.employee_id", GERMAN3), st("ORDER BY", /^ORDER BY$/, GERMAN3, GERMAN3)] },
+    // S7 (docs/SQL_EDITOR_VISUALIZER_AUDIT.md §4): the visualizer now has one JOIN step per join. Specs are matched in order, so the
+    // first JOIN step must report customers ⋈ orders and the second (last) one the 3-way result. Before, one JOIN step showed the 3-way result.
+    stages: [st("JOIN customers-orders", /JOIN/, "SELECT 1 FROM customers", "SELECT 1 FROM orders o, customers c WHERE o.customer_id = c.customer_id"), st("JOIN employees", /JOIN/, undefined, "SELECT 1 FROM orders o, customers c, employees e WHERE o.customer_id = c.customer_id AND e.employee_id = o.employee_id"), st("WHERE", /^WHERE$/, "SELECT 1 FROM orders o, customers c, employees e WHERE o.customer_id = c.customer_id AND e.employee_id = o.employee_id", GERMAN3), st("ORDER BY", /^ORDER BY$/, GERMAN3, GERMAN3)] },
   { name: "GROUP BY with SUM", shots: true, sql: "SELECT category_id, SUM(units_in_stock) AS stock FROM products GROUP BY category_id ORDER BY category_id",
     reference: "SELECT c.category_id, (SELECT sum(units_in_stock) FROM products p WHERE p.category_id = c.category_id) FROM (SELECT DISTINCT category_id FROM products) c ORDER BY 1",
     stages: [st("GROUP BY", /^GROUP BY$/, ALL_P, CAT_GROUPS), st("SUM", /^(SUM|AGGREGATES?)$/, undefined, CAT_GROUPS), st("ORDER BY", /^ORDER BY$/, CAT_GROUPS, CAT_GROUPS)] },

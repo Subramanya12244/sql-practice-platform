@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { NAV_GROUPS } from "../lib/navigation";
@@ -20,6 +21,13 @@ export default function Onboarding({ onSkip, onDone }: { onSkip: () => void; onD
   const card = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState(() => !WORK_ROUTE.test(pathname));
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => setSlot(document.getElementById("df-onboarding-slot"));
+    find();
+    window.addEventListener("df-onboarding-slot", find);
+    return () => window.removeEventListener("df-onboarding-slot", find);
+  }, [pathname]);
   const [goal, setGoal] = useLearnerGoal();
   const step = firstStep(goal);
   const { totalDays, commonDays } = CURRICULUM.programme;
@@ -98,15 +106,18 @@ export default function Onboarding({ onSkip, onDone }: { onSkip: () => void; onD
 
   // C-15: on a work page the welcome waits as a one-line strip in the bottom-left corner (over the problem text, never over the
   // results, console or tests on the right and below), and opens only when asked.
+  // S12 (A, guest edit): a page that offers an in-flow slot (the SQL IDE, components/sql-ide/OnboardingSlot.tsx) gets the strip there,
+  // so it never covers the editor, the visualizer or the problem text; elsewhere it stays in the corner.
   if (!expanded) {
-    return (
+    const strip = (
       <div role="region" aria-label="Welcome" data-onboarding="" data-onboarding-compact=""
-        className="chamfer chamfer-sm chamfer-edge fixed bottom-3 left-3 z-[55] flex max-w-[calc(100vw-1.5rem)] items-center gap-2 border border-[color:var(--color-border-strong)] bg-surface-raised py-1.5 pl-3 pr-1.5 text-sm text-ink shadow-soft [--edge:var(--color-border-strong)]">
+        className={`chamfer chamfer-sm chamfer-edge flex items-center gap-2 border border-[color:var(--color-border-strong)] bg-surface-raised py-1.5 pl-3 pr-1.5 text-sm text-ink [--edge:var(--color-border-strong)] ${slot ? "w-fit max-w-full" : "fixed bottom-3 left-3 z-[55] max-w-[calc(100vw-1.5rem)] shadow-soft"}`}>
         <span className="font-mono text-xs text-ink-muted">New here?</span>
         <button type="button" onClick={() => setExpanded(true)} className="min-h-[36px] px-2 font-semibold text-ink underline underline-offset-2">Open the 1-minute welcome</button>
         <button type="button" onClick={onSkip} aria-label="Skip welcome" className="p-2 text-ink-faint hover:text-ink"><X className="h-4 w-4" aria-hidden /></button>
       </div>
     );
+    return slot ? createPortal(strip, slot) : strip;
   }
 
   return (

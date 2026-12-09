@@ -1,5 +1,6 @@
 import type { ExecuteResult } from "../../types";
 import { arithmetic, collapsedSql, countSql, distinctCountSql, markedSampleSql, matchedLabel, onlyOneSideSql, opName, removedLabel, rowMark, ruleText, setExpr, stageTitle, typeProbeSql, type ColumnPair, type SetOpData, type SetSample } from "./visual/setOps";
+import type { SchemaCatalog } from "./sqlviz/types";
 import { buildQuery, parseSelect, parseSetOperation, type JoinPart, type ParsedQuery, type SetOpNode, type SetOpQuery, type SetTail, type SetTree } from "./sqlClauses";
 
 /** Rows shown per stage; counts are always exact. */
@@ -79,6 +80,85 @@ async function count(run: Run, p: ParsedQuery, inner: string): Promise<number | 
 
 const limited = (sql: string) => `${sql}\nLIMIT ${SAMPLE}`;
 
+/**
+ * What the root SELECT does, read from the structure analyzer (lib/sqlviz) instead of regexes over clause text.
+ * - grouped: a GROUP BY, an aggregate of this block (not one inside a subquery, F-10) or a HAVING.
+ * - groupKeys: GROUP BY keys with ordinals and output aliases replaced by the expression they name (C-01);
+ *   null when a key cannot be resolved that way (ROLLUP/CUBE/GROUPING SETS), so no grouped numbers are derived.
+ * - windows: window calls found on the AST, so nested parentheses in OVER (…) are read correctly (B-14).
+ * null when the analyzer cannot give a complete tree; the caller then keeps the clause-text reading.
+ */
+interface RootShape {
+  grouped: boolean;
+  groupKeys: string | null;
+  windows: string[];
+  partition: string | null;
+  /** Number of PARTITION BY expressions of the first window. */
+  partitionKeys: number;
+}
+
+/**
+ * The live catalog of the database `run` talks to, in B's SchemaCatalog shape: read-only, from information_schema.
+ * Only fetched when a GROUP BY name could be an output alias, because the analyzer needs the input columns to decide (PostgreSQL
+ * resolves a GROUP BY name to an input column first, and to the alias only when no input column has that name).
+ */
+export async function liveCatalog(run: Run): Promise<SchemaCatalog | undefined> {
+  const r = await run(
+    "SELECT table_schema, table_name, column_name, data_type FROM information_schema.columns WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY table_schema, table_name, ordinal_position",
+  );
+  // A partial catalog could make a GROUP BY name look like an alias when it is an input column: use none instead.
+  if (!r.success || r.truncated) return undefined;
+  const tables = new Map<string, SchemaCatalog["tables"][number]>();
+  for (const [schema, table, column, type] of r.rows as string[][]) {
+    const k = `${schema}.${table}`;
+    if (!tables.has(k)) tables.set(k, { name: table, ...(schema !== "public" ? { schema } : {}), columns: [] });
+    tables.get(k)!.columns.push({ name: column, type: type ?? null });
+  }
+  const list = [...tables.values()];
+  let h = 0;
+  for (const t of list) for (const c of [t.schema ?? "", t.name, ...t.columns.map((x) => x.name)]) for (let i = 0; i < c.length; i++) h = (h * 31 + c.charCodeAt(i)) | 0;
+  return { version: `live:${list.length}:${h}`, tables: list };
+}
+
+async function rootShape(sql: string, run: Run, given?: SchemaCatalog): Promise<RootShape | null> {
+  try {
+    const { analyzeSql } = await import("./sqlviz");
+    let a = await analyzeSql(sql, given ? { schema: given } : {});
+    // Without a schema, an alias-like GROUP BY key only gets `aliasCandidate`. Read the catalog and analyse again so the key
+    // resolves exactly (input column or alias); nothing else in this function needs the schema.
+    const unresolved = (x: typeof a) => {
+      const g = x.rootId ? x.blocks[x.rootId]?.clauses.find((c) => c.kind === "group-by") : undefined;
+      return Boolean(g && g.detail.kind === "group-by" && g.detail.keys.some((k) => k.aliasCandidate && !k.resolvedExpr));
+    };
+    if (!given && unresolved(a)) {
+      const schema = await liveCatalog(run);
+      if (schema) a = await analyzeSql(sql, { schema });
+    }
+    if ((a.status !== "ok" && a.status !== "partial") || !a.rootId) return null;
+    const b = a.blocks[a.rootId];
+    if (!b || b.shape !== "select") return null;
+    const at = (r: { start: number; end: number } | undefined | null) => (r ? sql.slice(r.start, r.end) : "");
+    const g = b.clauses.find((c) => c.kind === "group-by");
+    const having = b.clauses.some((c) => c.kind === "having");
+    let groupKeys: string | null = null;
+    if (g && g.detail.kind === "group-by" && g.detail.grouping === "plain") {
+      groupKeys = g.detail.keys.map((k) => at((k.resolvedExpr ?? k.expr).range)).join(", ");
+    }
+    const sel = b.clauses.find((c) => c.kind === "select");
+    const calls = sel && sel.detail.kind === "select" ? sel.detail.items.flatMap((i) => i.windows) : [];
+    const first = calls[0];
+    return {
+      grouped: Boolean(g) || having,
+      groupKeys,
+      windows: calls.map((w) => at(w.call.range)),
+      partition: first && first.spec.partitionBy.length ? first.spec.partitionBy.map((e) => at(e.range)).join(", ") : null,
+      partitionKeys: first ? first.spec.partitionBy.length : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function joinSteps(run: Run, p: ParsedQuery): Promise<JoinStep[]> {
   const out: JoinStep[] = [];
   const parts: JoinPart[] = p.joins;
@@ -119,7 +199,7 @@ function joinExplanation(kind: string): string {
  * query. This is the *logical* order the standard defines; PostgreSQL's planner may physically
  * execute things differently (see the execution plan).
  */
-export async function visualize(sql: string, realRun: Run): Promise<Visualization> {
+export async function visualize(sql: string, realRun: Run, opts: { schema?: SchemaCatalog } = {}): Promise<Visualization> {
   const p = parseSelect(sql);
   // Derived stage queries re-run parts of the query. With random()/now()/nextval() etc. those
   // re-runs would produce different rows than the user's query, so only explain, don't execute.
@@ -136,7 +216,11 @@ export async function visualize(sql: string, realRun: Run): Promise<Visualizatio
   const c = p.clauses;
   const stages: Stage[] = [];
   const base = { from: c.from, where: c.where, groupBy: c["group by"], having: c.having };
-  const grouped = Boolean(c["group by"]) || (AGG.test(c.select ?? "") && !p.windows.length) || Boolean(c.having);
+  const shape = await rootShape(sql, run, opts.schema);
+  const grouped = shape ? shape.grouped : Boolean(c["group by"]) || (AGG.test(c.select ?? "") && !p.windows.length) || Boolean(c.having);
+  // GROUP BY keys as expressions: `GROUP BY 1` spliced after a new SELECT list would group by the constant 1 (C-01).
+  const keys = c["group by"] ? (shape ? shape.groupKeys : /^\s*\d+\s*(,\s*\d+\s*)*$/.test(c["group by"]) ? null : c["group by"]) : undefined;
+  const windows = shape ? shape.windows : p.windows;
 
   // 1. FROM / JOIN
   if (c.from) {
@@ -184,8 +268,15 @@ export async function visualize(sql: string, realRun: Run): Promise<Visualizatio
 
   // 3. GROUP BY
   if (grouped) {
-    if (c["group by"]) {
-      const q = buildQuery(p, { select: `${c["group by"]}, COUNT(*) AS rows_in_group`, from: c.from, where: c.where, groupBy: c["group by"] });
+    if (c["group by"] && !keys) {
+      stages.push({
+        clause: "group by",
+        title: "GROUP BY — form groups",
+        explanation: `Rows with equal values of ${c["group by"]} collapse into one group each. From here on, every expression must be a grouping column or an aggregate. The groups are not counted separately here, because these grouping keys cannot be rewritten into a stand-alone query.`,
+        rowsIn: afterWhere,
+      });
+    } else if (keys) {
+      const q = buildQuery(p, { select: `${keys}, COUNT(*) AS rows_in_group`, from: c.from, where: c.where, groupBy: keys });
       const s = await rows(run, `${q}\nORDER BY rows_in_group DESC\nLIMIT ${SAMPLE}`);
       const groups = await count(run, p, q);
       stages.push({
@@ -214,11 +305,15 @@ export async function visualize(sql: string, realRun: Run): Promise<Visualizatio
   // 4. HAVING
   if (c.having) {
     const groupsBefore = stages[stages.length - 1].rowsOut;
-    const q = buildQuery(p, { select: c["group by"] ? `${c["group by"]}, COUNT(*) AS rows_in_group` : "COUNT(*) AS rows_in_group", ...base });
-    const kept = await rows(run, limited(q));
-    const dropped = await rows(run, `${buildQuery(p, { select: c["group by"] ? `${c["group by"]}, COUNT(*) AS rows_in_group` : "COUNT(*) AS rows_in_group", from: c.from, where: c.where, groupBy: c["group by"], having: `(${c.having}) IS NOT TRUE` })}\nLIMIT 5`);
-    const after = await count(run, p, q);
-    stages.push({
+    const hSelect = keys ? `${keys}, COUNT(*) AS rows_in_group` : "COUNT(*) AS rows_in_group";
+    const derivable = !c["group by"] || Boolean(keys);
+    const q = buildQuery(p, { select: hSelect, from: c.from, where: c.where, groupBy: keys ?? undefined, having: c.having });
+    const kept = derivable ? await rows(run, limited(q)) : { columns: [], rows: [] };
+    const dropped = derivable ? await rows(run, `${buildQuery(p, { select: hSelect, from: c.from, where: c.where, groupBy: keys ?? undefined, having: `(${c.having}) IS NOT TRUE` })}\nLIMIT 5`) : { columns: [], rows: [] };
+    const after = derivable ? await count(run, p, q) : undefined;
+    if (!derivable) {
+      stages.push({ clause: "having", title: "HAVING — filter whole groups", explanation: `HAVING runs after aggregation, so it can test aggregates like ${c.having}.`, rowsIn: groupsBefore });
+    } else stages.push({
       clause: "having",
       title: "HAVING — filter whole groups",
       explanation: `HAVING runs after aggregation, so it can test aggregates like ${c.having}${
@@ -234,18 +329,22 @@ export async function visualize(sql: string, realRun: Run): Promise<Visualizatio
   }
 
   // 5. Window functions
-  if (p.windows.length) {
-    const part = /partition\s+by\s+(.+?)(?:\s+order\s+by|\s*$|\s+rows\b|\s+range\b|\s+groups\b)/i.exec(p.windows[0].replace(/^.*?OVER \(/i, "").replace(/\)$/, ""));
+  if (windows.length) {
+    const partKey = shape
+      ? shape.partition
+      : /partition\s+by\s+(.+?)(?:\s+order\s+by|\s*$|\s+rows\b|\s+range\b|\s+groups\b)/i.exec(p.windows[0].replace(/^.*?OVER \(/i, "").replace(/\)$/, ""))?.[1] ?? null;
     let partitions: Sample | undefined;
-    if (part && !grouped) {
-      const s = await rows(run, `${buildQuery(p, { select: `${part[1]} AS partition_key, COUNT(*) AS rows_in_partition`, from: c.from, where: c.where, groupBy: "1" })}\nORDER BY rows_in_partition DESC\nLIMIT ${SAMPLE}`);
+    if (partKey && !grouped) {
+      // Several PARTITION BY expressions form one key; a row value groups by all of them.
+      const keyExpr = shape && shape.partitionKeys > 1 ? `ROW(${partKey})` : partKey;
+      const s = await rows(run, `${buildQuery(p, { select: `${keyExpr} AS partition_key, COUNT(*) AS rows_in_partition`, from: c.from, where: c.where, groupBy: "1" })}\nORDER BY rows_in_partition DESC\nLIMIT ${SAMPLE}`);
       if (!s.error) partitions = s;
     }
     stages.push({
       clause: "window",
       title: "Window functions — compute across related rows",
-      explanation: `${p.windows.join("; ")}. Window functions run after WHERE/GROUP BY/HAVING and before ORDER BY. Unlike GROUP BY they keep every row: each row gets a value computed over its window${
-        part ? ` (rows sharing ${part[1]})` : " (the whole result, since there is no PARTITION BY)"
+      explanation: `${windows.join("; ")}. Window functions run after WHERE/GROUP BY/HAVING and before ORDER BY. Unlike GROUP BY they keep every row: each row gets a value computed over its window${
+        partKey ? ` (rows sharing ${partKey})` : " (the whole result, since there is no PARTITION BY)"
       }, in the window's own ORDER BY order. That is why you can't filter on a window function in WHERE — wrap it in a subquery or CTE instead.`,
       partitions,
     });
@@ -273,8 +372,13 @@ export async function visualize(sql: string, realRun: Run): Promise<Visualizatio
     const after = await count(run, p, q);
     stages.push({
       clause: "distinct",
-      title: "DISTINCT — remove duplicate output rows",
-      explanation: `Rows that are identical across every selected column are collapsed${before !== undefined && after !== undefined ? `: ${before} → ${after} rows` : ""}.`,
+      title: p.distinctOn ? "DISTINCT ON — keep one row per distinct ON key" : "DISTINCT — remove duplicate output rows",
+      // Same wording as E's teach.ts distinctCard: rows with an already-seen key are dropped, not merged.
+      explanation: p.distinctOn
+        ? `DISTINCT ON keeps one row for each different value of ${p.distinctOn}${before !== undefined && after !== undefined ? `: ${before} → ${after} rows, so ${before - after} row(s) with an already-seen key are dropped` : ""}. Only the ON key decides which rows are duplicates; the other columns can differ. ${
+            c["order by"] ? "The row kept is the first of each key in the ORDER BY order." : "With no ORDER BY, which row of each key is kept is not defined."
+          }`
+        : `Rows that are identical across every selected column are collapsed${before !== undefined && after !== undefined ? `: ${before} → ${after} rows` : ""}.`,
       sql: q,
       rowsIn: before,
       rowsOut: after,

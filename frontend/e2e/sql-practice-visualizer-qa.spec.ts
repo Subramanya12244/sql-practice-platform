@@ -253,6 +253,14 @@ test.describe("what each step shows is true", () => {
     await visualize(page, "SELECT c.customer_id, o.order_id FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id");
     const orphans = (await reference("SELECT customer_id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)")).rows.flat();
     expect(orphans.length).toBeGreaterThan(0);
+    // S7 (docs/SQL_EDITOR_VISUALIZER_AUDIT.md §4): FROM and each JOIN are now separate steps, so the unmatched rows are described
+    // on the JOIN step, not on step 1. Seek the JOIN step first; the assertions on its text are unchanged.
+    const rail = page.getByTestId("classic-step-rail").locator("button");
+    const labels = (await rail.allTextContents()).map((t) => t.trim().toUpperCase());
+    const j = labels.findIndex((l) => /JOIN/.test(l));
+    expect(j, `a JOIN step in ${labels.join(" > ")}`).toBeGreaterThan(-1);
+    await rail.nth(j).click();
+    await expectSync(page, j);
     const viz = (await textOf(page.getByTestId("classic-viz")));
     expect(viz).toMatch(/NULL/);
     expect(viz).toMatch(new RegExp(`${orphans.length} (left )?rows? (found no|with no|have no)|${orphans.length} left rows?|${orphans.length} unmatched`, "i"));

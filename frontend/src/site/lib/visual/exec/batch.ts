@@ -1,0 +1,145 @@
+/**
+ * The stage batch (C_AUDIT §4 "X"): every derived stage query of one visualization runs in ONE transaction that is
+ * READ ONLY and always rolled back, with a SAVEPOINT per stage so a failing stage does not abort the others.
+ *
+ * Why one transaction: all stages see one snapshot, and stable functions (now(), current_date, current_timestamp) keep one value
+ * for the whole visualization, so their stages are as exact as any other. Why READ ONLY: PostgreSQL itself refuses any write a
+ * stage could contain (nextval included), so no sequence snapshot is needed.
+ *
+ * Rows are read through a cursor (`DECLARE … NO SCROLL CURSOR`): at most `maxRows` + 1 rows leave the database, the result says
+ * `truncated`, and the exact count is one `SELECT count(*)` over the same query in the same savepoint. PostgreSQL refuses a cursor
+ * over a data-changing statement, a third layer after the policy check and READ ONLY.
+ *
+ * Cancellation: the batch checks its AbortSignal before every stage. An aborted batch issues nothing more, rolls back and releases
+ * the per-database lock (shared with sqlRunner.runRaw, so it never interleaves with a run or a submit). A statement already running
+ * cannot be interrupted inside wasm; browserDb's budget kills the worker for that.
+ */
+import { cursorable, decodeDbError, withTxLock, type SqlDb } from "../../sqlRunner";
+
+export interface BatchItem {
+  /** Caller's id for the item (the stage id). */
+  key: string;
+  /** One plain query (SELECT / WITH / VALUES / TABLE). Anything else is refused without being sent. */
+  sql: string;
+  /** Bound parameters ($1, $2 …), e.g. outer-row values for a correlated subquery. Needs `SqlDb.query`. */
+  params?: unknown[];
+  /** Rows to return at most. */
+  maxRows: number;
+  /** Also return the exact row count when there are more than `maxRows` rows. */
+  count?: boolean;
+}
+
+export interface BatchColumn {
+  name: string;
+  /** PostgreSQL type name (format_type), or null when unknown. */
+  type: string | null;
+}
+
+export type BatchOutcome =
+  | { ok: true; key: string; columns: BatchColumn[]; rows: unknown[][]; truncated: boolean; rowCount: number | null; elapsedMs: number }
+  | { ok: false; key: string; error: { message: string; position?: number }; elapsedMs: number; cancelled?: boolean; refused?: boolean };
+
+export interface BatchOptions {
+  signal?: AbortSignal;
+  /** Called as each item finishes (lets the caller stream results and keep partial results on a budget timeout). */
+  onItem?: (index: number, outcome: BatchOutcome) => void;
+  /**
+   * Second round in the SAME transaction (same snapshot, same now()): items that depend on the first round's results, e.g. one
+   * correlated-subquery evaluation per sampled outer row. Their outcomes follow the first round's, in order.
+   */
+  followUp?: (first: BatchOutcome[]) => BatchItem[];
+}
+
+const CURSOR = "__df_stage";
+const PREFIX = `DECLARE ${CURSOR} NO SCROLL CURSOR FOR\n`;
+const NO_POSITION = Number.MAX_SAFE_INTEGER;
+const typeNames = new WeakMap<object, Map<number, string>>();
+
+const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+const cancelled = (key: string): BatchOutcome => ({ ok: false, key, error: { message: "Cancelled: a newer visualization replaced this one." }, elapsedMs: 0, cancelled: true });
+
+async function q(db: SqlDb, sql: string, params: unknown[] | undefined, shift: number) {
+  try {
+    if (params?.length) {
+      if (!db.query) throw new Error("This database handle cannot bind parameters.");
+      return await db.query(sql, params, { rowMode: "array" });
+    }
+    const res = await db.exec(sql, { rowMode: "array" });
+    return res[res.length - 1];
+  } catch (err) {
+    throw decodeDbError(err, shift);
+  }
+}
+
+async function types(db: SqlDb): Promise<Map<number, string>> {
+  let m = typeNames.get(db);
+  if (m) return m;
+  m = new Map();
+  const [r] = await db.exec("SELECT oid::int, format_type(oid, NULL) FROM pg_type", { rowMode: "array" });
+  for (const [oid, name] of r.rows as [number, string][]) m.set(Number(oid), name);
+  typeNames.set(db, m);
+  return m;
+}
+
+/** Run the items in one READ ONLY, rolled-back transaction. Results are in item order. */
+export async function runBatch(db: SqlDb, items: BatchItem[], opts: BatchOptions = {}): Promise<BatchOutcome[]> {
+  const out: BatchOutcome[] = [];
+  const done = (i: number, o: BatchOutcome) => { out[i] = o; opts.onItem?.(i, o); };
+  if (opts.signal?.aborted) { items.forEach((it, i) => done(i, cancelled(it.key))); return out; }
+  return withTxLock(db, async () => {
+    if (opts.signal?.aborted) { items.forEach((it, i) => done(i, cancelled(it.key))); return out; }
+    const names = await types(db);
+    await db.exec("BEGIN");
+    try {
+      await db.exec("SET TRANSACTION READ ONLY");
+      const all = [...items];
+      let round2 = false;
+      for (let i = 0; ; i++) {
+        if (i === items.length && !round2) {
+          round2 = true;
+          if (opts.followUp && !opts.signal?.aborted) all.push(...opts.followUp(out.slice(0, items.length)));
+        }
+        if (i >= all.length) break;
+        const it = all[i];
+        if (opts.signal?.aborted) { done(i, cancelled(it.key)); continue; }
+        const t0 = now();
+        if (!cursorable(it.sql)) {
+          done(i, { ok: false, key: it.key, error: { message: "Not run: a stage must be one plain query (SELECT, WITH, VALUES or TABLE)." }, elapsedMs: 0, refused: true });
+          continue;
+        }
+        const body = it.sql.replace(/\s*;\s*$/, ""); // start kept, so an error position maps back into it.sql
+        await db.exec("SAVEPOINT __df_stage_sp");
+        try {
+          await db.exec("SET LOCAL cursor_tuple_fraction = 1.0");
+          await q(db, `${PREFIX}${body}`, it.params, PREFIX.length);
+          const res = await q(db, `FETCH FORWARD ${it.maxRows + 1} FROM ${CURSOR}`, undefined, NO_POSITION);
+          await db.exec(`CLOSE ${CURSOR}`);
+          const rows = res.rows as unknown[][];
+          const truncated = rows.length > it.maxRows;
+          let rowCount: number | null = truncated ? null : rows.length;
+          if (truncated && it.count) {
+            const c = await q(db, `SELECT count(*) FROM (\n${body}\n) AS __df_n`, it.params, NO_POSITION);
+            rowCount = Number((c.rows as unknown[][])[0]?.[0]);
+          }
+          await db.exec("RELEASE SAVEPOINT __df_stage_sp");
+          done(i, {
+            ok: true,
+            key: it.key,
+            columns: res.fields.map((f) => ({ name: f.name, type: f.dataTypeID !== undefined ? names.get(f.dataTypeID) ?? null : null })),
+            rows: truncated ? rows.slice(0, it.maxRows) : rows,
+            truncated,
+            rowCount,
+            elapsedMs: Math.round((now() - t0) * 10) / 10,
+          });
+        } catch (err) {
+          await db.exec("ROLLBACK TO SAVEPOINT __df_stage_sp");
+          const e = err as { message?: string; position?: number };
+          done(i, { ok: false, key: it.key, error: { message: e?.message ?? String(err), ...(e?.position ? { position: e.position } : {}) }, elapsedMs: Math.round((now() - t0) * 10) / 10 });
+        }
+      }
+    } finally {
+      await db.exec("ROLLBACK");
+    }
+    return out;
+  });
+}

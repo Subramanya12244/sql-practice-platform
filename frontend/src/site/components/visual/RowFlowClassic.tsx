@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import { RotateCcw, X } from "lucide-react";
 import type { Stage } from "../../lib/visualize";
 import { frameDelay, type Speed } from "../../lib/visual/playback";
+import { useMotionConfig } from "../../lib/motion-studio/config";
 import { baseFrame, identityHint, identityLabel, keyLabel, tonesIn, TONE_GLYPH, TONE_WORD, type Board, type BoardCard, type FlowFacts, type FlowFrame, type Tone } from "../../lib/visual/classic/rowFlow";
 
 /**
@@ -157,8 +158,10 @@ const CardView = memo(function CardView({ c, i, n, rowH, phase, animated, dur, g
       aria-label={`${text} (${TONE_WORD[tone]}${c.badge ? `, ${c.badge}` : ""}${c.verdict ? `, ${c.verdict.value}` : ""}${calc ? `, ${calc}` : ""})`}
       title={`${c.title}${c.badge ? `\n${c.badge}` : ""}${c.note ? `\n${c.note}` : ""}`}
     >
-      <div className={`cx-chip flex h-full items-center gap-1 rounded border px-1.5 text-[11px] leading-none ${TONE_CLASS[tone]}${g >= 0 ? ` cx-g${g % 6} cx-has-g` : ""}`} style={marginLeft || marginRight ? { marginLeft: `${marginLeft}%`, marginRight: `${marginRight}%` } : undefined}>
+      <div className={`cx-chip flex h-full items-center gap-1 rounded border px-1.5 text-[11px] leading-none ${TONE_CLASS[tone]}${g >= 0 ? ` cx-g${g % 4} cx-has-g` : ""}`} style={marginLeft || marginRight ? { marginLeft: `${marginLeft}%`, marginRight: `${marginRight}%` } : undefined}>
         {TONE_GLYPH[tone] && <span aria-hidden className="shrink-0 text-[10px]">{TONE_GLYPH[tone]}</span>}
+        {/* S9: the group tint is one of four theme heat tints, so the group number is printed next to it. */}
+        {g >= 0 && <span aria-hidden className="cx-gkey font-mono tabular-nums" title={`group ${g + 1}`}>{g + 1}</span>}
         <span className="cx-text min-w-0 flex-1 truncate font-mono">{text}</span>
         {delta !== 0 && after && <span aria-hidden className={`shrink-0 text-[10px] font-semibold ${delta > 0 ? "text-success" : "text-warn"}`} title={`moved ${delta > 0 ? "up" : "down"} ${Math.abs(delta)}`}>{delta > 0 ? "▲" : "▼"}{Math.abs(delta)}</span>}
         {verdict}
@@ -228,7 +231,7 @@ const BoardView = memo(function BoardView({ board, facts, phase, animated, dur, 
               const dim = selected !== null && !on;
               return (
                 <path
-                  key={`${l.a}>${l.b}:${i}`} data-link={`${l.a}>${l.b}`} className={`cx-link cx-g${l.g % 6}`} vectorEffect="non-scaling-stroke"
+                  key={`${l.a}>${l.b}:${i}`} data-link={`${l.a}>${l.b}`} className={`cx-link cx-g${l.g % 4}`} vectorEffect="non-scaling-stroke"
                   d={`M${x1} ${y1} C${xm} ${y1} ${xm} ${y2} ${x2} ${y2}`} strokeWidth={on ? 3 : 1.75}
                   style={{ opacity: linked ? (dim ? 0.25 : 1) : 0, ...(animated ? { transition: `opacity ${dur}ms var(--ease-out) ${Math.round(dur * 0.25)}ms` } : {}) }}
                 />
@@ -336,7 +339,9 @@ export const RowFlow = memo(function RowFlow({ stage, prev, reduced, frame, stag
   }, [animKey, reduced, view]);
   // Each stage change restarts from "before" without a flash of the final state: `done` names the animation that has finished.
   const phase: 0 | 1 = view === "before" ? 0 : view === "after" ? 1 : done === animKey ? 1 : 0;
-  const dur = Math.round(Math.min(900, Math.max(250, frameDelay(speed) * 0.5)));
+  // Motion Studio speed (slow 1.6x, fast 0.65x) scales the move like every --motion-* token; reduced motion never animates at all.
+  const speedScale = useMotionConfig().speedScale;
+  const dur = Math.round(Math.min(900, Math.max(250, frameDelay(speed) * 0.5)) * speedScale);
 
   const [sel, setSel] = useState<{ k: string; id: string } | null>(null);
   const reg = useRef(new Map<string, HTMLElement>());
@@ -352,7 +357,14 @@ export const RowFlow = memo(function RowFlow({ stage, prev, reduced, frame, stag
   }, []);
   const d = useMemo(() => (board ? derive(board, facts) : NONE), [board, facts]);
 
-  if (!summary && !board) return null;
+  // A step with nothing to draw still has its board region (in step with the others), saying so instead of leaving a blank.
+  if (!summary && !board) {
+    return (
+      <div className="mt-2 rounded border border-dashed border-surface-border p-2 text-xs text-ink-muted" data-testid="rowflow" data-step-index={stageIndex} data-reduced={reduced ? "true" : "false"} data-kind={f.kind} data-refining="false" data-phase="static">
+        <p data-testid="rowflow-identity">No rows to draw for this step (stage rows). The rows it produces are in the table below.</p>
+      </div>
+    );
+  }
   const tones = tonesIn(board);
   const selCard = selId && board ? board.cards.find((c) => c.id === selId) : undefined;
   const legend = [...new Set([...d.group.values()])].sort((a, b) => a - b);
@@ -398,7 +410,7 @@ export const RowFlow = memo(function RowFlow({ stage, prev, reduced, frame, stag
           {(tones.length > 0 || legend.length > 0) && (
             <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-muted" aria-label="Legend">
               {tones.map((t) => <li key={t} className="flex items-center gap-1"><span className={`inline-block h-3 w-3 rounded-sm border ${TONE_CLASS[t]}`} aria-hidden />{TONE_GLYPH[t]} {TONE_WORD[t]}</li>)}
-              {legend.length > 0 && legend.length <= 6 && legend.map((g) => <li key={`g${g}`} className="flex min-w-0 items-center gap-1"><span aria-hidden className={`cx-dot cx-g${g % 6}`} /><span className="truncate">{d.labels.get(g) ?? `group ${g + 1}`}</span></li>)}
+              {legend.length > 0 && legend.length <= 6 && legend.map((g) => <li key={`g${g}`} className="flex min-w-0 items-center gap-1"><span aria-hidden className={`cx-dot cx-g${g % 4}`} /><span className="cx-gkey font-mono tabular-nums">{g + 1}</span><span className="truncate">{d.labels.get(g) ?? `group ${g + 1}`}</span></li>)}
             </ul>
           )}
           {limited && <p data-testid="rowflow-limited" className="text-[11px] text-ink-muted">Sample: {limited}. The counts in the table below are exact; rows that are not drawn are counted, not invented.</p>}

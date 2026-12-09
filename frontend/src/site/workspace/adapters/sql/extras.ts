@@ -181,10 +181,19 @@ async function subquerySets(body: string, p: ParsedQuery, run: Run, out: SqlExtr
   const { subqueries } = findSubqueries(body);
   if (!subqueries.length) return;
   let n = 0;
+  // Correlated subqueries are known from the analyzer, so they are not sent alone just to fail (agent C, guest edit).
+  const { outerDependence } = await import("../../../lib/visual/exec/standalone");
+  const dependent = await outerDependence(body);
   for (const sq of subqueries.slice(0, MAX_SUBQUERIES)) {
     n++;
     const prefix = /^\s*with\b/i.test(sq.text) || !p.with ? "" : `${p.with}\n`;
     const set: SubquerySet = { id: `sq${n}`, kind: sq.kind, clause: clauseAt(p, sq.range[0]), text: sq.text, depth: sq.depth, status: "executed", columns: [], rows: [] };
+    if (dependent?.(sq.text)) {
+      set.status = "outer-dependent";
+      set.error = "It reads a column of the outer row, so it has no result of its own.";
+      out.subqueries.push(set);
+      continue;
+    }
     const r = await run(`${prefix}SELECT * FROM (\n${sq.text}\n) AS _sq LIMIT ${SAMPLE}`);
     if (r.success) {
       set.columns = r.columns; set.rows = r.rows.slice(0, SAMPLE);
