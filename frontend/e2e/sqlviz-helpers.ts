@@ -85,16 +85,19 @@ export async function focusEditorEnd(page: Page) {
   });
 }
 /**
- * Run All and wait until the Results panel (#pp-results) shows an outcome: a row chip ("N rows"), or an error box
- * ("SQL Error" / "Not permitted" / "Timeout"). A refused or failing statement never shows a row count, so waiting only for rows
- * would burn the whole timeout (D_STAGE2_NOTES "Spec changes for F" item 3).
+ * Run All and wait for an outcome: the editor's last-run summary (PracticePanel LastRun, aria-label "Last run", present on every
+ * viewport, hidden below sm), or an error box in the Results panel ("SQL Error" / "Not permitted" / "Timeout"). A refused or failing
+ * statement never shows a row count, so waiting only for rows would burn the whole timeout (D_STAGE2_NOTES "Spec changes for F" 3).
+ * The summary is replaced by "Running…" while a run is in flight, so a stale summary of the previous run is not mistaken for this one.
  */
 export async function runAll(page: Page): Promise<"rows" | "error"> {
+  const rows = page.locator('[aria-label="Last run"]');
+  const error = page.locator("#pp-results").getByText(/^(SQL Error|Not permitted|Timeout)$/);
   await page.getByRole("button", { name: /Run All/ }).click();
-  const results = page.locator("#pp-results");
-  const rows = results.getByText(/^\d[\d,]* rows?$/).first();
-  const error = results.getByText(/^(SQL Error|Not permitted|Timeout)$/).first();
-  await expect(rows.or(error)).toBeAttached({ timeout: 90_000 });
+  const running = page.getByText("Running…").filter({ visible: true });
+  await expect(running.first()).toBeVisible({ timeout: 2_000 }).catch(() => undefined);
+  await expect(running).toHaveCount(0, { timeout: 90_000 });
+  await expect(rows.or(error).first()).toBeAttached({ timeout: 30_000 });
   return (await rows.count()) ? "rows" : "error";
 }
 export async function openVisualizer(page: Page) {

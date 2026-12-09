@@ -90,7 +90,10 @@ export async function analyze(sql: string): Promise<Structure> {
       if (n.type === "select" && n !== body) subqueries++;
       if (n.type === "call" && n.over) windows++;
     });
-    for (const f of ((body.type === "select" ? body.from : (branches.length === 1 ? (body.from as Ast[]) : [])) as Ast[] | undefined) ?? []) {
+    // DELETE / UPDATE carry `from` as a single table node, not a list: only iterate a real FROM list.
+    const fromRaw = body.type === "select" ? body.from : (branches.length === 1 ? body.from : undefined);
+    const fromList: Ast[] = Array.isArray(fromRaw) ? (fromRaw as Ast[]) : [];
+    for (const f of fromList) {
       const name = f.type === "table" ? ((f.name as Ast).name as string) : "(subquery)";
       const alias = f.type === "table" ? ((f.name as Ast).alias as string | undefined) : ((f.alias as string | undefined));
       tables.push({ name, alias });
@@ -118,7 +121,8 @@ export async function analyze(sql: string): Promise<Structure> {
       subqueries: (text.match(/\(\s*select\b/gi) ?? []).length,
       windows: p.windows.length,
       volatile,
-      parseError: (e as Error).message.split("\n")[0],
+      // Only a real parser message is shown to the learner; an internal error (TypeError etc.) is not their query's fault.
+      parseError: e instanceof TypeError || e instanceof RangeError || e instanceof ReferenceError ? undefined : (e as Error).message.split("\n")[0],
     };
   }
 }

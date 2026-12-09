@@ -58,13 +58,18 @@ test.describe("sqlviz editor", () => {
     needs("run-shortcut");
     test.skip(small(page), "desktop: hardware keyboard");
     await openQuestion(page);
+    // Another text field: before a run the question page has no text input outside Monaco, so run once with the button (5 rows),
+    // then use the Results panel's "Filter rows…" box. Cmd/Ctrl+Enter typed there must not run the edited query (7 rows).
+    await setSql(page, "SELECT product_id FROM products ORDER BY product_id LIMIT 5");
+    await page.getByRole("button", { name: /Run All/ }).click();
+    await expect(page.getByText(/^5 rows?$/).filter({ visible: true }).first()).toBeVisible({ timeout: 90_000 });
     await setSql(page, "SELECT product_id FROM products ORDER BY product_id LIMIT 7");
-    // Another text field on the page (search, notes, comments): the shortcut there must not run the query.
-    const field = page.locator("input[type=text]:visible, input[type=search]:visible, textarea:visible").filter({ hasNot: page.locator(".monaco-editor") }).first();
+    const field = page.getByPlaceholder("Filter rows…").filter({ visible: true }).first();
     await field.click();
     await page.keyboard.press("ControlOrMeta+Enter");
     await page.waitForTimeout(1500);
     await expect(page.getByText(/^7 rows?$/)).toHaveCount(0);
+    await expect(page.getByText(/^5 rows?$/).filter({ visible: true }).first()).toBeVisible();
     await focusEditorEnd(page);
     await page.keyboard.press("ControlOrMeta+Enter");
     await expect(page.getByText(/^7 rows?$/).filter({ visible: true }).first()).toBeVisible({ timeout: 90_000 });

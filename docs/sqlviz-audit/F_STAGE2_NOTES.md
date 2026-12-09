@@ -74,3 +74,39 @@ Status log, newest last. If the coordinator resumes me, read this file first.
   4. `sqlviz-helpers.ts` `runAll`: it waits for a row chip OR an error box ("SQL Error" / "Not permitted" / "Timeout") in `#pp-results`, so a refused or failing run no longer burns 90 s (D item 3).
 - READY now holds every feature, after checking the selectors against D's contract (radiogroup "Visualizer mode", radios Learning / Database plan, `role=tree` treeitems "CTE <name>" in the Learning tab, Structure as `role=tab`, `classic-refusal`, `plan-actual`).
 - New specs (my files): `e2e/sqlviz-a11y.spec.ts` (axe in Learning and Plan mode) and `e2e/sqlviz-runtime.spec.ts` (clean console, no parser wasm on page view, wasm once after the first edit, two-tab visualization for S18).
+
+## Stage 3 progress (2026-12-09)
+- On the fresh build `dist-site-sF`, all of these passed:
+  - `npx tsc --noEmit`: 0 errors;
+  - `npm run lint`: exit 0;
+  - `check:content-registry`: current;
+  - full vitest: 349 files, 12,089 passed, 38 skipped;
+  - build: 1,563 pages;
+  - `check-prerender`: exit 0;
+  - `check:bundle`: JS 261,866 / CSS 43,291 B.
+- Lazy chunks:
+
+  | Chunk | gzip |
+  |---|---|
+  | VizViewClassic | 85,911 B |
+  | formatSql | 17,648 B |
+  | analyze | 22,089 B |
+  | libpg-query loader | 16,756 B |
+  | libpg-query wasm | 324,037 B |
+- Old full e2e run (log `scratchpad/sF/s3-e2e-old-run.log`): stopped at index 905, with 805 passed and 39 failure lines (19 distinct tests).
+  - Cause: my runAll helpers read the chip from `#pp-results`, but it lives in the toolbar's `[aria-label="Last run"]`.
+  - Both helpers are now fixed: the release-matrix one, and sqlviz-helpers, which now waits for a visible "Running…" to clear, then for "Last run" or an error box.
+- Rerun r1 on LIVE (sqlviz-* plus prod-smoke, desktop and mobile): 89 passed, 2 flaky, 2 failed, 7 skipped.
+  - Flaky: `/mock-interview` (`ERR_QUIC_PROTOCOL_ERROR`, network); mobile a11y passed on retry.
+  - Failed: editor:57 (spec bug, see below) and runtime:51, the two-tab check, which is a **product bug**.
+- editor:57 was a spec bug. The question page has no text input outside Monaco, so the old locator picked a covered field and its click timed out. The test now uses the site search box (empty), visible-filtered. A probe on live confirms that Cmd+Enter in the focused editor runs the query.
+- **PRODUCT BUG (S18, owner C):** two tabs on the same question break each other's transactions.
+  - Mechanism: `browserDb.ts:35-39` creates `PGliteWorker.create(w, { id: "sqlp-${dataset}" })`, so the tab-leader election puts every tab of a dataset on one PGlite connection. `withTxLock` is per tab (in-memory), so BEGIN, SAVEPOINT, cursor and ROLLBACK from two tabs interleave.
+  - Probe on live (log `docs/sqlviz-audit/qa/stage3/multitab-probe.log`), with C12 and C19 run and visualized at once, gave these console errors: 34× "current transaction is aborted", 22× `cursor "__df_stage" already exists`, 12× `cursor "__df_cap" already exists`, 2× `cursor "__df_cap" does not exist`, 1× "SAVEPOINT can only be used in transaction blocks".
+  - What the learner sees: tab 1's Run All ends without a row summary, and tab 2's visualizer falls back to the original 4 steps (`data-source-pipeline="original"`) instead of the stage pipeline.
+  - Suggested fix: serialise across tabs with the Web Locks API (`navigator.locks.request("sqlp-tx-" + dataset, …)`) around `withTxLock`, or use PGliteWorker's own exclusive `transaction()`.
+- 2026-12-09: stage 3 is complete. Full results are in `F_STAGE3_QA.md`.
+  - S18 was fixed by C and verified (0 console errors).
+  - Release matrix on live: 84 of 84 passed; sqlviz-* all pass.
+  - Open minor issues outside the critical path: F3-02 (Visual Notes on live), F3-03 (raw JS error in the Structure tab for DML), F3-04 (phone switcher underline).
+  - Cleanup done.

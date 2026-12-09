@@ -126,9 +126,10 @@ async function runAll(page: Page, want?: { rows: number; first?: string[] }): Pr
   await table.waitFor({ state: "attached", timeout: 90_000 }).catch(() => undefined);
   let rows: number | null = null;
   if (!small(page)) {
-    // S7: the visualizer's JOIN step now prints exact "N rows" spans of its own (classic-tables), so the row chip is read from the
-    // Results panel only (#pp-results). Before, step 1 was GROUP BY and the first visible "N rows" happened to be the Results chip.
-    const results = page.locator("#pp-results");
+    // S7: the visualizer's JOIN step now prints exact "N rows" spans of its own (classic-tables), so the row chip is read only from
+    // the editor's last-run summary (PracticePanel LastRun, aria-label "Last run"). Before, step 1 was GROUP BY and the first visible
+    // "N rows" on the page happened to be that chip.
+    const results = page.locator('[aria-label="Last run"]');
     const chip = results.getByText(/^\d[\d,]* rows?$/).filter({ visible: true }).first();
     rows = await chip.waitFor({ state: "visible", timeout: 90_000 }).then(async () => Number((await chip.innerText()).replace(/[^\d]/g, ""))).catch(() => null);
     // a second run: the previous run's chip is still on screen until the new result arrives, so wait for the expected count (a real mismatch still shows)

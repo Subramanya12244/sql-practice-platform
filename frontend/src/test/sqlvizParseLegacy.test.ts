@@ -41,3 +41,14 @@ describe("legacy sqlClauses: B-15 DISTINCT ON", () => {
     expect(buildQuery(p, { select: `DISTINCT ${p.clauses.select}`, from: p.clauses.from })).toBe("SELECT DISTINCT country\nFROM customers");
   });
 });
+
+describe("legacy sqlAst: data-changing statements (F3-03)", () => {
+  it("reads a DELETE / UPDATE from the syntax tree without a raw JavaScript error", async () => {
+    const { analyze } = await import("../site/lib/sqlAst");
+    for (const sql of ["DELETE FROM orders WHERE order_id = 10248", "UPDATE products SET unit_price = unit_price * 1.1 WHERE product_id = 1"]) {
+      const s = await analyze(sql);
+      expect(s.parseError ?? "").not.toMatch(/iterable|Symbol|undefined|TypeError/);
+      expect(s.source).toBe("ast");
+    }
+  });
+});

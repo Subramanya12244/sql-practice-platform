@@ -100,38 +100,99 @@ export async function runRaw(db: SqlDb, sql: string, opts: RunOptions = {}): Pro
   // One wrapped transaction at a time per database (stage 3 QA). Two callers on the same connection, for example the visualizer
   // still stepping while Submit grades, otherwise interleave their BEGIN / setup / ROLLBACK: the grader's hidden rows then meet
   // rows another run inserted ("duplicate key value violates unique constraint"), and a correct answer fails at random.
-  const prev = txLocks.get(db) ?? Promise.resolve();
-  let release!: () => void;
-  const mine = new Promise<void>((r) => { release = r; });
-  txLocks.set(db, prev.then(() => mine));
-  await prev;
-  try {
+  // Across tabs too (stage 3, S18): tabs on one dataset share one PGlite connection, so the lock is a Web Lock there (withTxLock).
+  return withTxLock(db, async (tx) => {
     if (opts.signal?.aborted) throw new RunCancelled();
-    return await runRawNow(db, sql, opts);
-  } finally {
-    release();
-  }
+    return runRawNow(tx, sql, opts);
+  }, { signal: opts.signal, fresh: true });
 }
+
+/* ───────────── the transaction lock: in this tab, and across tabs that share one connection ───────────── */
 
 const txLocks = new WeakMap<object, Promise<void>>();
 
-/** Run `fn` holding the same per-database lock as `runRaw` (the stage batch uses it so it never interleaves with a run or a submit). */
-export async function withTxLock<T>(db: SqlDb, fn: () => Promise<T>): Promise<T> {
+/** The part of the Web Locks API the runner uses (`navigator.locks`); tests pass a shared mock to simulate several tabs. */
+export interface TxLockManager {
+  request<T>(name: string, options: { mode: "exclusive"; signal?: AbortSignal }, callback: () => Promise<T>): Promise<T>;
+}
+
+interface SharedConnection {
+  /** Web Lock name, the same in every tab that reaches this connection (`sqlp-tx-<dataset>`). */
+  name: string;
+  /** The handle the lock holder uses: same connection, no lock of its own (calling the locked handle inside would deadlock). */
+  inner: SqlDb;
+  /** Rejects when this tab throws the connection away (worker killed): a holder waiting on it gives the lock back. */
+  closed?: Promise<never>;
+}
+
+const shared = new WeakMap<object, SharedConnection>();
+let lockOverride: TxLockManager | null | undefined;
+
+/**
+ * Declare that `outer` reaches a connection other tabs may share (browserDb: one PGlite worker per dataset, elected across tabs).
+ * Every transaction on it then holds the Web Lock `name` for its whole BEGIN … ROLLBACK, and the holder works on `inner`.
+ */
+export function shareConnection(outer: SqlDb, conn: SharedConnection): void {
+  shared.set(outer, conn);
+}
+
+/** Tests: replace `navigator.locks` (null = none, undefined = the real one). */
+export function setTxLockManager(m: TxLockManager | null | undefined): void {
+  lockOverride = m;
+}
+
+function lockManager(): TxLockManager | null {
+  if (lockOverride !== undefined) return lockOverride;
+  const nav = (globalThis as { navigator?: { locks?: TxLockManager } }).navigator;
+  return nav?.locks ?? null;
+}
+
+/**
+ * Run `fn` holding the database's transaction lock; `fn` gets the handle to use while holding it.
+ * - Shared connection with Web Locks: an exclusive Web Lock per dataset, so tabs never interleave. A tab that closed mid-transaction
+ *   leaves the transaction open on the shared connection; with `fresh` (callers that open their own transaction) the holder first
+ *   ends it (a plain WARNING when there is none). Single statements do not, so a caller's own BEGIN … COMMIT is left alone.
+ * - Otherwise (node, no Web Locks): the in-tab queue, as before.
+ * Cancellation: an aborted signal while waiting for the Web Lock gives up the request (RunCancelled); nothing was sent.
+ */
+export async function withTxLock<T>(db: SqlDb, fn: (tx: SqlDb) => Promise<T>, opts: { signal?: AbortSignal; fresh?: boolean } = {}): Promise<T> {
+  const conn = shared.get(db);
+  const locks = conn ? lockManager() : null;
+  if (conn && locks) {
+    if (opts.signal?.aborted) throw new RunCancelled();
+    try {
+      return await locks.request(conn.name, { mode: "exclusive", ...(opts.signal ? { signal: opts.signal } : {}) }, async () => {
+        const work = (async () => {
+          if (opts.fresh) await conn.inner.exec("ROLLBACK");
+          return fn(conn.inner);
+        })();
+        return conn.closed ? Promise.race([work, conn.closed]) : work;
+      });
+    } catch (err) {
+      if (opts.signal?.aborted && (err as { name?: string })?.name === "AbortError") throw new RunCancelled();
+      throw err;
+    }
+  }
   const prev = txLocks.get(db) ?? Promise.resolve();
   let release!: () => void;
   const mine = new Promise<void>((r) => { release = r; });
   txLocks.set(db, prev.then(() => mine));
   await prev;
   try {
-    return await fn();
+    return await fn(conn?.inner ?? db);
   } finally {
     release();
   }
 }
 
-const CURSOR = "__df_cap";
+/** Unique per run (tab id + counter): a cursor or savepoint name can never meet one left open by another tab or run. */
+const TAB_ID = Math.random().toString(36).slice(2, 8);
+let runNo = 0;
+export function uniqueName(base: string): string {
+  return `${base}_${TAB_ID}_${++runNo}`;
+}
+
 const NO_POSITION = Number.MAX_SAFE_INTEGER;
-const CURSOR_PREFIX = `DECLARE ${CURSOR} NO SCROLL CURSOR FOR\n`;
 
 /**
  * True when `sql` is one plain query a cursor can read: a single SELECT / WITH / VALUES / TABLE statement with no data-changing
@@ -156,14 +217,16 @@ async function exec(db: SqlDb, sql: string, shift = 0, rowMode?: "array") {
 /** Read a plain query through a cursor: at most `max` + 1 rows are fetched. Runs inside the caller's transaction. */
 async function capped(db: SqlDb, sql: string, max: number, countAll: boolean): Promise<RawResult | null> {
   const body = sql.replace(/\s*;\s*$/, "");
-  await db.exec("SAVEPOINT __df_cap_sp");
+  const CURSOR = uniqueName("__df_cap");
+  const SP = `${CURSOR}_sp`;
+  await db.exec(`SAVEPOINT ${SP}`);
   try {
     // Plan for the whole result, as a plain query would (a cursor otherwise optimises for the first 10%).
-    await db.exec(`SET LOCAL cursor_tuple_fraction = 1.0;\n${CURSOR_PREFIX}${body}`);
+    await db.exec(`SET LOCAL cursor_tuple_fraction = 1.0;\nDECLARE ${CURSOR} NO SCROLL CURSOR FOR\n${body}`);
   } catch {
     // The statement could not be declared as a cursor (or has a parse error): undo and let the plain path run it, so its error and
     // position are exactly what PostgreSQL reports for the learner's own text.
-    await db.exec("ROLLBACK TO SAVEPOINT __df_cap_sp");
+    await db.exec(`ROLLBACK TO SAVEPOINT ${SP}`);
     return null;
   }
   // A position reported while fetching would point into the FETCH text, not the learner's: drop it.
@@ -176,7 +239,7 @@ async function capped(db: SqlDb, sql: string, max: number, countAll: boolean): P
     const [c] = await exec(db, `SELECT count(*) FROM (\n${body}\n) AS __df_n`, NO_POSITION, "array");
     rowCount = Number((c.rows as unknown[][])[0]?.[0]);
   }
-  await db.exec("RELEASE SAVEPOINT __df_cap_sp");
+  await db.exec(`RELEASE SAVEPOINT ${SP}`);
   return { columns: res.fields.map((f) => f.name), rows: truncated ? rows.slice(0, max) : rows, truncated, rowCount };
 }
 

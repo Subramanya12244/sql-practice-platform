@@ -216,3 +216,34 @@ Stage 2 for C is complete unless D or F ask.
   - Regression run, 14 files: siteVisualize, siteClassicVisualizerData, siteSqlPracticeVizData, siteClassicTeach, siteVisualRowFlow (the filter also matched the `.tsx`, so vitest counted 15 files), siteVisualSetOps, siteSqlFixComments, sqlvizExplainCopy, siteClassicInteraction, siteWorkspaceSqlAdapter, siteClassicViewModel, siteClassicArchitecture, siteSql, siteSqlRunnerSerial.
   - Result: 385 passed, 1 failed. The failure is `siteClassicArchitecture`: "lib/visual/explain imports ./classic/explain/groupKeyText". That import is in E's `lib/visual/explain.ts`, not a C file.
   - `npx tsc --noEmit -p .`: clean on re-run. An earlier run showed a transient error in `sqlvizExplainCases.test.ts`, which is not a C file.
+
+## S18 multi-tab fix (2026-12-09, F stage 3)
+
+Cause: tabs on one dataset share one PGlite connection, through PGlite's leader election (`PGliteWorker.create(w, { id: "sqlp-<dataset>" })`). The transaction lock was per tab, so BEGIN, SAVEPOINT, cursor and ROLLBACK statements from two tabs interleaved. The fixed names `__df_cap` and `__df_stage` collided.
+
+- **`sqlRunner.ts`:**
+  - `withTxLock(db, fn(tx), { signal, fresh })` takes an exclusive Web Lock when `db` was registered with `shareConnection(outer, { name, inner, closed })` and `navigator.locks` exists. Otherwise it uses the in-tab queue, as before (node).
+  - The holder works on `inner`, the handle without the lock. Inside the lock, never call the locked outer handle: it would deadlock.
+  - `fresh` (used by `runRaw` and the stage batch) first sends `ROLLBACK`, which ends a transaction left open by a tab that closed mid-run. When there is none, PostgreSQL only gives a WARNING. Single statements do not send it, so a caller's own BEGIN … COMMIT stays intact.
+  - An abort while waiting for the lock gives up the request (`RunCancelled`) and sends nothing.
+  - When the holder's connection is thrown away (`closed` rejects), the holder gives the lock back.
+  - `runRaw` (Run, Submit, EXPLAIN/EXPLAIN ANALYZE through plan.ts, liveCatalog through execute) goes through it.
+  - Cursor and savepoint names are unique per run: `uniqueName()` gives `__df_cap_<tab>_<n>` and `__df_stage_<tab>_<n>`.
+  - Tests use `setTxLockManager(m)` to substitute the lock manager.
+- **`visual/exec/batch.ts`:** the whole batch runs under `withTxLock(…, { fresh: true })` on the holder's handle. An abort while waiting returns "cancelled" outcomes.
+- **`browserDb.ts`:**
+  - The handle is now an outer proxy whose `exec` and `query` also wait for the lock, so a schema read never lands inside another tab's transaction. Inside it is the error-position proxy.
+  - The lock name is `sqlp-tx-<dataset>`. `terminate()` rejects `closed`, so a holder stuck on a killed worker gives the lock back.
+- Not covered: the lab pipeline (`lib/lab/pipeline/stages.ts`) sends its own BEGIN … COMMIT as separate direct statements on its own database id. Those statements are each locked, but the sequence is not. That is unchanged and not in C's scope.
+- Tests: `src/test/sqlvizExecMultiTab.test.ts`, 5 tests. Two simulated tabs share one PGlite and a shared Web Locks mock:
+  - Concurrent Run, capped cursor, stage batches, EXPLAIN ANALYZE and a DELETE never interleave, and all of them return exact counts.
+  - Names are unique.
+  - An abort while waiting sends nothing and gives the lock back.
+  - A killed holder gives the lock back.
+  - With no lock manager, the in-tab queue is used.
+  - Sensitivity check: with the cross-tab lock removed, the interleave test fails.
+- Commands:
+  - `TZ=UTC npx vitest run src/test/sqlvizExecMultiTab.test.ts src/test/sqlvizExecStages.test.ts src/test/sqlvizExecEngine.test.ts src/test/sqlvizExecLegacy.test.ts src/test/siteSql.test.ts src/test/siteSqlRunnerSerial.test.ts src/test/siteWorkspaceSqlAdapter.test.ts src/test/siteWorkspaceSqlSafetyDb.test.ts src/test/siteClassicTeach.test.ts src/test/siteClassicVisualizerData.test.ts src/test/siteSqlPracticeVizData.test.ts src/test/siteVisualRowFlow.test.ts src/test/siteSqlQuestionIntegrity.test.ts src/test/siteSqlReviewDb.test.ts src/test/siteSqlFixTies.test.ts src/test/siteVisualize.test.ts`: 17 files, 538 passed.
+  - A second run with the multi-tab test plus 4 visualizer suites: 5 files, 109 passed.
+  - `npx tsc --noEmit -p .`: clean.
+- Not done: a real two-tab browser run of the fix. F's multitab probe should be re-run on a build.

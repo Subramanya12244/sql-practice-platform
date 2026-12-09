@@ -1,5 +1,5 @@
 import type { ExecuteResult, SubmitResult, TableSchema } from "../../types";
-import { HIDDEN_ROWS, decodeDbError, execute, submit, type RunOptions, type SqlDb } from "./sqlRunner";
+import { HIDDEN_ROWS, decodeDbError, execute, shareConnection, submit, withTxLock, type RunOptions, type SqlDb } from "./sqlRunner";
 import type { BatchItem, BatchOutcome } from "./visual/exec/batch";
 import type { OrderKey } from "./resultCompare";
 
@@ -37,7 +37,14 @@ export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
       const meta = "sql" in src ? { sql: src.sql } : { url: src.url };
       // A distinct id per dataset keeps PGlite's tab-leader election per instance.
       const db = await PGliteWorker.create(w, { id: `sqlp-${dataset}`, meta });
-      return { db: withErrorPositions(db as unknown as SqlDb), terminate: () => w.terminate() };
+      // Tabs on one dataset share this connection (PGlite's leader election), so transactions take a cross-tab lock (stage 3, S18).
+      const inner = withErrorPositions(db as unknown as SqlDb);
+      let kill!: (e: Error) => void;
+      const closed = new Promise<never>((_, reject) => { kill = reject; });
+      closed.catch(() => undefined);
+      const outer = withSharedLock(inner);
+      shareConnection(outer, { name: `sqlp-tx-${dataset}`, inner, closed });
+      return { db: outer, terminate: () => { kill(new Error("The database was restarted.")); w.terminate(); } };
     })().catch((err) => {
       handles.delete(dataset);
       throw err;
@@ -45,6 +52,25 @@ export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
     handles.set(dataset, h);
   }
   return h;
+}
+
+/**
+ * Single statements sent straight to the handle (schema reads, the playground …) wait for the transaction lock too, so they never
+ * land inside another tab's (or another caller's) BEGIN … ROLLBACK. Transactions themselves use the unlocked inner handle.
+ */
+function withSharedLock(inner: SqlDb): SqlDb {
+  const target = inner as unknown as Record<string | symbol, unknown>;
+  const outer: SqlDb = new Proxy(target, {
+    get(t, key) {
+      const v = Reflect.get(t, key, t);
+      if (typeof v !== "function") return v;
+      if (key === "exec" || key === "query") {
+        return (...args: unknown[]) => withTxLock(outer, async (tx) => (tx[key as "exec"] as (...a: unknown[]) => Promise<unknown>)(...args));
+      }
+      return (v as (...a: unknown[]) => unknown).bind(t);
+    },
+  }) as unknown as SqlDb;
+  return outer;
 }
 
 /**

@@ -14,7 +14,7 @@
  * the per-database lock (shared with sqlRunner.runRaw, so it never interleaves with a run or a submit). A statement already running
  * cannot be interrupted inside wasm; browserDb's budget kills the worker for that.
  */
-import { cursorable, decodeDbError, withTxLock, type SqlDb } from "../../sqlRunner";
+import { RunCancelled, cursorable, decodeDbError, uniqueName, withTxLock, type SqlDb } from "../../sqlRunner";
 
 export interface BatchItem {
   /** Caller's id for the item (the stage id). */
@@ -50,8 +50,6 @@ export interface BatchOptions {
   followUp?: (first: BatchOutcome[]) => BatchItem[];
 }
 
-const CURSOR = "__df_stage";
-const PREFIX = `DECLARE ${CURSOR} NO SCROLL CURSOR FOR\n`;
 const NO_POSITION = Number.MAX_SAFE_INTEGER;
 const typeNames = new WeakMap<object, Map<number, string>>();
 
@@ -86,8 +84,23 @@ export async function runBatch(db: SqlDb, items: BatchItem[], opts: BatchOptions
   const out: BatchOutcome[] = [];
   const done = (i: number, o: BatchOutcome) => { out[i] = o; opts.onItem?.(i, o); };
   if (opts.signal?.aborted) { items.forEach((it, i) => done(i, cancelled(it.key))); return out; }
-  return withTxLock(db, async () => {
+  try {
+    return await withTxLock(db, (tx) => runLocked(tx, items, opts, out, done), { signal: opts.signal, fresh: true });
+  } catch (err) {
+    // Aborted while waiting for the (cross-tab) lock: nothing was sent.
+    if (!(err instanceof RunCancelled)) throw err;
+    items.forEach((it, i) => { if (!out[i]) done(i, cancelled(it.key)); });
+    return out;
+  }
+}
+
+/** The batch itself, on the handle the lock holder uses. Cursor and savepoint names are unique per batch (defence in depth). */
+async function runLocked(db: SqlDb, items: BatchItem[], opts: BatchOptions, out: BatchOutcome[], done: (i: number, o: BatchOutcome) => void): Promise<BatchOutcome[]> {
+  {
     if (opts.signal?.aborted) { items.forEach((it, i) => done(i, cancelled(it.key))); return out; }
+    const CURSOR = uniqueName("__df_stage");
+    const SP = `${CURSOR}_sp`;
+    const PREFIX = `DECLARE ${CURSOR} NO SCROLL CURSOR FOR\n`;
     const names = await types(db);
     await db.exec("BEGIN");
     try {
@@ -108,7 +121,7 @@ export async function runBatch(db: SqlDb, items: BatchItem[], opts: BatchOptions
           continue;
         }
         const body = it.sql.replace(/\s*;\s*$/, ""); // start kept, so an error position maps back into it.sql
-        await db.exec("SAVEPOINT __df_stage_sp");
+        await db.exec(`SAVEPOINT ${SP}`);
         try {
           await db.exec("SET LOCAL cursor_tuple_fraction = 1.0");
           await q(db, `${PREFIX}${body}`, it.params, PREFIX.length);
@@ -121,7 +134,7 @@ export async function runBatch(db: SqlDb, items: BatchItem[], opts: BatchOptions
             const c = await q(db, `SELECT count(*) FROM (\n${body}\n) AS __df_n`, it.params, NO_POSITION);
             rowCount = Number((c.rows as unknown[][])[0]?.[0]);
           }
-          await db.exec("RELEASE SAVEPOINT __df_stage_sp");
+          await db.exec(`RELEASE SAVEPOINT ${SP}`);
           done(i, {
             ok: true,
             key: it.key,
@@ -132,7 +145,7 @@ export async function runBatch(db: SqlDb, items: BatchItem[], opts: BatchOptions
             elapsedMs: Math.round((now() - t0) * 10) / 10,
           });
         } catch (err) {
-          await db.exec("ROLLBACK TO SAVEPOINT __df_stage_sp");
+          await db.exec(`ROLLBACK TO SAVEPOINT ${SP}`);
           const e = err as { message?: string; position?: number };
           done(i, { ok: false, key: it.key, error: { message: e?.message ?? String(err), ...(e?.position ? { position: e.position } : {}) }, elapsedMs: Math.round((now() - t0) * 10) / 10 });
         }
@@ -141,5 +154,5 @@ export async function runBatch(db: SqlDb, items: BatchItem[], opts: BatchOptions
       await db.exec("ROLLBACK");
     }
     return out;
-  });
+  }
 }
