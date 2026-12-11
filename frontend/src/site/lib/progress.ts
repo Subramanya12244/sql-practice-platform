@@ -41,6 +41,11 @@ export interface QuestionProgress {
   errorKinds?: Record<string, number>;
 }
 
+export interface ProgressOwner {
+  userId: string;
+  resetAt?: string;
+}
+
 export interface Progress {
   version: 1;
   questions: Record<string, QuestionProgress>;
@@ -74,6 +79,12 @@ export interface Progress {
   reviews?: Record<string, string[]>;
   /** One-off data migrations already applied to this record. */
   migrations?: string[];
+  /**
+   * The account this browser copy was last synced with, and the account's reset marker (profiles.state.resetAt) it has
+   * seen. Set by lib/progressSync.ts after a successful read of the account; never sent to the account, never exported.
+   * A copy owned by another account, or one that has not seen the account's latest reset, is not merged in.
+   */
+  owner?: ProgressOwner;
   /** Revision schedule per problem ("sql:25", "py:<slug>"), see lib/revision.ts. */
   revision?: Record<string, import("./revision").RevItem>;
   /** Concepts or topics the learner marked for revision. */
@@ -638,8 +649,14 @@ export function streak(days: string[]): number {
   return streakOf(days, today(), STREAK_RULE);
 }
 
+/** The browser's link to an account is not part of the learner's data: it is never exported or imported. */
+const withoutOwner = (p: Progress): Progress => {
+  const { owner: _owner, ...rest } = p;
+  return rest;
+};
+
 export function exportProgress(): string {
-  return JSON.stringify(read(), null, 2);
+  return JSON.stringify(withoutOwner(read()), null, 2);
 }
 
 export type ImportMode = "merge" | "replace";
@@ -655,7 +672,7 @@ export function inspectImport(json: string): ImportInspection {
   try { parsed = JSON.parse(json); } catch { return { ok: false, error: "That file is not valid JSON, so it is not a progress export." }; }
   const problem = validateProgress(parsed);
   if (problem) return { ok: false, error: `${problem} Nothing was imported.` };
-  const progress = migrateProgress({ ...EMPTY, migrations: [], ...(parsed as Progress) });
+  const progress = withoutOwner(migrateProgress({ ...EMPTY, migrations: [], ...(parsed as Progress) }));
   return { ok: true, progress, summary: summarizeProgress(progress) };
 }
 
@@ -670,7 +687,8 @@ export function importProgress(json: string, mode: ImportMode = "merge"): Import
   if (writeBlocked) return { ok: false, error: "Your saved progress was made by a newer version of DataForge and is protected, so nothing can be imported here." };
   const f = file.progress;
   if (mode === "replace") {
-    write(f);
+    const owner = read().owner;
+    write(owner ? { ...f, owner } : f);
   } else {
     write(mergeProgress(read(), progressToRows(f), progressToState(f), (f.mocks ?? []).map(mockToRow)));
   }
@@ -678,12 +696,22 @@ export function importProgress(json: string, mode: ImportMode = "merge"): Import
   return { ok: true, mode, summary: summarizeProgress(current) };
 }
 
-/** Clear this browser's progress. A signed-in account keeps its own copy: nothing is deleted there. */
-export function resetProgress() {
+/**
+ * Clear this browser's progress. A signed-in account keeps its own copy: nothing is deleted there.
+ * `keepOwner`: the learner reset while signed in, so this browser still belongs to the same account (and has seen its
+ * reset marker). Sign-out leaves it off: the browser then belongs to no account.
+ */
+export function resetProgress(opts?: { keepOwner?: boolean }) {
   resetEventDedupe();
+  const owner = opts?.keepOwner ? read().owner : undefined;
   // A reset record must not pull this browser's old Python counters back in (they stay readable locally, as before).
-  write({ ...EMPTY, migrations: [...(EMPTY.migrations ?? []), PY_STATS_MIGRATION] }, { fresh: true });
+  write({ ...EMPTY, migrations: [...(EMPTY.migrations ?? []), PY_STATS_MIGRATION], ...(owner ? { owner } : {}) }, { fresh: true });
   sink?.reset?.();
+}
+
+/** Keep a copy of a progress record in the browser's backup slots (newest 3) before it is discarded. */
+export function backupProgress(p: Progress): void {
+  keepBackup(JSON.stringify(p));
 }
 
 export function getProgress(): Progress {

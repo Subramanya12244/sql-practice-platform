@@ -35,6 +35,12 @@ export interface MockRow {
 }
 
 export interface RemoteState {
+  /**
+   * Reset marker (ISO time): everything the account had before it was removed on purpose (an admin cleanup, or "delete my
+   * account progress"). A browser copy that has not seen this value is stale and is not merged in (lib/progressSync.ts).
+   * The server only lets it move forward (supabase/migrations/015_progress_reset_guard.sql).
+   */
+  resetAt?: string;
   activeDays?: string[];
   cards?: Progress["cards"];
   lessons?: Progress["lessons"];

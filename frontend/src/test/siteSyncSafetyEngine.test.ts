@@ -265,7 +265,7 @@ describe("reset and removals on a signed-in device (DL-013)", () => {
     const a = mk(server, "A", { ...empty(), daily: { startedOn: "2026-11-01", days: twenty } } as Progress);
     await a.sync.start();
     expect(await a.sync.wipeAccount()).toEqual({ ok: true });
-    expect(server.state).toEqual({});
+    expect(server.state).toEqual({ resetAt: expect.any(String) }); // only the reset marker, so other devices drop their copies
     expect(server.progress.size).toBe(0);
     expect(server.mocks).toHaveLength(0);
   });

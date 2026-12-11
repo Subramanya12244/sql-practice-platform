@@ -113,7 +113,7 @@ describe("DL-013: Reset on a signed-in device", () => {
     expect(days(S().state)).toHaveLength(20);
 
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /delete from account and this browser/i })); });
-    await waitFor(() => expect(S().state).toEqual({}));
+    await waitFor(() => expect(S().state).toEqual({ resetAt: expect.any(String) }));
     expect(getProgress().daily).toBeUndefined();
   });
 

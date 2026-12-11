@@ -5,7 +5,7 @@ import { accountsEnabled, getSupabase, send } from "./supabase";
 import { clearLocalData, setDataSink, startDataSync } from "./dataSync";
 import { clearActivity, flush as flushActivity, setActivitySink, track, type ActivitySink } from "./activity";
 import { looksLikeEmail, usernameToEmail } from "./account";
-import { absorbLocalPyStats, getProgress, replaceProgress, resetProgress, setProgressSink } from "./progress";
+import { absorbLocalPyStats, backupProgress, getProgress, replaceProgress, resetProgress, setProgressSink } from "./progress";
 import { createProgressSync, getActiveSync, setActiveSync } from "./progressSync";
 import { syncQueue } from "./syncQueue";
 import { clearUnsyncedSignOut, raiseUnsyncedSignOut } from "./syncNotices";
@@ -151,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile((data as Profile) ?? null);
         // The sink is installed before the first sync, so work done while the account is unreachable is queued, not lost.
         // A failed first sync does not stop sign-in: it shows as "not syncing" and is retried (syncQueue.ts).
-        const sync = createProgressSync({ sb, userId: uid, local: { get: getProgress, replace: replaceProgress }, queue: syncQueue });
+        const sync = createProgressSync({ sb, userId: uid, local: { get: getProgress, replace: replaceProgress, backup: backupProgress }, queue: syncQueue });
         setActiveSync(sync);
         setProgressSink(sync.sink);
         const detach = [sync.attachBrowserTriggers(), syncQueue.attach()];

@@ -18,6 +18,14 @@
  * sync and keeps locally removed items out of the merged result. Removals are not propagated to other devices, which
  * is the same as before (that needs tombstones: a schema change).
  *
+ * Ownership and resets (incident 2026-12-10: deleted solves kept coming back, and one account's leftover browser data could
+ * merge into the next account signed in on that browser). The browser copy records which account it was last synced with
+ * and the account's reset marker (Progress.owner, RemoteState.resetAt). It is NOT merged, but dropped (a backup is kept), when
+ *  - it belongs to another account, or
+ *  - the account has a reset marker this copy has not seen (an admin cleanup, or "delete my account progress" elsewhere).
+ * A copy with no owner and an account with no marker merge as before, so work done signed-out still joins the account on
+ * the first sign-in. The server enforces the marker too (supabase/migrations/015_progress_reset_guard.sql).
+ *
  * Known gap (needs a migration, see docs/roadmap/PHASE1_SYNC_STAGING_CHECKLIST.md): the read-merge-write is not an atomic
  * compare-and-swap, because `profiles` has no version column. Two devices that write within the same few hundred
  * milliseconds can still overwrite each other once; each device keeps its own data and re-merges on its next write,
@@ -32,6 +40,8 @@ import { send } from "./supabase";
 export interface LocalStore {
   get(): Progress;
   replace(p: Progress): void;
+  /** Keep a copy of a browser record before it is dropped as stale (see "Ownership and resets"). */
+  backup?(p: Progress): void;
 }
 
 export interface ProgressSyncDeps {
@@ -63,6 +73,25 @@ interface Remote { rows: ProgressRow[]; state: RemoteState; mocks: MockRow[] }
 /** Sets the learner can remove from. See "Removals" above. */
 interface Base { bookmarks: Set<string>; revisionMarks: Set<string>; read: Set<string> }
 const baseOf = (p: Progress): Base => ({ bookmarks: new Set(p.bookmarks ?? []), revisionMarks: new Set(p.revisionMarks ?? []), read: new Set(Object.keys(p.read ?? {})) });
+
+/** What a dropped copy keeps: this device's settings, none of the learner's data. */
+const freshFrom = (p: Progress): Progress => ({
+  version: 1, questions: {}, activeDays: [], cards: {},
+  ...(p.migrations ? { migrations: p.migrations } : {}),
+  ...(p.tzOffsetMin !== undefined ? { tzOffsetMin: p.tzOffsetMin } : {}),
+  ...(p.tutor ? { tutor: p.tutor } : {}),
+});
+
+/** Why this browser copy must not be merged into the account, or null when it may be. */
+export function staleReason(mine: Progress, state: RemoteState, userId: string): "other-account" | "account-reset" | null {
+  if (mine.owner && mine.owner.userId !== userId) return "other-account";
+  if (state.resetAt && mine.owner?.resetAt !== state.resetAt) return "account-reset";
+  return null;
+}
+
+/** The state blob to write: the merged progress, carrying the account's reset marker forward. */
+const stateFor = (merged: Progress, remote: RemoteState): RemoteState =>
+  remote.resetAt ? { ...progressToState(merged), resetAt: remote.resetAt } : progressToState(merged);
 
 export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
   const { sb, userId, local, queue } = deps;
@@ -100,7 +129,14 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
    * the CURRENT local state, so work done while the request was in flight is not overwritten.
    */
   function mergeIntoLocal(remote: Remote): Progress {
-    const mine = local.get();
+    let mine = local.get();
+    const stale = staleReason(mine, remote.state, userId);
+    if (stale) {
+      const fresh = freshFrom(mine);
+      if (JSON.stringify(mine) !== JSON.stringify(fresh)) local.backup?.(mine);
+      mine = fresh;
+      base = null;
+    }
     let merged = mergeProgress(mine, remote.rows, remote.state, remote.mocks);
     if (base) {
       const gone = (was: Set<string>, has: string[] | undefined) => new Set([...was].filter((k) => !(has ?? []).includes(k)));
@@ -116,10 +152,12 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
         };
       }
     }
+    merged = { ...merged, owner: { userId, ...(remote.state.resetAt ? { resetAt: remote.state.resetAt } : {}) } };
     // Skip the write (and the re-render of every page) when the account added nothing.
-    const unchanged = JSON.stringify(merged) === JSON.stringify(mergeProgress(mine, [], {}, []));
+    const self = mergeProgress(mine, [], {}, []);
+    const unchanged = !stale && JSON.stringify(merged) === JSON.stringify(self);
     if (!unchanged) local.replace(merged);
-    return unchanged ? mergeProgress(mine, [], {}, []) : merged;
+    return unchanged ? self : merged;
   }
 
   /** First sync (and any later "everything changed" sync, such as an import): pull, merge, push the union. */
@@ -130,7 +168,7 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
     const newMocks = (merged.mocks ?? []).filter((m) => !remoteMockDates.has(m.date.slice(0, 16)));
     const results = await Promise.all([
       sb.from("progress").upsert(progressToRows(merged).map((r) => ({ ...r, user_id: userId, updated_at: new Date().toISOString() }))),
-      sb.from("profiles").update({ state: progressToState(merged) }).eq("id", userId),
+      sb.from("profiles").update({ state: stateFor(merged, remote.state) }).eq("id", userId),
       newMocks.length
         ? sb.from("mock_sessions").insert(newMocks.map((m) => ({ user_id: userId, solved: m.solved, total: m.total, used_sec: m.usedSec, duration_min: m.durationMin, created_at: m.date })))
         : null,
@@ -144,8 +182,10 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
   /** Read the account state, merge, update this browser, write the merged state. */
   async function pushState() {
     const remote = await pullState();
+    // A stale copy needs the question rows too: take the whole account instead of merging the state alone.
+    if (staleReason(local.get(), remote, userId)) return fullSync();
     const merged = mergeIntoLocal({ rows: [], state: remote, mocks: [] });
-    assertOk(await sb.from("profiles").update({ state: progressToState(merged) }).eq("id", userId));
+    assertOk(await sb.from("profiles").update({ state: stateFor(merged, remote) }).eq("id", userId));
     base = baseOf(merged);
   }
 
@@ -154,7 +194,9 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
   const sink: ProgressSink = {
     question(num, q, solvedNow) {
       queue.enqueue(`q:${num}`, () => {
-        const cur = local.get().questions[num] ?? q;
+        // Gone from this browser since (reset, or dropped as stale): there is nothing of this browser's to send.
+        const cur = local.get().questions[num];
+        if (!cur) return null;
         return sb.from("progress").upsert({
           user_id: userId, question_number: num, attempts: cur.attempts,
           solved_at: cur.solvedAt ?? null, revealed: Boolean(cur.revealed), updated_at: new Date().toISOString(),
@@ -218,12 +260,16 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
     async wipeAccount() {
       try {
         queue.reset();
+        // The reset marker goes first: from then on other devices drop their copies instead of uploading them back,
+        // and the server refuses solves from before it (015_progress_reset_guard.sql).
+        const resetAt = new Date(now()).toISOString();
+        assertOk(await sb.from("profiles").update({ state: { resetAt } }).eq("id", userId));
         const results = await Promise.all([
           sb.from("progress").delete().eq("user_id", userId),
           sb.from("mock_sessions").delete().eq("user_id", userId),
-          sb.from("profiles").update({ state: {} }).eq("id", userId),
         ]);
         assertOk(results);
+        local.replace({ ...local.get(), owner: { userId, resetAt } });
         base = null;
         queue.markSynced();
         return { ok: true as const };

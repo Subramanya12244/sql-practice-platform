@@ -90,11 +90,11 @@ export function ResetProgress({ children, className }: { children: ReactNode; cl
       const r = await sync.wipeAccount();
       setBusy(false);
       if (!r.ok) return setMsg({ ok: false, text: `Your account progress was not deleted (${r.error}). This browser was left as it was.` });
-      resetProgress();
+      resetProgress({ keepOwner: true });
       close();
       return setMsg({ ok: true, text: "Your progress was deleted from your account and from this browser." });
     }
-    resetProgress();
+    resetProgress(session ? { keepOwner: true } : undefined);
     close();
     setMsg({ ok: true, text: session
       ? "This browser was reset. Your account still has its copy; it comes back at the next sync."
