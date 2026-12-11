@@ -50,7 +50,7 @@ for (const note of [FIXTURE_NOTE, FIXTURE_STRESS_NOTE]) {
     s.blocks.forEach((b, i) => {
       if (!isDiagram(b) || b.type === "doodle") return;
       for (const w of [760, 360]) {
-        const r = renderDiagram(b, { width: w, seed: `${note.id}#${s.id}#${i}`, target: "web", background: PAPER.sheet });
+        const r = renderDiagram(b, { width: w, seed: `${note.id}#${s.id}#${i}`, target: "web", palette: "fixed", background: PAPER.sheet }); // resvg cannot read var() (palette.ts)
         written.push(png(r.svg, `a-${tag}-${s.id}-${i}-${b.type}-${w}.png`));
       }
     });
@@ -63,7 +63,7 @@ for (const note of [FIXTURE_NOTE, FIXTURE_STRESS_NOTE]) {
   let body = "";
   doodles.forEach((b, i) => {
     if (b.type !== "doodle") return;
-    const r = renderDiagram(b, { width: 120, seed: `doodle#${i}`, target: "web" });
+    const r = renderDiagram(b, { width: 120, seed: `doodle#${i}`, target: "web", palette: "fixed" });
     const x = (i % perRow) * cell + 10, y = Math.floor(i / perRow) * (cell + 10) + 10;
     body += `<g transform="translate(${x} ${y})">${r.svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<title>.*?<\/title>/, "")}</g>`;
     body += `<text x="${x + 60}" y="${y + 116}" text-anchor="middle" font-family="Kalam" font-size="14" fill="#55555b">${b.name}</text>`;

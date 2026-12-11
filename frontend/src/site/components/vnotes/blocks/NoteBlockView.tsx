@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CodeBlock, NoteBlock, NoteId, Tone } from "../../../lib/vnotes/types";
 import { INK, TIP } from "../../../lib/vnotes/ink";
+import { toneInkCss, toneWashCss } from "../../../lib/vnotes/diagrams/palette";
 import { isDiagram, renderDiagram, MIN_DIAGRAM_WIDTH } from "../../../lib/vnotes/diagrams";
 import type { DiagramBlock } from "../../../lib/vnotes/types";
 import { Md } from "./Md";
@@ -23,10 +24,9 @@ export interface NoteBlockViewProps {
   width?: number;
 }
 
-const toneVars = (tone?: Tone | "tip"): CSSProperties => {
-  const t = tone === "tip" ? TIP : INK[tone ?? "graphite"];
-  return { "--vn-i": t.ink, "--vn-w": t.wash } as CSSProperties;
-};
+// Tone colours as var(--vn-<role>, <light hex>) (palette.ts): unchanged on the light sheet, recoloured by a sheet that
+// defines the role variables (Knowledge Library slate sheet).
+const toneVars = (tone?: Tone | "tip"): CSSProperties => ({ "--vn-i": toneInkCss(tone), "--vn-w": toneWashCss(tone) }) as CSSProperties;
 const isTone = (t?: Tone) => !!t && t !== "graphite" && t !== "highlight";
 
 export function NoteBlockView(props: NoteBlockViewProps) {
@@ -46,14 +46,14 @@ export function NoteBlockView(props: NoteBlockViewProps) {
     }
     case "bullets": {
       const style = block.style ?? "dot";
-      const color = isTone(block.tone) ? INK[block.tone!].ink : undefined;
+      const color = isTone(block.tone) ? toneInkCss(block.tone) : undefined;
       const List = style === "number" ? "ol" : "ul";
       return (
         <List className={`vn-bullets vn-bullets-${style}`} data-vn-block="bullets">
           {block.items.map((it, i) => (
             <li key={i} data-vn-anim="fade">
               <span className="vn-bmark">
-                {style === "number" ? <Badge n={i + 1} seed={`${seed}b${i}`} size="sm" color={color} /> : <BulletMark kind={style} seed={`${seed}b${i}`} color={color ?? (style === "check" ? INK.result.ink : style === "cross" ? INK.warning.ink : undefined)} />}
+                {style === "number" ? <Badge n={i + 1} seed={`${seed}b${i}`} size="sm" color={color} /> : <BulletMark kind={style} seed={`${seed}b${i}`} color={color ?? (style === "check" ? toneInkCss("result") : style === "cross" ? toneInkCss("warning") : undefined)} />}
               </span>
               <span className="vn-btext"><Md md={it} /></span>
             </li>
@@ -88,7 +88,7 @@ export function NoteBlockView(props: NoteBlockViewProps) {
       return (
         <ol className="vn-steps" data-vn-block="steps">
           {block.items.map((s, i) => {
-            const color = isTone(s.tone) ? INK[s.tone!].ink : undefined;
+            const color = isTone(s.tone) ? toneInkCss(s.tone) : undefined;
             return (
               <li key={i} data-vn-anim="pop" style={toneVars(s.tone)}>
                 <Badge n={i + 1} seed={`${seed}s${i}`} color={color} />
@@ -229,6 +229,12 @@ export function DiagramView({ block, seed, width }: { block: DiagramBlock; seed:
     return () => ro.disconnect();
   }, []);
   const r = useMemo(() => renderDiagram(block, { width: w, seed, target: "web" }), [block, w, seed]);
+  // A measured diagram can still be wider than its box (min-width keeps it readable): then it scrolls and must stay focusable.
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) setOverflows(el.scrollWidth > el.clientWidth + 1);
+  }, [r.svg, measured]);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -238,7 +244,7 @@ export function DiagramView({ block, seed, width }: { block: DiagramBlock; seed:
     el.dispatchEvent(new CustomEvent("vn:diagram-change", { bubbles: true }));
   }, [r.svg]);
   return (
-    <div ref={ref} className="vn-svg-wrap" data-vn-width={w} tabIndex={measured ? undefined : 0}>
+    <div ref={ref} className="vn-svg-wrap" data-vn-width={w} tabIndex={measured && !overflows ? undefined : 0} aria-label={measured && !overflows ? undefined : "Diagram (scrollable)"}>
       {/* Before measurement (server HTML, no JS) a diagram drawn for a wider sheet scrolls sideways on a phone instead of
           shrinking below a readable size (min-width); once measured it is redrawn to fit and never scrolls. */}
       <div className="vn-svg" style={{ maxWidth: `${r.width}px`, minWidth: `${Math.min(r.width, MIN_READABLE)}px` }} dangerouslySetInnerHTML={{ __html: r.svg }} />

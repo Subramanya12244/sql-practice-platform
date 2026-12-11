@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { RelatedConcepts } from "../components/klib/RelatedConcepts";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, FolderGit2, Layers, Network } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Badge, ButtonLink, Card, Container, PageHeader, ProgressBar, ProgressRing } from "../components/ui";
@@ -230,6 +231,8 @@ export function DataEngineeringPage() {
                 <ButtonLink key={p.slug} to={`/projects-lab/${p.slug}`} variant="ghost" size="sm"><FolderGit2 className="h-4 w-4" aria-hidden /> {p.title}</ButtonLink>
               ))}
             </div>
+            {/* agent E (klib): concept notes that cover this track's theory notes (additive; nothing when none relate). */}
+            <RelatedConcepts links={data.klibRelated?.[t.id]} className="mt-3" />
           </Card>
         );
       })}

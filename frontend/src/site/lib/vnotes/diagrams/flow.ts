@@ -34,7 +34,13 @@ export function flowTitle(b: FlowBlock): string {
   return `Flowchart: ${b.nodes.map((n) => n.label).join(", ")}.${links.length ? ` Connections: ${links.join("; ")}.` : ""}`;
 }
 
-export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number): Drawn {
+/**
+ * Optional hook (Knowledge Library DiagramSpec, diagrams/spec.ts): wraps each node's / edge's markup, e.g. in a
+ * `<g data-kl-id>` so teaching steps can reveal it. Edge keys are indexes into `b.edges` (callers pass valid edges only).
+ */
+export type FlowWrap = (kind: "node" | "edge", key: string, svg: string) => string;
+
+export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap): Drawn {
   let dir = b.direction ?? "right";
   const nodes = b.nodes;
   const byId = new Map(nodes.map((n, i) => [n.id, i]));
@@ -220,6 +226,11 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number): Drawn {
   };
 
   const drawEdge = (e: FlowBlock["edges"][number], ei: number) => {
+    const start0 = edgeSvg.length;
+    drawEdgeInner(e, ei);
+    if (wrap) edgeSvg = edgeSvg.slice(0, start0) + wrap("edge", String(b.edges.indexOf(e)), edgeSvg.slice(start0));
+  };
+  const drawEdgeInner = (e: FlowBlock["edges"][number], ei: number) => {
     const a = boxes[byId.get(e.from)!], bb = boxes[byId.get(e.to)!];
     let p0: Pt, p1: Pt, c1: Pt, c2: Pt;
     let bus: Pt[] | null = null;
@@ -315,6 +326,11 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number): Drawn {
   };
 
   const drawNode = (n: NodeBox) => {
+    const start0 = nodeSvg.length;
+    drawNodeInner(n);
+    if (wrap) nodeSvg = nodeSvg.slice(0, start0) + wrap("node", n.n.id, nodeSvg.slice(start0));
+  };
+  const drawNodeInner = (n: NodeBox) => {
     const shape = n.n.shape ?? "box";
     const tone = n.n.tone ?? "graphite";
     const ink = INK[tone].ink;

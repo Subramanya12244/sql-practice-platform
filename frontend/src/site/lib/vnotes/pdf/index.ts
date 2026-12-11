@@ -99,7 +99,7 @@ const registry = async (): Promise<RegistryDeps> => {
 
 export interface Collection { notes: VisualNote[]; total: number; truncated: boolean; message?: string; redacted: NoteId[]; missing: MissingNote[] }
 /** A note that was asked for but could not be loaded: never counted, recorded or reported as exported (D-10). */
-export interface MissingNote { id: NoteId; reason: string }
+export interface MissingNote { id: NoteId; reason: string; /** F (klib): display title, when the caller knows it. */ title?: string }
 
 /**
  * Load notes one after another (bounded memory). A note that fails to load or does not exist is listed in `missing` with the
@@ -122,6 +122,9 @@ export async function loadNotes(ids: NoteId[], deps: RegistryDeps, onProgress?: 
   return { notes, missing };
 }
 const missingMessage = (m: MissingNote[]) => (m.length ? `${m.length} note${m.length === 1 ? "" : "s"} could not be included: ${m.map((x) => x.id).join(", ")}.` : "");
+// F (klib export): items the caller excluded before the export (no PDF version), named with their reason on the cover / in CONTENTS.txt.
+const excludedLine = (m: MissingNote) => `${m.title ? `${m.title} (${m.id})` : m.id}: ${m.reason}`;
+const excludedMessage = (m: MissingNote[]) => (m.length ? `Not in this PDF (${m.length} selected item${m.length === 1 ? "" : "s"} without a PDF version): ${m.map(excludedLine).join("; ")}.` : "");
 const capMessage = (kept: number, total: number, what: string) =>
   `This PDF includes the first ${kept} of ${total} ${what} (limit ${MAX_NOTES_PER_PDF} notes per PDF). Download single notes or another collection for the rest.`;
 
@@ -202,9 +205,19 @@ export function partsOf<T>(items: T[], size = MAX_NOTES_PER_PDF): T[][] {
 }
 
 export interface BookPart { index: number; count: number; blob: Blob; pages: number; noteIds: NoteId[]; filename: string; ms: number }
-export interface BookResult { parts: BookPart[]; missing: MissingNote[]; requested: number; ms: number }
-export interface ZipResult { blob: Blob; filename: string; files: { name: string; noteId: NoteId; pages: number; bytes: number }[]; missing: MissingNote[]; requested: number; ms: number }
-export interface BookOptions extends DownloadOptions { title: string; subtitle?: string }
+export interface BookResult { parts: BookPart[]; missing: MissingNote[]; requested: number; ms: number; /** F (klib): echo of `BookOptions.excluded`. */ excluded?: MissingNote[] }
+export interface ZipResult { blob: Blob; filename: string; files: { name: string; noteId: NoteId; pages: number; bytes: number }[]; missing: MissingNote[]; requested: number; ms: number; excluded?: MissingNote[] }
+export interface BookOptions extends DownloadOptions {
+  title: string;
+  subtitle?: string;
+  /**
+   * F (klib export): items the caller decided cannot be exported (e.g. a theory-note page with no PDF version). They are never
+   * loaded, are counted in `requested`, and are named with their reason on every part's cover and in CONTENTS.txt.
+   */
+  excluded?: MissingNote[];
+  /** F (klib export): product name in CONTENTS.txt (default "DataForge Visual Notes"). */
+  source?: string;
+}
 export type BookProgress = (p: { done: number; total: number; label: string; phase: "load" | "render" | "zip" }) => void;
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
@@ -219,6 +232,7 @@ export async function buildStudyBook(ids: NoteId[], o: BookOptions, onProgress?:
   const t0 = now();
   const unique = [...new Set(ids)];
   const groups = partsOf(unique);
+  const excluded = o.excluded ?? [];
   const parts: BookPart[] = [];
   const missing: MissingNote[] = [];
   let done = 0;
@@ -230,7 +244,7 @@ export async function buildStudyBook(ids: NoteId[], o: BookOptions, onProgress?:
     onProgress?.({ done, total: unique.length, label: `Drawing part ${i + 1} of ${groups.length} (${loaded.notes.length} notes)`, phase: "render" });
     const tp = now();
     const multi = groups.length > 1;
-    const notice = [multi ? `Part ${i + 1} of ${groups.length} (at most ${MAX_NOTES_PER_PDF} notes per PDF part).` : "", missingMessage(loaded.missing)].filter(Boolean).join(" ");
+    const notice = [multi ? `Part ${i + 1} of ${groups.length} (at most ${MAX_NOTES_PER_PDF} notes per PDF part).` : "", missingMessage(loaded.missing), excludedMessage(excluded)].filter(Boolean).join(" ");
     const r = await (d.render ?? renderNotePdf)(loaded.notes, {
       title: o.title, subtitle: multi ? `${o.subtitle ?? "Study book"} · part ${i + 1} of ${groups.length}` : o.subtitle ?? "Study book",
       notice: notice || undefined, redacted: loaded.notes.filter((n) => n.kind === "python").map((n) => n.id),
@@ -239,8 +253,8 @@ export async function buildStudyBook(ids: NoteId[], o: BookOptions, onProgress?:
     const base = `dataforge-${fileSlug(o.title)}`;
     parts.push({ index: i + 1, count: groups.length, blob: r.blob, pages: r.pages, noteIds: loaded.notes.map((n) => n.id), filename: multi ? `${base}-part-${i + 1}-of-${groups.length}.pdf` : `${base}.pdf`, ms: Math.round(now() - tp) });
   }
-  if (!parts.length) throw new Error(missing.length ? `None of the notes could be loaded. ${missingMessage(missing)}` : "No notes were selected.");
-  return { parts, missing, requested: unique.length, ms: Math.round(now() - t0) };
+  if (!parts.length) throw new Error(missing.length ? `None of the notes could be loaded. ${missingMessage(missing)}` : excluded.length ? `Nothing to export. ${excludedMessage(excluded)}` : "No notes were selected.");
+  return { parts, missing, requested: unique.length + excluded.length, ms: Math.round(now() - t0), ...(o.excluded ? { excluded } : {}) };
 }
 
 /**
@@ -258,6 +272,7 @@ export async function buildNotesZip(ids: NoteId[], o: BookOptions, onProgress?: 
   const zip = new Zip((err, data) => { if (err) zipError = err; else chunks.push(data); });
   const addFile = (name: string, data: Uint8Array) => { const f = new ZipPassThrough(name); zip.add(f); f.push(data, true); };
   const unique = [...new Set(ids)];
+  const excluded = o.excluded ?? [];
   const files: ZipResult["files"] = [];
   const missing: MissingNote[] = [];
   const used = new Set<string>();
@@ -280,18 +295,19 @@ export async function buildNotesZip(ids: NoteId[], o: BookOptions, onProgress?: 
     addFile(name, bytes);
     files.push({ name, noteId: note.id, pages: r.pages, bytes: bytes.length });
   }
-  if (!files.length) throw new Error(missing.length ? `None of the notes could be loaded. ${missingMessage(missing)}` : "No notes were selected.");
+  if (!files.length) throw new Error(missing.length ? `None of the notes could be loaded. ${missingMessage(missing)}` : excluded.length ? `Nothing to export. ${excludedMessage(excluded)}` : "No notes were selected.");
   onProgress?.({ done: unique.length, total: unique.length, label: "Packing the ZIP", phase: "zip" });
   const index = [
-    `${o.title}: ${files.length} PDF${files.length === 1 ? "" : "s"} from DataForge Visual Notes, generated ${new Date().toISOString().slice(0, 10)}.`,
+    `${o.title}: ${files.length} PDF${files.length === 1 ? "" : "s"} from ${o.source ?? "DataForge Visual Notes"}, generated ${new Date().toISOString().slice(0, 10)}.`,
     "",
     ...files.map((f) => `${f.name}  (${f.pages} pages)  ${f.noteId}`),
     ...(missing.length ? ["", "Not included (could not be loaded):", ...missing.map((m) => `${m.id}: ${m.reason}`)] : []),
+    ...(excluded.length ? ["", "Not included (no PDF version, excluded before the export):", ...excluded.map(excludedLine)] : []),
     "",
   ].join("\n");
   addFile("CONTENTS.txt", strToU8(index));
   zip.end();
   if (zipError) throw zipError;
   const blob = new Blob(chunks as Uint8Array<ArrayBuffer>[], { type: "application/zip" });
-  return { blob, filename: `dataforge-${fileSlug(o.title)}-pdfs.zip`, files, missing, requested: unique.length, ms: Math.round(now() - t0) };
+  return { blob, filename: `dataforge-${fileSlug(o.title)}-pdfs.zip`, files, missing, requested: unique.length + excluded.length, ms: Math.round(now() - t0), ...(o.excluded ? { excluded } : {}) };
 }

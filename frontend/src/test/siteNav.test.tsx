@@ -74,7 +74,8 @@ describe("navigation", () => {
   });
   it("the six destinations hold the owner's groupings (D13), with long groups split into main entries and More", () => {
     const main = (id: string) => splitItems(NAV_GROUPS.find((g) => g.id === id)!).main.map((i) => i.label);
-    expect(main("learn")).toEqual(["Daily Learning", "Learning paths", "Visual Notes", "Theory notes", "Mind maps", "Flashcards", "Revision queue"]);
+    // Knowledge Library (klib stage 2, Agent B): the library takes the Visual Notes main slot; Visual Notes moves to More.
+    expect(main("learn")).toEqual(["Daily Learning", "Learning paths", "Knowledge Library", "Theory notes", "Mind maps", "Flashcards", "Revision queue"]);
     expect(main("practice")).toEqual(["SQL practice", "Python practice", "Pandas", "NumPy", "Assessments", "SQL Practice Visualizer"]);
     expect(main("labs")).toEqual(["Datasets", "SQL case studies", "Debugging challenges", "Pipeline playground", "ETL pipeline builder", "Data quality exercises", "All labs"]);
     expect(main("projects")).toEqual(["Guided projects", "Data engineering capstones", "Portfolio", "Portfolio export"]);
@@ -82,11 +83,13 @@ describe("navigation", () => {
     for (const g of NAV_GROUPS) expect(splitItems(g).main.length, g.id).toBeLessThanOrEqual(7);
     const label = (to: string) => NAV_GROUPS.flatMap((g) => g.items ?? []).find((i) => i.to === to)?.label;
     expect(label("/visual-notes")).toBe("Visual Notes");
+    expect(label("/knowledge-library")).toBe("Knowledge Library");
+    expect(NAV_GROUPS.find((g) => g.id === "learn")!.items!.find((i) => i.to === "/visual-notes")?.more).toBe(true);
     expect(label("/study-notes")).toBe("My solved-problem PDFs");
     expect(NAV_GROUPS.flatMap((g) => g.items ?? []).some((i) => i.to === "/debug")).toBe(false);
   });
   it("every route that was in the navigation before the regroup is still in it, and every entry opens a route", () => {
-    const before = ["/", "/dashboard", "/progress", "/analytics", "/mistakes", "/achievements", "/learn", "/daily", "/data-engineering", "/notes", "/study-notes", "/visual-notes", "/mindmaps", "/patterns", "/concepts", "/shortcuts", "/flashcards", "/review", "/history", "/questions", "/practice/python", "/assessment/practice", "/scenarios", "/assessments", "/practice/python/assessment", "/interview", "/query-visualizer", "/playground", "/solution-comparison", "/ai-tutor", "/challenge", "/leaderboard", "/datasets", "/lab/cases", "/lab/debug", "/lab/pipeline", "/etl-builder", "/dag-simulator", "/schema-designer", "/dq-exercises", "/de-scenarios", "/data-quality", "/data-profiler", "/debug-lab", "/visual", "/data-generator", "/schema", "/projects-lab", "/portfolio/export", "/career/planner", "/career/companies", "/career/answers", "/mock-interview", "/readiness", "/portfolio"];
+    const before = ["/", "/dashboard", "/progress", "/analytics", "/mistakes", "/achievements", "/learn", "/daily", "/data-engineering", "/notes", "/study-notes", "/visual-notes", "/knowledge-library", "/mindmaps", "/patterns", "/concepts", "/shortcuts", "/flashcards", "/review", "/history", "/questions", "/practice/python", "/assessment/practice", "/scenarios", "/assessments", "/practice/python/assessment", "/interview", "/query-visualizer", "/playground", "/solution-comparison", "/ai-tutor", "/challenge", "/leaderboard", "/datasets", "/lab/cases", "/lab/debug", "/lab/pipeline", "/etl-builder", "/dag-simulator", "/schema-designer", "/dq-exercises", "/de-scenarios", "/data-quality", "/data-profiler", "/debug-lab", "/visual", "/data-generator", "/schema", "/projects-lab", "/portfolio/export", "/career/planner", "/career/companies", "/career/answers", "/mock-interview", "/readiness", "/portfolio"];
     const now = new Set(NAV_GROUPS.flatMap((g) => (g.items ?? []).map((i) => i.to)));
     for (const p of before) expect(now.has(p), p).toBe(true);
     for (const p of ["/career", "/lab", "/cheatsheet", "/practice/python?lib=pandas", "/practice/python?lib=numpy", "/projects-lab?q=capstone"]) expect(now.has(p), p).toBe(true);
@@ -109,6 +112,8 @@ describe("navigation", () => {
       .toEqual([{ label: "Learn", to: "/learn" }, { label: "Daily Learning", to: "/daily" }, { label: "Python fundamentals", to: "/daily#roadmap" }, { label: "Day 3" }]);
     expect(mergedTrail("/visual-notes/dataset/northwind", [{ label: "Visual notes", to: "/visual-notes" }, { label: "Dataset notes", to: "/visual-notes" }, { label: "Northwind dataset" }]))
       .toEqual([{ label: "Learn", to: "/learn" }, { label: "Visual Notes", to: "/visual-notes" }, { label: "Northwind dataset" }]);
+    expect(mergedTrail("/knowledge-library/sql/sql-cte", [{ label: "Knowledge Library", to: "/knowledge-library" }, { label: "SQL", to: "/knowledge-library/sql" }, { label: "Common Table Expressions (WITH)" }]))
+      .toEqual([{ label: "Learn", to: "/learn" }, { label: "Knowledge Library", to: "/knowledge-library" }, { label: "SQL", to: "/knowledge-library/sql" }, { label: "Common Table Expressions (WITH)" }]);
     expect(mergedTrail("/etl-builder", null)).toEqual(breadcrumbFor("/etl-builder"));
   });
   it("renders the breadcrumb in the header of a page that is in the navigation", () => {

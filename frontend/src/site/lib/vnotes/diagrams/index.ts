@@ -12,6 +12,7 @@
 import type { DiagramBlock, NoteBlock } from "../types";
 import { DIAGRAM_TYPES } from "../types";
 import { Ctx, svgRoot } from "./core";
+import type { PaletteMode } from "./palette";
 import { drawFlow, flowTitle } from "./flow";
 import { drawMindmap, mindmapTitle } from "./mindmap";
 import { drawEr, erTitle } from "./er";
@@ -32,6 +33,11 @@ export interface DiagramOptions {
   roughness?: number;
   /** Optional solid background (e.g. PAPER.sheet for a standalone SVG/PNG download). Default: transparent, the paper shows. */
   background?: string;
+  /**
+   * Colour output (palette.ts). Default: "fixed" for target "pdf", "css" for target "web" (var(--vn-<role>, hex) in style
+   * attributes, identical on the light sheet). Pass "fixed" for web-target SVG that leaves the page (resvg, downloads).
+   */
+  palette?: PaletteMode;
 }
 export interface DiagramResult { svg: string; width: number; height: number; steps: number }
 
@@ -59,7 +65,7 @@ export function diagramTitle(block: DiagramBlock): string {
 
 export function renderDiagram(block: DiagramBlock, opts: DiagramOptions): DiagramResult {
   const width = Math.max(MIN_DIAGRAM_WIDTH, Math.floor(opts.width || 0));
-  const ctx = new Ctx(`${opts.seed}|${block.type}`, opts.target, opts.roughness ?? 1);
+  const ctx = new Ctx(`${opts.seed}|${block.type}`, opts.target, opts.roughness ?? 1, opts.palette);
   const title = diagramTitle(block);
   if (block.type === "doodle") {
     const d = drawDoodle(ctx, block.name, block.tone);

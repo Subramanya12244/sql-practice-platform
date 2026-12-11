@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { RelatedConcepts } from "../components/klib/RelatedConcepts";
 import { sendTo } from "../lib/handoff";
 // The classic visualizer (about 215 KB) loads only when the Visualize tab renders it (F-03).
 const VizViewClassic = lazy(() => import("../components/VizViewClassic").then((m) => ({ default: m.VizViewClassic })));
@@ -274,13 +275,15 @@ export function QuestionPage() {
                   <Markdown source={q.expectedOutput} className="text-sm" />
                 </div>
               )}
-              {((data.notes?.length ?? 0) > 0 || (data.patterns?.length ?? 0) > 0) && (
+              {((data.notes?.length ?? 0) > 0 || (data.patterns?.length ?? 0) > 0 || !!data.klibRelated?.page?.length) && (
                 <div className="mt-6 border-t border-surface-border pt-3 text-sm">
                   <SchemaEyebrow>Learn the concepts</SchemaEyebrow>
                   <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                     {data.notes?.map((n) => <Link key={n.slug} to={`/notes/${n.slug}`} className="pq-link">{n.title}</Link>)}
                     {data.patterns?.map((p) => <Link key={p.slug} to={`/patterns/${p.slug}`} className="pq-link">Pattern: {p.title}</Link>)}
                   </p>
+                  {/* agent E (klib): Knowledge Library concept notes for this question, from its notes/topic/concepts (additive). */}
+                  <RelatedConcepts links={data.klibRelated?.page} className="mt-2" />
                 </div>
               )}
               {data.schema && (

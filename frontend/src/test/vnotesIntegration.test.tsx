@@ -67,12 +67,14 @@ describe("entry points", () => {
     }
   });
 
-  // B stage 2 guest edit (D7, D13): "Visual Notes" is a main Learn entry; /study-notes is "My solved-problem PDFs" under More.
-  it("the nav has a Visual Notes entry in Learn, the solved-problem PDFs beside it under More, and note pages sit under it", () => {
+  // B stage 2 guest edit (D7, D13): /study-notes is "My solved-problem PDFs" under More.
+  // Knowledge Library (klib stage 2, Agent B): Visual Notes moved from the main Learn list to More; the library took its slot.
+  it("the nav has a Visual Notes entry in Learn (under More), the solved-problem PDFs beside it, and note pages sit under it", () => {
     const learn = NAV_GROUPS.find((g) => g.id === "learn")!.items!;
     const vn = learn.find((x) => x.to === "/visual-notes");
     expect(vn?.label).toBe("Visual Notes");
-    expect(vn?.more).toBeFalsy();
+    expect(vn?.more).toBe(true);
+    expect(learn.find((x) => x.to === "/knowledge-library")?.more).toBeFalsy();
     expect(learn.find((x) => x.to === "/study-notes")?.label).toBe("My solved-problem PDFs");
     expect(activeItem("/visual-notes/dataset/northwind")?.item.to).toBe("/visual-notes");
     expect(breadcrumbFor("/visual-notes/sql/q01-product-revenue")).toEqual([{ label: "Learn", to: "/learn" }, { label: "Visual Notes", to: "/visual-notes" }]);

@@ -11,18 +11,28 @@
 
 // ── Identity ─────────────────────────────────────────────────────────────
 /** URL segment and id prefix. Route: /visual-notes/:kind/:key ; id: `${kind}:${key}`. */
-export type NoteKind = "dataset" | "sql" | "python" | "subject";
+export type NoteKind = "dataset" | "sql" | "python" | "subject" | "concept";
 export type NoteId = `${NoteKind}:${string}`;
 /** Subject decides the visual vocabulary: no SQL diagrams in a NumPy note, and so on. */
 export type NoteSubject = "sql" | "python" | "pandas" | "numpy" | "data-engineering";
 
 export const noteId = (kind: NoteKind, key: string): NoteId => `${kind}:${key}`;
 export function parseNoteId(id: string): { kind: NoteKind; key: string } | null {
-  const m = /^(dataset|sql|python|subject):(.+)$/.exec(id);
+  const m = /^(dataset|sql|python|subject|concept):(.+)$/.exec(id);
   return m ? { kind: m[1] as NoteKind, key: m[2] } : null;
+}
+/**
+ * Knowledge Library concept notes (kind "concept", key = the ConceptNote id) live at /knowledge-library/<subject>/<id>,
+ * not under /visual-notes, and are not listed by the Visual Notes registry. The subject follows from the id prefix
+ * (contract §3: sql-, python-, api-, de-, pandas-/numpy-, dev-).
+ */
+export function conceptSubjectOf(key: string): string {
+  const pre = key.split("-")[0];
+  return ({ sql: "sql", python: "python", api: "apis", de: "data-engineering", pandas: "pandas-numpy", numpy: "pandas-numpy", dev: "devtools" } as Record<string, string>)[pre] ?? pre;
 }
 export const noteHref = (id: NoteId) => {
   const p = parseNoteId(id)!;
+  if (p.kind === "concept") return `/knowledge-library/${conceptSubjectOf(p.key)}/${p.key}`;
   return `/visual-notes/${p.kind}/${p.key}`;
 };
 
@@ -119,10 +129,16 @@ export interface CompareBlock {
   verdict?: Md;
 }
 
+/**
+ * Knowledge Library blocks (additive, stage 2 Agent D): declarative diagrams (`type: "diagram"`, DiagramSpec) and comparison
+ * grids (`type: "comparison"`). Defined in lib/klib/types.ts; rendered by diagrams/spec.ts, the klib sheet and pdf/doc.ts.
+ */
+export type LibraryBlock = import("../klib/types").DiagramSpecBlock | import("../klib/types").ComparisonBlock;
+
 export type DiagramBlock = FlowBlock | MindmapBlock | ErBlock | TableBlock | DataFrameBlock | ArrayBlock | TransformBlock | TraceBlock | DoodleBlock;
 export type NoteBlock =
   | ProseBlock | BulletsBlock | CalloutBlock | MarginBlock | CodeBlock | StepsBlock | GlossaryBlock | CompareBlock
-  | DiagramBlock;
+  | DiagramBlock | LibraryBlock;
 export type BlockType = NoteBlock["type"];
 export const DIAGRAM_TYPES = ["flow", "mindmap", "er", "table", "dataframe", "array", "transform", "trace", "doodle"] as const satisfies readonly DiagramBlock["type"][];
 
@@ -179,6 +195,12 @@ export interface VisualNote {
   id: NoteId;
   kind: NoteKind;
   subject: NoteSubject;
+  /**
+   * Display label of the subject when it differs from `subject` (optional, additive). Concept notes set it to their
+   * Knowledge Library subject ("APIs and HTTP", "Developer Tools and Backend"), which the Visual Notes vocabulary lacks;
+   * `subject` then holds the nearest Visual Notes vocabulary for the diagram renderers.
+   */
+  subjectLabel?: string;
   title: string;
   summary: string;
   difficulty?: NoteMeta["difficulty"];

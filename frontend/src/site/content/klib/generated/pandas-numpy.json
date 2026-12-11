@@ -1,0 +1,1599 @@
+{
+ "version": 1,
+ "subject": "pandas-numpy",
+ "entries": [
+  {
+   "id": "klib:pandas-merge",
+   "kind": "concept",
+   "title": "pandas merge: join types, keys, validate= and indicator=",
+   "subject": "pandas-numpy",
+   "category": "Combining data",
+   "difficulty": "Intermediate",
+   "summary": "DataFrame.merge combines two tables on key columns like a SQL join; how= picks inner, left, right, outer or cross, validate= checks the key relationship, and indicator= shows where each row came from.",
+   "keywords": [
+    "merge",
+    "join",
+    "inner join",
+    "left join",
+    "outer join",
+    "anti-join",
+    "validate",
+    "indicator",
+    "many_to_one",
+    "duplicate keys",
+    "pandas"
+   ],
+   "tags": [
+    "pandas",
+    "merge",
+    "joins",
+    "concept note"
+   ],
+   "topics": [
+    "pandas-merge-and-join"
+   ],
+   "prerequisites": [
+    "day:d068",
+    "day:d071"
+   ],
+   "related": [
+    "klib:pandas-groupby",
+    "guide:sql-vs-pandas",
+    "guide:left-join",
+    "guide:inner-join",
+    "vn:subject:pandas",
+    "day:d081",
+    "day:d082",
+    "tool:data"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "pandas-merge",
+    "href": "/knowledge-library/pandas-numpy/pandas-merge"
+   },
+   "progressKey": "klib:pandas-merge",
+   "status": "published"
+  },
+  {
+   "id": "klib:pandas-groupby",
+   "kind": "concept",
+   "title": "pandas groupby: split-apply-combine, agg vs transform vs filter",
+   "subject": "pandas-numpy",
+   "category": "GroupBy and aggregation",
+   "difficulty": "Intermediate",
+   "summary": "groupby splits a DataFrame into groups by key, applies a function to each group and combines the results: agg returns one row per group, transform returns one value per original row, filter keeps or drops whole groups.",
+   "keywords": [
+    "groupby",
+    "split-apply-combine",
+    "agg",
+    "aggregate",
+    "transform",
+    "filter",
+    "named aggregation",
+    "as_index",
+    "share of total",
+    "pandas"
+   ],
+   "tags": [
+    "pandas",
+    "groupby",
+    "aggregation",
+    "concept note"
+   ],
+   "topics": [
+    "pandas-groupby",
+    "pandas-aggregation"
+   ],
+   "prerequisites": [
+    "day:d068",
+    "day:d071"
+   ],
+   "related": [
+    "klib:pandas-merge",
+    "day:d080",
+    "guide:sql-vs-pandas",
+    "note:group-by",
+    "vn:subject:pandas",
+    "day:d079",
+    "note:python-pandas",
+    "tool:data"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "pandas-groupby",
+    "href": "/knowledge-library/pandas-numpy/pandas-groupby"
+   },
+   "progressKey": "klib:pandas-groupby",
+   "status": "published"
+  },
+  {
+   "id": "klib:numpy-broadcasting",
+   "kind": "concept",
+   "title": "NumPy broadcasting: the shape rules with worked shapes",
+   "subject": "pandas-numpy",
+   "category": "NumPy",
+   "difficulty": "Intermediate",
+   "summary": "Broadcasting lets NumPy combine arrays of different shapes element-wise by aligning shapes from the right and stretching dimensions of size 1, without copying data.",
+   "keywords": [
+    "broadcasting",
+    "shape",
+    "ndim",
+    "np.newaxis",
+    "reshape",
+    "vectorisation",
+    "element-wise",
+    "axis",
+    "broadcast_shapes",
+    "numpy"
+   ],
+   "tags": [
+    "numpy",
+    "broadcasting",
+    "vectorisation",
+    "arrays",
+    "concept note"
+   ],
+   "topics": [
+    "pandas-vectorization",
+    "numpy-broadcasting",
+    "numpy-mathematical-operations"
+   ],
+   "prerequisites": [
+    "day:d063",
+    "day:d064"
+   ],
+   "related": [
+    "klib:pandas-groupby",
+    "day:d066",
+    "note:python-numpy",
+    "vn:subject:numpy",
+    "day:d065",
+    "day:d063",
+    "tool:data"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "numpy-broadcasting",
+    "href": "/knowledge-library/pandas-numpy/numpy-broadcasting"
+   },
+   "progressKey": "klib:numpy-broadcasting",
+   "status": "published"
+  },
+  {
+   "id": "day:d066",
+   "kind": "concept",
+   "title": "Aggregation and axes",
+   "subject": "pandas-numpy",
+   "category": "Daily: NumPy",
+   "summary": "Day 66 (Common core). Covers sum, mean, std, axis argument, cumulative functions, argmax.",
+   "keywords": [
+    "sum, mean, std",
+    "axis argument",
+    "cumulative functions",
+    "argmax"
+   ],
+   "tags": [
+    "daily lesson",
+    "numpy"
+   ],
+   "prerequisites": [
+    "day:d065"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d066",
+    "href": "/daily/day/66"
+   },
+   "progressKey": "day:d066",
+   "topics": [
+    "pandas-aggregation",
+    "numpy-mathematical-operations"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d064",
+   "kind": "concept",
+   "title": "Indexing, slicing and boolean masks",
+   "subject": "pandas-numpy",
+   "category": "Daily: NumPy",
+   "summary": "Day 64 (Common core). Covers integer and slice indexing, boolean masks, fancy indexing, views vs copies.",
+   "keywords": [
+    "integer and slice indexing",
+    "boolean masks",
+    "fancy indexing",
+    "views vs copies"
+   ],
+   "tags": [
+    "daily lesson",
+    "numpy"
+   ],
+   "prerequisites": [
+    "day:d063"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d064",
+    "href": "/daily/day/64"
+   },
+   "progressKey": "day:d064",
+   "topics": [
+    "numpy-indexing-and-slicing"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d063",
+   "kind": "concept",
+   "title": "ndarray basics",
+   "subject": "pandas-numpy",
+   "category": "Daily: NumPy",
+   "summary": "Day 63 (Common core). Covers creating arrays, dtype, shape and ndim, arange and linspace.",
+   "keywords": [
+    "creating arrays",
+    "dtype",
+    "shape and ndim",
+    "arange and linspace"
+   ],
+   "tags": [
+    "daily lesson",
+    "numpy"
+   ],
+   "prerequisites": [
+    "day:d018",
+    "day:d062"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d063",
+    "href": "/daily/day/63"
+   },
+   "progressKey": "day:d063",
+   "topics": [
+    "numpy-arrays"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d065",
+   "kind": "concept",
+   "title": "Vectorisation and broadcasting",
+   "subject": "pandas-numpy",
+   "category": "Daily: NumPy",
+   "summary": "Day 65 (Common core). Covers element-wise operations, broadcasting rules, universal functions, avoiding loops.",
+   "keywords": [
+    "element-wise operations",
+    "broadcasting rules",
+    "universal functions",
+    "avoiding loops"
+   ],
+   "tags": [
+    "daily lesson",
+    "numpy"
+   ],
+   "prerequisites": [
+    "day:d064"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d065",
+    "href": "/daily/day/65"
+   },
+   "progressKey": "day:d065",
+   "topics": [
+    "pandas-vectorization",
+    "numpy-broadcasting",
+    "numpy-mathematical-operations"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d078",
+   "kind": "concept",
+   "title": "apply, map and vectorisation",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 78 (Common core). Covers map, apply, vectorised alternatives, performance.",
+   "keywords": [
+    "map",
+    "apply",
+    "vectorised alternatives",
+    "performance"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d077"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d078",
+    "href": "/daily/day/78"
+   },
+   "progressKey": "day:d078",
+   "topics": [
+    "pandas-vectorization",
+    "pandas-performance-optimization"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d072",
+   "kind": "concept",
+   "title": "Boolean filtering and query",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 72 (Common core). Covers masks, combining conditions, isin, between, query().",
+   "keywords": [
+    "masks",
+    "combining conditions",
+    "isin",
+    "between",
+    "query()"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d071"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d072",
+    "href": "/daily/day/72"
+   },
+   "progressKey": "day:d072",
+   "topics": [
+    "pandas-filtering"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d082",
+   "kind": "concept",
+   "title": "concat, pivot and reshaping",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 82 (Common core). Covers concat, pivot_table, crosstab, melt.",
+   "keywords": [
+    "concat",
+    "pivot_table",
+    "crosstab",
+    "melt"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d081"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d082",
+    "href": "/daily/day/82"
+   },
+   "progressKey": "day:d082",
+   "topics": [
+    "pandas-reshaping"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d077",
+   "kind": "concept",
+   "title": "Datetime handling",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 77 (Common core). Covers to_datetime, .dt accessor, resampling, time deltas.",
+   "keywords": [
+    "to_datetime",
+    ".dt accessor",
+    "resampling",
+    "time deltas"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d076"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d077",
+    "href": "/daily/day/77"
+   },
+   "progressKey": "day:d077",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d075",
+   "kind": "concept",
+   "title": "Duplicates and dtype conversion",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 75 (Common core). Covers duplicated, drop_duplicates, astype, to_numeric, categorical dtype.",
+   "keywords": [
+    "duplicated",
+    "drop_duplicates",
+    "astype",
+    "to_numeric",
+    "categorical dtype"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d074"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d075",
+    "href": "/daily/day/75"
+   },
+   "progressKey": "day:d075",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d079",
+   "kind": "concept",
+   "title": "groupby 1",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 79 (Common core). Covers split-apply-combine, size and count, single and multiple keys, named aggregation.",
+   "keywords": [
+    "split-apply-combine",
+    "size and count",
+    "single and multiple keys",
+    "named aggregation"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d078"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d079",
+    "href": "/daily/day/79"
+   },
+   "progressKey": "day:d079",
+   "topics": [
+    "pandas-groupby"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d080",
+   "kind": "concept",
+   "title": "groupby 2: agg and transform",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 80 (Common core). Covers multiple aggregations, transform, filter, group-wise ranking.",
+   "keywords": [
+    "multiple aggregations",
+    "transform",
+    "filter",
+    "group-wise ranking"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d079"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d080",
+    "href": "/daily/day/80"
+   },
+   "progressKey": "day:d080",
+   "topics": [
+    "pandas-groupby",
+    "pandas-aggregation"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d070",
+   "kind": "concept",
+   "title": "Inspecting data",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 70 (Common core). Covers head, info, describe, value_counts, shape, spotting problems.",
+   "keywords": [
+    "head, info, describe",
+    "value_counts",
+    "shape",
+    "spotting problems"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d069"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d070",
+    "href": "/daily/day/70"
+   },
+   "progressKey": "day:d070",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d084",
+   "kind": "concept",
+   "title": "Memory, categoricals and chunked reading",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 84 (Common core). Covers dtypes and memory, categoricals, chunksize, efficient pipelines.",
+   "keywords": [
+    "dtypes and memory",
+    "categoricals",
+    "chunksize",
+    "efficient pipelines"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d083"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d084",
+    "href": "/daily/day/84"
+   },
+   "progressKey": "day:d084",
+   "topics": [
+    "pandas-performance-optimization"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d081",
+   "kind": "concept",
+   "title": "merge and join types",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 81 (Common core). Covers merge keys, inner, left, right, outer, validate, indicator.",
+   "keywords": [
+    "merge keys",
+    "inner, left, right, outer",
+    "validate",
+    "indicator"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d080"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d081",
+    "href": "/daily/day/81"
+   },
+   "progressKey": "day:d081",
+   "topics": [
+    "pandas-merge-and-join"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d074",
+   "kind": "concept",
+   "title": "Missing values",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 74 (Common core). Covers isna, dropna, fillna, interpolation, missing-value strategy.",
+   "keywords": [
+    "isna",
+    "dropna",
+    "fillna",
+    "interpolation",
+    "missing-value strategy"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d073"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d074",
+    "href": "/daily/day/74"
+   },
+   "progressKey": "day:d074",
+   "topics": [
+    "pandas-missing-values"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d069",
+   "kind": "concept",
+   "title": "Reading and writing CSV, Excel and JSON",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 69 (Common core). Covers read_csv options, to_csv, Excel and JSON, dtype and parse_dates.",
+   "keywords": [
+    "read_csv options",
+    "to_csv",
+    "excel and json",
+    "dtype and parse_dates"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d068"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d069",
+    "href": "/daily/day/69"
+   },
+   "progressKey": "day:d069",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d083",
+   "kind": "concept",
+   "title": "Rolling, expanding and shift",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 83 (Common core). Covers rolling windows, expanding, shift and diff, percent change.",
+   "keywords": [
+    "rolling windows",
+    "expanding",
+    "shift and diff",
+    "percent change"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d082"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d083",
+    "href": "/daily/day/83"
+   },
+   "progressKey": "day:d083",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d071",
+   "kind": "concept",
+   "title": "Selecting with loc and iloc",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 71 (Common core). Covers label and position selection, selecting rows and columns, setting values.",
+   "keywords": [
+    "label and position selection",
+    "selecting rows and columns",
+    "setting values"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d070"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d071",
+    "href": "/daily/day/71"
+   },
+   "progressKey": "day:d071",
+   "topics": [
+    "pandas-indexing-and-selection"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d068",
+   "kind": "concept",
+   "title": "Series and DataFrame",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 68 (Common core). Covers constructing, index, columns, basic attributes.",
+   "keywords": [
+    "constructing",
+    "index",
+    "columns",
+    "basic attributes"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d068",
+    "href": "/daily/day/68"
+   },
+   "progressKey": "day:d068",
+   "topics": [
+    "pandas-series-and-dataframes"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d073",
+   "kind": "concept",
+   "title": "Sorting, new columns and assign",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 73 (Common core). Covers sort_values, derived columns, assign, rename, drop.",
+   "keywords": [
+    "sort_values",
+    "derived columns",
+    "assign",
+    "rename",
+    "drop"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d072"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d073",
+    "href": "/daily/day/73"
+   },
+   "progressKey": "day:d073",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d076",
+   "kind": "concept",
+   "title": "String methods",
+   "subject": "pandas-numpy",
+   "category": "Daily: Pandas",
+   "summary": "Day 76 (Common core). Covers .str accessor, split and extract, replace, cleaning text columns.",
+   "keywords": [
+    ".str accessor",
+    "split and extract",
+    "replace",
+    "cleaning text columns"
+   ],
+   "tags": [
+    "daily lesson",
+    "pandas"
+   ],
+   "prerequisites": [
+    "day:d075"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d076",
+    "href": "/daily/day/76"
+   },
+   "progressKey": "day:d076",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-numpy",
+   "kind": "concept",
+   "title": "NumPy",
+   "subject": "pandas-numpy",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "NumPy arrays for data engineers - dtypes, vectorised maths, broadcasting, boolean masks, NaN handling and why pandas columns are fast.",
+   "keywords": [
+    "python numpy"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-collections",
+    "note:python-loops"
+   ],
+   "related": [
+    "note:python-pandas",
+    "note:python-etl-pipelines"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-numpy",
+    "href": "/notes/python-numpy"
+   },
+   "progressKey": "note:python-numpy",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-pandas",
+   "kind": "concept",
+   "title": "Pandas",
+   "subject": "pandas-numpy",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Pandas for data engineers - DataFrames, read_csv dtypes, filtering, groupby, merge, null handling, dedup and the SQL equivalents of each operation.",
+   "keywords": [
+    "python pandas"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-collections",
+    "note:python-csv-json"
+   ],
+   "related": [
+    "note:python-numpy",
+    "note:python-database-connectivity",
+    "note:python-etl-pipelines",
+    "note:left-join",
+    "note:group-by"
+   ],
+   "estMinutes": 14,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-pandas",
+    "href": "/notes/python-pandas"
+   },
+   "progressKey": "note:python-pandas",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "tool:data",
+   "kind": "visual",
+   "title": "Pandas and NumPy Visual Studio",
+   "subject": "pandas-numpy",
+   "category": "Interactive tools",
+   "summary": "Watch DataFrames and arrays change step by step, with before and after tables, changed cells, shapes, dtypes and missing values.",
+   "keywords": [
+    "dataframe",
+    "array",
+    "groupby",
+    "merge",
+    "broadcasting"
+   ],
+   "topics": [
+    "pandas-series-and-dataframes",
+    "pandas-missing-values",
+    "numpy-arrays"
+   ],
+   "tags": [
+    "interactive",
+    "simulation"
+   ],
+   "source": {
+    "type": "visual-tool",
+    "ref": "data",
+    "href": "/visual/data"
+   },
+   "prerequisites": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:subject:numpy",
+   "kind": "visual",
+   "title": "NumPy: subject map",
+   "subject": "pandas-numpy",
+   "category": "Subject maps",
+   "summary": "4 NumPy exercises with visual notes, their concepts and the order to learn them.",
+   "keywords": [],
+   "tags": [
+    "numpy",
+    "numpy vectorisation",
+    "cumsum",
+    "group-by without pandas",
+    "nan handling",
+    "nanmax",
+    "nanmin",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "subject:numpy",
+    "href": "/visual-notes/subject/numpy"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:subject:pandas",
+   "kind": "visual",
+   "title": "Pandas: subject map",
+   "subject": "pandas-numpy",
+   "category": "Subject maps",
+   "summary": "12 Pandas exercises with visual notes, their concepts and the order to learn them.",
+   "keywords": [],
+   "tags": [
+    "pandas",
+    "to_datetime",
+    "drop_duplicates",
+    "pandas merge",
+    "to_numeric",
+    "anti-join",
+    "category",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "subject:pandas",
+    "href": "/visual-notes/subject/pandas"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:numpy-minmax-scale",
+   "kind": "problem",
+   "title": "Min-Max Scaling with NumPy",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-numpy",
+   "difficulty": "Beginner",
+   "summary": "Scale an array to the range 0 to 1 with vectorised NumPy, ignoring NaN and handling a constant array.",
+   "keywords": [],
+   "tags": [
+    "numpy vectorisation",
+    "nanmin",
+    "nanmax",
+    "np.where",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:numpy-minmax-scale",
+    "href": "/visual-notes/python/numpy-minmax-scale"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:numpy-group-sum-bincount",
+   "kind": "problem",
+   "title": "Group Totals with bincount",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-numpy",
+   "difficulty": "Intermediate",
+   "summary": "Sum values per integer group id with np.bincount, keeping empty groups and rejecting out-of-range ids.",
+   "keywords": [],
+   "tags": [
+    "np.bincount",
+    "weights",
+    "group-by without pandas",
+    "validation",
+    "advanced",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:numpy-group-sum-bincount",
+    "href": "/visual-notes/python/numpy-group-sum-bincount"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:numpy-moving-sum",
+   "kind": "problem",
+   "title": "Moving Sum with cumsum",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-numpy",
+   "difficulty": "Intermediate",
+   "summary": "Compute the sum of every window of k values in O(n) with a cumulative sum instead of a loop per window.",
+   "keywords": [],
+   "tags": [
+    "cumsum",
+    "sliding windows",
+    "prefix sums",
+    "vectorisation",
+    "advanced",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:numpy-moving-sum",
+    "href": "/visual-notes/python/numpy-moving-sum"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:numpy-vectorised-zscore",
+   "kind": "problem",
+   "title": "Vectorised Outlier Detection with NumPy",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-numpy",
+   "difficulty": "Advanced",
+   "summary": "Compute z-scores and flag outliers without Python loops, handling NaN and zero variance.",
+   "keywords": [],
+   "tags": [
+    "numpy vectorisation",
+    "z-scores",
+    "nan handling",
+    "advanced",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:numpy-vectorised-zscore",
+    "href": "/visual-notes/python/numpy-vectorised-zscore"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-fix-dtypes",
+   "kind": "problem",
+   "title": "Fix DataFrame Dtypes",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Beginner",
+   "summary": "Turn a DataFrame of text columns into proper integer, datetime, nullable integer and category columns.",
+   "keywords": [],
+   "tags": [
+    "pandas dtypes",
+    "to_numeric",
+    "to_datetime",
+    "category",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-fix-dtypes",
+    "href": "/visual-notes/python/pandas-fix-dtypes"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-null-report",
+   "kind": "problem",
+   "title": "Null Report by Column",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Beginner",
+   "summary": "Report how many values are missing in each column and what percentage of the rows that is.",
+   "keywords": [],
+   "tags": [
+    "isna",
+    "sum",
+    "percentages",
+    "empty frames",
+    "processing",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-null-report",
+    "href": "/visual-notes/python/pandas-null-report"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-clean-dataframe",
+   "kind": "problem",
+   "title": "Clean a DataFrame with pandas",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Fix types, fill nulls and drop duplicate rows in a raw pandas DataFrame.",
+   "keywords": [],
+   "tags": [
+    "pandas cleaning",
+    "to_numeric",
+    "to_datetime",
+    "deduplication",
+    "advanced",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-clean-dataframe",
+    "href": "/visual-notes/python/pandas-clean-dataframe"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-daily-resample",
+   "kind": "problem",
+   "title": "Daily Revenue with Empty Days",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Resample timestamped sales to one total per calendar day, filling days with no sales with zero.",
+   "keywords": [],
+   "tags": [
+    "resample",
+    "datetimeindex",
+    "time series",
+    "gaps",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-daily-resample",
+    "href": "/visual-notes/python/pandas-daily-resample"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-dedupe-latest",
+   "kind": "problem",
+   "title": "Latest Record per Key",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Keep the most recently updated row for each id, with a deterministic tie-break and a sorted result.",
+   "keywords": [],
+   "tags": [
+    "sort_values",
+    "drop_duplicates",
+    "to_datetime",
+    "tie-breaking",
+    "etl",
+    "deduplication",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-dedupe-latest",
+    "href": "/visual-notes/python/pandas-dedupe-latest"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-merge-validate",
+   "kind": "problem",
+   "title": "Merge with Key Validation",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Left-join orders to customers and refuse a customer table whose duplicate keys would multiply the order rows.",
+   "keywords": [],
+   "tags": [
+    "pandas merge",
+    "validate",
+    "key uniqueness",
+    "fillna",
+    "etl",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-merge-validate",
+    "href": "/visual-notes/python/pandas-merge-validate"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-monthly-pivot",
+   "kind": "problem",
+   "title": "Monthly Revenue Pivot",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Pivot daily revenue into one row per category and one column per month, with zeros for empty cells.",
+   "keywords": [],
+   "tags": [
+    "pivot_table",
+    "strftime",
+    "fill_value",
+    "reset_index",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-monthly-pivot",
+    "href": "/visual-notes/python/pandas-monthly-pivot"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-groupby-agg",
+   "kind": "problem",
+   "title": "Revenue Summary with pandas groupby",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Aggregate order lines per category with named aggregations and a share-of-total column.",
+   "keywords": [],
+   "tags": [
+    "pandas groupby",
+    "named aggregation",
+    "shares",
+    "advanced",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-groupby-agg",
+    "href": "/visual-notes/python/pandas-groupby-agg"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-rolling-store-average",
+   "kind": "problem",
+   "title": "Rolling Average per Store",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Add a per-store rolling mean over the last N days of sales without mixing rows from different stores.",
+   "keywords": [],
+   "tags": [
+    "groupby",
+    "rolling window",
+    "min_periods",
+    "sorting",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-rolling-store-average",
+    "href": "/visual-notes/python/pandas-rolling-store-average"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-group-share-transform",
+   "kind": "problem",
+   "title": "Share of Department Payroll",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Intermediate",
+   "summary": "Add per-department totals, shares and ranks to every row with groupby transform and rank.",
+   "keywords": [],
+   "tags": [
+    "groupby transform",
+    "rank",
+    "window-style columns",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-group-share-transform",
+    "href": "/visual-notes/python/pandas-group-share-transform"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-idempotent-upsert",
+   "kind": "problem",
+   "title": "Idempotent Upsert of a Batch",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Advanced",
+   "summary": "Merge an incoming batch into an existing table by key so that loading the same batch twice changes nothing.",
+   "keywords": [],
+   "tags": [
+    "upsert",
+    "idempotency",
+    "concat",
+    "drop_duplicates",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-idempotent-upsert",
+    "href": "/visual-notes/python/pandas-idempotent-upsert"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pandas-merge-anti-join",
+   "kind": "problem",
+   "title": "pandas Merge and Anti-Join",
+   "subject": "pandas-numpy",
+   "category": "Python problems: python-pandas",
+   "difficulty": "Advanced",
+   "summary": "Enrich orders with customer data and find orphan orders with a pandas anti-join.",
+   "keywords": [],
+   "tags": [
+    "pandas merge",
+    "left join",
+    "anti-join",
+    "indicator",
+    "etl",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pandas-merge-anti-join",
+    "href": "/visual-notes/python/pandas-merge-anti-join"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  }
+ ],
+ "topics": [
+  {
+   "id": "pandas-series-and-dataframes",
+   "title": "Series and DataFrames",
+   "order": 1,
+   "klib": [],
+   "existing": [
+    "day:d068"
+   ]
+  },
+  {
+   "id": "pandas-indexing-and-selection",
+   "title": "Indexing and selection",
+   "order": 2,
+   "klib": [],
+   "existing": [
+    "day:d071"
+   ]
+  },
+  {
+   "id": "pandas-filtering",
+   "title": "Filtering",
+   "order": 3,
+   "klib": [],
+   "existing": [
+    "day:d072"
+   ]
+  },
+  {
+   "id": "pandas-missing-values",
+   "title": "Missing values",
+   "order": 4,
+   "klib": [],
+   "existing": [
+    "day:d074"
+   ]
+  },
+  {
+   "id": "pandas-groupby",
+   "title": "GroupBy",
+   "order": 5,
+   "klib": [
+    "klib:pandas-groupby"
+   ],
+   "existing": [
+    "day:d079",
+    "day:d080"
+   ]
+  },
+  {
+   "id": "pandas-merge-and-join",
+   "title": "Merge and join",
+   "order": 6,
+   "klib": [
+    "klib:pandas-merge"
+   ],
+   "existing": [
+    "day:d081"
+   ]
+  },
+  {
+   "id": "pandas-reshaping",
+   "title": "Reshaping",
+   "order": 7,
+   "klib": [],
+   "existing": [
+    "day:d082"
+   ]
+  },
+  {
+   "id": "pandas-aggregation",
+   "title": "Aggregation",
+   "order": 8,
+   "klib": [
+    "klib:pandas-groupby"
+   ],
+   "existing": [
+    "day:d066",
+    "day:d080"
+   ]
+  },
+  {
+   "id": "pandas-vectorization",
+   "title": "Vectorization",
+   "order": 9,
+   "klib": [
+    "klib:numpy-broadcasting"
+   ],
+   "existing": [
+    "day:d065",
+    "day:d078"
+   ]
+  },
+  {
+   "id": "numpy-arrays",
+   "title": "NumPy arrays",
+   "order": 10,
+   "klib": [],
+   "existing": [
+    "day:d063"
+   ]
+  },
+  {
+   "id": "numpy-broadcasting",
+   "title": "Broadcasting",
+   "order": 11,
+   "klib": [
+    "klib:numpy-broadcasting"
+   ],
+   "existing": [
+    "day:d065"
+   ]
+  },
+  {
+   "id": "numpy-indexing-and-slicing",
+   "title": "NumPy indexing and slicing",
+   "order": 12,
+   "klib": [],
+   "existing": [
+    "day:d064"
+   ]
+  },
+  {
+   "id": "numpy-mathematical-operations",
+   "title": "Mathematical operations",
+   "order": 13,
+   "klib": [
+    "klib:numpy-broadcasting"
+   ],
+   "existing": [
+    "day:d066",
+    "day:d065"
+   ]
+  },
+  {
+   "id": "pandas-performance-optimization",
+   "title": "Performance optimization",
+   "order": 14,
+   "klib": [],
+   "existing": [
+    "day:d078",
+    "day:d084"
+   ]
+  }
+ ]
+}

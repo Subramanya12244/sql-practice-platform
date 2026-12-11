@@ -1,0 +1,850 @@
+{
+ "version": 1,
+ "subject": "devtools",
+ "entries": [
+  {
+   "id": "klib:dev-backend-architecture",
+   "kind": "concept",
+   "title": "Backend architecture: layers, stateless services, caches and queues",
+   "subject": "devtools",
+   "category": "Backend architecture",
+   "difficulty": "Intermediate",
+   "summary": "A typical backend splits code into layers, keeps its web instances stateless behind a load balancer, stores sessions and data in shared services, and moves slow work to queues and background workers.",
+   "keywords": [
+    "backend architecture",
+    "layered architecture",
+    "stateless",
+    "session",
+    "cache-aside",
+    "message queue",
+    "background worker",
+    "load balancer",
+    "horizontal scaling",
+    "idempotency"
+   ],
+   "tags": [
+    "architecture",
+    "backend",
+    "scaling",
+    "concept note"
+   ],
+   "topics": [
+    "dev-backend-architecture"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:dev-fastapi",
+    "klib:dev-docker",
+    "klib:dev-cloud-fundamentals",
+    "note:etl-architecture",
+    "note:cloud-compute",
+    "day:e101"
+   ],
+   "estMinutes": 20,
+   "source": {
+    "type": "klib",
+    "ref": "dev-backend-architecture",
+    "href": "/knowledge-library/devtools/dev-backend-architecture"
+   },
+   "progressKey": "klib:dev-backend-architecture",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-cloud-fundamentals",
+   "kind": "concept",
+   "title": "Cloud fundamentals: IaaS, PaaS, SaaS, regions and shared responsibility",
+   "subject": "devtools",
+   "category": "Cloud",
+   "difficulty": "Beginner",
+   "summary": "Cloud computing rents compute, storage and managed services on demand; the service model (IaaS, PaaS, SaaS) decides how much the provider runs for you, regions and zones decide where it runs, and the shared responsibility model decides who secures what.",
+   "keywords": [
+    "cloud computing",
+    "iaas",
+    "paas",
+    "saas",
+    "serverless",
+    "region",
+    "availability zone",
+    "shared responsibility",
+    "managed service",
+    "elasticity",
+    "high availability",
+    "vendor lock-in"
+   ],
+   "tags": [
+    "cloud",
+    "infrastructure",
+    "devops",
+    "concept note"
+   ],
+   "topics": [
+    "dev-cloud-computing-fundamentals"
+   ],
+   "prerequisites": [],
+   "related": [
+    "note:cloud-aws-overview",
+    "note:cloud-gcp-overview",
+    "note:cloud-azure-overview",
+    "note:cloud-security",
+    "note:cloud-iam",
+    "map:cloud-track",
+    "klib:dev-deployment",
+    "note:cloud-compute",
+    "note:cloud-networking"
+   ],
+   "estMinutes": 16,
+   "source": {
+    "type": "klib",
+    "ref": "dev-cloud-fundamentals",
+    "href": "/knowledge-library/devtools/dev-cloud-fundamentals"
+   },
+   "progressKey": "klib:dev-cloud-fundamentals",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-docker",
+   "kind": "concept",
+   "title": "Docker: images, Dockerfiles, layers and containers",
+   "subject": "devtools",
+   "category": "Containers",
+   "difficulty": "Beginner",
+   "summary": "Docker packages an application and everything it needs into an image built from a Dockerfile, then runs that image as isolated containers with their own ports, volumes and environment.",
+   "keywords": [
+    "docker",
+    "dockerfile",
+    "image",
+    "container",
+    "layer",
+    "build cache",
+    "volume",
+    "port mapping",
+    "docker compose",
+    "registry"
+   ],
+   "tags": [
+    "docker",
+    "containers",
+    "devops",
+    "concept note"
+   ],
+   "topics": [
+    "dev-docker"
+   ],
+   "prerequisites": [
+    "day:d029"
+   ],
+   "related": [
+    "day:e155",
+    "note:cloud-compute",
+    "note:airflow-architecture",
+    "klib:dev-deployment",
+    "klib:dev-postgresql-server"
+   ],
+   "estMinutes": 18,
+   "source": {
+    "type": "klib",
+    "ref": "dev-docker",
+    "href": "/knowledge-library/devtools/dev-docker"
+   },
+   "progressKey": "klib:dev-docker",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-postgresql-server",
+   "kind": "concept",
+   "title": "PostgreSQL as a server: psql, roles, schemas, VACUUM and backups",
+   "subject": "devtools",
+   "category": "Databases",
+   "difficulty": "Intermediate",
+   "summary": "Running PostgreSQL means more than writing SQL: connecting with psql and connection strings, organizing a cluster into databases and schemas, granting least privilege through roles, letting autovacuum clean up row versions, and taking backups with pg_dump.",
+   "keywords": [
+    "postgresql server",
+    "psql",
+    "connection string",
+    "role",
+    "grant",
+    "database vs schema",
+    "search_path",
+    "postgresql.conf",
+    "pg_hba.conf",
+    "vacuum",
+    "autovacuum",
+    "mvcc",
+    "pg_dump",
+    "pg_restore",
+    "connection pooling"
+   ],
+   "tags": [
+    "postgresql",
+    "database-admin",
+    "devops",
+    "concept note"
+   ],
+   "topics": [
+    "dev-postgresql",
+    "dev-database-connections"
+   ],
+   "prerequisites": [
+    "note:intro-to-sql",
+    "day:d031"
+   ],
+   "related": [
+    "map:postgresql-fundamentals",
+    "note:python-database-connectivity",
+    "note:transactions",
+    "note:indexes",
+    "klib:dev-docker",
+    "day:e091",
+    "day:e155"
+   ],
+   "estMinutes": 25,
+   "source": {
+    "type": "klib",
+    "ref": "dev-postgresql-server",
+    "href": "/knowledge-library/devtools/dev-postgresql-server"
+   },
+   "progressKey": "klib:dev-postgresql-server",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-ci-cd",
+   "kind": "concept",
+   "title": "CI/CD pipelines with GitHub Actions",
+   "subject": "devtools",
+   "category": "Deployment",
+   "difficulty": "Intermediate",
+   "summary": "Continuous integration builds and tests every change automatically; continuous delivery and deployment carry the tested artifact toward production. A GitHub Actions workflow expresses this as YAML: triggers, jobs, steps, and the needs between jobs.",
+   "keywords": [
+    "ci/cd",
+    "continuous integration",
+    "continuous delivery",
+    "continuous deployment",
+    "pipeline",
+    "github actions",
+    "workflow",
+    "job",
+    "step",
+    "runner",
+    "needs",
+    "secrets",
+    "branch protection",
+    "artifact"
+   ],
+   "tags": [
+    "ci-cd",
+    "github-actions",
+    "devops",
+    "testing",
+    "concept note"
+   ],
+   "topics": [
+    "dev-git-and-github",
+    "dev-deployment-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d030",
+    "klib:dev-deployment"
+   ],
+   "related": [
+    "klib:dev-testing-strategy",
+    "klib:dev-docker",
+    "day:e140",
+    "note:dbt-deployment",
+    "tool:git",
+    "day:d030"
+   ],
+   "estMinutes": 20,
+   "source": {
+    "type": "klib",
+    "ref": "dev-ci-cd",
+    "href": "/knowledge-library/devtools/dev-ci-cd"
+   },
+   "progressKey": "klib:dev-ci-cd",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-deployment",
+   "kind": "concept",
+   "title": "Deployment: environments, configuration, release strategies and rollbacks",
+   "subject": "devtools",
+   "category": "Deployment",
+   "difficulty": "Intermediate",
+   "summary": "Deploying safely means building one artifact, promoting it through environments that differ only in configuration from environment variables, releasing it gradually (rolling, blue/green or canary), being able to roll back quickly, and changing the database schema in backward-compatible steps.",
+   "keywords": [
+    "deployment",
+    "environments",
+    "staging",
+    "production",
+    "environment variables",
+    "configuration",
+    "secrets",
+    "rolling deployment",
+    "blue green",
+    "canary",
+    "rollback",
+    "database migration",
+    "expand and contract",
+    "health check"
+   ],
+   "tags": [
+    "deployment",
+    "devops",
+    "release",
+    "concept note"
+   ],
+   "topics": [
+    "dev-environment-variables",
+    "dev-deployment-fundamentals"
+   ],
+   "prerequisites": [
+    "klib:dev-docker"
+   ],
+   "related": [
+    "klib:dev-ci-cd",
+    "klib:dev-cloud-fundamentals",
+    "klib:dev-backend-architecture",
+    "note:dbt-deployment",
+    "day:e122",
+    "day:e156"
+   ],
+   "estMinutes": 22,
+   "source": {
+    "type": "klib",
+    "ref": "dev-deployment",
+    "href": "/knowledge-library/devtools/dev-deployment"
+   },
+   "progressKey": "klib:dev-deployment",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-testing-strategy",
+   "kind": "concept",
+   "title": "Testing strategy: unit, integration, API and end-to-end tests",
+   "subject": "devtools",
+   "category": "Testing",
+   "difficulty": "Intermediate",
+   "summary": "A testing strategy decides what to test at which level: many fast unit tests for logic, fewer integration tests against real databases, API tests over HTTP, and a handful of end-to-end tests, with fixtures and throwaway test databases keeping every test independent.",
+   "keywords": [
+    "testing strategy",
+    "unit test",
+    "integration test",
+    "api test",
+    "end-to-end test",
+    "test pyramid",
+    "fixture",
+    "test database",
+    "mock",
+    "test double",
+    "pytest",
+    "unittest",
+    "flaky test"
+   ],
+   "tags": [
+    "testing",
+    "pytest",
+    "quality",
+    "concept note"
+   ],
+   "topics": [
+    "dev-testing"
+   ],
+   "prerequisites": [
+    "day:d061"
+   ],
+   "related": [
+    "day:d062",
+    "day:e138",
+    "klib:dev-ci-cd",
+    "klib:dev-fastapi",
+    "klib:dev-backend-architecture",
+    "klib:api-http-fundamentals",
+    "day:d061"
+   ],
+   "estMinutes": 20,
+   "source": {
+    "type": "klib",
+    "ref": "dev-testing-strategy",
+    "href": "/knowledge-library/devtools/dev-testing-strategy"
+   },
+   "progressKey": "klib:dev-testing-strategy",
+   "status": "published"
+  },
+  {
+   "id": "klib:dev-fastapi",
+   "kind": "concept",
+   "title": "FastAPI fundamentals: routes, parameters, validation and docs",
+   "subject": "devtools",
+   "category": "Web frameworks",
+   "difficulty": "Intermediate",
+   "summary": "FastAPI turns type-hinted Python functions into HTTP endpoints: path and query parameters and request bodies are parsed and validated with pydantic, and the same types generate interactive OpenAPI documentation.",
+   "keywords": [
+    "fastapi",
+    "path parameter",
+    "query parameter",
+    "request body",
+    "pydantic",
+    "validation",
+    "422",
+    "openapi",
+    "swagger ui",
+    "depends",
+    "dependency injection",
+    "uvicorn",
+    "asgi"
+   ],
+   "tags": [
+    "fastapi",
+    "python",
+    "api",
+    "backend",
+    "concept note"
+   ],
+   "topics": [
+    "dev-fastapi-fundamentals"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals",
+    "note:python-functions"
+   ],
+   "related": [
+    "klib:api-status-codes",
+    "klib:api-rest-architecture",
+    "klib:dev-backend-architecture",
+    "klib:dev-testing-strategy",
+    "note:python-api-integration",
+    "klib:api-http-fundamentals",
+    "day:e101"
+   ],
+   "estMinutes": 22,
+   "source": {
+    "type": "klib",
+    "ref": "dev-fastapi",
+    "href": "/knowledge-library/devtools/dev-fastapi"
+   },
+   "progressKey": "klib:dev-fastapi",
+   "status": "published"
+  },
+  {
+   "id": "day:d030",
+   "kind": "concept",
+   "title": "Git and GitHub",
+   "subject": "devtools",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 30 (Common core). Covers commits, branches, merging, remotes, pull requests, .gitignore.",
+   "keywords": [
+    "commits",
+    "branches",
+    "merging",
+    "remotes",
+    "pull requests",
+    ".gitignore"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d029"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d030",
+    "href": "/daily/day/30"
+   },
+   "progressKey": "day:d030",
+   "topics": [
+    "dev-git-and-github"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d029",
+   "kind": "concept",
+   "title": "Linux command line",
+   "subject": "devtools",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 29 (Common core). Covers navigation, files and permissions, pipes and redirection, grep, sort, cut, shell basics.",
+   "keywords": [
+    "navigation",
+    "files and permissions",
+    "pipes and redirection",
+    "grep, sort, cut",
+    "shell basics"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d028"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d029",
+    "href": "/daily/day/29"
+   },
+   "progressKey": "day:d029",
+   "topics": [
+    "dev-linux-fundamentals",
+    "dev-shell-commands"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e156",
+   "kind": "concept",
+   "title": "Configuration and packaging pipelines",
+   "subject": "devtools",
+   "category": "Daily: Linux, containers and practical tools",
+   "summary": "Day 156 (Engineer path). Covers project layout, entry points, dependencies, environments.",
+   "keywords": [
+    "project layout",
+    "entry points",
+    "dependencies",
+    "environments"
+   ],
+   "tags": [
+    "daily lesson",
+    "linux-tools"
+   ],
+   "prerequisites": [
+    "day:e155"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e156",
+    "href": "/daily/engineer/day/156"
+   },
+   "progressKey": "day:e156",
+   "topics": [
+    "python-package-management"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e155",
+   "kind": "concept",
+   "title": "Docker basics: PostgreSQL in a container",
+   "subject": "devtools",
+   "category": "Daily: Linux, containers and practical tools",
+   "summary": "Day 155 (Engineer path). Covers images and containers, volumes, ports, Docker Compose.",
+   "keywords": [
+    "images and containers",
+    "volumes",
+    "ports",
+    "docker compose"
+   ],
+   "tags": [
+    "daily lesson",
+    "linux-tools"
+   ],
+   "prerequisites": [
+    "day:e154"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e155",
+    "href": "/daily/engineer/day/155"
+   },
+   "progressKey": "day:e155",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e153",
+   "kind": "concept",
+   "title": "Linux for engineers: shell scripting and cron",
+   "subject": "devtools",
+   "category": "Daily: Linux, containers and practical tools",
+   "summary": "Day 153 (Engineer path). Covers shell scripts, exit codes, cron schedules, logs.",
+   "keywords": [
+    "shell scripts",
+    "exit codes",
+    "cron schedules",
+    "logs"
+   ],
+   "tags": [
+    "daily lesson",
+    "linux-tools"
+   ],
+   "prerequisites": [
+    "day:d030"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e153",
+    "href": "/daily/engineer/day/153"
+   },
+   "progressKey": "day:e153",
+   "topics": [
+    "dev-shell-commands"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e154",
+   "kind": "concept",
+   "title": "Linux processes, files and permissions",
+   "subject": "devtools",
+   "category": "Daily: Linux, containers and practical tools",
+   "summary": "Day 154 (Engineer path). Covers processes, signals, permissions, disk usage.",
+   "keywords": [
+    "processes",
+    "signals",
+    "permissions",
+    "disk usage"
+   ],
+   "tags": [
+    "daily lesson",
+    "linux-tools"
+   ],
+   "prerequisites": [
+    "day:e153"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e154",
+    "href": "/daily/engineer/day/154"
+   },
+   "progressKey": "day:e154",
+   "topics": [
+    "dev-linux-fundamentals"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-database-connectivity",
+   "kind": "concept",
+   "title": "Database connectivity",
+   "subject": "devtools",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Connect Python to databases with DB-API - sqlite3 and psycopg connections, parameterised queries, transactions, executemany, and pandas read_sql.",
+   "keywords": [
+    "python database connectivity"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-exceptions",
+    "note:python-pandas",
+    "note:select"
+   ],
+   "related": [
+    "note:python-etl-pipelines",
+    "note:etl-loading",
+    "note:etl-idempotency",
+    "note:python-api-integration"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-database-connectivity",
+    "href": "/notes/python-database-connectivity"
+   },
+   "progressKey": "note:python-database-connectivity",
+   "topics": [
+    "dev-database-connections"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "tool:git",
+   "kind": "visual",
+   "title": "Git Lab",
+   "subject": "devtools",
+   "category": "Interactive tools",
+   "summary": "See commits, branches, merges and rebases as a graph, the staging area and working tree, and resolve a conflict.",
+   "keywords": [
+    "git",
+    "branch",
+    "merge",
+    "rebase",
+    "commit"
+   ],
+   "topics": [
+    "dev-git-and-github"
+   ],
+   "tags": [
+    "interactive",
+    "simulation"
+   ],
+   "source": {
+    "type": "visual-tool",
+    "ref": "git",
+    "href": "/visual/git"
+   },
+   "prerequisites": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "tool:linux",
+   "kind": "visual",
+   "title": "Linux Terminal Lab",
+   "subject": "devtools",
+   "category": "Interactive tools",
+   "summary": "A simulated terminal over safe sample files: navigate, move files, use pipes and redirection, change permissions, inspect processes.",
+   "keywords": [
+    "shell",
+    "terminal",
+    "pipes",
+    "permissions",
+    "bash"
+   ],
+   "topics": [
+    "dev-linux-fundamentals",
+    "dev-shell-commands"
+   ],
+   "tags": [
+    "interactive",
+    "simulation"
+   ],
+   "source": {
+    "type": "visual-tool",
+    "ref": "linux",
+    "href": "/visual/linux"
+   },
+   "prerequisites": [],
+   "related": [],
+   "status": "published"
+  }
+ ],
+ "topics": [
+  {
+   "id": "dev-git-and-github",
+   "title": "Git and GitHub",
+   "order": 1,
+   "klib": [
+    "klib:dev-ci-cd"
+   ],
+   "existing": [
+    "day:e140",
+    "day:d030"
+   ]
+  },
+  {
+   "id": "dev-linux-fundamentals",
+   "title": "Linux fundamentals",
+   "order": 2,
+   "klib": [],
+   "existing": [
+    "day:d029",
+    "day:e154"
+   ]
+  },
+  {
+   "id": "dev-shell-commands",
+   "title": "Shell commands",
+   "order": 3,
+   "klib": [],
+   "existing": [
+    "day:d029",
+    "day:e153"
+   ]
+  },
+  {
+   "id": "dev-docker",
+   "title": "Docker",
+   "order": 4,
+   "klib": [
+    "klib:dev-docker"
+   ],
+   "existing": []
+  },
+  {
+   "id": "dev-postgresql",
+   "title": "PostgreSQL",
+   "order": 5,
+   "klib": [
+    "klib:dev-postgresql-server"
+   ],
+   "existing": []
+  },
+  {
+   "id": "dev-database-connections",
+   "title": "Database connections",
+   "order": 6,
+   "klib": [
+    "klib:dev-postgresql-server"
+   ],
+   "existing": [
+    "note:python-database-connectivity",
+    "day:e091"
+   ]
+  },
+  {
+   "id": "dev-environment-variables",
+   "title": "Environment variables",
+   "order": 7,
+   "klib": [
+    "klib:dev-deployment"
+   ],
+   "existing": [
+    "day:e122"
+   ]
+  },
+  {
+   "id": "dev-fastapi-fundamentals",
+   "title": "FastAPI fundamentals",
+   "order": 8,
+   "klib": [
+    "klib:dev-fastapi"
+   ],
+   "existing": []
+  },
+  {
+   "id": "dev-backend-architecture",
+   "title": "Backend architecture",
+   "order": 9,
+   "klib": [
+    "klib:dev-backend-architecture"
+   ],
+   "existing": []
+  },
+  {
+   "id": "dev-testing",
+   "title": "Testing",
+   "order": 10,
+   "klib": [
+    "klib:dev-testing-strategy"
+   ],
+   "existing": []
+  },
+  {
+   "id": "dev-deployment-fundamentals",
+   "title": "Deployment fundamentals",
+   "order": 11,
+   "klib": [
+    "klib:dev-ci-cd",
+    "klib:dev-deployment"
+   ],
+   "existing": []
+  },
+  {
+   "id": "dev-cloud-computing-fundamentals",
+   "title": "Cloud computing fundamentals",
+   "order": 12,
+   "klib": [
+    "klib:dev-cloud-fundamentals"
+   ],
+   "existing": []
+  }
+ ]
+}

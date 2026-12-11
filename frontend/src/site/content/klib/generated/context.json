@@ -1,0 +1,2386 @@
+{
+ "version": 1,
+ "concepts": [
+  {
+   "id": "klib:api-authentication",
+   "title": "API authentication: API keys, bearer tokens and OAuth",
+   "href": "/knowledge-library/apis/api-authentication",
+   "subject": "apis",
+   "category": "Authentication and security",
+   "summary": "An API proves who is calling with a credential sent on every request: an API key, a bearer token or a token obtained through OAuth 2.0, always in a header and never in the URL.",
+   "topics": [
+    "api-authentication",
+    "api-keys",
+    "api-bearer-tokens"
+   ],
+   "tags": [
+    "authentication",
+    "api-keys",
+    "bearer-tokens",
+    "security"
+   ],
+   "keywords": [
+    "api authentication",
+    "api key",
+    "bearer token",
+    "authorization header",
+    "www-authenticate",
+    "401",
+    "403",
+    "oauth",
+    "credentials",
+    "secrets"
+   ],
+   "covers": {
+    "tags": [
+     "authentication",
+     "api keys",
+     "bearer tokens"
+    ],
+    "notes": [
+     "python-api-integration",
+     "cloud-iam",
+     "cloud-security"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-client-server",
+   "title": "Client-server architecture: how programs talk over the web",
+   "href": "/knowledge-library/apis/api-client-server",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "summary": "In the client-server model a client starts every conversation by sending a request, and a server that listens on a known address answers it; web APIs, browsers and data pipelines all follow this pattern.",
+   "topics": [
+    "api-client-server-architecture"
+   ],
+   "tags": [
+    "client-server",
+    "architecture",
+    "http"
+   ],
+   "keywords": [
+    "client server",
+    "client-server model",
+    "server",
+    "client",
+    "request response",
+    "stateless server",
+    "load balancer",
+    "three-tier",
+    "web api"
+   ],
+   "covers": {
+    "tags": [
+     "clients and servers"
+    ],
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-filtering-sorting",
+   "title": "Filtering, sorting and field selection in REST APIs",
+   "href": "/knowledge-library/apis/api-filtering-sorting",
+   "subject": "apis",
+   "category": "Collections and queries",
+   "summary": "Collection endpoints take filter, sort and field-selection query parameters; a good server allow-lists every name, ends every sort with a unique tie-breaker and rejects what it does not understand with 400.",
+   "topics": [
+    "api-filtering-and-sorting",
+    "api-query-parameters"
+   ],
+   "tags": [
+    "filtering",
+    "sorting",
+    "query-parameters",
+    "collections"
+   ],
+   "keywords": [
+    "filtering",
+    "sorting",
+    "sort parameter",
+    "field selection",
+    "sparse fieldsets",
+    "query parameters",
+    "allow-list",
+    "tie-breaker",
+    "stable sort",
+    "order by injection"
+   ],
+   "covers": {
+    "tags": [
+     "query parameters",
+     "filtering",
+     "sorting",
+     "pagination"
+    ],
+    "notes": [
+     "python-api-integration",
+     "limit-offset"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-headers",
+   "title": "HTTP headers: content type, auth, negotiation and caching",
+   "href": "/knowledge-library/apis/api-headers",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "summary": "Header fields are the name-value metadata of an HTTP message: they say what the body is, who is asking, which formats are acceptable, and whether a cached copy is still valid.",
+   "topics": [
+    "api-headers"
+   ],
+   "tags": [
+    "http",
+    "headers",
+    "caching",
+    "content-negotiation"
+   ],
+   "keywords": [
+    "http headers",
+    "header fields",
+    "content-type",
+    "accept",
+    "authorization",
+    "etag",
+    "if-none-match",
+    "cache-control",
+    "304 not modified",
+    "content negotiation",
+    "user-agent",
+    "location"
+   ],
+   "covers": {
+    "tags": [
+     "headers"
+    ],
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-http-fundamentals",
+   "title": "HTTP fundamentals: messages, methods, versions and HTTPS",
+   "href": "/knowledge-library/apis/api-http-fundamentals",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "summary": "HTTP is a stateless request/response protocol: a client sends a method, a target and headers, the server answers with a status code, headers and an optional body, and HTTPS wraps the exchange in TLS.",
+   "topics": [
+    "api-http-fundamentals",
+    "api-http-methods"
+   ],
+   "tags": [
+    "http",
+    "http-methods",
+    "tls",
+    "protocols"
+   ],
+   "keywords": [
+    "http",
+    "https",
+    "http message",
+    "request line",
+    "status line",
+    "http methods",
+    "http/1.1",
+    "http/2",
+    "http/3",
+    "tls",
+    "quic",
+    "stateless"
+   ],
+   "covers": {
+    "tags": [
+     "http",
+     "http methods",
+     "headers"
+    ],
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-idempotency",
+   "title": "Idempotency in APIs: safe methods, Idempotency-Key and safe retries",
+   "href": "/knowledge-library/apis/api-idempotency",
+   "subject": "apis",
+   "category": "Reliability",
+   "summary": "An operation is idempotent when doing it twice has the same effect as doing it once; GET, PUT and DELETE are idempotent by definition, and an Idempotency-Key lets a client retry a POST without creating duplicates.",
+   "topics": [
+    "api-idempotency",
+    "api-retries-and-timeouts",
+    "api-http-methods"
+   ],
+   "tags": [
+    "idempotency",
+    "retries",
+    "reliability",
+    "http-methods"
+   ],
+   "keywords": [
+    "idempotency",
+    "idempotent",
+    "idempotency-key",
+    "safe methods",
+    "retry",
+    "duplicate requests",
+    "exactly once",
+    "at least once",
+    "post retry",
+    "deduplication",
+    "422",
+    "409"
+   ],
+   "covers": {
+    "tags": [
+     "idempotency",
+     "idempotent retries",
+     "retries"
+    ],
+    "notes": [
+     "etl-idempotency",
+     "etl-retries",
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-oauth2",
+   "title": "OAuth 2.0: authorization code with PKCE, client credentials, scopes and tokens",
+   "href": "/knowledge-library/apis/api-oauth2",
+   "subject": "apis",
+   "category": "Authentication and security",
+   "summary": "OAuth 2.0 lets a client get a short-lived, scoped access token from an authorization server instead of handling a user's password: authorization code with PKCE when acting for a user, client credentials for machine-to-machine jobs.",
+   "topics": [
+    "api-oauth-2",
+    "api-authentication",
+    "api-bearer-tokens"
+   ],
+   "tags": [
+    "oauth",
+    "authentication",
+    "authorization",
+    "tokens",
+    "security"
+   ],
+   "keywords": [
+    "oauth",
+    "oauth 2.0",
+    "oauth2",
+    "pkce",
+    "authorization code",
+    "client credentials",
+    "access token",
+    "refresh token",
+    "scope",
+    "token endpoint",
+    "authorization server",
+    "code verifier",
+    "code challenge"
+   ],
+   "covers": {
+    "tags": [
+     "oauth",
+     "oauth 2.0",
+     "access token",
+     "refresh token"
+    ],
+    "notes": [
+     "python-api-integration",
+     "cloud-iam",
+     "cloud-security"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-openapi",
+   "title": "OpenAPI and Swagger: describing an HTTP API",
+   "href": "/knowledge-library/apis/api-openapi",
+   "subject": "apis",
+   "category": "API design",
+   "summary": "An OpenAPI document is a machine-readable description of an HTTP API (paths, operations, parameters, bodies, responses, schemas, security) from which docs, client code, mocks and tests can be generated; Swagger is the older name of the 2.0 specification and a family of tools.",
+   "topics": [
+    "api-openapi-and-swagger",
+    "api-json"
+   ],
+   "tags": [
+    "openapi",
+    "swagger",
+    "api-design",
+    "json-schema",
+    "contracts"
+   ],
+   "keywords": [
+    "openapi",
+    "swagger",
+    "openapi 3.1",
+    "api specification",
+    "json schema",
+    "components",
+    "schemas",
+    "operationid",
+    "securityschemes",
+    "design-first",
+    "code-first",
+    "api contract"
+   ],
+   "covers": {
+    "tags": [
+     "openapi",
+     "schema",
+     "contracts",
+     "validation"
+    ],
+    "notes": [
+     "python-api-integration",
+     "etl-data-validation"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-pagination",
+   "title": "API pagination: offset, page and cursor (keyset)",
+   "href": "/knowledge-library/apis/api-pagination",
+   "subject": "apis",
+   "category": "API design patterns",
+   "summary": "Pagination splits a large collection into pages; offset and page numbers are simple but drift when data changes, while cursor (keyset) pagination resumes after the last item seen and stays stable.",
+   "topics": [
+    "api-pagination",
+    "api-query-parameters"
+   ],
+   "tags": [
+    "pagination",
+    "api-design",
+    "extraction"
+   ],
+   "keywords": [
+    "pagination",
+    "offset",
+    "limit",
+    "page number",
+    "cursor",
+    "keyset",
+    "next link",
+    "link header",
+    "has_more",
+    "stopping condition"
+   ],
+   "covers": {
+    "tags": [
+     "pagination",
+     "cursor pagination",
+     "page limit",
+     "dedup across pages"
+    ],
+    "notes": [
+     "python-api-integration",
+     "etl-extraction",
+     "limit-offset"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-request-bodies",
+   "title": "Request bodies and content types: JSON, forms and multipart",
+   "href": "/knowledge-library/apis/api-request-bodies",
+   "subject": "apis",
+   "category": "Requests and responses",
+   "summary": "A request body carries data to the server, and its Content-Type header says how to read it: JSON for structured API data, URL-encoded forms for flat fields, multipart for files.",
+   "topics": [
+    "api-request-bodies",
+    "api-json"
+   ],
+   "tags": [
+    "http",
+    "request-bodies",
+    "json",
+    "content-type"
+   ],
+   "keywords": [
+    "request body",
+    "content-type",
+    "content-length",
+    "json",
+    "application/json",
+    "x-www-form-urlencoded",
+    "multipart/form-data",
+    "file upload",
+    "415",
+    "media type",
+    "payload"
+   ],
+   "covers": {
+    "tags": [
+     "json",
+     "request body",
+     "content-type"
+    ],
+    "notes": [
+     "python-api-integration",
+     "python-csv-json",
+     "jsonb"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-request-response-lifecycle",
+   "title": "The request and response lifecycle: DNS to JSON",
+   "href": "/knowledge-library/apis/api-request-response-lifecycle",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "summary": "One API call passes through name resolution, a TCP (or QUIC) connection, a TLS handshake, the HTTP request, the server's routing, auth, handler and database, and finally the response the client parses.",
+   "topics": [
+    "api-request-and-response-lifecycle"
+   ],
+   "tags": [
+    "http",
+    "lifecycle",
+    "dns",
+    "tls",
+    "networking"
+   ],
+   "keywords": [
+    "request lifecycle",
+    "dns",
+    "tcp handshake",
+    "tls handshake",
+    "keep-alive",
+    "reverse proxy",
+    "middleware",
+    "routing",
+    "serialization",
+    "connection reuse"
+   ],
+   "covers": {
+    "tags": [
+     "timeouts",
+     "sessions"
+    ],
+    "notes": [
+     "python-api-integration",
+     "cloud-networking"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-rest-architecture",
+   "title": "REST architecture: resources, uniform interface and statelessness",
+   "href": "/knowledge-library/apis/api-rest-architecture",
+   "subject": "apis",
+   "category": "REST and API design",
+   "summary": "REST is an architectural style: the server exposes resources identified by URIs, clients manipulate them through representations with a small uniform set of methods, and every request is self-contained.",
+   "topics": [
+    "api-rest-architecture",
+    "api-http-methods"
+   ],
+   "tags": [
+    "rest",
+    "api-design",
+    "http-methods",
+    "resources"
+   ],
+   "keywords": [
+    "rest",
+    "restful",
+    "resource",
+    "collection",
+    "uniform interface",
+    "stateless",
+    "hateoas",
+    "hypermedia",
+    "crud",
+    "fielding",
+    "representation"
+   ],
+   "covers": {
+    "tags": [
+     "rest",
+     "resources",
+     "endpoints"
+    ],
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-retries-rate-limits",
+   "title": "Timeouts, retries, backoff and rate limits",
+   "href": "/knowledge-library/apis/api-retries-rate-limits",
+   "subject": "apis",
+   "category": "Reliability",
+   "summary": "Every API call needs a timeout; transient failures (timeouts, 429, 502-504) are retried a bounded number of times with exponential backoff and jitter, honouring Retry-After, and only when repeating the request is safe.",
+   "topics": [
+    "api-rate-limiting",
+    "api-retries-and-timeouts",
+    "api-error-handling"
+   ],
+   "tags": [
+    "retries",
+    "timeouts",
+    "rate-limiting",
+    "backoff",
+    "reliability"
+   ],
+   "keywords": [
+    "retry",
+    "timeout",
+    "connect timeout",
+    "read timeout",
+    "exponential backoff",
+    "jitter",
+    "full jitter",
+    "retry-after",
+    "429",
+    "503",
+    "rate limit",
+    "thundering herd"
+   ],
+   "covers": {
+    "tags": [
+     "retries",
+     "exponential backoff",
+     "429 handling",
+     "sliding-window rate limit",
+     "rate limit"
+    ],
+    "notes": [
+     "etl-retries",
+     "python-api-integration",
+     "etl-error-handling"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-status-codes",
+   "title": "HTTP status codes: the classes and the codes that matter",
+   "href": "/knowledge-library/apis/api-status-codes",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "summary": "A three-digit status code tells the client how the server handled a request: the first digit gives the class (1xx to 5xx) and a small set of codes drives what a client should do next.",
+   "topics": [
+    "api-status-codes",
+    "api-error-handling"
+   ],
+   "tags": [
+    "http",
+    "status-codes",
+    "error-handling"
+   ],
+   "keywords": [
+    "status code",
+    "http status",
+    "2xx",
+    "4xx",
+    "5xx",
+    "401 vs 403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503",
+    "error handling",
+    "problem details"
+   ],
+   "covers": {
+    "tags": [
+     "status codes",
+     "429 handling",
+     "error handling"
+    ],
+    "notes": [
+     "python-api-integration",
+     "etl-error-handling"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-url-path-query-params",
+   "title": "URL anatomy: path parameters vs query parameters",
+   "href": "/knowledge-library/apis/api-url-path-query-params",
+   "subject": "apis",
+   "category": "Requests and responses",
+   "summary": "A URL names a resource with its path, where path parameters identify which item, and refines the request with query parameters for filters, sorting and paging; both must be percent-encoded correctly.",
+   "topics": [
+    "api-path-parameters",
+    "api-query-parameters"
+   ],
+   "tags": [
+    "urls",
+    "query-parameters",
+    "path-parameters",
+    "http"
+   ],
+   "keywords": [
+    "url",
+    "uri",
+    "path parameter",
+    "query parameter",
+    "query string",
+    "percent-encoding",
+    "url encoding",
+    "urlencode",
+    "fragment",
+    "endpoint",
+    "route"
+   ],
+   "covers": {
+    "tags": [
+     "query parameters",
+     "default arguments",
+     "pagination"
+    ],
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-versioning",
+   "title": "API versioning and backward compatibility",
+   "href": "/knowledge-library/apis/api-versioning",
+   "subject": "apis",
+   "category": "API design",
+   "summary": "Additive changes keep an API compatible; breaking changes need a new version (in the path, a header or the media type), a deprecation period announced with Deprecation and Sunset headers, and clients that read tolerantly.",
+   "topics": [
+    "api-versioning"
+   ],
+   "tags": [
+    "versioning",
+    "compatibility",
+    "deprecation",
+    "api-design"
+   ],
+   "keywords": [
+    "api versioning",
+    "breaking change",
+    "backward compatibility",
+    "v1",
+    "v2",
+    "media type versioning",
+    "deprecation header",
+    "sunset header",
+    "tolerant reader",
+    "semantic versioning",
+    "contract"
+   ],
+   "covers": {
+    "tags": [
+     "versioning",
+     "schema drift",
+     "contracts"
+    ],
+    "notes": [
+     "etl-data-validation",
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:api-webhooks",
+   "title": "Webhooks: push delivery, HMAC signatures, retries and replay protection",
+   "href": "/knowledge-library/apis/api-webhooks",
+   "subject": "apis",
+   "category": "Integration patterns",
+   "summary": "A webhook is an HTTP POST the provider sends to your URL when an event happens; the receiver verifies an HMAC signature over the raw body, rejects stale timestamps, ignores duplicate event ids and answers 2xx quickly.",
+   "topics": [
+    "api-webhooks"
+   ],
+   "tags": [
+    "webhooks",
+    "hmac",
+    "security",
+    "event-driven",
+    "idempotency"
+   ],
+   "keywords": [
+    "webhook",
+    "webhooks",
+    "callback url",
+    "hmac",
+    "hmac-sha256",
+    "signature verification",
+    "replay attack",
+    "event id",
+    "at-least-once",
+    "push",
+    "compare_digest",
+    "shared secret"
+   ],
+   "covers": {
+    "tags": [
+     "webhooks",
+     "hmac",
+     "signature verification"
+    ],
+    "notes": [
+     "etl-streaming-fundamentals",
+     "etl-idempotency",
+     "etl-error-handling"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-batch-vs-streaming",
+   "title": "Batch vs stream processing",
+   "href": "/knowledge-library/data-engineering/de-batch-vs-streaming",
+   "subject": "data-engineering",
+   "category": "Pipelines",
+   "summary": "Batch processing computes over a bounded set of data on a schedule; stream processing handles an unbounded flow record by record, using windows, state and watermarks to decide when a result is ready.",
+   "topics": [
+    "de-batch-processing",
+    "de-stream-processing"
+   ],
+   "tags": [
+    "batch",
+    "streaming",
+    "pipelines",
+    "architecture"
+   ],
+   "keywords": [
+    "batch",
+    "streaming",
+    "stream processing",
+    "event time",
+    "processing time",
+    "window",
+    "watermark",
+    "late data",
+    "micro-batch",
+    "latency"
+   ],
+   "covers": {
+    "tags": [
+     "batch",
+     "streaming",
+     "watermark",
+     "windows"
+    ],
+    "learningTopics": [
+     "etl-batch-processing",
+     "etl-streaming-fundamentals"
+    ],
+    "notes": [
+     "etl-batch-processing",
+     "etl-streaming-fundamentals"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-data-governance",
+   "title": "Data governance: catalog, ownership, access, PII and retention",
+   "href": "/knowledge-library/data-engineering/de-data-governance",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "summary": "Data governance is the set of roles, policies and controls that decide who owns each dataset, what it means, who may access it, how sensitive data is protected and how long data is kept, enforced in the platform rather than in documents.",
+   "topics": [
+    "de-data-governance"
+   ],
+   "tags": [
+    "governance",
+    "security",
+    "privacy",
+    "metadata"
+   ],
+   "keywords": [
+    "data governance",
+    "data catalog",
+    "data ownership",
+    "data steward",
+    "access control",
+    "pii",
+    "masking",
+    "retention",
+    "classification",
+    "least privilege",
+    "gdpr",
+    "row level security"
+   ],
+   "covers": {
+    "tags": [
+     "governance",
+     "pii",
+     "masking",
+     "access control",
+     "retention"
+    ],
+    "learningTopics": [
+     "cloud-security",
+     "cloud-iam"
+    ],
+    "notes": [
+     "cloud-security",
+     "cloud-iam",
+     "cloud-data-lakes"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-data-lineage",
+   "title": "Data lineage: table and column lineage, impact and root-cause analysis",
+   "href": "/knowledge-library/data-engineering/de-data-lineage",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "summary": "Data lineage records where each dataset and column comes from and what reads it, as a graph of datasets and the jobs between them, so you can trace a wrong number to its source and see what a change will break.",
+   "topics": [
+    "de-data-lineage"
+   ],
+   "tags": [
+    "lineage",
+    "metadata",
+    "governance",
+    "operations"
+   ],
+   "keywords": [
+    "data lineage",
+    "column lineage",
+    "table lineage",
+    "impact analysis",
+    "root cause",
+    "dag",
+    "openlineage",
+    "provenance",
+    "dependency graph",
+    "dbt docs"
+   ],
+   "covers": {
+    "tags": [
+     "lineage",
+     "dependency graph",
+     "topological sort"
+    ],
+    "learningTopics": [
+     "dbt-documentation",
+     "dbt-sources"
+    ],
+    "notes": [
+     "dbt-documentation",
+     "dbt-sources"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-data-observability",
+   "title": "Data observability: freshness, volume, schema, distribution and lineage",
+   "href": "/knowledge-library/data-engineering/de-data-observability",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "summary": "Data observability watches the data itself, not only the jobs: freshness, volume, schema, distribution and lineage signals, checked against service level objectives so broken data is caught before users see it.",
+   "topics": [
+    "de-monitoring-and-observability",
+    "de-data-quality"
+   ],
+   "tags": [
+    "observability",
+    "monitoring",
+    "data-quality",
+    "operations"
+   ],
+   "keywords": [
+    "data observability",
+    "freshness",
+    "volume",
+    "schema drift",
+    "distribution",
+    "lineage",
+    "sla",
+    "slo",
+    "sli",
+    "data downtime",
+    "anomaly detection",
+    "monitoring"
+   ],
+   "covers": {
+    "tags": [
+     "monitoring",
+     "freshness",
+     "data quality",
+     "validation",
+     "alerting"
+    ],
+    "learningTopics": [
+     "etl-pipeline-monitoring",
+     "airflow-monitoring",
+     "etl-data-validation"
+    ],
+    "notes": [
+     "etl-pipeline-monitoring",
+     "airflow-monitoring",
+     "cloud-monitoring",
+     "etl-data-validation"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-etl-vs-elt",
+   "title": "ETL vs ELT",
+   "href": "/knowledge-library/data-engineering/de-etl-vs-elt",
+   "subject": "data-engineering",
+   "category": "Pipelines",
+   "summary": "ETL transforms data in a pipeline before loading it into the warehouse; ELT loads raw data first and transforms it inside the warehouse with SQL, keeping the raw copy for reprocessing.",
+   "topics": [
+    "de-etl-versus-elt",
+    "de-data-transformation",
+    "de-data-pipelines"
+   ],
+   "tags": [
+    "etl",
+    "elt",
+    "pipelines",
+    "architecture"
+   ],
+   "keywords": [
+    "etl",
+    "elt",
+    "extract",
+    "transform",
+    "load",
+    "staging",
+    "raw layer",
+    "medallion",
+    "dbt",
+    "merge",
+    "upsert"
+   ],
+   "covers": {
+    "tags": [
+     "etl",
+     "elt",
+     "transformation",
+     "staging"
+    ],
+    "learningTopics": [
+     "etl-architecture",
+     "elt-architecture",
+     "python-etl-pipelines"
+    ],
+    "notes": [
+     "etl-architecture",
+     "elt-architecture",
+     "etl-transformation"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-file-formats",
+   "title": "Data file formats: CSV, JSON, Avro, Parquet and ORC",
+   "href": "/knowledge-library/data-engineering/de-file-formats",
+   "subject": "data-engineering",
+   "category": "Storage",
+   "summary": "Row formats (CSV, JSON Lines, Avro) store one record after another and suit writing and exchanging records; columnar formats (Parquet, ORC) store each column together with statistics and suit analytical reads.",
+   "topics": [
+    "de-data-lakes",
+    "de-data-ingestion"
+   ],
+   "tags": [
+    "storage",
+    "file-formats",
+    "data-lakes",
+    "parquet"
+   ],
+   "keywords": [
+    "file formats",
+    "csv",
+    "json lines",
+    "parquet",
+    "avro",
+    "orc",
+    "columnar",
+    "row-oriented",
+    "row group",
+    "column chunk",
+    "schema evolution",
+    "compression"
+   ],
+   "covers": {
+    "tags": [
+     "parquet",
+     "csv",
+     "json",
+     "file formats",
+     "parsing"
+    ],
+    "learningTopics": [
+     "python-csv-json",
+     "cloud-object-storage",
+     "cloud-data-lakes"
+    ],
+    "notes": [
+     "python-csv-json",
+     "cloud-object-storage",
+     "cloud-data-lakes"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-fundamentals",
+   "title": "What data engineering is: lifecycle, roles and the modern data stack",
+   "href": "/knowledge-library/data-engineering/de-fundamentals",
+   "subject": "data-engineering",
+   "category": "Foundations",
+   "summary": "Data engineering builds and runs the systems that move data from where it is generated to where it is used: ingestion, storage, transformation and serving, held together by orchestration, quality, security and governance.",
+   "topics": [
+    "de-data-engineering-fundamentals",
+    "de-data-pipelines",
+    "de-data-ingestion"
+   ],
+   "tags": [
+    "foundations",
+    "data-engineering",
+    "architecture",
+    "careers"
+   ],
+   "keywords": [
+    "data engineering",
+    "data lifecycle",
+    "data engineer",
+    "analytics engineer",
+    "modern data stack",
+    "data platform",
+    "ingestion",
+    "serving",
+    "pipeline"
+   ],
+   "covers": {
+    "tags": [
+     "data engineering",
+     "pipeline",
+     "ingestion"
+    ],
+    "learningTopics": [
+     "etl-architecture",
+     "python-etl-pipelines",
+     "dwh-architecture"
+    ],
+    "notes": [
+     "etl-architecture",
+     "elt-architecture",
+     "dwh-architecture"
+    ]
+   }
+  },
+  {
+   "id": "klib:de-kafka",
+   "title": "Apache Kafka: topics, partitions, offsets and consumer groups",
+   "href": "/knowledge-library/data-engineering/de-kafka",
+   "subject": "data-engineering",
+   "category": "Streaming",
+   "summary": "Kafka stores events in partitioned, append-only logs; producers append by key, consumer groups split the partitions between their members and track progress with committed offsets.",
+   "topics": [
+    "de-kafka",
+    "de-stream-processing"
+   ],
+   "tags": [
+    "streaming",
+    "kafka",
+    "messaging",
+    "event-driven"
+   ],
+   "keywords": [
+    "kafka",
+    "topic",
+    "partition",
+    "offset",
+    "consumer group",
+    "rebalance",
+    "broker",
+    "at-least-once",
+    "exactly-once",
+    "consumer lag",
+    "event streaming"
+   ],
+   "covers": {
+    "tags": [
+     "kafka",
+     "streaming",
+     "consumer group",
+     "offsets",
+     "delivery semantics"
+    ],
+    "learningTopics": [
+     "etl-streaming-fundamentals",
+     "etl-change-data-capture"
+    ],
+    "notes": [
+     "etl-streaming-fundamentals",
+     "etl-change-data-capture"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-backend-architecture",
+   "title": "Backend architecture: layers, stateless services, caches and queues",
+   "href": "/knowledge-library/devtools/dev-backend-architecture",
+   "subject": "devtools",
+   "category": "Backend architecture",
+   "summary": "A typical backend splits code into layers, keeps its web instances stateless behind a load balancer, stores sessions and data in shared services, and moves slow work to queues and background workers.",
+   "topics": [
+    "dev-backend-architecture"
+   ],
+   "tags": [
+    "architecture",
+    "backend",
+    "scaling"
+   ],
+   "keywords": [
+    "backend architecture",
+    "layered architecture",
+    "stateless",
+    "session",
+    "cache-aside",
+    "message queue",
+    "background worker",
+    "load balancer",
+    "horizontal scaling",
+    "idempotency"
+   ],
+   "covers": {
+    "notes": [
+     "etl-architecture"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-ci-cd",
+   "title": "CI/CD pipelines with GitHub Actions",
+   "href": "/knowledge-library/devtools/dev-ci-cd",
+   "subject": "devtools",
+   "category": "Deployment",
+   "summary": "Continuous integration builds and tests every change automatically; continuous delivery and deployment carry the tested artifact toward production. A GitHub Actions workflow expresses this as YAML: triggers, jobs, steps, and the needs between jobs.",
+   "topics": [
+    "dev-deployment-fundamentals",
+    "dev-git-and-github"
+   ],
+   "tags": [
+    "ci-cd",
+    "github-actions",
+    "devops",
+    "testing"
+   ],
+   "keywords": [
+    "ci/cd",
+    "continuous integration",
+    "continuous delivery",
+    "continuous deployment",
+    "pipeline",
+    "github actions",
+    "workflow",
+    "job",
+    "step",
+    "runner",
+    "needs",
+    "secrets",
+    "branch protection",
+    "artifact"
+   ],
+   "covers": {
+    "notes": [
+     "dbt-deployment"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-cloud-fundamentals",
+   "title": "Cloud fundamentals: IaaS, PaaS, SaaS, regions and shared responsibility",
+   "href": "/knowledge-library/devtools/dev-cloud-fundamentals",
+   "subject": "devtools",
+   "category": "Cloud",
+   "summary": "Cloud computing rents compute, storage and managed services on demand; the service model (IaaS, PaaS, SaaS) decides how much the provider runs for you, regions and zones decide where it runs, and the shared responsibility model decides who secures what.",
+   "topics": [
+    "dev-cloud-computing-fundamentals"
+   ],
+   "tags": [
+    "cloud",
+    "infrastructure",
+    "devops"
+   ],
+   "keywords": [
+    "cloud computing",
+    "iaas",
+    "paas",
+    "saas",
+    "serverless",
+    "region",
+    "availability zone",
+    "shared responsibility",
+    "managed service",
+    "elasticity",
+    "high availability",
+    "vendor lock-in"
+   ],
+   "covers": {
+    "notes": [
+     "cloud-aws-overview",
+     "cloud-gcp-overview",
+     "cloud-azure-overview",
+     "cloud-compute"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-deployment",
+   "title": "Deployment: environments, configuration, release strategies and rollbacks",
+   "href": "/knowledge-library/devtools/dev-deployment",
+   "subject": "devtools",
+   "category": "Deployment",
+   "summary": "Deploying safely means building one artifact, promoting it through environments that differ only in configuration from environment variables, releasing it gradually (rolling, blue/green or canary), being able to roll back quickly, and changing the database schema in backward-compatible steps.",
+   "topics": [
+    "dev-deployment-fundamentals",
+    "dev-environment-variables"
+   ],
+   "tags": [
+    "deployment",
+    "devops",
+    "release"
+   ],
+   "keywords": [
+    "deployment",
+    "environments",
+    "staging",
+    "production",
+    "environment variables",
+    "configuration",
+    "secrets",
+    "rolling deployment",
+    "blue green",
+    "canary",
+    "rollback",
+    "database migration",
+    "expand and contract",
+    "health check"
+   ],
+   "covers": {
+    "notes": [
+     "dbt-deployment"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-docker",
+   "title": "Docker: images, Dockerfiles, layers and containers",
+   "href": "/knowledge-library/devtools/dev-docker",
+   "subject": "devtools",
+   "category": "Containers",
+   "summary": "Docker packages an application and everything it needs into an image built from a Dockerfile, then runs that image as isolated containers with their own ports, volumes and environment.",
+   "topics": [
+    "dev-docker"
+   ],
+   "tags": [
+    "docker",
+    "containers",
+    "devops"
+   ],
+   "keywords": [
+    "docker",
+    "dockerfile",
+    "image",
+    "container",
+    "layer",
+    "build cache",
+    "volume",
+    "port mapping",
+    "docker compose",
+    "registry"
+   ],
+   "covers": {
+    "notes": [
+     "cloud-compute"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-fastapi",
+   "title": "FastAPI fundamentals: routes, parameters, validation and docs",
+   "href": "/knowledge-library/devtools/dev-fastapi",
+   "subject": "devtools",
+   "category": "Web frameworks",
+   "summary": "FastAPI turns type-hinted Python functions into HTTP endpoints: path and query parameters and request bodies are parsed and validated with pydantic, and the same types generate interactive OpenAPI documentation.",
+   "topics": [
+    "dev-fastapi-fundamentals"
+   ],
+   "tags": [
+    "fastapi",
+    "python",
+    "api",
+    "backend"
+   ],
+   "keywords": [
+    "fastapi",
+    "path parameter",
+    "query parameter",
+    "request body",
+    "pydantic",
+    "validation",
+    "422",
+    "openapi",
+    "swagger ui",
+    "depends",
+    "dependency injection",
+    "uvicorn",
+    "asgi"
+   ],
+   "covers": {
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-postgresql-server",
+   "title": "PostgreSQL as a server: psql, roles, schemas, VACUUM and backups",
+   "href": "/knowledge-library/devtools/dev-postgresql-server",
+   "subject": "devtools",
+   "category": "Databases",
+   "summary": "Running PostgreSQL means more than writing SQL: connecting with psql and connection strings, organizing a cluster into databases and schemas, granting least privilege through roles, letting autovacuum clean up row versions, and taking backups with pg_dump.",
+   "topics": [
+    "dev-postgresql",
+    "dev-database-connections"
+   ],
+   "tags": [
+    "postgresql",
+    "database-admin",
+    "devops"
+   ],
+   "keywords": [
+    "postgresql server",
+    "psql",
+    "connection string",
+    "role",
+    "grant",
+    "database vs schema",
+    "search_path",
+    "postgresql.conf",
+    "pg_hba.conf",
+    "vacuum",
+    "autovacuum",
+    "mvcc",
+    "pg_dump",
+    "pg_restore",
+    "connection pooling"
+   ],
+   "covers": {
+    "notes": [
+     "python-database-connectivity",
+     "transactions"
+    ]
+   }
+  },
+  {
+   "id": "klib:dev-testing-strategy",
+   "title": "Testing strategy: unit, integration, API and end-to-end tests",
+   "href": "/knowledge-library/devtools/dev-testing-strategy",
+   "subject": "devtools",
+   "category": "Testing",
+   "summary": "A testing strategy decides what to test at which level: many fast unit tests for logic, fewer integration tests against real databases, API tests over HTTP, and a handful of end-to-end tests, with fixtures and throwaway test databases keeping every test independent.",
+   "topics": [
+    "dev-testing"
+   ],
+   "tags": [
+    "testing",
+    "pytest",
+    "quality"
+   ],
+   "keywords": [
+    "testing strategy",
+    "unit test",
+    "integration test",
+    "api test",
+    "end-to-end test",
+    "test pyramid",
+    "fixture",
+    "test database",
+    "mock",
+    "test double",
+    "pytest",
+    "unittest",
+    "flaky test"
+   ],
+   "covers": {}
+  },
+  {
+   "id": "klib:numpy-broadcasting",
+   "title": "NumPy broadcasting: the shape rules with worked shapes",
+   "href": "/knowledge-library/pandas-numpy/numpy-broadcasting",
+   "subject": "pandas-numpy",
+   "category": "NumPy",
+   "summary": "Broadcasting lets NumPy combine arrays of different shapes element-wise by aligning shapes from the right and stretching dimensions of size 1, without copying data.",
+   "topics": [
+    "numpy-broadcasting",
+    "numpy-mathematical-operations",
+    "pandas-vectorization"
+   ],
+   "tags": [
+    "numpy",
+    "broadcasting",
+    "vectorisation",
+    "arrays"
+   ],
+   "keywords": [
+    "broadcasting",
+    "shape",
+    "ndim",
+    "np.newaxis",
+    "reshape",
+    "vectorisation",
+    "element-wise",
+    "axis",
+    "broadcast_shapes",
+    "numpy"
+   ],
+   "covers": {
+    "tags": [
+     "broadcasting",
+     "NumPy vectorisation",
+     "vectorisation"
+    ],
+    "learningTopics": [
+     "python-numpy"
+    ],
+    "notes": [
+     "python-numpy"
+    ]
+   }
+  },
+  {
+   "id": "klib:pandas-groupby",
+   "title": "pandas groupby: split-apply-combine, agg vs transform vs filter",
+   "href": "/knowledge-library/pandas-numpy/pandas-groupby",
+   "subject": "pandas-numpy",
+   "category": "GroupBy and aggregation",
+   "summary": "groupby splits a DataFrame into groups by key, applies a function to each group and combines the results: agg returns one row per group, transform returns one value per original row, filter keeps or drops whole groups.",
+   "topics": [
+    "pandas-groupby",
+    "pandas-aggregation"
+   ],
+   "tags": [
+    "pandas",
+    "groupby",
+    "aggregation"
+   ],
+   "keywords": [
+    "groupby",
+    "split-apply-combine",
+    "agg",
+    "aggregate",
+    "transform",
+    "filter",
+    "named aggregation",
+    "as_index",
+    "share of total",
+    "pandas"
+   ],
+   "covers": {
+    "tags": [
+     "pandas groupby",
+     "named aggregation",
+     "transform",
+     "aggregation"
+    ],
+    "learningTopics": [
+     "python-pandas"
+    ],
+    "notes": [
+     "python-pandas"
+    ]
+   }
+  },
+  {
+   "id": "klib:pandas-merge",
+   "title": "pandas merge: join types, keys, validate= and indicator=",
+   "href": "/knowledge-library/pandas-numpy/pandas-merge",
+   "subject": "pandas-numpy",
+   "category": "Combining data",
+   "summary": "DataFrame.merge combines two tables on key columns like a SQL join; how= picks inner, left, right, outer or cross, validate= checks the key relationship, and indicator= shows where each row came from.",
+   "topics": [
+    "pandas-merge-and-join"
+   ],
+   "tags": [
+    "pandas",
+    "merge",
+    "joins"
+   ],
+   "keywords": [
+    "merge",
+    "join",
+    "inner join",
+    "left join",
+    "outer join",
+    "anti-join",
+    "validate",
+    "indicator",
+    "many_to_one",
+    "duplicate keys",
+    "pandas"
+   ],
+   "covers": {
+    "tags": [
+     "pandas merge",
+     "anti-join",
+     "validate",
+     "joins"
+    ],
+    "learningTopics": [
+     "python-pandas"
+    ],
+    "notes": [
+     "python-pandas"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-async",
+   "title": "async / await and asyncio for I/O-bound work",
+   "href": "/knowledge-library/python/python-async",
+   "subject": "python",
+   "category": "Concurrency",
+   "summary": "Coroutines declared with async def pause at every await, letting a single-threaded event loop run other coroutines while one waits for I/O; asyncio.gather and TaskGroup run many waits concurrently.",
+   "topics": [
+    "python-async-programming"
+   ],
+   "tags": [
+    "asyncio",
+    "concurrency",
+    "io-bound"
+   ],
+   "keywords": [
+    "async",
+    "await",
+    "asyncio",
+    "coroutine",
+    "event loop",
+    "gather",
+    "taskgroup",
+    "semaphore",
+    "to_thread",
+    "concurrency",
+    "non-blocking io"
+   ],
+   "covers": {
+    "tags": [
+     "rate limits",
+     "retries",
+     "concurrency"
+    ],
+    "learningTopics": [
+     "python:advanced",
+     "python:etl"
+    ],
+    "notes": [
+     "python-api-integration"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-context-managers",
+   "title": "Context managers and the with statement at a glance",
+   "href": "/knowledge-library/python/python-context-managers",
+   "subject": "python",
+   "category": "Resource management",
+   "summary": "A context manager pairs setup with guaranteed cleanup: the with statement calls __enter__ before the block and __exit__ after it, even when the block raises, which is how files, locks, connections and transactions are released safely.",
+   "topics": [
+    "python-context-managers"
+   ],
+   "tags": [
+    "context-managers",
+    "resources",
+    "exceptions"
+   ],
+   "keywords": [
+    "context manager",
+    "with statement",
+    "__enter__",
+    "__exit__",
+    "contextlib",
+    "contextmanager",
+    "suppress",
+    "exitstack",
+    "cleanup",
+    "try finally",
+    "resource management"
+   ],
+   "covers": {
+    "tags": [
+     "context managers",
+     "context manager protocol",
+     "__enter__/__exit__",
+     "__enter__",
+     "__exit__",
+     "try/finally",
+     "commit/rollback"
+    ],
+    "learningTopics": [
+     "python:advanced",
+     "python:files"
+    ],
+    "notes": [
+     "python-file-handling",
+     "python-exceptions",
+     "python-database-connectivity"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-debugging",
+   "title": "Debugging Python: tracebacks, breakpoint() and pdb, logging",
+   "href": "/knowledge-library/python/python-debugging",
+   "subject": "python",
+   "category": "Testing and debugging",
+   "summary": "Debugging is a loop of reproducing a failure, locating it from the traceback, inspecting state with breakpoint()/pdb or logging, and confirming the fix with a test.",
+   "topics": [
+    "python-testing-and-debugging",
+    "python-exception-handling"
+   ],
+   "tags": [
+    "debugging",
+    "tracebacks",
+    "logging",
+    "pdb"
+   ],
+   "keywords": [
+    "debugging",
+    "traceback",
+    "stack trace",
+    "pdb",
+    "breakpoint",
+    "logging",
+    "log levels",
+    "post-mortem",
+    "exception chaining",
+    "reproduce bug"
+   ],
+   "covers": {
+    "tags": [
+     "try/except",
+     "logging.Logger",
+     "logging handlers",
+     "exception classes",
+     "raise from"
+    ],
+    "learningTopics": [
+     "python:fundamentals"
+    ],
+    "notes": [
+     "python-exceptions",
+     "python-logging"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-decorators",
+   "title": "Decorators at a glance",
+   "href": "/knowledge-library/python/python-decorators",
+   "subject": "python",
+   "category": "Functions and typing",
+   "summary": "A decorator is a callable that takes a function and returns a replacement, usually a wrapper that adds behaviour (counting, retrying, caching, logging) around the original call; @name is shorthand for f = name(f).",
+   "topics": [
+    "python-decorators"
+   ],
+   "tags": [
+    "decorators",
+    "closures",
+    "functions"
+   ],
+   "keywords": [
+    "decorator",
+    "@ syntax",
+    "wrapper",
+    "functools.wraps",
+    "closure",
+    "decorator factory",
+    "decorator with arguments",
+    "stacked decorators",
+    "higher-order function"
+   ],
+   "covers": {
+    "tags": [
+     "decorators",
+     "functools.wraps",
+     "decorator factory",
+     "decorators with arguments",
+     "closures"
+    ],
+    "learningTopics": [
+     "python:advanced"
+    ],
+    "notes": [
+     "python-functions"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-generators",
+   "title": "Generators and lazy pipelines at a glance",
+   "href": "/knowledge-library/python/python-generators",
+   "subject": "python",
+   "category": "Iterators and generators",
+   "summary": "A generator function uses yield to produce values one at a time, pausing between them, so data can be processed lazily in constant memory and pipelines pull only as many items as the consumer asks for.",
+   "topics": [
+    "python-iterators-and-generators"
+   ],
+   "tags": [
+    "generators",
+    "iterators",
+    "lazy-evaluation"
+   ],
+   "keywords": [
+    "generator",
+    "yield",
+    "yield from",
+    "iterator protocol",
+    "next",
+    "stopiteration",
+    "lazy evaluation",
+    "generator expression",
+    "pipeline",
+    "streaming"
+   ],
+   "covers": {
+    "tags": [
+     "generators",
+     "yield",
+     "lazy iteration",
+     "laziness",
+     "generator composition",
+     "iterator protocol",
+     "lazy file reading"
+    ],
+    "learningTopics": [
+     "python:advanced"
+    ],
+    "notes": [
+     "python-comprehensions",
+     "python-loops"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-memory-management",
+   "title": "Names, objects and memory: mutability, copying, reference counting and GC",
+   "href": "/knowledge-library/python/python-memory-management",
+   "subject": "python",
+   "category": "Python internals",
+   "summary": "Python variables are names bound to objects; assignment shares an object rather than copying it, mutability decides whether a change is visible through every name, and CPython frees objects by reference counting plus a cycle-detecting garbage collector.",
+   "topics": [
+    "python-memory-management",
+    "python-variables-and-data-types"
+   ],
+   "tags": [
+    "memory",
+    "references",
+    "mutability",
+    "copying"
+   ],
+   "keywords": [
+    "references",
+    "names",
+    "objects",
+    "mutable",
+    "immutable",
+    "is vs ==",
+    "aliasing",
+    "copy",
+    "deepcopy",
+    "shallow copy",
+    "reference counting",
+    "garbage collection",
+    "gc",
+    "mutable default argument"
+   ],
+   "covers": {
+    "tags": [
+     "dict copies",
+     "recursion"
+    ],
+    "learningTopics": [
+     "python:fundamentals",
+     "python:dsa"
+    ],
+    "notes": [
+     "python-variables-data-types",
+     "python-collections"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-oop-principles",
+   "title": "OOP principles in Python: encapsulation, abstraction, polymorphism, duck typing",
+   "href": "/knowledge-library/python/python-oop-principles",
+   "subject": "python",
+   "category": "Object-oriented programming",
+   "summary": "Encapsulation hides an object's state behind methods and properties, abstraction defines what subclasses must provide, polymorphism lets one call work on many types, and duck typing means Python cares about behaviour rather than class.",
+   "topics": [
+    "python-polymorphism-and-encapsulation",
+    "python-object-oriented-programming"
+   ],
+   "tags": [
+    "oop",
+    "classes",
+    "design"
+   ],
+   "keywords": [
+    "encapsulation",
+    "abstraction",
+    "polymorphism",
+    "duck typing",
+    "abc",
+    "abstractmethod",
+    "property",
+    "name mangling",
+    "private attribute",
+    "interface",
+    "composition"
+   ],
+   "covers": {
+    "tags": [
+     "classes",
+     "properties",
+     "class",
+     "dataclass",
+     "operator overloading"
+    ],
+    "learningTopics": [
+     "python:fundamentals",
+     "python:advanced"
+    ],
+    "notes": [
+     "python-oop"
+    ]
+   }
+  },
+  {
+   "id": "klib:python-type-hints",
+   "title": "Type hints and static type checking",
+   "href": "/knowledge-library/python/python-type-hints",
+   "subject": "python",
+   "category": "Functions and typing",
+   "summary": "Type hints annotate what a variable, parameter or return value should be; Python stores them but does not enforce them, and tools such as mypy or pyright use them to find bugs before the code runs.",
+   "topics": [
+    "python-type-hints"
+   ],
+   "tags": [
+    "typing",
+    "annotations",
+    "static-analysis"
+   ],
+   "keywords": [
+    "type hints",
+    "typing",
+    "annotations",
+    "mypy",
+    "pyright",
+    "optional",
+    "union",
+    "typeddict",
+    "protocol",
+    "generics",
+    "type alias",
+    "pep 484"
+   ],
+   "covers": {
+    "tags": [
+     "dataclass",
+     "type hints",
+     "typing"
+    ],
+    "learningTopics": [
+     "python:fundamentals",
+     "python:advanced"
+    ],
+    "notes": [
+     "python-functions",
+     "python-variables-data-types",
+     "python-oop"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-correlated-subquery",
+   "title": "Correlated subqueries and EXISTS",
+   "href": "/knowledge-library/sql/sql-correlated-subquery",
+   "subject": "sql",
+   "category": "CTEs and subqueries",
+   "summary": "A correlated subquery refers to a column of the outer query, so its result depends on the current outer row; EXISTS and NOT EXISTS use this to test for matching rows.",
+   "topics": [
+    "sql-correlated-subqueries",
+    "sql-subqueries"
+   ],
+   "tags": [
+    "subqueries",
+    "correlated-subqueries",
+    "exists"
+   ],
+   "keywords": [
+    "correlated subquery",
+    "exists",
+    "not exists",
+    "not in null",
+    "per-row subquery",
+    "semi join",
+    "anti join",
+    "lateral"
+   ],
+   "covers": {
+    "tags": [
+     "Correlated subquery",
+     "Correlated Subquery",
+     "NOT EXISTS",
+     "Anti-join",
+     "NOT IN NULL trap",
+     "Scalar Subquery",
+     "correlated-subqueries"
+    ],
+    "learningTopics": [
+     "sql:correlated-subqueries"
+    ],
+    "notes": [
+     "correlated-subqueries",
+     "exists-not-exists",
+     "in-not-in",
+     "scalar-subqueries"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-cte",
+   "title": "Common Table Expressions (WITH)",
+   "href": "/knowledge-library/sql/sql-cte",
+   "subject": "sql",
+   "category": "CTEs and subqueries",
+   "summary": "A CTE names a query with WITH so the main query can read it like a table, turning nested subqueries into readable, top-to-bottom steps.",
+   "topics": [
+    "sql-ctes"
+   ],
+   "tags": [
+    "ctes",
+    "subqueries",
+    "query-structure"
+   ],
+   "keywords": [
+    "cte",
+    "with clause",
+    "common table expression",
+    "named subquery",
+    "with query",
+    "readability"
+   ],
+   "covers": {
+    "tags": [
+     "CTE"
+    ],
+    "learningTopics": [
+     "sql:cte"
+    ],
+    "notes": [
+     "cte",
+     "multiple-ctes",
+     "cte-vs-subquery"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-joins",
+   "title": "SQL joins at a glance",
+   "href": "/knowledge-library/sql/sql-joins",
+   "subject": "sql",
+   "category": "Joins",
+   "summary": "A join combines rows of two tables that satisfy a condition; the join type decides what happens to rows that have no match on the other side.",
+   "topics": [
+    "sql-joins"
+   ],
+   "tags": [
+    "joins",
+    "inner-join",
+    "left-join",
+    "outer-join"
+   ],
+   "keywords": [
+    "join",
+    "inner join",
+    "left join",
+    "right join",
+    "full outer join",
+    "cross join",
+    "self join",
+    "anti join",
+    "on vs where"
+   ],
+   "covers": {
+    "tags": [
+     "INNER JOIN",
+     "LEFT JOIN",
+     "RIGHT JOIN",
+     "FULL OUTER JOIN",
+     "CROSS JOIN",
+     "SELF JOIN",
+     "JOIN",
+     "left-join",
+     "right-join",
+     "full-outer-join",
+     "self-join",
+     "cross-join"
+    ],
+    "learningTopics": [
+     "sql:left-join",
+     "sql:right-join",
+     "sql:full-outer-join",
+     "sql:self-join",
+     "sql:cross-join"
+    ],
+    "notes": [
+     "inner-join",
+     "left-join",
+     "right-join",
+     "full-outer-join",
+     "cross-join",
+     "self-join",
+     "join-cardinality",
+     "multiple-joins"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-locks-concurrency",
+   "title": "Locks and concurrency: MVCC, isolation levels, deadlocks",
+   "href": "/knowledge-library/sql/sql-locks-concurrency",
+   "subject": "sql",
+   "category": "Advanced SQL",
+   "summary": "PostgreSQL lets readers and writers work at the same time with MVCC snapshots, and uses table and row locks to stop conflicting writes; isolation levels decide which anomalies can still happen, and deadlocks are detected and broken by aborting one transaction.",
+   "topics": [
+    "sql-locks-and-concurrency",
+    "sql-transactions"
+   ],
+   "tags": [
+    "transactions",
+    "locking",
+    "concurrency",
+    "isolation"
+   ],
+   "keywords": [
+    "locks",
+    "concurrency",
+    "mvcc",
+    "isolation level",
+    "read committed",
+    "repeatable read",
+    "serializable",
+    "deadlock",
+    "select for update",
+    "skip locked",
+    "lost update",
+    "write skew",
+    "optimistic locking"
+   ],
+   "covers": {
+    "tags": [
+     "dml-ddl",
+     "UPDATE",
+     "xmax"
+    ],
+    "learningTopics": [
+     "sql:dml-ddl"
+    ],
+    "notes": [
+     "transactions"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-logical-order",
+   "title": "Logical processing order of a SELECT",
+   "href": "/knowledge-library/sql/sql-logical-order",
+   "subject": "sql",
+   "category": "Query structure",
+   "summary": "PostgreSQL reads a SELECT in a fixed logical order (FROM, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT), which explains where aliases, aggregates and window functions may appear.",
+   "topics": [
+    "sql-logical-processing-order"
+   ],
+   "tags": [
+    "query-structure",
+    "where",
+    "having",
+    "aliases"
+   ],
+   "keywords": [
+    "order of execution",
+    "logical query processing",
+    "clause order",
+    "alias in where",
+    "where vs having",
+    "sql evaluation order"
+   ],
+   "covers": {
+    "tags": [
+     "WHERE",
+     "HAVING",
+     "ORDER BY",
+     "LIMIT",
+     "GROUP BY"
+    ],
+    "learningTopics": [
+     "sql:group-by-having",
+     "sql:aggregations"
+    ],
+    "notes": [
+     "select",
+     "where",
+     "having",
+     "order-by",
+     "limit-offset"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-stored-procedures-functions",
+   "title": "Stored functions and procedures (PL/pgSQL)",
+   "href": "/knowledge-library/sql/sql-stored-procedures-functions",
+   "subject": "sql",
+   "category": "Advanced SQL",
+   "summary": "PostgreSQL functions return a value or a table and are called inside queries; procedures are invoked with CALL, return no value except through INOUT parameters, and may COMMIT or ROLLBACK in their body.",
+   "topics": [
+    "sql-stored-procedures-and-functions"
+   ],
+   "tags": [
+    "functions",
+    "procedures",
+    "plpgsql",
+    "server-side-logic"
+   ],
+   "keywords": [
+    "create function",
+    "create procedure",
+    "plpgsql",
+    "call",
+    "stored procedure",
+    "user-defined function",
+    "returns table",
+    "volatility",
+    "raise exception",
+    "transaction control"
+   ],
+   "covers": {
+    "tags": [
+     "dml-ddl"
+    ],
+    "learningTopics": [
+     "sql:dml-ddl"
+    ],
+    "notes": [
+     "transactions",
+     "views"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-triggers",
+   "title": "Triggers: BEFORE, AFTER, row and statement level",
+   "href": "/knowledge-library/sql/sql-triggers",
+   "subject": "sql",
+   "category": "Advanced SQL",
+   "summary": "A trigger makes PostgreSQL run a trigger function automatically when rows are inserted, updated, deleted or truncated, before or after the change, once per row or once per statement.",
+   "topics": [
+    "sql-stored-procedures-and-functions"
+   ],
+   "tags": [
+    "triggers",
+    "plpgsql",
+    "auditing",
+    "data-integrity"
+   ],
+   "keywords": [
+    "trigger",
+    "create trigger",
+    "trigger function",
+    "before trigger",
+    "after trigger",
+    "for each row",
+    "for each statement",
+    "new old",
+    "tg_op",
+    "audit trigger",
+    "transition table"
+   ],
+   "covers": {
+    "tags": [
+     "dml-ddl"
+    ],
+    "learningTopics": [
+     "sql:dml-ddl"
+    ],
+    "notes": [
+     "etl-change-data-capture",
+     "constraints"
+    ]
+   }
+  },
+  {
+   "id": "klib:sql-window-functions",
+   "title": "Window functions: PARTITION BY, ORDER BY and frames",
+   "href": "/knowledge-library/sql/sql-window-functions",
+   "subject": "sql",
+   "category": "Window functions",
+   "summary": "A window function computes a value for each row from a set of related rows (its window) without collapsing them, controlled by PARTITION BY, ORDER BY and an optional frame.",
+   "topics": [
+    "sql-window-functions"
+   ],
+   "tags": [
+    "window-functions",
+    "ranking",
+    "running-totals",
+    "analytics"
+   ],
+   "keywords": [
+    "window function",
+    "over",
+    "partition by",
+    "row_number",
+    "rank",
+    "dense_rank",
+    "lag",
+    "lead",
+    "running total",
+    "window frame",
+    "rows between",
+    "range"
+   ],
+   "covers": {
+    "tags": [
+     "PARTITION BY",
+     "ROW_NUMBER",
+     "RANK",
+     "DENSE_RANK",
+     "LAG",
+     "LEAD",
+     "SUM OVER",
+     "Window Frame",
+     "ROWS frame",
+     "Named WINDOW",
+     "SUM() OVER ()",
+     "Window Functions",
+     "window-functions"
+    ],
+    "learningTopics": [
+     "sql:window-functions"
+    ],
+    "notes": [
+     "over",
+     "partition-by",
+     "window-order-by",
+     "row-number",
+     "rank",
+     "dense-rank",
+     "lag",
+     "lead",
+     "running-totals",
+     "moving-averages",
+     "first-value",
+     "last-value",
+     "ranking-within-groups"
+    ]
+   }
+  }
+ ],
+ "entryKeys": {
+  "tool:api": {
+   "topics": [
+    "api-request-and-response-lifecycle",
+    "api-status-codes",
+    "api-headers",
+    "api-json",
+    "api-pagination",
+    "api-retries-and-timeouts"
+   ],
+   "tags": [
+    "http",
+    "request",
+    "response",
+    "status code",
+    "pagination",
+    "retry",
+    "interactive",
+    "simulation"
+   ]
+  },
+  "tool:data": {
+   "topics": [
+    "pandas-series-and-dataframes",
+    "pandas-missing-values",
+    "numpy-arrays"
+   ],
+   "tags": [
+    "dataframe",
+    "array",
+    "groupby",
+    "merge",
+    "broadcasting",
+    "interactive",
+    "simulation"
+   ]
+  },
+  "tool:etl": {
+   "topics": [
+    "de-data-pipelines",
+    "de-data-validation",
+    "de-slowly-changing-dimensions",
+    "de-incremental-loading",
+    "de-cdc"
+   ],
+   "tags": [
+    "etl",
+    "pipeline",
+    "watermark",
+    "cdc",
+    "scd2",
+    "interactive",
+    "simulation"
+   ]
+  },
+  "tool:git": {
+   "topics": [
+    "dev-git-and-github"
+   ],
+   "tags": [
+    "git",
+    "branch",
+    "merge",
+    "rebase",
+    "commit",
+    "interactive",
+    "simulation"
+   ]
+  },
+  "tool:linux": {
+   "topics": [
+    "dev-linux-fundamentals",
+    "dev-shell-commands"
+   ],
+   "tags": [
+    "shell",
+    "terminal",
+    "pipes",
+    "permissions",
+    "bash",
+    "interactive",
+    "simulation"
+   ]
+  },
+  "tool:python": {
+   "topics": [
+    "python-functions",
+    "python-exception-handling",
+    "python-iterators-and-generators"
+   ],
+   "tags": [
+    "call stack",
+    "variables",
+    "generators",
+    "recursion",
+    "debugger",
+    "interactive",
+    "simulation"
+   ]
+  }
+ }
+}

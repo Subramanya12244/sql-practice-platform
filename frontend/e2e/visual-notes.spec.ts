@@ -302,9 +302,13 @@ test.describe("Visual Notes", () => {
     expect(errors).toEqual([]);
   });
 
-  test("nav: Visual notes entry in Learn", async ({ page, isMobile }) => {
+  // Knowledge Library (klib stage 2, Agent B): the library holds the main Learn slot; Visual Notes sits under More and stays
+  // reachable from the library hub.
+  test("nav: Knowledge Library entry in Learn, Visual Notes reachable from it", async ({ page, isMobile }) => {
     test.skip(isMobile, "the drawer is covered by the nav specs; the entry is the same data");
     await page.goto("/learn");
+    await expect(page.locator('a[href="/knowledge-library"]').first()).toBeAttached();
+    await page.goto("/knowledge-library");
     await expect(page.locator('a[href="/visual-notes"]').first()).toBeAttached();
   });
 

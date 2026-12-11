@@ -117,6 +117,11 @@ const PlannerPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.Plan
 const PortfolioPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.PortfolioPage);
 const DailyLessonPage = lazyRoute(() => import("./pages/DailyPages"), (m) => m.DailyLessonPage);
 const DailyPage = lazyRoute(() => import("./pages/DailyPages"), (m) => m.DailyPage);
+// Knowledge Library (Agent B): one lazy chunk; the registry and the generated index load only through import() in load()/paths().
+const KnowledgeLibraryHubPage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibraryHubPage);
+const KnowledgeLibrarySubjectPage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibrarySubjectPage);
+const KnowledgeLibraryNotePage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibraryNotePage);
+const klib = () => import("./lib/klib/registry");
 
 export interface SiteRoute {
   path: string;
@@ -496,6 +501,35 @@ export const routes: SiteRoute[] = [
     },
     paths: async () => (await (await import("./lib/vnotes/registry")).listNotes()).map((n) => n.href),
   },
+  // Knowledge Library (Agent B): hub, subject landing, concept note (published notes only; unknown subject or id is a 404).
+  {
+    path: "/knowledge-library",
+    element: <KnowledgeLibraryHubPage />,
+    load: async () => {
+      const [b, reg] = await Promise.all([base(), klib()]);
+      const klibSummary = await reg.listSummary();
+      return klibSummary ? { ...b, klibSummary } : null;
+    },
+    paths: one("/knowledge-library"),
+  },
+  {
+    path: "/knowledge-library/:subject",
+    element: <KnowledgeLibrarySubjectPage />,
+    load: async ({ subject }) => {
+      const klibSubject = await (await klib()).subjectPageData(subject ?? "");
+      return klibSubject ? { ...(await base()), klibSubject } : null;
+    },
+    paths: async () => (await (await klib()).libraryPaths()).filter((p) => p.split("/").length === 3),
+  },
+  {
+    path: "/knowledge-library/:subject/:id",
+    element: <KnowledgeLibraryNotePage />,
+    load: async ({ subject, id }) => {
+      const page = await (await klib()).notePageData(subject ?? "", id ?? "");
+      return page ? { ...(await base()), klibNote: page.note, klibRefs: page.refs } : null;
+    },
+    paths: async () => (await (await klib()).libraryPaths()).filter((p) => p.split("/").length === 4),
+  },
   { path: "/study-notes", element: <StudyNotesPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/study-notes") },
   { path: "/history", element: <HistoryPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/history") },
   { path: "/practice/python", element: <PythonPracticeIndexPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/practice/python") },
@@ -554,10 +588,19 @@ export function routePreload(route: SiteRoute): Promise<unknown> {
   return pre ? pre() : Promise.resolve();
 }
 
+/** Paths with a concept-notes slot (mirror of CONTEXT_PATH in lib/klib/context.ts, kept here so other pages never import it). */
+const KLIB_CONTEXT_PATH = /^\/(questions|practice\/python|visual|visual-notes)\/|^\/data-engineering\/?$/;
+
 /** Load a page's data; a loader returning null means "not found". */
 export async function loadPage(pathname: string): Promise<{ data: PageData; notFound: boolean }> {
   const { route, params } = matchRoute(pathname);
   const [data] = await Promise.all([route.load(params), routePreload(route)]);
+  // E guest edit (klib): contextual "Concept notes" links for pages that have a slot, resolved here so SSR and client navigation
+  // carry the same few links in the page data. The resolver and its index load only by import(), only for those paths.
+  if (data && route !== notFoundRoute && KLIB_CONTEXT_PATH.test(pathname)) {
+    const related = await (await import("./lib/klib/context")).relatedForPage(pathname, data).catch(() => undefined);
+    if (related) data.klibRelated = related;
+  }
   if (data && route !== notFoundRoute) return { data, notFound: false };
   return { data: (await notFoundRoute.load({})) as PageData, notFound: true };
 }

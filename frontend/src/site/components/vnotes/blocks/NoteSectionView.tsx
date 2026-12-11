@@ -4,7 +4,7 @@
  * The root carries data-vn-section="<id>" (contract §5). The page wraps it in the #vn-<id> anchor (D), so no id here.
  */
 import type { NoteBlock, NoteId, NoteSection } from "../../../lib/vnotes/types";
-import { INK } from "../../../lib/vnotes/ink";
+import { toneInkCss } from "../../../lib/vnotes/diagrams/palette";
 import { NoteBlockView, SpoilerGate } from "./NoteBlockView";
 import { Badge, HandUnderline, ToneGlyph } from "./marks";
 
@@ -43,7 +43,7 @@ export function groupRows(blocks: NoteBlock[]): Row[] {
 export function NoteSectionView({ noteId, section, index, revealSpoilers, onRevealSpoilers, diagramWidth }: NoteSectionViewProps) {
   const layout = section.layout ?? "single";
   const tone = section.tone && section.tone !== "graphite" && section.tone !== "highlight" ? section.tone : null;
-  const ink = tone ? INK[tone].ink : INK.graphite.ink;
+  const ink = toneInkCss(tone);
   const headId = `vnh-${section.id}`;
   const seed = `${noteId}#${section.id}`;
   const hidden = !!section.spoiler && !revealSpoilers;

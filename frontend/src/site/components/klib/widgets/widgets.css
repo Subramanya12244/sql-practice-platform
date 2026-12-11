@@ -1,0 +1,146 @@
+/*
+ * Knowledge Library widgets (D2). Shipped as a string (`?inline`) and rendered in a <style> element by the lazy widget module,
+ * so none of it reaches the entry stylesheet. Colours come only from the site/Theme Studio tokens, so light, dark and every
+ * Studio preset apply. Meaning never rides on colour alone: every state also has a glyph and a word.
+ * Motion: only colour/opacity transitions on step changes, and only when neither the OS nor Motion Studio asks for reduced motion.
+ */
+.klw {
+  --klw-ink: rgb(var(--color-ink));
+  --klw-muted: rgb(var(--color-ink-muted));
+  --klw-faint: rgb(var(--color-ink-faint));
+  --klw-bg: rgb(var(--color-surface-raised));
+  --klw-soft: rgb(var(--color-surface-soft));
+  --klw-overlay: rgb(var(--color-surface-overlay));
+  --klw-line: var(--color-border-strong, var(--color-border));
+  --klw-ok: var(--color-success);
+  --klw-bad: var(--color-danger);
+  --klw-warn: var(--color-warn);
+  --klw-info: var(--color-accent);
+  --klw-focus: rgb(var(--color-focus, var(--color-ink)));
+  color: var(--klw-ink);
+  background: var(--klw-bg);
+  border: 1px solid var(--klw-line);
+  border-radius: 10px;
+  padding: 14px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.klw *:focus-visible { outline: 2px solid var(--klw-focus); outline-offset: 2px; }
+.klw-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.klw-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.klw-title { margin: 0; font-family: var(--font-heading, inherit); font-size: 1.0625rem; font-weight: 650; line-height: 1.3; }
+.klw-title:focus { outline: none; }
+.klw-title:focus-visible { outline: 2px solid var(--klw-focus); }
+.klw-badge { border-radius: 4px; background: var(--klw-soft); padding: 2px 8px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--klw-muted); }
+.klw-caption { margin: 0; color: var(--klw-muted); }
+.klw-verified { margin: 0; font-size: 0.8125rem; color: var(--klw-muted); }
+
+.klw-scen { border: 0; margin: 0; padding: 0; min-width: 0; }
+.klw-scen legend { padding: 0; margin-bottom: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--klw-muted); }
+.klw-scen-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.klw-scen label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--klw-line); border-radius: 8px; cursor: pointer; font-weight: 550; background: var(--klw-bg); }
+.klw-scen input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.klw-scen label:has(input:checked) { background: var(--klw-ink); color: var(--klw-bg); border-color: var(--klw-ink); }
+.klw-scen label:has(input:focus-visible) { outline: 2px solid var(--klw-focus); outline-offset: 2px; }
+.klw-scen-blurb { margin: 6px 0 0; font-size: 0.875rem; color: var(--klw-muted); }
+
+.klw-stage { min-width: 0; overflow-x: auto; display: grid; gap: 10px; }
+.klw-stage:focus-visible { outline: 2px solid var(--klw-focus); }
+.klw-narr { margin: 0; padding: 10px 12px; border-left: 3px solid rgb(var(--klw-info)); background: var(--klw-overlay); border-radius: 0 6px 6px 0; min-height: 3.2em; }
+.klw-narr strong { display: block; }
+
+.klw-ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.klw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--klw-line); border-radius: 8px; background: var(--klw-bg); color: var(--klw-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.klw-btn:hover:not(:disabled) { background: var(--klw-soft); }
+.klw-btn:disabled, .klw-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.klw-btn.is-primary { background: var(--klw-ink); color: var(--klw-bg); border-color: var(--klw-ink); }
+.klw-btn svg { width: 18px; height: 18px; }
+.klw-count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--klw-muted); font-size: 0.875rem; }
+.klw-range { flex-basis: 100%; width: 100%; min-height: 44px; margin: 0; accent-color: rgb(var(--klw-info)); }
+.klw-all summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--klw-muted); }
+.klw-all ol { margin: 4px 0 0; padding-left: 1.4em; display: grid; gap: 4px; font-size: 0.875rem; }
+.klw-all li[aria-current] { font-weight: 600; }
+.klw-note { margin: 0; font-size: 0.8125rem; color: var(--klw-muted); }
+
+/* Tags and tones */
+.klw-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.klw-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+[data-tone="ok"] { --t: var(--klw-ok); }
+[data-tone="bad"] { --t: var(--klw-bad); }
+[data-tone="warn"] { --t: var(--klw-warn); }
+[data-tone="info"] { --t: var(--klw-info); }
+[data-tone="muted"] { --t: var(--color-ink-faint); }
+.klw-tag[data-tone] { color: color-mix(in srgb, rgb(var(--t)) 62%, var(--klw-ink)); background: rgb(var(--t) / 0.1); }
+
+/* Tables */
+.klw-tables { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.klw-tablewrap { min-width: 0; max-width: 100%; overflow-x: auto; }
+.klw-table { border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.klw-table caption { text-align: left; font-weight: 650; padding-bottom: 4px; font-size: 0.8125rem; }
+.klw-table th, .klw-table td { border: 1px solid var(--klw-line); padding: 4px 8px; text-align: left; white-space: nowrap; }
+.klw-table th { background: var(--klw-soft); font-weight: 600; }
+.klw-table td.is-null { font-style: italic; color: var(--klw-muted); }
+.klw-table td.klw-st { font-size: 0.75rem; color: var(--klw-muted); white-space: normal; min-width: 7em; }
+.klw-table tr[data-tone] td { background: rgb(var(--t) / 0.12); }
+.klw-table tr[data-tone] td.klw-st { color: color-mix(in srgb, rgb(var(--t)) 62%, var(--klw-ink)); font-weight: 600; }
+.klw-table tr.is-active td { box-shadow: inset 0 2px 0 rgb(var(--klw-info)), inset 0 -2px 0 rgb(var(--klw-info)); }
+.klw-table tr.is-dim td { color: var(--klw-faint); background: transparent; }
+.klw-table td.is-hot { outline: 2px solid rgb(var(--klw-info)); outline-offset: -2px; font-weight: 700; }
+
+/* Code */
+.klw-code { margin: 0; padding: 8px 0; background: rgb(var(--color-code-bg, var(--color-surface-soft))); color: rgb(var(--color-code-fg, var(--color-ink))); border: 1px solid var(--klw-line); border-radius: 8px; font-family: var(--font-code, ui-monospace, monospace); font-size: 0.8125rem; line-height: 1.55; overflow-x: auto; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.klw-code > span { display: block; padding: 0 12px 0 0; white-space: pre; }
+.klw-code .ln { display: inline-block; width: 2.6em; padding-right: 0.8em; text-align: right; color: var(--klw-faint); user-select: none; }
+.klw-code > span.is-on { background: rgb(var(--klw-info) / 0.16); box-shadow: inset 3px 0 0 rgb(var(--klw-info)); }
+.klw-code > span.is-on .ln { color: var(--klw-ink); font-weight: 700; }
+.klw-mono { font-family: var(--font-code, ui-monospace, monospace); font-size: 0.8125rem; }
+.klw-pre { margin: 0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; background: var(--klw-soft); border-radius: 6px; font-family: var(--font-code, ui-monospace, monospace); font-size: 0.8125rem; }
+
+/* Pipeline strip (clause order, ETL stages) */
+.klw-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.klw-strip li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--klw-line); border-radius: 6px; font-size: 0.8125rem; font-weight: 600; color: var(--klw-muted); }
+.klw-strip li.is-done { color: var(--klw-ink); }
+.klw-strip li.is-on { color: var(--klw-bg); background: var(--klw-ink); border-color: var(--klw-ink); }
+.klw-strip li + li::before { content: "→"; margin-right: 4px; color: var(--klw-faint); font-weight: 400; }
+.klw-strip li.is-on + li::before { color: var(--klw-faint); }
+
+/* Cards and boxes */
+.klw-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.klw-card { border: 1px solid var(--klw-line); border-radius: 8px; padding: 8px 10px; background: var(--klw-bg); min-width: 0; }
+.klw-card[data-tone] { border-color: rgb(var(--t) / 0.7); background: rgb(var(--t) / 0.07); }
+.klw-card h4 { margin: 0 0 4px; font-size: 0.8125rem; font-weight: 650; }
+.klw-kv { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 0.8125rem; }
+.klw-kv dt { color: var(--klw-muted); }
+.klw-kv dd { margin: 0; font-family: var(--font-code, ui-monospace, monospace); overflow-wrap: anywhere; }
+
+/* SVG diagrams */
+.klw-svg { display: block; width: 100%; height: auto; min-width: 520px; font-family: var(--font-body, system-ui, sans-serif); }
+.klw-svg text { fill: var(--klw-ink); }
+.klw-svg .muted { fill: var(--klw-muted); }
+.klw-svg .line { stroke: var(--klw-faint); }
+.klw-svg .box { fill: var(--klw-bg); stroke: var(--klw-muted); }
+.klw-svg .ghost { opacity: 0.18; }
+.klw-svg [data-tone] .box, .klw-svg .box[data-tone] { fill: rgb(var(--t) / 0.14); stroke: rgb(var(--t)); }
+.klw-svg .arrow { stroke: var(--klw-muted); fill: none; }
+.klw-svg .arrow.is-on { stroke: rgb(var(--klw-info)); stroke-width: 2.5; }
+.klw-svg .head { fill: var(--klw-muted); }
+.klw-svg .head.is-on { fill: rgb(var(--klw-info)); }
+.klw-svg .lbl-bg { fill: var(--klw-bg); }
+.klw-svg .is-on-text { font-weight: 700; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-df-motion="reduce"]) .klw-table td,
+  html:not([data-df-motion="reduce"]) .klw-code > span,
+  html:not([data-df-motion="reduce"]) .klw-strip li,
+  html:not([data-df-motion="reduce"]) .klw-card { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+}
+@media (forced-colors: active) {
+  .klw-table tr.is-active td, .klw-code > span.is-on { outline: 2px solid CanvasText; }
+  .klw-strip li.is-on, .klw-scen label:has(input:checked), .klw-btn.is-primary { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+.klw-mono, .klw-pre, .klw-kv dd, .klw code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

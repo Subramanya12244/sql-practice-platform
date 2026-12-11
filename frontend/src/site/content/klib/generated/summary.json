@@ -1,0 +1,686 @@
+{
+ "version": 1,
+ "total": 841,
+ "byKind": {
+  "concept": 455,
+  "visual": 11,
+  "problem": 320,
+  "dataset": 20,
+  "mindmap": 17,
+  "revision": 18
+ },
+ "subjects": [
+  {
+   "id": "sql",
+   "label": "SQL",
+   "blurb": "Querying, joins, aggregation, window functions, schema design, transactions and performance in PostgreSQL.",
+   "total": 375,
+   "byKind": {
+    "concept": 176,
+    "visual": 1,
+    "problem": 150,
+    "dataset": 20,
+    "mindmap": 10,
+    "revision": 18
+   },
+   "coverage": {
+    "topics": 26,
+    "klib": 9,
+    "existing": 17,
+    "missing": 0
+   }
+  },
+  {
+   "id": "python",
+   "label": "Python",
+   "blurb": "The language itself: data types, control flow, functions, OOP, iterators, decorators, testing and tooling.",
+   "total": 189,
+   "byKind": {
+    "concept": 56,
+    "visual": 2,
+    "problem": 130,
+    "dataset": 0,
+    "mindmap": 1,
+    "revision": 0
+   },
+   "coverage": {
+    "topics": 24,
+    "klib": 11,
+    "existing": 13,
+    "missing": 0
+   }
+  },
+  {
+   "id": "apis",
+   "label": "APIs and HTTP",
+   "blurb": "How clients talk to servers: HTTP, REST, status codes, authentication, pagination, retries and webhooks.",
+   "total": 33,
+   "byKind": {
+    "concept": 32,
+    "visual": 1,
+    "problem": 0,
+    "dataset": 0,
+    "mindmap": 0,
+    "revision": 0
+   },
+   "coverage": {
+    "topics": 26,
+    "klib": 24,
+    "existing": 1,
+    "missing": 1
+   }
+  },
+  {
+   "id": "data-engineering",
+   "label": "Data Engineering",
+   "blurb": "Pipelines end to end: ingestion, ETL and ELT, warehousing and modelling, Spark, Airflow, quality and CDC.",
+   "total": 182,
+   "byKind": {
+    "concept": 150,
+    "visual": 2,
+    "problem": 24,
+    "dataset": 0,
+    "mindmap": 6,
+    "revision": 0
+   },
+   "coverage": {
+    "topics": 27,
+    "klib": 13,
+    "existing": 14,
+    "missing": 0
+   }
+  },
+  {
+   "id": "pandas-numpy",
+   "label": "Pandas and NumPy",
+   "blurb": "Arrays, broadcasting and vectorised maths; DataFrames, selection, GroupBy, merges, reshaping and performance.",
+   "total": 45,
+   "byKind": {
+    "concept": 26,
+    "visual": 3,
+    "problem": 16,
+    "dataset": 0,
+    "mindmap": 0,
+    "revision": 0
+   },
+   "coverage": {
+    "topics": 14,
+    "klib": 6,
+    "existing": 8,
+    "missing": 0
+   }
+  },
+  {
+   "id": "devtools",
+   "label": "Developer Tools and Backend",
+   "blurb": "The tools around the code: Git, the shell, Docker, PostgreSQL as a server, configuration, testing and deployment.",
+   "total": 17,
+   "byKind": {
+    "concept": 15,
+    "visual": 2,
+    "problem": 0,
+    "dataset": 0,
+    "mindmap": 0,
+    "revision": 0
+   },
+   "coverage": {
+    "topics": 12,
+    "klib": 10,
+    "existing": 2,
+    "missing": 0
+   }
+  }
+ ],
+ "concepts": [
+  {
+   "id": "klib:sql-cte",
+   "title": "Common Table Expressions (WITH)",
+   "subject": "sql",
+   "category": "CTEs and subqueries",
+   "difficulty": "Intermediate",
+   "summary": "A CTE names a query with WITH so the main query can read it like a table, turning nested subqueries into readable,…",
+   "href": "/knowledge-library/sql/sql-cte",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:sql-correlated-subquery",
+   "title": "Correlated subqueries and EXISTS",
+   "subject": "sql",
+   "category": "CTEs and subqueries",
+   "difficulty": "Intermediate",
+   "summary": "A correlated subquery refers to a column of the outer query, so its result depends on the current outer row; EXISTS…",
+   "href": "/knowledge-library/sql/sql-correlated-subquery",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:sql-locks-concurrency",
+   "title": "Locks and concurrency: MVCC, isolation levels, deadlocks",
+   "subject": "sql",
+   "category": "Advanced SQL",
+   "difficulty": "Advanced",
+   "summary": "PostgreSQL lets readers and writers work at the same time with MVCC snapshots, and uses table and row locks to stop…",
+   "href": "/knowledge-library/sql/sql-locks-concurrency",
+   "estMinutes": 25
+  },
+  {
+   "id": "klib:sql-logical-order",
+   "title": "Logical processing order of a SELECT",
+   "subject": "sql",
+   "category": "Query structure",
+   "difficulty": "Beginner",
+   "summary": "PostgreSQL reads a SELECT in a fixed logical order (FROM, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT,…",
+   "href": "/knowledge-library/sql/sql-logical-order",
+   "estMinutes": 10
+  },
+  {
+   "id": "klib:sql-joins",
+   "title": "SQL joins at a glance",
+   "subject": "sql",
+   "category": "Joins",
+   "difficulty": "Beginner",
+   "summary": "A join combines rows of two tables that satisfy a condition; the join type decides what happens to rows that have no…",
+   "href": "/knowledge-library/sql/sql-joins",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:sql-stored-procedures-functions",
+   "title": "Stored functions and procedures (PL/pgSQL)",
+   "subject": "sql",
+   "category": "Advanced SQL",
+   "difficulty": "Intermediate",
+   "summary": "PostgreSQL functions return a value or a table and are called inside queries; procedures are invoked with CALL, return…",
+   "href": "/knowledge-library/sql/sql-stored-procedures-functions",
+   "estMinutes": 20
+  },
+  {
+   "id": "klib:sql-triggers",
+   "title": "Triggers: BEFORE, AFTER, row and statement level",
+   "subject": "sql",
+   "category": "Advanced SQL",
+   "difficulty": "Advanced",
+   "summary": "A trigger makes PostgreSQL run a trigger function automatically when rows are inserted, updated, deleted or truncated,…",
+   "href": "/knowledge-library/sql/sql-triggers",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:sql-window-functions",
+   "title": "Window functions: PARTITION BY, ORDER BY and frames",
+   "subject": "sql",
+   "category": "Window functions",
+   "difficulty": "Intermediate",
+   "summary": "A window function computes a value for each row from a set of related rows (its window) without collapsing them,…",
+   "href": "/knowledge-library/sql/sql-window-functions",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:python-async",
+   "title": "async / await and asyncio for I/O-bound work",
+   "subject": "python",
+   "category": "Concurrency",
+   "difficulty": "Advanced",
+   "summary": "Coroutines declared with async def pause at every await, letting a single-threaded event loop run other coroutines…",
+   "href": "/knowledge-library/python/python-async",
+   "estMinutes": 22
+  },
+  {
+   "id": "klib:python-context-managers",
+   "title": "Context managers and the with statement at a glance",
+   "subject": "python",
+   "category": "Resource management",
+   "difficulty": "Intermediate",
+   "summary": "A context manager pairs setup with guaranteed cleanup: the with statement calls __enter__ before the block and…",
+   "href": "/knowledge-library/python/python-context-managers",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:python-debugging",
+   "title": "Debugging Python: tracebacks, breakpoint() and pdb, logging",
+   "subject": "python",
+   "category": "Testing and debugging",
+   "difficulty": "Beginner",
+   "summary": "Debugging is a loop of reproducing a failure, locating it from the traceback, inspecting state with breakpoint()/pdb…",
+   "href": "/knowledge-library/python/python-debugging",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:python-decorators",
+   "title": "Decorators at a glance",
+   "subject": "python",
+   "category": "Functions and typing",
+   "difficulty": "Intermediate",
+   "summary": "A decorator is a callable that takes a function and returns a replacement, usually a wrapper that adds behaviour…",
+   "href": "/knowledge-library/python/python-decorators",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:python-generators",
+   "title": "Generators and lazy pipelines at a glance",
+   "subject": "python",
+   "category": "Iterators and generators",
+   "difficulty": "Intermediate",
+   "summary": "A generator function uses yield to produce values one at a time, pausing between them, so data can be processed lazily…",
+   "href": "/knowledge-library/python/python-generators",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:python-memory-management",
+   "title": "Names, objects and memory: mutability, copying, reference counting and GC",
+   "subject": "python",
+   "category": "Python internals",
+   "difficulty": "Intermediate",
+   "summary": "Python variables are names bound to objects; assignment shares an object rather than copying it, mutability decides…",
+   "href": "/knowledge-library/python/python-memory-management",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:python-oop-principles",
+   "title": "OOP principles in Python: encapsulation, abstraction, polymorphism, duck typing",
+   "subject": "python",
+   "category": "Object-oriented programming",
+   "difficulty": "Intermediate",
+   "summary": "Encapsulation hides an object's state behind methods and properties, abstraction defines what subclasses must provide,…",
+   "href": "/knowledge-library/python/python-oop-principles",
+   "estMinutes": 20
+  },
+  {
+   "id": "klib:python-type-hints",
+   "title": "Type hints and static type checking",
+   "subject": "python",
+   "category": "Functions and typing",
+   "difficulty": "Intermediate",
+   "summary": "Type hints annotate what a variable, parameter or return value should be; Python stores them but does not enforce…",
+   "href": "/knowledge-library/python/python-type-hints",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:api-authentication",
+   "title": "API authentication: API keys, bearer tokens and OAuth",
+   "subject": "apis",
+   "category": "Authentication and security",
+   "difficulty": "Beginner",
+   "summary": "An API proves who is calling with a credential sent on every request: an API key, a bearer token or a token obtained…",
+   "href": "/knowledge-library/apis/api-authentication",
+   "estMinutes": 14
+  },
+  {
+   "id": "klib:api-pagination",
+   "title": "API pagination: offset, page and cursor (keyset)",
+   "subject": "apis",
+   "category": "API design patterns",
+   "difficulty": "Intermediate",
+   "summary": "Pagination splits a large collection into pages; offset and page numbers are simple but drift when data changes, while…",
+   "href": "/knowledge-library/apis/api-pagination",
+   "estMinutes": 16
+  },
+  {
+   "id": "klib:api-versioning",
+   "title": "API versioning and backward compatibility",
+   "subject": "apis",
+   "category": "API design",
+   "difficulty": "Intermediate",
+   "summary": "Additive changes keep an API compatible; breaking changes need a new version (in the path, a header or the media…",
+   "href": "/knowledge-library/apis/api-versioning",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:api-client-server",
+   "title": "Client-server architecture: how programs talk over the web",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "In the client-server model a client starts every conversation by sending a request, and a server that listens on a…",
+   "href": "/knowledge-library/apis/api-client-server",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:api-filtering-sorting",
+   "title": "Filtering, sorting and field selection in REST APIs",
+   "subject": "apis",
+   "category": "Collections and queries",
+   "difficulty": "Intermediate",
+   "summary": "Collection endpoints take filter, sort and field-selection query parameters; a good server allow-lists every name,…",
+   "href": "/knowledge-library/apis/api-filtering-sorting",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:api-http-fundamentals",
+   "title": "HTTP fundamentals: messages, methods, versions and HTTPS",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "HTTP is a stateless request/response protocol: a client sends a method, a target and headers, the server answers with…",
+   "href": "/knowledge-library/apis/api-http-fundamentals",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:api-headers",
+   "title": "HTTP headers: content type, auth, negotiation and caching",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "Header fields are the name-value metadata of an HTTP message: they say what the body is, who is asking, which formats…",
+   "href": "/knowledge-library/apis/api-headers",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:api-status-codes",
+   "title": "HTTP status codes: the classes and the codes that matter",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "A three-digit status code tells the client how the server handled a request: the first digit gives the class (1xx to…",
+   "href": "/knowledge-library/apis/api-status-codes",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:api-idempotency",
+   "title": "Idempotency in APIs: safe methods, Idempotency-Key and safe retries",
+   "subject": "apis",
+   "category": "Reliability",
+   "difficulty": "Intermediate",
+   "summary": "An operation is idempotent when doing it twice has the same effect as doing it once; GET, PUT and DELETE are…",
+   "href": "/knowledge-library/apis/api-idempotency",
+   "estMinutes": 16
+  },
+  {
+   "id": "klib:api-oauth2",
+   "title": "OAuth 2.0: authorization code with PKCE, client credentials, scopes and tokens",
+   "subject": "apis",
+   "category": "Authentication and security",
+   "difficulty": "Intermediate",
+   "summary": "OAuth 2.0 lets a client get a short-lived, scoped access token from an authorization server instead of handling a…",
+   "href": "/knowledge-library/apis/api-oauth2",
+   "estMinutes": 22
+  },
+  {
+   "id": "klib:api-openapi",
+   "title": "OpenAPI and Swagger: describing an HTTP API",
+   "subject": "apis",
+   "category": "API design",
+   "difficulty": "Intermediate",
+   "summary": "An OpenAPI document is a machine-readable description of an HTTP API (paths, operations, parameters, bodies,…",
+   "href": "/knowledge-library/apis/api-openapi",
+   "estMinutes": 17
+  },
+  {
+   "id": "klib:api-request-bodies",
+   "title": "Request bodies and content types: JSON, forms and multipart",
+   "subject": "apis",
+   "category": "Requests and responses",
+   "difficulty": "Beginner",
+   "summary": "A request body carries data to the server, and its Content-Type header says how to read it: JSON for structured API…",
+   "href": "/knowledge-library/apis/api-request-bodies",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:api-rest-architecture",
+   "title": "REST architecture: resources, uniform interface and statelessness",
+   "subject": "apis",
+   "category": "REST and API design",
+   "difficulty": "Beginner",
+   "summary": "REST is an architectural style: the server exposes resources identified by URIs, clients manipulate them through…",
+   "href": "/knowledge-library/apis/api-rest-architecture",
+   "estMinutes": 14
+  },
+  {
+   "id": "klib:api-request-response-lifecycle",
+   "title": "The request and response lifecycle: DNS to JSON",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "One API call passes through name resolution, a TCP (or QUIC) connection, a TLS handshake, the HTTP request, the…",
+   "href": "/knowledge-library/apis/api-request-response-lifecycle",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:api-retries-rate-limits",
+   "title": "Timeouts, retries, backoff and rate limits",
+   "subject": "apis",
+   "category": "Reliability",
+   "difficulty": "Intermediate",
+   "summary": "Every API call needs a timeout; transient failures (timeouts, 429, 502-504) are retried a bounded number of times with…",
+   "href": "/knowledge-library/apis/api-retries-rate-limits",
+   "estMinutes": 16
+  },
+  {
+   "id": "klib:api-url-path-query-params",
+   "title": "URL anatomy: path parameters vs query parameters",
+   "subject": "apis",
+   "category": "Requests and responses",
+   "difficulty": "Beginner",
+   "summary": "A URL names a resource with its path, where path parameters identify which item, and refines the request with query…",
+   "href": "/knowledge-library/apis/api-url-path-query-params",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:api-webhooks",
+   "title": "Webhooks: push delivery, HMAC signatures, retries and replay protection",
+   "subject": "apis",
+   "category": "Integration patterns",
+   "difficulty": "Intermediate",
+   "summary": "A webhook is an HTTP POST the provider sends to your URL when an event happens; the receiver verifies an HMAC…",
+   "href": "/knowledge-library/apis/api-webhooks",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:de-kafka",
+   "title": "Apache Kafka: topics, partitions, offsets and consumer groups",
+   "subject": "data-engineering",
+   "category": "Streaming",
+   "difficulty": "Intermediate",
+   "summary": "Kafka stores events in partitioned, append-only logs; producers append by key, consumer groups split the partitions…",
+   "href": "/knowledge-library/data-engineering/de-kafka",
+   "estMinutes": 20
+  },
+  {
+   "id": "klib:de-batch-vs-streaming",
+   "title": "Batch vs stream processing",
+   "subject": "data-engineering",
+   "category": "Pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Batch processing computes over a bounded set of data on a schedule; stream processing handles an unbounded flow record…",
+   "href": "/knowledge-library/data-engineering/de-batch-vs-streaming",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:de-file-formats",
+   "title": "Data file formats: CSV, JSON, Avro, Parquet and ORC",
+   "subject": "data-engineering",
+   "category": "Storage",
+   "difficulty": "Beginner",
+   "summary": "Row formats (CSV, JSON Lines, Avro) store one record after another and suit writing and exchanging records; columnar…",
+   "href": "/knowledge-library/data-engineering/de-file-formats",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:de-data-governance",
+   "title": "Data governance: catalog, ownership, access, PII and retention",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "difficulty": "Intermediate",
+   "summary": "Data governance is the set of roles, policies and controls that decide who owns each dataset, what it means, who may…",
+   "href": "/knowledge-library/data-engineering/de-data-governance",
+   "estMinutes": 16
+  },
+  {
+   "id": "klib:de-data-lineage",
+   "title": "Data lineage: table and column lineage, impact and root-cause analysis",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "difficulty": "Intermediate",
+   "summary": "Data lineage records where each dataset and column comes from and what reads it, as a graph of datasets and the jobs…",
+   "href": "/knowledge-library/data-engineering/de-data-lineage",
+   "estMinutes": 14
+  },
+  {
+   "id": "klib:de-data-observability",
+   "title": "Data observability: freshness, volume, schema, distribution and lineage",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "difficulty": "Intermediate",
+   "summary": "Data observability watches the data itself, not only the jobs: freshness, volume, schema, distribution and lineage…",
+   "href": "/knowledge-library/data-engineering/de-data-observability",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:de-etl-vs-elt",
+   "title": "ETL vs ELT",
+   "subject": "data-engineering",
+   "category": "Pipelines",
+   "difficulty": "Beginner",
+   "summary": "ETL transforms data in a pipeline before loading it into the warehouse; ELT loads raw data first and transforms it…",
+   "href": "/knowledge-library/data-engineering/de-etl-vs-elt",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:de-fundamentals",
+   "title": "What data engineering is: lifecycle, roles and the modern data stack",
+   "subject": "data-engineering",
+   "category": "Foundations",
+   "difficulty": "Beginner",
+   "summary": "Data engineering builds and runs the systems that move data from where it is generated to where it is used: ingestion,…",
+   "href": "/knowledge-library/data-engineering/de-fundamentals",
+   "estMinutes": 15
+  },
+  {
+   "id": "klib:numpy-broadcasting",
+   "title": "NumPy broadcasting: the shape rules with worked shapes",
+   "subject": "pandas-numpy",
+   "category": "NumPy",
+   "difficulty": "Intermediate",
+   "summary": "Broadcasting lets NumPy combine arrays of different shapes element-wise by aligning shapes from the right and…",
+   "href": "/knowledge-library/pandas-numpy/numpy-broadcasting",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:pandas-groupby",
+   "title": "pandas groupby: split-apply-combine, agg vs transform vs filter",
+   "subject": "pandas-numpy",
+   "category": "GroupBy and aggregation",
+   "difficulty": "Intermediate",
+   "summary": "groupby splits a DataFrame into groups by key, applies a function to each group and combines the results: agg returns…",
+   "href": "/knowledge-library/pandas-numpy/pandas-groupby",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:pandas-merge",
+   "title": "pandas merge: join types, keys, validate= and indicator=",
+   "subject": "pandas-numpy",
+   "category": "Combining data",
+   "difficulty": "Intermediate",
+   "summary": "DataFrame.merge combines two tables on key columns like a SQL join; how= picks inner, left, right, outer or cross,…",
+   "href": "/knowledge-library/pandas-numpy/pandas-merge",
+   "estMinutes": 12
+  },
+  {
+   "id": "klib:dev-backend-architecture",
+   "title": "Backend architecture: layers, stateless services, caches and queues",
+   "subject": "devtools",
+   "category": "Backend architecture",
+   "difficulty": "Intermediate",
+   "summary": "A typical backend splits code into layers, keeps its web instances stateless behind a load balancer, stores sessions…",
+   "href": "/knowledge-library/devtools/dev-backend-architecture",
+   "estMinutes": 20
+  },
+  {
+   "id": "klib:dev-ci-cd",
+   "title": "CI/CD pipelines with GitHub Actions",
+   "subject": "devtools",
+   "category": "Deployment",
+   "difficulty": "Intermediate",
+   "summary": "Continuous integration builds and tests every change automatically; continuous delivery and deployment carry the…",
+   "href": "/knowledge-library/devtools/dev-ci-cd",
+   "estMinutes": 20
+  },
+  {
+   "id": "klib:dev-cloud-fundamentals",
+   "title": "Cloud fundamentals: IaaS, PaaS, SaaS, regions and shared responsibility",
+   "subject": "devtools",
+   "category": "Cloud",
+   "difficulty": "Beginner",
+   "summary": "Cloud computing rents compute, storage and managed services on demand; the service model (IaaS, PaaS, SaaS) decides…",
+   "href": "/knowledge-library/devtools/dev-cloud-fundamentals",
+   "estMinutes": 16
+  },
+  {
+   "id": "klib:dev-deployment",
+   "title": "Deployment: environments, configuration, release strategies and rollbacks",
+   "subject": "devtools",
+   "category": "Deployment",
+   "difficulty": "Intermediate",
+   "summary": "Deploying safely means building one artifact, promoting it through environments that differ only in configuration from…",
+   "href": "/knowledge-library/devtools/dev-deployment",
+   "estMinutes": 22
+  },
+  {
+   "id": "klib:dev-docker",
+   "title": "Docker: images, Dockerfiles, layers and containers",
+   "subject": "devtools",
+   "category": "Containers",
+   "difficulty": "Beginner",
+   "summary": "Docker packages an application and everything it needs into an image built from a Dockerfile, then runs that image as…",
+   "href": "/knowledge-library/devtools/dev-docker",
+   "estMinutes": 18
+  },
+  {
+   "id": "klib:dev-fastapi",
+   "title": "FastAPI fundamentals: routes, parameters, validation and docs",
+   "subject": "devtools",
+   "category": "Web frameworks",
+   "difficulty": "Intermediate",
+   "summary": "FastAPI turns type-hinted Python functions into HTTP endpoints: path and query parameters and request bodies are…",
+   "href": "/knowledge-library/devtools/dev-fastapi",
+   "estMinutes": 22
+  },
+  {
+   "id": "klib:dev-postgresql-server",
+   "title": "PostgreSQL as a server: psql, roles, schemas, VACUUM and backups",
+   "subject": "devtools",
+   "category": "Databases",
+   "difficulty": "Intermediate",
+   "summary": "Running PostgreSQL means more than writing SQL: connecting with psql and connection strings, organizing a cluster into…",
+   "href": "/knowledge-library/devtools/dev-postgresql-server",
+   "estMinutes": 25
+  },
+  {
+   "id": "klib:dev-testing-strategy",
+   "title": "Testing strategy: unit, integration, API and end-to-end tests",
+   "subject": "devtools",
+   "category": "Testing",
+   "difficulty": "Intermediate",
+   "summary": "A testing strategy decides what to test at which level: many fast unit tests for logic, fewer integration tests…",
+   "href": "/knowledge-library/devtools/dev-testing-strategy",
+   "estMinutes": 20
+  }
+ ],
+ "foundations": [
+  {
+   "id": "note:intro-to-sql",
+   "title": "Introduction to SQL",
+   "href": "/notes/intro-to-sql",
+   "kind": "concept",
+   "subject": "sql"
+  },
+  {
+   "id": "note:python-fundamentals",
+   "title": "Python fundamentals",
+   "href": "/notes/python-fundamentals",
+   "kind": "concept",
+   "subject": "python"
+  },
+  {
+   "id": "note:spark-distributed-computing",
+   "title": "Distributed computing",
+   "href": "/notes/spark-distributed-computing",
+   "kind": "concept",
+   "subject": "data-engineering"
+  },
+  {
+   "id": "klib:dev-cloud-fundamentals",
+   "title": "Cloud fundamentals: IaaS, PaaS, SaaS, regions and shared responsibility",
+   "href": "/knowledge-library/devtools/dev-cloud-fundamentals",
+   "kind": "concept",
+   "subject": "devtools"
+  }
+ ]
+}

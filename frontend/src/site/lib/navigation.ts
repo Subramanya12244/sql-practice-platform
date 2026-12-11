@@ -49,7 +49,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/daily", label: "Daily Learning", desc: `${DAILY_PLAN_SHORT}; ${C.dailyLessons} lessons in all` },
       { to: "/learn", label: "Learning paths", desc: "Four learning paths, a searchable topic library and the curriculum roadmap" },
-      { to: "/visual-notes", label: "Visual Notes", desc: "Animated sketchnotes for every dataset, subject and practice problem" },
+      { to: "/knowledge-library", label: "Knowledge Library", desc: "Every note in one place: theory, visual, problem and dataset notes, mind maps and revision, by subject" },
       { to: "/notes", label: "Theory notes", desc: `${C.theoryNotes} topics: ${C.sqlNotes} SQL, ${C.trackNotes} Python and data engineering` },
       { to: "/mindmaps", label: "Mind maps", desc: `${C.mindmaps} maps of how topics connect` },
       { to: "/flashcards", label: "Flashcards", desc: "Spaced recall of the questions you solved" },
@@ -59,6 +59,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/concepts", label: "Concept guides", more: true },
       { to: "/shortcuts", label: "Shortcuts & cheat sheets", more: true },
       { to: "/cheatsheet", label: "SQL cheat sheet", more: true },
+      { to: "/visual-notes", label: "Visual Notes", desc: "Animated sketchnotes for every dataset, subject and practice problem", more: true },
       { to: "/study-notes", label: "My solved-problem PDFs", desc: "Study-note PDFs of the problems you have solved", more: true },
       { to: "/history", label: "Submission history", desc: "Submissions, saved solutions and what to revise", more: true },
     ],

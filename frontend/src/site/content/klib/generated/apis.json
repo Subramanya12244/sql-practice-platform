@@ -1,0 +1,1740 @@
+{
+ "version": 1,
+ "subject": "apis",
+ "entries": [
+  {
+   "id": "klib:api-versioning",
+   "kind": "concept",
+   "title": "API versioning and backward compatibility",
+   "subject": "apis",
+   "category": "API design",
+   "difficulty": "Intermediate",
+   "summary": "Additive changes keep an API compatible; breaking changes need a new version (in the path, a header or the media type), a deprecation period announced with Deprecation and Sunset headers, and clients that read tolerantly.",
+   "keywords": [
+    "api versioning",
+    "breaking change",
+    "backward compatibility",
+    "v1",
+    "v2",
+    "media type versioning",
+    "deprecation header",
+    "sunset header",
+    "tolerant reader",
+    "semantic versioning",
+    "contract"
+   ],
+   "tags": [
+    "versioning",
+    "compatibility",
+    "deprecation",
+    "api-design",
+    "concept note"
+   ],
+   "topics": [
+    "api-versioning"
+   ],
+   "prerequisites": [
+    "klib:api-rest-architecture",
+    "klib:api-headers"
+   ],
+   "related": [
+    "klib:api-openapi",
+    "klib:api-url-path-query-params",
+    "klib:api-status-codes",
+    "klib:api-request-bodies",
+    "note:etl-data-validation",
+    "day:e134",
+    "day:e104"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "api-versioning",
+    "href": "/knowledge-library/apis/api-versioning"
+   },
+   "progressKey": "klib:api-versioning",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-openapi",
+   "kind": "concept",
+   "title": "OpenAPI and Swagger: describing an HTTP API",
+   "subject": "apis",
+   "category": "API design",
+   "difficulty": "Intermediate",
+   "summary": "An OpenAPI document is a machine-readable description of an HTTP API (paths, operations, parameters, bodies, responses, schemas, security) from which docs, client code, mocks and tests can be generated; Swagger is the older name of the 2.0 specification and a family of tools.",
+   "keywords": [
+    "openapi",
+    "swagger",
+    "openapi 3.1",
+    "api specification",
+    "json schema",
+    "components",
+    "schemas",
+    "operationid",
+    "securityschemes",
+    "design-first",
+    "code-first",
+    "api contract"
+   ],
+   "tags": [
+    "openapi",
+    "swagger",
+    "api-design",
+    "json-schema",
+    "contracts",
+    "concept note"
+   ],
+   "topics": [
+    "api-json",
+    "api-openapi-and-swagger"
+   ],
+   "prerequisites": [
+    "klib:api-request-bodies",
+    "klib:api-rest-architecture"
+   ],
+   "related": [
+    "klib:api-versioning",
+    "klib:api-status-codes",
+    "klib:api-authentication",
+    "klib:api-url-path-query-params",
+    "note:etl-data-validation",
+    "day:e134",
+    "note:python-api-integration"
+   ],
+   "estMinutes": 17,
+   "source": {
+    "type": "klib",
+    "ref": "api-openapi",
+    "href": "/knowledge-library/apis/api-openapi"
+   },
+   "progressKey": "klib:api-openapi",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-pagination",
+   "kind": "concept",
+   "title": "API pagination: offset, page and cursor (keyset)",
+   "subject": "apis",
+   "category": "API design patterns",
+   "difficulty": "Intermediate",
+   "summary": "Pagination splits a large collection into pages; offset and page numbers are simple but drift when data changes, while cursor (keyset) pagination resumes after the last item seen and stays stable.",
+   "keywords": [
+    "pagination",
+    "offset",
+    "limit",
+    "page number",
+    "cursor",
+    "keyset",
+    "next link",
+    "link header",
+    "has_more",
+    "stopping condition"
+   ],
+   "tags": [
+    "pagination",
+    "api-design",
+    "extraction",
+    "concept note"
+   ],
+   "topics": [
+    "api-query-parameters",
+    "api-pagination"
+   ],
+   "prerequisites": [
+    "klib:api-url-path-query-params",
+    "klib:api-headers"
+   ],
+   "related": [
+    "klib:api-filtering-sorting",
+    "klib:api-retries-rate-limits",
+    "klib:api-rest-architecture",
+    "note:etl-extraction",
+    "note:limit-offset",
+    "day:e106",
+    "day:a163",
+    "tool:api"
+   ],
+   "estMinutes": 16,
+   "source": {
+    "type": "klib",
+    "ref": "api-pagination",
+    "href": "/knowledge-library/apis/api-pagination"
+   },
+   "progressKey": "klib:api-pagination",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-authentication",
+   "kind": "concept",
+   "title": "API authentication: API keys, bearer tokens and OAuth",
+   "subject": "apis",
+   "category": "Authentication and security",
+   "difficulty": "Beginner",
+   "summary": "An API proves who is calling with a credential sent on every request: an API key, a bearer token or a token obtained through OAuth 2.0, always in a header and never in the URL.",
+   "keywords": [
+    "api authentication",
+    "api key",
+    "bearer token",
+    "authorization header",
+    "www-authenticate",
+    "401",
+    "403",
+    "oauth",
+    "credentials",
+    "secrets"
+   ],
+   "tags": [
+    "authentication",
+    "api-keys",
+    "bearer-tokens",
+    "security",
+    "concept note"
+   ],
+   "topics": [
+    "api-authentication",
+    "api-keys",
+    "api-bearer-tokens"
+   ],
+   "prerequisites": [
+    "klib:api-headers",
+    "klib:api-status-codes"
+   ],
+   "related": [
+    "klib:api-oauth2",
+    "klib:api-http-fundamentals",
+    "klib:api-webhooks",
+    "klib:api-url-path-query-params",
+    "day:e105",
+    "day:a163",
+    "day:e122",
+    "note:python-api-integration",
+    "note:cloud-iam"
+   ],
+   "estMinutes": 14,
+   "source": {
+    "type": "klib",
+    "ref": "api-authentication",
+    "href": "/knowledge-library/apis/api-authentication"
+   },
+   "progressKey": "klib:api-authentication",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-oauth2",
+   "kind": "concept",
+   "title": "OAuth 2.0: authorization code with PKCE, client credentials, scopes and tokens",
+   "subject": "apis",
+   "category": "Authentication and security",
+   "difficulty": "Intermediate",
+   "summary": "OAuth 2.0 lets a client get a short-lived, scoped access token from an authorization server instead of handling a user's password: authorization code with PKCE when acting for a user, client credentials for machine-to-machine jobs.",
+   "keywords": [
+    "oauth",
+    "oauth 2.0",
+    "oauth2",
+    "pkce",
+    "authorization code",
+    "client credentials",
+    "access token",
+    "refresh token",
+    "scope",
+    "token endpoint",
+    "authorization server",
+    "code verifier",
+    "code challenge"
+   ],
+   "tags": [
+    "oauth",
+    "authentication",
+    "authorization",
+    "tokens",
+    "security",
+    "concept note"
+   ],
+   "topics": [
+    "api-authentication",
+    "api-bearer-tokens",
+    "api-oauth-2"
+   ],
+   "prerequisites": [
+    "klib:api-authentication",
+    "klib:api-headers",
+    "klib:api-request-bodies"
+   ],
+   "related": [
+    "klib:api-status-codes",
+    "klib:api-http-fundamentals",
+    "klib:api-webhooks",
+    "klib:api-url-path-query-params",
+    "day:e105",
+    "day:a163",
+    "note:cloud-iam",
+    "note:cloud-security"
+   ],
+   "estMinutes": 22,
+   "source": {
+    "type": "klib",
+    "ref": "api-oauth2",
+    "href": "/knowledge-library/apis/api-oauth2"
+   },
+   "progressKey": "klib:api-oauth2",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-filtering-sorting",
+   "kind": "concept",
+   "title": "Filtering, sorting and field selection in REST APIs",
+   "subject": "apis",
+   "category": "Collections and queries",
+   "difficulty": "Intermediate",
+   "summary": "Collection endpoints take filter, sort and field-selection query parameters; a good server allow-lists every name, ends every sort with a unique tie-breaker and rejects what it does not understand with 400.",
+   "keywords": [
+    "filtering",
+    "sorting",
+    "sort parameter",
+    "field selection",
+    "sparse fieldsets",
+    "query parameters",
+    "allow-list",
+    "tie-breaker",
+    "stable sort",
+    "order by injection"
+   ],
+   "tags": [
+    "filtering",
+    "sorting",
+    "query-parameters",
+    "collections",
+    "concept note"
+   ],
+   "topics": [
+    "api-query-parameters",
+    "api-filtering-and-sorting"
+   ],
+   "prerequisites": [
+    "klib:api-url-path-query-params",
+    "klib:api-rest-architecture"
+   ],
+   "related": [
+    "klib:api-pagination",
+    "klib:api-status-codes",
+    "klib:api-versioning",
+    "klib:api-openapi",
+    "note:limit-offset",
+    "day:e103",
+    "day:e106",
+    "note:python-api-integration"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "api-filtering-sorting",
+    "href": "/knowledge-library/apis/api-filtering-sorting"
+   },
+   "progressKey": "klib:api-filtering-sorting",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-client-server",
+   "kind": "concept",
+   "title": "Client-server architecture: how programs talk over the web",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "In the client-server model a client starts every conversation by sending a request, and a server that listens on a known address answers it; web APIs, browsers and data pipelines all follow this pattern.",
+   "keywords": [
+    "client server",
+    "client-server model",
+    "server",
+    "client",
+    "request response",
+    "stateless server",
+    "load balancer",
+    "three-tier",
+    "web api"
+   ],
+   "tags": [
+    "client-server",
+    "architecture",
+    "http",
+    "concept note"
+   ],
+   "topics": [
+    "api-client-server-architecture"
+   ],
+   "prerequisites": [
+    "note:python-fundamentals"
+   ],
+   "related": [
+    "klib:api-http-fundamentals",
+    "klib:api-request-response-lifecycle",
+    "klib:api-rest-architecture",
+    "klib:api-webhooks",
+    "day:e101",
+    "note:cloud-networking",
+    "tool:api"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "api-client-server",
+    "href": "/knowledge-library/apis/api-client-server"
+   },
+   "progressKey": "klib:api-client-server",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-http-fundamentals",
+   "kind": "concept",
+   "title": "HTTP fundamentals: messages, methods, versions and HTTPS",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "HTTP is a stateless request/response protocol: a client sends a method, a target and headers, the server answers with a status code, headers and an optional body, and HTTPS wraps the exchange in TLS.",
+   "keywords": [
+    "http",
+    "https",
+    "http message",
+    "request line",
+    "status line",
+    "http methods",
+    "http/1.1",
+    "http/2",
+    "http/3",
+    "tls",
+    "quic",
+    "stateless"
+   ],
+   "tags": [
+    "http",
+    "http-methods",
+    "tls",
+    "protocols",
+    "concept note"
+   ],
+   "topics": [
+    "api-http-fundamentals",
+    "api-http-methods"
+   ],
+   "prerequisites": [
+    "klib:api-client-server"
+   ],
+   "related": [
+    "klib:api-request-response-lifecycle",
+    "klib:api-headers",
+    "klib:api-status-codes",
+    "klib:api-rest-architecture",
+    "klib:api-idempotency",
+    "day:e101",
+    "day:e102",
+    "note:python-api-integration",
+    "tool:api"
+   ],
+   "estMinutes": 18,
+   "source": {
+    "type": "klib",
+    "ref": "api-http-fundamentals",
+    "href": "/knowledge-library/apis/api-http-fundamentals"
+   },
+   "progressKey": "klib:api-http-fundamentals",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-headers",
+   "kind": "concept",
+   "title": "HTTP headers: content type, auth, negotiation and caching",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "Header fields are the name-value metadata of an HTTP message: they say what the body is, who is asking, which formats are acceptable, and whether a cached copy is still valid.",
+   "keywords": [
+    "http headers",
+    "header fields",
+    "content-type",
+    "accept",
+    "authorization",
+    "etag",
+    "if-none-match",
+    "cache-control",
+    "304 not modified",
+    "content negotiation",
+    "user-agent",
+    "location"
+   ],
+   "tags": [
+    "http",
+    "headers",
+    "caching",
+    "content-negotiation",
+    "concept note"
+   ],
+   "topics": [
+    "api-headers"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:api-request-bodies",
+    "klib:api-authentication",
+    "klib:api-status-codes",
+    "klib:api-retries-rate-limits",
+    "klib:api-pagination",
+    "day:e102",
+    "day:e105",
+    "note:python-api-integration",
+    "tool:api"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "api-headers",
+    "href": "/knowledge-library/apis/api-headers"
+   },
+   "progressKey": "klib:api-headers",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-status-codes",
+   "kind": "concept",
+   "title": "HTTP status codes: the classes and the codes that matter",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "A three-digit status code tells the client how the server handled a request: the first digit gives the class (1xx to 5xx) and a small set of codes drives what a client should do next.",
+   "keywords": [
+    "status code",
+    "http status",
+    "2xx",
+    "4xx",
+    "5xx",
+    "401 vs 403",
+    "404",
+    "409",
+    "422",
+    "429",
+    "503",
+    "error handling",
+    "problem details"
+   ],
+   "tags": [
+    "http",
+    "status-codes",
+    "error-handling",
+    "concept note"
+   ],
+   "topics": [
+    "api-status-codes",
+    "api-error-handling"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:api-retries-rate-limits",
+    "klib:api-authentication",
+    "klib:api-idempotency",
+    "klib:api-headers",
+    "klib:api-rest-architecture",
+    "day:e102",
+    "day:e107",
+    "day:e108",
+    "note:etl-error-handling",
+    "tool:api"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "api-status-codes",
+    "href": "/knowledge-library/apis/api-status-codes"
+   },
+   "progressKey": "klib:api-status-codes",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-request-response-lifecycle",
+   "kind": "concept",
+   "title": "The request and response lifecycle: DNS to JSON",
+   "subject": "apis",
+   "category": "HTTP fundamentals",
+   "difficulty": "Beginner",
+   "summary": "One API call passes through name resolution, a TCP (or QUIC) connection, a TLS handshake, the HTTP request, the server's routing, auth, handler and database, and finally the response the client parses.",
+   "keywords": [
+    "request lifecycle",
+    "dns",
+    "tcp handshake",
+    "tls handshake",
+    "keep-alive",
+    "reverse proxy",
+    "middleware",
+    "routing",
+    "serialization",
+    "connection reuse"
+   ],
+   "tags": [
+    "http",
+    "lifecycle",
+    "dns",
+    "tls",
+    "networking",
+    "concept note"
+   ],
+   "topics": [
+    "api-request-and-response-lifecycle"
+   ],
+   "prerequisites": [
+    "klib:api-client-server",
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:api-headers",
+    "klib:api-status-codes",
+    "klib:api-retries-rate-limits",
+    "klib:api-authentication",
+    "day:e101",
+    "day:e103",
+    "note:cloud-networking",
+    "tool:api"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "api-request-response-lifecycle",
+    "href": "/knowledge-library/apis/api-request-response-lifecycle"
+   },
+   "progressKey": "klib:api-request-response-lifecycle",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-webhooks",
+   "kind": "concept",
+   "title": "Webhooks: push delivery, HMAC signatures, retries and replay protection",
+   "subject": "apis",
+   "category": "Integration patterns",
+   "difficulty": "Intermediate",
+   "summary": "A webhook is an HTTP POST the provider sends to your URL when an event happens; the receiver verifies an HMAC signature over the raw body, rejects stale timestamps, ignores duplicate event ids and answers 2xx quickly.",
+   "keywords": [
+    "webhook",
+    "webhooks",
+    "callback url",
+    "hmac",
+    "hmac-sha256",
+    "signature verification",
+    "replay attack",
+    "event id",
+    "at-least-once",
+    "push",
+    "compare_digest",
+    "shared secret"
+   ],
+   "tags": [
+    "webhooks",
+    "hmac",
+    "security",
+    "event-driven",
+    "idempotency",
+    "concept note"
+   ],
+   "topics": [
+    "api-webhooks"
+   ],
+   "prerequisites": [
+    "klib:api-request-bodies",
+    "klib:api-status-codes",
+    "klib:api-idempotency"
+   ],
+   "related": [
+    "klib:api-authentication",
+    "klib:api-retries-rate-limits",
+    "klib:api-headers",
+    "klib:api-oauth2",
+    "day:e107",
+    "day:e108",
+    "note:etl-idempotency",
+    "note:etl-streaming-fundamentals"
+   ],
+   "estMinutes": 18,
+   "source": {
+    "type": "klib",
+    "ref": "api-webhooks",
+    "href": "/knowledge-library/apis/api-webhooks"
+   },
+   "progressKey": "klib:api-webhooks",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-idempotency",
+   "kind": "concept",
+   "title": "Idempotency in APIs: safe methods, Idempotency-Key and safe retries",
+   "subject": "apis",
+   "category": "Reliability",
+   "difficulty": "Intermediate",
+   "summary": "An operation is idempotent when doing it twice has the same effect as doing it once; GET, PUT and DELETE are idempotent by definition, and an Idempotency-Key lets a client retry a POST without creating duplicates.",
+   "keywords": [
+    "idempotency",
+    "idempotent",
+    "idempotency-key",
+    "safe methods",
+    "retry",
+    "duplicate requests",
+    "exactly once",
+    "at least once",
+    "post retry",
+    "deduplication",
+    "422",
+    "409"
+   ],
+   "tags": [
+    "idempotency",
+    "retries",
+    "reliability",
+    "http-methods",
+    "concept note"
+   ],
+   "topics": [
+    "api-http-methods",
+    "api-retries-and-timeouts",
+    "api-idempotency"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals",
+    "klib:api-status-codes"
+   ],
+   "related": [
+    "klib:api-retries-rate-limits",
+    "klib:api-webhooks",
+    "klib:api-rest-architecture",
+    "klib:api-headers",
+    "day:e102",
+    "day:e107",
+    "note:etl-idempotency",
+    "note:etl-retries"
+   ],
+   "estMinutes": 16,
+   "source": {
+    "type": "klib",
+    "ref": "api-idempotency",
+    "href": "/knowledge-library/apis/api-idempotency"
+   },
+   "progressKey": "klib:api-idempotency",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-retries-rate-limits",
+   "kind": "concept",
+   "title": "Timeouts, retries, backoff and rate limits",
+   "subject": "apis",
+   "category": "Reliability",
+   "difficulty": "Intermediate",
+   "summary": "Every API call needs a timeout; transient failures (timeouts, 429, 502-504) are retried a bounded number of times with exponential backoff and jitter, honouring Retry-After, and only when repeating the request is safe.",
+   "keywords": [
+    "retry",
+    "timeout",
+    "connect timeout",
+    "read timeout",
+    "exponential backoff",
+    "jitter",
+    "full jitter",
+    "retry-after",
+    "429",
+    "503",
+    "rate limit",
+    "thundering herd"
+   ],
+   "tags": [
+    "retries",
+    "timeouts",
+    "rate-limiting",
+    "backoff",
+    "reliability",
+    "concept note"
+   ],
+   "topics": [
+    "api-rate-limiting",
+    "api-retries-and-timeouts",
+    "api-error-handling"
+   ],
+   "prerequisites": [
+    "klib:api-status-codes",
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:api-idempotency",
+    "klib:api-pagination",
+    "klib:api-request-response-lifecycle",
+    "note:etl-retries",
+    "note:etl-error-handling",
+    "day:e107",
+    "day:e103",
+    "day:e108",
+    "tool:api"
+   ],
+   "estMinutes": 16,
+   "source": {
+    "type": "klib",
+    "ref": "api-retries-rate-limits",
+    "href": "/knowledge-library/apis/api-retries-rate-limits"
+   },
+   "progressKey": "klib:api-retries-rate-limits",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-request-bodies",
+   "kind": "concept",
+   "title": "Request bodies and content types: JSON, forms and multipart",
+   "subject": "apis",
+   "category": "Requests and responses",
+   "difficulty": "Beginner",
+   "summary": "A request body carries data to the server, and its Content-Type header says how to read it: JSON for structured API data, URL-encoded forms for flat fields, multipart for files.",
+   "keywords": [
+    "request body",
+    "content-type",
+    "content-length",
+    "json",
+    "application/json",
+    "x-www-form-urlencoded",
+    "multipart/form-data",
+    "file upload",
+    "415",
+    "media type",
+    "payload"
+   ],
+   "tags": [
+    "http",
+    "request-bodies",
+    "json",
+    "content-type",
+    "concept note"
+   ],
+   "topics": [
+    "api-request-bodies",
+    "api-json"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals",
+    "klib:api-headers"
+   ],
+   "related": [
+    "klib:api-url-path-query-params",
+    "klib:api-status-codes",
+    "klib:api-openapi",
+    "klib:api-rest-architecture",
+    "day:e102",
+    "day:e104",
+    "note:python-csv-json",
+    "note:python-api-integration"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "api-request-bodies",
+    "href": "/knowledge-library/apis/api-request-bodies"
+   },
+   "progressKey": "klib:api-request-bodies",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-url-path-query-params",
+   "kind": "concept",
+   "title": "URL anatomy: path parameters vs query parameters",
+   "subject": "apis",
+   "category": "Requests and responses",
+   "difficulty": "Beginner",
+   "summary": "A URL names a resource with its path, where path parameters identify which item, and refines the request with query parameters for filters, sorting and paging; both must be percent-encoded correctly.",
+   "keywords": [
+    "url",
+    "uri",
+    "path parameter",
+    "query parameter",
+    "query string",
+    "percent-encoding",
+    "url encoding",
+    "urlencode",
+    "fragment",
+    "endpoint",
+    "route"
+   ],
+   "tags": [
+    "urls",
+    "query-parameters",
+    "path-parameters",
+    "http",
+    "concept note"
+   ],
+   "topics": [
+    "api-query-parameters",
+    "api-path-parameters"
+   ],
+   "prerequisites": [
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:api-filtering-sorting",
+    "klib:api-pagination",
+    "klib:api-rest-architecture",
+    "klib:api-request-bodies",
+    "klib:api-authentication",
+    "day:e101",
+    "day:e103",
+    "note:python-api-integration"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "api-url-path-query-params",
+    "href": "/knowledge-library/apis/api-url-path-query-params"
+   },
+   "progressKey": "klib:api-url-path-query-params",
+   "status": "published"
+  },
+  {
+   "id": "klib:api-rest-architecture",
+   "kind": "concept",
+   "title": "REST architecture: resources, uniform interface and statelessness",
+   "subject": "apis",
+   "category": "REST and API design",
+   "difficulty": "Beginner",
+   "summary": "REST is an architectural style: the server exposes resources identified by URIs, clients manipulate them through representations with a small uniform set of methods, and every request is self-contained.",
+   "keywords": [
+    "rest",
+    "restful",
+    "resource",
+    "collection",
+    "uniform interface",
+    "stateless",
+    "hateoas",
+    "hypermedia",
+    "crud",
+    "fielding",
+    "representation"
+   ],
+   "tags": [
+    "rest",
+    "api-design",
+    "http-methods",
+    "resources",
+    "concept note"
+   ],
+   "topics": [
+    "api-rest-architecture",
+    "api-http-methods"
+   ],
+   "prerequisites": [
+    "klib:api-client-server",
+    "klib:api-http-fundamentals"
+   ],
+   "related": [
+    "klib:api-status-codes",
+    "klib:api-url-path-query-params",
+    "klib:api-idempotency",
+    "klib:api-versioning",
+    "klib:api-openapi",
+    "klib:api-pagination",
+    "day:e101",
+    "day:e102",
+    "note:python-api-integration",
+    "tool:api"
+   ],
+   "estMinutes": 14,
+   "source": {
+    "type": "klib",
+    "ref": "api-rest-architecture",
+    "href": "/knowledge-library/apis/api-rest-architecture"
+   },
+   "progressKey": "klib:api-rest-architecture",
+   "status": "published"
+  },
+  {
+   "id": "day:e112",
+   "kind": "concept",
+   "title": "Analytical SQL on API data",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 112 (Engineer path). Covers aggregations, windows, time series, views.",
+   "keywords": [
+    "aggregations",
+    "windows",
+    "time series",
+    "views"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e111"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e112",
+    "href": "/daily/engineer/day/112"
+   },
+   "progressKey": "day:e112",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e105",
+   "kind": "concept",
+   "title": "API authentication",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 105 (Engineer path). Covers API keys, bearer tokens, OAuth overview, keeping secrets safe.",
+   "keywords": [
+    "api keys",
+    "bearer tokens",
+    "oauth overview",
+    "keeping secrets safe"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e104"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e105",
+    "href": "/daily/engineer/day/105"
+   },
+   "progressKey": "day:e105",
+   "topics": [
+    "api-authentication",
+    "api-keys",
+    "api-bearer-tokens"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e103",
+   "kind": "concept",
+   "title": "API requests with Python",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 103 (Engineer path). Covers requests library, query parameters, timeouts, sessions.",
+   "keywords": [
+    "requests library",
+    "query parameters",
+    "timeouts",
+    "sessions"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e102"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e103",
+    "href": "/daily/engineer/day/103"
+   },
+   "progressKey": "day:e103",
+   "topics": [
+    "api-python-requests-library"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e109",
+   "kind": "concept",
+   "title": "Clean API data with pandas",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 109 (Engineer path). Covers flattening, types, deduplication, validation.",
+   "keywords": [
+    "flattening",
+    "types",
+    "deduplication",
+    "validation"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e108"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e109",
+    "href": "/daily/engineer/day/109"
+   },
+   "progressKey": "day:e109",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e108",
+   "kind": "concept",
+   "title": "Error handling for APIs",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 108 (Engineer path). Covers timeouts, partial failure, logging, dead-letter records.",
+   "keywords": [
+    "timeouts",
+    "partial failure",
+    "logging",
+    "dead-letter records"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e107"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e108",
+    "href": "/daily/engineer/day/108"
+   },
+   "progressKey": "day:e108",
+   "topics": [
+    "api-error-handling"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e102",
+   "kind": "concept",
+   "title": "HTTP methods and status codes",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 102 (Engineer path). Covers GET, POST, PUT, DELETE, status code classes, headers.",
+   "keywords": [
+    "get, post, put, delete",
+    "status code classes",
+    "headers"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e101"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e102",
+    "href": "/daily/engineer/day/102"
+   },
+   "progressKey": "day:e102",
+   "topics": [
+    "api-http-methods",
+    "api-status-codes"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e110",
+   "kind": "concept",
+   "title": "Load API data into PostgreSQL",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 110 (Engineer path). Covers upserts, staging, transactions, load logging.",
+   "keywords": [
+    "upserts",
+    "staging",
+    "transactions",
+    "load logging"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e109"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e110",
+    "href": "/daily/engineer/day/110"
+   },
+   "progressKey": "day:e110",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e106",
+   "kind": "concept",
+   "title": "Pagination",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 106 (Engineer path). Covers offset, page and cursor pagination, loops, stopping conditions.",
+   "keywords": [
+    "offset, page and cursor pagination",
+    "loops",
+    "stopping conditions"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e105"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e106",
+    "href": "/daily/engineer/day/106"
+   },
+   "progressKey": "day:e106",
+   "topics": [
+    "api-pagination"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e104",
+   "kind": "concept",
+   "title": "Parsing JSON responses",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 104 (Engineer path). Covers nested JSON, json_normalize, schema drift, safe access.",
+   "keywords": [
+    "nested json",
+    "json_normalize",
+    "schema drift",
+    "safe access"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e103"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e104",
+    "href": "/daily/engineer/day/104"
+   },
+   "progressKey": "day:e104",
+   "topics": [
+    "api-json"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e107",
+   "kind": "concept",
+   "title": "Rate limits and retries",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 107 (Engineer path). Covers 429 responses, backoff, jitter, idempotent retries.",
+   "keywords": [
+    "429 responses",
+    "backoff",
+    "jitter",
+    "idempotent retries"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e106"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e107",
+    "href": "/daily/engineer/day/107"
+   },
+   "progressKey": "day:e107",
+   "topics": [
+    "api-rate-limiting",
+    "api-retries-and-timeouts"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e101",
+   "kind": "concept",
+   "title": "Understand REST APIs",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 101 (Engineer path). Covers resources, endpoints, clients and servers, JSON.",
+   "keywords": [
+    "resources",
+    "endpoints",
+    "clients and servers",
+    "json"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e101",
+    "href": "/daily/engineer/day/101"
+   },
+   "progressKey": "day:e101",
+   "topics": [
+    "api-rest-architecture"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e111",
+   "kind": "concept",
+   "title": "Validate loaded records",
+   "subject": "apis",
+   "category": "Daily: REST APIs to PostgreSQL",
+   "summary": "Day 111 (Engineer path). Covers counts, keys, null checks, sampling against the source.",
+   "keywords": [
+    "counts",
+    "keys",
+    "null checks",
+    "sampling against the source"
+   ],
+   "tags": [
+    "daily lesson",
+    "rest-api"
+   ],
+   "prerequisites": [
+    "day:e110"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e111",
+    "href": "/daily/engineer/day/111"
+   },
+   "progressKey": "day:e111",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a164",
+   "kind": "concept",
+   "title": "API JSON to DataFrame to report",
+   "subject": "apis",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 164 (Analyst path). Covers parsing JSON, normalising nested data, reporting.",
+   "keywords": [
+    "parsing json",
+    "normalising nested data",
+    "reporting"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a163"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a164",
+    "href": "/daily/analyst/day/164"
+   },
+   "progressKey": "day:a164",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a163",
+   "kind": "concept",
+   "title": "REST API data for analysts: authentication and pagination",
+   "subject": "apis",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 163 (Analyst path). Covers HTTP basics, API keys, pagination, rate limits and retries.",
+   "keywords": [
+    "http basics",
+    "api keys",
+    "pagination",
+    "rate limits and retries"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a162"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a163",
+    "href": "/daily/analyst/day/163"
+   },
+   "progressKey": "day:a163",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-api-integration",
+   "kind": "concept",
+   "title": "API integration",
+   "subject": "apis",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Extract data from REST APIs with Python - requests, auth headers, pagination, rate limits, retries with backoff and flattening JSON into tables.",
+   "keywords": [
+    "python api integration"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-csv-json",
+    "note:python-exceptions",
+    "note:python-functions"
+   ],
+   "related": [
+    "note:python-database-connectivity",
+    "note:python-etl-pipelines",
+    "note:etl-extraction",
+    "note:etl-retries"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-api-integration",
+    "href": "/notes/python-api-integration"
+   },
+   "progressKey": "note:python-api-integration",
+   "topics": [
+    "api-python-requests-library"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "tool:api",
+   "kind": "visual",
+   "title": "API Request and Response Studio",
+   "subject": "apis",
+   "category": "Interactive tools",
+   "summary": "Follow a request from URL and headers to response, status, JSON parsing, pagination, retries and backoff on a safe mock server.",
+   "keywords": [
+    "http",
+    "request",
+    "response",
+    "status code",
+    "pagination",
+    "retry"
+   ],
+   "topics": [
+    "api-request-and-response-lifecycle",
+    "api-status-codes",
+    "api-headers",
+    "api-json",
+    "api-pagination",
+    "api-retries-and-timeouts"
+   ],
+   "tags": [
+    "interactive",
+    "simulation"
+   ],
+   "source": {
+    "type": "visual-tool",
+    "ref": "api",
+    "href": "/visual/api"
+   },
+   "prerequisites": [],
+   "related": [],
+   "status": "published"
+  }
+ ],
+ "topics": [
+  {
+   "id": "api-client-server-architecture",
+   "title": "Client-server architecture",
+   "order": 1,
+   "klib": [
+    "klib:api-client-server"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-http-fundamentals",
+   "title": "HTTP fundamentals",
+   "order": 2,
+   "klib": [
+    "klib:api-http-fundamentals"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-request-and-response-lifecycle",
+   "title": "Request and response lifecycle",
+   "order": 3,
+   "klib": [
+    "klib:api-request-response-lifecycle"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-rest-architecture",
+   "title": "REST architecture",
+   "order": 4,
+   "klib": [
+    "klib:api-rest-architecture"
+   ],
+   "existing": [
+    "day:e101"
+   ]
+  },
+  {
+   "id": "api-http-methods",
+   "title": "HTTP methods",
+   "order": 5,
+   "klib": [
+    "klib:api-http-fundamentals",
+    "klib:api-idempotency",
+    "klib:api-rest-architecture"
+   ],
+   "existing": [
+    "day:e102"
+   ]
+  },
+  {
+   "id": "api-status-codes",
+   "title": "Status codes",
+   "order": 6,
+   "klib": [
+    "klib:api-status-codes"
+   ],
+   "existing": [
+    "day:e102"
+   ]
+  },
+  {
+   "id": "api-headers",
+   "title": "Headers",
+   "order": 7,
+   "klib": [
+    "klib:api-headers"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-query-parameters",
+   "title": "Query parameters",
+   "order": 8,
+   "klib": [
+    "klib:api-pagination",
+    "klib:api-filtering-sorting",
+    "klib:api-url-path-query-params"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-path-parameters",
+   "title": "Path parameters",
+   "order": 9,
+   "klib": [
+    "klib:api-url-path-query-params"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-request-bodies",
+   "title": "Request bodies",
+   "order": 10,
+   "klib": [
+    "klib:api-request-bodies"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-json",
+   "title": "JSON",
+   "order": 11,
+   "klib": [
+    "klib:api-openapi",
+    "klib:api-request-bodies"
+   ],
+   "existing": [
+    "note:python-csv-json",
+    "day:e104"
+   ]
+  },
+  {
+   "id": "api-authentication",
+   "title": "Authentication",
+   "order": 12,
+   "klib": [
+    "klib:api-authentication",
+    "klib:api-oauth2"
+   ],
+   "existing": [
+    "day:e105"
+   ]
+  },
+  {
+   "id": "api-keys",
+   "title": "API keys",
+   "order": 13,
+   "klib": [
+    "klib:api-authentication"
+   ],
+   "existing": [
+    "day:e105"
+   ]
+  },
+  {
+   "id": "api-bearer-tokens",
+   "title": "Bearer tokens",
+   "order": 14,
+   "klib": [
+    "klib:api-authentication",
+    "klib:api-oauth2"
+   ],
+   "existing": [
+    "day:e105"
+   ]
+  },
+  {
+   "id": "api-oauth-2",
+   "title": "OAuth 2.0",
+   "order": 15,
+   "klib": [
+    "klib:api-oauth2"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-pagination",
+   "title": "Pagination",
+   "order": 16,
+   "klib": [
+    "klib:api-pagination"
+   ],
+   "existing": [
+    "day:e106"
+   ]
+  },
+  {
+   "id": "api-filtering-and-sorting",
+   "title": "Filtering and sorting",
+   "order": 17,
+   "klib": [
+    "klib:api-filtering-sorting"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-rate-limiting",
+   "title": "Rate limiting",
+   "order": 18,
+   "klib": [
+    "klib:api-retries-rate-limits"
+   ],
+   "existing": [
+    "day:e107"
+   ]
+  },
+  {
+   "id": "api-retries-and-timeouts",
+   "title": "Retries and timeouts",
+   "order": 19,
+   "klib": [
+    "klib:api-idempotency",
+    "klib:api-retries-rate-limits"
+   ],
+   "existing": [
+    "note:etl-retries",
+    "day:e107"
+   ]
+  },
+  {
+   "id": "api-error-handling",
+   "title": "Error handling",
+   "order": 20,
+   "klib": [
+    "klib:api-status-codes",
+    "klib:api-retries-rate-limits"
+   ],
+   "existing": [
+    "note:etl-error-handling",
+    "day:e108"
+   ]
+  },
+  {
+   "id": "api-idempotency",
+   "title": "Idempotency",
+   "order": 21,
+   "klib": [
+    "klib:api-idempotency"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-webhooks",
+   "title": "Webhooks",
+   "order": 22,
+   "klib": [
+    "klib:api-webhooks"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-versioning",
+   "title": "API versioning",
+   "order": 23,
+   "klib": [
+    "klib:api-versioning"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-openapi-and-swagger",
+   "title": "OpenAPI and Swagger",
+   "order": 24,
+   "klib": [
+    "klib:api-openapi"
+   ],
+   "existing": []
+  },
+  {
+   "id": "api-python-requests-library",
+   "title": "Python requests library",
+   "order": 25,
+   "klib": [],
+   "existing": [
+    "note:python-api-integration",
+    "day:e103"
+   ]
+  },
+  {
+   "id": "api-integration-projects",
+   "title": "API integration projects",
+   "order": 26,
+   "klib": [],
+   "existing": []
+  }
+ ]
+}

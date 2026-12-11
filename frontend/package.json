@@ -18,7 +18,9 @@
     "check:motion-wiring": "node scripts/check-motion-wiring.mjs --strict",
     "content:registry": "vite-node scripts/build-content-registry.ts",
     "check:content-registry": "vite-node scripts/build-content-registry.ts --check",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "klib:index": "vite-node scripts/build-klib-index.ts",
+    "check:klib-index": "vite-node scripts/build-klib-index.ts --check"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.10",

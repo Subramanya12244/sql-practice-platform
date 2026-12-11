@@ -17,6 +17,13 @@ describe("Sanity Audit: Navigation and Routing", () => {
     }
   });
 
+  // Knowledge Library (klib stage 2, Agent B): the library is a main Learn entry, Visual Notes is under More.
+  it("the Learn group leads to the Knowledge Library and keeps Visual Notes reachable", () => {
+    const learn = NAV_GROUPS.find((g) => g.id === "learn")!.items!;
+    expect(learn.find((i) => i.to === "/knowledge-library")?.more).toBeFalsy();
+    expect(learn.find((i) => i.to === "/visual-notes")?.more).toBe(true);
+  });
+
   it("header groups and footer links are fully in sync", () => {
     expect(NAV_GROUPS.map((g) => g.id)).toEqual(["home", "learn", "practice", "labs", "projects", "career"]);
   });

@@ -1,0 +1,5947 @@
+{
+ "version": 1,
+ "subject": "python",
+ "entries": [
+  {
+   "id": "klib:python-async",
+   "kind": "concept",
+   "title": "async / await and asyncio for I/O-bound work",
+   "subject": "python",
+   "category": "Concurrency",
+   "difficulty": "Advanced",
+   "summary": "Coroutines declared with async def pause at every await, letting a single-threaded event loop run other coroutines while one waits for I/O; asyncio.gather and TaskGroup run many waits concurrently.",
+   "keywords": [
+    "async",
+    "await",
+    "asyncio",
+    "coroutine",
+    "event loop",
+    "gather",
+    "taskgroup",
+    "semaphore",
+    "to_thread",
+    "concurrency",
+    "non-blocking io"
+   ],
+   "tags": [
+    "asyncio",
+    "concurrency",
+    "io-bound",
+    "concept note"
+   ],
+   "topics": [
+    "python-async-programming"
+   ],
+   "prerequisites": [
+    "note:python-functions",
+    "note:python-api-integration",
+    "klib:python-generators"
+   ],
+   "related": [
+    "note:python-exceptions",
+    "klib:python-context-managers",
+    "note:etl-retries",
+    "note:python-api-integration",
+    "day:e107"
+   ],
+   "estMinutes": 22,
+   "source": {
+    "type": "klib",
+    "ref": "python-async",
+    "href": "/knowledge-library/python/python-async"
+   },
+   "progressKey": "klib:python-async",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-decorators",
+   "kind": "concept",
+   "title": "Decorators at a glance",
+   "subject": "python",
+   "category": "Functions and typing",
+   "difficulty": "Intermediate",
+   "summary": "A decorator is a callable that takes a function and returns a replacement, usually a wrapper that adds behaviour (counting, retrying, caching, logging) around the original call; @name is shorthand for f = name(f).",
+   "keywords": [
+    "decorator",
+    "@ syntax",
+    "wrapper",
+    "functools.wraps",
+    "closure",
+    "decorator factory",
+    "decorator with arguments",
+    "stacked decorators",
+    "higher-order function"
+   ],
+   "tags": [
+    "decorators",
+    "closures",
+    "functions",
+    "concept note"
+   ],
+   "topics": [
+    "python-decorators"
+   ],
+   "prerequisites": [
+    "note:python-functions",
+    "note:python-lambdas",
+    "day:d016"
+   ],
+   "related": [
+    "klib:python-context-managers",
+    "klib:python-generators",
+    "note:etl-retries",
+    "note:python-logging",
+    "day:d027",
+    "note:python-functions"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "python-decorators",
+    "href": "/knowledge-library/python/python-decorators"
+   },
+   "progressKey": "klib:python-decorators",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-type-hints",
+   "kind": "concept",
+   "title": "Type hints and static type checking",
+   "subject": "python",
+   "category": "Functions and typing",
+   "difficulty": "Intermediate",
+   "summary": "Type hints annotate what a variable, parameter or return value should be; Python stores them but does not enforce them, and tools such as mypy or pyright use them to find bugs before the code runs.",
+   "keywords": [
+    "type hints",
+    "typing",
+    "annotations",
+    "mypy",
+    "pyright",
+    "optional",
+    "union",
+    "typeddict",
+    "protocol",
+    "generics",
+    "type alias",
+    "pep 484"
+   ],
+   "tags": [
+    "typing",
+    "annotations",
+    "static-analysis",
+    "concept note"
+   ],
+   "topics": [
+    "python-type-hints"
+   ],
+   "prerequisites": [
+    "note:python-functions",
+    "note:python-variables-data-types"
+   ],
+   "related": [
+    "note:python-oop",
+    "klib:python-oop-principles",
+    "note:python-modules-packages",
+    "klib:python-debugging",
+    "note:python-functions",
+    "day:d025"
+   ],
+   "estMinutes": 18,
+   "source": {
+    "type": "klib",
+    "ref": "python-type-hints",
+    "href": "/knowledge-library/python/python-type-hints"
+   },
+   "progressKey": "klib:python-type-hints",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-generators",
+   "kind": "concept",
+   "title": "Generators and lazy pipelines at a glance",
+   "subject": "python",
+   "category": "Iterators and generators",
+   "difficulty": "Intermediate",
+   "summary": "A generator function uses yield to produce values one at a time, pausing between them, so data can be processed lazily in constant memory and pipelines pull only as many items as the consumer asks for.",
+   "keywords": [
+    "generator",
+    "yield",
+    "yield from",
+    "iterator protocol",
+    "next",
+    "stopiteration",
+    "lazy evaluation",
+    "generator expression",
+    "pipeline",
+    "streaming"
+   ],
+   "tags": [
+    "generators",
+    "iterators",
+    "lazy-evaluation",
+    "concept note"
+   ],
+   "topics": [
+    "python-iterators-and-generators"
+   ],
+   "prerequisites": [
+    "note:python-loops",
+    "note:python-functions",
+    "note:python-comprehensions"
+   ],
+   "related": [
+    "klib:python-decorators",
+    "klib:python-context-managers",
+    "klib:python-async",
+    "note:python-file-handling",
+    "day:d026",
+    "note:python-comprehensions"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "python-generators",
+    "href": "/knowledge-library/python/python-generators"
+   },
+   "progressKey": "klib:python-generators",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-oop-principles",
+   "kind": "concept",
+   "title": "OOP principles in Python: encapsulation, abstraction, polymorphism, duck typing",
+   "subject": "python",
+   "category": "Object-oriented programming",
+   "difficulty": "Intermediate",
+   "summary": "Encapsulation hides an object's state behind methods and properties, abstraction defines what subclasses must provide, polymorphism lets one call work on many types, and duck typing means Python cares about behaviour rather than class.",
+   "keywords": [
+    "encapsulation",
+    "abstraction",
+    "polymorphism",
+    "duck typing",
+    "abc",
+    "abstractmethod",
+    "property",
+    "name mangling",
+    "private attribute",
+    "interface",
+    "composition"
+   ],
+   "tags": [
+    "oop",
+    "classes",
+    "design",
+    "concept note"
+   ],
+   "topics": [
+    "python-object-oriented-programming",
+    "python-polymorphism-and-encapsulation"
+   ],
+   "prerequisites": [
+    "note:python-oop",
+    "note:python-functions"
+   ],
+   "related": [
+    "klib:python-type-hints",
+    "klib:python-context-managers",
+    "klib:python-decorators",
+    "note:python-exceptions",
+    "note:python-oop",
+    "day:d024",
+    "day:d025"
+   ],
+   "estMinutes": 20,
+   "source": {
+    "type": "klib",
+    "ref": "python-oop-principles",
+    "href": "/knowledge-library/python/python-oop-principles"
+   },
+   "progressKey": "klib:python-oop-principles",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-memory-management",
+   "kind": "concept",
+   "title": "Names, objects and memory: mutability, copying, reference counting and GC",
+   "subject": "python",
+   "category": "Python internals",
+   "difficulty": "Intermediate",
+   "summary": "Python variables are names bound to objects; assignment shares an object rather than copying it, mutability decides whether a change is visible through every name, and CPython frees objects by reference counting plus a cycle-detecting garbage collector.",
+   "keywords": [
+    "references",
+    "names",
+    "objects",
+    "mutable",
+    "immutable",
+    "is vs ==",
+    "aliasing",
+    "copy",
+    "deepcopy",
+    "shallow copy",
+    "reference counting",
+    "garbage collection",
+    "gc",
+    "mutable default argument"
+   ],
+   "tags": [
+    "memory",
+    "references",
+    "mutability",
+    "copying",
+    "concept note"
+   ],
+   "topics": [
+    "python-variables-and-data-types",
+    "python-memory-management"
+   ],
+   "prerequisites": [
+    "note:python-variables-data-types",
+    "note:python-collections",
+    "note:python-functions"
+   ],
+   "related": [
+    "klib:python-debugging",
+    "klib:python-generators",
+    "klib:python-context-managers",
+    "note:python-comprehensions",
+    "note:python-variables-data-types",
+    "note:python-collections",
+    "day:d016"
+   ],
+   "estMinutes": 18,
+   "source": {
+    "type": "klib",
+    "ref": "python-memory-management",
+    "href": "/knowledge-library/python/python-memory-management"
+   },
+   "progressKey": "klib:python-memory-management",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-context-managers",
+   "kind": "concept",
+   "title": "Context managers and the with statement at a glance",
+   "subject": "python",
+   "category": "Resource management",
+   "difficulty": "Intermediate",
+   "summary": "A context manager pairs setup with guaranteed cleanup: the with statement calls __enter__ before the block and __exit__ after it, even when the block raises, which is how files, locks, connections and transactions are released safely.",
+   "keywords": [
+    "context manager",
+    "with statement",
+    "__enter__",
+    "__exit__",
+    "contextlib",
+    "contextmanager",
+    "suppress",
+    "exitstack",
+    "cleanup",
+    "try finally",
+    "resource management"
+   ],
+   "tags": [
+    "context-managers",
+    "resources",
+    "exceptions",
+    "concept note"
+   ],
+   "topics": [
+    "python-context-managers"
+   ],
+   "prerequisites": [
+    "note:python-exceptions",
+    "note:python-file-handling",
+    "klib:python-generators"
+   ],
+   "related": [
+    "klib:python-decorators",
+    "klib:python-oop-principles",
+    "note:python-database-connectivity",
+    "klib:sql-locks-concurrency",
+    "day:d027",
+    "note:python-file-handling",
+    "note:python-exceptions"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "python-context-managers",
+    "href": "/knowledge-library/python/python-context-managers"
+   },
+   "progressKey": "klib:python-context-managers",
+   "status": "published"
+  },
+  {
+   "id": "klib:python-debugging",
+   "kind": "concept",
+   "title": "Debugging Python: tracebacks, breakpoint() and pdb, logging",
+   "subject": "python",
+   "category": "Testing and debugging",
+   "difficulty": "Beginner",
+   "summary": "Debugging is a loop of reproducing a failure, locating it from the traceback, inspecting state with breakpoint()/pdb or logging, and confirming the fix with a test.",
+   "keywords": [
+    "debugging",
+    "traceback",
+    "stack trace",
+    "pdb",
+    "breakpoint",
+    "logging",
+    "log levels",
+    "post-mortem",
+    "exception chaining",
+    "reproduce bug"
+   ],
+   "tags": [
+    "debugging",
+    "tracebacks",
+    "logging",
+    "pdb",
+    "concept note"
+   ],
+   "topics": [
+    "python-exception-handling",
+    "python-testing-and-debugging"
+   ],
+   "prerequisites": [
+    "note:python-exceptions",
+    "note:python-functions"
+   ],
+   "related": [
+    "note:python-logging",
+    "note:python-exceptions",
+    "klib:python-memory-management",
+    "klib:python-type-hints",
+    "day:d021",
+    "day:d061"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "python-debugging",
+    "href": "/knowledge-library/python/python-debugging"
+   },
+   "progressKey": "klib:python-debugging",
+   "status": "published"
+  },
+  {
+   "id": "day:d018",
+   "kind": "concept",
+   "title": "Comprehensions",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 18 (Common core). Covers list comprehensions, dict and set comprehensions, conditions, when not to use them.",
+   "keywords": [
+    "list comprehensions",
+    "dict and set comprehensions",
+    "conditions",
+    "when not to use them"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d017"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d018",
+    "href": "/daily/day/18"
+   },
+   "progressKey": "day:d018",
+   "topics": [
+    "python-lambda-and-comprehensions"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d020",
+   "kind": "concept",
+   "title": "CSV and JSON",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 20 (Common core). Covers csv module, DictReader and DictWriter, json load and dump, nested data.",
+   "keywords": [
+    "csv module",
+    "dictreader and dictwriter",
+    "json load and dump",
+    "nested data"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d019"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d020",
+    "href": "/daily/day/20"
+   },
+   "progressKey": "day:d020",
+   "topics": [
+    "python-file-handling"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d023",
+   "kind": "concept",
+   "title": "Dates and times",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 23 (Common core). Covers datetime, timedelta, parsing and formatting, time zones, common pitfalls.",
+   "keywords": [
+    "datetime",
+    "timedelta",
+    "parsing and formatting",
+    "time zones",
+    "common pitfalls"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d022"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d023",
+    "href": "/daily/day/23"
+   },
+   "progressKey": "day:d023",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d027",
+   "kind": "concept",
+   "title": "Decorators and context managers",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 27 (Common core). Covers functions as values, decorators, functools.wraps, with statements, contextlib.",
+   "keywords": [
+    "functions as values",
+    "decorators",
+    "functools.wraps",
+    "with statements",
+    "contextlib"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d026"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d027",
+    "href": "/daily/day/27"
+   },
+   "progressKey": "day:d027",
+   "topics": [
+    "python-decorators",
+    "python-context-managers"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d021",
+   "kind": "concept",
+   "title": "Exceptions and logging",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 21 (Common core). Covers try/except/else/finally, raising, custom exceptions, logging module.",
+   "keywords": [
+    "try/except/else/finally",
+    "raising",
+    "custom exceptions",
+    "logging module"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d020"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d021",
+    "href": "/daily/day/21"
+   },
+   "progressKey": "day:d021",
+   "topics": [
+    "python-exception-handling"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d019",
+   "kind": "concept",
+   "title": "File handling",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 19 (Common core). Covers open(), context managers, reading and writing text, pathlib, encodings.",
+   "keywords": [
+    "open()",
+    "context managers",
+    "reading and writing text",
+    "pathlib",
+    "encodings"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d018"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d019",
+    "href": "/daily/day/19"
+   },
+   "progressKey": "day:d019",
+   "topics": [
+    "python-file-handling"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d026",
+   "kind": "concept",
+   "title": "Iterators and generators",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 26 (Common core). Covers iterator protocol, yield, generator expressions, lazy processing, itertools.",
+   "keywords": [
+    "iterator protocol",
+    "yield",
+    "generator expressions",
+    "lazy processing",
+    "itertools"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d025"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d026",
+    "href": "/daily/day/26"
+   },
+   "progressKey": "day:d026",
+   "topics": [
+    "python-iterators-and-generators"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d017",
+   "kind": "concept",
+   "title": "Lambda, map, filter and sorted",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 17 (Common core). Covers lambda, map(), filter(), sorted(key=), functional style.",
+   "keywords": [
+    "lambda",
+    "map()",
+    "filter()",
+    "sorted(key=)",
+    "functional style"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d016"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d017",
+    "href": "/daily/day/17"
+   },
+   "progressKey": "day:d017",
+   "topics": [
+    "python-lambda-and-comprehensions"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d022",
+   "kind": "concept",
+   "title": "Modules, packages, venv and pip",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 22 (Common core). Covers import, standard library, creating a module, virtual environments, pip and requirements.txt.",
+   "keywords": [
+    "import",
+    "standard library",
+    "creating a module",
+    "virtual environments",
+    "pip and requirements.txt"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d021"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d022",
+    "href": "/daily/day/22"
+   },
+   "progressKey": "day:d022",
+   "topics": [
+    "python-modules-and-packages",
+    "python-virtual-environments",
+    "python-package-management"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d024",
+   "kind": "concept",
+   "title": "Object-oriented programming 1: classes and objects",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 24 (Common core). Covers classes, __init__, attributes and methods, self, encapsulation.",
+   "keywords": [
+    "classes",
+    "__init__",
+    "attributes and methods",
+    "self",
+    "encapsulation"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d023"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d024",
+    "href": "/daily/day/24"
+   },
+   "progressKey": "day:d024",
+   "topics": [
+    "python-object-oriented-programming"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d025",
+   "kind": "concept",
+   "title": "Object-oriented programming 2: inheritance and dataclasses",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 25 (Common core). Covers inheritance, super(), dunder methods, dataclasses, composition.",
+   "keywords": [
+    "inheritance",
+    "super()",
+    "dunder methods",
+    "dataclasses",
+    "composition"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d024"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d025",
+    "href": "/daily/day/25"
+   },
+   "progressKey": "day:d025",
+   "topics": [
+    "python-classes-and-inheritance"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d028",
+   "kind": "concept",
+   "title": "Regular expressions and text cleaning",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 28 (Common core). Covers re module, patterns and groups, search, findall, sub, cleaning text.",
+   "keywords": [
+    "re module",
+    "patterns and groups",
+    "search, findall, sub",
+    "cleaning text"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d027"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d028",
+    "href": "/daily/day/28"
+   },
+   "progressKey": "day:d028",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d016",
+   "kind": "concept",
+   "title": "Scope, default and keyword arguments, *args and **kwargs",
+   "subject": "python",
+   "category": "Daily: Intermediate Python and tools",
+   "summary": "Day 16 (Common core). Covers local and global scope, defaults, keyword arguments, *args, **kwargs.",
+   "keywords": [
+    "local and global scope",
+    "defaults",
+    "keyword arguments",
+    "*args",
+    "**kwargs"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-intermediate"
+   ],
+   "prerequisites": [
+    "day:d014"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d016",
+    "href": "/daily/day/16"
+   },
+   "progressKey": "day:d016",
+   "topics": [
+    "python-scope"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a170",
+   "kind": "concept",
+   "title": "Python and pandas interview practice",
+   "subject": "python",
+   "category": "Daily: Interview preparation: analyst",
+   "summary": "Day 170 (Analyst path). Covers cleaning, groupby, merge, reading code.",
+   "keywords": [
+    "cleaning",
+    "groupby",
+    "merge",
+    "reading code"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-interview"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a170",
+    "href": "/daily/analyst/day/170"
+   },
+   "progressKey": "day:a170",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e170",
+   "kind": "concept",
+   "title": "Python interview practice",
+   "subject": "python",
+   "category": "Daily: Interview preparation: engineer",
+   "summary": "Day 170 (Engineer path). Covers data structures, generators, file processing, pipeline code.",
+   "keywords": [
+    "data structures",
+    "generators",
+    "file processing",
+    "pipeline code"
+   ],
+   "tags": [
+    "daily lesson",
+    "engineer-interview"
+   ],
+   "prerequisites": [
+    "day:e169"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e170",
+    "href": "/daily/engineer/day/170"
+   },
+   "progressKey": "day:e170",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d006",
+   "kind": "concept",
+   "title": "Booleans and comparisons",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 6 (Common core). Covers comparison operators, and, or, not, truthiness, chained comparisons.",
+   "keywords": [
+    "comparison operators",
+    "and, or, not",
+    "truthiness",
+    "chained comparisons"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d005"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d006",
+    "href": "/daily/day/6"
+   },
+   "progressKey": "day:d006",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d007",
+   "kind": "concept",
+   "title": "Conditional statements",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 7 (Common core). Covers if/elif/else, nested conditions, conditional expressions, guard clauses.",
+   "keywords": [
+    "if/elif/else",
+    "nested conditions",
+    "conditional expressions",
+    "guard clauses"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d006"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d007",
+    "href": "/daily/day/7"
+   },
+   "progressKey": "day:d007",
+   "topics": [
+    "python-conditions-and-loops"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d010",
+   "kind": "concept",
+   "title": "Dictionaries",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 10 (Common core). Covers key-value pairs, get(), items(), update, nested dictionaries, counting.",
+   "keywords": [
+    "key-value pairs",
+    "get()",
+    "items()",
+    "update",
+    "nested dictionaries",
+    "counting"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d009"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d010",
+    "href": "/daily/day/10"
+   },
+   "progressKey": "day:d010",
+   "topics": [
+    "python-lists-tuples-sets-and-dictionaries"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d011",
+   "kind": "concept",
+   "title": "for loops and range",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 11 (Common core). Covers iterating sequences, range(), enumerate(), zip(), accumulators.",
+   "keywords": [
+    "iterating sequences",
+    "range()",
+    "enumerate()",
+    "zip()",
+    "accumulators"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d010"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d011",
+    "href": "/daily/day/11"
+   },
+   "progressKey": "day:d011",
+   "topics": [
+    "python-conditions-and-loops"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d014",
+   "kind": "concept",
+   "title": "Functions: parameters and return values",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 14 (Common core). Covers def, parameters and arguments, return, docstrings, calling functions.",
+   "keywords": [
+    "def",
+    "parameters and arguments",
+    "return",
+    "docstrings",
+    "calling functions"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d013"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d014",
+    "href": "/daily/day/14"
+   },
+   "progressKey": "day:d014",
+   "topics": [
+    "python-functions"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d001",
+   "kind": "concept",
+   "title": "Install Python, the REPL and your first script",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 1 (Common core). Covers python command, REPL vs script, print(), comments.",
+   "keywords": [
+    "python command",
+    "repl vs script",
+    "print()",
+    "comments"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d001",
+    "href": "/daily/day/1"
+   },
+   "progressKey": "day:d001",
+   "topics": [
+    "python-fundamentals"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d008",
+   "kind": "concept",
+   "title": "Lists",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 8 (Common core). Covers creating and indexing, append, insert, remove, pop, slicing, sorting, copying.",
+   "keywords": [
+    "creating and indexing",
+    "append, insert, remove, pop",
+    "slicing",
+    "sorting",
+    "copying"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d007"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d008",
+    "href": "/daily/day/8"
+   },
+   "progressKey": "day:d008",
+   "topics": [
+    "python-lists-tuples-sets-and-dictionaries"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d013",
+   "kind": "concept",
+   "title": "Nested loops and loop patterns",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 13 (Common core). Covers nested loops, search patterns, filtering, building results.",
+   "keywords": [
+    "nested loops",
+    "search patterns",
+    "filtering",
+    "building results"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d012"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d013",
+    "href": "/daily/day/13"
+   },
+   "progressKey": "day:d013",
+   "topics": [
+    "python-conditions-and-loops"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d003",
+   "kind": "concept",
+   "title": "Numbers and operators",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 3 (Common core). Covers arithmetic, floor division and modulo, operator precedence, round(), math module.",
+   "keywords": [
+    "arithmetic",
+    "floor division and modulo",
+    "operator precedence",
+    "round()",
+    "math module"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d002"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d003",
+    "href": "/daily/day/3"
+   },
+   "progressKey": "day:d003",
+   "topics": [
+    "python-operators"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d005",
+   "kind": "concept",
+   "title": "String formatting, input and output",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 5 (Common core). Covers f-strings, format specs, input(), print() options.",
+   "keywords": [
+    "f-strings",
+    "format specs",
+    "input()",
+    "print() options"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d004"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d005",
+    "href": "/daily/day/5"
+   },
+   "progressKey": "day:d005",
+   "topics": [
+    "python-strings"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d004",
+   "kind": "concept",
+   "title": "Strings",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 4 (Common core). Covers indexing and slicing, immutability, common methods, in, escape sequences.",
+   "keywords": [
+    "indexing and slicing",
+    "immutability",
+    "common methods",
+    "in",
+    "escape sequences"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d003"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d004",
+    "href": "/daily/day/4"
+   },
+   "progressKey": "day:d004",
+   "topics": [
+    "python-strings"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d009",
+   "kind": "concept",
+   "title": "Tuples and sets",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 9 (Common core). Covers tuples and unpacking, sets, set operations, membership, deduplication.",
+   "keywords": [
+    "tuples and unpacking",
+    "sets",
+    "set operations",
+    "membership",
+    "deduplication"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d008"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d009",
+    "href": "/daily/day/9"
+   },
+   "progressKey": "day:d009",
+   "topics": [
+    "python-lists-tuples-sets-and-dictionaries"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d002",
+   "kind": "concept",
+   "title": "Variables and data types",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 2 (Common core). Covers names and assignment, int, float, str, bool, None, type(), type conversion.",
+   "keywords": [
+    "names and assignment",
+    "int, float, str, bool, none",
+    "type()",
+    "type conversion"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d001"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d002",
+    "href": "/daily/day/2"
+   },
+   "progressKey": "day:d002",
+   "topics": [
+    "python-variables-and-data-types"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d012",
+   "kind": "concept",
+   "title": "while loops, break and continue",
+   "subject": "python",
+   "category": "Daily: Python fundamentals",
+   "summary": "Day 12 (Common core). Covers while conditions, sentinel loops, break and continue, avoiding infinite loops.",
+   "keywords": [
+    "while conditions",
+    "sentinel loops",
+    "break and continue",
+    "avoiding infinite loops"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-fundamentals"
+   ],
+   "prerequisites": [
+    "day:d011"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d012",
+    "href": "/daily/day/12"
+   },
+   "progressKey": "day:d012",
+   "topics": [
+    "python-conditions-and-loops"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d062",
+   "kind": "concept",
+   "title": "pytest fixtures, parametrisation and test design",
+   "subject": "python",
+   "category": "Daily: Python testing with pytest",
+   "summary": "Day 62 (Common core). Covers fixtures, parametrize, tmp_path, mocking basics, what to test.",
+   "keywords": [
+    "fixtures",
+    "parametrize",
+    "tmp_path",
+    "mocking basics",
+    "what to test"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-testing"
+   ],
+   "prerequisites": [
+    "day:d061"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d062",
+    "href": "/daily/day/62"
+   },
+   "progressKey": "day:d062",
+   "topics": [
+    "python-testing-and-debugging"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d061",
+   "kind": "concept",
+   "title": "Testing Python with pytest",
+   "subject": "python",
+   "category": "Daily: Python testing with pytest",
+   "summary": "Day 61 (Common core). Covers assert, test discovery, running pytest, arrange-act-assert, testing exceptions.",
+   "keywords": [
+    "assert",
+    "test discovery",
+    "running pytest",
+    "arrange-act-assert",
+    "testing exceptions"
+   ],
+   "tags": [
+    "daily lesson",
+    "python-testing"
+   ],
+   "prerequisites": [
+    "day:d021",
+    "day:d060"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d061",
+    "href": "/daily/day/61"
+   },
+   "progressKey": "day:d061",
+   "topics": [
+    "python-testing-and-debugging"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-conditionals",
+   "kind": "concept",
+   "title": "Conditional statements",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python if, elif, else, truthiness, conditional expressions and match - writing validation and routing rules for records in data pipelines.",
+   "keywords": [
+    "python conditionals"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-variables-data-types"
+   ],
+   "related": [
+    "note:python-loops",
+    "note:case",
+    "note:python-exceptions"
+   ],
+   "estMinutes": 6,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-conditionals",
+    "href": "/notes/python-conditionals"
+   },
+   "progressKey": "note:python-conditionals",
+   "topics": [
+    "python-conditions-and-loops"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-csv-json",
+   "kind": "concept",
+   "title": "CSV and JSON processing",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Parse and write CSV and JSON in Python with csv, json and pandas; handle quoting, types, nested JSON, JSON Lines and dirty input files.",
+   "keywords": [
+    "python csv json"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-file-handling",
+    "note:python-collections"
+   ],
+   "related": [
+    "note:python-pandas",
+    "note:python-api-integration",
+    "note:etl-extraction",
+    "note:etl-data-validation"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-csv-json",
+    "href": "/notes/python-csv-json"
+   },
+   "progressKey": "note:python-csv-json",
+   "topics": [
+    "python-file-handling",
+    "api-json"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-file-handling",
+   "kind": "concept",
+   "title": "File handling",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Read and write files in Python with open, with, pathlib and encodings; stream large files, write atomically and manage temp directories.",
+   "keywords": [
+    "python file handling"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-fundamentals",
+    "note:python-loops"
+   ],
+   "related": [
+    "note:python-csv-json",
+    "note:python-exceptions",
+    "note:etl-extraction"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-file-handling",
+    "href": "/notes/python-file-handling"
+   },
+   "progressKey": "note:python-file-handling",
+   "topics": [
+    "python-file-handling"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-functions",
+   "kind": "concept",
+   "title": "Functions",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python functions for pipelines - parameters, defaults, *args and **kwargs, return values, scope, type hints, pure transforms and decorators.",
+   "keywords": [
+    "python functions"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-loops"
+   ],
+   "related": [
+    "note:python-lambdas",
+    "note:python-modules-packages",
+    "note:python-exceptions",
+    "note:etl-transformation"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-functions",
+    "href": "/notes/python-functions"
+   },
+   "progressKey": "note:python-functions",
+   "topics": [
+    "python-functions"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-lambdas",
+   "kind": "concept",
+   "title": "Lambda functions",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python lambda functions for sort keys, map, filter, reduce and pandas apply - when an anonymous function helps and when a def is clearer.",
+   "keywords": [
+    "python lambdas"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-functions"
+   ],
+   "related": [
+    "note:python-comprehensions",
+    "note:python-pandas",
+    "note:order-by"
+   ],
+   "estMinutes": 5,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-lambdas",
+    "href": "/notes/python-lambdas"
+   },
+   "progressKey": "note:python-lambdas",
+   "topics": [
+    "python-lambda-and-comprehensions"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-comprehensions",
+   "kind": "concept",
+   "title": "List comprehensions",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python list, dict and set comprehensions and generator expressions for filtering, reshaping and deduplicating records in data pipelines.",
+   "keywords": [
+    "python comprehensions"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-loops",
+    "note:python-collections"
+   ],
+   "related": [
+    "note:python-lambdas",
+    "note:python-functions",
+    "note:python-csv-json",
+    "note:python-pandas"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-comprehensions",
+    "href": "/notes/python-comprehensions"
+   },
+   "progressKey": "note:python-comprehensions",
+   "topics": [
+    "python-lambda-and-comprehensions"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-collections",
+   "kind": "concept",
+   "title": "Lists, tuples, sets and dictionaries",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python lists, tuples, sets and dicts for data work - grouping, dedup, lookups, defaultdict and Counter, with their time complexity.",
+   "keywords": [
+    "python collections"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-variables-data-types"
+   ],
+   "related": [
+    "note:python-loops",
+    "note:python-comprehensions",
+    "note:distinct",
+    "note:python-pandas"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-collections",
+    "href": "/notes/python-collections"
+   },
+   "progressKey": "note:python-collections",
+   "topics": [
+    "python-lists-tuples-sets-and-dictionaries"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-loops",
+   "kind": "concept",
+   "title": "Loops",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python for and while loops, enumerate, zip, break, continue, generators and batching - iterating over records efficiently in pipelines.",
+   "keywords": [
+    "python loops"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-collections",
+    "note:python-conditionals"
+   ],
+   "related": [
+    "note:python-comprehensions",
+    "note:python-functions",
+    "note:etl-batch-processing"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-loops",
+    "href": "/notes/python-loops"
+   },
+   "progressKey": "note:python-loops",
+   "topics": [
+    "python-conditions-and-loops"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-fundamentals",
+   "kind": "concept",
+   "title": "Python fundamentals",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python basics for data engineers - scripts, indentation, expressions, built-ins and the read-transform-print loop behind every pipeline.",
+   "keywords": [
+    "python fundamentals"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [],
+   "related": [
+    "note:python-variables-data-types",
+    "note:python-collections",
+    "note:python-functions",
+    "note:intro-to-sql"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-fundamentals",
+    "href": "/notes/python-fundamentals"
+   },
+   "progressKey": "note:python-fundamentals",
+   "topics": [
+    "python-fundamentals"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-variables-data-types",
+   "kind": "concept",
+   "title": "Variables and data types",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Python variables, int, float, Decimal, str, bool, None and datetime - type conversion and the precision traps that break data pipelines.",
+   "keywords": [
+    "python variables data types"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-fundamentals"
+   ],
+   "related": [
+    "note:python-collections",
+    "note:null-handling",
+    "note:python-csv-json"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-variables-data-types",
+    "href": "/notes/python-variables-data-types"
+   },
+   "progressKey": "note:python-variables-data-types",
+   "topics": [
+    "python-variables-and-data-types"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-virtual-environments",
+   "kind": "concept",
+   "title": "Virtual environments",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Beginner",
+   "summary": "Isolate Python dependencies per project with venv and pip, pin versions in requirements.txt, and make data pipelines reproducible across machines.",
+   "keywords": [
+    "python virtual environments"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-modules-packages"
+   ],
+   "related": [
+    "note:python-logging",
+    "note:python-etl-pipelines"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-virtual-environments",
+    "href": "/notes/python-virtual-environments"
+   },
+   "progressKey": "note:python-virtual-environments",
+   "topics": [
+    "python-virtual-environments",
+    "python-package-management"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-exceptions",
+   "kind": "concept",
+   "title": "Exception handling",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Python try/except/else/finally, custom exceptions, re-raising and retries for robust data pipelines that fail loudly and recover safely.",
+   "keywords": [
+    "python exceptions"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-functions",
+    "note:python-conditionals"
+   ],
+   "related": [
+    "note:python-logging",
+    "note:python-file-handling",
+    "note:etl-error-handling",
+    "note:etl-retries"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-exceptions",
+    "href": "/notes/python-exceptions"
+   },
+   "progressKey": "note:python-exceptions",
+   "topics": [
+    "python-exception-handling"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-logging",
+   "kind": "concept",
+   "title": "Logging",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Use Python's logging module in data pipelines - loggers, levels, handlers, formatters, structured JSON logs and logging exceptions with tracebacks.",
+   "keywords": [
+    "python logging"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-exceptions",
+    "note:python-modules-packages"
+   ],
+   "related": [
+    "note:python-etl-pipelines",
+    "note:etl-pipeline-monitoring",
+    "note:etl-error-handling"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-logging",
+    "href": "/notes/python-logging"
+   },
+   "progressKey": "note:python-logging",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-modules-packages",
+   "kind": "concept",
+   "title": "Modules and packages",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Organise Python pipeline code into modules and packages; imports, __init__.py, __name__ == \"__main__\", pyproject.toml and project layout.",
+   "keywords": [
+    "python modules packages"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-functions"
+   ],
+   "related": [
+    "note:python-virtual-environments",
+    "note:python-oop",
+    "note:python-logging",
+    "note:python-etl-pipelines"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-modules-packages",
+    "href": "/notes/python-modules-packages"
+   },
+   "progressKey": "note:python-modules-packages",
+   "topics": [
+    "python-modules-and-packages",
+    "python-package-management"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-oop",
+   "kind": "concept",
+   "title": "Object-oriented programming",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Python classes, dataclasses, inheritance and dunder methods applied to data engineering: records, extractors and reusable pipeline steps.",
+   "keywords": [
+    "python oop"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-functions",
+    "note:python-collections"
+   ],
+   "related": [
+    "note:python-exceptions",
+    "note:python-modules-packages",
+    "note:python-etl-pipelines"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-oop",
+    "href": "/notes/python-oop"
+   },
+   "progressKey": "note:python-oop",
+   "topics": [
+    "python-object-oriented-programming",
+    "python-classes-and-inheritance"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:python-regex",
+   "kind": "concept",
+   "title": "Regular expressions",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Intermediate",
+   "summary": "Python regular expressions with the re module for parsing logs, validating fields and extracting values, plus pandas str methods.",
+   "keywords": [
+    "python regex"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-variables-data-types",
+    "note:python-functions"
+   ],
+   "related": [
+    "note:python-pandas",
+    "note:python-csv-json",
+    "note:etl-data-validation"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-regex",
+    "href": "/notes/python-regex"
+   },
+   "progressKey": "note:python-regex",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:python-etl-pipelines",
+   "kind": "concept",
+   "title": "Python ETL pipelines",
+   "subject": "python",
+   "category": "Python for Data Engineering",
+   "difficulty": "Advanced",
+   "summary": "Build a Python ETL pipeline end to end - extract CSV and JSON, transform with pandas, validate, load idempotently into a database, with logging.",
+   "keywords": [
+    "python etl pipelines"
+   ],
+   "tags": [
+    "python for data engineering",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-pandas",
+    "note:python-database-connectivity",
+    "note:python-logging"
+   ],
+   "related": [
+    "note:python-api-integration",
+    "note:etl-architecture",
+    "note:etl-idempotency",
+    "note:etl-data-validation",
+    "note:etl-incremental-load"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "theory-note",
+    "ref": "python-etl-pipelines",
+    "href": "/notes/python-etl-pipelines"
+   },
+   "progressKey": "note:python-etl-pipelines",
+   "topics": [
+    "de-data-pipelines"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "tool:python",
+   "kind": "visual",
+   "title": "Python Code Time Machine",
+   "subject": "python",
+   "category": "Interactive tools",
+   "summary": "Run Python and step through every line: variables, call stack, objects, recursion, generators and exceptions, recorded from a real run.",
+   "keywords": [
+    "call stack",
+    "variables",
+    "generators",
+    "recursion",
+    "debugger"
+   ],
+   "topics": [
+    "python-functions",
+    "python-exception-handling",
+    "python-iterators-and-generators"
+   ],
+   "tags": [
+    "interactive",
+    "simulation"
+   ],
+   "source": {
+    "type": "visual-tool",
+    "ref": "python",
+    "href": "/visual/python"
+   },
+   "prerequisites": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:subject:python",
+   "kind": "visual",
+   "title": "Python: subject map",
+   "subject": "python",
+   "category": "Subject maps",
+   "summary": "130 of the 170 Python exercises (the rest are under Pandas, NumPy and Data engineering) with visual notes, in 5 categories, their concepts and the order to learn them.",
+   "keywords": [],
+   "tags": [
+    "python",
+    "validation",
+    "generators",
+    "bisect",
+    "try/except",
+    "dict comprehension",
+    "functools.wraps",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "subject:python",
+    "href": "/visual-notes/subject/python"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:common-elements",
+   "kind": "problem",
+   "title": "Common Elements, Sorted",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Find values present in both lists, sorted and without duplicates.",
+   "keywords": [],
+   "tags": [
+    "set intersection",
+    "sorted",
+    "dsa",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:common-elements",
+    "href": "/visual-notes/python/common-elements"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:count-event-types",
+   "kind": "problem",
+   "title": "Count Event Types",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Count how many times each event type appears in a clickstream.",
+   "keywords": [],
+   "tags": [
+    "dict counting",
+    "loops",
+    "fundamentals",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:count-event-types",
+    "href": "/visual-notes/python/count-event-types"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:dedupe-preserve-order",
+   "kind": "problem",
+   "title": "Dedupe Preserving Order",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Remove duplicates from a list while keeping first-seen order.",
+   "keywords": [],
+   "tags": [
+    "sets",
+    "ordered output",
+    "hashing",
+    "dsa",
+    "deduplication",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:dedupe-preserve-order",
+    "href": "/visual-notes/python/dedupe-preserve-order"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:find-missing-required-fields",
+   "kind": "problem",
+   "title": "Find Missing Required Fields",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Report which required fields each customer record is missing.",
+   "keywords": [],
+   "tags": [
+    "set difference",
+    "validation",
+    "processing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:find-missing-required-fields",
+    "href": "/visual-notes/python/find-missing-required-fields"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:first-repeated-order-id",
+   "kind": "problem",
+   "title": "First Repeated Order ID",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Find the first order id that appears twice in a batch.",
+   "keywords": [],
+   "tags": [
+    "set membership",
+    "early return",
+    "dsa",
+    "deduplication",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:first-repeated-order-id",
+    "href": "/visual-notes/python/first-repeated-order-id"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:invert-dict",
+   "kind": "problem",
+   "title": "Invert A Dictionary",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Swap keys and values, rejecting duplicate values.",
+   "keywords": [],
+   "tags": [
+    "dict comprehension",
+    "items",
+    "validation",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:invert-dict",
+    "href": "/visual-notes/python/invert-dict"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:list-difference",
+   "kind": "problem",
+   "title": "List Difference, Order Kept",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Items of one list that aren't in another, keeping order.",
+   "keywords": [],
+   "tags": [
+    "sets for lookup",
+    "comprehension",
+    "dsa",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:list-difference",
+    "href": "/visual-notes/python/list-difference"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-dicts-sum",
+   "kind": "problem",
+   "title": "Merge Dictionaries By Summing",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Combine two count dictionaries, adding values for shared keys.",
+   "keywords": [],
+   "tags": [
+    "dicts",
+    "loops",
+    "get",
+    "fundamentals",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-dicts-sum",
+    "href": "/visual-notes/python/merge-dicts-sum"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:price-lookup-default",
+   "kind": "problem",
+   "title": "Price Lookup With Default",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Attach catalog prices to order lines with a fallback.",
+   "keywords": [],
+   "tags": [
+    "dict.get",
+    "list comprehension",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:price-lookup-default",
+    "href": "/visual-notes/python/price-lookup-default"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:nested-get",
+   "kind": "problem",
+   "title": "Safe Nested Lookup",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Read a value from nested dicts with a dotted path.",
+   "keywords": [],
+   "tags": [
+    "dicts",
+    "loops",
+    "default values",
+    "fundamentals",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:nested-get",
+    "href": "/visual-notes/python/nested-get"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:top-k-largest",
+   "kind": "problem",
+   "title": "Top K Largest",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Return the k largest values, largest first.",
+   "keywords": [],
+   "tags": [
+    "sorted",
+    "reverse",
+    "slicing",
+    "dsa",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:top-k-largest",
+    "href": "/visual-notes/python/top-k-largest"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:unique-daily-visitors",
+   "kind": "problem",
+   "title": "Unique Daily Visitors",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Count distinct users per day from page view events.",
+   "keywords": [],
+   "tags": [
+    "sets",
+    "dict of sets",
+    "dsa",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:unique-daily-visitors",
+    "href": "/visual-notes/python/unique-daily-visitors"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:word-frequency-top-n",
+   "kind": "problem",
+   "title": "Word Frequency Top-N",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Beginner",
+   "summary": "Count words in text and return the top N, breaking ties alphabetically.",
+   "keywords": [],
+   "tags": [
+    "regex tokenising",
+    "counter",
+    "sorting ties",
+    "files",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:word-frequency-top-n",
+    "href": "/visual-notes/python/word-frequency-top-n"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:fifo-stock-allocation",
+   "kind": "problem",
+   "title": "Allocate Stock To Orders FIFO",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Fill orders from stock batches in first-in-first-out order with a deque.",
+   "keywords": [],
+   "tags": [
+    "deque",
+    "queue processing",
+    "partial fills",
+    "dsa",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:fifo-stock-allocation",
+    "href": "/visual-notes/python/fifo-stock-allocation"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:price-tier-lookup",
+   "kind": "problem",
+   "title": "Assign Price Tiers With Binary Search",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Map each product price to a tier label using bisect on sorted boundaries.",
+   "keywords": [],
+   "tags": [
+    "bisect",
+    "sorted boundaries",
+    "dsa",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:price-tier-lookup",
+    "href": "/visual-notes/python/price-tier-lookup"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:currency-normalise-orders",
+   "kind": "problem",
+   "title": "Convert Order Amounts To A Base Currency",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Convert multi-currency orders to EUR using the rate effective on each order date.",
+   "keywords": [],
+   "tags": [
+    "rate lookup",
+    "date-effective rates",
+    "bisect",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:currency-normalise-orders",
+    "href": "/visual-notes/python/currency-normalise-orders"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:composite-key-duplicates",
+   "kind": "problem",
+   "title": "Find Duplicates By Composite Key",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Report groups of transactions that share customer, date and amount.",
+   "keywords": [],
+   "tags": [
+    "tuple keys",
+    "dict of lists",
+    "normalisation",
+    "dsa",
+    "deduplication",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:composite-key-duplicates",
+    "href": "/visual-notes/python/composite-key-duplicates"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:forward-fill-sensor-readings",
+   "kind": "problem",
+   "title": "Forward-Fill Gaps In Device Readings",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Fill missing readings per device with the last known value, up to a maximum gap.",
+   "keywords": [],
+   "tags": [
+    "sorting",
+    "per-group state",
+    "gap limits",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:forward-fill-sensor-readings",
+    "href": "/visual-notes/python/forward-fill-sensor-readings"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:job-dependency-waves",
+   "kind": "problem",
+   "title": "Group Jobs Into Parallel Waves",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Group pipeline jobs into waves that can run in parallel given their dependencies.",
+   "keywords": [],
+   "tags": [
+    "kahn's algorithm",
+    "in-degree",
+    "levels",
+    "dsa",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:job-dependency-waves",
+    "href": "/visual-notes/python/job-dependency-waves"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-customers-precedence",
+   "kind": "problem",
+   "title": "Merge Customer Records With Source Precedence",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Merge customer profiles from CRM and billing, preferring CRM values unless they are missing.",
+   "keywords": [],
+   "tags": [
+    "dict merge",
+    "precedence rules",
+    "none handling",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-customers-precedence",
+    "href": "/visual-notes/python/merge-customers-precedence"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-k-sorted",
+   "kind": "problem",
+   "title": "Merge K Sorted Iterables",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Lazily merge any number of sorted iterables.",
+   "keywords": [],
+   "tags": [
+    "heapq",
+    "generators",
+    "laziness",
+    "dsa",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-k-sorted",
+    "href": "/visual-notes/python/merge-k-sorted"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-intervals",
+   "kind": "problem",
+   "title": "Merge Overlapping Intervals",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Combine overlapping or touching intervals.",
+   "keywords": [],
+   "tags": [
+    "sorting",
+    "merging",
+    "tuples",
+    "dsa",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-intervals",
+    "href": "/visual-notes/python/merge-intervals"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:unmatched-shipments",
+   "kind": "problem",
+   "title": "Orders Missing Shipments And Orphan Shipments",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Use sets to find orders never shipped and shipments with no matching order.",
+   "keywords": [],
+   "tags": [
+    "set difference",
+    "symmetric checks",
+    "dsa",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:unmatched-shipments",
+    "href": "/visual-notes/python/unmatched-shipments"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:customer-transaction-stats",
+   "kind": "problem",
+   "title": "Per-Customer Transaction Statistics",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Group transactions by customer and compute count, total, average, first and last date.",
+   "keywords": [],
+   "tags": [
+    "defaultdict",
+    "multi-metric aggregation",
+    "cleaning",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:customer-transaction-stats",
+    "href": "/visual-notes/python/customer-transaction-stats"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:sliding-window-max",
+   "kind": "problem",
+   "title": "Sliding Window Maximum",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Maximum of every window of size k in O(n).",
+   "keywords": [],
+   "tags": [
+    "deque",
+    "monotonic queue",
+    "dsa",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:sliding-window-max",
+    "href": "/visual-notes/python/sliding-window-max"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:top-k-products-by-revenue",
+   "kind": "problem",
+   "title": "Top K Products By Revenue With A Heap",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Aggregate order lines and return the K best-selling products by revenue.",
+   "keywords": [],
+   "tags": [
+    "heapq.nlargest",
+    "aggregation",
+    "tie-break",
+    "dsa",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:top-k-products-by-revenue",
+    "href": "/visual-notes/python/top-k-products-by-revenue"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:validate-schema-dict",
+   "kind": "problem",
+   "title": "Validate Records Against A Schema Spec",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Intermediate",
+   "summary": "Check records against a schema of types, required flags and allowed values.",
+   "keywords": [],
+   "tags": [
+    "schema dict",
+    "type checks",
+    "required/allowed",
+    "processing",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:validate-schema-dict",
+    "href": "/visual-notes/python/validate-schema-dict"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:bounded-top-k-per-category",
+   "kind": "problem",
+   "title": "Bounded Top K Orders Per Category",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Keep the k largest orders per category from an unbounded stream using O(k) memory per category.",
+   "keywords": [],
+   "tags": [
+    "heapq",
+    "bounded min-heap",
+    "streaming",
+    "tie-breaking",
+    "dsa",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:bounded-top-k-per-category",
+    "href": "/visual-notes/python/bounded-top-k-per-category"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:dst-aware-local-revenue",
+   "kind": "problem",
+   "title": "Daily Revenue In Store Local Time",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Bucket UTC order timestamps into each store's local calendar day using offset schedules that change over time.",
+   "keywords": [],
+   "tags": [
+    "utc offsets",
+    "effective-dated offsets",
+    "bisect",
+    "datetime",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:dst-aware-local-revenue",
+    "href": "/visual-notes/python/dst-aware-local-revenue"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:simulated-worker-pool",
+   "kind": "problem",
+   "title": "Deterministic Worker Pool Simulator",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Simulate N workers pulling prioritised tasks over time, with arrivals and retries, and produce the exact execution timeline.",
+   "keywords": [],
+   "tags": [
+    "discrete-event simulation",
+    "priority queues",
+    "retries",
+    "determinism",
+    "advanced",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:simulated-worker-pool",
+    "href": "/visual-notes/python/simulated-worker-pool"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:cycle-detect-directed",
+   "kind": "problem",
+   "title": "Find A Cycle In A Directed Graph",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Return an actual cycle, not just yes/no.",
+   "keywords": [],
+   "tags": [
+    "dfs colouring",
+    "iterative dfs",
+    "path recovery",
+    "dsa",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:cycle-detect-directed",
+    "href": "/visual-notes/python/cycle-detect-directed"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:fuzzy-match-bank-payments",
+   "kind": "problem",
+   "title": "Match Bank Lines To Ledger With Tolerance",
+   "subject": "python",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Match ledger payments to bank statement lines with no shared id, using amount and date tolerances.",
+   "keywords": [],
+   "tags": [
+    "reconciliation",
+    "tolerance matching",
+    "greedy assignment",
+    "decimal-free cents",
+    "processing",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:fuzzy-match-bank-payments",
+    "href": "/visual-notes/python/fuzzy-match-bank-payments"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:convert-sensor-units",
+   "kind": "problem",
+   "title": "Convert Sensor Units",
+   "subject": "python",
+   "category": "Python problems: python-comprehensions",
+   "difficulty": "Beginner",
+   "summary": "Convert mixed Fahrenheit and Celsius readings to Celsius.",
+   "keywords": [],
+   "tags": [
+    "dict comprehension",
+    "unit conversion",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:convert-sensor-units",
+    "href": "/visual-notes/python/convert-sensor-units"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:daily-changes-zip",
+   "kind": "problem",
+   "title": "Day-over-Day Changes with zip",
+   "subject": "python",
+   "category": "Python problems: python-comprehensions",
+   "difficulty": "Beginner",
+   "summary": "Compute the change between consecutive readings with zip and a list comprehension, handling missing values.",
+   "keywords": [],
+   "tags": [
+    "zip",
+    "slicing",
+    "list comprehension",
+    "none handling",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:daily-changes-zip",
+    "href": "/visual-notes/python/daily-changes-zip"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:filter-orders-date-range",
+   "kind": "problem",
+   "title": "Filter Orders by Date Range",
+   "subject": "python",
+   "category": "Python problems: python-comprehensions",
+   "difficulty": "Beginner",
+   "summary": "Keep only orders within an inclusive date range.",
+   "keywords": [],
+   "tags": [
+    "list comprehension",
+    "string date comparison",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:filter-orders-date-range",
+    "href": "/visual-notes/python/filter-orders-date-range"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:filter-valid-records",
+   "kind": "problem",
+   "title": "Filter Valid Records with a Comprehension",
+   "subject": "python",
+   "category": "Python problems: python-comprehensions",
+   "difficulty": "Beginner",
+   "summary": "Use a comprehension to keep records with a positive amount and project selected fields.",
+   "keywords": [],
+   "tags": [
+    "list comprehensions",
+    "dict.get",
+    "none handling",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:filter-valid-records",
+    "href": "/visual-notes/python/filter-valid-records"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:normalise-text-fields",
+   "kind": "problem",
+   "title": "Normalise Text Fields",
+   "subject": "python",
+   "category": "Python problems: python-comprehensions",
+   "difficulty": "Beginner",
+   "summary": "Trim and lowercase string values in customer records.",
+   "keywords": [],
+   "tags": [
+    "dict comprehension",
+    "isinstance",
+    "strip/lower",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:normalise-text-fields",
+    "href": "/visual-notes/python/normalise-text-fields"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:rows-from-columns",
+   "kind": "problem",
+   "title": "Rows from Column Lists",
+   "subject": "python",
+   "category": "Python problems: python-comprehensions",
+   "difficulty": "Beginner",
+   "summary": "Turn a dictionary of equal-length column lists into a list of row dictionaries with zip.",
+   "keywords": [],
+   "tags": [
+    "zip",
+    "dict comprehension",
+    "list comprehension",
+    "validation",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:rows-from-columns",
+    "href": "/visual-notes/python/rows-from-columns"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:order-size-tier",
+   "kind": "problem",
+   "title": "Order Size Tier",
+   "subject": "python",
+   "category": "Python problems: python-conditionals",
+   "difficulty": "Beginner",
+   "summary": "Label orders as small, medium or large by amount.",
+   "keywords": [],
+   "tags": [
+    "if/elif/else",
+    "comparisons",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:order-size-tier",
+    "href": "/visual-notes/python/order-size-tier"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:count-csv-rows-by-status",
+   "kind": "problem",
+   "title": "Count CSV Rows by Status",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Beginner",
+   "summary": "Read an orders CSV file and count orders per status.",
+   "keywords": [],
+   "tags": [
+    "csv.dictreader",
+    "counter",
+    "files",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:count-csv-rows-by-status",
+    "href": "/visual-notes/python/count-csv-rows-by-status"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:extract-shipping-cities",
+   "kind": "problem",
+   "title": "Extract Shipping Cities",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Beginner",
+   "summary": "Pull the city out of nested order JSON safely.",
+   "keywords": [],
+   "tags": [
+    "nested dicts",
+    "safe access",
+    "processing",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:extract-shipping-cities",
+    "href": "/visual-notes/python/extract-shipping-cities"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:records-to-csv-text",
+   "kind": "problem",
+   "title": "Records to CSV Text",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Beginner",
+   "summary": "Serialise a list of employee dicts to CSV text with a header.",
+   "keywords": [],
+   "tags": [
+    "csv.dictwriter",
+    "io.stringio",
+    "files",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:records-to-csv-text",
+    "href": "/visual-notes/python/records-to-csv-text"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:write-daily-summary-json",
+   "kind": "problem",
+   "title": "Write Daily Summary JSON",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Beginner",
+   "summary": "Write a sales summary to a JSON file and read it back.",
+   "keywords": [],
+   "tags": [
+    "json.dump",
+    "with open",
+    "sort_keys",
+    "files",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:write-daily-summary-json",
+    "href": "/visual-notes/python/write-daily-summary-json"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:csv-column-totals",
+   "kind": "problem",
+   "title": "CSV Column Totals",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Read CSV text and total its numeric columns.",
+   "keywords": [],
+   "tags": [
+    "csv module",
+    "dictreader",
+    "numeric validation",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:csv-column-totals",
+    "href": "/visual-notes/python/csv-column-totals"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:explode-order-line-items",
+   "kind": "problem",
+   "title": "Explode Nested Order JSON Into Line Rows",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Turn a JSON array of orders with nested customer and items into flat line rows.",
+   "keywords": [],
+   "tags": [
+    "nested json",
+    "flattening arrays",
+    "json.loads",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:explode-order-line-items",
+    "href": "/visual-notes/python/explode-order-line-items"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:flatten-json-records",
+   "kind": "problem",
+   "title": "Flatten Nested JSON Records",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Flatten nested JSON objects into dot-separated column names for loading into a table.",
+   "keywords": [],
+   "tags": [
+    "recursion",
+    "nested dicts",
+    "json.loads",
+    "key paths",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:flatten-json-records",
+    "href": "/visual-notes/python/flatten-json-records"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:parse-csv-string",
+   "kind": "problem",
+   "title": "Parse a CSV String",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Parse CSV text with the csv module, casting numeric columns and handling quoted commas.",
+   "keywords": [],
+   "tags": [
+    "csv module",
+    "dictreader",
+    "type conversion",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:parse-csv-string",
+    "href": "/visual-notes/python/parse-csv-string"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:split-jsonl-good-bad",
+   "kind": "problem",
+   "title": "Split A JSON Lines File Into Good And Rejected",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Stream a JSONL file, write valid events to one file and bad lines with reasons to another.",
+   "keywords": [],
+   "tags": [
+    "json lines",
+    "file io",
+    "reject file with reasons",
+    "files",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:split-jsonl-good-bad",
+    "href": "/visual-notes/python/split-jsonl-good-bad"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:unflatten-dotted-keys",
+   "kind": "problem",
+   "title": "Unflatten Dotted Keys",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Turn {'a.b': 1} back into {'a': {'b': 1}}.",
+   "keywords": [],
+   "tags": [
+    "nested dicts",
+    "setdefault",
+    "conflicts",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:unflatten-dotted-keys",
+    "href": "/visual-notes/python/unflatten-dotted-keys"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:csv-sales-report-writer",
+   "kind": "problem",
+   "title": "Write A Regional Sales CSV Report",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Intermediate",
+   "summary": "Read a sales CSV, aggregate by region and write a summary CSV.",
+   "keywords": [],
+   "tags": [
+    "csv.dictreader",
+    "csv.dictwriter",
+    "bad-row counting",
+    "files",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:csv-sales-report-writer",
+    "href": "/visual-notes/python/csv-sales-report-writer"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:csv-quarantine-splitter",
+   "kind": "problem",
+   "title": "Stream CSV With A Quarantine File",
+   "subject": "python",
+   "category": "Python problems: python-csv-json",
+   "difficulty": "Advanced",
+   "summary": "Validate a large CSV row by row, writing clean rows to one file and rejects with reasons to a quarantine file.",
+   "keywords": [],
+   "tags": [
+    "csv module",
+    "streaming",
+    "context managers",
+    "schema validation",
+    "json lines",
+    "files",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:csv-quarantine-splitter",
+    "href": "/visual-notes/python/csv-quarantine-splitter"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:average-ignoring-none",
+   "kind": "problem",
+   "title": "Average Ignoring Missing Values",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Beginner",
+   "summary": "Average a column that contains missing values.",
+   "keywords": [],
+   "tags": [
+    "filtering",
+    "none",
+    "data cleaning",
+    "fundamentals",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:average-ignoring-none",
+    "href": "/visual-notes/python/average-ignoring-none"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:percent-change",
+   "kind": "problem",
+   "title": "Percentage Change",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Beginner",
+   "summary": "Compute percentage change between two periods.",
+   "keywords": [],
+   "tags": [
+    "arithmetic",
+    "edge cases",
+    "rounding",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:percent-change",
+    "href": "/visual-notes/python/percent-change"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:inventory-reorder",
+   "kind": "problem",
+   "title": "Inventory Reorder Report",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Find products that need reordering.",
+   "keywords": [],
+   "tags": [
+    "list of dicts",
+    "filtering",
+    "sorting by key",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:inventory-reorder",
+    "href": "/visual-notes/python/inventory-reorder"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:dedupe-latest-records",
+   "kind": "problem",
+   "title": "Keep The Latest Record Per Key",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Deduplicate change records, keeping the newest per id.",
+   "keywords": [],
+   "tags": [
+    "dicts",
+    "timestamps",
+    "deduplication",
+    "processing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:dedupe-latest-records",
+    "href": "/visual-notes/python/dedupe-latest-records"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:sales-by-month",
+   "kind": "problem",
+   "title": "Sales Totals By Month",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Aggregate dated sales into monthly totals.",
+   "keywords": [],
+   "tags": [
+    "date parsing",
+    "grouping",
+    "defaultdict",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:sales-by-month",
+    "href": "/visual-notes/python/sales-by-month"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:top-customers-ties",
+   "kind": "problem",
+   "title": "Top Customers With Ties",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Return the top N customers by revenue, including ties at the cut-off.",
+   "keywords": [],
+   "tags": [
+    "grouping",
+    "ranking",
+    "ties",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:top-customers-ties",
+    "href": "/visual-notes/python/top-customers-ties"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:validate-transactions",
+   "kind": "problem",
+   "title": "Validate Transactions And Collect Errors",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Split records into valid rows and error messages instead of failing on the first problem.",
+   "keywords": [],
+   "tags": [
+    "validation",
+    "error collection",
+    "data quality",
+    "processing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:validate-transactions",
+    "href": "/visual-notes/python/validate-transactions"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:apply-cdc-change-log",
+   "kind": "problem",
+   "title": "Apply An Out Of Order CDC Log",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Merge a Debezium-style change log into a snapshot, handling reordering, replays and partial updates.",
+   "keywords": [],
+   "tags": [
+    "change data capture",
+    "lsn ordering",
+    "partial updates",
+    "idempotency",
+    "processing",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:apply-cdc-change-log",
+    "href": "/visual-notes/python/apply-cdc-change-log"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:lazy-pipeline",
+   "kind": "problem",
+   "title": "Lazy Data Pipeline With Generators",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Compose read → parse → filter → batch stages that process one record at a time.",
+   "keywords": [],
+   "tags": [
+    "generator composition",
+    "laziness",
+    "batching",
+    "advanced",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:lazy-pipeline",
+    "href": "/visual-notes/python/lazy-pipeline"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:dag-critical-path",
+   "kind": "problem",
+   "title": "Pipeline DAG Critical Path",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Compute makespan, execution levels and the critical path of a task DAG.",
+   "keywords": [],
+   "tags": [
+    "dag",
+    "kahn's algorithm",
+    "longest path",
+    "cycle detection",
+    "dsa",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:dag-critical-path",
+    "href": "/visual-notes/python/dag-critical-path"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pivot-records",
+   "kind": "problem",
+   "title": "Pivot Long Records To A Wide Table",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Turn (row, column, value) records into a table with a fill value.",
+   "keywords": [],
+   "tags": [
+    "pivoting",
+    "aggregation",
+    "missing values",
+    "processing",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pivot-records",
+    "href": "/visual-notes/python/pivot-records"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:sessionize-events",
+   "kind": "problem",
+   "title": "Sessionise Click Events",
+   "subject": "python",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Group events into user sessions split by 30 minutes of inactivity.",
+   "keywords": [],
+   "tags": [
+    "sorting",
+    "grouping",
+    "inactivity gaps",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:sessionize-events",
+    "href": "/visual-notes/python/sessionize-events"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:safe-cast",
+   "kind": "problem",
+   "title": "Exception-Safe Type Casting",
+   "subject": "python",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Beginner",
+   "summary": "Cast raw string values to a type, falling back to a default instead of crashing.",
+   "keywords": [],
+   "tags": [
+    "try/except",
+    "type conversion",
+    "defaults",
+    "fundamentals",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:safe-cast",
+    "href": "/visual-notes/python/safe-cast"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:safe-divide",
+   "kind": "problem",
+   "title": "Safe Division",
+   "subject": "python",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Beginner",
+   "summary": "Divide two values, returning None for division by zero or non-numbers.",
+   "keywords": [],
+   "tags": [
+    "try/except",
+    "specific exceptions",
+    "fundamentals",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:safe-divide",
+    "href": "/visual-notes/python/safe-divide"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:sum-valid-payment-amounts",
+   "kind": "problem",
+   "title": "Sum Valid Payment Amounts",
+   "subject": "python",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Beginner",
+   "summary": "Sum payment amounts from raw strings and count rejects.",
+   "keywords": [],
+   "tags": [
+    "try/except",
+    "float conversion",
+    "counters",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:sum-valid-payment-amounts",
+    "href": "/visual-notes/python/sum-valid-payment-amounts"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:collect-field-errors",
+   "kind": "problem",
+   "title": "Collect All Field Errors Per Record",
+   "subject": "python",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Intermediate",
+   "summary": "Run per-field validator functions and collect every error instead of stopping at the first.",
+   "keywords": [],
+   "tags": [
+    "try/except",
+    "error aggregation",
+    "validators dict",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:collect-field-errors",
+    "href": "/visual-notes/python/collect-field-errors"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:custom-exception-hierarchy",
+   "kind": "problem",
+   "title": "Custom Exception Hierarchy",
+   "subject": "python",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Intermediate",
+   "summary": "Design exceptions for an order-processing step.",
+   "keywords": [],
+   "tags": [
+    "exception classes",
+    "inheritance",
+    "raise from",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:custom-exception-hierarchy",
+    "href": "/visual-notes/python/custom-exception-hierarchy"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:suppress-context-manager",
+   "kind": "problem",
+   "title": "Suppress-And-Record Context Manager",
+   "subject": "python",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Intermediate",
+   "summary": "A context manager that swallows chosen exceptions and remembers them.",
+   "keywords": [],
+   "tags": [
+    "__enter__",
+    "__exit__",
+    "exception types",
+    "advanced",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:suppress-context-manager",
+    "href": "/visual-notes/python/suppress-context-manager"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:count-nonempty-lines",
+   "kind": "problem",
+   "title": "Count Non-Empty Lines In A File",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Beginner",
+   "summary": "Count lines that contain something other than whitespace.",
+   "keywords": [],
+   "tags": [
+    "file objects",
+    "iteration",
+    "strip",
+    "files",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:count-nonempty-lines",
+    "href": "/visual-notes/python/count-nonempty-lines"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:count-valid-json-lines",
+   "kind": "problem",
+   "title": "Count Valid JSON Lines",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Beginner",
+   "summary": "Read a JSON Lines file and count valid and invalid records.",
+   "keywords": [],
+   "tags": [
+    "open",
+    "json.loads",
+    "line iteration",
+    "files",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:count-valid-json-lines",
+    "href": "/visual-notes/python/count-valid-json-lines"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:extract-error-messages-from-log",
+   "kind": "problem",
+   "title": "Extract Error Messages From Log",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Beginner",
+   "summary": "Read an app log file and return the messages of ERROR lines.",
+   "keywords": [],
+   "tags": [
+    "file reading",
+    "string split",
+    "filtering",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:extract-error-messages-from-log",
+    "href": "/visual-notes/python/extract-error-messages-from-log"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:parse-product-xml",
+   "kind": "problem",
+   "title": "Parse Product XML",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Beginner",
+   "summary": "Turn a supplier's XML product feed into dicts.",
+   "keywords": [],
+   "tags": [
+    "xml.etree.elementtree",
+    "findall",
+    "attributes",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:parse-product-xml",
+    "href": "/visual-notes/python/parse-product-xml"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:save-and-load-lines",
+   "kind": "problem",
+   "title": "Save And Load Lines",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Beginner",
+   "summary": "Write lines to a file and read them back.",
+   "keywords": [],
+   "tags": [
+    "with open",
+    "write",
+    "read",
+    "encoding",
+    "files",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:save-and-load-lines",
+    "href": "/visual-notes/python/save-and-load-lines"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:filtered-log-reader-generator",
+   "kind": "problem",
+   "title": "Generator That Streams Filtered Log Records",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Intermediate",
+   "summary": "Lazily read a log file and yield parsed records that match a level filter.",
+   "keywords": [],
+   "tags": [
+    "generators",
+    "yield",
+    "lazy file reading",
+    "early stop",
+    "advanced",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:filtered-log-reader-generator",
+    "href": "/visual-notes/python/filtered-log-reader-generator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-json-snapshots",
+   "kind": "problem",
+   "title": "Merge Daily JSON Inventory Snapshots",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Intermediate",
+   "summary": "Combine several JSON snapshot files into one current inventory file, newest file wins.",
+   "keywords": [],
+   "tags": [
+    "json.load",
+    "file listing",
+    "latest-wins merge",
+    "files",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-json-snapshots",
+    "href": "/visual-notes/python/merge-json-snapshots"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:parse-config",
+   "kind": "problem",
+   "title": "Parse A Key-Value Config File",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Intermediate",
+   "summary": "Parse key = value lines into typed values.",
+   "keywords": [],
+   "tags": [
+    "string parsing",
+    "type conversion",
+    "comments",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:parse-config",
+    "href": "/visual-notes/python/parse-config"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:parse-xml-orders-totals",
+   "kind": "problem",
+   "title": "Parse XML Orders Into Order Totals",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Intermediate",
+   "summary": "Read an XML orders export and compute a total per order.",
+   "keywords": [],
+   "tags": [
+    "xml.etree.elementtree",
+    "attributes",
+    "nested elements",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:parse-xml-orders-totals",
+    "href": "/visual-notes/python/parse-xml-orders-totals"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:atomic-file-replace",
+   "kind": "problem",
+   "title": "Atomic File Writer Context Manager",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Advanced",
+   "summary": "A context manager that writes to a temp file and swaps it into place only if the block succeeds and validation passes.",
+   "keywords": [],
+   "tags": [
+    "context managers",
+    "temp files",
+    "os.replace",
+    "rollback",
+    "validation hook",
+    "files",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:atomic-file-replace",
+    "href": "/visual-notes/python/atomic-file-replace"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:external-sort-spill-runs",
+   "kind": "problem",
+   "title": "External Sort With Spilled Runs",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Advanced",
+   "summary": "Sort a dataset larger than memory by spilling sorted runs to disk and merging them lazily.",
+   "keywords": [],
+   "tags": [
+    "external merge sort",
+    "heapq.merge",
+    "json lines",
+    "generators",
+    "cleanup",
+    "dsa",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:external-sort-spill-runs",
+    "href": "/visual-notes/python/external-sort-spill-runs"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:split-jsonl-bounded-handles",
+   "kind": "problem",
+   "title": "Split JSON Lines With Bounded File Handles",
+   "subject": "python",
+   "category": "Python problems: python-file-handling",
+   "difficulty": "Advanced",
+   "summary": "Partition a JSON lines file by key into many output files while never holding more than N files open.",
+   "keywords": [],
+   "tags": [
+    "ordereddict lru",
+    "file handles",
+    "append mode",
+    "generators",
+    "try/finally",
+    "files",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:split-jsonl-bounded-handles",
+    "href": "/visual-notes/python/split-jsonl-bounded-handles"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:count-calls-decorator",
+   "kind": "problem",
+   "title": "Count Calls Decorator",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Beginner",
+   "summary": "Write a decorator that counts how often a pipeline step runs.",
+   "keywords": [],
+   "tags": [
+    "decorators",
+    "functools.wraps",
+    "function attributes",
+    "advanced",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:count-calls-decorator",
+    "href": "/visual-notes/python/count-calls-decorator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:non-blank-record-generator",
+   "kind": "problem",
+   "title": "Non-Blank Record Generator",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Beginner",
+   "summary": "Lazily yield parsed records from raw lines, skipping blanks and comments.",
+   "keywords": [],
+   "tags": [
+    "generators",
+    "yield",
+    "lazy iteration",
+    "advanced",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:non-blank-record-generator",
+    "href": "/visual-notes/python/non-blank-record-generator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:pagination-params",
+   "kind": "problem",
+   "title": "Pagination Parameters",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Beginner",
+   "summary": "Turn page and page_size into limit and offset with defaults, a keyword-only cap and input validation.",
+   "keywords": [],
+   "tags": [
+    "default arguments",
+    "keyword-only arguments",
+    "validation",
+    "clamping",
+    "fundamentals",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:pagination-params",
+    "href": "/visual-notes/python/pagination-params"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:bucket-events-by-week",
+   "kind": "problem",
+   "title": "Bucket Events by Week",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "Parse mixed-format timestamps and count events per ISO week start date.",
+   "keywords": [],
+   "tags": [
+    "datetime parsing",
+    "multiple formats",
+    "weekly buckets",
+    "sorting",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:bucket-events-by-week",
+    "href": "/visual-notes/python/bucket-events-by-week"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:chunk-generator",
+   "kind": "problem",
+   "title": "Chunk an Iterable with a Generator",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "Write a lazy generator that yields fixed-size batches for bulk inserts.",
+   "keywords": [],
+   "tags": [
+    "generators",
+    "itertools.islice",
+    "laziness",
+    "validation",
+    "advanced",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:chunk-generator",
+    "href": "/visual-notes/python/chunk-generator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:deep-merge-dicts",
+   "kind": "problem",
+   "title": "Deep Merge Two Dictionaries",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "Recursively merge nested config dicts.",
+   "keywords": [],
+   "tags": [
+    "recursion",
+    "dict copies",
+    "precedence",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:deep-merge-dicts",
+    "href": "/visual-notes/python/deep-merge-dicts"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:memoize-decorator",
+   "kind": "problem",
+   "title": "Memoise Decorator With Call Counting",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "Write a caching decorator that also counts real calls.",
+   "keywords": [],
+   "tags": [
+    "decorators",
+    "closures",
+    "functools.wraps",
+    "advanced",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:memoize-decorator",
+    "href": "/visual-notes/python/memoize-decorator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-option-layers",
+   "kind": "problem",
+   "title": "Merge Option Layers with kwargs",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "Combine several option dictionaries and keyword overrides, where later values win and None means not set.",
+   "keywords": [],
+   "tags": [
+    "*args",
+    "**kwargs",
+    "argument order",
+    "dict merging",
+    "fundamentals",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-option-layers",
+    "href": "/visual-notes/python/merge-option-layers"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:moving-average-generator",
+   "kind": "problem",
+   "title": "Moving Average Generator",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "Lazily yield moving averages over a stream.",
+   "keywords": [],
+   "tags": [
+    "generators",
+    "deque",
+    "running sum",
+    "advanced",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:moving-average-generator",
+    "href": "/visual-notes/python/moving-average-generator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:timed-step-decorator",
+   "kind": "problem",
+   "title": "Timing Decorator That Records Step Runs",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Intermediate",
+   "summary": "A decorator factory that records name, duration and status of each call into a list.",
+   "keywords": [],
+   "tags": [
+    "decorator factory",
+    "functools.wraps",
+    "injected clock",
+    "advanced",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:timed-step-decorator",
+    "href": "/visual-notes/python/timed-step-decorator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:config-driven-record-validator",
+   "kind": "problem",
+   "title": "Config Driven Record Validator",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Advanced",
+   "summary": "Compile a declarative validation config into a fast validator function, rejecting bad configs at build time.",
+   "keywords": [],
+   "tags": [
+    "closures",
+    "rule compilation",
+    "regex",
+    "fail-fast configuration",
+    "advanced",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:config-driven-record-validator",
+    "href": "/visual-notes/python/config-driven-record-validator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:metrics-retry-decorator",
+   "kind": "problem",
+   "title": "Decorator For Retries And Call Metrics",
+   "subject": "python",
+   "category": "Python problems: python-functions",
+   "difficulty": "Advanced",
+   "summary": "A configurable decorator that retries selected exceptions and records calls, successes, failures, retries and time per function.",
+   "keywords": [],
+   "tags": [
+    "decorators with arguments",
+    "functools.wraps",
+    "exception filtering",
+    "injected clock",
+    "advanced",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:metrics-retry-decorator",
+    "href": "/visual-notes/python/metrics-retry-decorator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:mask-customer-emails",
+   "kind": "problem",
+   "title": "Mask Customer Emails",
+   "subject": "python",
+   "category": "Python problems: python-fundamentals",
+   "difficulty": "Beginner",
+   "summary": "Hide the local part of customer emails before sharing an extract.",
+   "keywords": [],
+   "tags": [
+    "string split",
+    "slicing",
+    "f-strings",
+    "fundamentals",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:mask-customer-emails",
+    "href": "/visual-notes/python/mask-customer-emails"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:normalize-column-names",
+   "kind": "problem",
+   "title": "Normalize Column Names",
+   "subject": "python",
+   "category": "Python problems: python-fundamentals",
+   "difficulty": "Beginner",
+   "summary": "Turn messy CSV header names into clean snake_case column names.",
+   "keywords": [],
+   "tags": [
+    "string methods",
+    "split/join",
+    "snake_case",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:normalize-column-names",
+    "href": "/visual-notes/python/normalize-column-names"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:split-employee-names",
+   "kind": "problem",
+   "title": "Split Employee Names",
+   "subject": "python",
+   "category": "Python problems: python-fundamentals",
+   "difficulty": "Beginner",
+   "summary": "Split HR full names into first and last name fields.",
+   "keywords": [],
+   "tags": [
+    "strip",
+    "split",
+    "maxsplit",
+    "fundamentals",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:split-employee-names",
+    "href": "/visual-notes/python/split-employee-names"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:normalize-timestamps-utc",
+   "kind": "problem",
+   "title": "Normalise Mixed Timestamps To UTC",
+   "subject": "python",
+   "category": "Python problems: python-fundamentals",
+   "difficulty": "Intermediate",
+   "summary": "Convert event timestamps in several formats and offsets to one UTC ISO format.",
+   "keywords": [],
+   "tags": [
+    "datetime",
+    "timezone offsets",
+    "multiple formats",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:normalize-timestamps-utc",
+    "href": "/visual-notes/python/normalize-timestamps-utc"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:sort-products-price-name",
+   "kind": "problem",
+   "title": "Sort Products by Price Then Name",
+   "subject": "python",
+   "category": "Python problems: python-lambdas",
+   "difficulty": "Beginner",
+   "summary": "Order a product feed by price, breaking ties by name.",
+   "keywords": [],
+   "tags": [
+    "sorted",
+    "key lambda",
+    "tuple keys",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:sort-products-price-name",
+    "href": "/visual-notes/python/sort-products-price-name"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:structured-run-logging",
+   "kind": "problem",
+   "title": "Structured JSON Logging For Pipeline Runs",
+   "subject": "python",
+   "category": "Python problems: python-logging",
+   "difficulty": "Advanced",
+   "summary": "Run a transform over records while emitting structured JSON log lines with run and record context via the logging module.",
+   "keywords": [],
+   "tags": [
+    "logging handlers",
+    "extra fields",
+    "levels",
+    "handler cleanup",
+    "json lines",
+    "advanced",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:structured-run-logging",
+    "href": "/visual-notes/python/structured-run-logging"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:cart-line-total",
+   "kind": "problem",
+   "title": "Cart Line Total",
+   "subject": "python",
+   "category": "Python problems: python-loops",
+   "difficulty": "Beginner",
+   "summary": "Compute the total value of a shopping cart.",
+   "keywords": [],
+   "tags": [
+    "for loops",
+    "accumulation",
+    "rounding",
+    "fundamentals",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:cart-line-total",
+    "href": "/visual-notes/python/cart-line-total"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:group-and-aggregate",
+   "kind": "problem",
+   "title": "Group and Aggregate a List of Dicts",
+   "subject": "python",
+   "category": "Python problems: python-loops",
+   "difficulty": "Beginner",
+   "summary": "Sum and count order amounts per customer, like GROUP BY in plain Python.",
+   "keywords": [],
+   "tags": [
+    "dict.setdefault",
+    "grouping",
+    "none values",
+    "processing",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:group-and-aggregate",
+    "href": "/visual-notes/python/group-and-aggregate"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:running-totals",
+   "kind": "problem",
+   "title": "Running Totals",
+   "subject": "python",
+   "category": "Python problems: python-loops",
+   "difficulty": "Beginner",
+   "summary": "Return the cumulative sums of a list.",
+   "keywords": [],
+   "tags": [
+    "accumulation",
+    "loops",
+    "lists",
+    "fundamentals",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:running-totals",
+    "href": "/visual-notes/python/running-totals"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:merge-sorted-lists",
+   "kind": "problem",
+   "title": "Merge Two Sorted Lists",
+   "subject": "python",
+   "category": "Python problems: python-loops",
+   "difficulty": "Intermediate",
+   "summary": "Merge two sorted lists in a single linear pass, like the merge step of a sort-merge join.",
+   "keywords": [],
+   "tags": [
+    "two pointers",
+    "stability",
+    "linear merge",
+    "dsa",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:merge-sorted-lists",
+    "href": "/visual-notes/python/merge-sorted-lists"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:count-events-before-cutoff",
+   "kind": "problem",
+   "title": "Count Events Before Cutoff",
+   "subject": "python",
+   "category": "Python problems: python-modules-packages",
+   "difficulty": "Beginner",
+   "summary": "Use binary search to count sorted timestamps before a cutoff.",
+   "keywords": [],
+   "tags": [
+    "bisect",
+    "binary search",
+    "sorted data",
+    "dsa",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:count-events-before-cutoff",
+    "href": "/visual-notes/python/count-events-before-cutoff"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:lowest-stock-items",
+   "kind": "problem",
+   "title": "Lowest Stock Items",
+   "subject": "python",
+   "category": "Python problems: python-modules-packages",
+   "difficulty": "Beginner",
+   "summary": "Find the k products with the lowest stock for a restock report.",
+   "keywords": [],
+   "tags": [
+    "heapq.nsmallest",
+    "key functions",
+    "dsa",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:lowest-stock-items",
+    "href": "/visual-notes/python/lowest-stock-items"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:parse-iso-order-timestamps",
+   "kind": "problem",
+   "title": "Parse ISO Order Timestamps",
+   "subject": "python",
+   "category": "Python problems: python-modules-packages",
+   "difficulty": "Beginner",
+   "summary": "Extract order dates and hours from ISO timestamps in JSON records.",
+   "keywords": [],
+   "tags": [
+    "datetime.fromisoformat",
+    "error handling",
+    "processing",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:parse-iso-order-timestamps",
+    "href": "/visual-notes/python/parse-iso-order-timestamps"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:layered-config-loader",
+   "kind": "problem",
+   "title": "Layered Pipeline Config With Env Overrides",
+   "subject": "python",
+   "category": "Python problems: python-modules-packages",
+   "difficulty": "Intermediate",
+   "summary": "Combine default, file and environment config with type coercion and required-key checks.",
+   "keywords": [],
+   "tags": [
+    "config layering",
+    "type coercion",
+    "chainmap-style precedence",
+    "advanced",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:layered-config-loader",
+    "href": "/visual-notes/python/layered-config-loader"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:employee-raise-class",
+   "kind": "problem",
+   "title": "Employee Raise Class",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Beginner",
+   "summary": "Model an employee record with a raise method.",
+   "keywords": [],
+   "tags": [
+    "class",
+    "__init__",
+    "methods",
+    "validation",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:employee-raise-class",
+    "href": "/visual-notes/python/employee-raise-class"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:money-dataclass",
+   "kind": "problem",
+   "title": "A Money Value Object",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Intermediate",
+   "summary": "Build a frozen dataclass that stores money as integer cents, parses text exactly and refuses to mix currencies.",
+   "keywords": [],
+   "tags": [
+    "dataclass",
+    "frozen",
+    "classmethod",
+    "__add__",
+    "decimal",
+    "integer cents",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:money-dataclass",
+    "href": "/visual-notes/python/money-dataclass"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:lru-cache-class",
+   "kind": "problem",
+   "title": "LRU Cache Class",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Intermediate",
+   "summary": "A fixed-size cache that evicts the least recently used key.",
+   "keywords": [],
+   "tags": [
+    "ordereddict",
+    "classes",
+    "eviction",
+    "advanced",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:lru-cache-class",
+    "href": "/visual-notes/python/lru-cache-class"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:order-line-class",
+   "kind": "problem",
+   "title": "Order Class With Validated Lines",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Intermediate",
+   "summary": "Build an Order class that validates line items and computes totals.",
+   "keywords": [],
+   "tags": [
+    "classes",
+    "properties",
+    "valueerror",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:order-line-class",
+    "href": "/visual-notes/python/order-line-class"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:running-stats-class",
+   "kind": "problem",
+   "title": "Running Mean and Variance",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Intermediate",
+   "summary": "Track count, mean and variance of a stream in constant memory with Welford's method, and merge two trackers.",
+   "keywords": [],
+   "tags": [
+    "classes",
+    "properties",
+    "welford's algorithm",
+    "merging partial results",
+    "advanced",
+    "aggregation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:running-stats-class",
+    "href": "/visual-notes/python/running-stats-class"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:staging-transaction-context",
+   "kind": "problem",
+   "title": "Staged Writes Context Manager With Rollback",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Intermediate",
+   "summary": "A context manager that stages inventory changes and applies them only if the block succeeds.",
+   "keywords": [],
+   "tags": [
+    "__enter__/__exit__",
+    "commit/rollback",
+    "atomic apply",
+    "advanced",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:staging-transaction-context",
+    "href": "/visual-notes/python/staging-transaction-context"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:union-find-groups",
+   "kind": "problem",
+   "title": "Group Connected Accounts With Union-Find",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "Merge records that share any identifier.",
+   "keywords": [],
+   "tags": [
+    "disjoint set union",
+    "path compression",
+    "union by size",
+    "dsa",
+    "deduplication",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:union-find-groups",
+    "href": "/visual-notes/python/union-find-groups"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:transactional-table-savepoints",
+   "kind": "problem",
+   "title": "In Memory Table With Nested Transactions",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "A keyed table whose transaction() context manager supports nested savepoints and rolls back exactly the failed scope.",
+   "keywords": [],
+   "tags": [
+    "context managers",
+    "undo log",
+    "savepoints",
+    "rollback semantics",
+    "advanced",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:transactional-table-savepoints",
+    "href": "/visual-notes/python/transactional-table-savepoints"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:ip-range-geo-index",
+   "kind": "problem",
+   "title": "IP Range Geo Lookup Index",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "Build a sorted interval index of IP ranges and enrich log lines with a country in O(log n).",
+   "keywords": [],
+   "tags": [
+    "bisect",
+    "interval lookup",
+    "validation",
+    "ipv4 parsing",
+    "dsa",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:ip-range-geo-index",
+    "href": "/visual-notes/python/ip-range-geo-index"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:inferred-dimension-members",
+   "kind": "problem",
+   "title": "Late Arriving Dimensions With Inferred Members",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "Load facts whose customer has not arrived yet by creating inferred dimension rows that are completed later.",
+   "keywords": [],
+   "tags": [
+    "surrogate keys",
+    "inferred members",
+    "late-arriving data",
+    "idempotency",
+    "processing",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:inferred-dimension-members",
+    "href": "/visual-notes/python/inferred-dimension-members"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:peekable-iterator",
+   "kind": "problem",
+   "title": "Peekable Iterator",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "An iterator wrapper that can look ahead without consuming.",
+   "keywords": [],
+   "tags": [
+    "iterator protocol",
+    "buffering",
+    "sentinels",
+    "advanced",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:peekable-iterator",
+    "href": "/visual-notes/python/peekable-iterator"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:median-of-stream",
+   "kind": "problem",
+   "title": "Running Median",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "Median of a growing stream in O(log n) per insert.",
+   "keywords": [],
+   "tags": [
+    "two heaps",
+    "balancing",
+    "dsa",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:median-of-stream",
+    "href": "/visual-notes/python/median-of-stream"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:watermark-tumbling-windows",
+   "kind": "problem",
+   "title": "Tumbling Windows With Watermarks",
+   "subject": "python",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "Aggregate out-of-order events into event-time tumbling windows that close when the watermark passes, routing too-late events aside.",
+   "keywords": [],
+   "tags": [
+    "event time",
+    "watermarks",
+    "allowed lateness",
+    "stateful streaming",
+    "advanced",
+    "streaming",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:watermark-tumbling-windows",
+    "href": "/visual-notes/python/watermark-tumbling-windows"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:log-level-counts",
+   "kind": "problem",
+   "title": "Count Log Levels",
+   "subject": "python",
+   "category": "Python problems: python-regex",
+   "difficulty": "Intermediate",
+   "summary": "Count log entries per level, skipping malformed lines.",
+   "keywords": [],
+   "tags": [
+    "regex",
+    "counter",
+    "malformed input",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:log-level-counts",
+    "href": "/visual-notes/python/log-level-counts"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:access-log-endpoint-stats",
+   "kind": "problem",
+   "title": "Endpoint Latency Stats From Access Logs",
+   "subject": "python",
+   "category": "Python problems: python-regex",
+   "difficulty": "Intermediate",
+   "summary": "Parse web access log lines and report request count, error rate and max latency per endpoint.",
+   "keywords": [],
+   "tags": [
+    "regex groups",
+    "log parsing",
+    "per-key stats",
+    "files",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:access-log-endpoint-stats",
+    "href": "/visual-notes/python/access-log-endpoint-stats"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:regex-extract-validate",
+   "kind": "problem",
+   "title": "Extract Emails and Validate Dates with Regex",
+   "subject": "python",
+   "category": "Python problems: python-regex",
+   "difficulty": "Intermediate",
+   "summary": "Pull email addresses from free text and validate ISO dates using regular expressions.",
+   "keywords": [],
+   "tags": [
+    "regular expressions",
+    "de-duplication",
+    "date validation",
+    "processing",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:regex-extract-validate",
+    "href": "/visual-notes/python/regex-extract-validate"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:parse-duration",
+   "kind": "problem",
+   "title": "Parse Duration Strings",
+   "subject": "python",
+   "category": "Python problems: python-regex",
+   "difficulty": "Intermediate",
+   "summary": "Turn strings like '1h30m15s' into seconds.",
+   "keywords": [],
+   "tags": [
+    "regex",
+    "validation",
+    "unit conversion",
+    "processing",
+    "parsing",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:parse-duration",
+    "href": "/visual-notes/python/parse-duration"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:clean-contact-fields",
+   "kind": "problem",
+   "title": "Standardise Customer Contact Fields",
+   "subject": "python",
+   "category": "Python problems: python-regex",
+   "difficulty": "Intermediate",
+   "summary": "Clean names, emails and phone numbers in customer records with simple rules.",
+   "keywords": [],
+   "tags": [
+    "re.sub",
+    "normalisation rules",
+    "field-level cleaning",
+    "processing",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:clean-contact-fields",
+    "href": "/visual-notes/python/clean-contact-fields"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:cast-record-schema",
+   "kind": "problem",
+   "title": "Cast Records to a Schema",
+   "subject": "python",
+   "category": "Python problems: python-variables-data-types",
+   "difficulty": "Beginner",
+   "summary": "Convert string fields in CSV rows to typed values using a schema.",
+   "keywords": [],
+   "tags": [
+    "type conversion",
+    "schema dicts",
+    "try/except",
+    "processing",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:cast-record-schema",
+    "href": "/visual-notes/python/cast-record-schema"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:invoice-total-decimal",
+   "kind": "problem",
+   "title": "Exact Invoice Total with Decimal",
+   "subject": "python",
+   "category": "Python problems: python-variables-data-types",
+   "difficulty": "Beginner",
+   "summary": "Add money amounts exactly with Decimal and round half up, instead of drifting with floats.",
+   "keywords": [],
+   "tags": [
+    "decimal",
+    "float rounding",
+    "money",
+    "round_half_up",
+    "fundamentals",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:invoice-total-decimal",
+    "href": "/visual-notes/python/invoice-total-decimal"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:format-sku-codes",
+   "kind": "problem",
+   "title": "Format SKU Codes",
+   "subject": "python",
+   "category": "Python problems: python-variables-data-types",
+   "difficulty": "Beginner",
+   "summary": "Normalise product SKU numbers into a fixed-width code.",
+   "keywords": [],
+   "tags": [
+    "int conversion",
+    "zero padding",
+    "string formatting",
+    "fundamentals",
+    "cleaning",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:format-sku-codes",
+    "href": "/visual-notes/python/format-sku-codes"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:seconds-to-hms",
+   "kind": "problem",
+   "title": "Seconds To HH:MM:SS",
+   "subject": "python",
+   "category": "Python problems: python-variables-data-types",
+   "difficulty": "Beginner",
+   "summary": "Format a number of seconds as a clock duration.",
+   "keywords": [],
+   "tags": [
+    "divmod",
+    "f-strings",
+    "zero padding",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:seconds-to-hms",
+    "href": "/visual-notes/python/seconds-to-hms"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:split-cents-fairly",
+   "kind": "problem",
+   "title": "Split an Amount into Cents",
+   "subject": "python",
+   "category": "Python problems: python-variables-data-types",
+   "difficulty": "Beginner",
+   "summary": "Divide an amount in integer cents into equal parts so that the parts add up exactly.",
+   "keywords": [],
+   "tags": [
+    "integer cents",
+    "divmod",
+    "remainder distribution",
+    "fundamentals",
+    "transformation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:split-cents-fairly",
+    "href": "/visual-notes/python/split-cents-fairly"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:python-track",
+   "kind": "mindmap",
+   "title": "Python for Data Engineering",
+   "subject": "python",
+   "category": "Mind maps",
+   "summary": "Python roadmap for data engineers: core language, files and formats, tooling, pandas and NumPy, databases, APIs and ETL pipelines.",
+   "keywords": [
+    "core language",
+    "functions and style",
+    "files and formats",
+    "tooling",
+    "data libraries",
+    "integration"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:python-fundamentals",
+    "note:python-variables-data-types",
+    "note:python-collections",
+    "note:python-conditionals",
+    "note:python-loops",
+    "note:python-functions",
+    "note:python-lambdas",
+    "note:python-comprehensions"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "python-track",
+    "href": "/mindmaps/python-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  }
+ ],
+ "topics": [
+  {
+   "id": "python-fundamentals",
+   "title": "Python fundamentals",
+   "order": 1,
+   "klib": [],
+   "existing": [
+    "note:python-fundamentals",
+    "day:d001"
+   ]
+  },
+  {
+   "id": "python-variables-and-data-types",
+   "title": "Variables and data types",
+   "order": 2,
+   "klib": [
+    "klib:python-memory-management"
+   ],
+   "existing": [
+    "note:python-variables-data-types",
+    "day:d002"
+   ]
+  },
+  {
+   "id": "python-operators",
+   "title": "Operators",
+   "order": 3,
+   "klib": [],
+   "existing": [
+    "day:d003"
+   ]
+  },
+  {
+   "id": "python-strings",
+   "title": "Strings",
+   "order": 4,
+   "klib": [],
+   "existing": [
+    "day:d005",
+    "day:d004"
+   ]
+  },
+  {
+   "id": "python-lists-tuples-sets-and-dictionaries",
+   "title": "Lists, tuples, sets and dictionaries",
+   "order": 5,
+   "klib": [],
+   "existing": [
+    "note:python-collections",
+    "day:d010",
+    "day:d008",
+    "day:d009"
+   ]
+  },
+  {
+   "id": "python-conditions-and-loops",
+   "title": "Conditions and loops",
+   "order": 6,
+   "klib": [],
+   "existing": [
+    "note:python-conditionals",
+    "note:python-loops",
+    "day:d007",
+    "day:d011",
+    "day:d013",
+    "day:d012"
+   ]
+  },
+  {
+   "id": "python-functions",
+   "title": "Functions",
+   "order": 7,
+   "klib": [],
+   "existing": [
+    "note:python-functions",
+    "day:d014"
+   ]
+  },
+  {
+   "id": "python-scope",
+   "title": "Scope",
+   "order": 8,
+   "klib": [],
+   "existing": [
+    "day:d016"
+   ]
+  },
+  {
+   "id": "python-lambda-and-comprehensions",
+   "title": "Lambda and comprehensions",
+   "order": 9,
+   "klib": [],
+   "existing": [
+    "note:python-lambdas",
+    "note:python-comprehensions",
+    "day:d018",
+    "day:d017"
+   ]
+  },
+  {
+   "id": "python-modules-and-packages",
+   "title": "Modules and packages",
+   "order": 10,
+   "klib": [],
+   "existing": [
+    "note:python-modules-packages",
+    "day:d022"
+   ]
+  },
+  {
+   "id": "python-exception-handling",
+   "title": "Exception handling",
+   "order": 11,
+   "klib": [
+    "klib:python-debugging"
+   ],
+   "existing": [
+    "note:python-exceptions",
+    "day:d021"
+   ]
+  },
+  {
+   "id": "python-file-handling",
+   "title": "File handling",
+   "order": 12,
+   "klib": [],
+   "existing": [
+    "note:python-csv-json",
+    "note:python-file-handling",
+    "day:d020",
+    "day:d019"
+   ]
+  },
+  {
+   "id": "python-object-oriented-programming",
+   "title": "Object-oriented programming",
+   "order": 13,
+   "klib": [
+    "klib:python-oop-principles"
+   ],
+   "existing": [
+    "note:python-oop",
+    "day:d024"
+   ]
+  },
+  {
+   "id": "python-classes-and-inheritance",
+   "title": "Classes and inheritance",
+   "order": 14,
+   "klib": [],
+   "existing": [
+    "note:python-oop",
+    "day:d025"
+   ]
+  },
+  {
+   "id": "python-polymorphism-and-encapsulation",
+   "title": "Polymorphism and encapsulation",
+   "order": 15,
+   "klib": [
+    "klib:python-oop-principles"
+   ],
+   "existing": []
+  },
+  {
+   "id": "python-iterators-and-generators",
+   "title": "Iterators and generators",
+   "order": 16,
+   "klib": [
+    "klib:python-generators"
+   ],
+   "existing": [
+    "day:d026"
+   ]
+  },
+  {
+   "id": "python-decorators",
+   "title": "Decorators",
+   "order": 17,
+   "klib": [
+    "klib:python-decorators"
+   ],
+   "existing": [
+    "day:d027"
+   ]
+  },
+  {
+   "id": "python-context-managers",
+   "title": "Context managers",
+   "order": 18,
+   "klib": [
+    "klib:python-context-managers"
+   ],
+   "existing": [
+    "day:d027"
+   ]
+  },
+  {
+   "id": "python-type-hints",
+   "title": "Type hints",
+   "order": 19,
+   "klib": [
+    "klib:python-type-hints"
+   ],
+   "existing": []
+  },
+  {
+   "id": "python-virtual-environments",
+   "title": "Virtual environments",
+   "order": 20,
+   "klib": [],
+   "existing": [
+    "note:python-virtual-environments",
+    "day:d022"
+   ]
+  },
+  {
+   "id": "python-package-management",
+   "title": "Package management",
+   "order": 21,
+   "klib": [],
+   "existing": [
+    "note:python-virtual-environments",
+    "note:python-modules-packages",
+    "day:d022",
+    "day:e156"
+   ]
+  },
+  {
+   "id": "python-testing-and-debugging",
+   "title": "Testing and debugging",
+   "order": 22,
+   "klib": [
+    "klib:python-debugging"
+   ],
+   "existing": [
+    "day:d062",
+    "day:d061"
+   ]
+  },
+  {
+   "id": "python-memory-management",
+   "title": "Memory management",
+   "order": 23,
+   "klib": [
+    "klib:python-memory-management"
+   ],
+   "existing": []
+  },
+  {
+   "id": "python-async-programming",
+   "title": "Async programming",
+   "order": 24,
+   "klib": [
+    "klib:python-async"
+   ],
+   "existing": []
+  }
+ ]
+}

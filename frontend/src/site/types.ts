@@ -150,4 +150,11 @@ export interface PageData {
   /** Visual Notes: one note (note page) or the light list of every note (hub). Type-only imports: nothing joins the entry chunk. */
   vnote?: import("./lib/vnotes/types").VisualNote;
   vnotes?: import("./lib/vnotes/types").NoteMeta[];
+  /** Knowledge Library (Agent B): hub summary, one subject's entries and topic map, one concept note and the entries it links to. Type-only imports. */
+  klibSummary?: import("./lib/klib/indexTypes").KlibSummary;
+  klibSubject?: import("./lib/klib/indexTypes").KlibSubjectPage;
+  klibNote?: import("./lib/klib/types").ConceptNote;
+  klibRefs?: Record<string, import("./lib/klib/indexTypes").EntryRef>;
+  // E guest edit (klib): contextual concept-note links per slot ("page", or a track id on /data-engineering), set in loadPage.
+  klibRelated?: import("./lib/klib/context").KlibRelated;
 }

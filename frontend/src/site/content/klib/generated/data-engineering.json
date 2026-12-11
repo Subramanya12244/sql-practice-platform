@@ -1,0 +1,6484 @@
+{
+ "version": 1,
+ "subject": "data-engineering",
+ "entries": [
+  {
+   "id": "klib:de-data-governance",
+   "kind": "concept",
+   "title": "Data governance: catalog, ownership, access, PII and retention",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "difficulty": "Intermediate",
+   "summary": "Data governance is the set of roles, policies and controls that decide who owns each dataset, what it means, who may access it, how sensitive data is protected and how long data is kept, enforced in the platform rather than in documents.",
+   "keywords": [
+    "data governance",
+    "data catalog",
+    "data ownership",
+    "data steward",
+    "access control",
+    "pii",
+    "masking",
+    "retention",
+    "classification",
+    "least privilege",
+    "gdpr",
+    "row level security"
+   ],
+   "tags": [
+    "governance",
+    "security",
+    "privacy",
+    "metadata",
+    "concept note"
+   ],
+   "topics": [
+    "de-data-governance"
+   ],
+   "prerequisites": [
+    "klib:de-fundamentals",
+    "klib:de-data-lineage"
+   ],
+   "related": [
+    "klib:de-data-observability",
+    "klib:de-data-lineage",
+    "note:cloud-security",
+    "note:cloud-iam",
+    "note:cloud-data-lakes",
+    "note:dbt-documentation",
+    "note:views"
+   ],
+   "estMinutes": 16,
+   "source": {
+    "type": "klib",
+    "ref": "de-data-governance",
+    "href": "/knowledge-library/data-engineering/de-data-governance"
+   },
+   "progressKey": "klib:de-data-governance",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-data-lineage",
+   "kind": "concept",
+   "title": "Data lineage: table and column lineage, impact and root-cause analysis",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "difficulty": "Intermediate",
+   "summary": "Data lineage records where each dataset and column comes from and what reads it, as a graph of datasets and the jobs between them, so you can trace a wrong number to its source and see what a change will break.",
+   "keywords": [
+    "data lineage",
+    "column lineage",
+    "table lineage",
+    "impact analysis",
+    "root cause",
+    "dag",
+    "openlineage",
+    "provenance",
+    "dependency graph",
+    "dbt docs"
+   ],
+   "tags": [
+    "lineage",
+    "metadata",
+    "governance",
+    "operations",
+    "concept note"
+   ],
+   "topics": [
+    "de-data-lineage"
+   ],
+   "prerequisites": [
+    "klib:de-fundamentals",
+    "note:recursive-cte"
+   ],
+   "related": [
+    "klib:de-data-observability",
+    "klib:de-data-governance",
+    "note:dbt-documentation",
+    "note:dbt-sources",
+    "note:airflow-dependencies",
+    "note:recursive-cte"
+   ],
+   "estMinutes": 14,
+   "source": {
+    "type": "klib",
+    "ref": "de-data-lineage",
+    "href": "/knowledge-library/data-engineering/de-data-lineage"
+   },
+   "progressKey": "klib:de-data-lineage",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-data-observability",
+   "kind": "concept",
+   "title": "Data observability: freshness, volume, schema, distribution and lineage",
+   "subject": "data-engineering",
+   "category": "Data operations",
+   "difficulty": "Intermediate",
+   "summary": "Data observability watches the data itself, not only the jobs: freshness, volume, schema, distribution and lineage signals, checked against service level objectives so broken data is caught before users see it.",
+   "keywords": [
+    "data observability",
+    "freshness",
+    "volume",
+    "schema drift",
+    "distribution",
+    "lineage",
+    "sla",
+    "slo",
+    "sli",
+    "data downtime",
+    "anomaly detection",
+    "monitoring"
+   ],
+   "tags": [
+    "observability",
+    "monitoring",
+    "data-quality",
+    "operations",
+    "concept note"
+   ],
+   "topics": [
+    "de-data-quality",
+    "de-monitoring-and-observability"
+   ],
+   "prerequisites": [
+    "klib:de-fundamentals",
+    "note:etl-pipeline-monitoring"
+   ],
+   "related": [
+    "klib:de-data-lineage",
+    "klib:de-data-governance",
+    "note:etl-data-validation",
+    "note:airflow-monitoring",
+    "note:cloud-monitoring",
+    "note:dbt-tests",
+    "note:etl-pipeline-monitoring",
+    "day:e130",
+    "day:e134",
+    "day:e139"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "de-data-observability",
+    "href": "/knowledge-library/data-engineering/de-data-observability"
+   },
+   "progressKey": "klib:de-data-observability",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-fundamentals",
+   "kind": "concept",
+   "title": "What data engineering is: lifecycle, roles and the modern data stack",
+   "subject": "data-engineering",
+   "category": "Foundations",
+   "difficulty": "Beginner",
+   "summary": "Data engineering builds and runs the systems that move data from where it is generated to where it is used: ingestion, storage, transformation and serving, held together by orchestration, quality, security and governance.",
+   "keywords": [
+    "data engineering",
+    "data lifecycle",
+    "data engineer",
+    "analytics engineer",
+    "modern data stack",
+    "data platform",
+    "ingestion",
+    "serving",
+    "pipeline"
+   ],
+   "tags": [
+    "foundations",
+    "data-engineering",
+    "architecture",
+    "careers",
+    "concept note"
+   ],
+   "topics": [
+    "de-data-engineering-fundamentals",
+    "de-data-pipelines",
+    "de-data-ingestion"
+   ],
+   "prerequisites": [
+    "note:intro-to-sql",
+    "note:python-fundamentals"
+   ],
+   "related": [
+    "klib:de-etl-vs-elt",
+    "klib:de-batch-vs-streaming",
+    "klib:de-file-formats",
+    "klib:de-data-observability",
+    "klib:de-data-governance",
+    "note:dwh-architecture",
+    "note:etl-architecture",
+    "note:cloud-data-lakes",
+    "map:etl-track",
+    "vn:subject:data-engineering",
+    "day:e120"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "de-fundamentals",
+    "href": "/knowledge-library/data-engineering/de-fundamentals"
+   },
+   "progressKey": "klib:de-fundamentals",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-etl-vs-elt",
+   "kind": "concept",
+   "title": "ETL vs ELT",
+   "subject": "data-engineering",
+   "category": "Pipelines",
+   "difficulty": "Beginner",
+   "summary": "ETL transforms data in a pipeline before loading it into the warehouse; ELT loads raw data first and transforms it inside the warehouse with SQL, keeping the raw copy for reprocessing.",
+   "keywords": [
+    "etl",
+    "elt",
+    "extract",
+    "transform",
+    "load",
+    "staging",
+    "raw layer",
+    "medallion",
+    "dbt",
+    "merge",
+    "upsert"
+   ],
+   "tags": [
+    "etl",
+    "elt",
+    "pipelines",
+    "architecture",
+    "concept note"
+   ],
+   "topics": [
+    "de-etl-versus-elt",
+    "de-data-pipelines",
+    "de-data-transformation"
+   ],
+   "prerequisites": [
+    "klib:de-fundamentals"
+   ],
+   "related": [
+    "klib:de-batch-vs-streaming",
+    "note:etl-architecture",
+    "note:elt-architecture",
+    "note:etl-transformation",
+    "note:dbt-fundamentals",
+    "note:etl-incremental-load",
+    "day:e120",
+    "map:etl-track",
+    "tool:etl"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "klib",
+    "ref": "de-etl-vs-elt",
+    "href": "/knowledge-library/data-engineering/de-etl-vs-elt"
+   },
+   "progressKey": "klib:de-etl-vs-elt",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-batch-vs-streaming",
+   "kind": "concept",
+   "title": "Batch vs stream processing",
+   "subject": "data-engineering",
+   "category": "Pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Batch processing computes over a bounded set of data on a schedule; stream processing handles an unbounded flow record by record, using windows, state and watermarks to decide when a result is ready.",
+   "keywords": [
+    "batch",
+    "streaming",
+    "stream processing",
+    "event time",
+    "processing time",
+    "window",
+    "watermark",
+    "late data",
+    "micro-batch",
+    "latency"
+   ],
+   "tags": [
+    "batch",
+    "streaming",
+    "pipelines",
+    "architecture",
+    "concept note"
+   ],
+   "topics": [
+    "de-batch-processing",
+    "de-stream-processing"
+   ],
+   "prerequisites": [
+    "klib:de-fundamentals",
+    "klib:de-etl-vs-elt"
+   ],
+   "related": [
+    "klib:de-kafka",
+    "note:etl-batch-processing",
+    "note:etl-streaming-fundamentals",
+    "note:etl-incremental-load",
+    "note:airflow-scheduling",
+    "day:e123",
+    "day:e128",
+    "note:airflow-backfilling"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "de-batch-vs-streaming",
+    "href": "/knowledge-library/data-engineering/de-batch-vs-streaming"
+   },
+   "progressKey": "klib:de-batch-vs-streaming",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-file-formats",
+   "kind": "concept",
+   "title": "Data file formats: CSV, JSON, Avro, Parquet and ORC",
+   "subject": "data-engineering",
+   "category": "Storage",
+   "difficulty": "Beginner",
+   "summary": "Row formats (CSV, JSON Lines, Avro) store one record after another and suit writing and exchanging records; columnar formats (Parquet, ORC) store each column together with statistics and suit analytical reads.",
+   "keywords": [
+    "file formats",
+    "csv",
+    "json lines",
+    "parquet",
+    "avro",
+    "orc",
+    "columnar",
+    "row-oriented",
+    "row group",
+    "column chunk",
+    "schema evolution",
+    "compression"
+   ],
+   "tags": [
+    "storage",
+    "file-formats",
+    "data-lakes",
+    "parquet",
+    "concept note"
+   ],
+   "topics": [
+    "de-data-ingestion",
+    "de-data-lakes"
+   ],
+   "prerequisites": [
+    "klib:de-fundamentals"
+   ],
+   "related": [
+    "note:cloud-object-storage",
+    "note:cloud-data-lakes",
+    "note:spark-partitioning",
+    "note:python-csv-json",
+    "klib:de-kafka",
+    "day:e167",
+    "day:d069"
+   ],
+   "estMinutes": 15,
+   "source": {
+    "type": "klib",
+    "ref": "de-file-formats",
+    "href": "/knowledge-library/data-engineering/de-file-formats"
+   },
+   "progressKey": "klib:de-file-formats",
+   "status": "published"
+  },
+  {
+   "id": "klib:de-kafka",
+   "kind": "concept",
+   "title": "Apache Kafka: topics, partitions, offsets and consumer groups",
+   "subject": "data-engineering",
+   "category": "Streaming",
+   "difficulty": "Intermediate",
+   "summary": "Kafka stores events in partitioned, append-only logs; producers append by key, consumer groups split the partitions between their members and track progress with committed offsets.",
+   "keywords": [
+    "kafka",
+    "topic",
+    "partition",
+    "offset",
+    "consumer group",
+    "rebalance",
+    "broker",
+    "at-least-once",
+    "exactly-once",
+    "consumer lag",
+    "event streaming"
+   ],
+   "tags": [
+    "streaming",
+    "kafka",
+    "messaging",
+    "event-driven",
+    "concept note"
+   ],
+   "topics": [
+    "de-stream-processing",
+    "de-kafka"
+   ],
+   "prerequisites": [
+    "klib:de-batch-vs-streaming",
+    "note:etl-streaming-fundamentals"
+   ],
+   "related": [
+    "klib:de-batch-vs-streaming",
+    "note:etl-change-data-capture",
+    "note:etl-idempotency",
+    "note:spark-partitioning",
+    "klib:de-file-formats",
+    "note:etl-streaming-fundamentals",
+    "day:e127"
+   ],
+   "estMinutes": 20,
+   "source": {
+    "type": "klib",
+    "ref": "de-kafka",
+    "href": "/knowledge-library/data-engineering/de-kafka"
+   },
+   "progressKey": "klib:de-kafka",
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-architecture",
+   "kind": "concept",
+   "title": "Airflow architecture",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Beginner",
+   "summary": "How Airflow's scheduler, webserver, metadata database, executor and workers cooperate to run DAGs on schedule.",
+   "keywords": [
+    "airflow architecture"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:airflow-dags",
+    "note:airflow-tasks",
+    "note:airflow-scheduling",
+    "note:airflow-monitoring"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-architecture",
+    "href": "/notes/airflow-architecture"
+   },
+   "progressKey": "note:airflow-architecture",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-connections",
+   "kind": "concept",
+   "title": "Connections",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Beginner",
+   "summary": "Store credentials in Airflow Connections via UI, CLI, env vars or a secrets backend, and use them through hooks and conn_id.",
+   "keywords": [
+    "airflow connections"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-operators"
+   ],
+   "related": [
+    "note:airflow-variables",
+    "note:airflow-xcom",
+    "note:airflow-architecture"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-connections",
+    "href": "/notes/airflow-connections"
+   },
+   "progressKey": "note:airflow-connections",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-dags",
+   "kind": "concept",
+   "title": "DAGs",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Beginner",
+   "summary": "Define Airflow DAGs with the with DAG context manager or the @dag decorator, and understand DAG runs, start_date and catchup.",
+   "keywords": [
+    "airflow dags"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-architecture"
+   ],
+   "related": [
+    "note:airflow-tasks",
+    "note:airflow-dependencies",
+    "note:airflow-scheduling",
+    "note:airflow-operators"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-dags",
+    "href": "/notes/airflow-dags"
+   },
+   "progressKey": "note:airflow-dags",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-operators",
+   "kind": "concept",
+   "title": "Operators",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Beginner",
+   "summary": "Airflow operators such as BashOperator, PythonOperator and EmptyOperator, provider operators, templating and when to use TaskFlow.",
+   "keywords": [
+    "airflow operators"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-tasks"
+   ],
+   "related": [
+    "note:airflow-sensors",
+    "note:airflow-connections",
+    "note:airflow-dags",
+    "note:airflow-xcom"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-operators",
+    "href": "/notes/airflow-operators"
+   },
+   "progressKey": "note:airflow-operators",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-tasks",
+   "kind": "concept",
+   "title": "Tasks",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Beginner",
+   "summary": "Airflow tasks and task instances, their lifecycle states, TaskFlow @task functions and how to keep tasks idempotent.",
+   "keywords": [
+    "airflow tasks"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-dags"
+   ],
+   "related": [
+    "note:airflow-operators",
+    "note:airflow-dependencies",
+    "note:airflow-xcom",
+    "note:airflow-retries",
+    "note:etl-idempotency"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-tasks",
+    "href": "/notes/airflow-tasks"
+   },
+   "progressKey": "note:airflow-tasks",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-variables",
+   "kind": "concept",
+   "title": "Variables",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Beginner",
+   "summary": "Use Airflow Variables for runtime configuration, read them via templates or inside tasks, and avoid top-level Variable.get calls.",
+   "keywords": [
+    "airflow variables"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-connections"
+   ],
+   "related": [
+    "note:airflow-xcom",
+    "note:airflow-dags",
+    "note:airflow-architecture"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-variables",
+    "href": "/notes/airflow-variables"
+   },
+   "progressKey": "note:airflow-variables",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-dependencies",
+   "kind": "concept",
+   "title": "Dependencies",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "Wire Airflow task dependencies with >>, chain, fan-out/fan-in, branching and trigger rules such as all_success and one_failed.",
+   "keywords": [
+    "airflow dependencies"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-tasks"
+   ],
+   "related": [
+    "note:airflow-dags",
+    "note:airflow-failure-handling",
+    "note:airflow-sensors",
+    "note:airflow-xcom"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-dependencies",
+    "href": "/notes/airflow-dependencies"
+   },
+   "progressKey": "note:airflow-dependencies",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-monitoring",
+   "kind": "concept",
+   "title": "Monitoring",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "Monitor Airflow with the UI, task logs, SLAs, callbacks, StatsD/OpenTelemetry metrics and health checks for scheduler and DB.",
+   "keywords": [
+    "airflow monitoring"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-architecture",
+    "note:airflow-failure-handling"
+   ],
+   "related": [
+    "note:airflow-retries",
+    "note:airflow-backfilling",
+    "note:etl-pipeline-monitoring"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-monitoring",
+    "href": "/notes/airflow-monitoring"
+   },
+   "progressKey": "note:airflow-monitoring",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-retries",
+   "kind": "concept",
+   "title": "Retries",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "Configure Airflow task retries with retries, retry_delay, retry_exponential_backoff and max_retry_delay, and keep retried tasks idempotent.",
+   "keywords": [
+    "airflow retries"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-tasks"
+   ],
+   "related": [
+    "note:airflow-failure-handling",
+    "note:airflow-monitoring",
+    "note:etl-retries",
+    "note:etl-idempotency"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-retries",
+    "href": "/notes/airflow-retries"
+   },
+   "progressKey": "note:airflow-retries",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-scheduling",
+   "kind": "concept",
+   "title": "Scheduling",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "How Airflow schedules DAG runs with schedule=, cron, timedelta, data intervals, logical dates, catchup and Dataset triggers.",
+   "keywords": [
+    "airflow scheduling"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-dags"
+   ],
+   "related": [
+    "note:airflow-backfilling",
+    "note:airflow-sensors",
+    "note:airflow-architecture",
+    "note:etl-incremental-load"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-scheduling",
+    "href": "/notes/airflow-scheduling"
+   },
+   "progressKey": "note:airflow-scheduling",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-sensors",
+   "kind": "concept",
+   "title": "Sensors",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "Airflow sensors wait for files, partitions or other DAGs; learn poke vs reschedule mode, timeouts, soft_fail and deferrable sensors.",
+   "keywords": [
+    "airflow sensors"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-operators"
+   ],
+   "related": [
+    "note:airflow-dependencies",
+    "note:airflow-scheduling",
+    "note:airflow-failure-handling"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-sensors",
+    "href": "/notes/airflow-sensors"
+   },
+   "progressKey": "note:airflow-sensors",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-failure-handling",
+   "kind": "concept",
+   "title": "Task failure handling",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "Handle Airflow task failures with on_failure_callback, trigger rules for cleanup and alerts, timeouts, and clearing tasks to rerun.",
+   "keywords": [
+    "airflow failure handling"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-retries",
+    "note:airflow-dependencies"
+   ],
+   "related": [
+    "note:airflow-monitoring",
+    "note:airflow-sensors",
+    "note:etl-error-handling"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-failure-handling",
+    "href": "/notes/airflow-failure-handling"
+   },
+   "progressKey": "note:airflow-failure-handling",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-xcom",
+   "kind": "concept",
+   "title": "XCom",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Intermediate",
+   "summary": "Pass small values between Airflow tasks with XCom push/pull, TaskFlow return values and templates, and know its size limits.",
+   "keywords": [
+    "airflow xcom"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-tasks",
+    "note:airflow-dependencies"
+   ],
+   "related": [
+    "note:airflow-operators",
+    "note:airflow-variables",
+    "note:airflow-connections"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-xcom",
+    "href": "/notes/airflow-xcom"
+   },
+   "progressKey": "note:airflow-xcom",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:airflow-backfilling",
+   "kind": "concept",
+   "title": "Backfilling",
+   "subject": "data-engineering",
+   "category": "Apache Airflow",
+   "difficulty": "Advanced",
+   "summary": "Reprocess historical intervals in Airflow with catchup and the airflow dags backfill CLI, safely and with idempotent tasks.",
+   "keywords": [
+    "airflow backfilling"
+   ],
+   "tags": [
+    "apache airflow",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-scheduling",
+    "note:airflow-tasks"
+   ],
+   "related": [
+    "note:airflow-retries",
+    "note:airflow-monitoring",
+    "note:etl-idempotency",
+    "note:etl-incremental-load"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "airflow-backfilling",
+    "href": "/notes/airflow-backfilling"
+   },
+   "progressKey": "note:airflow-backfilling",
+   "topics": [
+    "de-airflow"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-actions",
+   "kind": "concept",
+   "title": "Actions",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Beginner",
+   "summary": "Spark actions such as count, collect, show and write, which trigger jobs, and how to use them without overloading the driver.",
+   "keywords": [
+    "spark actions"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-transformations"
+   ],
+   "related": [
+    "note:spark-lazy-evaluation",
+    "note:spark-driver-executors",
+    "note:spark-caching"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-actions",
+    "href": "/notes/spark-actions"
+   },
+   "progressKey": "note:spark-actions",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-dataframes",
+   "kind": "concept",
+   "title": "DataFrames",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Beginner",
+   "summary": "Spark DataFrames, distributed tables with a schema, how to create, read, select and write them, and why they beat RDDs.",
+   "keywords": [
+    "spark dataframes"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-architecture"
+   ],
+   "related": [
+    "note:spark-transformations",
+    "note:spark-sql",
+    "note:spark-rdd"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-dataframes",
+    "href": "/notes/spark-dataframes"
+   },
+   "progressKey": "note:spark-dataframes",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-distributed-computing",
+   "kind": "concept",
+   "title": "Distributed computing",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Beginner",
+   "summary": "Why one machine stops being enough, how data is split across a cluster, and the trade-offs Spark makes to process it in parallel.",
+   "keywords": [
+    "spark distributed computing"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [],
+   "related": [
+    "note:spark-architecture",
+    "note:spark-partitioning",
+    "note:spark-shuffling"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-distributed-computing",
+    "href": "/notes/spark-distributed-computing"
+   },
+   "progressKey": "note:spark-distributed-computing",
+   "topics": [
+    "de-apache-spark",
+    "de-distributed-computing"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-architecture",
+   "kind": "concept",
+   "title": "Spark architecture",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Beginner",
+   "summary": "The parts of a Spark application, driver, cluster manager and executors, and how a job becomes stages and tasks.",
+   "keywords": [
+    "spark architecture"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-distributed-computing"
+   ],
+   "related": [
+    "note:spark-driver-executors",
+    "note:spark-lazy-evaluation",
+    "note:spark-shuffling"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-architecture",
+    "href": "/notes/spark-architecture"
+   },
+   "progressKey": "note:spark-architecture",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-sql",
+   "kind": "concept",
+   "title": "Spark SQL",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Beginner",
+   "summary": "Querying DataFrames with SQL in Spark, temp views, the catalog, and how SQL and the DataFrame API share one optimiser.",
+   "keywords": [
+    "spark sql"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-dataframes"
+   ],
+   "related": [
+    "note:spark-joins",
+    "note:spark-aggregations",
+    "note:spark-lazy-evaluation"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-sql",
+    "href": "/notes/spark-sql"
+   },
+   "progressKey": "note:spark-sql",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-transformations",
+   "kind": "concept",
+   "title": "Transformations",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Beginner",
+   "summary": "Spark transformations, narrow versus wide, which ones shuffle, and how they are pipelined into stages.",
+   "keywords": [
+    "spark transformations"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-dataframes"
+   ],
+   "related": [
+    "note:spark-actions",
+    "note:spark-lazy-evaluation",
+    "note:spark-shuffling"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-transformations",
+    "href": "/notes/spark-transformations"
+   },
+   "progressKey": "note:spark-transformations",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-aggregations",
+   "kind": "concept",
+   "title": "Aggregations in Spark",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Intermediate",
+   "summary": "groupBy, agg, window functions and pivots in PySpark, and how partial aggregation reduces shuffle size.",
+   "keywords": [
+    "spark aggregations"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-dataframes",
+    "note:spark-transformations"
+   ],
+   "related": [
+    "note:spark-shuffling",
+    "note:spark-sql",
+    "note:group-by",
+    "note:partition-by"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-aggregations",
+    "href": "/notes/spark-aggregations"
+   },
+   "progressKey": "note:spark-aggregations",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-caching",
+   "kind": "concept",
+   "title": "Caching and persistence",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Intermediate",
+   "summary": "cache versus persist in Spark, storage levels, when caching helps or hurts, and how to unpersist and checkpoint.",
+   "keywords": [
+    "spark caching"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-actions",
+    "note:spark-lazy-evaluation"
+   ],
+   "related": [
+    "note:spark-driver-executors",
+    "note:spark-performance"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-caching",
+    "href": "/notes/spark-caching"
+   },
+   "progressKey": "note:spark-caching",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-driver-executors",
+   "kind": "concept",
+   "title": "Driver and executors",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Intermediate",
+   "summary": "What the Spark driver and executors each do, how executor memory and cores are split, and how to size them.",
+   "keywords": [
+    "spark driver executors"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-architecture"
+   ],
+   "related": [
+    "note:spark-caching",
+    "note:spark-performance",
+    "note:spark-actions"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-driver-executors",
+    "href": "/notes/spark-driver-executors"
+   },
+   "progressKey": "note:spark-driver-executors",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-lazy-evaluation",
+   "kind": "concept",
+   "title": "Lazy evaluation",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Intermediate",
+   "summary": "How Spark delays work until an action, builds a DAG, and uses the Catalyst optimiser to rewrite the whole plan first.",
+   "keywords": [
+    "spark lazy evaluation"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-transformations",
+    "note:spark-actions"
+   ],
+   "related": [
+    "note:spark-sql",
+    "note:spark-caching",
+    "note:spark-performance"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-lazy-evaluation",
+    "href": "/notes/spark-lazy-evaluation"
+   },
+   "progressKey": "note:spark-lazy-evaluation",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-partitioning",
+   "kind": "concept",
+   "title": "Partitioning",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Intermediate",
+   "summary": "How Spark partitions data in memory and on disk, repartition vs coalesce, partitionBy, bucketing and choosing partition counts.",
+   "keywords": [
+    "spark partitioning"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-distributed-computing",
+    "note:spark-transformations"
+   ],
+   "related": [
+    "note:spark-shuffling",
+    "note:spark-performance",
+    "note:spark-joins"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-partitioning",
+    "href": "/notes/spark-partitioning"
+   },
+   "progressKey": "note:spark-partitioning",
+   "topics": [
+    "de-apache-spark",
+    "de-partitioning"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-rdd",
+   "kind": "concept",
+   "title": "RDD fundamentals",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Intermediate",
+   "summary": "Resilient Distributed Datasets, Spark's low-level API, with lineage, partitions, narrow and wide dependencies, and when to still use them.",
+   "keywords": [
+    "spark rdd"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-architecture"
+   ],
+   "related": [
+    "note:spark-dataframes",
+    "note:spark-transformations",
+    "note:spark-lazy-evaluation"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-rdd",
+    "href": "/notes/spark-rdd"
+   },
+   "progressKey": "note:spark-rdd",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-joins",
+   "kind": "concept",
+   "title": "Joins in Spark",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Advanced",
+   "summary": "Spark join types and strategies, broadcast hash, shuffle hash and sort-merge joins, plus skew handling and AQE.",
+   "keywords": [
+    "spark joins"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-dataframes",
+    "note:spark-shuffling"
+   ],
+   "related": [
+    "note:spark-shuffling",
+    "note:spark-partitioning",
+    "note:spark-performance",
+    "note:left-join",
+    "note:inner-join"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-joins",
+    "href": "/notes/spark-joins"
+   },
+   "progressKey": "note:spark-joins",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-performance",
+   "kind": "concept",
+   "title": "Performance optimization",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Advanced",
+   "summary": "A practical Spark tuning checklist covering AQE, broadcast joins, skew, partition sizing, file formats, UDFs and reading the Spark UI.",
+   "keywords": [
+    "spark performance"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-shuffling",
+    "note:spark-joins",
+    "note:spark-partitioning",
+    "note:spark-caching"
+   ],
+   "related": [
+    "note:spark-lazy-evaluation",
+    "note:spark-driver-executors",
+    "note:spark-aggregations"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-performance",
+    "href": "/notes/spark-performance"
+   },
+   "progressKey": "note:spark-performance",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:spark-shuffling",
+   "kind": "concept",
+   "title": "Shuffling",
+   "subject": "data-engineering",
+   "category": "Apache Spark",
+   "difficulty": "Advanced",
+   "summary": "What a Spark shuffle is, why it is expensive, which operations trigger it, and how to reduce or tune it.",
+   "keywords": [
+    "spark shuffling"
+   ],
+   "tags": [
+    "apache spark",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:spark-transformations",
+    "note:spark-partitioning"
+   ],
+   "related": [
+    "note:spark-joins",
+    "note:spark-aggregations",
+    "note:spark-performance"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "spark-shuffling",
+    "href": "/notes/spark-shuffling"
+   },
+   "progressKey": "note:spark-shuffling",
+   "topics": [
+    "de-apache-spark"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-aws-overview",
+   "kind": "concept",
+   "title": "AWS for data engineers",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Beginner",
+   "summary": "The AWS services a data engineer actually uses - S3, Glue, Athena, Redshift, EMR, Lambda, MWAA, Kinesis - and how they fit into one pipeline.",
+   "keywords": [
+    "cloud aws overview"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:cloud-azure-overview",
+    "note:cloud-gcp-overview",
+    "note:cloud-object-storage",
+    "note:cloud-data-warehouses",
+    "note:cloud-iam"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-aws-overview",
+    "href": "/notes/cloud-aws-overview"
+   },
+   "progressKey": "note:cloud-aws-overview",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-gcp-overview",
+   "kind": "concept",
+   "title": "Google Cloud for data engineers",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Beginner",
+   "summary": "Google Cloud data services for pipelines - GCS, BigQuery, Dataflow, Dataproc, Pub/Sub, Cloud Composer, Cloud Run - and service accounts.",
+   "keywords": [
+    "cloud gcp overview"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:cloud-aws-overview",
+    "note:cloud-azure-overview",
+    "note:cloud-data-warehouses",
+    "note:cloud-orchestration",
+    "note:cloud-iam"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-gcp-overview",
+    "href": "/notes/cloud-gcp-overview"
+   },
+   "progressKey": "note:cloud-gcp-overview",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-azure-overview",
+   "kind": "concept",
+   "title": "Microsoft Azure for data engineers",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Beginner",
+   "summary": "Azure data services mapped to pipeline jobs - ADLS Gen2, Data Factory, Synapse, Databricks, Fabric, Event Hubs, Functions and managed identities.",
+   "keywords": [
+    "cloud azure overview"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:cloud-aws-overview",
+    "note:cloud-gcp-overview",
+    "note:cloud-object-storage",
+    "note:cloud-data-lakes",
+    "note:cloud-iam"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-azure-overview",
+    "href": "/notes/cloud-azure-overview"
+   },
+   "progressKey": "note:cloud-azure-overview",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-object-storage",
+   "kind": "concept",
+   "title": "Object storage",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Beginner",
+   "summary": "How S3, ADLS Gen2 and GCS store data as objects - buckets, keys, storage classes, lifecycle rules, consistency and file layout for analytics.",
+   "keywords": [
+    "cloud object storage"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-aws-overview"
+   ],
+   "related": [
+    "note:cloud-data-lakes",
+    "note:cloud-cost-management",
+    "note:cloud-security",
+    "note:dwh-partitioning"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-object-storage",
+    "href": "/notes/cloud-object-storage"
+   },
+   "progressKey": "note:cloud-object-storage",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-data-warehouses",
+   "kind": "concept",
+   "title": "Cloud data warehouses",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Redshift, Synapse and BigQuery compared - MPP architecture, storage/compute separation, distribution, partitioning, clustering and loading.",
+   "keywords": [
+    "cloud data warehouses"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-architecture",
+    "note:cloud-object-storage"
+   ],
+   "related": [
+    "note:cloud-data-lakes",
+    "note:cloud-cost-management",
+    "note:dwh-star-schema",
+    "note:dwh-partitioning",
+    "note:query-optimization"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-data-warehouses",
+    "href": "/notes/cloud-data-warehouses"
+   },
+   "progressKey": "note:cloud-data-warehouses",
+   "topics": [
+    "de-data-warehouses"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-security",
+   "kind": "concept",
+   "title": "Cloud security",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Secure a cloud data platform - shared responsibility, encryption with KMS/Key Vault, secrets, private access, PII controls and audit logging.",
+   "keywords": [
+    "cloud security"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-iam"
+   ],
+   "related": [
+    "note:cloud-networking",
+    "note:cloud-monitoring",
+    "note:cloud-data-lakes",
+    "note:cloud-object-storage"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-security",
+    "href": "/notes/cloud-security"
+   },
+   "progressKey": "note:cloud-security",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-compute",
+   "kind": "concept",
+   "title": "Compute services",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Pick compute for a data job - VMs, containers, functions (Lambda, Azure Functions, Cloud Run) and managed Spark (Glue, Databricks, Dataproc).",
+   "keywords": [
+    "cloud compute"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-aws-overview"
+   ],
+   "related": [
+    "note:cloud-orchestration",
+    "note:cloud-cost-management",
+    "note:spark-architecture",
+    "note:etl-batch-processing"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-compute",
+    "href": "/notes/cloud-compute"
+   },
+   "progressKey": "note:cloud-compute",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-cost-management",
+   "kind": "concept",
+   "title": "Cost management",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Control cloud data costs with mechanisms that last - storage tiers, partition pruning, autoscaling, spot capacity, commitments, tagging and budgets.",
+   "keywords": [
+    "cloud cost management"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-data-warehouses",
+    "note:cloud-object-storage"
+   ],
+   "related": [
+    "note:cloud-compute",
+    "note:cloud-monitoring",
+    "note:cloud-networking",
+    "note:dwh-partitioning",
+    "note:query-optimization"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-cost-management",
+    "href": "/notes/cloud-cost-management"
+   },
+   "progressKey": "note:cloud-cost-management",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-data-lakes",
+   "kind": "concept",
+   "title": "Data lakes",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Build a cloud data lake and lakehouse - bronze, silver and gold layers, catalogs, open table formats (Delta, Iceberg, Hudi) and governance.",
+   "keywords": [
+    "cloud data lakes"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-object-storage"
+   ],
+   "related": [
+    "note:cloud-data-warehouses",
+    "note:cloud-security",
+    "note:dwh-architecture",
+    "note:etl-incremental-load",
+    "note:spark-partitioning"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-data-lakes",
+    "href": "/notes/cloud-data-lakes"
+   },
+   "progressKey": "note:cloud-data-lakes",
+   "topics": [
+    "de-data-lakes",
+    "de-lakehouse-architecture"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-orchestration",
+   "kind": "concept",
+   "title": "Data orchestration services",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Managed orchestration on each cloud - MWAA, Cloud Composer, Data Factory, Step Functions and Workflows - and when to pick each one.",
+   "keywords": [
+    "cloud orchestration"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:airflow-architecture",
+    "note:cloud-compute"
+   ],
+   "related": [
+    "note:airflow-dags",
+    "note:airflow-scheduling",
+    "note:etl-retries",
+    "note:cloud-monitoring"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-orchestration",
+    "href": "/notes/cloud-orchestration"
+   },
+   "progressKey": "note:cloud-orchestration",
+   "topics": [
+    "de-orchestration"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-iam",
+   "kind": "concept",
+   "title": "IAM fundamentals",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Identity and access management on AWS, Azure and Google Cloud - principals, policies, roles vs managed identities vs service accounts, least privilege.",
+   "keywords": [
+    "cloud iam"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-aws-overview"
+   ],
+   "related": [
+    "note:cloud-security",
+    "note:cloud-networking",
+    "note:cloud-azure-overview",
+    "note:cloud-gcp-overview"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-iam",
+    "href": "/notes/cloud-iam"
+   },
+   "progressKey": "note:cloud-iam",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-monitoring",
+   "kind": "concept",
+   "title": "Monitoring",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "Monitor cloud data pipelines with CloudWatch, Azure Monitor and Cloud Monitoring - metrics, logs, alerts, data freshness checks and dashboards.",
+   "keywords": [
+    "cloud monitoring"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-pipeline-monitoring"
+   ],
+   "related": [
+    "note:cloud-orchestration",
+    "note:airflow-monitoring",
+    "note:cloud-security",
+    "note:cloud-cost-management"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-monitoring",
+    "href": "/notes/cloud-monitoring"
+   },
+   "progressKey": "note:cloud-monitoring",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:cloud-networking",
+   "kind": "concept",
+   "title": "Networking fundamentals",
+   "subject": "data-engineering",
+   "category": "Cloud Computing",
+   "difficulty": "Intermediate",
+   "summary": "VPC, VNet and Google VPC basics for data engineers - subnets, CIDR, NAT, security groups, private endpoints and hybrid links to on-premises data.",
+   "keywords": [
+    "cloud networking"
+   ],
+   "tags": [
+    "cloud computing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:cloud-iam"
+   ],
+   "related": [
+    "note:cloud-security",
+    "note:cloud-cost-management",
+    "note:cloud-compute"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "cloud-networking",
+    "href": "/notes/cloud-networking"
+   },
+   "progressKey": "note:cloud-networking",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e157",
+   "kind": "concept",
+   "title": "Airflow concepts: DAGs and tasks",
+   "subject": "data-engineering",
+   "category": "Daily: Airflow orchestration",
+   "summary": "Day 157 (Engineer path). Covers DAGs, tasks, scheduler, metadata database.",
+   "keywords": [
+    "dags",
+    "tasks",
+    "scheduler",
+    "metadata database"
+   ],
+   "tags": [
+    "daily lesson",
+    "airflow"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e157",
+    "href": "/daily/engineer/day/157"
+   },
+   "progressKey": "day:e157",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e158",
+   "kind": "concept",
+   "title": "Operators and schedules",
+   "subject": "data-engineering",
+   "category": "Daily: Airflow orchestration",
+   "summary": "Day 158 (Engineer path). Covers operators, schedules, catchup, start_date.",
+   "keywords": [
+    "operators",
+    "schedules",
+    "catchup",
+    "start_date"
+   ],
+   "tags": [
+    "daily lesson",
+    "airflow"
+   ],
+   "prerequisites": [
+    "day:e157"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e158",
+    "href": "/daily/engineer/day/158"
+   },
+   "progressKey": "day:e158",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e160",
+   "kind": "concept",
+   "title": "Retries, backfills and idempotent DAGs",
+   "subject": "data-engineering",
+   "category": "Daily: Airflow orchestration",
+   "summary": "Day 160 (Engineer path). Covers retries, backfill, idempotent tasks, SLAs.",
+   "keywords": [
+    "retries",
+    "backfill",
+    "idempotent tasks",
+    "slas"
+   ],
+   "tags": [
+    "daily lesson",
+    "airflow"
+   ],
+   "prerequisites": [
+    "day:e159"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e160",
+    "href": "/daily/engineer/day/160"
+   },
+   "progressKey": "day:e160",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e161",
+   "kind": "concept",
+   "title": "Sensors, monitoring and alerting",
+   "subject": "data-engineering",
+   "category": "Daily: Airflow orchestration",
+   "summary": "Day 161 (Engineer path). Covers sensors, callbacks, logs, alerting.",
+   "keywords": [
+    "sensors",
+    "callbacks",
+    "logs",
+    "alerting"
+   ],
+   "tags": [
+    "daily lesson",
+    "airflow"
+   ],
+   "prerequisites": [
+    "day:e160"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e161",
+    "href": "/daily/engineer/day/161"
+   },
+   "progressKey": "day:e161",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e159",
+   "kind": "concept",
+   "title": "Task dependencies and XComs",
+   "subject": "data-engineering",
+   "category": "Daily: Airflow orchestration",
+   "summary": "Day 159 (Engineer path). Covers dependencies, XCom, task groups, branching.",
+   "keywords": [
+    "dependencies",
+    "xcom",
+    "task groups",
+    "branching"
+   ],
+   "tags": [
+    "daily lesson",
+    "airflow"
+   ],
+   "prerequisites": [
+    "day:e158"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e159",
+    "href": "/daily/engineer/day/159"
+   },
+   "progressKey": "day:e159",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e132",
+   "kind": "concept",
+   "title": "Data quality dimensions",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 132 (Engineer path). Covers completeness, validity, uniqueness, timeliness, consistency.",
+   "keywords": [
+    "completeness",
+    "validity",
+    "uniqueness",
+    "timeliness",
+    "consistency"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e132",
+    "href": "/daily/engineer/day/132"
+   },
+   "progressKey": "day:e132",
+   "topics": [
+    "de-data-quality"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e140",
+   "kind": "concept",
+   "title": "GitHub workflows for pipelines",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 140 (Engineer path). Covers branches, pull requests, code review, CI test runs.",
+   "keywords": [
+    "branches",
+    "pull requests",
+    "code review",
+    "ci test runs"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e139"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e140",
+    "href": "/daily/engineer/day/140"
+   },
+   "progressKey": "day:e140",
+   "topics": [
+    "dev-git-and-github"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e139",
+   "kind": "concept",
+   "title": "Quality reports and alerts",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 139 (Engineer path). Covers metrics, thresholds, notification, dashboards.",
+   "keywords": [
+    "metrics",
+    "thresholds",
+    "notification",
+    "dashboards"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e138"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e139",
+    "href": "/daily/engineer/day/139"
+   },
+   "progressKey": "day:e139",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e137",
+   "kind": "concept",
+   "title": "Reconciliation",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 137 (Engineer path). Covers reconciling totals, explaining differences, tolerance rules.",
+   "keywords": [
+    "reconciling totals",
+    "explaining differences",
+    "tolerance rules"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e136"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e137",
+    "href": "/daily/engineer/day/137"
+   },
+   "progressKey": "day:e137",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e134",
+   "kind": "concept",
+   "title": "Schema checks and data contracts",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 134 (Engineer path). Covers expected schemas, contracts, versioning, drift detection.",
+   "keywords": [
+    "expected schemas",
+    "contracts",
+    "versioning",
+    "drift detection"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e133"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e134",
+    "href": "/daily/engineer/day/134"
+   },
+   "progressKey": "day:e134",
+   "topics": [
+    "de-data-validation"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e136",
+   "kind": "concept",
+   "title": "Source-to-target validation",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 136 (Engineer path). Covers row counts, sums, hash comparison, column-level diffs.",
+   "keywords": [
+    "row counts",
+    "sums",
+    "hash comparison",
+    "column-level diffs"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e135"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e136",
+    "href": "/daily/engineer/day/136"
+   },
+   "progressKey": "day:e136",
+   "topics": [
+    "de-data-validation"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e135",
+   "kind": "concept",
+   "title": "SQL quality checks and constraints",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 135 (Engineer path). Covers constraints, check queries, referential integrity.",
+   "keywords": [
+    "constraints",
+    "check queries",
+    "referential integrity"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e134"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e135",
+    "href": "/daily/engineer/day/135"
+   },
+   "progressKey": "day:e135",
+   "topics": [
+    "de-data-validation"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e138",
+   "kind": "concept",
+   "title": "Testing pipelines with pytest",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 138 (Engineer path). Covers unit tests for transforms, fixtures with small data, integration tests.",
+   "keywords": [
+    "unit tests for transforms",
+    "fixtures with small data",
+    "integration tests"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e137"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e138",
+    "href": "/daily/engineer/day/138"
+   },
+   "progressKey": "day:e138",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e133",
+   "kind": "concept",
+   "title": "Validation rules in pandas",
+   "subject": "data-engineering",
+   "category": "Daily: Data quality and validation",
+   "summary": "Day 133 (Engineer path). Covers rules as code, row-level and dataset-level checks, reporting failures.",
+   "keywords": [
+    "rules as code",
+    "row-level and dataset-level checks",
+    "reporting failures"
+   ],
+   "tags": [
+    "daily lesson",
+    "data-quality"
+   ],
+   "prerequisites": [
+    "day:e132"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e133",
+    "href": "/daily/engineer/day/133"
+   },
+   "progressKey": "day:e133",
+   "topics": [
+    "de-data-validation"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e151",
+   "kind": "concept",
+   "title": "Analytical queries on the warehouse",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 151 (Engineer path). Covers star-join queries, windows, reporting views.",
+   "keywords": [
+    "star-join queries",
+    "windows",
+    "reporting views"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e150"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e151",
+    "href": "/daily/engineer/day/151"
+   },
+   "progressKey": "day:e151",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e147",
+   "kind": "concept",
+   "title": "Build a star schema in PostgreSQL",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 147 (Engineer path). Covers DDL, keys, constraints, sample data.",
+   "keywords": [
+    "ddl",
+    "keys",
+    "constraints",
+    "sample data"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e146"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e147",
+    "href": "/daily/engineer/day/147"
+   },
+   "progressKey": "day:e147",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e144",
+   "kind": "concept",
+   "title": "Dimensional modelling",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 144 (Engineer path). Covers facts, dimensions, grain, measures.",
+   "keywords": [
+    "facts",
+    "dimensions",
+    "grain",
+    "measures"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e143"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e144",
+    "href": "/daily/engineer/day/144"
+   },
+   "progressKey": "day:e144",
+   "topics": [
+    "de-dimensional-modelling"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e148",
+   "kind": "concept",
+   "title": "Load facts and dimensions",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 148 (Engineer path). Covers dimension loads, fact loads, key lookups, late-arriving facts.",
+   "keywords": [
+    "dimension loads",
+    "fact loads",
+    "key lookups",
+    "late-arriving facts"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e147"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e148",
+    "href": "/daily/engineer/day/148"
+   },
+   "progressKey": "day:e148",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e150",
+   "kind": "concept",
+   "title": "Materialised views and aggregates",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 150 (Engineer path). Covers materialised views, refresh, aggregate tables.",
+   "keywords": [
+    "materialised views",
+    "refresh",
+    "aggregate tables"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e149"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e150",
+    "href": "/daily/engineer/day/150"
+   },
+   "progressKey": "day:e150",
+   "topics": [
+    "sql-views-and-materialized-views"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e143",
+   "kind": "concept",
+   "title": "Normalisation and data modelling",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 143 (Engineer path). Covers normal forms, entity relationships, trade-offs.",
+   "keywords": [
+    "normal forms",
+    "entity relationships",
+    "trade-offs"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e142"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e143",
+    "href": "/daily/engineer/day/143"
+   },
+   "progressKey": "day:e143",
+   "topics": [
+    "sql-normalization"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e142",
+   "kind": "concept",
+   "title": "OLTP versus OLAP",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 142 (Engineer path). Covers workloads, row vs column stores, warehouses and marts.",
+   "keywords": [
+    "workloads",
+    "row vs column stores",
+    "warehouses and marts"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:d060"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e142",
+    "href": "/daily/engineer/day/142"
+   },
+   "progressKey": "day:e142",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e149",
+   "kind": "concept",
+   "title": "Partitioning and indexing for analytics",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 149 (Engineer path). Covers partitioning, indexes for scans, maintenance.",
+   "keywords": [
+    "partitioning",
+    "indexes for scans",
+    "maintenance"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e148"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e149",
+    "href": "/daily/engineer/day/149"
+   },
+   "progressKey": "day:e149",
+   "topics": [
+    "de-partitioning"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e146",
+   "kind": "concept",
+   "title": "Slowly changing dimensions",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 146 (Engineer path). Covers types 1, 2 and 3, effective dates, implementing type 2.",
+   "keywords": [
+    "types 1, 2 and 3",
+    "effective dates",
+    "implementing type 2"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e145"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e146",
+    "href": "/daily/engineer/day/146"
+   },
+   "progressKey": "day:e146",
+   "topics": [
+    "de-slowly-changing-dimensions"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e145",
+   "kind": "concept",
+   "title": "Star schema design",
+   "subject": "data-engineering",
+   "category": "Daily: Databases and data warehousing",
+   "summary": "Day 145 (Engineer path). Covers star vs snowflake, surrogate keys, conformed dimensions.",
+   "keywords": [
+    "star vs snowflake",
+    "surrogate keys",
+    "conformed dimensions"
+   ],
+   "tags": [
+    "daily lesson",
+    "warehousing"
+   ],
+   "prerequisites": [
+    "day:e144"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e145",
+    "href": "/daily/engineer/day/145"
+   },
+   "progressKey": "day:e145",
+   "topics": [
+    "de-star-and-snowflake-schemas"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e123",
+   "kind": "concept",
+   "title": "Batch processing",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 123 (Engineer path). Covers batch size, scheduling, windows, throughput.",
+   "keywords": [
+    "batch size",
+    "scheduling",
+    "windows",
+    "throughput"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e122"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e123",
+    "href": "/daily/engineer/day/123"
+   },
+   "progressKey": "day:e123",
+   "topics": [
+    "de-batch-processing"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e127",
+   "kind": "concept",
+   "title": "Change data capture",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 127 (Engineer path). Covers CDC concepts, log-based vs query-based, applying changes.",
+   "keywords": [
+    "cdc concepts",
+    "log-based vs query-based",
+    "applying changes"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e126"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e127",
+    "href": "/daily/engineer/day/127"
+   },
+   "progressKey": "day:e127",
+   "topics": [
+    "de-cdc"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e122",
+   "kind": "concept",
+   "title": "Configuration and secrets",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 122 (Engineer path). Covers config files, environment variables, secrets, per-environment settings.",
+   "keywords": [
+    "config files",
+    "environment variables",
+    "secrets",
+    "per-environment settings"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e121"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e122",
+    "href": "/daily/engineer/day/122"
+   },
+   "progressKey": "day:e122",
+   "topics": [
+    "dev-environment-variables"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e129",
+   "kind": "concept",
+   "title": "Error handling, retries and logging",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 129 (Engineer path). Covers retry policy, structured logs, quarantining bad records.",
+   "keywords": [
+    "retry policy",
+    "structured logs",
+    "quarantining bad records"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e128"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e129",
+    "href": "/daily/engineer/day/129"
+   },
+   "progressKey": "day:e129",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e120",
+   "kind": "concept",
+   "title": "ETL versus ELT",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 120 (Engineer path). Covers architectures, when to use each, staging, layers.",
+   "keywords": [
+    "architectures",
+    "when to use each",
+    "staging",
+    "layers"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e120",
+    "href": "/daily/engineer/day/120"
+   },
+   "progressKey": "day:e120",
+   "topics": [
+    "de-etl-versus-elt"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e124",
+   "kind": "concept",
+   "title": "Full loads and idempotency",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 124 (Engineer path). Covers full refresh, idempotent steps, safe re-runs.",
+   "keywords": [
+    "full refresh",
+    "idempotent steps",
+    "safe re-runs"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e123"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e124",
+    "href": "/daily/engineer/day/124"
+   },
+   "progressKey": "day:e124",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e125",
+   "kind": "concept",
+   "title": "Incremental loading and watermarks",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 125 (Engineer path). Covers high-water marks, checkpoint storage, late-arriving data.",
+   "keywords": [
+    "high-water marks",
+    "checkpoint storage",
+    "late-arriving data"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e124"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e125",
+    "href": "/daily/engineer/day/125"
+   },
+   "progressKey": "day:e125",
+   "topics": [
+    "de-incremental-loading"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e128",
+   "kind": "concept",
+   "title": "Late data and backfills",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 128 (Engineer path). Covers backfill design, partitions, reprocessing.",
+   "keywords": [
+    "backfill design",
+    "partitions",
+    "reprocessing"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e127"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e128",
+    "href": "/daily/engineer/day/128"
+   },
+   "progressKey": "day:e128",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e121",
+   "kind": "concept",
+   "title": "Modular extract and transform code",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 121 (Engineer path). Covers functions, separation of concerns, testable steps.",
+   "keywords": [
+    "functions",
+    "separation of concerns",
+    "testable steps"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e120"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e121",
+    "href": "/daily/engineer/day/121"
+   },
+   "progressKey": "day:e121",
+   "topics": [
+    "de-data-transformation"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e130",
+   "kind": "concept",
+   "title": "Pipeline monitoring",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 130 (Engineer path). Covers run metrics, freshness, alerting.",
+   "keywords": [
+    "run metrics",
+    "freshness",
+    "alerting"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e129"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e130",
+    "href": "/daily/engineer/day/130"
+   },
+   "progressKey": "day:e130",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e126",
+   "kind": "concept",
+   "title": "Upserts with ON CONFLICT",
+   "subject": "data-engineering",
+   "category": "Daily: ETL and incremental loading",
+   "summary": "Day 126 (Engineer path). Covers INSERT ON CONFLICT, merge semantics, deduplication.",
+   "keywords": [
+    "insert on conflict",
+    "merge semantics",
+    "deduplication"
+   ],
+   "tags": [
+    "daily lesson",
+    "etl"
+   ],
+   "prerequisites": [
+    "day:e125"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e126",
+    "href": "/daily/engineer/day/126"
+   },
+   "progressKey": "day:e126",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e171",
+   "kind": "concept",
+   "title": "Pipeline design and data modelling interviews",
+   "subject": "data-engineering",
+   "category": "Daily: Interview preparation: engineer",
+   "summary": "Day 171 (Engineer path). Covers designing pipelines, trade-offs, failure handling, modelling.",
+   "keywords": [
+    "designing pipelines",
+    "trade-offs",
+    "failure handling",
+    "modelling"
+   ],
+   "tags": [
+    "daily lesson",
+    "engineer-interview"
+   ],
+   "prerequisites": [
+    "day:e170"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e171",
+    "href": "/daily/engineer/day/171"
+   },
+   "progressKey": "day:e171",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e092",
+   "kind": "concept",
+   "title": "Designing target schemas",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 92 (Engineer path). Covers data types, keys, constraints, staging tables.",
+   "keywords": [
+    "data types",
+    "keys",
+    "constraints",
+    "staging tables"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [
+    "day:e091"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e092",
+    "href": "/daily/engineer/day/92"
+   },
+   "progressKey": "day:e092",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e096",
+   "kind": "concept",
+   "title": "Excel with pandas and openpyxl",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 96 (Engineer path). Covers sheets, headers, types, reading ranges.",
+   "keywords": [
+    "sheets",
+    "headers",
+    "types",
+    "reading ranges"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e096",
+    "href": "/daily/engineer/day/96"
+   },
+   "progressKey": "day:e096",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e094",
+   "kind": "concept",
+   "title": "Idempotent loads: COPY, executemany and to_sql",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 94 (Engineer path). Covers COPY, batching, idempotency, transactions.",
+   "keywords": [
+    "copy",
+    "batching",
+    "idempotency",
+    "transactions"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [
+    "day:e093"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e094",
+    "href": "/daily/engineer/day/94"
+   },
+   "progressKey": "day:e094",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e099",
+   "kind": "concept",
+   "title": "Loading with keys and constraints",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 99 (Engineer path). Covers primary keys, foreign keys, load order, error handling.",
+   "keywords": [
+    "primary keys",
+    "foreign keys",
+    "load order",
+    "error handling"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [
+    "day:e098"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e099",
+    "href": "/daily/engineer/day/99"
+   },
+   "progressKey": "day:e099",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e097",
+   "kind": "concept",
+   "title": "Messy Excel files",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 97 (Engineer path). Covers merged cells, multiple header rows, footers, type repair.",
+   "keywords": [
+    "merged cells",
+    "multiple header rows",
+    "footers",
+    "type repair"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [
+    "day:e096"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e097",
+    "href": "/daily/engineer/day/97"
+   },
+   "progressKey": "day:e097",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e098",
+   "kind": "concept",
+   "title": "Multi-sheet workbooks to normalised tables",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 98 (Engineer path). Covers splitting, keys, relationships.",
+   "keywords": [
+    "splitting",
+    "keys",
+    "relationships"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [
+    "day:e097"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e098",
+    "href": "/daily/engineer/day/98"
+   },
+   "progressKey": "day:e098",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e091",
+   "kind": "concept",
+   "title": "Python to PostgreSQL connections",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 91 (Engineer path). Covers psycopg, SQLAlchemy engines, connection handling, credentials.",
+   "keywords": [
+    "psycopg",
+    "sqlalchemy engines",
+    "connection handling",
+    "credentials"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e091",
+    "href": "/daily/engineer/day/91"
+   },
+   "progressKey": "day:e091",
+   "topics": [
+    "dev-database-connections"
+   ],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e093",
+   "kind": "concept",
+   "title": "Reading and validating CSV in chunks",
+   "subject": "data-engineering",
+   "category": "Daily: Python and PostgreSQL: CSV and Excel ingestion",
+   "summary": "Day 93 (Engineer path). Covers chunked reads, schema checks, bad-row handling.",
+   "keywords": [
+    "chunked reads",
+    "schema checks",
+    "bad-row handling"
+   ],
+   "tags": [
+    "daily lesson",
+    "ingestion-csv-excel"
+   ],
+   "prerequisites": [
+    "day:e092"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e093",
+    "href": "/daily/engineer/day/93"
+   },
+   "progressKey": "day:e093",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e164",
+   "kind": "concept",
+   "title": "DataFrame transformations",
+   "subject": "data-engineering",
+   "category": "Daily: Spark and PySpark",
+   "summary": "Day 164 (Engineer path). Covers select, filter, withColumn, aggregations, column expressions.",
+   "keywords": [
+    "select, filter, withcolumn",
+    "aggregations",
+    "column expressions"
+   ],
+   "tags": [
+    "daily lesson",
+    "spark"
+   ],
+   "prerequisites": [
+    "day:e163"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e164",
+    "href": "/daily/engineer/day/164"
+   },
+   "progressKey": "day:e164",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e166",
+   "kind": "concept",
+   "title": "Joins, partitions and shuffles",
+   "subject": "data-engineering",
+   "category": "Daily: Spark and PySpark",
+   "summary": "Day 166 (Engineer path). Covers join strategies, partitioning, shuffle cost, skew.",
+   "keywords": [
+    "join strategies",
+    "partitioning",
+    "shuffle cost",
+    "skew"
+   ],
+   "tags": [
+    "daily lesson",
+    "spark"
+   ],
+   "prerequisites": [
+    "day:e165"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e166",
+    "href": "/daily/engineer/day/166"
+   },
+   "progressKey": "day:e166",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e167",
+   "kind": "concept",
+   "title": "Reading and writing data with PySpark",
+   "subject": "data-engineering",
+   "category": "Daily: Spark and PySpark",
+   "summary": "Day 167 (Engineer path). Covers Parquet, CSV and JSON, partitioned writes, schemas.",
+   "keywords": [
+    "parquet",
+    "csv and json",
+    "partitioned writes",
+    "schemas"
+   ],
+   "tags": [
+    "daily lesson",
+    "spark"
+   ],
+   "prerequisites": [
+    "day:e166"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e167",
+    "href": "/daily/engineer/day/167"
+   },
+   "progressKey": "day:e167",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e163",
+   "kind": "concept",
+   "title": "Spark fundamentals",
+   "subject": "data-engineering",
+   "category": "Daily: Spark and PySpark",
+   "summary": "Day 163 (Engineer path). Covers architecture, lazy evaluation, DataFrames, actions vs transformations.",
+   "keywords": [
+    "architecture",
+    "lazy evaluation",
+    "dataframes",
+    "actions vs transformations"
+   ],
+   "tags": [
+    "daily lesson",
+    "spark"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e163",
+    "href": "/daily/engineer/day/163"
+   },
+   "progressKey": "day:e163",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e165",
+   "kind": "concept",
+   "title": "Spark SQL",
+   "subject": "data-engineering",
+   "category": "Daily: Spark and PySpark",
+   "summary": "Day 165 (Engineer path). Covers temp views, SQL on DataFrames, functions.",
+   "keywords": [
+    "temp views",
+    "sql on dataframes",
+    "functions"
+   ],
+   "tags": [
+    "daily lesson",
+    "spark"
+   ],
+   "prerequisites": [
+    "day:e164"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e165",
+    "href": "/daily/engineer/day/165"
+   },
+   "progressKey": "day:e165",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e118",
+   "kind": "concept",
+   "title": "Charts for pipeline reporting",
+   "subject": "data-engineering",
+   "category": "Daily: SQL and Python combined analytics",
+   "summary": "Day 118 (Engineer path). Covers Matplotlib basics, monitoring charts, saving figures.",
+   "keywords": [
+    "matplotlib basics",
+    "monitoring charts",
+    "saving figures"
+   ],
+   "tags": [
+    "daily lesson",
+    "sql-python-eng"
+   ],
+   "prerequisites": [
+    "day:e117"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e118",
+    "href": "/daily/engineer/day/118"
+   },
+   "progressKey": "day:e118",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e116",
+   "kind": "concept",
+   "title": "Combined SQL and pandas workflow",
+   "subject": "data-engineering",
+   "category": "Daily: SQL and Python combined analytics",
+   "summary": "Day 116 (Engineer path). Covers query, transform, summarise, reusable functions.",
+   "keywords": [
+    "query, transform, summarise",
+    "reusable functions"
+   ],
+   "tags": [
+    "daily lesson",
+    "sql-python-eng"
+   ],
+   "prerequisites": [
+    "day:e115"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e116",
+    "href": "/daily/engineer/day/116"
+   },
+   "progressKey": "day:e116",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e114",
+   "kind": "concept",
+   "title": "Parameterised queries and read_sql",
+   "subject": "data-engineering",
+   "category": "Daily: SQL and Python combined analytics",
+   "summary": "Day 114 (Engineer path). Covers placeholders, injection, read_sql, typed results.",
+   "keywords": [
+    "placeholders",
+    "injection",
+    "read_sql",
+    "typed results"
+   ],
+   "tags": [
+    "daily lesson",
+    "sql-python-eng"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e114",
+    "href": "/daily/engineer/day/114"
+   },
+   "progressKey": "day:e114",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e115",
+   "kind": "concept",
+   "title": "SQL or pandas: where to do the work",
+   "subject": "data-engineering",
+   "category": "Daily: SQL and Python combined analytics",
+   "summary": "Day 115 (Engineer path). Covers pushdown, memory, trade-offs.",
+   "keywords": [
+    "pushdown",
+    "memory",
+    "trade-offs"
+   ],
+   "tags": [
+    "daily lesson",
+    "sql-python-eng"
+   ],
+   "prerequisites": [
+    "day:e114"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e115",
+    "href": "/daily/engineer/day/115"
+   },
+   "progressKey": "day:e115",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:e117",
+   "kind": "concept",
+   "title": "Windows and aggregates from Python",
+   "subject": "data-engineering",
+   "category": "Daily: SQL and Python combined analytics",
+   "summary": "Day 117 (Engineer path). Covers window functions in pipelines, result handling.",
+   "keywords": [
+    "window functions in pipelines",
+    "result handling"
+   ],
+   "tags": [
+    "daily lesson",
+    "sql-python-eng"
+   ],
+   "prerequisites": [
+    "day:e116"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "e117",
+    "href": "/daily/engineer/day/117"
+   },
+   "progressKey": "day:e117",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a159",
+   "kind": "concept",
+   "title": "Combined SQL and pandas workflow",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 159 (Analyst path). Covers query, transform, summarise, reproducible analysis.",
+   "keywords": [
+    "query, transform, summarise",
+    "reproducible analysis"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a158"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a159",
+    "href": "/daily/analyst/day/159"
+   },
+   "progressKey": "day:a159",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a160",
+   "kind": "concept",
+   "title": "Excel to DataFrame to PostgreSQL 1",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 160 (Analyst path). Covers reading Excel, cleaning headers and types, target tables.",
+   "keywords": [
+    "reading excel",
+    "cleaning headers and types",
+    "target tables"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a159"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a160",
+    "href": "/daily/analyst/day/160"
+   },
+   "progressKey": "day:a160",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a161",
+   "kind": "concept",
+   "title": "Excel to DataFrame to PostgreSQL 2: loading",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 161 (Analyst path). Covers to_sql, constraints, idempotent loads, checks.",
+   "keywords": [
+    "to_sql",
+    "constraints",
+    "idempotent loads",
+    "checks"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a160"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a161",
+    "href": "/daily/analyst/day/161"
+   },
+   "progressKey": "day:a161",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a165",
+   "kind": "concept",
+   "title": "Reporting automation",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 165 (Analyst path). Covers parameterised reports, scheduling, export to Excel and CSV.",
+   "keywords": [
+    "parameterised reports",
+    "scheduling",
+    "export to excel and csv"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a164"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a165",
+    "href": "/daily/analyst/day/165"
+   },
+   "progressKey": "day:a165",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a162",
+   "kind": "concept",
+   "title": "Source-to-target validation and reconciliation",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 162 (Analyst path). Covers row counts, totals, key comparison, reconciliation report.",
+   "keywords": [
+    "row counts",
+    "totals",
+    "key comparison",
+    "reconciliation report"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a161"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a162",
+    "href": "/daily/analyst/day/162"
+   },
+   "progressKey": "day:a162",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a157",
+   "kind": "concept",
+   "title": "SQL from Python",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 157 (Analyst path). Covers connecting, parameterised queries, read_sql, avoiding injection.",
+   "keywords": [
+    "connecting",
+    "parameterised queries",
+    "read_sql",
+    "avoiding injection"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a157",
+    "href": "/daily/analyst/day/157"
+   },
+   "progressKey": "day:a157",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a158",
+   "kind": "concept",
+   "title": "SQL or pandas: where to do the work",
+   "subject": "data-engineering",
+   "category": "Daily: SQL, Python and data preparation for analysts",
+   "summary": "Day 158 (Analyst path). Covers pushing work to the database, trade-offs, data volume.",
+   "keywords": [
+    "pushing work to the database",
+    "trade-offs",
+    "data volume"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-data-prep"
+   ],
+   "prerequisites": [
+    "day:a157"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a158",
+    "href": "/daily/analyst/day/158"
+   },
+   "progressKey": "day:a158",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-architecture",
+   "kind": "concept",
+   "title": "Data warehouse architecture",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Beginner",
+   "summary": "The layers of a data warehouse (sources, staging, core, marts) and the Inmon, Kimball and medallion approaches, with PostgreSQL examples.",
+   "keywords": [
+    "dwh architecture"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-oltp-vs-olap"
+   ],
+   "related": [
+    "note:dwh-data-marts",
+    "note:dwh-star-schema",
+    "note:dwh-data-modelling",
+    "note:temporary-tables"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-architecture",
+    "href": "/notes/dwh-architecture"
+   },
+   "progressKey": "note:dwh-architecture",
+   "topics": [
+    "de-data-warehouses"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-natural-keys",
+   "kind": "concept",
+   "title": "Natural keys",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Beginner",
+   "summary": "Natural (business) keys identify entities in source systems. Learn how warehouses keep, validate and deduplicate them in PostgreSQL.",
+   "keywords": [
+    "dwh natural keys"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:primary-foreign-keys"
+   ],
+   "related": [
+    "note:dwh-surrogate-keys",
+    "note:dwh-slowly-changing-dimensions",
+    "note:constraints"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-natural-keys",
+    "href": "/notes/dwh-natural-keys"
+   },
+   "progressKey": "note:dwh-natural-keys",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-oltp-vs-olap",
+   "kind": "concept",
+   "title": "OLTP vs OLAP",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Beginner",
+   "summary": "How transactional (OLTP) and analytical (OLAP) systems differ in workload, schema design, storage and query patterns, with PostgreSQL examples.",
+   "keywords": [
+    "dwh oltp vs olap"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:normalization"
+   ],
+   "related": [
+    "note:dwh-architecture",
+    "note:dwh-star-schema",
+    "note:dwh-fact-tables"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-oltp-vs-olap",
+    "href": "/notes/dwh-oltp-vs-olap"
+   },
+   "progressKey": "note:dwh-oltp-vs-olap",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-data-marts",
+   "kind": "concept",
+   "title": "Data marts",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "Data marts are subject-focused subsets of a warehouse. Build a sales mart with summary tables and materialized views in PostgreSQL.",
+   "keywords": [
+    "dwh data marts"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-star-schema",
+    "note:dwh-architecture"
+   ],
+   "related": [
+    "note:dwh-data-modelling",
+    "note:views",
+    "note:group-by"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-data-marts",
+    "href": "/notes/dwh-data-marts"
+   },
+   "progressKey": "note:dwh-data-marts",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-data-modelling",
+   "kind": "concept",
+   "title": "Data modelling",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "Conceptual, logical and physical data models, and how dimensional modelling, 3NF and Data Vault compare for warehouses, with PostgreSQL.",
+   "keywords": [
+    "dwh data modelling"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:normalization",
+    "note:dwh-oltp-vs-olap"
+   ],
+   "related": [
+    "note:dwh-star-schema",
+    "note:dwh-snowflake-schema",
+    "note:dwh-fact-tables",
+    "note:database-design"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-data-modelling",
+    "href": "/notes/dwh-data-modelling"
+   },
+   "progressKey": "note:dwh-data-modelling",
+   "topics": [
+    "de-dimensional-modelling"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-dimension-tables",
+   "kind": "concept",
+   "title": "Dimension tables",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "Dimension tables hold the descriptive context for facts. Build customer, product and date dimensions in PostgreSQL with surrogate keys.",
+   "keywords": [
+    "dwh dimension tables"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-fact-tables"
+   ],
+   "related": [
+    "note:dwh-star-schema",
+    "note:dwh-surrogate-keys",
+    "note:dwh-slowly-changing-dimensions",
+    "note:date-time-functions"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-dimension-tables",
+    "href": "/notes/dwh-dimension-tables"
+   },
+   "progressKey": "note:dwh-dimension-tables",
+   "topics": [
+    "de-fact-and-dimension-tables"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-fact-tables",
+   "kind": "concept",
+   "title": "Fact tables",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "Fact tables store measurable business events at a declared grain. Learn transaction, periodic and accumulating snapshot facts in PostgreSQL.",
+   "keywords": [
+    "dwh fact tables"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-oltp-vs-olap",
+    "note:group-by"
+   ],
+   "related": [
+    "note:dwh-dimension-tables",
+    "note:dwh-star-schema",
+    "note:dwh-surrogate-keys",
+    "note:sum"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-fact-tables",
+    "href": "/notes/dwh-fact-tables"
+   },
+   "progressKey": "note:dwh-fact-tables",
+   "topics": [
+    "de-fact-and-dimension-tables"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-snowflake-schema",
+   "kind": "concept",
+   "title": "Snowflake schema",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "A snowflake schema normalises dimensions into sub-dimension tables. Compare it with a star schema using Northwind in PostgreSQL.",
+   "keywords": [
+    "dwh snowflake schema"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-star-schema"
+   ],
+   "related": [
+    "note:dwh-dimension-tables",
+    "note:dwh-data-modelling",
+    "note:normalization"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-snowflake-schema",
+    "href": "/notes/dwh-snowflake-schema"
+   },
+   "progressKey": "note:dwh-snowflake-schema",
+   "topics": [
+    "de-star-and-snowflake-schemas"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-star-schema",
+   "kind": "concept",
+   "title": "Star schema",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "Build a star schema from Northwind in PostgreSQL, with a central sales fact joined to date, customer and product dimensions.",
+   "keywords": [
+    "dwh star schema"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-fact-tables",
+    "note:dwh-dimension-tables"
+   ],
+   "related": [
+    "note:dwh-snowflake-schema",
+    "note:dwh-surrogate-keys",
+    "note:dwh-data-marts",
+    "note:multiple-joins"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-star-schema",
+    "href": "/notes/dwh-star-schema"
+   },
+   "progressKey": "note:dwh-star-schema",
+   "topics": [
+    "de-star-and-snowflake-schemas"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-surrogate-keys",
+   "kind": "concept",
+   "title": "Surrogate keys",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Intermediate",
+   "summary": "Surrogate keys are meaningless integer keys owned by the warehouse. Generate them in PostgreSQL with identity columns and map facts to them.",
+   "keywords": [
+    "dwh surrogate keys"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-dimension-tables",
+    "note:primary-foreign-keys"
+   ],
+   "related": [
+    "note:dwh-natural-keys",
+    "note:dwh-slowly-changing-dimensions",
+    "note:dwh-star-schema"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-surrogate-keys",
+    "href": "/notes/dwh-surrogate-keys"
+   },
+   "progressKey": "note:dwh-surrogate-keys",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-historical-data",
+   "kind": "concept",
+   "title": "Historical data management",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Advanced",
+   "summary": "Keep and query history in a warehouse with snapshots, SCD Type 2 point-in-time joins, audit columns and retention, using PostgreSQL.",
+   "keywords": [
+    "dwh historical data"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-slowly-changing-dimensions",
+    "note:dwh-partitioning"
+   ],
+   "related": [
+    "note:dwh-fact-tables",
+    "note:dwh-surrogate-keys",
+    "note:lag"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-historical-data",
+    "href": "/notes/dwh-historical-data"
+   },
+   "progressKey": "note:dwh-historical-data",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-partitioning",
+   "kind": "concept",
+   "title": "Partitioning",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Advanced",
+   "summary": "Split large fact tables by date with PostgreSQL declarative partitioning (PARTITION BY RANGE), partition pruning and partition-level loads.",
+   "keywords": [
+    "dwh partitioning"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-fact-tables",
+    "note:indexes"
+   ],
+   "related": [
+    "note:dwh-historical-data",
+    "note:query-optimization",
+    "note:dwh-star-schema"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-partitioning",
+    "href": "/notes/dwh-partitioning"
+   },
+   "progressKey": "note:dwh-partitioning",
+   "topics": [
+    "de-partitioning"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dwh-slowly-changing-dimensions",
+   "kind": "concept",
+   "title": "Slowly Changing Dimensions",
+   "subject": "data-engineering",
+   "category": "Data Warehousing",
+   "difficulty": "Advanced",
+   "summary": "SCD Types 0, 1, 2 and 3 explained, with a PostgreSQL SCD Type 2 load using valid_from, valid_to and is_current on Northwind customers.",
+   "keywords": [
+    "dwh slowly changing dimensions"
+   ],
+   "tags": [
+    "data warehousing",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dwh-dimension-tables",
+    "note:dwh-surrogate-keys"
+   ],
+   "related": [
+    "note:dwh-historical-data",
+    "note:dwh-natural-keys",
+    "note:transactions"
+   ],
+   "estMinutes": 14,
+   "source": {
+    "type": "theory-note",
+    "ref": "dwh-slowly-changing-dimensions",
+    "href": "/notes/dwh-slowly-changing-dimensions"
+   },
+   "progressKey": "note:dwh-slowly-changing-dimensions",
+   "topics": [
+    "de-slowly-changing-dimensions"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-fundamentals",
+   "kind": "concept",
+   "title": "dbt fundamentals",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Beginner",
+   "summary": "What dbt is, how a dbt project is laid out, how ref() builds a DAG, and the core commands - run, test, build - for SQL transformations as code.",
+   "keywords": [
+    "dbt fundamentals"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:select",
+    "note:cte",
+    "note:elt-architecture"
+   ],
+   "related": [
+    "note:dbt-models",
+    "note:dbt-sources",
+    "note:dbt-tests",
+    "note:dbt-jinja",
+    "note:dbt-deployment",
+    "note:views"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-fundamentals",
+    "href": "/notes/dbt-fundamentals"
+   },
+   "progressKey": "note:dbt-fundamentals",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-documentation",
+   "kind": "concept",
+   "title": "Documentation",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Beginner",
+   "summary": "Document dbt models with descriptions, docs blocks and meta, then generate and serve a lineage site with dbt docs generate and dbt docs serve.",
+   "keywords": [
+    "dbt documentation"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-models",
+    "note:dbt-sources"
+   ],
+   "related": [
+    "note:dbt-tests",
+    "note:dbt-deployment",
+    "note:dwh-data-modelling"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-documentation",
+    "href": "/notes/dbt-documentation"
+   },
+   "progressKey": "note:dbt-documentation",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-models",
+   "kind": "concept",
+   "title": "Models",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Beginner",
+   "summary": "dbt models are SELECT files that dbt materializes as views, tables, incremental tables or ephemeral CTEs. Learn ref(), config() and layering.",
+   "keywords": [
+    "dbt models"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-fundamentals"
+   ],
+   "related": [
+    "note:dbt-sources",
+    "note:dbt-incremental-models",
+    "note:dbt-jinja",
+    "note:views",
+    "note:cte",
+    "note:dwh-star-schema"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-models",
+    "href": "/notes/dbt-models"
+   },
+   "progressKey": "note:dbt-models",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-seeds",
+   "kind": "concept",
+   "title": "Seeds",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Beginner",
+   "summary": "dbt seeds load small, version-controlled CSV files into the warehouse with dbt seed. Use them for mappings and lookups, not for raw data.",
+   "keywords": [
+    "dbt seeds"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-fundamentals"
+   ],
+   "related": [
+    "note:dbt-models",
+    "note:dbt-sources",
+    "note:dbt-tests",
+    "note:dwh-dimension-tables"
+   ],
+   "estMinutes": 6,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-seeds",
+    "href": "/notes/dbt-seeds"
+   },
+   "progressKey": "note:dbt-seeds",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-sources",
+   "kind": "concept",
+   "title": "Sources",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Beginner",
+   "summary": "Declare raw warehouse tables as dbt sources, reference them with source(), add tests, and monitor data freshness with loaded_at_field.",
+   "keywords": [
+    "dbt sources"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-fundamentals"
+   ],
+   "related": [
+    "note:dbt-models",
+    "note:dbt-tests",
+    "note:dbt-documentation",
+    "note:etl-loading",
+    "note:elt-architecture"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-sources",
+    "href": "/notes/dbt-sources"
+   },
+   "progressKey": "note:dbt-sources",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-jinja",
+   "kind": "concept",
+   "title": "Jinja",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Intermediate",
+   "summary": "Jinja templating in dbt - expressions, statements, variables, loops, conditionals, target, var(), and how dbt compiles templates into SQL.",
+   "keywords": [
+    "dbt jinja"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-models"
+   ],
+   "related": [
+    "note:dbt-macros",
+    "note:dbt-incremental-models",
+    "note:conditional-aggregation",
+    "note:case"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-jinja",
+    "href": "/notes/dbt-jinja"
+   },
+   "progressKey": "note:dbt-jinja",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-macros",
+   "kind": "concept",
+   "title": "Macros",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Intermediate",
+   "summary": "dbt macros are reusable Jinja functions for SQL - define them in macros/, call them in models, use packages like dbt_utils, and run them as operations.",
+   "keywords": [
+    "dbt macros"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-jinja"
+   ],
+   "related": [
+    "note:dbt-tests",
+    "note:dbt-models",
+    "note:dbt-deployment"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-macros",
+    "href": "/notes/dbt-macros"
+   },
+   "progressKey": "note:dbt-macros",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-snapshots",
+   "kind": "concept",
+   "title": "Snapshots",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Intermediate",
+   "summary": "dbt snapshots record type 2 slowly changing dimension history with the timestamp or check strategy, adding dbt_valid_from and dbt_valid_to columns.",
+   "keywords": [
+    "dbt snapshots"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-models",
+    "note:dbt-sources",
+    "note:dwh-slowly-changing-dimensions"
+   ],
+   "related": [
+    "note:dbt-incremental-models",
+    "note:dwh-historical-data",
+    "note:dwh-dimension-tables",
+    "note:etl-change-data-capture"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-snapshots",
+    "href": "/notes/dbt-snapshots"
+   },
+   "progressKey": "note:dbt-snapshots",
+   "topics": [
+    "de-slowly-changing-dimensions"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-tests",
+   "kind": "concept",
+   "title": "Tests",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Intermediate",
+   "summary": "dbt data tests - generic unique, not_null, accepted_values and relationships, singular SQL tests, severity, and store_failures - with compiled SQL.",
+   "keywords": [
+    "dbt tests"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-models",
+    "note:dbt-sources"
+   ],
+   "related": [
+    "note:dbt-macros",
+    "note:dbt-deployment",
+    "note:etl-data-validation",
+    "note:primary-foreign-keys",
+    "note:constraints"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-tests",
+    "href": "/notes/dbt-tests"
+   },
+   "progressKey": "note:dbt-tests",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-deployment",
+   "kind": "concept",
+   "title": "Deployment",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Advanced",
+   "summary": "Deploy dbt to production - targets, environments, dbt build jobs, node selectors, slim CI with state:modified and --defer, and orchestration.",
+   "keywords": [
+    "dbt deployment"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-models",
+    "note:dbt-tests"
+   ],
+   "related": [
+    "note:dbt-incremental-models",
+    "note:dbt-documentation",
+    "note:airflow-dags",
+    "note:airflow-scheduling",
+    "note:cloud-orchestration"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-deployment",
+    "href": "/notes/dbt-deployment"
+   },
+   "progressKey": "note:dbt-deployment",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:dbt-incremental-models",
+   "kind": "concept",
+   "title": "Incremental models",
+   "subject": "data-engineering",
+   "category": "dbt",
+   "difficulty": "Advanced",
+   "summary": "Build large dbt tables incrementally with is_incremental(), unique_key, merge and delete+insert strategies, lookback windows and full refreshes.",
+   "keywords": [
+    "dbt incremental models"
+   ],
+   "tags": [
+    "dbt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:dbt-models",
+    "note:dbt-jinja",
+    "note:etl-incremental-load"
+   ],
+   "related": [
+    "note:dbt-snapshots",
+    "note:etl-idempotency",
+    "note:dwh-fact-tables",
+    "note:dwh-partitioning"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "theory-note",
+    "ref": "dbt-incremental-models",
+    "href": "/notes/dbt-incremental-models"
+   },
+   "progressKey": "note:dbt-incremental-models",
+   "topics": [
+    "de-incremental-loading"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-extraction",
+   "kind": "concept",
+   "title": "Data extraction",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Beginner",
+   "summary": "Pull data from databases, files and APIs without hurting the source - full vs incremental queries, pagination, snapshots and extract metadata.",
+   "keywords": [
+    "etl extraction"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:etl-incremental-load",
+    "note:etl-change-data-capture",
+    "note:python-api-integration",
+    "note:python-database-connectivity",
+    "note:where"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-extraction",
+    "href": "/notes/etl-extraction"
+   },
+   "progressKey": "note:etl-extraction",
+   "topics": [
+    "de-data-ingestion"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:elt-architecture",
+   "kind": "concept",
+   "title": "ELT architecture",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Beginner",
+   "summary": "ELT loads raw data first and transforms it inside the warehouse with SQL. Learn the layers (raw, staging, marts), trade-offs versus ETL and examples.",
+   "keywords": [
+    "elt architecture"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:etl-transformation",
+    "note:dbt-fundamentals",
+    "note:cloud-data-warehouses",
+    "note:views",
+    "note:cte"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "elt-architecture",
+    "href": "/notes/elt-architecture"
+   },
+   "progressKey": "note:elt-architecture",
+   "topics": [
+    "de-etl-versus-elt"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-architecture",
+   "kind": "concept",
+   "title": "ETL architecture",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Beginner",
+   "summary": "How an ETL pipeline is built - sources, staging, transformation, target, control tables and orchestration - with a runnable end-to-end example.",
+   "keywords": [
+    "etl architecture"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:python-etl-pipelines"
+   ],
+   "related": [
+    "note:elt-architecture",
+    "note:etl-extraction",
+    "note:etl-transformation",
+    "note:etl-loading",
+    "note:dwh-architecture"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-architecture",
+    "href": "/notes/etl-architecture"
+   },
+   "progressKey": "note:etl-architecture",
+   "topics": [
+    "de-etl-versus-elt",
+    "de-data-pipelines"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-full-load",
+   "kind": "concept",
+   "title": "Full load",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Beginner",
+   "summary": "Full loads reload an entire table every run. Learn atomic truncate-and-load, table swaps, when full loads beat incremental ones, and their costs.",
+   "keywords": [
+    "etl full load"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-loading"
+   ],
+   "related": [
+    "note:etl-incremental-load",
+    "note:etl-idempotency",
+    "note:transactions",
+    "note:temporary-tables"
+   ],
+   "estMinutes": 7,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-full-load",
+    "href": "/notes/etl-full-load"
+   },
+   "progressKey": "note:etl-full-load",
+   "topics": [
+    "de-data-ingestion"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-batch-processing",
+   "kind": "concept",
+   "title": "Batch processing",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Process data in scheduled, bounded chunks - batch windows, partition-by-date runs, chunking for memory, backfills and batch vs streaming trade-offs.",
+   "keywords": [
+    "etl batch processing"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-architecture"
+   ],
+   "related": [
+    "note:etl-streaming-fundamentals",
+    "note:etl-incremental-load",
+    "note:airflow-scheduling",
+    "note:airflow-backfilling",
+    "note:spark-partitioning"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-batch-processing",
+    "href": "/notes/etl-batch-processing"
+   },
+   "progressKey": "note:etl-batch-processing",
+   "topics": [
+    "de-batch-processing"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-loading",
+   "kind": "concept",
+   "title": "Data loading",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Load strategies for ETL - append, truncate-and-load, upsert with INSERT ON CONFLICT and MERGE, partition swap - and bulk loading with COPY.",
+   "keywords": [
+    "etl loading"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-transformation",
+    "note:transactions"
+   ],
+   "related": [
+    "note:etl-full-load",
+    "note:etl-incremental-load",
+    "note:etl-idempotency",
+    "note:constraints",
+    "note:primary-foreign-keys"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-loading",
+    "href": "/notes/etl-loading"
+   },
+   "progressKey": "note:etl-loading",
+   "topics": [
+    "de-data-ingestion"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-transformation",
+   "kind": "concept",
+   "title": "Data transformation",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Clean, standardise, deduplicate, enrich and aggregate data in SQL and pandas - the core transformation steps of every ETL pipeline.",
+   "keywords": [
+    "etl transformation"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-extraction",
+    "note:python-pandas"
+   ],
+   "related": [
+    "note:etl-data-validation",
+    "note:elt-architecture",
+    "note:row-number",
+    "note:case",
+    "note:null-handling",
+    "pattern:remove-duplicates",
+    "pattern:find-duplicates"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-transformation",
+    "href": "/notes/etl-transformation"
+   },
+   "progressKey": "note:etl-transformation",
+   "topics": [
+    "de-data-transformation"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-data-validation",
+   "kind": "concept",
+   "title": "Data validation",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Validate pipeline data with schema, completeness, uniqueness, range, referential and reconciliation checks in SQL and pandas; fail or quarantine.",
+   "keywords": [
+    "etl data validation"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-transformation"
+   ],
+   "related": [
+    "note:etl-error-handling",
+    "note:etl-pipeline-monitoring",
+    "note:dbt-tests",
+    "note:constraints",
+    "note:left-join",
+    "pattern:find-duplicates",
+    "pattern:unmatched-records"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-data-validation",
+    "href": "/notes/etl-data-validation"
+   },
+   "progressKey": "note:etl-data-validation",
+   "topics": [
+    "de-data-validation"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-error-handling",
+   "kind": "concept",
+   "title": "Error handling",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Handle ETL failures by type - transient vs permanent errors, row-level dead-letter queues, savepoints, fail-fast rules and alerting with context.",
+   "keywords": [
+    "etl error handling"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-data-validation",
+    "note:python-exceptions"
+   ],
+   "related": [
+    "note:etl-retries",
+    "note:etl-idempotency",
+    "note:etl-pipeline-monitoring",
+    "note:airflow-failure-handling",
+    "note:transactions"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-error-handling",
+    "href": "/notes/etl-error-handling"
+   },
+   "progressKey": "note:etl-error-handling",
+   "topics": [
+    "api-error-handling"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-incremental-load",
+   "kind": "concept",
+   "title": "Incremental load",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Load only new and changed rows using high watermarks, a lookback window and upserts - the pattern behind most production ETL jobs.",
+   "keywords": [
+    "etl incremental load"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-loading",
+    "note:etl-full-load"
+   ],
+   "related": [
+    "note:etl-change-data-capture",
+    "note:etl-idempotency",
+    "note:dbt-incremental-models",
+    "note:airflow-backfilling",
+    "note:min-max",
+    "pattern:latest-record-per-group"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-incremental-load",
+    "href": "/notes/etl-incremental-load"
+   },
+   "progressKey": "note:etl-incremental-load",
+   "topics": [
+    "de-incremental-loading"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-pipeline-monitoring",
+   "kind": "concept",
+   "title": "Pipeline monitoring",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Monitor ETL pipelines with run logs, freshness, volume and duration metrics, anomaly detection, SLAs and actionable alerts.",
+   "keywords": [
+    "etl pipeline monitoring"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-error-handling",
+    "note:etl-data-validation"
+   ],
+   "related": [
+    "note:airflow-monitoring",
+    "note:cloud-monitoring",
+    "note:python-logging",
+    "note:etl-retries",
+    "note:running-totals"
+   ],
+   "estMinutes": 9,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-pipeline-monitoring",
+    "href": "/notes/etl-pipeline-monitoring"
+   },
+   "progressKey": "note:etl-pipeline-monitoring",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-retries",
+   "kind": "concept",
+   "title": "Retry mechanisms",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Intermediate",
+   "summary": "Retry transient ETL failures safely - exponential backoff with jitter, max attempts, Retry-After, retryable error classes and why retries need idempotency.",
+   "keywords": [
+    "etl retries"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-error-handling"
+   ],
+   "related": [
+    "note:etl-idempotency",
+    "note:airflow-retries",
+    "note:python-api-integration",
+    "note:python-exceptions"
+   ],
+   "estMinutes": 8,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-retries",
+    "href": "/notes/etl-retries"
+   },
+   "progressKey": "note:etl-retries",
+   "topics": [
+    "api-retries-and-timeouts"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-change-data-capture",
+   "kind": "concept",
+   "title": "Change Data Capture",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Advanced",
+   "summary": "CDC streams every insert, update and delete from a source. Compare log-based, trigger-based and timestamp CDC, and apply change events with upserts.",
+   "keywords": [
+    "etl change data capture"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-incremental-load"
+   ],
+   "related": [
+    "note:etl-streaming-fundamentals",
+    "note:etl-idempotency",
+    "note:dwh-slowly-changing-dimensions",
+    "note:transactions",
+    "note:jsonb"
+   ],
+   "estMinutes": 12,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-change-data-capture",
+    "href": "/notes/etl-change-data-capture"
+   },
+   "progressKey": "note:etl-change-data-capture",
+   "topics": [
+    "de-cdc"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-idempotency",
+   "kind": "concept",
+   "title": "Idempotency",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Advanced",
+   "summary": "Build ETL jobs that give the same result however many times they run - upserts, partition overwrite, natural keys, processed-file ledgers and dedup.",
+   "keywords": [
+    "etl idempotency"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-loading",
+    "note:etl-incremental-load"
+   ],
+   "related": [
+    "note:etl-retries",
+    "note:etl-change-data-capture",
+    "note:etl-batch-processing",
+    "note:dwh-natural-keys",
+    "note:transactions",
+    "pattern:remove-duplicates"
+   ],
+   "estMinutes": 10,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-idempotency",
+    "href": "/notes/etl-idempotency"
+   },
+   "progressKey": "note:etl-idempotency",
+   "topics": [],
+   "status": "published"
+  },
+  {
+   "id": "note:etl-streaming-fundamentals",
+   "kind": "concept",
+   "title": "Streaming fundamentals",
+   "subject": "data-engineering",
+   "category": "ETL / ELT",
+   "difficulty": "Advanced",
+   "summary": "Streaming basics for data engineers - events, topics, offsets, event vs processing time, windows, watermarks, late data and delivery guarantees.",
+   "keywords": [
+    "etl streaming fundamentals"
+   ],
+   "tags": [
+    "etl / elt",
+    "theory note"
+   ],
+   "prerequisites": [
+    "note:etl-batch-processing"
+   ],
+   "related": [
+    "note:etl-change-data-capture",
+    "note:etl-idempotency",
+    "note:etl-pipeline-monitoring",
+    "note:moving-averages"
+   ],
+   "estMinutes": 11,
+   "source": {
+    "type": "theory-note",
+    "ref": "etl-streaming-fundamentals",
+    "href": "/notes/etl-streaming-fundamentals"
+   },
+   "progressKey": "note:etl-streaming-fundamentals",
+   "topics": [
+    "de-stream-processing"
+   ],
+   "status": "published"
+  },
+  {
+   "id": "tool:etl",
+   "kind": "visual",
+   "title": "ETL Pipeline Playback",
+   "subject": "data-engineering",
+   "category": "Interactive tools",
+   "summary": "Play a pipeline from source to target, then break it on purpose: watermarks, deduplication, quarantine, retries, dead letters, SCD2 and CDC.",
+   "keywords": [
+    "etl",
+    "pipeline",
+    "watermark",
+    "cdc",
+    "scd2"
+   ],
+   "topics": [
+    "de-data-pipelines",
+    "de-data-validation",
+    "de-slowly-changing-dimensions",
+    "de-incremental-loading",
+    "de-cdc"
+   ],
+   "tags": [
+    "interactive",
+    "simulation"
+   ],
+   "source": {
+    "type": "visual-tool",
+    "ref": "etl",
+    "href": "/visual/etl"
+   },
+   "prerequisites": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:subject:data-engineering",
+   "kind": "visual",
+   "title": "Data engineering: subject map",
+   "subject": "data-engineering",
+   "category": "Subject maps",
+   "summary": "24 Data engineering exercises with visual notes, their concepts and the order to learn them.",
+   "keywords": [],
+   "tags": [
+    "data-engineering",
+    "idempotency",
+    "checkpoint file",
+    "cursor pagination",
+    "dependency injection",
+    "exponential backoff",
+    "set operations",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "subject:data-engineering",
+    "href": "/visual-notes/subject/data-engineering"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:collect-paginated-results",
+   "kind": "problem",
+   "title": "Collect Paginated Results",
+   "subject": "data-engineering",
+   "category": "Python problems: python-api-integration",
+   "difficulty": "Beginner",
+   "summary": "Follow next-page tokens to gather all items from an API.",
+   "keywords": [],
+   "tags": [
+    "while loops",
+    "dict lookup",
+    "pagination",
+    "etl",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:collect-paginated-results",
+    "href": "/visual-notes/python/collect-paginated-results"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:cursor-api-extract",
+   "kind": "problem",
+   "title": "Extract All Pages From A Cursor API",
+   "subject": "data-engineering",
+   "category": "Python problems: python-api-integration",
+   "difficulty": "Intermediate",
+   "summary": "Follow next cursors through a fake API, dedupe records by id and stop safely.",
+   "keywords": [],
+   "tags": [
+    "cursor pagination",
+    "page limit",
+    "dedup across pages",
+    "etl",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:cursor-api-extract",
+    "href": "/visual-notes/python/cursor-api-extract"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:retry-with-backoff",
+   "kind": "problem",
+   "title": "Retry with Exponential Backoff",
+   "subject": "data-engineering",
+   "category": "Python problems: python-api-integration",
+   "difficulty": "Intermediate",
+   "summary": "Wrap a flaky call with retries, exponential backoff and a whitelist of retryable errors.",
+   "keywords": [],
+   "tags": [
+    "retries",
+    "exponential backoff",
+    "dependency injection",
+    "etl",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:retry-with-backoff",
+    "href": "/visual-notes/python/retry-with-backoff"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:rate-limited-cursor-extract",
+   "kind": "problem",
+   "title": "Rate Limited Cursor Pagination Extract",
+   "subject": "data-engineering",
+   "category": "Python problems: python-api-integration",
+   "difficulty": "Advanced",
+   "summary": "Pull every page from a cursor-paginated API while respecting a rolling rate limit, honouring 429 retry-after and detecting cursor loops.",
+   "keywords": [],
+   "tags": [
+    "cursor pagination",
+    "sliding-window rate limit",
+    "429 handling",
+    "injected clock",
+    "etl",
+    "ingestion",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:rate-limited-cursor-extract",
+    "href": "/visual-notes/python/rate-limited-cursor-extract"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:column-level-diff-report",
+   "kind": "problem",
+   "title": "Column Level Reconciliation Report",
+   "subject": "data-engineering",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Compare source and target tables row by row and column by column with per-column numeric tolerances and null handling.",
+   "keywords": [],
+   "tags": [
+    "keyed comparison",
+    "per-column tolerance",
+    "null equivalence",
+    "set operations",
+    "etl",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:column-level-diff-report",
+    "href": "/visual-notes/python/column-level-diff-report"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:topological-sort",
+   "kind": "problem",
+   "title": "Topological Sort With Cycle Detection",
+   "subject": "data-engineering",
+   "category": "Python problems: python-collections",
+   "difficulty": "Advanced",
+   "summary": "Order tasks so dependencies come first.",
+   "keywords": [],
+   "tags": [
+    "kahn's algorithm",
+    "in-degree",
+    "deterministic order",
+    "etl",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:topological-sort",
+    "href": "/visual-notes/python/topological-sort"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:batch-records-for-load",
+   "kind": "problem",
+   "title": "Batch Records for Load",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Beginner",
+   "summary": "Split records into fixed-size batches for a bulk insert.",
+   "keywords": [],
+   "tags": [
+    "slicing",
+    "range step",
+    "etl",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:batch-records-for-load",
+    "href": "/visual-notes/python/batch-records-for-load"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:buffered-batch-writer",
+   "kind": "problem",
+   "title": "Buffered Batch Writer With Flush Every N",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "A writer class that buffers records and flushes them to a sink in batches.",
+   "keywords": [],
+   "tags": [
+    "buffering",
+    "context manager protocol",
+    "sink callable",
+    "etl",
+    "performance",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:buffered-batch-writer",
+    "href": "/visual-notes/python/buffered-batch-writer"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:hash-diff-changed-rows",
+   "kind": "problem",
+   "title": "Detect New And Changed Rows By Hash",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Compare a source extract to stored row hashes and emit inserts, updates and deletes.",
+   "keywords": [],
+   "tags": [
+    "hashlib",
+    "row fingerprints",
+    "change data capture",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:hash-diff-changed-rows",
+    "href": "/visual-notes/python/hash-diff-changed-rows"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:checkpointed-incremental-load",
+   "kind": "problem",
+   "title": "Resume A Load From A Checkpoint File",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Process records in id order, saving a checkpoint so a rerun resumes after the last committed id.",
+   "keywords": [],
+   "tags": [
+    "checkpoint file",
+    "resumable processing",
+    "json state",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:checkpointed-incremental-load",
+    "href": "/visual-notes/python/checkpointed-incremental-load"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:transform-with-quarantine",
+   "kind": "problem",
+   "title": "Transform Records And Quarantine Failures",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Intermediate",
+   "summary": "Apply a transform to each record, quarantine failures with the error and abort if the failure rate is too high.",
+   "keywords": [],
+   "tags": [
+    "per-record try/except",
+    "quarantine list",
+    "error threshold",
+    "etl",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:transform-with-quarantine",
+    "href": "/visual-notes/python/transform-with-quarantine"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:scd2-apply-changes",
+   "kind": "problem",
+   "title": "Apply Changes As A Type-2 Dimension",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Maintain history rows with valid_from / valid_to.",
+   "keywords": [],
+   "tags": [
+    "slowly changing dimensions",
+    "versioning",
+    "idempotency",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:scd2-apply-changes",
+    "href": "/visual-notes/python/scd2-apply-changes"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:composable-pipeline-stages",
+   "kind": "problem",
+   "title": "Composable ETL Stages With Error Policies",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Build reusable Stage objects that chain with | into a lazy pipeline with per-stage metrics and skip/fail policies.",
+   "keywords": [],
+   "tags": [
+    "classes",
+    "operator overloading",
+    "generators",
+    "metrics",
+    "error policies",
+    "etl",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:composable-pipeline-stages",
+    "href": "/visual-notes/python/composable-pipeline-stages"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:crash-safe-checkpoint-sync",
+   "kind": "problem",
+   "title": "Crash Safe Incremental Sync With Checkpoints",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Load changed rows in batches and persist a composite (updated_at, id) cursor after each batch so a crashed run resumes exactly.",
+   "keywords": [],
+   "tags": [
+    "composite cursor",
+    "checkpoint file",
+    "atomic replace",
+    "resume after crash",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:crash-safe-checkpoint-sync",
+    "href": "/visual-notes/python/crash-safe-checkpoint-sync"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:dag-runner-upstream-failed",
+   "kind": "problem",
+   "title": "DAG Runner With Upstream Failure Propagation",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Execute a task DAG in dependency order, passing upstream results downstream and skipping tasks whose upstream failed.",
+   "keywords": [],
+   "tags": [
+    "topological execution",
+    "failure propagation",
+    "passing results between tasks",
+    "etl",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:dag-runner-upstream-failed",
+    "href": "/visual-notes/python/dag-runner-upstream-failed"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:idempotent-upsert",
+   "kind": "problem",
+   "title": "Idempotent Upsert into a Dict Table",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Merge a batch into a keyed in-memory table so re-running the same batch changes nothing.",
+   "keywords": [],
+   "tags": [
+    "idempotency",
+    "upserts",
+    "timestamps",
+    "statistics",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:idempotent-upsert",
+    "href": "/visual-notes/python/idempotent-upsert"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:incremental-load-watermark",
+   "kind": "problem",
+   "title": "Incremental Load with a Watermark",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Load only new source rows since the last high-water mark and advance the watermark safely.",
+   "keywords": [],
+   "tags": [
+    "watermarks",
+    "incremental loads",
+    "sorting",
+    "state",
+    "etl",
+    "incremental",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:incremental-load-watermark",
+    "href": "/visual-notes/python/incremental-load-watermark"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:backfill-partition-planner",
+   "kind": "problem",
+   "title": "Plan Backfill Chunks From Partition Status",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Turn a partition status map into a minimal list of contiguous backfill date ranges with a maximum chunk size.",
+   "keywords": [],
+   "tags": [
+    "date ranges",
+    "run-length grouping",
+    "partition status",
+    "validation",
+    "etl",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:backfill-partition-planner",
+    "href": "/visual-notes/python/backfill-partition-planner"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:reconcile-sources",
+   "kind": "problem",
+   "title": "Reconcile Two Data Sources",
+   "subject": "data-engineering",
+   "category": "Python problems: python-etl-pipelines",
+   "difficulty": "Advanced",
+   "summary": "Compare source and target records by key and report differences.",
+   "keywords": [],
+   "tags": [
+    "set operations",
+    "field-level diffs",
+    "reporting",
+    "etl",
+    "validation",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:reconcile-sources",
+    "href": "/visual-notes/python/reconcile-sources"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:retry-with-dead-letter-queue",
+   "kind": "problem",
+   "title": "Message Processor With Retries And A DLQ",
+   "subject": "data-engineering",
+   "category": "Python problems: python-exceptions",
+   "difficulty": "Advanced",
+   "summary": "Process messages with capped exponential backoff for transient errors and route poison messages to a dead-letter queue.",
+   "keywords": [],
+   "tags": [
+    "exception classification",
+    "exponential backoff",
+    "dead-letter queue",
+    "dependency injection",
+    "etl",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:retry-with-dead-letter-queue",
+    "href": "/visual-notes/python/retry-with-dead-letter-queue"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:etl-run-logger",
+   "kind": "problem",
+   "title": "Log ETL Step Metrics With The logging Module",
+   "subject": "data-engineering",
+   "category": "Python problems: python-logging",
+   "difficulty": "Intermediate",
+   "summary": "Run extract, transform and load steps, logging row counts and failures through logging.",
+   "keywords": [],
+   "tags": [
+    "logging.logger",
+    "handlers",
+    "step timing via injected clock",
+    "etl",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:etl-run-logger",
+    "href": "/visual-notes/python/etl-run-logger"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:rate-limiter-class",
+   "kind": "problem",
+   "title": "Build a RateLimiter Class",
+   "subject": "data-engineering",
+   "category": "Python problems: python-oop",
+   "difficulty": "Intermediate",
+   "summary": "Implement a sliding-window rate limiter class for throttling API calls.",
+   "keywords": [],
+   "tags": [
+    "sliding window",
+    "deque",
+    "class state",
+    "etl",
+    "reliability",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:rate-limiter-class",
+    "href": "/visual-notes/python/rate-limiter-class"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:idempotent-batch-ledger",
+   "kind": "problem",
+   "title": "Idempotent Batch Loads With A Content Ledger",
+   "subject": "data-engineering",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "Track loaded batches by id and content hash so re-runs are no-ops, conflicting re-runs fail, and explicit replaces swap data.",
+   "keywords": [],
+   "tags": [
+    "content hashing",
+    "idempotency",
+    "batch replace",
+    "custom exceptions",
+    "etl",
+    "deduplication",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:idempotent-batch-ledger",
+    "href": "/visual-notes/python/idempotent-batch-ledger"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "vn:python:event-scheduler",
+   "kind": "problem",
+   "title": "Priority Event Scheduler",
+   "subject": "data-engineering",
+   "category": "Python problems: python-oop",
+   "difficulty": "Advanced",
+   "summary": "A scheduler that runs events by time and priority, with cancellation.",
+   "keywords": [],
+   "tags": [
+    "heapq",
+    "stable ordering",
+    "cancellation",
+    "etl",
+    "orchestration",
+    "visual note"
+   ],
+   "related": [],
+   "source": {
+    "type": "vnote",
+    "ref": "python:event-scheduler",
+    "href": "/visual-notes/python/event-scheduler"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:airflow-track",
+   "kind": "mindmap",
+   "title": "Apache Airflow track",
+   "subject": "data-engineering",
+   "category": "Mind maps",
+   "summary": "Airflow architecture, DAGs, operators, sensors, scheduling, XCom, retries, failure handling, connections, backfills and monitoring.",
+   "keywords": [
+    "architecture",
+    "authoring dags",
+    "scheduling",
+    "reliability",
+    "configuration",
+    "monitoring"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:airflow-architecture",
+    "note:airflow-dags",
+    "note:airflow-tasks",
+    "note:airflow-operators",
+    "note:airflow-sensors",
+    "note:airflow-dependencies",
+    "note:airflow-xcom",
+    "note:airflow-scheduling"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "airflow-track",
+    "href": "/mindmaps/airflow-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:spark-track",
+   "kind": "mindmap",
+   "title": "Apache Spark",
+   "subject": "data-engineering",
+   "category": "Mind maps",
+   "summary": "Spark from distributed computing basics to architecture, DataFrames, lazy evaluation, joins, shuffles, partitioning, caching and tuning.",
+   "keywords": [
+    "foundations",
+    "apis",
+    "execution model",
+    "data operations",
+    "data movement",
+    "tuning"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:spark-distributed-computing",
+    "note:spark-architecture",
+    "note:spark-driver-executors",
+    "note:spark-dataframes",
+    "note:spark-rdd",
+    "note:spark-sql",
+    "note:spark-lazy-evaluation",
+    "note:spark-transformations"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "spark-track",
+    "href": "/mindmaps/spark-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:cloud-track",
+   "kind": "mindmap",
+   "title": "Cloud Computing for Data Engineers",
+   "subject": "data-engineering",
+   "category": "Mind maps",
+   "summary": "AWS, Azure and Google Cloud for data: providers, storage, lakes, warehouses, compute, orchestration, IAM, security, networking, monitoring and cost.",
+   "keywords": [
+    "providers",
+    "storage",
+    "processing",
+    "security",
+    "operations"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:cloud-aws-overview",
+    "note:cloud-azure-overview",
+    "note:cloud-gcp-overview",
+    "note:cloud-object-storage",
+    "note:cloud-data-lakes",
+    "note:cloud-data-warehouses",
+    "note:cloud-compute",
+    "note:cloud-orchestration"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "cloud-track",
+    "href": "/mindmaps/cloud-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:warehousing-track",
+   "kind": "mindmap",
+   "title": "Data Warehousing track",
+   "subject": "data-engineering",
+   "category": "Mind maps",
+   "summary": "Dimensional modelling roadmap: OLTP vs OLAP, facts, dimensions, star and snowflake schemas, keys, SCDs, marts and partitioning.",
+   "keywords": [
+    "foundations",
+    "dimensional modelling",
+    "keys",
+    "history",
+    "serving and scale"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:dwh-architecture",
+    "note:dwh-oltp-vs-olap",
+    "note:dwh-data-modelling",
+    "note:dwh-fact-tables",
+    "note:dwh-dimension-tables",
+    "note:dwh-surrogate-keys",
+    "note:dwh-star-schema",
+    "note:dwh-snowflake-schema"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "warehousing-track",
+    "href": "/mindmaps/warehousing-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:dbt-track",
+   "kind": "mindmap",
+   "title": "dbt track",
+   "subject": "data-engineering",
+   "category": "Mind maps",
+   "summary": "dbt from fundamentals to deployment: models, sources, seeds, tests, snapshots, Jinja, macros, incremental models, docs and slim CI.",
+   "keywords": [
+    "fundamentals",
+    "inputs",
+    "models",
+    "templating",
+    "quality",
+    "history",
+    "deployment"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:dbt-fundamentals",
+    "note:dbt-sources",
+    "note:dbt-seeds",
+    "note:dbt-models",
+    "note:dbt-incremental-models",
+    "note:dbt-jinja",
+    "note:dbt-macros",
+    "note:dbt-tests"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "dbt-track",
+    "href": "/mindmaps/dbt-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  },
+  {
+   "id": "map:etl-track",
+   "kind": "mindmap",
+   "title": "ETL / ELT track",
+   "subject": "data-engineering",
+   "category": "Mind maps",
+   "summary": "Map of the ETL track: architectures, extract-transform-load steps, load strategies, CDC, batch and streaming, and pipeline reliability.",
+   "keywords": [
+    "architectures",
+    "pipeline stages",
+    "load strategies",
+    "processing models",
+    "reliability"
+   ],
+   "tags": [
+    "mind map"
+   ],
+   "related": [
+    "note:etl-architecture",
+    "note:elt-architecture",
+    "note:etl-extraction",
+    "note:etl-transformation",
+    "note:etl-loading",
+    "note:etl-incremental-load",
+    "note:etl-full-load",
+    "note:etl-change-data-capture"
+   ],
+   "source": {
+    "type": "mindmap",
+    "ref": "etl-track",
+    "href": "/mindmaps/etl-track"
+   },
+   "topics": [],
+   "prerequisites": [],
+   "status": "published"
+  }
+ ],
+ "topics": [
+  {
+   "id": "de-data-engineering-fundamentals",
+   "title": "Data Engineering fundamentals",
+   "order": 1,
+   "klib": [
+    "klib:de-fundamentals"
+   ],
+   "existing": []
+  },
+  {
+   "id": "de-etl-versus-elt",
+   "title": "ETL versus ELT",
+   "order": 2,
+   "klib": [
+    "klib:de-etl-vs-elt"
+   ],
+   "existing": [
+    "note:elt-architecture",
+    "note:etl-architecture",
+    "day:e120"
+   ]
+  },
+  {
+   "id": "de-batch-processing",
+   "title": "Batch processing",
+   "order": 3,
+   "klib": [
+    "klib:de-batch-vs-streaming"
+   ],
+   "existing": [
+    "note:etl-batch-processing",
+    "day:e123"
+   ]
+  },
+  {
+   "id": "de-stream-processing",
+   "title": "Stream processing",
+   "order": 4,
+   "klib": [
+    "klib:de-batch-vs-streaming",
+    "klib:de-kafka"
+   ],
+   "existing": [
+    "note:etl-streaming-fundamentals"
+   ]
+  },
+  {
+   "id": "de-data-pipelines",
+   "title": "Data pipelines",
+   "order": 5,
+   "klib": [
+    "klib:de-fundamentals",
+    "klib:de-etl-vs-elt"
+   ],
+   "existing": [
+    "note:python-etl-pipelines",
+    "note:etl-architecture"
+   ]
+  },
+  {
+   "id": "de-data-ingestion",
+   "title": "Data ingestion",
+   "order": 6,
+   "klib": [
+    "klib:de-fundamentals",
+    "klib:de-file-formats"
+   ],
+   "existing": [
+    "note:etl-extraction",
+    "note:etl-full-load",
+    "note:etl-loading"
+   ]
+  },
+  {
+   "id": "de-data-transformation",
+   "title": "Data transformation",
+   "order": 7,
+   "klib": [
+    "klib:de-etl-vs-elt"
+   ],
+   "existing": [
+    "note:etl-transformation",
+    "day:e121"
+   ]
+  },
+  {
+   "id": "de-data-validation",
+   "title": "Data validation",
+   "order": 8,
+   "klib": [],
+   "existing": [
+    "note:etl-data-validation",
+    "day:e134",
+    "day:e136",
+    "day:e135",
+    "day:e133"
+   ]
+  },
+  {
+   "id": "de-data-quality",
+   "title": "Data quality",
+   "order": 9,
+   "klib": [
+    "klib:de-data-observability"
+   ],
+   "existing": [
+    "day:e132"
+   ]
+  },
+  {
+   "id": "de-data-lakes",
+   "title": "Data lakes",
+   "order": 10,
+   "klib": [
+    "klib:de-file-formats"
+   ],
+   "existing": [
+    "note:cloud-data-lakes"
+   ]
+  },
+  {
+   "id": "de-data-warehouses",
+   "title": "Data warehouses",
+   "order": 11,
+   "klib": [],
+   "existing": [
+    "note:cloud-data-warehouses",
+    "note:dwh-architecture"
+   ]
+  },
+  {
+   "id": "de-lakehouse-architecture",
+   "title": "Lakehouse architecture",
+   "order": 12,
+   "klib": [],
+   "existing": [
+    "note:cloud-data-lakes"
+   ]
+  },
+  {
+   "id": "de-dimensional-modelling",
+   "title": "Dimensional modelling",
+   "order": 13,
+   "klib": [],
+   "existing": [
+    "note:dwh-data-modelling",
+    "day:e144"
+   ]
+  },
+  {
+   "id": "de-star-and-snowflake-schemas",
+   "title": "Star and snowflake schemas",
+   "order": 14,
+   "klib": [],
+   "existing": [
+    "note:dwh-snowflake-schema",
+    "note:dwh-star-schema",
+    "day:e145"
+   ]
+  },
+  {
+   "id": "de-fact-and-dimension-tables",
+   "title": "Fact and dimension tables",
+   "order": 15,
+   "klib": [],
+   "existing": [
+    "note:dwh-dimension-tables",
+    "note:dwh-fact-tables"
+   ]
+  },
+  {
+   "id": "de-slowly-changing-dimensions",
+   "title": "Slowly changing dimensions",
+   "order": 16,
+   "klib": [],
+   "existing": [
+    "note:dwh-slowly-changing-dimensions",
+    "note:dbt-snapshots",
+    "day:e146"
+   ]
+  },
+  {
+   "id": "de-apache-spark",
+   "title": "Apache Spark",
+   "order": 17,
+   "klib": [],
+   "existing": [
+    "note:spark-actions",
+    "note:spark-dataframes",
+    "note:spark-distributed-computing",
+    "note:spark-architecture",
+    "note:spark-sql",
+    "note:spark-transformations",
+    "note:spark-aggregations",
+    "note:spark-caching",
+    "note:spark-driver-executors",
+    "note:spark-lazy-evaluation",
+    "note:spark-partitioning",
+    "note:spark-rdd",
+    "note:spark-joins",
+    "note:spark-performance",
+    "note:spark-shuffling"
+   ]
+  },
+  {
+   "id": "de-kafka",
+   "title": "Kafka",
+   "order": 18,
+   "klib": [
+    "klib:de-kafka"
+   ],
+   "existing": []
+  },
+  {
+   "id": "de-airflow",
+   "title": "Airflow",
+   "order": 19,
+   "klib": [],
+   "existing": [
+    "note:airflow-architecture",
+    "note:airflow-connections",
+    "note:airflow-dags",
+    "note:airflow-operators",
+    "note:airflow-tasks",
+    "note:airflow-variables",
+    "note:airflow-dependencies",
+    "note:airflow-monitoring",
+    "note:airflow-retries",
+    "note:airflow-scheduling",
+    "note:airflow-sensors",
+    "note:airflow-failure-handling",
+    "note:airflow-xcom",
+    "note:airflow-backfilling"
+   ]
+  },
+  {
+   "id": "de-orchestration",
+   "title": "Orchestration",
+   "order": 20,
+   "klib": [],
+   "existing": [
+    "note:cloud-orchestration"
+   ]
+  },
+  {
+   "id": "de-distributed-computing",
+   "title": "Distributed computing",
+   "order": 21,
+   "klib": [],
+   "existing": [
+    "note:spark-distributed-computing"
+   ]
+  },
+  {
+   "id": "de-partitioning",
+   "title": "Partitioning",
+   "order": 22,
+   "klib": [],
+   "existing": [
+    "note:spark-partitioning",
+    "note:dwh-partitioning",
+    "day:e149"
+   ]
+  },
+  {
+   "id": "de-data-lineage",
+   "title": "Data lineage",
+   "order": 23,
+   "klib": [
+    "klib:de-data-lineage"
+   ],
+   "existing": []
+  },
+  {
+   "id": "de-monitoring-and-observability",
+   "title": "Monitoring and observability",
+   "order": 24,
+   "klib": [
+    "klib:de-data-observability"
+   ],
+   "existing": []
+  },
+  {
+   "id": "de-data-governance",
+   "title": "Data governance",
+   "order": 25,
+   "klib": [
+    "klib:de-data-governance"
+   ],
+   "existing": []
+  },
+  {
+   "id": "de-incremental-loading",
+   "title": "Incremental loading",
+   "order": 26,
+   "klib": [],
+   "existing": [
+    "note:dbt-incremental-models",
+    "note:etl-incremental-load",
+    "day:e125"
+   ]
+  },
+  {
+   "id": "de-cdc",
+   "title": "CDC",
+   "order": 27,
+   "klib": [],
+   "existing": [
+    "note:etl-change-data-capture",
+    "day:e127"
+   ]
+  }
+ ]
+}

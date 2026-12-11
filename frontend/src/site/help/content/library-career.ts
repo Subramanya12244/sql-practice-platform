@@ -10,7 +10,7 @@ const mod: HelpContentModule = {
       title: "Learn library",
       blurb: "The learning hub: four paths, a searchable topic library, the SQL course, notes, patterns, mind maps and flashcards.",
       icon: "notebook",
-      routes: ["/learn", "/learn/path/:id", "/learn/topic/:slug", "/learn/:slug", "/notes", "/notes/:slug", "/patterns", "/patterns/:slug", "/concepts", "/concepts/:slug", "/mindmaps", "/mindmaps/:slug", "/shortcuts", "/shortcuts/:slug", "/cheatsheet", "/flashcards", "/study-notes"],
+      routes: ["/learn", "/learn/path/:id", "/learn/topic/:slug", "/learn/:slug", "/notes", "/notes/:slug", "/patterns", "/patterns/:slug", "/concepts", "/concepts/:slug", "/mindmaps", "/mindmaps/:slug", "/shortcuts", "/shortcuts/:slug", "/cheatsheet", "/flashcards", "/study-notes", "/knowledge-library", "/knowledge-library/:subject", "/knowledge-library/:subject/:id"],
       home: "/learn",
       keywords: ["learn", "hub", "path", "topic library", "roadmap", "lesson", "course", "notes", "theory", "pattern", "concept", "mind map", "cheat sheet", "shortcuts", "flashcards", "leitner", "spaced repetition", "study notes", "pdf", "bookmark"],
       overview: {
@@ -27,6 +27,7 @@ const mod: HelpContentModule = {
         `Look up one of ${C.patterns} reusable query patterns (duplicates, top N per group, running totals, gaps and islands and more).`,
         `Open ${C.concepts} short concept guides, ${C.mindmaps} zoomable mind maps (${C.sqlMindmaps} SQL, ${C.trackMindmaps} data engineering tracks) and a searchable syntax reference with runnable examples.`,
         "Revise with flashcards that come back on a schedule, then turn solved problems into a PDF study guide.",
+        "Browse the Knowledge Library: every note in one place by subject and kind (concept, visual, problem and dataset notes, mind maps, revision), with a topic map per subject that shows which target topics are covered and by what.",
       ],
       howTo: [
         "Open Learning hub from the sidebar (under Learn). The Continue card shows where you stopped; a new learner sees three starting points.",

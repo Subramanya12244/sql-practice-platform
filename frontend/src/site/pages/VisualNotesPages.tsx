@@ -4,7 +4,7 @@
  *   /visual-notes/:kind/:key  one note on paper, with section TOC, Player, download menu and related links
  * Data comes from the route loaders (registry); this module never lists or loads notes itself.
  */
-import { createContext, lazy, Suspense, useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Download, Eye, Search, Star } from "lucide-react";
 import { usePage } from "../SiteApp";
@@ -19,6 +19,7 @@ import { recordRecent, useDownloads, useRecent, type DownloadMap, type RecentNot
 import { noteHref, parseNoteId, vnBookmark, type NoteId, type NoteKind, type NoteMeta, type NoteSubject, type PaperStyle, type RelatedLink, type VisualNote } from "../lib/vnotes/types";
 
 import { StudyMaterialsLinks } from "../components/vnotes/StudyMaterialsLinks";
+import type { RelatedConcept } from "../lib/klib/context";
 
 const NoteDownloadMenu = lazy(() => import("../components/vnotes/export"));
 const StudyBookDialog = lazy(() => import("../components/vnotes/export/StudyBook"));
@@ -44,7 +45,8 @@ export type VnPageData = Pick<PageData, "vnote" | "vnotes">;
 export const SUBJECT_LABEL: Record<NoteSubject, string> = { sql: "SQL", python: "Python", pandas: "Pandas", numpy: "NumPy", "data-engineering": "Data Engineering" };
 const SUBJECTS = Object.keys(SUBJECT_LABEL) as NoteSubject[];
 const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
-const KIND_LABEL: Record<NoteKind, string> = { dataset: "Dataset notes", subject: "Subject notes", sql: "Problem notes", python: "Problem notes" };
+// D guest edit (klib): NoteKind gained "concept" (Knowledge Library notes, not listed in /visual-notes).
+const KIND_LABEL: Record<NoteKind, string> = { dataset: "Dataset notes", subject: "Subject notes", sql: "Problem notes", python: "Problem notes", concept: "Concept notes" };
 const STATUS_LABEL = { partial: "Partial", "needs-review": "Needs review" } as const;
 const PAPER_LABEL: Record<PaperStyle, string> = { plain: "Plain", ruled: "Ruled", dotted: "Dotted", grid: "Grid" };
 
@@ -69,6 +71,20 @@ export function filterNotes(notes: NoteMeta[], f: HubFilters): NoteMeta[] {
     const hay = `${n.title} ${n.summary} ${n.tags.join(" ")} ${n.topic ?? ""}`.toLowerCase();
     return terms.every((t) => hay.includes(t));
   });
+}
+/**
+ * Filters to adopt after hydration: values present in the form's DOM (typed or picked before React attached its handlers) win,
+ * then `?q=` from the address. `null` when there is nothing to adopt. Exported for tests.
+ */
+export function hubFiltersFromDom(form: HTMLFormElement | null, search: string): HubFilters | null {
+  const url = new URLSearchParams(search);
+  const field = (name: keyof HubFilters) => {
+    const el = form?.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+    return (el && "value" in el ? el.value : "") || url.get(name) || "";
+  };
+  const next: HubFilters = { q: field("q").slice(0, 120), subject: field("subject") as HubFilters["subject"], topic: field("topic"), dataset: field("dataset"), difficulty: field("difficulty") };
+  if (next.subject && !(next.subject in SUBJECT_LABEL)) next.subject = "";
+  return Object.values(next).some(Boolean) ? next : null;
 }
 const uniq = (xs: (string | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b));
 const favouriteIds = (p: Progress): NoteId[] => (p.bookmarks ?? []).filter((k) => k.startsWith("vn:")).map((k) => k.slice(3)).filter((k): k is NoteId => !!parseNoteId(k));
@@ -160,11 +176,11 @@ function TopicGroup({ topic, notes, open: forced, favs, downloads }: { topic: st
   );
 }
 
-function Select({ label, value, onChange, options, all }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; all: string }) {
+function Select({ name, label, value, onChange, options, all }: { name?: string; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; all: string }) {
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-muted">
       {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 min-w-0 rounded-control border border-surface-border bg-surface px-2 text-sm text-ink">
+      <select name={name} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 min-w-0 rounded-control border border-surface-border bg-surface px-2 text-sm text-ink">
         <option value="">{all}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -202,6 +218,13 @@ export function VisualNotesHubPage() {
   const mounted = useMounted();
   const [f, setF] = useState<HubFilters>(EMPTY_FILTERS);
   const set = (patch: Partial<HubFilters>) => setF((x) => ({ ...x, ...patch }));
+  // F3-02 (agent E): adopt what was typed or picked before hydration (React attaches its listeners at hydrateRoot, so those
+  // input events were never seen), then a `?q=` link (e.g. from the Knowledge Library). DOM value first, then the address.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const seeded = hubFiltersFromDom(formRef.current, window.location.search);
+    if (seeded) setF(seeded);
+  }, []);
 
   const shown = useMemo(() => filterNotes(notes, f), [notes, f]);
   const topics = useMemo(() => uniq(notes.filter((n) => !f.subject || n.subject === f.subject).map((n) => n.topic)), [notes, f.subject]);
@@ -254,6 +277,10 @@ export function VisualNotesHubPage() {
         intro={`${notes.length} notebook pages built from the real datasets, questions and exercises: schemas, query flow, annotated solutions and mistakes, drawn section by section.`}
       />
       <StudyMaterialsLinks current="/visual-notes" className="-mt-2 mb-6" />
+      {/* agent E (klib): the Knowledge Library is the front door for theory; Visual Notes stays one shelf of it. */}
+      <p className="-mt-3 mb-6 text-sm text-ink-muted" data-testid="vn-library-link">
+        Looking for the theory behind a problem? <Link to="/knowledge-library" className="font-medium text-ink underline underline-offset-2">Browse the Knowledge Library</Link>: concept notes, theory notes, mind maps and these Visual Notes in one search.
+      </p>
 
       <div className="grid gap-6 md:grid-cols-2" data-testid="vn-shelves">
         <ShelfList title="Recently viewed" empty="Notes you open appear here." items={recentItems} />
@@ -261,19 +288,19 @@ export function VisualNotesHubPage() {
       </div>
       {downloadedCount > 0 && <p className="mt-3 text-xs text-ink-muted"><Download className="mr-1 inline h-3.5 w-3.5" aria-hidden />{downloadedCount} downloaded {downloadedCount === 1 ? "note" : "notes"} (marked in the lists below).</p>}
 
-      <form role="search" aria-label="Find visual notes" className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto] md:items-end" onSubmit={(e) => e.preventDefault()}>
+      <form ref={formRef} role="search" aria-label="Find visual notes" method="get" action="/visual-notes" className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto] md:items-end" onSubmit={(e) => e.preventDefault()}>
         <label className="col-span-2 flex flex-col gap-1 text-xs font-medium text-ink-muted md:col-span-1">
           Search
           <span className="relative">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-faint" aria-hidden />
-            <input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Title, summary or concept"
+            <input type="search" name="q" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Title, summary or concept"
               className="h-10 w-full rounded-control border border-surface-border bg-surface pl-9 pr-3 text-sm text-ink" />
           </span>
         </label>
-        <Select label="Subject" value={f.subject} all="All subjects" onChange={(v) => set({ subject: v as HubFilters["subject"], topic: "" })} options={SUBJECTS.map((s) => ({ value: s, label: SUBJECT_LABEL[s] }))} />
-        <Select label="Topic" value={f.topic} all="All topics" onChange={(v) => set({ topic: v })} options={topics.map((t) => ({ value: t, label: t }))} />
-        <Select label="Dataset" value={f.dataset} all="All datasets" onChange={(v) => set({ dataset: v })} options={datasets.map((d) => ({ value: d, label: d }))} />
-        <Select label="Difficulty" value={f.difficulty} all="Any difficulty" onChange={(v) => set({ difficulty: v })} options={DIFFICULTIES.map((d) => ({ value: d, label: d }))} />
+        <Select name="subject" label="Subject" value={f.subject} all="All subjects" onChange={(v) => set({ subject: v as HubFilters["subject"], topic: "" })} options={SUBJECTS.map((s) => ({ value: s, label: SUBJECT_LABEL[s] }))} />
+        <Select name="topic" label="Topic" value={f.topic} all="All topics" onChange={(v) => set({ topic: v })} options={topics.map((t) => ({ value: t, label: t }))} />
+        <Select name="dataset" label="Dataset" value={f.dataset} all="All datasets" onChange={(v) => set({ dataset: v })} options={datasets.map((d) => ({ value: d, label: d }))} />
+        <Select name="difficulty" label="Difficulty" value={f.difficulty} all="Any difficulty" onChange={(v) => set({ difficulty: v })} options={DIFFICULTIES.map((d) => ({ value: d, label: d }))} />
         <Button variant="secondary" size="md" className="col-span-2 md:col-span-1" disabled={!active} onClick={() => setF(EMPTY_FILTERS)}>Clear</Button>
       </form>
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -354,10 +381,10 @@ export function VisualNotePage({ fromServer = false }: { fromServer?: boolean })
   const { data } = usePage();
   const note = data.vnote;
   if (!note) return null;
-  return <NoteView key={note.id} note={note} index={data.index} fromServer={fromServer} />;
+  return <NoteView key={note.id} note={note} index={data.index} fromServer={fromServer} concepts={data.klibRelated?.page} />;
 }
 
-function NoteView({ note, index, fromServer }: { note: VisualNote; index: QuestionSummary[]; fromServer: boolean }) {
+function NoteView({ note, index, fromServer, concepts }: { note: VisualNote; index: QuestionSummary[]; fromServer: boolean; concepts?: RelatedConcept[] }) {
   const progress = useProgress();
   const prefs = useVnPrefs();
   const mounted = useMounted();
@@ -451,7 +478,7 @@ function NoteView({ note, index, fromServer }: { note: VisualNote; index: Questi
           {pySlug && !fullNote && (
             <PythonSolutionGate slug={pySlug} loading={revealSpoilers && !fullError} error={fullError} onReveal={onReveal} />
           )}
-          <Related links={note.related} />
+          <Related links={note.related} concepts={concepts} />
         </div>
       </div>
     </Container>
@@ -509,12 +536,21 @@ const RELATED_GROUPS: { kind: RelatedLink["kind"]; title: string }[] = [
   { kind: "lesson", title: "Lessons" },
   { kind: "concept", title: "Concepts" },
 ];
-function Related({ links }: { links: RelatedLink[] }) {
-  if (!links.length) return null;
+function Related({ links, concepts = [] }: { links: RelatedLink[]; concepts?: RelatedConcept[] }) {
+  if (!links.length && !concepts.length) return null;
   return (
     <section className="mb-16 mt-10" aria-labelledby="vn-related">
       <h2 id="vn-related" className="font-display text-xl font-bold text-ink">Related</h2>
       <div className="mt-3 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* agent E (klib): Knowledge Library concept notes related to this note (from its tags, topic and related notes). */}
+        {concepts.length > 0 && (
+          <div data-testid="klib-related">
+            <h3 className="text-sm font-semibold text-ink-muted">Concept notes</h3>
+            <ul className="mt-1">
+              {concepts.map((c) => <li key={c.id} className="rule-b-row"><Link to={c.href} className="block px-1 py-2 text-sm text-ink hover:bg-hover/5" data-klib-related={c.id}>{c.title}</Link></li>)}
+            </ul>
+          </div>
+        )}
         {RELATED_GROUPS.map((g) => {
           const items = links.filter((l) => l.kind === g.kind);
           if (!items.length) return null;

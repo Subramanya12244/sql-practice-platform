@@ -19,6 +19,8 @@ import type { Content, ContextPageSize, Node, TDocumentDefinitions } from "pdfma
 import { highlight, type TokenKind } from "../../notes/highlight";
 import { chunkCode, type CodeLine } from "../../notes/layout";
 import { renderDiagram as defaultRenderDiagram, isDiagram, type DiagramOptions, type DiagramResult } from "../diagrams";
+import { renderDiagramSpec, type SpecOptions } from "../diagrams/spec";
+import type { ComparisonBlock, DiagramSpec, DiagramSpecBlock } from "../../klib/types";
 import { INK, PAPER, TIP } from "../ink";
 import type { CalloutBlock, CodeBlock, CompareBlock, DiagramBlock, NoteBlock, NoteId, NoteSection, TableBlock, Tone, VisualNote } from "../types";
 import { HAND, MONO, TEXT, inHand } from "./fonts";
@@ -60,11 +62,12 @@ export interface PdfOptions {
   siteUrl?: string;
 }
 export type DiagramRenderer = (block: DiagramBlock, o: DiagramOptions) => DiagramResult;
+export type SpecRenderer = (spec: DiagramSpec, o: SpecOptions) => DiagramResult;
 export interface BuildReport { diagrams: number; scaled: string[]; split: string[]; landscape: string[]; nativeTables: number }
 interface Mark { node: object; note: string; section?: string }
 
 interface Ctx {
-  o: PdfOptions; render: DiagramRenderer; rough: number; report: BuildReport; marks: Mark[];
+  o: PdfOptions; render: DiagramRenderer; renderSpec: SpecRenderer; rough: number; report: BuildReport; marks: Mark[];
   noteId: string; noteTitle: string; uid: { n: number };
 }
 
@@ -242,17 +245,19 @@ function captionLines(caption: string | undefined, extra: string | undefined, c:
 function diagram(b: DiagramBlock, c: Ctx, width: number, seed: string, nested: boolean): Content[] {
   if (b.type === "trace" && b.spoiler && !c.o.includeSpoilers) return [hidden()];
   if (b.type === "table" && (b.rows.length > 14 || b.columns.length > 7)) return nativeTable(b, c);
-  c.report.diagrams++;
-  const opts = (w: number): DiagramOptions => ({ width: w, seed, target: "pdf", roughness: c.rough });
-  let r = c.render(b, opts(width));
   // The renderer draws "showing n of m rows" itself; only the caption is added here (as text below).
-  const cap = captionLines(b.caption, undefined, c);
+  return placeFigure(c, width, seed, nested, (w) => c.render(b, { width: w, seed, target: "pdf", roughness: c.rough }), captionLines(b.caption, undefined, c), b.caption);
+}
+
+function placeFigure(c: Ctx, width: number, seed: string, nested: boolean, renderAt: (w: number) => DiagramResult, cap: Content[], caption?: string, capExtraH = 0): Content[] {
+  c.report.diagrams++;
+  let r = renderAt(width);
   // Caption: 8 pt italic, ~0.5 em per character, line height 1.3, plus its margins.
-  const capH = b.caption ? Math.ceil((b.caption.length * 4.2) / width) * 10.4 + 12 : 0;
+  const capH = (caption ? Math.ceil((caption.length * 4.2) / width) * 10.4 + 12 : 0) + capExtraH;
   let scale = Math.min(1, width / r.width);
   if (!nested && scale < MIN_DIAGRAM_SCALE) {
     // Much wider than a portrait page: a landscape page if that gives a larger drawing.
-    const rl = c.render(b, opts(LANDSCAPE_W));
+    const rl = renderAt(LANDSCAPE_W);
     const sl = Math.min(1, LANDSCAPE_W / rl.width, (BODY_H.landscape - HEADING_ROOM - capH) / rl.height);
     if (sl > scale) {
       c.report.landscape.push(seed);
@@ -267,7 +272,7 @@ function diagram(b: DiagramBlock, c: Ctx, width: number, seed: string, nested: b
     return [{ stack: [{ svg: r.svg, width: r.width * fit, height: r.height * fit }, ...cap], unbreakable: true, pageBreak: "before", margin: [0, 2, 0, 6] } as Content];
   }
   // Split into bands that each fill a page at a readable scale.
-  if (scale < MIN_DIAGRAM_SCALE) { scale = MIN_DIAGRAM_SCALE; r = c.render(b, opts(width / MIN_DIAGRAM_SCALE)); scale = Math.min(MIN_DIAGRAM_SCALE, width / r.width); }
+  if (scale < MIN_DIAGRAM_SCALE) { scale = MIN_DIAGRAM_SCALE; r = renderAt(width / MIN_DIAGRAM_SCALE); scale = Math.min(MIN_DIAGRAM_SCALE, width / r.width); }
   const vb = svgViewBox(r.svg) ?? { x: 0, y: 0, w: r.width, h: r.height };
   const k = vb.h / r.height; // viewBox units per natural unit
   const overlap = 24; // > one line of diagram text, see svgBand
@@ -288,6 +293,47 @@ function diagram(b: DiagramBlock, c: Ctx, width: number, seed: string, nested: b
     } as Content);
   }
   return out;
+}
+
+const PROVENANCE: Record<NonNullable<DiagramSpec["provenance"]>, string> = { conceptual: "Conceptual diagram", simulated: "Simulated", real: "From a real run" };
+/** Knowledge Library DiagramSpec: vector SVG (diagrams/spec.ts) + caption + the teaching steps as a numbered legend. */
+function specFigure(b: DiagramSpecBlock, c: Ctx, width: number, seed: string, nested: boolean): Content[] {
+  const spec = b.spec;
+  const head = [spec.provenance ? PROVENANCE[spec.provenance] : "", spec.caption ?? ""].filter(Boolean).join(" · ");
+  const legend: Content[] = (spec.steps ?? []).map((st, i) => ({
+    text: [{ text: `${i + 1}. `, bold: true }, ...inline(st.label, { siteUrl: c.o.siteUrl }), ...(st.md ? [{ text: " — " }, ...inline(st.md, { siteUrl: c.o.siteUrl })] : [])],
+    fontSize: 8.5, margin: [0, 0, 0, 1.5],
+  } as Content));
+  const cap: Content[] = [
+    ...(head ? [{ text: inline(head, { siteUrl: c.o.siteUrl }), fontSize: 8, italics: true, color: C.muted, margin: [0, 2, 0, legend.length ? 3 : 8] } as Content] : []),
+    ...(legend.length ? [{ stack: [{ text: "Steps", bold: true, fontSize: 8, color: C.muted, margin: [0, 0, 0, 1.5] }, ...legend], margin: [0, 0, 0, 8] } as Content] : []),
+  ];
+  const legendH = legend.length ? 14 + legend.reduce<number>((a, _, i) => a + 12 * Math.ceil(((spec.steps![i].label.length + (spec.steps![i].md?.length ?? 0)) * 4.4) / width), 0) : 0;
+  return placeFigure(c, width, seed, nested, (w) => c.renderSpec(spec, { width: w, seed, target: "pdf", roughness: c.rough }), cap, head || undefined, legendH);
+}
+
+/** ComparisonBlock as a native table: one column per approach, verdict glyph per row (✓ good, ✗ bad, ○ neutral). */
+function comparison(b: ComparisonBlock, c: Ctx): Content[] {
+  const site = c.o.siteUrl;
+  const V = { good: { g: "✓ ", color: INK.result.ink }, bad: { g: "✗ ", color: INK.warning.ink }, neutral: { g: "○ ", color: C.muted } } as const;
+  return [
+    ...(b.title ? [{ text: handRuns(b.title), font: HAND, bold: true, fontSize: 12, margin: [0, 2, 0, 3] } as Content] : []),
+    {
+      table: {
+        headerRows: 1, dontBreakRows: true, widths: [Math.round(CONTENT_W * 0.22), ...b.columns.map(() => "*")],
+        body: [
+          [{ text: "", fillColor: INK.graphite.wash }, ...b.columns.map((col) => ({ text: col.title, bold: true, color: toneInk(col.tone), fillColor: INK.graphite.wash }))],
+          ...b.rows.map((r) => [
+            { text: [...(r.verdict ? [{ text: V[r.verdict].g, color: V[r.verdict].color, bold: true }] : []), { text: r.label, bold: true }] },
+            ...b.columns.map((_, i) => ({ text: inline(r.cells[i] ?? "", { siteUrl: site }) })),
+          ]),
+        ],
+      },
+      layout: { hLineColor: () => C.rule, vLineColor: () => C.rule, hLineWidth: () => 0.5, vLineWidth: () => 0.5, paddingTop: () => 3, paddingBottom: () => 3, paddingLeft: () => 5, paddingRight: () => 5 },
+      fontSize: 8.6, margin: [0, 2, 0, b.note ? 3 : 8],
+    } as Content,
+    ...(b.note ? [{ text: inline(b.note, { siteUrl: site }), fontSize: 8, italics: true, color: C.muted, margin: [0, 0, 0, 8] } as Content] : []),
+  ];
 }
 
 function compare(b: CompareBlock, c: Ctx, width: number, seed: string): Content[] {
@@ -353,6 +399,8 @@ export function block(b: NoteBlock, c: Ctx, width: number, seed: string, nested 
       margin: [0, 0, 0, 8],
     } as Content];
     case "compare": return compare(b, c, width, seed);
+    case "diagram": return specFigure(b, c, width, seed, nested);
+    case "comparison": return comparison(b, c);
     default:
       if (isDiagram(b)) return diagram(b, c, width, seed, nested);
       return [];
@@ -392,7 +440,7 @@ function attach(head: { node: Content; height: number }, blocks: Content[], c: C
   return [{ ...(head.node as object), stack: [spacer, ...h.stack] } as Content, ...blocks];
 }
 
-const KIND_LABEL: Record<VisualNote["kind"], string> = { dataset: "DATASET NOTE", sql: "SQL PROBLEM NOTE", python: "PROBLEM NOTE", subject: "SUBJECT NOTE" };
+const KIND_LABEL: Record<VisualNote["kind"], string> = { dataset: "DATASET NOTE", sql: "SQL PROBLEM NOTE", python: "PROBLEM NOTE", subject: "SUBJECT NOTE", concept: "CONCEPT NOTE · KNOWLEDGE LIBRARY" };
 const SUBJECT: Record<VisualNote["subject"], string> = { sql: "SQL", python: "Python", pandas: "Pandas", numpy: "NumPy", "data-engineering": "Data engineering" };
 
 function titleBlock(n: VisualNote, idx: number, collection: boolean, c: Ctx, generated: string): Content {
@@ -403,7 +451,7 @@ function titleBlock(n: VisualNote, idx: number, collection: boolean, c: Ctx, gen
   };
   c.marks.push({ node: titleNode, note: n.title });
   const kind = n.kind === "python" ? `${SUBJECT[n.subject].toUpperCase()} ${KIND_LABEL.python}` : KIND_LABEL[n.kind];
-  const meta: [string, string | undefined][] = [["Subject", SUBJECT[n.subject]], ["Difficulty", n.difficulty], ["Topic", n.topic], ["Dataset", n.source.datasetId], ["Generated", generated]];
+  const meta: [string, string | undefined][] = [["Subject", n.subjectLabel ?? SUBJECT[n.subject]], ["Difficulty", n.difficulty], ["Topic", n.topic], ["Dataset", n.source.datasetId], ["Generated", generated]];
   const metaRuns = meta.filter(([, v]) => v).flatMap(([k, v], i) => [...(i ? [{ text: "   ·   ", color: C.faint }] : []), { text: `${k}: `, bold: true }, { text: v! }]);
   const tw = Math.min(CONTENT_W, Math.max(80, Math.min(handWidth(n.title, 24), CONTENT_W)));
   const status = n.validation.status !== "complete"
@@ -425,7 +473,8 @@ function titleBlock(n: VisualNote, idx: number, collection: boolean, c: Ctx, gen
 }
 
 function related(n: VisualNote, c: Ctx): Content[] {
-  if (!n.related.length) return [];
+  // Concept notes carry their related / deeper reading / practice links as sections already (toVisualNote).
+  if (!n.related.length || n.kind === "concept") return [];
   return [{
     stack: [
       { text: "See also", font: HAND, bold: true, fontSize: 13, color: C.ink, margin: [0, 10, 0, 3] },
@@ -491,18 +540,21 @@ export function keepRules(node: Node & { headlineLevel?: number; id?: string }, 
 }
 
 // ── Document ─────────────────────────────────────────────────────────────
-export function buildDocDefinition(notes: VisualNote[], o: PdfOptions, deps: { renderDiagram?: DiagramRenderer } = {}): { def: TDocumentDefinitions; report: BuildReport } {
+export function buildDocDefinition(notes: VisualNote[], o: PdfOptions, deps: { renderDiagram?: DiagramRenderer; renderSpec?: SpecRenderer } = {}): { def: TDocumentDefinitions; report: BuildReport } {
   if (!notes.length) throw new Error("No notes to export.");
   const collection = notes.length > 1;
   const title = o.title ?? (collection ? "Visual Notes collection" : notes[0].title);
   const generated = o.generatedAt ?? new Date().toISOString().slice(0, 10);
+  // Knowledge Library concept notes only: brand the running header / footer as the library.
+  const brand = notes.every((n) => n.kind === "concept") ? "Knowledge Library" : "Visual Notes";
   const report: BuildReport = { diagrams: 0, scaled: [], split: [], landscape: [], nativeTables: 0 };
-  const c: Ctx = { o, render: deps.renderDiagram ?? defaultRenderDiagram, rough: o.roughness ?? 1, report, marks: [], noteId: "", noteTitle: "", uid: { n: 0 } };
+  const c: Ctx = { o, render: deps.renderDiagram ?? defaultRenderDiagram, renderSpec: deps.renderSpec ?? renderDiagramSpec, rough: o.roughness ?? 1, report, marks: [], noteId: "", noteTitle: "", uid: { n: 0 } };
   const content: Content[] = [];
   if (collection) {
     const tw = Math.min(CONTENT_W, Math.max(120, handWidth(title, 30)));
     content.push(
-      { text: "DATAFORGE · VISUAL NOTES", fontSize: 8.5, bold: true, characterSpacing: 1.5, color: C.muted, margin: [0, 40, 0, 10] },
+      // F guest edit (klib): the cover kicker follows the brand (concept-only books are Knowledge Library packs).
+      { text: `DATAFORGE · ${brand.toUpperCase()}`, fontSize: 8.5, bold: true, characterSpacing: 1.5, color: C.muted, margin: [0, 40, 0, 10] },
       { text: handRuns(title), font: HAND, bold: true, fontSize: 30, lineHeight: 1.05, color: C.ink },
       { svg: underlineSvg(tw, INK.definition.ink, `cover#${title}`, c.rough), width: tw, height: 7, margin: [0, 2, 0, 8] },
       { text: `${o.subtitle ? `${o.subtitle} · ` : ""}${notes.length} notes · generated ${generated}`, fontSize: 11, color: C.muted },
@@ -541,12 +593,12 @@ export function buildDocDefinition(notes: VisualNote[], o: PdfOptions, deps: { r
       const m = current(page);
       const right = collection ? [m.note && truncate(m.note, 34), m.section && truncate(m.section, 30)].filter(Boolean).join(" — ") : truncate(m.section ?? "", 60);
       return {
-        columns: [{ text: `DataForge Visual Notes · ${truncate(title, 46)}`, width: "*" }, { text: right, alignment: "right", width: "*" }],
+        columns: [{ text: `DataForge ${brand} · ${truncate(title, 46)}`, width: "*" }, { text: right, alignment: "right", width: "*" }],
         columnGap: 12, fontSize: 7.5, color: C.faint, margin: [PAGE.MX, 30, PAGE.MX, 0],
       } as Content;
     },
     footer: (page: number, pages: number) => ({
-      columns: [{ text: "dataforge · visual notes", width: "*" }, { text: `Page ${page} of ${pages}`, alignment: "right", width: "auto" }],
+      columns: [{ text: `dataforge · ${brand.toLowerCase()}`, width: "*" }, { text: `Page ${page} of ${pages}`, alignment: "right", width: "auto" }],
       fontSize: 7.5, color: C.faint, margin: [PAGE.MX, 22, PAGE.MX, 0],
     } as Content),
     pageBreakBefore: keepRules as TDocumentDefinitions["pageBreakBefore"],

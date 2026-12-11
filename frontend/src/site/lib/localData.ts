@@ -60,6 +60,9 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "sqlp.handoff": "learner",
   "sqlp.vnotes.recent.v1": "learner",
   "sqlp.vnotes.downloads.v1": "learner",
+  "sqlp.klib.recent.v1": "learner", // lib/klib/recent.ts: recently viewed library entries
+  "sqlp.klib.progress.v1": "learner", // lib/klib/progress.ts: concept notes marked read
+  "sqlp.klib.pack.v1": "learner", // lib/klib/export.ts: study pack selection
   "sqlp.diag.log": "learner", // diagnostics log (error messages can name what the learner did)
   "df.p4.seenSolved": "learner",
   "df.celebrated.": "learner",
@@ -75,6 +78,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "sqlp.visual.reduceMotion": "preference",
   "sqlp.visual.interview.ui": "preference",
   "sqlp.vnotes.prefs.v1": "preference",
+  "sqlp.klib.sheet.v1": "preference", // components/klib/sheet: paper / slate sheet choice
   "sqlp.solve.targetPref": "preference",
   "df.sidebar.collapsed": "preference",
   "df.goal.v1": "preference", // lib/learnerGoal.ts: the goal chosen at onboarding

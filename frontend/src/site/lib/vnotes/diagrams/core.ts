@@ -9,6 +9,7 @@ import { INK, PAPER, TIP, VN_FONTS, type InkTone } from "../ink";
 import type { Tone } from "../types";
 import { Pen, f1 } from "../sketch";
 import { ADV } from "./metrics";
+import { paint, type ColorRole, type InkRole, type PaletteMode } from "./palette";
 
 export type FontKind = "hand" | "text" | "mono";
 export type Target = "web" | "pdf";
@@ -106,11 +107,42 @@ export class Ctx {
   readonly pen: Pen;
   readonly target: Target;
   readonly rough: number;
+  /** "fixed": literal print inks (PDF, exports, resvg). "css": var(--vn-<role>, hex) in style attributes (web). See palette.ts. */
+  readonly palette: PaletteMode;
   private stepNo = -1;
-  constructor(seed: string, target: Target, roughness = 1) {
+  constructor(seed: string, target: Target, roughness = 1, palette?: PaletteMode) {
     this.target = target;
     this.rough = Math.max(0, roughness);
     this.pen = new Pen(seed, { roughness: this.rough });
+    this.palette = palette ?? (target === "pdf" ? "fixed" : "css");
+  }
+  /** A colour role for this target: the fixed hex (pdf / fixed) or `var(--vn-<role>,#hex)` (web). */
+  color(role: ColorRole): string { return paint(role, this.palette); }
+  /** Stroke/text ink of a tone (graphite and highlight write in graphite). */
+  ink(tone?: Tone | "tip"): string {
+    if (!tone || tone === "graphite" || tone === "highlight") return this.color("graphite");
+    return this.color(`ink-${tone as InkRole}`);
+  }
+  /** Fill (wash) of a tone; graphite → the sheet, highlight → the marker yellow. */
+  wash(tone?: Tone | "tip"): string {
+    if (!tone || tone === "graphite") return this.color("sheet");
+    if (tone === "highlight") return this.color("highlight");
+    return this.color(`wash-${tone as InkRole}`);
+  }
+  /**
+   * Paint attributes. Fixed palette: presentation attributes, exactly as before roles existed. CSS palette: colours that
+   * resolve to a role move into one `style` attribute (var() with a hex fallback); "none" and unknown literals stay attributes.
+   */
+  private paintAttrs(props: [string, string | undefined][]): string[] {
+    const attrs: string[] = [], style: string[] = [];
+    for (const [k, v] of props) {
+      if (v === undefined) continue;
+      const out = paint(v, this.palette);
+      if (out.startsWith("var(")) style.push(`${k}:${out}`);
+      else attrs.push(`${k}="${out}"`);
+    }
+    if (style.length) attrs.push(`style="${style.join(";")}"`);
+    return attrs;
   }
   /** Start a new animation step and return its number. */
   step(): number { return ++this.stepNo; }
@@ -132,7 +164,7 @@ export class Ctx {
     const str = o.font === "mono" ? String(s).replace(/ /g, "\u00a0") : this.safe(String(s), o.font);
     const attrs = [
       `x="${f1(x)}"`, `y="${f1(y)}"`, `font-family="${esc(fontFamily(o.font, this.target))}"`, `font-size="${f1(o.size)}"`,
-      o.bold ? `font-weight="bold"` : "", o.italic ? `font-style="italic"` : "", `fill="${o.fill ?? GRAPHITE}"`,
+      o.bold ? `font-weight="bold"` : "", o.italic ? `font-style="italic"` : "", ...this.paintAttrs([["fill", o.fill ?? GRAPHITE]]),
       o.anchor && o.anchor !== "start" ? `text-anchor="${o.anchor}"` : "",
     ].filter(Boolean).join(" ");
     return `<text ${attrs}${this.animAttrs(o.anim === undefined ? "text" : o.anim, o.step)}>${esc(str)}</text>`;
@@ -151,7 +183,7 @@ export class Ctx {
     // A dashed stroke cannot be "drawn" with the dash-offset technique, so it fades in instead.
     const anim = o.anim === undefined ? (stroked && fill === "none" ? (dash ? "fade" : "stroke") : "fade") : o.anim;
     const attrs = [
-      `d="${d}"`, `fill="${fill}"`, stroked ? `stroke="${o.stroke}"` : `stroke="none"`,
+      `d="${d}"`, ...this.paintAttrs([["fill", fill], ["stroke", stroked ? o.stroke : "none"]]),
       stroked ? `stroke-width="${f1(o.width ?? 1.6)}" stroke-linecap="round" stroke-linejoin="round"` : "",
       dash && stroked ? `stroke-dasharray="${dash}"` : "", o.opacity !== undefined ? `opacity="${o.opacity}"` : "",
       anim === "stroke" ? `pathLength="1"` : "",
@@ -159,7 +191,7 @@ export class Ctx {
     return `<path ${attrs}${this.animAttrs(anim, o.step)}/>`;
   }
   rect(x: number, y: number, w: number, h: number, fill: string, o: { anim?: Anim | null; step?: number; rx?: number } = {}): string {
-    return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"${o.rx ? ` rx="${f1(o.rx)}"` : ""} fill="${fill}"${this.animAttrs(o.anim === undefined ? "fade" : o.anim, o.step)}/>`;
+    return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"${o.rx ? ` rx="${f1(o.rx)}"` : ""} ${this.paintAttrs([["fill", fill]]).join(" ")}${this.animAttrs(o.anim === undefined ? "fade" : o.anim, o.step)}/>`;
   }
   group(x: number, y: number, body: string): string {
     return x === 0 && y === 0 ? body : `<g transform="translate(${f1(x)} ${f1(y)})">${body}</g>`;

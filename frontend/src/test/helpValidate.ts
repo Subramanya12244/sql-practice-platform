@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { GlossaryEntry, HelpLink, HelpSection } from "../site/help/types";
 import { LEARN_PATHS } from "../site/lib/learnPaths";
 import { ANALYTICS_MODULES } from "../site/lib/learnTopics";
+import { SUBJECT_IDS } from "../site/lib/klib/subjects";
 
 const root = join(__dirname, "..", "..");
 const src = join(root, "src", "site");
@@ -59,6 +60,16 @@ export function brokenLink(to: string): string | null {
   if (lp) return LEARN_PATHS.some((p) => p.id === lp[1]) ? null : `no learning path "${lp[1]}"`;
   const lt = /^\/learn\/topic\/(.+)$/.exec(path);
   if (lt) return CONTENT.notes.has(lt[1]) || ANALYTICS_MODULES.some((m) => m.phase === lt[1]) ? null : `no topic "${lt[1]}"`;
+  // Knowledge Library (Agent B): subjects, and concept notes that exist and are published (content/klib/<subject>/<id>.ts).
+  const kl = /^\/knowledge-library\/([^/]+)(?:\/([^/]+))?$/.exec(path);
+  if (kl) {
+    if (!(SUBJECT_IDS as readonly string[]).includes(kl[1])) return `no library subject "${kl[1]}"`;
+    if (!kl[2]) return null;
+    const file = join(src, "content", "klib", kl[1], `${kl[2]}.ts`);
+    let text = "";
+    try { text = readFileSync(file, "utf8"); } catch { return `no concept note "${kl[1]}/${kl[2]}"`; }
+    return /status:\s*"published"/.test(text) ? null : `concept note "${kl[1]}/${kl[2]}" is not published`;
+  }
   const dyn = DYNAMIC.find(([prefix]) => path.startsWith(prefix) && path.length > prefix.length);
   if (dyn) return CONTENT[dyn[1]].has(path.slice(dyn[0].length)) ? null : `no ${dyn[1]} item "${path.slice(dyn[0].length)}"`;
   return `no such route (${path})`;

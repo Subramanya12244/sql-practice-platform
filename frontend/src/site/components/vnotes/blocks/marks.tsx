@@ -5,7 +5,7 @@
  */
 import { useMemo } from "react";
 import { Pen } from "../../../lib/vnotes/sketch";
-import { INK, TIP } from "../../../lib/vnotes/ink";
+import { toneInkCss } from "../../../lib/vnotes/diagrams/palette";
 import type { Tone } from "../../../lib/vnotes/types";
 
 const pen = (seed: string) => new Pen(seed);
@@ -63,7 +63,7 @@ export function ToneGlyph({ tone, seed }: { tone: Tone | "tip"; seed: string }) 
     }
   }, [tone, seed]);
   if (!d) return null;
-  const color = tone === "tip" ? TIP.ink : INK[tone].ink;
+  const color = toneInkCss(tone);
   return (
     <svg className="vn-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false" style={{ color }}>
       <path d={d} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />

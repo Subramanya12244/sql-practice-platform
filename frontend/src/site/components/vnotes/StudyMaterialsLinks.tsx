@@ -5,6 +5,7 @@
 import { Link } from "react-router-dom";
 
 export const STUDY_MATERIALS: { to: string; label: string }[] = [
+  { to: "/knowledge-library", label: "Knowledge Library" },
   { to: "/visual-notes", label: "Visual Notes" },
   { to: "/notes", label: "Theory notes" },
   { to: "/shortcuts", label: "Shortcuts & cheat sheets" },

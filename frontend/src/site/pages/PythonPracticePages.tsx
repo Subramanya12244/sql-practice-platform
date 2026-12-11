@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { PyExplainBox } from "../components/visual/PyExplainBox";
 import { WorkspaceLink, workspaceUrl } from "../components/WorkspaceLink";
 import { Link } from "react-router-dom";
+import { RelatedConcepts } from "../components/klib/RelatedConcepts";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, Circle, CircleDot, Lightbulb, Search, X } from "lucide-react";
 import { Icon } from "../components/Icon";
 import { usePage } from "../SiteApp";
@@ -412,6 +413,8 @@ export function PythonExercisePage() {
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {topic && <span>Theory: <Link to={`/notes/${topic.slug}`} className="pq-link">{topic.title}</Link></span>}
             <Link to={`/visual-notes/python/${ex.slug}`} className="pq-link font-medium">Visual notes</Link>
+            {/* agent E (klib): related Knowledge Library concept notes (additive; nothing when none relate). */}
+            <RelatedConcepts links={data.klibRelated?.page} variant="inline" />
           </p>
           {task && (
             <details className="border border-surface-border bg-surface-raised p-4 text-sm">

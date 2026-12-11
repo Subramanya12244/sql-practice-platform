@@ -10,6 +10,8 @@ import { EtlPlayback } from "../components/visual/EtlPlayback";
 import { ChartExplorer } from "../components/visual/ChartExplorer";
 import { TEMPLATES } from "../lib/visual/dailyVisual";
 import { VisualHelp } from "../components/visual/VisualHelp";
+import { RelatedConcepts } from "../components/klib/RelatedConcepts";
+import { usePage } from "../SiteApp";
 import type { HelpId } from "../lib/visual/helpContent";
 import { TreeExplorer } from "../components/visual/TreeExplorer";
 import { GraphExplorer } from "../components/visual/GraphExplorer";
@@ -79,11 +81,14 @@ const PY_PRESETS: Preset[] = [
 ];
 
 function Page({ title, path, description, help, children }: { title: string; path: string; description: string; help: HelpId; children: React.ReactNode }) {
+  const related = usePage().data.klibRelated?.page;
   return (
     <Container wide>
       <Seo title={title} description={description} path={path} jsonLd={[crumb(title, path)]} />
       <PageHeader eyebrow="Visual Learning" title={title} intro={description} />
       <VisualHelp id={help} className="mb-4" />
+      {/* agent E (klib): concept notes behind this tool, from its library entry keys (additive; nothing when none relate). */}
+      <RelatedConcepts links={related} label="Concept notes behind this tool" className="mb-4" />
       {children}
     </Container>
   );

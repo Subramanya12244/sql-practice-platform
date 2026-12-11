@@ -5,7 +5,7 @@ import { loadMapIndex, loadNoteIndex, loadPatternIndex } from "./learning";
 import type { DayLinks } from "./daily";
 
 export interface ResolvedLink {
-  kind: "Note" | "Question" | "Python exercise" | "Project" | "Mind map" | "Pattern";
+  kind: "Note" | "Question" | "Python exercise" | "Project" | "Mind map" | "Pattern" | "Concept note";
   title: string;
   path: string;
 }
@@ -23,5 +23,10 @@ export async function resolveLinks(links: DayLinks): Promise<ResolvedLink[]> {
   for (const s of links.projects ?? []) { const p = projects.find((x) => x.slug === s); if (p) out.push({ kind: "Project", title: p.title, path: `/projects-lab/${p.slug}` }); }
   for (const s of links.mindmaps ?? []) { const m = maps.find((x) => x.slug === s); if (m) out.push({ kind: "Mind map", title: m.title, path: `/mindmaps/${m.slug}` }); }
   for (const s of links.patterns ?? []) { const p = patterns.find((x) => x.slug === s); if (p) out.push({ kind: "Pattern", title: p.title, path: `/patterns/${p.slug}` }); }
+  // agent E (klib): Knowledge Library concept notes that cover the theory notes this day links to (additive, ≤ 4, data-driven).
+  if (links.notes?.length) {
+    const { relatedForDay } = await import("./klib/context");
+    for (const c of await relatedForDay({ notes: links.notes }).catch(() => [])) out.push({ kind: "Concept note", title: c.title, path: c.href });
+  }
   return out;
 }
