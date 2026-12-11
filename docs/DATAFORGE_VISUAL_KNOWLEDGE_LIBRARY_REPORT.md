@@ -262,4 +262,19 @@ Index: **841 entries**.
 - **Version-sensitive outputs:** a few printed outputs depend on pandas 2.3.3 formatting and Python ≥ 3.13 behaviour (pdb stop line). CI uses the same versions.
 
 ## 14. Release
-The owner approved deployment on 2026-12-11 ("once done deploy") after QA. Release steps: the full vitest gate, commit on `feature/knowledge-library`, fast-forward `main`, push (the CI deploy workflow runs every gate and then deploys), then live verification. The results are recorded below once known.
+The owner approved deployment on 2026-12-11 ("once done deploy") after QA.
+
+- **Full vitest before commit:** 366 files, 12,579 passed, 75 skipped, 1 failed. The failure was `siteVisualCoverage`, which rejects uncommitted content. After the commit it passes, together with klibRegistry, localData, nav, and the sync/progress tests from main (8 files, 113 tests).
+- **Rebase:** `origin/main` had moved to `f6693f9` (progress sync fix; no overlapping files). I rebased onto it and re-ran `tsc` and the affected tests.
+- **Commit:** `64550b0`, pushed to `main`.
+- **Deploy run:** 48755302188 passed every CI gate (tsc, lint, vitest, backend, python blocks, content registry, build, prerender, bundle) and the Cloudflare deploy.
+- **Live verification** (Chrome, service workers blocked, no account created):
+  - 20 routes return 200: the hub, all 6 subject pages, 4 concept notes, `/visual-notes`, `/notes`, `/concepts`, `/learn`, `/questions`, a question page, `/practice/python`, `/daily`, `/login`.
+  - An unknown note and an unknown subject return 404.
+  - The Learn nav has the Knowledge Library link, and Sign in is present.
+  - Text typed immediately after navigation is kept on `/knowledge-library` ("decorators", which finds the note) and on `/visual-notes`, so F3-02 is fixed live.
+  - The CTE question links the sql-cte note.
+  - The concept note has 1 h1 and the "Verified output · PGlite" label; its widget loads and steps.
+  - Download PDF produced a valid 93,883-byte PDF.
+  - 0 px horizontal overflow at 390 on the hub and on a note.
+  - **0 console errors** across the run.
