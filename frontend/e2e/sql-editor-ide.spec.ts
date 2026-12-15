@@ -147,5 +147,15 @@ test.describe("IDE layout", () => {
     const navBox = (await nav.boundingBox())!;
     expect(grid.y).toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
     expect(grid.y).toBeLessThan(844 / 2);
+    // F3-04: the underline stays on "Results" once the scroll settles (it used to fall back to "Editor" after about 1 s,
+    // because the results sit inside the editor pane and were too short to reach the middle of the screen).
+    await page.waitForTimeout(1500);
+    await expect(nav.getByRole("link", { name: "Results" })).toHaveAttribute("aria-current", "true");
+    await expect(nav.getByRole("link", { name: "Editor" })).not.toHaveAttribute("aria-current", "true");
+    // Scrolling back up by hand hands the underline back to the section on screen.
+    await nav.getByRole("link", { name: "Problem" }).click();
+    await expect(nav.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "true");
+    await page.waitForTimeout(1500);
+    await expect(nav.getByRole("link", { name: "Problem" })).toHaveAttribute("aria-current", "true");
   });
 });

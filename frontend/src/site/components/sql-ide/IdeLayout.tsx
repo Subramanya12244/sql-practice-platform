@@ -53,30 +53,34 @@ export function IdeLayout({ storageKey, left, right, leftLabel, rightLabel, left
   const targetKey = targets.map((t) => t.id).join(" ");
   const [current, setCurrent] = useState(leftId);
 
-  // Phone switcher: mark the section in view. A later section (results) sits inside a pane, so it wins while it is in view.
+  // Phone switcher: mark the section under a reading line just below the sticky switcher (scrollspy). A later section
+  // (results) sits inside a pane, so it wins while it covers the line. F3-04: this used to be a band across the middle of
+  // the screen, which a short results panel jumped to by the switcher never reached, so the underline fell back to "Editor".
+  const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
+    if (typeof window === "undefined") return;
     const ids = targetKey.split(" ");
-    const seen = new Set<string>();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id);
-      const inView = ids.filter((id) => seen.has(id));
-      if (inView.length) setCurrent(inView[inView.length - 1]);
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    // Sections inside the editor pane mount later (lazy editor): observe them as they appear.
-    // Stops once every target is found, so typing in Monaco never runs it.
-    const watch = () => {
-      let all = true;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const nav = navRef.current;
+      if (!nav || nav.offsetParent === null) return; // laptop layout: the switcher is hidden
+      const line = nav.getBoundingClientRect().bottom + 24;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let pick: string | null = null;
       for (const id of ids) {
-        const el = document.getElementById(id);
-        if (!el) { all = false; continue; }
-        if (!el.dataset.ideObserved) { el.dataset.ideObserved = "1"; io.observe(el); }
+        const r = document.getElementById(id)?.getBoundingClientRect();
+        if (!r || r.height === 0) continue;
+        // At the end of the page a section may be unable to scroll up to the line: one that shows on screen counts.
+        if ((r.top <= line && r.bottom > line) || (atEnd && r.top < window.innerHeight && r.bottom > line)) pick = id;
       }
-      return all;
+      if (pick) setCurrent(pick);
     };
-    const mo = new MutationObserver(() => { if (watch()) mo.disconnect(); });
-    if (!watch()) mo.observe(document.body, { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); ids.forEach((id) => { const el = document.getElementById(id); if (el) delete el.dataset.ideObserved; }); };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    schedule();
+    return () => { window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); cancelAnimationFrame(frame); };
   }, [targetKey]);
 
   const jump = (id: string) => {
@@ -87,7 +91,7 @@ export function IdeLayout({ storageKey, left, right, leftLabel, rightLabel, left
 
   return (
     <div className={`relative ${className}`} data-testid="ide-layout">
-      <nav aria-label="Page sections" className="sticky top-[57px] z-30 -mx-1 mb-2 flex gap-1 border-b border-surface-border bg-surface px-1 py-1 lg:hidden">
+      <nav ref={navRef} aria-label="Page sections" className="sticky top-[57px] z-30 -mx-1 mb-2 flex gap-1 border-b border-surface-border bg-surface px-1 py-1 lg:hidden">
         {targets.map((t) => (
           <a key={t.id} href={`#${t.id}`} aria-current={current === t.id ? "true" : undefined}
             onClick={(e) => { e.preventDefault(); jump(t.id); }}

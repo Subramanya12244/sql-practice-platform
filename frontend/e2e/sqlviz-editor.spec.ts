@@ -113,6 +113,9 @@ test.describe("sqlviz editor", () => {
     await expect(nav.getByRole("link", { name: "Results" })).toHaveAttribute("aria-current", "true");
     await expect(page.locator("#pp-results")).toBeInViewport();
     await expect(page.locator("#pp-results table:has(th:text-is('#')) tbody tr")).toHaveCount(4, { timeout: 90_000 });
+    // F3-04: once the scroll settles the underline stays on "Results" (it used to fall back to "Editor").
+    await page.waitForTimeout(1500);
+    await expect(nav.getByRole("link", { name: "Results" })).toHaveAttribute("aria-current", "true");
     // The switcher stays on screen while scrolled (sticky), and the other sections are still in the page, not hidden.
     await expect(nav).toBeInViewport();
     await nav.getByRole("link", { name: "Problem" }).click();
