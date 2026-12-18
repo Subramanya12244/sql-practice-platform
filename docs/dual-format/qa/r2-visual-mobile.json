@@ -1,0 +1,538 @@
+{
+  "checked": "2026-12-16T14:16:51.226Z",
+  "bad": [],
+  "report": {
+    "light /handwritten/day/d010": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d014": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d017": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d018": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 10,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d019": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d022": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d024": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d025": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-loops": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-modules-packages": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-oop": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-regex": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-virtual-environments": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 3,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/shortcut/interview-revision": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d010": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d014": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d017": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d018": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 10,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d019": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d022": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d024": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d025": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-loops": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-modules-packages": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-oop": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-regex": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-virtual-environments": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 3,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/shortcut/interview-revision": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

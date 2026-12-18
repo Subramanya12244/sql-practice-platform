@@ -44,6 +44,7 @@ describe("lib/localData registry", () => {
     expect(kindOf("sqlp.public.progress.bak.1733000000000")).toBe("learner");
     expect(kindOf("sqlp.py.history.two-sum")).toBe("learner");
     expect(kindOf("sqlp.assess.practice.active")).toBe("learner");
+    expect(kindOf("sqlp.dual.selection.v1")).toBe("learner"); // G: dual-format export selection
     expect(kindOf("someone.else")).toBeNull();
   });
 

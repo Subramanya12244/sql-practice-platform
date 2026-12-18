@@ -1,0 +1,30 @@
+/*
+ * Handwritten sheet additions (Agent B, dual-format library). Appended to the concept sheet CSS (SHEET_CSS) as an ?inline
+ * string in a <style> element (SSR-safe, outside the entry stylesheet). Semantic inks via --vn-* variables (light paper,
+ * dark slate sheet and print all follow palette.ts).
+ */
+.hw-source { margin: 1rem 0 0; max-width: 64ch; font-size: 0.95rem; line-height: 1.5; color: var(--vn-muted); }
+.hw-source a, .hw-printed-link a { color: var(--vn-ink-definition, #1d5fa6); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hw-source-k { font-family: var(--vn-hand); font-size: 1.02rem; }
+.hw-printed-link { margin: 0.5rem 0 0; font-size: 1.02rem; }
+
+/* Rows: a block plus its margin notes (gutter on wide sheets, inline and indented below). */
+.hw-body { display: grid; gap: 1rem; min-width: 0; }
+.hw-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; min-width: 0; }
+.hw-main, .hw-gutter { min-width: 0; }
+.hw-gutter { padding-left: 1rem; border-left: 2px dashed var(--vn-faint, #c9c2b0); }
+@container vnpaper (min-width: 900px) {
+  .hw-row-m { grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.25rem; align-items: start; }
+  .hw-row-m .hw-gutter { border-left: 0; padding-left: 0; }
+  .hw-body[data-layout="two-col"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+.hw-example { margin-top: 0.25rem; }
+
+/* Page chrome around the sheet (site tokens, not paper inks). */
+.hw-banner { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 1rem; padding: 0.75rem 1rem; border: 2px dashed rgb(var(--color-warning, 180 83 9)); border-radius: 10px; color: rgb(var(--color-ink, 15 23 42)); background: rgb(var(--color-warning, 180 83 9) / 0.08); font-weight: 600; }
+.hw-banner-k { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
+.hw-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 1rem; }
+.hw-topbar h2 { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--color-ink-muted, 71 85 105)); }
+.hw-dl-status { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--vn-muted); max-width: 32ch; }
+.hw-dl-status[data-tone="error"] { color: var(--vn-ink-warning, #b45309); }
+@media print { .hw-banner, .hw-topbar, .kl-toc-nav, .kl-tools { display: none !important; } }

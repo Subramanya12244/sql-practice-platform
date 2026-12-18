@@ -453,7 +453,16 @@
     "python-lambda-and-comprehensions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/18"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d018",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d020",
@@ -486,7 +495,16 @@
     "python-file-handling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/20"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d020",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d023",
@@ -518,7 +536,16 @@
    "progressKey": "day:d023",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/23"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d023",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d027",
@@ -553,7 +580,16 @@
     "python-context-managers"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/27"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d027",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d021",
@@ -586,7 +622,16 @@
     "python-exception-handling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/21"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d021",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d019",
@@ -620,7 +665,16 @@
     "python-file-handling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/19"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d019",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d026",
@@ -654,7 +708,16 @@
     "python-iterators-and-generators"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/26"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d026",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d017",
@@ -688,7 +751,16 @@
     "python-lambda-and-comprehensions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/17"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d017",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d022",
@@ -724,7 +796,16 @@
     "python-package-management"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/22"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d022",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d024",
@@ -758,7 +839,16 @@
     "python-object-oriented-programming"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/24"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d024",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d025",
@@ -792,7 +882,16 @@
     "python-classes-and-inheritance"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/25"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d025",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d028",
@@ -823,7 +922,16 @@
    "progressKey": "day:d028",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/28"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d028",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d016",
@@ -857,7 +965,16 @@
     "python-scope"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/16"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d016",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a170",
@@ -876,7 +993,9 @@
     "daily lesson",
     "analyst-interview"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:a169"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -948,7 +1067,16 @@
    "progressKey": "day:d006",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/6"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d006",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d007",
@@ -981,7 +1109,16 @@
     "python-conditions-and-loops"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/7"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d007",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d010",
@@ -1016,7 +1153,16 @@
     "python-lists-tuples-sets-and-dictionaries"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/10"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d010",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d011",
@@ -1050,7 +1196,16 @@
     "python-conditions-and-loops"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/11"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d011",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d014",
@@ -1084,7 +1239,16 @@
     "python-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/14"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d014",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d001",
@@ -1115,7 +1279,16 @@
     "python-fundamentals"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/1"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d001",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d008",
@@ -1149,7 +1322,16 @@
     "python-lists-tuples-sets-and-dictionaries"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/8"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d008",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d013",
@@ -1182,7 +1364,16 @@
     "python-conditions-and-loops"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/13"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d013",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d003",
@@ -1216,7 +1407,16 @@
     "python-operators"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/3"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d003",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d005",
@@ -1249,7 +1449,16 @@
     "python-strings"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/5"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d005",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d004",
@@ -1283,7 +1492,16 @@
     "python-strings"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/4"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d004",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d009",
@@ -1317,7 +1535,16 @@
     "python-lists-tuples-sets-and-dictionaries"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/9"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d009",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d002",
@@ -1350,7 +1577,16 @@
     "python-variables-and-data-types"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/2"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d002",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d012",
@@ -1383,7 +1619,16 @@
     "python-conditions-and-loops"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/12"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d012",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d062",
@@ -1487,7 +1732,16 @@
    "topics": [
     "python-conditions-and-loops"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-conditionals"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-conditionals",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-csv-json",
@@ -1525,7 +1779,16 @@
     "python-file-handling",
     "api-json"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-csv-json"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-csv-json",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-file-handling",
@@ -1561,7 +1824,16 @@
    "topics": [
     "python-file-handling"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-file-handling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-file-handling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-functions",
@@ -1597,7 +1869,16 @@
    "topics": [
     "python-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-lambdas",
@@ -1632,7 +1913,16 @@
    "topics": [
     "python-lambda-and-comprehensions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-lambdas"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-lambdas",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-comprehensions",
@@ -1669,7 +1959,16 @@
    "topics": [
     "python-lambda-and-comprehensions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-comprehensions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-comprehensions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-collections",
@@ -1705,7 +2004,16 @@
    "topics": [
     "python-lists-tuples-sets-and-dictionaries"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-collections"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-collections",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-loops",
@@ -1741,7 +2049,16 @@
    "topics": [
     "python-conditions-and-loops"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-loops"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-loops",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-fundamentals",
@@ -1775,7 +2092,16 @@
    "topics": [
     "python-fundamentals"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-fundamentals"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-fundamentals",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-variables-data-types",
@@ -1810,7 +2136,16 @@
    "topics": [
     "python-variables-and-data-types"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-variables-data-types"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-variables-data-types",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-virtual-environments",
@@ -1845,7 +2180,16 @@
     "python-virtual-environments",
     "python-package-management"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-virtual-environments"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-virtual-environments",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-exceptions",
@@ -1882,7 +2226,16 @@
    "topics": [
     "python-exception-handling"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-exceptions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-exceptions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-logging",
@@ -1916,7 +2269,16 @@
    },
    "progressKey": "note:python-logging",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-logging"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-logging",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-modules-packages",
@@ -1953,7 +2315,16 @@
     "python-modules-and-packages",
     "python-package-management"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-modules-packages"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-modules-packages",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-oop",
@@ -1990,7 +2361,16 @@
     "python-object-oriented-programming",
     "python-classes-and-inheritance"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-oop"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-oop",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-regex",
@@ -2024,7 +2404,16 @@
    },
    "progressKey": "note:python-regex",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-regex"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-regex",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-etl-pipelines",
@@ -2063,7 +2452,16 @@
    "topics": [
     "de-data-pipelines"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-etl-pipelines"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-etl-pipelines",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "tool:python",
@@ -5682,7 +6080,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/python-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/python-track",
+     "status": "published"
+    }
+   }
   }
  ],
  "topics": [

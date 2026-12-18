@@ -474,7 +474,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-architecture"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-architecture",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-connections",
@@ -509,7 +518,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-connections"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-connections",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-dags",
@@ -545,7 +563,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-dags"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-dags",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-operators",
@@ -581,7 +608,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-operators"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-operators",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-tasks",
@@ -618,7 +654,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-tasks"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-tasks",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-variables",
@@ -653,7 +698,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-variables"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-variables",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-dependencies",
@@ -689,7 +743,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-dependencies"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-dependencies",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-monitoring",
@@ -725,7 +788,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-monitoring"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-monitoring",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-retries",
@@ -761,7 +833,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-retries"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-retries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-scheduling",
@@ -797,7 +878,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-scheduling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-scheduling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-sensors",
@@ -832,7 +922,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-sensors"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-sensors",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-failure-handling",
@@ -868,7 +967,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-failure-handling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-failure-handling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-xcom",
@@ -904,7 +1012,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-xcom"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-xcom",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:airflow-backfilling",
@@ -941,7 +1058,16 @@
    "topics": [
     "de-airflow"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/airflow-backfilling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/airflow-backfilling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-actions",
@@ -1512,7 +1638,16 @@
    },
    "progressKey": "note:cloud-aws-overview",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-aws-overview"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-aws-overview",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-gcp-overview",
@@ -1582,7 +1717,16 @@
    },
    "progressKey": "note:cloud-azure-overview",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-azure-overview"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-azure-overview",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-object-storage",
@@ -1722,7 +1866,16 @@
    },
    "progressKey": "note:cloud-compute",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-compute"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-compute",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-cost-management",
@@ -1758,7 +1911,16 @@
    },
    "progressKey": "note:cloud-cost-management",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-cost-management"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-cost-management",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-data-lakes",
@@ -1796,7 +1958,16 @@
     "de-data-lakes",
     "de-lakehouse-architecture"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-data-lakes"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-data-lakes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-orchestration",
@@ -1953,7 +2124,9 @@
     "daily lesson",
     "airflow"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -2107,7 +2280,9 @@
     "daily lesson",
     "data-quality"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -2581,7 +2756,8 @@
     "warehousing"
    ],
    "prerequisites": [
-    "day:d060"
+    "day:d060",
+    "day:d090"
    ],
    "estMinutes": 130,
    "source": {
@@ -2835,7 +3011,9 @@
     "daily lesson",
     "etl"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -3093,7 +3271,16 @@
    "progressKey": "day:e092",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/92"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e092",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e096",
@@ -3122,7 +3309,16 @@
    "progressKey": "day:e096",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/96"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e096",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e094",
@@ -3153,7 +3349,16 @@
    "progressKey": "day:e094",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/94"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e094",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e099",
@@ -3184,7 +3389,16 @@
    "progressKey": "day:e099",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/99"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e099",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e097",
@@ -3215,7 +3429,16 @@
    "progressKey": "day:e097",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/97"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e097",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e098",
@@ -3245,7 +3468,16 @@
    "progressKey": "day:e098",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/98"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e098",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e091",
@@ -3264,7 +3496,9 @@
     "daily lesson",
     "ingestion-csv-excel"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -3276,7 +3510,16 @@
     "dev-database-connections"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/91"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e091",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e093",
@@ -3306,7 +3549,16 @@
    "progressKey": "day:e093",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/93"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e093",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e164",
@@ -3417,7 +3669,9 @@
     "daily lesson",
     "spark"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -3516,7 +3770,16 @@
    "progressKey": "day:e116",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/116"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e116",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e114",
@@ -3535,7 +3798,9 @@
     "daily lesson",
     "sql-python-eng"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -3545,7 +3810,16 @@
    "progressKey": "day:e114",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/114"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e114",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e115",
@@ -3575,7 +3849,16 @@
    "progressKey": "day:e115",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/115"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e115",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e117",
@@ -3604,7 +3887,16 @@
    "progressKey": "day:e117",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/117"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e117",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a159",
@@ -3774,7 +4066,9 @@
     "daily lesson",
     "analyst-data-prep"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -5981,7 +6275,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/airflow-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/airflow-track",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:spark-track",
@@ -6018,7 +6321,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/spark-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/spark-track",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:cloud-track",
@@ -6054,7 +6366,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/cloud-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/cloud-track",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:warehousing-track",
@@ -6090,7 +6411,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/warehousing-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/warehousing-track",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:dbt-track",
@@ -6128,7 +6458,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/dbt-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/dbt-track",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:etl-track",
@@ -6164,7 +6503,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/etl-track"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/etl-track",
+     "status": "published"
+    }
+   }
   }
  ],
  "topics": [

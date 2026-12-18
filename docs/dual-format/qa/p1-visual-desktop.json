@@ -1,0 +1,120 @@
+{
+  "checked": "2026-12-17T03:09:38.326Z",
+  "bad": [],
+  "report": {
+    "light /handwritten/day/d017": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d022": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-connections": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d017": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 17,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d022": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-connections": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

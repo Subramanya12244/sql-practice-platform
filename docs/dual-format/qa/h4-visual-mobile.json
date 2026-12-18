@@ -1,0 +1,956 @@
+{
+  "checked": "2026-12-16T10:06:26.636Z",
+  "bad": [],
+  "report": {
+    "light /handwritten/note/airflow-architecture": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-backfilling": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-connections": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-dags": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-dependencies": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-failure-handling": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-monitoring": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-operators": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-retries": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-scheduling": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-sensors": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-tasks": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-variables": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 2,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/airflow-xcom": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/inner-join": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/intersect-except": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/lag-and-lead": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/leetcode-sql-patterns": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/left-join": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/nth-highest-value": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/null-handling-coalesce": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/pivot-rows-to-columns": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/rank-vs-dense-rank-vs-row-number": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 3,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/right-join": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/guide/running-total": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-architecture": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-backfilling": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-connections": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-dags": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-dependencies": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-failure-handling": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-monitoring": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-operators": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-retries": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-scheduling": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-sensors": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-tasks": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-variables": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 2,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/airflow-xcom": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/inner-join": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/intersect-except": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/lag-and-lead": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/leetcode-sql-patterns": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/left-join": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/nth-highest-value": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/null-handling-coalesce": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/pivot-rows-to-columns": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/rank-vs-dense-rank-vs-row-number": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 3,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/right-join": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/guide/running-total": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 9,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

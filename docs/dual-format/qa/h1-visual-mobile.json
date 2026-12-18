@@ -1,0 +1,769 @@
+{
+  "checked": "2026-12-15T09:08:17.670Z",
+  "bad": [
+    "light /handwritten/note/python-collections: clipped text 1",
+    "light /handwritten/note/python-comprehensions: contrast 2",
+    "light /handwritten/note/python-conditionals: contrast 1",
+    "light /handwritten/note/python-csv-json: contrast 3",
+    "light /handwritten/note/python-etl-pipelines: contrast 1",
+    "light /handwritten/day/d002: contrast 1",
+    "light /handwritten/day/d004: contrast 2",
+    "dark /handwritten/note/python-collections: clipped text 1"
+  ],
+  "report": {
+    "light /handwritten/note/python-api-integration": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": [
+          "Watermark loop: state → client → API → flatten → s :: \"pipeline\" x \"upsert rows\""
+        ]
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-collections": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [
+          "Array items (list = dynamic array) shape (4,), dtype slots 0..3. :: \"items (list = dynamic array)\""
+        ],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-comprehensions": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [
+        ".vn-line[data-annotated=\"\"]:nth-child(4) > .vn-annos > .vn-anno[data-vn-anim=\"pop\"] > span > .vn-ic:nth-child(1): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 9.4pt (12.48px), font weight: normal). Expected contrast ratio of 4.5:1",
+        ".vn-anno[data-vn-anim=\"pop\"] > span > .vn-ic:nth-child(3): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 9.4pt (12.48px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ],
+      "errors": []
+    },
+    "light /handwritten/note/python-conditionals": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [
+        ".vn-line[data-annotated=\"\"]:nth-child(11) > .vn-annos > .vn-anno[data-vn-anim=\"pop\"] > span > .vn-ic: Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 9.4pt (12.48px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ],
+      "errors": []
+    },
+    "light /handwritten/note/python-csv-json": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 13,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [
+        ".vn-margin[data-vn-block=\"margin\"][aria-label=\"Margin note\"] > span > .vn-ic:nth-child(1): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.1pt (13.44px), font weight: normal). Expected contrast ratio of 4.5:1",
+        ".vn-margin[data-vn-block=\"margin\"][aria-label=\"Margin note\"] > span > .vn-ic:nth-child(2): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.1pt (13.44px), font weight: normal). Expected contrast ratio of 4.5:1",
+        ".vn-margin[data-vn-block=\"margin\"][aria-label=\"Margin note\"] > span > .vn-ic:nth-child(3): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.1pt (13.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ],
+      "errors": []
+    },
+    "light /handwritten/note/python-database-connectivity": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-etl-pipelines": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [
+        ".kl-out-note > .vn-ic: Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.3pt (13.76px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ],
+      "errors": []
+    },
+    "light /handwritten/note/python-exceptions": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-file-handling": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-functions": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": [
+          "@retry(times=3) replaces flaky with wrapper :: \"ConnectionError: try\" x \"3rd call\""
+        ]
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/python-fundamentals": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d001": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 19,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d002": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": [
+          "Names are sticky labels attached to values :: \"same value, two labels\" x \"later: price\""
+        ]
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [
+        "#hw-data-types > .hw-body[data-layout=\"single\"] > .hw-row-m.hw-row > .hw-gutter > .vn-margin[data-vn-block=\"margin\"][aria-label=\"Margin note\"] > span > .vn-ic: Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.1pt (13.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ],
+      "errors": []
+    },
+    "light /handwritten/day/d003": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d004": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 20,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [
+        ".hw-body[data-layout=\"wide\"] > .hw-row-m.hw-row > .hw-gutter > .vn-margin[data-vn-block=\"margin\"][aria-label=\"Margin note\"] > span > .vn-ic:nth-child(1): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.1pt (13.44px), font weight: normal). Expected contrast ratio of 4.5:1",
+        ".hw-body[data-layout=\"wide\"] > .hw-row-m.hw-row > .hw-gutter > .vn-margin[data-vn-block=\"margin\"][aria-label=\"Margin note\"] > span > .vn-ic:nth-child(2): Element has insufficient color contrast of 4.41 (foreground color: #b4500e, background color: #f0eee7, font size: 10.1pt (13.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ],
+      "errors": []
+    },
+    "light /handwritten/day/d005": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 19,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d006": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 11,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d007": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d008": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-api-integration": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 12,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": [
+          "Watermark loop: state → client → API → flatten → s :: \"pipeline\" x \"upsert rows\""
+        ]
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-collections": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [
+          "Array items (list = dynamic array) shape (4,), dtype slots 0..3. :: \"items (list = dynamic array)\""
+        ],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-comprehensions": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-conditionals": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-csv-json": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 13,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-database-connectivity": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-etl-pipelines": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-exceptions": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-file-handling": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-functions": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": [
+          "@retry(times=3) replaces flaky with wrapper :: \"ConnectionError: try\" x \"3rd call\""
+        ]
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/python-fundamentals": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 11,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d001": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 19,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d002": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": [
+          "Names are sticky labels attached to values :: \"same value, two labels\" x \"later: price\""
+        ]
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d003": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d004": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 20,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d005": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 19,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d006": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 16,
+      "svg": {
+        "svgs": 11,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d007": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d008": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

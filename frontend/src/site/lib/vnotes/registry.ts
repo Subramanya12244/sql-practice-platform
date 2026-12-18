@@ -6,7 +6,8 @@ import type { NoteKind, NoteMeta, NoteProvider, VisualNote } from "./types";
 import { parseNoteId } from "./types";
 
 // Concept notes (kind "concept") belong to the Knowledge Library: never listed here (contract: not in /visual-notes).
-type ListedKind = Exclude<NoteKind, "concept">;
+// Handwritten notes (kind "handwritten", dual-format library) live at /handwritten/<type>/<ref>: never listed here either.
+type ListedKind = Exclude<NoteKind, "concept" | "handwritten">;
 const PROVIDERS: Record<ListedKind, () => Promise<NoteProvider>> = {
   dataset: () => import("./providers/datasets").then((m) => m.datasetProvider),
   subject: () => import("./providers/subjects").then((m) => m.subjectProvider),

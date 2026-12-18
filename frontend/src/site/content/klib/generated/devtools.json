@@ -459,7 +459,16 @@
     "dev-git-and-github"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/30"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d030",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d029",
@@ -494,7 +503,16 @@
     "dev-shell-commands"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/29"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d029",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e156",
@@ -578,7 +596,8 @@
     "linux-tools"
    ],
    "prerequisites": [
-    "day:d030"
+    "day:d030",
+    "day:d090"
    ],
    "estMinutes": 130,
    "source": {
@@ -662,7 +681,16 @@
    "topics": [
     "dev-database-connections"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-database-connectivity"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-database-connectivity",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "tool:git",

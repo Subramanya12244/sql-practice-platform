@@ -101,7 +101,8 @@ html.dark .vn-paper { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44
 .vn-ic {
   font-family: var(--vn-mono);
   font-size: 0.86em;
-  background: #f0eee7;
+  /* #f7f5f0 keeps every tone ink >= 4.5:1 when a chip inherits it (warning #b4500e was 4.41:1 on the old #f0eee7). */
+  background: #f7f5f0;
   border: 1px solid #e2dfd5;
   border-radius: 4px 3px 5px 3px;
   padding: 0.05em 0.32em;

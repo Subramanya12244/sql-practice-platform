@@ -188,6 +188,17 @@ function code(b: CodeBlock, c: Ctx, width: number): Content[] {
     font: HAND, fontSize: 10.5, color: toneInk(a.tone ?? "definition"), margin: [6, 1, 0, 1],
   } as Content));
   const mark = (s: string) => ({ text: s, fontSize: 7, italics: true, color: C.faint, margin: [0, 1, 0, 1] });
+  // The caption and up to 6 notes ride in the last chunk's unbreakable stack. When that stack (plus the section heading
+  // attach() may add) is taller than a page, pdfmake drops it without an error, so move them below the block instead.
+  const perLine = Math.max(40, Math.floor(width / 5.2));
+  const tailH = (b.caption ? 12 * Math.ceil(b.caption.length / perLine) + 3 : 0)
+    + (notes.length <= 6 ? (b.annotations ?? []).reduce((h, a) => h + 13.5 * Math.ceil((a.note.length + 12) / perLine), 3) : 0);
+  const [la, lz] = chunks[chunks.length - 1];
+  const tailOut = tailH > 0 && (lz - la) * LINE_H + tailH + HEADING_ROOM > BODY_H.portrait * 0.8;
+  const tail: Content[] = [
+    ...(b.caption ? [{ text: inline(b.caption, { siteUrl: c.o.siteUrl }), fontSize: 8, italics: true, color: C.muted, margin: [0, 3, 0, 0] } as Content] : []),
+    ...(notes.length <= 6 ? [{ stack: notes, margin: [0, 3, 0, 0] } as Content] : []),
+  ];
   return chunks.map(([a, z], k) => {
     const rows = lines.slice(a, z).map((l) => {
       const runs = l.runs.length ? l.runs.map((r) => ({ text: r.text, color: CODE_COLORS[r.kind], bold: r.kind === "kw" })) : [{ text: " " }];
@@ -212,12 +223,12 @@ function code(b: CodeBlock, c: Ctx, width: number): Content[] {
           font: MONO, fontSize: CODE_SIZE,
         },
         ...(!last ? [mark("continues on the next page")] : []),
-        ...(last && b.caption ? [{ text: inline(b.caption, { siteUrl: c.o.siteUrl }), fontSize: 8, italics: true, color: C.muted, margin: [0, 3, 0, 0] }] : []),
-        ...(last && notes.length <= 6 ? [{ stack: notes, margin: [0, 3, 0, 0] }] : []),
+        ...(last && !tailOut ? tail : []),
       ],
-      unbreakable: true, margin: [0, 2, 0, 9],
+      unbreakable: true, margin: [0, 2, 0, tailOut && last ? 0 : 9],
     } as Content;
-  }).concat(notes.length > 6 ? [{ stack: notes, margin: [0, 0, 0, 8] } as Content] : []);
+  }).concat(tailOut ? [{ stack: tail, margin: [0, 0, 0, 9] } as Content] : [])
+    .concat(notes.length > 6 ? [{ stack: notes, margin: [0, 0, 0, 8] } as Content] : []);
 }
 
 function nativeTable(b: TableBlock, c: Ctx): Content[] {
@@ -322,7 +333,7 @@ function comparison(b: ComparisonBlock, c: Ctx): Content[] {
       table: {
         headerRows: 1, dontBreakRows: true, widths: [Math.round(CONTENT_W * 0.22), ...b.columns.map(() => "*")],
         body: [
-          [{ text: "", fillColor: INK.graphite.wash }, ...b.columns.map((col) => ({ text: col.title, bold: true, color: toneInk(col.tone), fillColor: INK.graphite.wash }))],
+          [{ text: b.rowHeader ?? "", bold: true, fillColor: INK.graphite.wash }, ...b.columns.map((col) => ({ text: col.title, bold: true, color: toneInk(col.tone), fillColor: INK.graphite.wash }))],
           ...b.rows.map((r) => [
             { text: [...(r.verdict ? [{ text: V[r.verdict].g, color: V[r.verdict].color, bold: true }] : []), { text: r.label, bold: true }] },
             ...b.columns.map((_, i) => ({ text: inline(r.cells[i] ?? "", { siteUrl: site }) })),
@@ -440,7 +451,7 @@ function attach(head: { node: Content; height: number }, blocks: Content[], c: C
   return [{ ...(head.node as object), stack: [spacer, ...h.stack] } as Content, ...blocks];
 }
 
-const KIND_LABEL: Record<VisualNote["kind"], string> = { dataset: "DATASET NOTE", sql: "SQL PROBLEM NOTE", python: "PROBLEM NOTE", subject: "SUBJECT NOTE", concept: "CONCEPT NOTE · KNOWLEDGE LIBRARY" };
+const KIND_LABEL: Record<VisualNote["kind"], string> = { dataset: "DATASET NOTE", sql: "SQL PROBLEM NOTE", python: "PROBLEM NOTE", subject: "SUBJECT NOTE", concept: "CONCEPT NOTE · KNOWLEDGE LIBRARY", handwritten: "HANDWRITTEN NOTES · KNOWLEDGE LIBRARY" };
 const SUBJECT: Record<VisualNote["subject"], string> = { sql: "SQL", python: "Python", pandas: "Pandas", numpy: "NumPy", "data-engineering": "Data engineering" };
 
 function titleBlock(n: VisualNote, idx: number, collection: boolean, c: Ctx, generated: string): Content {
@@ -524,6 +535,37 @@ function hoist(nodes: Content[]): Content[] {
 }
 
 /**
+ * pdfmake opens a new page for a bottom margin that no longer fits. A node whose last line landed at the foot of a page
+ * therefore left a blank page when nothing followed it (QA H1: python-file-handling p10, the last bullet list's 6 pt margin)
+ * or when the next node starts with a page break anyway (day d021 p3, e105 p5: a full-page figure or a section moved to a
+ * new page). Those nodes, and the last node of each stack they end with, keep no bottom margin: the margin only spaces
+ * content on the same page. Copies, so shared nodes are never changed. Runs after hoist() and fixOrientation().
+ */
+function trimBeforeBreaks(nodes: Content[]): Content[] {
+  const R = (x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : undefined);
+  /** True when the node's first leaf (or the node itself) breaks to a new page before it. */
+  const breaksBefore = (node: unknown, depth = 0): boolean => {
+    const o = R(node);
+    if (!o || depth > 8) return false;
+    if (o.pageBreak === "before") return true;
+    const s = o.stack;
+    return Array.isArray(s) && s.length > 0 && breaksBefore(s[0], depth + 1);
+  };
+  const trim = (node: unknown, depth: number): unknown => {
+    if (!node || typeof node !== "object" || Array.isArray(node) || depth > 8) return node;
+    const o = { ...(node as Record<string, unknown>) };
+    const m = o.margin;
+    if (Array.isArray(m) && m.length === 4) o.margin = [m[0], m[1], m[2], 0];
+    else if (Array.isArray(m) && m.length === 2) o.margin = [m[0], m[1], m[0], 0];
+    else if (typeof m === "number") o.margin = [m, m, m, 0];
+    const s = o.stack;
+    if (Array.isArray(s) && s.length) o.stack = [...s.slice(0, -1), trim(s[s.length - 1], depth + 1)];
+    return o;
+  };
+  return nodes.map((n, i) => (i === nodes.length - 1 || breaksBefore(nodes[i + 1]) ? (trim(n, 0) as Content) : n));
+}
+
+/**
  * Pagination rule: a heading (headlineLevel 1, id "vnh:<n>:<height>") with nothing below it on its page moves
  * to the next page.
  */
@@ -602,7 +644,7 @@ export function buildDocDefinition(notes: VisualNote[], o: PdfOptions, deps: { r
       fontSize: 7.5, color: C.faint, margin: [PAGE.MX, 22, PAGE.MX, 0],
     } as Content),
     pageBreakBefore: keepRules as TDocumentDefinitions["pageBreakBefore"],
-    content: fixOrientation(hoist(content)),
+    content: trimBeforeBreaks(fixOrientation(hoist(content))),
   };
   return { def, report };
 }

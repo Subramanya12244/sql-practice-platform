@@ -1,0 +1,401 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/d017.md (Daily day 17). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:d017",
+  sourceHash: "59fb35ca2b78",
+  title: "Day 17: lambda, map(), filter() and sorted(key=...)",
+  summary: "Functions are values that can be passed to other functions: a lambda is a one-expression unnamed function, map() and filter() lazily transform and select items, and sorted(), max() and min() take a key function that decides what to compare while still returning the original items.",
+  author: "F2",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP1", notes: ["lead: fixed per HP1: sorted now has a success edge to 'sorted list' (key=len: len(item)); error edge labelled 'key is an int'; early sub 'len runs now: an int'", "worked-trace / diagram \"key=len hands over the function; key=len(...) calls it too early\", edge `early -> err` (\"call now\") and node `early` sub \"an int, called too early\" | wrong: `len(words)` itself runs fine and gives an int; the error comes when sorted calls that int, but the edge skips sorted | right: `early -> sorted` (\"passes an int\"), then `sorted -> err` (\"calls key(item)\"); sub e.g. \"len runs now: an int\". CPython: `sorted([\"a\",\"bb\"], key=len([\"a\",\"bb\"]))` gives TypeError: 'int' object is not callable.", "Source issue for the lead (not the note): the lesson says `lambda x: print(x); x` is a SyntaxError; at module level CPython 3.14 gives NameError: name 'x' is not defined (SyntaxError only inside a call).", "Checked: annotation lines; gross 120.0, 300.0, 48.0, 216.0 and tuple-key sort run in CPython.", "Visual: preview build (VITE_DF_DUAL_PREVIEW=1) scanned at 390 px and 1280 px, light and dark, reduced motion: 200, no console errors, no overflow, switcher present, no clipped or overlapping SVG text, axe contrast clean; every diagram screenshotted (docs/dual-format/qa/screens/H5r); PDF renders, every heading present, no out-of-page text or overlaps.", "X2: fixed worked-trace diagram: key=len(words) now goes early -> sorted -> error (sorted tries to call the int).", "HP1 re-check: [minor] worked-trace / diagram \"key=len hands over the function; key=len(...) calls it too early\" | wrong: X2's fix routes both key=len and key=len(words) into the one 'sorted calls key(item)' node, whose only outgoing edge goes to the 'int' object is not callable error, so key=len also appears to fail (PDF p7, 390 px); the early node sub 'an int, called too early' says the int is called too early, but len is | right: give sorted a success edge for key=len (e.g. sorted -> 'sorted list' labelled 'key=len: calls len(item)') and label sorted -> err 'key is an int: calling it fails'; early sub 'len runs now: an int'. Visual (HP1): scan and PDF clean (qa/p1-visual-*.json, qa/p1-pdf.json).", "HP1 re-check of the lead's fix: sorted now has a success edge 'key=len: len(item)' to 'sorted list' (shortest word first: fig, pear, banana, as the verified output) and an error edge 'key is an int'; early sub 'len runs now: an int'. Reads correctly at 390 px and PDF p7. Visual (HP1): rebuilt dist-site-p1, e2e/dual-qa-p1.spec.ts (P1_ONLY) at 390 and 1280 px, light and dark: 0 findings (qa/p1-visual-*.json); PDF src/test/dualQaPdfP1.test.ts clean (qa/p1-pdf.json); screenshots qa/screens/P1/."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Write a `lambda` expression and explain how it relates to a `def` function.",
+          "Apply a function to every item with `map()`, keep items that pass a test with `filter()`, convert with `list()`.",
+          "Sort any list by any rule with `sorted(items, key=...)`: dictionaries by a field, ties broken.",
+          "Pass functions as arguments to other functions.",
+          "Decide when a named function or a loop is clearer than a lambda.",
+        ] },
+      ],
+    },
+    {
+      id: "functions-are-values",
+      heading: "Functions are values",
+      kicker: "2",
+      covers: ["Understand", "Functions are values"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Refer: `len`", tone: "definition", blocks: [{ type: "prose", md: "The function **itself**: store it, put it in a list, **pass it** as an argument." }] },
+          right: { title: "Call: `len(\"ab\")`", tone: "result", blocks: [{ type: "prose", md: "Runs it now: the **result** 2." }] },
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Functional style: hand a general tool a small function; the tool does the looping",
+            desc: "Instead of writing a specific loop, you pass a function such as len or a lambda to a general tool like map, filter or sorted. The tool goes through the items and calls your function on each one.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "f", label: "small function", sub: "len, str.upper, a lambda", tone: "definition", shape: "pill" },
+              { id: "tool", label: "general tool", sub: "map · filter · sorted · max", shape: "service" },
+              { id: "items", label: "items", shape: "db" },
+              { id: "res", label: "result", tone: "result" },
+            ],
+            edges: [
+              { from: "f", to: "tool", label: "passed, not called" },
+              { from: "items", to: "tool" },
+              { from: "tool", to: "res", label: "calls f once per item" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "lambda",
+      heading: "lambda: a small unnamed function",
+      kicker: "3",
+      covers: ["lambda: a small unnamed function"],
+      blocks: [
+        { type: "code", lang: "text", code: "lambda parameters: expression", caption: "Syntax from the lesson." },
+        {
+          type: "compare",
+          left: { title: "`def` twin", tone: "definition", blocks: [{ type: "code", lang: "text", code: "def double(x):\n    return x * 2" }] },
+          right: { title: "lambda", tone: "result", blocks: [{ type: "code", lang: "python", code: "lambda x: x * 2" }, { type: "prose", md: "No name, no `return` keyword: the expression's value is returned automatically." }] },
+        },
+        { type: "comparison", title: "What a lambda can and cannot hold", columns: [{ title: "Allowed?" }], rows: [
+          { label: "several parameters: `lambda a, b: a + b`", cells: ["yes"], verdict: "good" },
+          { label: "conditional expression (Day 7): `lambda n: \"even\" if n % 2 == 0 else \"odd\"`", cells: ["yes"], verdict: "good" },
+          { label: "statements: `if` blocks, loops, assignments, `return`", cells: ["no: one expression only (`SyntaxError`)"], verdict: "bad" },
+        ], note: "Short and used once, usually as an argument. Need a name, several lines or a docstring? Use `def`." },
+      ],
+    },
+    {
+      id: "map-filter",
+      heading: "map() and filter()",
+      kicker: "4",
+      layout: "wide",
+      covers: ["map(): apply a function to every item", "filter(): keep the items that pass a test"],
+      blocks: [
+        {
+          type: "transform",
+          inputs: [{ type: "array", name: "prices", values: [10.0, 24.5, 8.0] }],
+          op: "list(map(lambda p: round(p * 1.2, 2), prices))",
+          opLang: "python",
+          output: { type: "array", name: "with_tax", values: [12.0, 29.4, 9.6] },
+          caption: "`map(function, items)`: one result per item, **same order** (Example 2).",
+        },
+        {
+          type: "transform",
+          inputs: [{ type: "array", name: "numbers", values: [3, 8, 15, 22, 7, 40], highlight: { cells: [[2], [3], [5]], tone: "result" } }],
+          op: "list(filter(lambda n: n > 10, numbers))",
+          opLang: "python",
+          output: { type: "array", name: "big", values: [15, 22, 40] },
+          caption: "`filter(function, items)`: keeps items where `function(item)` is **truthy**. `filter(None, items)` keeps the truthy items (Example 3).",
+        },
+        { type: "callout", tone: "warning", title: "Both are lazy", md: "`map` and `filter` return lazy objects that produce results only when you go through them. Printing one shows `<map object at 0x...>`: wrap it in `list()`. Once consumed, a second `list()` gives `[]`." },
+        {
+          type: "example",
+          example: {
+            title: "Lazy objects are used up; a key must not be called",
+            lang: "python",
+            code: "words = [\"pear\", \"fig\", \"banana\"]\nlengths = map(len, words)\nprint(list(lengths))\nprint(list(lengths))\nprint(list(filter(lambda n: print(n), [1, 2])))",
+            run: "cpython",
+            output: { kind: "text", text: "[4, 3, 6]\n[]\n1\n2\n[]" },
+            walkthrough: [
+              { lines: [2, 4], md: "The second `list()` finds the map already consumed: `[]`. Convert once and keep the list." },
+              { lines: [5, 5], md: "A lambda that returns `None` (here `print`'s result) drops **every** item. The 1 and 2 are printed by `print` inside the lambda." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "sorted-key",
+      heading: "sorted() with key, and max/min with key",
+      kicker: "5",
+      covers: ["sorted() with key", "max and min with key"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Key function", md: "Turns each item into **the value to compare**. Python calls it once per item, sorts by the results, and returns the **original items**. `reverse=True`: largest first." },
+        { type: "callout", tone: "definition", title: "Stable sort", md: "Items with **equal keys keep their original relative order**: usable for tie-breaking (`banana` before `cherry` in Example 4)." },
+        { type: "comparison", title: "Keys for records", columns: [{ title: "Sorts by" }], rows: [
+          { label: "`key=lambda row: row[\"amount\"]`", cells: ["one field of a dictionary"] },
+          { label: "`key=lambda p: (p[\"category\"], -p[\"price\"])`", cells: ["category, then price **high to low** (negating reverses a number inside a tuple key)"] },
+          { label: "`items.sort(key=...)`", cells: ["same arguments, **in place**, returns `None` (Day 8)"] },
+          { label: "`max(orders, key=lambda o: o[\"total\"])`", cells: ["returns the **whole order** with the largest total: replaces Day 13's manual maximum loop"] },
+        ] },
+      ],
+    },
+    {
+      id: "functional-style",
+      heading: "Functional style, and its limits",
+      kicker: "6",
+      covers: ["Functional style, and its limits"],
+      blocks: [
+        { type: "prose", md: "\"The squares of the even numbers\" as one chain, read from the inside out:" },
+        {
+          type: "example",
+          example: {
+            title: "filter then map, composed",
+            lang: "python",
+            code: "numbers = [1, 2, 3, 4, 5, 6]\nprint(list(map(lambda n: n * n, filter(lambda n: n % 2 == 0, numbers))))",
+            run: "cpython",
+            output: { kind: "text", text: "[4, 16, 36]" },
+            walkthrough: [{ lines: [2, 2], md: "`filter` keeps 2, 4, 6; `map` squares them; `list` makes the result visible. The expression is the lesson's; the numbers are added for the run." }],
+          },
+        },
+        { type: "margin", md: "Long lambda chains are hard to read: give the function a name with `def`. Day 18's comprehensions are often clearer still." },
+      ],
+    },
+    {
+      id: "worked-trace",
+      heading: "A worked trace of sorted with a key",
+      kicker: "7",
+      layout: "wide",
+      covers: ["A worked trace of sorted with a key"],
+      blocks: [
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["item", "key = len(item)"], rows: [["\"pear\"", 4], ["\"fig\"", 3], ["\"banana\"", 6]] }],
+          op: "sorted([\"pear\", \"fig\", \"banana\"], key=len)",
+          opLang: "python",
+          output: { type: "table", columns: ["result (original items)", "ordered by key"], rows: [["\"fig\"", 3], ["\"pear\"", 4], ["\"banana\"", 6]] },
+          caption: "The lesson's trace: keys are only for comparing and **do not appear in the result**, so a key can compute anything (a negative price) without changing the data you get back.",
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "key=len hands over the function; key=len(...) calls it too early",
+            desc: "With key=len, sorted receives the function and calls it on each item. With key=len(words), Python calls len immediately and passes its integer result, which sorted cannot call, so an error follows. With key=len() the call itself fails because len needs one argument.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "ok", label: "key=len", sub: "the function", tone: "result", shape: "pill" },
+              { id: "sorted", label: "sorted calls key(item)", sub: "once per item", shape: "service" },
+              { id: "early", label: "key=len(words)", sub: "len runs now: an int", tone: "warning", shape: "pill" },
+              { id: "done", label: "sorted list", sub: "shortest word first", tone: "result", shape: "pill" },
+              { id: "err", label: "'int' object is not callable", sub: "or a similar message", tone: "warning", shape: "note" },
+            ],
+            edges: [
+              { from: "ok", to: "sorted", label: "refer" },
+              { from: "early", to: "sorted", label: "int handed over" },
+              { from: "sorted", to: "done", label: "key=len: len(item)" },
+              { from: "sorted", to: "err", label: "key is an int" },
+            ],
+          },
+        },
+        {
+          type: "example",
+          example: {
+            title: "The traced sort, and the call-too-early error",
+            lang: "python",
+            code: "words = [\"pear\", \"fig\", \"banana\"]\nprint(list(map(len, words)))\nprint(sorted(words, key=len))\ntry:\n    sorted(words, key=len())\nexcept TypeError as e:\n    print(\"TypeError:\", e)",
+            run: "cpython",
+            output: { kind: "text", text: "[4, 3, 6]\n['fig', 'pear', 'banana']\nTypeError: len() takes exactly one argument (0 given)" },
+            walkthrough: [
+              { lines: [2, 2], md: "The keys `sorted` computes internally: 4, 3, 6." },
+              { lines: [3, 3], md: "Original items, ordered by key." },
+              { lines: [4, 7], md: "Brackets call `len` before `sorted` runs." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "lambda x: expression\nlambda a, b: expression\n\nlist(map(function, items))\nlist(filter(function, items))\nsorted(items, key=function, reverse=False)\nmax(items, key=function)     min(items, key=function)" },
+        { type: "table", columns: ["Function", "What it returns"], rows: [
+          ["`map(f, items)`", "lazy results of `f(item)` for each item"],
+          ["`filter(f, items)`", "lazy items for which `f(item)` is truthy"],
+          ["`sorted(items, key=f, reverse=...)`", "a new sorted list of the original items"],
+          ["`max(items, key=f)`, `min(items, key=f)`", "the item with the biggest or smallest key"],
+          ["`list(x)`", "a list holding everything `x` produces"],
+          ["`callable(x)`", "`True` when `x` can be called"],
+        ] },
+        { type: "bullets", style: "arrow", items: [
+          "A lambda: parameters, a colon, one expression; its value is returned.",
+          "`map`, `filter` and `zip` return lazy objects; use `list()` to see them.",
+          "The key function receives one item and returns the value to sort or compare by.",
+        ] },
+      ],
+    },
+    {
+      id: "examples-1-2",
+      heading: "Examples 1 and 2: lambda and its def twin, map",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: lambda and its def twin", "Example 2: map"],
+      blocks: [
+        { type: "code", lang: "python", code: "def double(x):\n    return x * 2\n\ndouble_lambda = lambda x: x * 2\nadd = lambda a, b: a + b\nparity = lambda n: \"even\" if n % 2 == 0 else \"odd\"\n\nprint(double(4), double_lambda(4))\nprint(add(3, 5))\nprint(parity(7), parity(10))\nprint(callable(double), callable(double_lambda), callable(5))", caption: "Example 1", annotations: [
+          { line: 4, note: "Named only to show the equivalence; for a name, `def` is better style." },
+          { line: 6, note: "Conditional expression inside a lambda." },
+        ] },
+        { type: "code", lang: "text", code: "8 8\n8\nodd even\nTrue True False", caption: "Output shown in the lesson." },
+        { type: "code", lang: "python", code: "prices = [10.0, 24.5, 8.0]\nwith_tax = list(map(lambda p: round(p * 1.2, 2), prices))\nprint(with_tax)\nwords = [\"data\", \"sql\", \"python\"]\nprint(list(map(len, words)))\nprint(list(map(str.upper, words)))\nresult = map(len, words)\nprint(type(result))", caption: "Example 2", annotations: [
+          { line: 5, note: "Existing function passed by name, no brackets." },
+          { line: 7, note: "`map` itself: a lazy object, not a list." },
+        ] },
+        { type: "code", lang: "text", code: "[12.0, 29.4, 9.6]\n[4, 3, 6]\n['DATA', 'SQL', 'PYTHON']\n<class 'map'>", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "examples-3-4",
+      heading: "Examples 3 and 4: filter, sorted with key",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 3: filter", "Example 4: sorted with key"],
+      blocks: [
+        { type: "code", lang: "python", code: "numbers = [3, 8, 15, 22, 7, 40]\nbig = list(filter(lambda n: n > 10, numbers))\nprint(big)\nnames = [\"Ada\", \"\", \"Bo\", \"\", \"Cy\"]\nprint(list(filter(None, names)))\nprint(list(filter(lambda s: s.startswith(\"B\"), names)))", caption: "Example 3", annotations: [
+          { line: 5, note: "`None`: keep truthy items; empty strings are falsy." },
+        ] },
+        { type: "code", lang: "text", code: "[15, 22, 40]\n['Ada', 'Bo', 'Cy']\n['Bo']", caption: "Output shown in the lesson." },
+        { type: "code", lang: "python", code: "words = [\"banana\", \"kiwi\", \"apple\", \"fig\", \"cherry\"]\nprint(sorted(words))\nprint(sorted(words, key=len))\nprint(sorted(words, key=len, reverse=True))\nprint(sorted([\"b\", \"A\", \"c\", \"D\"]))\nprint(sorted([\"b\", \"A\", \"c\", \"D\"], key=str.lower))\nprint(words)", caption: "Example 4", annotations: [
+          { line: 3, note: "Stable: `banana` stays before `cherry` (both 6)." },
+          { line: 6, note: "Ignore capitals." },
+          { line: 7, note: "Original unchanged." },
+        ] },
+        { type: "code", lang: "text", code: "['apple', 'banana', 'cherry', 'fig', 'kiwi']\n['fig', 'kiwi', 'apple', 'banana', 'cherry']\n['banana', 'cherry', 'apple', 'kiwi', 'fig']\n['A', 'D', 'b', 'c']\n['A', 'b', 'c', 'D']\n['banana', 'kiwi', 'apple', 'fig', 'cherry']", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: sorting records",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 5: Sorting records"],
+      blocks: [
+        { type: "code", lang: "python", code: "products = [\n    {\"name\": \"pen\", \"category\": \"office\", \"price\": 2.5},\n    {\"name\": \"desk\", \"category\": \"furniture\", \"price\": 150.0},\n    {\"name\": \"lamp\", \"category\": \"furniture\", \"price\": 35.0},\n    {\"name\": \"ink\", \"category\": \"office\", \"price\": 8.0},\n]\nby_price = sorted(products, key=lambda p: p[\"price\"])\nprint(list(map(lambda p: p[\"name\"], by_price)))\nby_cat_then_price = sorted(products, key=lambda p: (p[\"category\"], -p[\"price\"]))\nfor p in by_cat_then_price:\n    print(p[\"category\"], p[\"name\"], p[\"price\"])\nprint(max(products, key=lambda p: p[\"price\"])[\"name\"])\nprint(min(products, key=lambda p: p[\"price\"])[\"name\"])", annotations: [
+          { line: 8, note: "`map` pulls out the names in sorted order." },
+          { line: 9, note: "Tuple key: category, then price high to low." },
+          { line: 12, note: "Whole record back; then `[\"name\"]`." },
+        ] },
+        { type: "code", lang: "text", code: "['pen', 'ink', 'lamp', 'desk']\nfurniture desk 150.0\nfurniture lamp 35.0\noffice ink 8.0\noffice pen 2.5\ndesk\npen", caption: "Output shown in the lesson." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["name", "category", "price", "key"], rows: [["pen", "office", 2.5, "('office', -2.5)"], ["desk", "furniture", 150.0, "('furniture', -150.0)"], ["lamp", "furniture", 35.0, "('furniture', -35.0)"], ["ink", "office", 8.0, "('office', -8.0)"]] }],
+          op: "key=lambda p: (p[\"category\"], -p[\"price\"])",
+          opLang: "python",
+          output: { type: "table", columns: ["category", "name", "price"], rows: [["furniture", "desk", 150.0], ["furniture", "lamp", 35.0], ["office", "ink", 8.0], ["office", "pen", 2.5]] },
+          caption: "Key column computed from the lambda for each product; the result rows are the lesson's printed output.",
+        },
+      ],
+    },
+    {
+      id: "example-6",
+      heading: "Example 6: a small pipeline",
+      kicker: "12",
+      layout: "wide",
+      covers: ["Example 6: A small pipeline"],
+      blocks: [
+        { type: "code", lang: "python", code: "orders = [\n    {\"id\": 1, \"status\": \"paid\", \"net\": 100.0},\n    {\"id\": 2, \"status\": \"cancelled\", \"net\": 500.0},\n    {\"id\": 3, \"status\": \"paid\", \"net\": 250.0},\n    {\"id\": 4, \"status\": \"paid\", \"net\": 40.0},\n    {\"id\": 5, \"status\": \"paid\", \"net\": 180.0},\n]\npaid = list(filter(lambda o: o[\"status\"] == \"paid\", orders))\npriced = list(map(lambda o: {\"id\": o[\"id\"], \"gross\": round(o[\"net\"] * 1.2, 2)}, paid))\ntop = sorted(priced, key=lambda o: o[\"gross\"], reverse=True)[:3]\nfor o in top:\n    print(o[\"id\"], o[\"gross\"])\nprint(sum(map(lambda o: o[\"gross\"], top)))", annotations: [
+          { line: 8, note: "Step 1: keep paid orders." },
+          { line: 9, note: "Step 2: gross with tax." },
+          { line: 10, note: "Step 3: biggest three." },
+          { line: 13, note: "`sum` consumes a lazy map directly." },
+        ] },
+        { type: "code", lang: "text", code: "3 300.0\n5 216.0\n1 120.0\n636.0", caption: "Output shown in the lesson." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Example 6 as a pipeline: filter → map → sorted → slice",
+            desc: "Five orders go in. filter keeps the four paid orders (id 2 is cancelled). map turns each into id and gross at 1.2 times net: 120.0, 300.0, 48.0, 216.0. sorted by gross descending and [:3] keeps ids 3, 5 and 1, whose gross values sum to 636.0.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "src", label: "orders", sub: "5 rows", shape: "db" },
+              { id: "flt", label: "filter: status == paid", sub: "id 2 removed", tone: "definition" },
+              { id: "mp", label: "map: gross = net × 1.2", sub: "120.0, 300.0, 48.0, 216.0" },
+              { id: "srt", label: "sorted by gross, reverse, [:3]", sub: "ids 3, 5, 1" },
+              { id: "out", label: "report", sub: "sum 636.0", tone: "result" },
+            ],
+            edges: [
+              { from: "src", to: "flt" },
+              { from: "flt", to: "mp", label: "4 paid" },
+              { from: "mp", to: "srt" },
+              { from: "srt", to: "out", label: "top 3" },
+            ],
+            caption: "Gross values for ids 1, 3, 4, 5 follow from net × 1.2; ids 3, 5, 1 and 636.0 are the lesson's printed output.",
+          },
+        },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "13",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Functional tools at work", columns: [{ title: "Tool" }, { title: "Job" }], rows: [
+          { label: "Sorting reports", cells: ["`sorted(rows, key=lambda r: (r[\"region\"], -r[\"sales\"]))`", "leaderboard grouped by region"] },
+          { label: "Quick transformations", cells: ["`map`", "a cleaning or conversion function over a whole column"] },
+          { label: "Selecting rows", cells: ["`filter`", "records passing a business rule (paid orders over a threshold)"] },
+          { label: "Best record", cells: ["`max(..., key=...)`", "the entire record with the highest value, not just the number"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "14",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "prose", md: "`print(map(...))` · `key=len()` · `lambda x: return x` · a `filter` lambda returning `None` · `x = items.sort(key=...)` · `list()` on the same map twice" }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "prose", md: "`list(map(...))` · `key=len` · one expression: `lambda x: x` · return `True`/`False` · `sorted(items, key=...)` · convert once, keep the list" }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "`<map object at 0x...>` printed instead of values.",
+          "`TypeError: len() takes exactly one argument (0 given)`.",
+          "`lambda x: print(x); x` → `SyntaxError`: one expression only.",
+        ] },
+        { type: "glossary", items: [
+          { term: "lambda", md: "`lambda x: expr`; same as `def` with one `return`" },
+          { term: "map / filter", md: "`list(map(f, items))`, `list(filter(f, items))`" },
+          { term: "sorted", md: "`sorted(items, key=f, reverse=True)`; `max(items, key=f)`" },
+          { term: "Multi-key", md: "`key=lambda r: (r[\"a\"], -r[\"b\"])`" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 18 preview",
+      kicker: "15",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Data", md: "`people`: Ada 36, Bo 17, Cy 36, Di 25 (list of dictionaries)." },
+          { title: "Filter", md: "Adults: age 18 or more." },
+          { title: "Sort", md: "By age, oldest first; same age alphabetically by name. Print the names." },
+          { title: "Check", md: "`['Ada', 'Cy', 'Di']`." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 18 (comprehensions)", md: "Rewrite Example 6's `filter` and `map` lines as one `for` loop with an `if` and an `append`. A comprehension is that loop on one line." },
+      ],
+    },
+  ],
+  takeaways: [
+    "A function is a value: its name without brackets refers to it and can be passed around.",
+    "`lambda params: expression` is a one-line unnamed function with an implicit `return`.",
+    "`map` and `filter` return lazy objects: wrap them in `list()`, once.",
+    "`sorted(items, key=f)` returns a new list of the original items ordered by `f(item)`; ties keep their order.",
+    "Tuple keys sort on several levels; `-value` reverses a number inside one.",
+    "`max`/`min` with `key` return the whole best record.",
+  ],
+});

@@ -1,0 +1,132 @@
+{
+  "day/e091": {
+    "pages": 21,
+    "sections": 21,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e092": {
+    "pages": 23,
+    "sections": 20,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e093": {
+    "pages": 17,
+    "sections": 20,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e094": {
+    "pages": 18,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p1: \"COPY\" × \".\""
+    ],
+    "blank": []
+  },
+  "day/e096": {
+    "pages": 17,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e097": {
+    "pages": 16,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e098": {
+    "pages": 16,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e099": {
+    "pages": 17,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e101": {
+    "pages": 21,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e102": {
+    "pages": 20,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e103": {
+    "pages": 19,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e104": {
+    "pages": 17,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e105": {
+    "pages": 19,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e106": {
+    "pages": 18,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e107": {
+    "pages": 20,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e108": {
+    "pages": 19,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

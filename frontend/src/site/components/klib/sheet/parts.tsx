@@ -4,7 +4,7 @@
  * chooses (highlighted walkthrough step, opened answer). Colours: semantic inks via --vn-* role variables (palette.ts).
  */
 import { useState, type CSSProperties } from "react";
-import type { ComparisonBlock, ConceptExample, ConceptLang, ConceptMistake, KlibBlock, SyntaxSpec } from "../../../lib/klib/types";
+import { comparisonProblems, type ComparisonBlock, type ConceptExample, type ConceptLang, type ConceptMistake, type KlibBlock, type SyntaxSpec } from "../../../lib/klib/types";
 import type { NoteId, Tone } from "../../../lib/vnotes/types";
 import { toneInkCss } from "../../../lib/vnotes/diagrams/palette";
 import { LANG_LABEL, OUTPUT_LABEL, codeLang } from "../../../lib/klib/toVisualNote";
@@ -175,12 +175,17 @@ export function RecallCard({ q, a, level, n }: { q: string; a: string; level?: s
 const VERDICT = { good: { kind: "check", label: "Good fit" }, bad: { kind: "cross", label: "Poor fit" }, neutral: { kind: "dot", label: "Depends" } } as const;
 /** ComparisonBlock as an accessible table (stacked cards on narrow sheets). */
 export function ComparisonGrid({ block, seed }: { block: ComparisonBlock; seed: string }) {
+  if (import.meta.env.DEV) { const p = comparisonProblems(block); if (p.length) console.warn(`[klib] comparison "${block.title ?? ""}": ${p.join("; ")}`); }
   return (
     <figure className="kl-cmp">
       {block.title && <figcaption className="kl-cmp-t">{block.title}</figcaption>}
       <table>
         <thead>
-          <tr><td /> {block.columns.map((c, i) => <th key={i} scope="col" style={iv(c.tone)}>{c.title}</th>)}</tr>
+          <tr>
+            {/* The row-label column has a header too (QA H5r): the author's rowHeader, else a visually hidden one. */}
+            <th scope="col">{block.rowHeader ?? <span className="kl-sr">Compared</span>}</th>
+            {block.columns.map((c, i) => <th key={i} scope="col" style={iv(c.tone)}>{c.title}</th>)}
+          </tr>
         </thead>
         <tbody>
           {block.rows.map((r, ri) => (

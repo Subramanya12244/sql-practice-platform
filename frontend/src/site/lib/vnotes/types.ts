@@ -11,14 +11,19 @@
 
 // ── Identity ─────────────────────────────────────────────────────────────
 /** URL segment and id prefix. Route: /visual-notes/:kind/:key ; id: `${kind}:${key}`. */
-export type NoteKind = "dataset" | "sql" | "python" | "subject" | "concept";
+/**
+ * `handwritten` (additive, dual-format library, Agent B): the handwritten counterpart of a printed source. Key =
+ * `<sourceType>:<ref>` (e.g. `handwritten:guide:cte`), page /handwritten/<sourceType>/<ref>. Not listed by the Visual Notes
+ * registry; built by lib/dual/toVisualNote.ts.
+ */
+export type NoteKind = "dataset" | "sql" | "python" | "subject" | "concept" | "handwritten";
 export type NoteId = `${NoteKind}:${string}`;
 /** Subject decides the visual vocabulary: no SQL diagrams in a NumPy note, and so on. */
 export type NoteSubject = "sql" | "python" | "pandas" | "numpy" | "data-engineering";
 
 export const noteId = (kind: NoteKind, key: string): NoteId => `${kind}:${key}`;
 export function parseNoteId(id: string): { kind: NoteKind; key: string } | null {
-  const m = /^(dataset|sql|python|subject|concept):(.+)$/.exec(id);
+  const m = /^(dataset|sql|python|subject|concept|handwritten):(.+)$/.exec(id);
   return m ? { kind: m[1] as NoteKind, key: m[2] } : null;
 }
 /**
@@ -33,6 +38,7 @@ export function conceptSubjectOf(key: string): string {
 export const noteHref = (id: NoteId) => {
   const p = parseNoteId(id)!;
   if (p.kind === "concept") return `/knowledge-library/${conceptSubjectOf(p.key)}/${p.key}`;
+  if (p.kind === "handwritten") return `/handwritten/${p.key.replace(":", "/")}`;
   return `/visual-notes/${p.kind}/${p.key}`;
 };
 

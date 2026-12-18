@@ -25,7 +25,7 @@ export const LIBRARY_KINDS: readonly { id: LibraryKind; label: string; blurb: st
 ];
 
 /** Library subjects (URL segment). Existing vocabularies (learnTopics Subject, vnotes NoteSubject, note categories) map onto these in subjects.ts. */
-export type KlibSubject = "sql" | "python" | "apis" | "data-engineering" | "pandas-numpy" | "devtools";
+export type KlibSubject = "sql" | "python" | "apis" | "data-engineering" | "pandas-numpy" | "devtools" | "analytics";
 export const KLIB_SUBJECTS: readonly { id: KlibSubject; label: string }[] = [
   { id: "sql", label: "SQL" },
   { id: "python", label: "Python" },
@@ -33,6 +33,7 @@ export const KLIB_SUBJECTS: readonly { id: KlibSubject; label: string }[] = [
   { id: "data-engineering", label: "Data Engineering" },
   { id: "pandas-numpy", label: "Pandas and NumPy" },
   { id: "devtools", label: "Developer Tools and Backend" },
+  { id: "analytics", label: "Data Analytics" },
 ];
 
 export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
@@ -122,9 +123,19 @@ export interface DiagramSpecBlock { type: "diagram"; spec: DiagramSpec }
 export interface ComparisonBlock {
   type: "comparison";
   title?: string;
+  /** Header of the row-label column, e.g. "Situation". Without it the header cell is a visually hidden "Compared". */
+  rowHeader?: string;
   columns: { title: string; tone?: Tone }[];
+  /** `cells` has exactly one entry per column (checked by comparisonProblems() and the handwritten gate test). */
   rows: { label: string; cells: Md[]; verdict?: "good" | "bad" | "neutral" }[];
   note?: Md;
+}
+
+/** Shape problems of a comparison grid: a row whose cell count differs from the column count (cells shift or vanish). */
+export function comparisonProblems(b: ComparisonBlock): string[] {
+  const out = b.columns.length ? [] : ["no columns"];
+  b.rows.forEach((r, i) => { if (r.cells.length !== b.columns.length) out.push(`row ${i + 1} "${r.label}": ${r.cells.length} cells for ${b.columns.length} columns`); });
+  return out;
 }
 
 /** Any block a concept note may use: every existing Visual Notes block plus the two library diagram blocks. */

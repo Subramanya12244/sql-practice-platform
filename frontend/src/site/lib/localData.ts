@@ -63,6 +63,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "sqlp.klib.recent.v1": "learner", // lib/klib/recent.ts: recently viewed library entries
   "sqlp.klib.progress.v1": "learner", // lib/klib/progress.ts: concept notes marked read
   "sqlp.klib.pack.v1": "learner", // lib/klib/export.ts: study pack selection
+  "sqlp.dual.selection.v1": "learner", // lib/dual/selection.ts: topics chosen for a printed / handwritten PDF export
   "sqlp.diag.log": "learner", // diagnostics log (error messages can name what the learner did)
   "df.p4.seenSolved": "learner",
   "df.celebrated.": "learner",

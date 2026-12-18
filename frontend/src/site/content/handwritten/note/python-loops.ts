@@ -1,0 +1,356 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/notes/python/python-loops.md (/notes/python-loops). Converter D2. */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "note:python-loops",
+  sourceHash: "be7f623db340",
+  title: "Loops: iterate, batch, paginate, stream",
+  summary: "for walks any iterable through iter() and next() until StopIteration, while repeats until a condition fails, break/continue/else steer the loop, and generators, batches and guarded pagination keep pipeline loops fast and memory-flat.",
+  author: "D2",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP1", notes: ["Content FAIL 1 (section 'how-it-works', sequence diagram 'A generator produces one item per next()'): the edges go next() -> yield \"line 0\" -> next() -> yield \"line 1\" -> StopIteration. The StopIteration return has no next() call before it, so the generator appears to raise on its own. In real flow StopIteration is the reply to a further next() after the last yield. Also the lane is named read_lines(), the same function as the example beside it, which yields three lines (line 0, 1, 2), so the diagram implies it stops after two. Fix: add the yield \"line 2\" exchange (or label the gap, e.g. '...') and add a `next()` message (loop -> gen) immediately before the `end` StopIteration edge; verified in CPython: a 3-yield generator raises StopIteration on the 4th next().", "Content otherwise checked: source and sheet read side by side in full; sourceHash be7f623db340 matches; definition, how-it-works, syntax, 3 exercises, 4 mistakes, 4 best practices and 3 interview answers match; syntax, enumerate/zip + batches, and pagination code verbatim; all 5 cpython examples re-run in .venv-daily and match; every walkthrough and trace line ref checked (batches, pagination and mutate-while-iterating traces agree with execution); for-loop state diagram (iter, next, body, StopIteration, else only without break) and pagination flow (same 5 nodes and edges as the Mermaid) are correct; Quick revision carried verbatim as takeaways 5/5.", "Visual (H3r): preview build dist-site-h3r, e2e/dual-qa-h3r.spec.ts at 390 px and 1280 px, light and dark, reduced motion: 200, no console errors, no horizontal overflow, format switcher present, one h1 and no skipped heading levels, every diagram SVG non-empty, no clipped or overlapping SVG text, axe colour contrast clean. Mobile-dark screenshots of every figure read (docs/dual-format/qa/screens/H3r/). Rule 9 checked: edge directions, node meanings and walkthrough/annotation line refs match the code. PDF (src/test/dualQaPdfH3.test.ts, h3-pdf.json): renders, every heading present, nothing outside the page, no blank page.", "X3: fixed how-it-works generator sequence: added next()/yield \"line 2\" exchange and a next() before StopIteration (all 3 yields of read_lines() now drawn).", "HP1 re-check: generator sequence now has next()/yield for line 0, 1 and 2, then a next() answered by StopIteration, matching read_lines() and CPython. Gate npx vitest run src/test/handwrittenNotes.test.ts green for this note. Visual (HP1): preview build dist-site-p1, e2e/dual-qa-p1.spec.ts at 390 and 1280 px, light and dark, reduced motion: clean (qa/p1-visual-*.json); PDF src/test/dualQaPdfP1.test.ts renders with every heading (qa/p1-pdf.json); changed figures screenshotted (qa/screens/P1/)."] },
+  sections: [
+    {
+      id: "big-idea",
+      heading: "The big idea",
+      kicker: "1",
+      covers: ["Introduction", "Definition", "Why it matters"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "for and while", md: "`for item in iterable:` visits **each item of any iterable**. `while cond:` repeats **until the condition is false**." },
+        {
+          type: "glossary",
+          items: [
+            { term: "break", md: "exits the loop" },
+            { term: "continue", md: "skips to the next item" },
+            { term: "else (on a loop)", md: "runs when **no `break`** happened", tone: "advanced" },
+          ],
+        },
+        { type: "prose", md: "A pipeline **is** a loop over records. Writing that loop well (streaming, batching, stopping on errors) decides **memory use and speed**." },
+        {
+          type: "bullets", style: "check",
+          items: [
+            "Files, DB cursors and API pages are all **iterables**.",
+            "Batching rows (for example 1,000 per insert) is a loop pattern.",
+            "Pagination and retries are `while` loops.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "how-it-works",
+      heading: "How it works: iter(), next(), StopIteration",
+      kicker: "2",
+      layout: "wide",
+      covers: ["How it works"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "state",
+            title: "What a for loop does under the hood",
+            desc: "for first calls iter() on the object to get an iterator. Then it calls next() repeatedly; each value is bound to the loop variable and the body runs. When next() raises StopIteration the loop ends and, if no break happened, the else block runs. A break jumps straight out and skips else.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "iter", label: "it = iter(obj)", shape: "pill" },
+              { id: "next", label: "item = next(it)" },
+              { id: "body", label: "run the body", tone: "definition" },
+              { id: "stop", label: "StopIteration", tone: "warning" },
+              { id: "else", label: "else block", sub: "only without break", tone: "advanced" },
+              { id: "out", label: "after the loop", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "iter", to: "next" },
+              { from: "next", to: "body", label: "a value" },
+              { from: "body", to: "next", label: "continue / end of body" },
+              { from: "next", to: "stop", label: "exhausted" },
+              { from: "stop", to: "else" },
+              { from: "else", to: "out" },
+              { from: "body", to: "out", label: "break", style: "dashed", tone: "warning" },
+            ],
+          },
+        },
+        {
+          type: "example",
+          example: {
+            title: "The protocol by hand, plus break / continue / else",
+            lang: "python",
+            code: "it = iter([\"a\", \"b\"])           # what for does first\nprint(next(it), next(it))       # then next() per item\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"StopIteration: the for loop ends here\")\n\nfor n in [3, 5, 8, 9]:\n    if n % 2:\n        continue                # skip odd numbers\n    print(\"first even:\", n)\n    break                       # leave the loop\nelse:\n    print(\"no even number\")     # skipped: the loop hit break\n\nfor n in [3, 5]:\n    if n % 2 == 0:\n        break\nelse:\n    print(\"else ran: no break in\", [3, 5])\n\nd = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(k, v)",
+            run: "cpython",
+            output: { kind: "text", text: "a b\nStopIteration: the for loop ends here\nfirst even: 8\nelse ran: no break in [3, 5]\na 1\nb 2" },
+            walkthrough: [
+              { lines: [1, 6], md: "`iter()` then `next()` until `StopIteration`: exactly what `for` does." },
+              { lines: [8, 14], md: "`continue` skips 3 and 5, `break` stops at 8, so `else` is skipped." },
+              { lines: [16, 20], md: "No `break` happened: the loop's `else` runs." },
+              { lines: [22, 24], md: "Exercise 1: `.items()` yields key/value pairs." },
+            ],
+          },
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "sequence",
+            title: "A generator produces one item per next()",
+            desc: "The for loop asks the generator for the next item. The generator runs until yield, hands one line over and pauses. The loop body consumes it and asks again. Only one line exists at a time, so a 10 GB file is never held in memory.",
+            provenance: "conceptual",
+            lanes: [{ id: "loop", label: "for loop" }, { id: "gen", label: "generator read_lines()" }],
+            nodes: [
+              { id: "loop", label: "for line in gen", lane: "loop" },
+              { id: "gen", label: "read_lines()", sub: "paused at yield", lane: "gen", tone: "advanced" },
+            ],
+            edges: [
+              { id: "n0", from: "loop", to: "gen", label: "next()", kind: "message" },
+              { id: "y0", from: "gen", to: "loop", label: "yield \"line 0\", pause", kind: "return", tone: "result" },
+              { id: "n1", from: "loop", to: "gen", label: "next()", kind: "message" },
+              { id: "y1", from: "gen", to: "loop", label: "yield \"line 1\", pause", kind: "return", tone: "result" },
+              { id: "n2", from: "loop", to: "gen", label: "next()", kind: "message" },
+              { id: "y2", from: "gen", to: "loop", label: "yield \"line 2\", pause", kind: "return", tone: "result" },
+              { id: "n3", from: "loop", to: "gen", label: "next()", kind: "message" },
+              { id: "end", from: "gen", to: "loop", label: "StopIteration", kind: "return", tone: "warning" },
+            ],
+          },
+        },
+        {
+          type: "example",
+          example: {
+            title: "Generators stream lazily",
+            lang: "python",
+            code: "def read_lines():\n    for i in range(3):\n        print(\"  produce line\", i)\n        yield f\"line {i}\"       # pause here until the next next()\n\ngen = read_lines()\nprint(type(gen).__name__, \"created, nothing produced yet\")\nfor line in gen:\n    print(\"consume\", line)",
+            run: "cpython",
+            output: { kind: "text", text: "generator created, nothing produced yet\n  produce line 0\nconsume line 0\n  produce line 1\nconsume line 1\n  produce line 2\nconsume line 2" },
+            walkthrough: [
+              { lines: [6, 7], md: "Calling the function only creates the generator: no line is produced yet." },
+              { lines: [8, 9], md: "Produce and consume alternate: one item in memory at a time." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax: the four loop shapes",
+      kicker: "3",
+      covers: ["Syntax and configuration"],
+      blocks: [
+        {
+          type: "code", lang: "python",
+          code: "for i, item in enumerate(items, start=1): ...\nfor a, b in zip(list_a, list_b): ...\nfor key, value in mapping.items(): ...\nwhile not done: ...",
+          annotations: [
+            { line: 1, note: "`enumerate`: index + item, instead of `range(len(...))`." },
+            { line: 2, note: "`zip`: walk parallel lists together." },
+            { line: 3, note: "`.items()`: key and value of a dict." },
+            { line: 4, note: "`while`: repeat until a condition flips (pagination, retries)." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "examples",
+      heading: "Examples: enumerate + zip, batching with islice",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Examples"],
+      blocks: [
+        {
+          type: "example",
+          example: {
+            title: "enumerate(zip(...)) and a batches generator",
+            lang: "python",
+            code: "from itertools import islice\n\nnames = [\"Chai\", \"Chang\", \"Aniseed Syrup\"]\nprices = [18.0, 19.0, 10.0]\nfor i, (name, price) in enumerate(zip(names, prices), start=1):\n    print(i, name, price)\n\ndef batches(iterable, size):\n    it = iter(iterable)\n    while True:\n        chunk = list(islice(it, size))\n        if not chunk:\n            break\n        yield chunk\n\nprint(list(batches(range(7), 3)))",
+            run: "cpython",
+            output: { kind: "text", text: "1 Chai 18.0\n2 Chang 19.0\n3 Aniseed Syrup 10.0\n[[0, 1, 2], [3, 4, 5], [6]]" },
+            walkthrough: [
+              { lines: [5, 6], md: "`zip` pairs name with price; `enumerate(..., start=1)` numbers the pairs." },
+              { lines: [9, 9], md: "One iterator shared by every chunk, so `islice` continues where it stopped." },
+              { lines: [11, 13], md: "Take up to `size` items; an empty chunk means the input is exhausted." },
+              { lines: [14, 14], md: "`yield` hands one batch out at a time." },
+            ],
+          },
+        },
+        {
+          type: "transform",
+          inputs: [
+            { type: "table", columns: ["names"], rows: [["Chai"], ["Chang"], ["Aniseed Syrup"]] },
+            { type: "table", columns: ["prices"], rows: [[18.0], [19.0], [10.0]] },
+          ],
+          op: "enumerate(zip(names, prices), start=1)",
+          opLang: "python",
+          output: { type: "table", columns: ["i", "name", "price"], rows: [[1, "Chai", 18.0], [2, "Chang", 19.0], [3, "Aniseed Syrup", 10.0]] },
+          caption: "Two parallel lists become numbered tuples, as printed above.",
+        },
+        {
+          type: "trace",
+          code: "def batches(iterable, size):\n    it = iter(iterable)\n    while True:\n        chunk = list(islice(it, size))\n        if not chunk:\n            break\n        yield chunk",
+          steps: [
+            { line: 2, vars: { it: "iterator over range(7)" } },
+            { line: 4, vars: { chunk: "[0, 1, 2]" } },
+            { line: 7, vars: { chunk: "[0, 1, 2]" }, note: "Yield the first batch, pause." },
+            { line: 4, vars: { chunk: "[3, 4, 5]" } },
+            { line: 7, vars: { chunk: "[3, 4, 5]" } },
+            { line: 4, vars: { chunk: "[6]" }, note: "Last batch is short." },
+            { line: 7, vars: { chunk: "[6]" } },
+            { line: 4, vars: { chunk: "[]" } },
+            { line: 6, vars: { chunk: "[]" }, note: "Empty: `break`, the generator finishes." },
+          ],
+          caption: "`batches(range(7), 3)` step by step: `[[0, 1, 2], [3, 4, 5], [6]]`.",
+        },
+      ],
+    },
+    {
+      id: "architecture",
+      heading: "Architecture and practical example: paginated extraction",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Architecture", "Practical example"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Keep fetching until a page comes back empty",
+            desc: "Start at page 1. Fetch the page. If rows came back, process them, add one to the page number and fetch again. If the page is empty, stop. A guard such as page <= 100 stops a runaway loop.",
+            provenance: "conceptual",
+            direction: "down",
+            nodes: [
+              { id: "start", label: "page = 1", shape: "pill" },
+              { id: "fetch", label: "Fetch page" },
+              { id: "check", label: "Rows returned?", shape: "diamond" },
+              { id: "save", label: "Process rows, page + 1", tone: "definition" },
+              { id: "done", label: "Stop", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "start", to: "fetch" },
+              { from: "fetch", to: "check" },
+              { from: "check", to: "save", label: "yes" },
+              { from: "save", to: "fetch" },
+              { from: "check", to: "done", label: "no" },
+            ],
+            caption: "In code, add a **safety limit** so a buggy API cannot loop forever.",
+          },
+        },
+        {
+          type: "example",
+          example: {
+            title: "Simulated paginated API with a while loop and a safety limit",
+            lang: "python",
+            code: "DATA = list(range(1, 24))\n\ndef fetch_page(page, size=10):\n    start = (page - 1) * size\n    return DATA[start:start + size]\n\npage, collected = 1, []\nwhile page <= 100:          # guard against infinite loops\n    rows = fetch_page(page)\n    if not rows:\n        break\n    collected.extend(rows)\n    page += 1\nprint(len(collected), \"rows in\", page - 1, \"pages\")",
+            run: "cpython",
+            output: { kind: "text", text: "23 rows in 3 pages" },
+            walkthrough: [
+              { lines: [3, 5], md: "A fake API: page `n` is a 10-item slice of 23 rows." },
+              { lines: [8, 8], md: "The guard: at most 100 pages, whatever the API does." },
+              { lines: [9, 11], md: "Empty page: leave the loop." },
+              { lines: [14, 14], md: "Page 4 was empty, so 3 pages held data." },
+            ],
+          },
+        },
+        {
+          type: "trace",
+          code: "DATA = list(range(1, 24))\n\ndef fetch_page(page, size=10):\n    start = (page - 1) * size\n    return DATA[start:start + size]\n\npage, collected = 1, []\nwhile page <= 100:          # guard against infinite loops\n    rows = fetch_page(page)\n    if not rows:\n        break\n    collected.extend(rows)\n    page += 1\nprint(len(collected), \"rows in\", page - 1, \"pages\")",
+          steps: [
+            { line: 9, vars: { page: "1", rows: "[1 .. 10]", collected: "[]" } },
+            { line: 13, vars: { page: "2", collected: "10 rows" } },
+            { line: 9, vars: { page: "2", rows: "[11 .. 20]" } },
+            { line: 13, vars: { page: "3", collected: "20 rows" } },
+            { line: 9, vars: { page: "3", rows: "[21, 22, 23]" } },
+            { line: 13, vars: { page: "4", collected: "23 rows" } },
+            { line: 9, vars: { page: "4", rows: "[]" } },
+            { line: 11, vars: { page: "4", collected: "23 rows" }, note: "`break`: prints `23 rows in 3 pages`." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "mistakes",
+      heading: "Common mistakes and performance",
+      kicker: "6",
+      tone: "warning",
+      layout: "wide",
+      covers: ["Common mistakes", "Performance and best practices"],
+      blocks: [
+        {
+          type: "trace",
+          code: "rows = [1, 2, 2, 3]\nfor r in rows:\n    if r == 2:\n        rows.remove(r)",
+          steps: [
+            { line: 2, vars: { "position": "0", r: "1", rows: "[1, 2, 2, 3]" } },
+            { line: 2, vars: { "position": "1", r: "2", rows: "[1, 2, 2, 3]" } },
+            { line: 4, vars: { "position": "1", rows: "[1, 2, 3]" }, note: "Everything after the removed item shifts left." },
+            { line: 2, vars: { "position": "2", r: "3", rows: "[1, 2, 3]" }, note: "The second 2 slid into position 1 and is **skipped**." },
+          ],
+          caption: "Modifying a list while iterating over it.",
+        },
+        {
+          type: "example",
+          example: {
+            title: "Mutate-while-iterating, the fix, and zip(strict=True)",
+            lang: "python",
+            code: "rows = [1, 2, 2, 3]\nfor r in rows:\n    if r == 2:\n        rows.remove(r)          # shifts the list under the loop\nprint(rows)                     # one 2 survived\n\nrows = [1, 2, 2, 3]\nrows = [r for r in rows if r != 2]   # build a new list instead\nprint(rows)\n\ntry:\n    list(zip([1, 2, 3], [\"a\", \"b\"], strict=True))\nexcept ValueError as e:\n    print(\"ValueError:\", e)",
+            run: "cpython",
+            output: { kind: "text", text: "[1, 2, 3]\n[1, 3]\nValueError: zip() argument 2 is shorter than argument 1" },
+            walkthrough: [
+              { lines: [1, 5], md: "The trace above, executed: one `2` survives." },
+              { lines: [7, 9], md: "Build a new list instead of editing the one you loop over." },
+              { lines: [11, 14], md: "`zip(strict=True)` (3.10+) raises on a length mismatch instead of silently truncating." },
+            ],
+          },
+        },
+        {
+          type: "compare",
+          left: {
+            title: "Avoid", tone: "warning",
+            blocks: [{ type: "bullets", style: "cross", items: [
+              "Modifying a list while iterating over it.",
+              "`for i in range(len(items))` instead of `enumerate`.",
+              "`while True` with no exit guard on pagination.",
+              "Inserting rows one by one in a loop.",
+            ] }],
+          },
+          right: {
+            title: "Do", tone: "result",
+            blocks: [{ type: "bullets", style: "check", items: [
+              "Python loops are slow per item: push heavy math to pandas/NumPy or SQL.",
+              "Batch DB writes with `executemany` or `COPY`.",
+              "Stream with generators and `itertools`.",
+              "`zip(strict=True)` catches length mismatches.",
+            ] }],
+          },
+        },
+      ],
+    },
+    {
+      id: "interview",
+      heading: "Exercises and interview questions",
+      kicker: "7",
+      covers: [
+        "Exercises",
+        "Interview questions",
+        "How does a for loop work internally?",
+        "What is the difference between break and continue?",
+        "How would you process a 50 GB file in Python?",
+      ],
+      blocks: [
+        {
+          type: "steps",
+          items: [
+            { title: "Print each key and value of `{\"a\": 1, \"b\": 2}`.", md: "`for k, v in d.items(): print(k, v)` (run in section 2)." },
+            { title: "When does a loop's `else` run?", md: "When the loop finished without `break`." },
+            { title: "Why a generator for a big file?", md: "It yields one item at a time, so memory stays constant." },
+            { title: "How does a for loop work internally?", md: "It calls `iter()` on the iterable, then `next()` repeatedly until `StopIteration`." },
+            { title: "break vs continue?", md: "`break` leaves the loop; `continue` skips to the next iteration." },
+            { title: "Process a 50 GB file?", md: "Iterate line by line or in chunks (`pd.read_csv(chunksize=...)`), never `read()` it all." },
+          ],
+        },
+      ],
+    },
+  ],
+  takeaways: [
+    "`enumerate` for indexes, `zip` for parallel lists.",
+    "`.items()` for dicts.",
+    "`while` for pagination with a guard.",
+    "Generators stream with `yield`.",
+    "Batch writes; vectorise math.",
+  ],
+  omitted: [{ heading: "Quick revision", reason: "The printed Quick revision list is carried over verbatim as this sheet's takeaways card." }],
+  omittedCode: [{ index: 2, reason: "Mermaid flowchart source; redrawn as the pagination loop diagram in section 5." }],
+});

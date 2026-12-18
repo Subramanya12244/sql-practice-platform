@@ -8,6 +8,7 @@ import { StudyMaterialsLinks } from "../components/vnotes/StudyMaterialsLinks";
 import { Seo, breadcrumbs } from "../lib/seo";
 import { sendTo } from "../lib/handoff";
 import type { ShortcutItem } from "../lib/learning";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 function Item({ it, noteTitle }: { it: ShortcutItem; noteTitle: (s: string) => string | undefined }) {
   const navigate = useNavigate();
@@ -85,6 +86,7 @@ export function ShortcutsPage() {
         return (
           <section key={c.category} className="mb-8" aria-labelledby={`sc-${c.category}`}>
             <h2 id={`sc-${c.category}`} className="font-display text-xl font-bold text-ink">{c.title}</h2>
+            <FormatSwitcher sourceId={`shortcut:${c.category}`} current="printed" compact />
             <ul className="mt-3 grid gap-3 md:grid-cols-2">
               {items.map((it) => <Item key={it.id} it={it} noteTitle={noteTitle} />)}
             </ul>
@@ -106,6 +108,7 @@ export function ShortcutDocPage() {
       <nav aria-label="Breadcrumb" className="text-sm text-ink-faint"><Link to="/shortcuts" className="hover:text-ink">Shortcuts</Link></nav>
       <article className="mt-2 max-w-3xl">
         <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{page.title}</h1>
+        <FormatSwitcher sourceId={`shortcut:${page.slug}`} current="printed" />
         <p className="mt-2 text-ink-muted">{page.description}</p>
         <Markdown source={page.body} className="mt-6" />
       </article>

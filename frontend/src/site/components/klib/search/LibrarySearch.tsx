@@ -16,6 +16,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { BookOpen, Database, ListChecks, Loader2, Network, PenLine, Search, Target, X } from "lucide-react";
 import { KLIB_SUBJECTS, LIBRARY_KINDS, type Difficulty, type KlibSubject, type LibraryEntry, type LibraryKind } from "../../../lib/klib/types";
 import { buildSearchIndex, didYouMean, liveSuggestions, searchLibrary, segments, type Range, type SearchFilters, type SearchIndex } from "../../../lib/klib/search";
+import { FORMAT_FILTERS, FormatBadges, isFormatFilter, matchesFormat, type FormatFilter } from "../../dual/select/FormatBadges";
 import css from "./search.css?inline";
 
 export interface LibrarySearchProps {
@@ -44,8 +45,9 @@ const SOURCE_LABEL: Partial<Record<LibraryEntry["source"]["type"], string>> = {
 };
 export const DEFAULT_SUGGESTIONS = ["cte", "window functions", "joins", "http status codes", "pagination", "decorators", "generators", "groupby", "broadcasting", "etl vs elt", "docker", "indexes"];
 
-interface State { q: string; kind: LibraryKind | ""; subject: KlibSubject | ""; difficulty: Difficulty | "" }
-const EMPTY: State = { q: "", kind: "", subject: "", difficulty: "" };
+/** `format` (G, dual-format library): "" any, "handwritten" has a handwritten note, "printed" printed only. */
+interface State { q: string; kind: LibraryKind | ""; subject: KlibSubject | ""; difficulty: Difficulty | ""; format: FormatFilter }
+const EMPTY: State = { q: "", kind: "", subject: "", difficulty: "", format: "" };
 const isKind = (v: string): v is LibraryKind => KIND_LABEL.has(v as LibraryKind);
 const isSubject = (v: string): v is KlibSubject => SUBJECT_LABEL.has(v as KlibSubject);
 const isDifficulty = (v: string): v is Difficulty => (DIFFICULTIES as string[]).includes(v);
@@ -57,8 +59,8 @@ export function initialSearchState(form: HTMLFormElement | null, search: string)
     const el = form?.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
     return (el && "value" in el && el.value) || url.get(name) || "";
   };
-  const kind = read("kind"), subject = read("subject"), difficulty = read("difficulty");
-  return { q: read("q").slice(0, 120), kind: isKind(kind) ? kind : "", subject: isSubject(subject) ? subject : "", difficulty: isDifficulty(difficulty) ? difficulty : "" };
+  const kind = read("kind"), subject = read("subject"), difficulty = read("difficulty"), format = read("format");
+  return { q: read("q").slice(0, 120), kind: isKind(kind) ? kind : "", subject: isSubject(subject) ? subject : "", difficulty: isDifficulty(difficulty) ? difficulty : "", format: isFormatFilter(format) ? format : "" };
 }
 
 function Marked({ text, ranges }: { text: string; ranges: Range[] }) {
@@ -75,7 +77,7 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
   const [s, setS] = useState<State>(EMPTY);
   const [applied, setApplied] = useState(false);
   const [dq, setDq] = useState(""); // debounced query
-  const [index, setIndex] = useState<SearchIndex | null>(null);
+  const [entries, setEntries] = useState<LibraryEntry[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [active, setActive] = useState(-1);
   const [limit, setLimit] = useState(pageSize);
@@ -94,7 +96,7 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
   useEffect(() => {
     let live = true;
     loader.current()
-      .then((entries) => { if (live) setIndex(buildSearchIndex(entries)); })
+      .then((list) => { if (live) setEntries(list); })
       .catch(() => { if (live) setLoadError(true); });
     return () => { live = false; };
   }, []);
@@ -106,8 +108,10 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
     return () => window.clearTimeout(t);
   }, [s.q, dq]);
 
+  // One index per format filter (G): the format narrows the entry set itself, so totals, facets and paging stay exact.
+  const index = useMemo<SearchIndex | null>(() => (entries ? buildSearchIndex(s.format ? entries.filter((e) => matchesFormat(e.id, s.format)) : entries) : null), [entries, s.format]);
   const filters: SearchFilters = { kind: s.kind, subject: pinned ?? s.subject, difficulty: s.difficulty };
-  const searching = !!dq.trim() || !!s.kind || !!s.difficulty || (!pinned && !!s.subject);
+  const searching = !!dq.trim() || !!s.kind || !!s.difficulty || !!s.format || (!pinned && !!s.subject);
   const result = useMemo(() => (index ? searchLibrary(index, dq, filters, { limit }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [index, dq, filters.kind, filters.subject, filters.difficulty, limit]);
@@ -122,12 +126,13 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
     put("kind", s.kind);
     if (!pinned) put("subject", s.subject);
     put("difficulty", s.difficulty);
+    put("format", s.format);
     const qs = p.toString();
     const next = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
     if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", next);
-  }, [applied, dq, s.kind, s.subject, s.difficulty, pinned]);
+  }, [applied, dq, s.kind, s.subject, s.difficulty, s.format, pinned]);
 
-  useEffect(() => { setActive(-1); setLimit(pageSize); }, [dq, s.kind, s.subject, s.difficulty, pageSize]);
+  useEffect(() => { setActive(-1); setLimit(pageSize); }, [dq, s.kind, s.subject, s.difficulty, s.format, pageSize]);
 
   const set = (patch: Partial<State>) => setS((x) => ({ ...x, ...patch }));
   const clear = () => { setS((x) => ({ ...EMPTY, subject: pinned ? x.subject : "" })); setDq(""); inputRef.current?.focus(); };
@@ -163,8 +168,8 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
   return (
     <div className={`kls ${className}`} data-testid="klib-search">
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <form ref={formRef} role="search" aria-label="Search the Knowledge Library" method="get" action={action} onSubmit={onSubmit}
-        className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] md:items-end">
+      <form ref={formRef} role="search" aria-label="Search the Knowledge Library" method="get" action={action} onSubmit={onSubmit} data-pinned={pinned ? "" : undefined}
+        className="kls-form grid grid-cols-2 gap-3 md:items-end">
         <label className="col-span-2 flex flex-col gap-1 text-xs font-medium text-ink-muted md:col-span-1">
           Search
           <span className="relative">
@@ -212,11 +217,18 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
             </select>
           </label>
         )}
-        <label className={`flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-muted ${pinned ? "" : "col-span-2 md:col-span-1"}`}>
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-muted">
           Difficulty
           <select name="difficulty" value={s.difficulty} onChange={(e) => set({ difficulty: e.target.value as State["difficulty"] })} className={select} data-testid="klib-filter-difficulty">
             <option value="">Any difficulty</option>
             {DIFFICULTIES.map((d) => <option key={d} value={d}>{d}{facet("difficulty", d)}</option>)}
+          </select>
+        </label>
+        <label className={`flex min-w-0 flex-col gap-1 text-xs font-medium text-ink-muted ${pinned ? "col-span-2 md:col-span-1" : ""}`}>
+          Format
+          <select name="format" value={s.format} onChange={(e) => set({ format: e.target.value as FormatFilter })} className={select} data-testid="klib-filter-format">
+            <option value="">Any format</option>
+            {FORMAT_FILTERS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
         </label>
         <button type="submit" className="sr-only">Search</button>
@@ -232,7 +244,7 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
 
       {searching && index && result && !result.total && (
         <div className="mt-4 rounded-card border border-dashed border-surface-border p-4 text-sm" data-testid="klib-search-empty">
-          <p className="font-medium text-ink">Nothing in the library matches{dq.trim() ? ` “${dq.trim()}”` : ""}{s.kind || s.difficulty || (!pinned && s.subject) ? " with these filters" : ""}.</p>
+          <p className="font-medium text-ink">Nothing in the library matches{dq.trim() ? ` “${dq.trim()}”` : ""}{s.kind || s.difficulty || s.format || (!pinned && s.subject) ? " with these filters" : ""}.</p>
           {fix && <p className="mt-1">Did you mean <button type="button" className="font-medium text-ink underline underline-offset-2" onClick={() => { set({ q: fix }); setDq(fix); }}>{fix}</button>?</p>}
           <p className="mt-1 text-ink-muted">Try fewer words, a broader kind, or one of these:</p>
           <Chips items={chips} onPick={(c) => { setS((x) => ({ ...EMPTY, subject: pinned ? x.subject : "", q: c })); setDq(c); }} />
@@ -262,6 +274,7 @@ export function LibrarySearch({ loadEntries, subject: pinned, action = "/knowled
                 <span className="mt-1 block text-xs text-ink-faint">
                   {[SUBJECT_LABEL.get(e.subject), SOURCE_LABEL[e.source.type], e.difficulty].filter(Boolean).join(" · ")}
                 </span>
+                <FormatBadges id={e.id} className="mt-1" />
               </span>
             </Link>
           );

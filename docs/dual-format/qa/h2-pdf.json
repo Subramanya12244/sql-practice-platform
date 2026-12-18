@@ -1,0 +1,195 @@
+{
+  "guide/aggregate-functions": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/conditional-aggregation-pivot": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/correlated-subquery": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/count-star-vs-count-column": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/cross-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/date-functions-postgresql": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/exists-vs-in": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/find-duplicates": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/full-outer-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/gaps-and-islands": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/group-by-having": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/aggregation": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p8: \"BY\" × \".\"",
+      "p9: \"BY\" × \".\"",
+      "p10: \"BY\" × \".\""
+    ],
+    "blank": []
+  },
+  "map/airflow-track": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/cloud-track": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/dbt-track": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/etl-track": {
+    "pages": 11,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/execution-order": {
+    "pages": 14,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p7: \"BY\" × \".\"",
+      "p12: \"BY\" × \".\""
+    ],
+    "blank": []
+  },
+  "map/indexing-optimization": {
+    "pages": 12,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/interview-patterns": {
+    "pages": 12,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/joins": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/postgresql-fundamentals": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/python-track": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/set-operators": {
+    "pages": 12,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p11: \"BY\" × \".\""
+    ],
+    "blank": []
+  }
+}

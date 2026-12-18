@@ -1,0 +1,52 @@
+{
+ "maintainer": [
+  {
+   "id": "day",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 152
+  },
+  {
+   "id": "note",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 127
+  },
+  {
+   "id": "guide",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 0
+  },
+  {
+   "id": "lesson",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 0
+  },
+  {
+   "id": "pattern",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 22
+  },
+  {
+   "id": "map",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 0
+  },
+  {
+   "id": "shortcut",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 0
+  },
+  {
+   "id": "cheatsheet",
+   "review": 0,
+   "draft": 0,
+   "notStarted": 0
+  }
+ ]
+}

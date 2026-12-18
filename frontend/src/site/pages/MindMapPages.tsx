@@ -11,6 +11,7 @@ import { walkNodes, type MapNode } from "../lib/learning";
 import { recordVisit, useProgress, type Progress } from "../lib/progress";
 import { TRACKS } from "../lib/tracks";
 import type { NodeStatus } from "../components/MindMapCanvas";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 const MindMapCanvas = lazy(() => import("../components/MindMapCanvas"));
 
@@ -104,6 +105,7 @@ export function MindMapPage() {
         <span className="text-sm text-ink-muted">{done}/{total} learned{weak ? ` · ${weak} need work` : ""}</span>
       </div>
       <p className="mt-1 max-w-3xl text-ink-muted">{m.description}</p>
+      <FormatSwitcher sourceId={`map:${m.slug}`} current="printed" />
       <p className="mt-2 flex flex-wrap gap-3 text-xs text-ink-faint">
         <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-success/60 bg-success-dim align-middle" />learned</span>
         <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-warn/60 bg-warn-dim align-middle" />needs work</span>

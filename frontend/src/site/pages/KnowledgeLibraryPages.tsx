@@ -28,6 +28,9 @@ import {
   ConceptNoteViewImpl, CoverageBar, LibrarySearchImpl, CoverageLegend, DifficultyMark, EntryRow, ExportSlot, KIND_BLURB, KIND_LABEL, LibraryStyle, RefList,
   SearchSlot, TopicMap, sourceLabel,
 } from "../components/klib/library/parts";
+import { FORMAT_FILTERS, isFormatFilter, matchesFormat, type FormatFilter } from "../components/dual/select/FormatBadges";
+import { DualSelectPanel } from "../components/dual/select/DualSelectPanel";
+import { DualProgress } from "../components/dual/progress/DualProgress";
 
 const HUB = "/knowledge-library";
 const PAGE = 20;
@@ -37,8 +40,26 @@ const countLabel = (n: number, label: string) => `${n} ${n === 1 ? label.toLower
 /** With E's search box on the page, `q` belongs to it: the browse list then filters by kind, subject and level only. */
 const OWN_Q = !LibrarySearchImpl;
 const currentSearch = () => (typeof window === "undefined" ? "" : window.location.search);
-const hubParse = (q: string): LibraryFilter => ({ ...filterFromSearch(q), ...(OWN_Q ? {} : { q: "" }) });
-const hubSerialize = (f: LibraryFilter) => filterToSearch(f, DEFAULT_FILTER, currentSearch(), OWN_Q);
+/**
+ * G (dual-format library): the hub browse list also filters by module (the entry's category within its course/subject) and by
+ * format (`fmt`: has handwritten notes / printed only). Their address parameters (`mod`, `fmt`) are distinct from the search
+ * box's (`format`) so the two never overwrite each other.
+ */
+type HubFilter = LibraryFilter & { module: string; format: FormatFilter };
+const HUB_DEFAULT: HubFilter = { ...DEFAULT_FILTER, module: "", format: "" };
+const hubParse = (q: string): HubFilter => {
+  const p = new URLSearchParams(q);
+  const fmt = p.get("fmt");
+  return { ...filterFromSearch(q), ...(OWN_Q ? {} : { q: "" }), module: (p.get("mod") ?? "").slice(0, 120), format: isFormatFilter(fmt) ? fmt : "" };
+};
+const extra = (list: LibraryEntry[], f: HubFilter) => list.filter((e) => (!f.module || e.category === f.module) && matchesFormat(e.id, f.format));
+const hubSerialize = (f: HubFilter) => {
+  const p = new URLSearchParams(filterToSearch(f, DEFAULT_FILTER, currentSearch(), OWN_Q));
+  if (f.module) p.set("mod", f.module); else p.delete("mod");
+  if (f.format) p.set("fmt", f.format); else p.delete("fmt");
+  const out = p.toString();
+  return out ? `?${out}` : "";
+};
 
 /** Read state per entry, from the store its progressKey names; empty until mount. */
 function useEntryState(mounted: boolean) {
@@ -110,7 +131,7 @@ export function KnowledgeLibraryHubPage() {
   const { data } = usePage();
   const s = data.klibSummary!;
   const mounted = useMounted();
-  const [filter, setFilter] = useUrlFilter<LibraryFilter>(DEFAULT_FILTER, hubParse, hubSerialize);
+  const [filter, setFilter] = useUrlFilter<HubFilter>(HUB_DEFAULT, hubParse, hubSerialize);
   const [entries, setEntries] = useState<LibraryEntry[] | null>(null);
   const [shown, setShown] = useState(PAGE);
   const stateOf = useEntryState(mounted);
@@ -125,11 +146,14 @@ export function KnowledgeLibraryHubPage() {
   }, [mounted]);
   useEffect(() => setShown(PAGE), [filter]);
 
-  const results = useMemo(() => (entries ? applyFilter(entries, filter) : []), [entries, filter]);
-  const kindCount = (k: LibraryKind) => entries ? applyFilter(entries, { ...filter, kind: k }).length
+  const results = useMemo(() => (entries ? extra(applyFilter(entries, filter), filter) : []), [entries, filter]);
+  /** Modules (categories) of the current kind and subject, for the Module filter. */
+  const modules = useMemo(() => (entries ? [...new Set(applyFilter(entries, { ...filter, q: "", difficulty: "all" }).map((e) => e.category))].sort((a, b) => a.localeCompare(b)) : []), [entries, filter]);
+  const kindCount = (k: LibraryKind) => entries ? extra(applyFilter(entries, { ...filter, kind: k }), { ...filter, module: "" }).length
     : filter.subject === "all" ? s.byKind[k] : s.subjects.find((x) => x.id === filter.subject)?.byKind[k] ?? 0;
-  const set = (patch: Partial<LibraryFilter>) => setFilter({ ...filter, ...patch });
-  const filtered = (OWN_Q && filter.q.trim() !== "") || filter.subject !== "all" || filter.difficulty !== "all";
+  // A new kind or subject has other modules: the module choice is cleared with it.
+  const set = (patch: Partial<HubFilter>) => setFilter({ ...filter, ...("kind" in patch || "subject" in patch ? { module: "" } : {}), ...patch });
+  const filtered = (OWN_Q && filter.q.trim() !== "") || filter.subject !== "all" || filter.difficulty !== "all" || !!filter.module || !!filter.format;
   const start = s.concepts.filter((c) => c.difficulty === "Beginner").map((c) => ({ id: c.id, title: c.title, href: c.href }));
   const foundations = [...start, ...s.foundations.filter((f) => !start.some((x) => x.id === f.id))].slice(0, 8);
 
@@ -182,8 +206,8 @@ export function KnowledgeLibraryHubPage() {
           ))}
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label className="ln-field">Subject
-            <select className="ln-input mt-1" value={filter.subject} onChange={(e) => set({ subject: e.target.value as LibraryFilter["subject"] })}>
+          <label className="ln-field">Course
+            <select className="ln-input mt-1" value={filter.subject} onChange={(e) => set({ subject: e.target.value as LibraryFilter["subject"] })} data-testid="klib-browse-course">
               <option value="all">All subjects</option>
               {SUBJECT_META.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
@@ -194,12 +218,25 @@ export function KnowledgeLibraryHubPage() {
               {DIFFICULTIES.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </label>
+          <label className="ln-field">Module
+            <select className="ln-input mt-1" value={filter.module} onChange={(e) => set({ module: e.target.value })} data-testid="klib-browse-module">
+              <option value="">All modules</option>
+              {filter.module && !modules.includes(filter.module) && <option value={filter.module}>{filter.module}</option>}
+              {modules.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </label>
+          <label className="ln-field">Format
+            <select className="ln-input mt-1" value={filter.format} onChange={(e) => set({ format: e.target.value as FormatFilter })} data-testid="klib-browse-format">
+              <option value="">Any format</option>
+              {FORMAT_FILTERS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+            </select>
+          </label>
         </div>
         <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-2">
           <p role="status" aria-live="polite" className="font-mono text-xs text-ink-muted" data-testid="klib-browse-status">
             {!entries ? "Loading the library list…" : results.length === 0 ? `No ${kindLabel(filter.kind).toLowerCase()} match` : `Showing ${Math.min(shown, results.length)} of ${countLabel(results.length, kindLabel(filter.kind))}`}
           </p>
-          {filtered && <Button variant="ghost" size="sm" onClick={() => setFilter({ ...DEFAULT_FILTER, kind: filter.kind })}>Clear filters</Button>}
+          {filtered && <Button variant="ghost" size="sm" onClick={() => setFilter({ ...HUB_DEFAULT, kind: filter.kind })}>Clear filters</Button>}
         </div>
         {!entries ? (
           <p aria-busy="true" className="border-t border-surface-border pt-4 text-sm text-ink-muted">Open a subject above to see its full list, or wait a moment for the filters.</p>
@@ -245,6 +282,8 @@ export function KnowledgeLibraryHubPage() {
         </div>
       </SectionShell>
 
+      <DualProgress />
+      <DualSelectPanel entries={entries} />
       <ExportSlot scope="hub" />
       <AlsoIn />
     </Container>
@@ -328,6 +367,7 @@ export function KnowledgeLibrarySubjectPage() {
           ))}
       </SectionShell>
 
+      <DualSelectPanel entries={p.entries} subject={p.subject} />
       <ExportSlot scope="subject" subject={p.subject} />
       <AlsoIn />
     </Container>

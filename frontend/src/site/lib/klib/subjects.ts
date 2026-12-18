@@ -4,8 +4,9 @@
  * `Subject` (learnTopics.ts), Visual Notes `NoteSubject`, plus Daily Learning phases. A wrong row here mis-files content,
  * so `src/test/klibRegistry.test.ts` pins every table.
  *
- * `null` means "not a library subject": the item is left out of the library on purpose (analytics-only material such as
- * Excel, Power BI and statistics has no library subject yet; see docs/kl-audit/B_STAGE2_NOTES.md, open issues).
+ * `null` means "not a library subject": the item is left out of the library on purpose. Analyst material (statistics,
+ * Excel, EDA, visualisation, Power BI, storytelling, business analytics, analyst interview) files under `analytics`
+ * (dual-format lead decision 2026-12-11); capstones and the engineer interview phase stay out (exercises, not theory).
  * Pure data, no imports beyond types: safe for SSR, the browser and the index script.
  */
 import type { Difficulty, KlibSubject } from "./types";
@@ -20,6 +21,8 @@ export const SUBJECT_META: readonly SubjectMeta[] = [
   { id: "data-engineering", label: "Data Engineering", short: "Data Eng.", blurb: "Pipelines end to end: ingestion, ETL and ELT, warehousing and modelling, Spark, Airflow, quality and CDC." },
   { id: "pandas-numpy", label: "Pandas and NumPy", short: "Pandas/NumPy", blurb: "Arrays, broadcasting and vectorised maths; DataFrames, selection, GroupBy, merges, reshaping and performance." },
   { id: "devtools", label: "Developer Tools and Backend", short: "Dev tools", blurb: "The tools around the code: Git, the shell, Docker, PostgreSQL as a server, configuration, testing and deployment." },
+  // Dual-format library (lead decision 2026-12-11): the analyst material (statistics, Excel, EDA, visualisation, BI, storytelling).
+  { id: "analytics", label: "Data Analytics", short: "Analytics", blurb: "Statistics, Excel, exploratory analysis, visualisation, Power BI, dashboards, storytelling and business metrics." },
 ];
 
 export const SUBJECT_IDS: readonly KlibSubject[] = SUBJECT_META.map((s) => s.id);
@@ -62,9 +65,9 @@ export const DAILY_PHASE_SUBJECT: Readonly<Record<string, KlibSubject | null>> =
   "python-fundamentals": "python", "python-intermediate": "python", "python-testing": "python",
   "sql-fundamentals": "sql", "sql-advanced": "sql",
   numpy: "pandas-numpy", pandas: "pandas-numpy",
-  "statistics-foundations": null,
-  excel: null, "analyst-statistics": null, eda: null, visualisation: null, "power-bi": null, storytelling: null,
-  "business-analytics": null, "analyst-interview": null, "analyst-capstone": null,
+  "statistics-foundations": "analytics",
+  excel: "analytics", "analyst-statistics": "analytics", eda: "analytics", visualisation: "analytics", "power-bi": "analytics", storytelling: "analytics",
+  "business-analytics": "analytics", "analyst-interview": "analytics", "analyst-capstone": null,
   "analyst-data-prep": "data-engineering",
   "ingestion-csv-excel": "data-engineering", "sql-python-eng": "data-engineering", etl: "data-engineering",
   "data-quality": "data-engineering", warehousing: "data-engineering", airflow: "data-engineering", spark: "data-engineering",

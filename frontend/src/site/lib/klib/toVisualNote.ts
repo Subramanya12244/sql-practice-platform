@@ -17,7 +17,7 @@ export const OUTPUT_LABEL = {
 } as const;
 
 export const SUBJECT_LABEL: Record<KlibSubject, string> = {
-  sql: "SQL", python: "Python", apis: "APIs and HTTP", "data-engineering": "Data Engineering", "pandas-numpy": "Pandas and NumPy", devtools: "Developer Tools and Backend",
+  sql: "SQL", python: "Python", apis: "APIs and HTTP", "data-engineering": "Data Engineering", "pandas-numpy": "Pandas and NumPy", devtools: "Developer Tools and Backend", analytics: "Data Analytics",
 };
 
 /** Section ids, in order. The sheet (components/klib/sheet) uses the same ids for its #anchors and section nav. */

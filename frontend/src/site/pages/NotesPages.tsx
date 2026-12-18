@@ -13,6 +13,7 @@ import { markNoteRead, recordVisit, useProgress } from "../lib/progress";
 import { noteStatus } from "../lib/noteStatus";
 import { useUrlFilter } from "../lib/useUrlFilter";
 import { practiceLinks } from "../lib/notePractice";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 // The rule lives in lib/noteStatus.ts so the Learn hub shows the same status; re-exported for existing imports.
 export { noteStatus };
@@ -212,6 +213,7 @@ export function NotePage() {
             <Link to={`/notes#cat-${n.category}`} className="hover:text-ink">{category?.label ?? n.category}</Link>
           </nav>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{n.title}</h1>
+          <FormatSwitcher sourceId={`note:${n.slug}`} current="printed" />
           <p className="mt-2 text-ink-muted">{n.description}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <LevelBadge level={n.difficulty} />

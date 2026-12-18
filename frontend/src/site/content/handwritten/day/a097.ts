@@ -1,0 +1,386 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/a097.md (Daily analyst day 97). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a097",
+  sourceHash: "69c0cb417658",
+  title: "Day 97: Excel charts and dashboards: choosing a chart, combo charts, honest formatting, slicers",
+  summary: "Choose a chart from the question it answers, build it from a Table or PivotTable, use a combo chart with a labelled secondary axis for two scales, keep bars on a zero baseline, and assemble a dashboard of KPI cells, charts and slicers whose numbers follow the filter; the data behind each chart is checked with pandas.",
+  author: "F3",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP2b", notes: ["X5: fixed example-5 annotation (line 3) and comparison row relabelled: filter leaves no rows / No visible rows → 0 instead of #DIV/0!.", "Content: changes-requested [minor]. sourceHash matches; read side by side with daily/days/a097.md in full. Chart choice by question, Table vs PivotChart, combo and secondary axis, the honesty checklist, dashboard wiring and every printed value (160/170/240, +6.2%/+41.2%, shares, 1.05 vs 2.0, 570/370 KPIs) are correct; all source code verbatim; every annotation line checked by splitting the code.", "example-5 / SUBTOTAL code annotation line 3 ('Nothing selected → 0') and the comparison row 'nothing selected' (0 via IFERROR) | an Excel slicer cannot have zero items selected: clearing it shows every row, so SUBTOTAL gives 570, not 0 (this wording is copied from the lesson's prose) | the 0 case is a filter that leaves no visible rows, e.g. a Table filter such as Amount > 1000, which the pandas `Region == \"West\"` line models. Relabel the row 'filter leaves no rows' and the annotation 'No visible rows → 0 instead of #DIV/0!' [minor]", "Visual: passed. 1280 and 390 px, light and dark: HTTP 200, 0 console errors, 0 horizontal overflow, 0 clipped SVG text, 0 contrast failures (qa/p2b-visual-desktop.json, qa/p2b-visual-mobile.json); every drawn figure screenshotted (qa/screens/P2b) and read. PDF 13 pages: all 18 section headings present, no out-of-page text, no blank pages (qa/p2b-pdf.json). Engine-wide only (not failed): raw markdown in SVG table cells and node subs, mid-token wraps at 390 px (B2s 7).", "Re-check (HP2b, 2026-12-17): X5's fix verified in the changed block; line refs re-dumped against the code; gate passed. Content: passed."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Choose column, bar, line, pie or scatter from the **question** and the shape of the data.",
+          "Build a chart from a Table or PivotTable, and a **combo** chart with a secondary axis.",
+          "Format honestly: message title, axis titles, **zero baseline for bars**, few colours, direct labels.",
+          "Assemble a dashboard: KPI cells, charts, PivotCharts and slicers on one sheet.",
+          "Prepare the data behind each chart with pandas so every number can be checked.",
+        ] },
+      ],
+    },
+    {
+      id: "chart-answers-question",
+      heading: "A chart answers a question",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "A chart answers a question"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Chart", md: "A drawing of numbers in which **position, length or angle** stands for a value. State the question in one sentence first; the shape of the data confirms the choice. Decoration is never the reason." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "From the question to the chart type",
+            desc: "Comparing categories: column or bar chart, bars for long labels, sorted by value unless there is a natural order. Change over time: line chart, or columns for a few periods. Parts of a whole: pie only for about five or fewer slices adding to 100%, otherwise a sorted bar. Relationship between two numbers: scatter, one point per row. Two measures with different units: combo chart.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "q", label: "State the question", sub: "one sentence", shape: "diamond", tone: "definition" },
+              { id: "cat", label: "Column / Bar", sub: "compare categories; sort by value; bars for long labels" },
+              { id: "time", label: "Line", sub: "change over time; columns for a few periods" },
+              { id: "part", label: "Pie (≤ ~5 slices)", sub: "else a sorted bar", tone: "warning" },
+              { id: "rel", label: "Scatter", sub: "two numbers, one point per row" },
+              { id: "two", label: "Combo", sub: "two measures, different units" },
+            ],
+            edges: [
+              { from: "q", to: "cat", label: "which sells most?" },
+              { from: "q", to: "time", label: "how did it change?" },
+              { from: "q", to: "part", label: "what share?" },
+              { from: "q", to: "rel", label: "do X and Y move together?" },
+              { from: "q", to: "two", label: "two scales?" },
+            ],
+          },
+        },
+        { type: "margin", md: "Lengths are compared more accurately than angles: that is why a sorted bar beats a crowded pie." },
+      ],
+    },
+    {
+      id: "building-a-chart",
+      heading: "Building a chart in Excel",
+      kicker: "3",
+      covers: ["Building a chart in Excel"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Select a cell in the data", md: "Insert → Recommended Charts, or a type from the Charts group." },
+          { title: "Check three things", md: "Labels on the axis; each series is the right column; a meaningful title." },
+          { title: "Fix by hand if needed", md: "Right-click → Select Data; Switch Row/Column if categories and series are swapped." },
+        ] },
+        {
+          type: "compare",
+          left: { title: "Chart on an Excel Table", tone: "definition", blocks: [{ type: "prose", md: "Uses whole Table columns; **grows** when rows are added." }] },
+          right: { title: "PivotChart", tone: "result", blocks: [{ type: "prose", md: "PivotTable Analyze → PivotChart. Follows the pivot: filters and slicers filter it; rebuilt on refresh." }] },
+        },
+      ],
+    },
+    {
+      id: "combo-charts",
+      heading: "Combo charts and secondary axes",
+      kicker: "4",
+      covers: ["Combo charts and secondary axes"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Combo chart: two series, two scales",
+            desc: "Revenue in the hundreds is drawn as columns on the left (primary) axis. Margin, a fraction between 0 and 1, is drawn as a line on a secondary axis on the right. On one shared axis the margin line would sit flat on the bottom.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "rev", label: "Revenue: Clustered Column", sub: "160, 170, 240", tone: "definition" },
+              { id: "left", label: "Primary axis (left)", sub: "0 … 240+, labelled \"Revenue\"" },
+              { id: "mar", label: "Margin: Line", sub: "0.25, 0.30, 0.28", tone: "advanced" },
+              { id: "right", label: "Secondary axis (right)", sub: "≈ 0.25 … 0.30, labelled \"Margin\"" },
+              { id: "flat", label: "one shared axis", sub: "margin line flat at the bottom", tone: "warning", shape: "note" },
+            ],
+            edges: [
+              { from: "rev", to: "left" },
+              { from: "mar", to: "right", label: "tick Secondary Axis" },
+              { from: "mar", to: "flat", style: "dashed", label: "without it" },
+            ],
+          },
+        },
+        { type: "callout", tone: "warning", title: "Use sparingly", md: "Readers cannot tell which scale a point belongs to, and a different range can make lines seem to cross or follow each other. **Label both axes** and colour each axis title like its series." },
+        { type: "margin", md: "Insert → Recommended Charts → All Charts → Combo; a type per series." },
+      ],
+    },
+    {
+      id: "formatting",
+      heading: "Formatting for honesty and readability",
+      kicker: "5",
+      covers: ["Formatting for honesty and readability"],
+      blocks: [
+        { type: "comparison", title: "Chart checklist", columns: [{ title: "Do" }, { title: "Avoid" }], rows: [
+          { label: "Title", cells: ["state the message: \"Revenue grew 18% from January to March\"", "topic only: \"Revenue\""] },
+          { label: "Axes", cells: ["axis titles with units", ""] },
+          { label: "Bars / columns", cells: ["value axis starts at **0** (length = value)", "truncated axis"] },
+          { label: "Lines", cells: ["may start above 0 (position matters)", ""] },
+          { label: "Clutter", cells: ["", "heavy gridlines, 3-D, pictures, legend for one series"] },
+          { label: "Colour", cells: ["one colour; a second only to highlight the point", "a rainbow"] },
+          { label: "Labels", cells: ["data labels for few points; `#,##0` for thousands", ""] },
+        ] },
+      ],
+    },
+    {
+      id: "dashboards",
+      heading: "Dashboards",
+      kicker: "6",
+      layout: "wide",
+      covers: ["Dashboards"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Dashboard", md: "**One sheet** with the few numbers and charts that answer a recurring question, and a way for the viewer to change the view." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "architecture",
+            title: "Dashboard wiring: data and pivots elsewhere, only what the viewer reads on the dashboard",
+            desc: "The raw data Table and the PivotTables live on other sheets. The dashboard sheet holds KPI cells at the top, charts and PivotCharts below, sparklines and conditional formatting, and slicers or timelines. Slicers are connected to every pivot through Report Connections, so one click updates every chart. KPI cells written on the Table do not follow a pivot slicer: base them on the pivot with GETPIVOTDATA, or use a Table slicer with SUBTOTAL(109, ...).",
+            provenance: "conceptual",
+            direction: "right",
+            groups: [
+              { id: "back", label: "other sheets", style: "dashed" },
+              { id: "dash", label: "dashboard sheet", tone: "result" },
+            ],
+            nodes: [
+              { id: "tbl", label: "Sales Table", sub: "raw data", shape: "db", group: "back" },
+              { id: "pv", label: "PivotTables", sub: "Day 96", group: "back", tone: "definition" },
+              { id: "kpi", label: "KPI cells (top)", sub: "SUBTOTAL(109, …) or GETPIVOTDATA", group: "dash" },
+              { id: "charts", label: "Charts / PivotCharts", sub: "one message each", group: "dash" },
+              { id: "spark", label: "Sparklines + conditional formatting", sub: "in-cell trends, data bars", group: "dash" },
+              { id: "slicer", label: "Slicers / timeline", sub: "Report Connections", group: "dash", tone: "definition", shape: "pill" },
+            ],
+            edges: [
+              { from: "tbl", to: "pv", label: "source" },
+              { from: "pv", to: "charts", label: "feeds" },
+              { from: "pv", to: "kpi", label: "GETPIVOTDATA" },
+              { from: "slicer", to: "pv", label: "filters every connected pivot", style: "dashed" },
+              { from: "tbl", to: "spark", label: "rows" },
+            ],
+          },
+        },
+        { type: "bullets", style: "arrow", items: [
+          "Order the sheet as people read: top left first, most important first.",
+          "Sparklines: Insert → Sparklines, one tiny chart per row.",
+        ] },
+      ],
+    },
+    {
+      id: "misconceptions",
+      heading: "Misconceptions and why it matters",
+      kicker: "7",
+      tone: "warning",
+      covers: ["Misconceptions and why it matters"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "\"More elaborate = more professional\"", tone: "warning", blocks: [{ type: "prose", md: "Usually the opposite: the audience should see the answer in a few seconds." }] },
+          right: { title: "\"A chart is a picture\"", tone: "warning", blocks: [{ type: "prose", md: "It is a **live object** linked to cells: a wrong number in the source becomes a wrong bar." }] },
+          verdict: "Verifying the data behind each chart (here with pandas) is part of the work.",
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "=SERIES(Sheet1!$B$1, Sheet1!$A$2:$A$13, Sheet1!$B$2:$B$13, 1)", caption: "Visible when you click a series.", annotations: [{ line: 1, note: "Series name cell, category labels, values, plot order." }] },
+        { type: "code", lang: "text", code: "=SUM(Sales[Amount])\n=SUBTOTAL(109, Sales[Amount])\n=TEXT(B2/B1-1, \"+0.0%;-0.0%\")", caption: "Dashboard KPIs and a text label. Sparklines come from the Insert tab, not formulas.", annotations: [
+          { line: 2, note: "Follows a Table filter or slicer." },
+          { line: 3, note: "Change label: format code with a positive;negative section." },
+        ] },
+        { type: "table", columns: ["Item", "Use"], rows: [
+          ["Column / Bar", "Compare categories; value axis starts at 0."],
+          ["Line", "Change over time."],
+          ["Pie", "Few slices that add to a whole."],
+          ["Scatter", "Relationship between two numbers."],
+          ["Combo, Secondary Axis", "Two measures with different scales."],
+          ["PivotChart", "A chart tied to a PivotTable."],
+          ["Slicer, Timeline", "Buttons that filter pivots and their charts."],
+          ["Sparkline", "A mini chart in one cell."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: prepare the data for a column and a line chart",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: Prepare the data for a column and a line chart"],
+      blocks: [
+        { type: "code", lang: "python", code: "import pandas as pd\n\nd = pd.DataFrame({\n    \"Month\": [\"2025-01\", \"2025-01\", \"2025-02\", \"2025-02\", \"2025-03\", \"2025-03\"],\n    \"Region\": [\"North\", \"South\", \"North\", \"South\", \"North\", \"South\"],\n    \"Amount\": [100, 60, 120, 50, 150, 90],\n})\nmonthly = d.groupby(\"Month\")[\"Amount\"].sum()\nprint(monthly.to_dict())\nprint(monthly.pct_change().round(3).tolist())\nby_region = d.groupby(\"Region\")[\"Amount\"].sum().sort_values(ascending=False)\nprint(by_region.to_dict())", annotations: [
+          { line: 8, note: "Line-chart data: one point per month." },
+          { line: 10, note: "Month-on-month change; first is `nan`." },
+          { line: 11, note: "Bar-chart data, **sorted** by value." },
+        ] },
+        { type: "code", lang: "text", code: "{'2025-01': 160, '2025-02': 170, '2025-03': 240}\n[nan, 0.062, 0.412]\n{'North': 370, 'South': 200}", caption: "Output shown in the lesson." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["Month", "Region", "Amount"], rows: [["2025-01", "North", 100], ["2025-01", "South", 60], ["2025-02", "North", 120], ["2025-02", "South", 50], ["2025-03", "North", 150], ["2025-03", "South", 90]] }],
+          op: "group by Month (line) · group by Region, sort descending (bar)",
+          opLang: "text",
+          output: { type: "table", columns: ["series", "points"], rows: [["line: monthly", "160, 170, 240 (+6.2%, +41.2%)"], ["bar: by region", "North 370, South 200"]] },
+          caption: "Every chart begins as a small table. In Excel, a PivotChart with Month in Axis and Amount in Values gives the same three points.",
+        },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: a pie chart or a sorted bar chart?",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 2: A pie chart or a sorted bar chart?"],
+      blocks: [
+        { type: "code", lang: "python", code: "import pandas as pd\n\ns = pd.Series({\"A\": 40, \"B\": 25, \"C\": 15, \"D\": 10, \"E\": 6, \"F\": 4})\nshare = (s / s.sum() * 100).round(1)\nprint(share.to_dict())\ntop = s.sort_values(ascending=False)\ngrouped = pd.concat([top.iloc[:3], pd.Series({\"Other\": top.iloc[3:].sum()})])\nprint((grouped / grouped.sum() * 100).round(1).to_dict())", annotations: [
+          { line: 4, note: "Share of the whole, in percent." },
+          { line: 7, note: "Top three + `Other`." },
+        ] },
+        { type: "code", lang: "text", code: "{'A': 40.0, 'B': 25.0, 'C': 15.0, 'D': 10.0, 'E': 6.0, 'F': 4.0}\n{'A': 40.0, 'B': 25.0, 'C': 15.0, 'Other': 20.0}", caption: "Output shown in the lesson." },
+        {
+          type: "transform",
+          inputs: [{ type: "array", name: "share %", values: [40, 25, 15, 10, 6, 4] }],
+          op: "keep top 3, sum the rest as Other",
+          opLang: "text",
+          output: { type: "array", name: "A, B, C, Other", values: [40, 25, 15, 20] },
+          caption: "Six slices (the last two barely visible) → four comparable slices. A sorted bar of all six is still the clearest. Excel: a helper column or a manual pivot group (Day 96).",
+        },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: a combo chart and why it needs a second axis",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 3: A combo chart and why it needs a second axis"],
+      blocks: [
+        { type: "table", columns: ["Month", "Revenue", "Margin"], rows: [["Jan", 160, 0.25], ["Feb", 170, 0.30], ["Mar", 240, 0.28]], caption: "Excel: select the three columns → Combo; Revenue = Clustered Column, Margin = Line + Secondary Axis." },
+        { type: "code", lang: "python", code: "import matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\n\nmonths = [\"Jan\", \"Feb\", \"Mar\"]\nrevenue = [160, 170, 240]\nmargin = [0.25, 0.30, 0.28]\nfig, ax = plt.subplots()\nax.bar(months, revenue)\nax.set_ylabel(\"Revenue\")\nax2 = ax.twinx()\nax2.plot(months, margin, marker=\"o\", color=\"tab:orange\")\nax2.set_ylabel(\"Margin\")\nax.set_title(\"Revenue and margin by month\")\nprint(ax.get_title())\nprint(len(ax.patches), len(ax2.lines))\nprint(ax.get_ylabel(), ax2.get_ylabel())\nprint(ax.get_ylim()[0], ax2.get_ylim()[0] <= 0.25)", caption: "Runs locally with matplotlib installed; prints chart properties instead of an image.", annotations: [
+          { line: 2, note: "No window: render off-screen." },
+          { line: 11, note: "`twinx()` = the secondary axis." },
+          { line: 18, note: "Bar axis starts at 0; the line's axis has its own range." },
+        ] },
+        { type: "code", lang: "text", code: "Revenue and margin by month\n3 1\nRevenue Margin\n0.0 True", caption: "Output shown in the lesson." },
+        { type: "margin", md: "On the revenue scale a line at 0.3 next to bars of 160-240 would be invisible." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: truncated axes exaggerate differences",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 4: Truncated axes exaggerate differences"],
+      blocks: [
+        { type: "code", lang: "python", code: "a, b = 95, 100\nprint(round(b / a - 1, 3))\nfor base in [0, 90]:\n    ha, hb = a - base, b - base\n    print(base, round(hb / ha, 2))", annotations: [
+          { line: 2, note: "True difference." },
+          { line: 4, note: "Drawn bar heights above the axis minimum." },
+        ] },
+        { type: "code", lang: "text", code: "0.053\n0 1.05\n90 2.0", caption: "Output shown in the lesson." },
+        {
+          type: "compare",
+          left: { title: "Axis from 0", tone: "result", blocks: [{ type: "array", name: "drawn heights", values: [95, 100] }, { type: "prose", md: "Visual ratio **1.05** = true +5.3%." }] },
+          right: { title: "Axis from 90", tone: "warning", blocks: [{ type: "array", name: "drawn heights", values: [5, 10] }, { type: "prose", md: "Visual ratio **2.0**: the picture claims +100%." }] },
+          verdict: "Excel: Format Axis → Bounds → Minimum must be 0 for bars and columns.",
+        },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: KPI cells and a slicer on a Table",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 5: KPI cells and a slicer on a Table"],
+      blocks: [
+        { type: "code", lang: "text", code: "Revenue:     =SUBTOTAL(109, Sales[Amount])\nOrders:      =SUBTOTAL(103, Sales[Amount])\nAverage:     =IFERROR(B2/B3, 0)", annotations: [
+          { line: 1, note: "109 = SUM of visible rows." },
+          { line: 2, note: "103 = COUNTA of visible rows." },
+          { line: 3, note: "No visible rows → 0 instead of `#DIV/0!` (Day 92)." },
+        ] },
+        { type: "code", lang: "python", code: "import pandas as pd\n\nd = pd.DataFrame({\n    \"Region\": [\"North\", \"South\", \"North\", \"South\", \"North\", \"South\"],\n    \"Amount\": [100, 60, 120, 50, 150, 90],\n})\ndef kpis(df):\n    revenue = int(df[\"Amount\"].sum())\n    orders = len(df)\n    return revenue, orders, float(round(revenue / orders, 2)) if orders else 0\n\nprint(kpis(d))\nprint(kpis(d[d[\"Region\"] == \"North\"]))\nprint(kpis(d[d[\"Region\"] == \"West\"]))", annotations: [
+          { line: 10, note: "`if orders else 0` plays `IFERROR`." },
+          { line: 13, note: "The North slicer = a row filter." },
+        ] },
+        { type: "code", lang: "text", code: "(570, 6, 95.0)\n(370, 3, 123.33)\n(0, 0, 0)", caption: "Output shown in the lesson." },
+        {
+          type: "comparison",
+          title: "KPI cells under each slicer state",
+          columns: [{ title: "SUBTOTAL(109, …)" }, { title: "plain SUM" }],
+          rows: [
+            { label: "no filter", cells: ["570 (6 orders, avg 95.0)", "570"] },
+            { label: "North", cells: ["370 (3 orders, avg 123.33)", "570: the classic dashboard bug"], verdict: "bad" },
+            { label: "filter leaves no rows", cells: ["0 (avg 0 via IFERROR)", "570"] },
+          ],
+          note: "Values from the lesson's output; the `SUM` column follows from `SUM` ignoring filters.",
+        },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "14",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Charts and dashboards at work", columns: [{ title: "How" }, { title: "From" }], rows: [
+          { label: "Monthly management pack", cells: ["KPI cells + 12-month line + sorted regional bars, fed by pivots; replaces a hand-built deck", "Ex. 1, 5"] },
+          { label: "Explaining a trade-off", cells: ["combo of revenue and margin, both axes labelled", "Ex. 3"] },
+          { label: "Reviewing before sending", cells: ["checklist: zero baselines, message titles, few pie slices", "Ex. 2, 4"] },
+          { label: "Self-service reports", cells: ["slicers by region or product, no formula changes", "Ex. 5"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "15",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "prose", md: "Pie of ten categories; column axis from 90; two measures on one axis; alphabetical bars for a ranking." }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "prose", md: "Sorted bar; axis from 0; labelled secondary axis; sort by value." }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "KPI `SUM` that ignores the slicer: charts and totals disagree.",
+          "Default \"Chart Title\" or a legend for one series.",
+        ] },
+        { type: "glossary", items: [
+          { term: "Choose", md: "question first; sort bars; line for time order" },
+          { term: "Combo", md: "Insert → Recommended Charts → All Charts → Combo → Secondary Axis" },
+          { term: "Baseline", md: "axis minimum 0 for bars (Format Axis → Bounds)" },
+          { term: "Filters", md: "Slicer, Report Connections, Refresh All; `SUBTOTAL(109, ...)` follows filters" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 98 preview",
+      kicker: "16",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Extend", md: "Example 1's table to six months with a margin column." },
+          { title: "Three questions", md: "Trend, ranking by region, share of products: chart and title for each." },
+          { title: "Check", md: "Compute each chart's data in pandas; compare first and last values with the Excel cells; one zero baseline and one labelled secondary axis." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 98 (Power Query)", md: "Find or create a CSV with one column per month (`Jan`, `Feb`, `Mar`). Why is a chart or pivot easier when months are **rows**, not columns?" },
+      ],
+    },
+  ],
+  takeaways: [
+    "Question first: bars for categories, lines for time, pies for a few parts, scatter for two numbers, combo for two scales.",
+    "A chart on a Table or PivotTable is live: check the data behind it.",
+    "Bars and columns start at zero; secondary axes are rare and always labelled.",
+    "A dashboard sheet holds KPI cells, charts and slicers; data and pivots live elsewhere.",
+    "KPIs that must follow a Table filter use `SUBTOTAL(109, ...)`; pivot slicers need `GETPIVOTDATA` or a PivotChart.",
+  ],
+});

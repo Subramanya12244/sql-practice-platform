@@ -1,0 +1,410 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+const SALES_COLS = ["Date", "Region", "Product", "Qty", "Amount"];
+const SALES_ROWS: (string | number)[][] = [
+  ["2025-03-01", "North", "Pen", 3, 30],
+  ["2025-03-02", "South", "Pen", 1, 10],
+  ["2025-03-05", "North", "Book", 2, 40],
+  ["2025-03-09", "East", "Book", 5, 100],
+  ["2025-03-12", "North", "Pen", 4, 40],
+  ["2025-03-15", "South", "Book", 1, 20],
+  ["2025-03-20", "East", "Pen", 2, 20],
+  ["2025-03-28", "North", "Book", 1, 20],
+];
+
+/** Handwritten counterpart of content/daily/days/a095.md (Daily analyst day 95). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a095",
+  sourceHash: "72be15be885e",
+  title: "Day 95: Conditional aggregation: SUMIFS, COUNTIFS, AVERAGEIFS and dynamic arrays",
+  summary: "How SUMIFS, COUNTIFS and AVERAGEIFS summarise only the rows that meet every criterion, how criteria strings with operators, wildcards, cell references and dates are written, how named input cells and spilled UNIQUE, SORT and FILTER formulas build changeable reports, each replicated with pandas masks and groupby.",
+  author: "F3",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP2b", notes: ["X5: fixed example-3 pandas annotations moved from lines 7, 8, 10, 11 to 8, 9, 11, 12; example-1 caption now says rows 0, 3, 4 (Qty 3, 5, 4).", "Content: changes-requested [minor]. sourceHash matches; read side by side with daily/days/a095.md in full. SUMIFS/COUNTIFS/AVERAGEIFS shapes, the empty case, criteria strings, named criteria, spill and every printed total (130, 70, 170, 3, 60, 220, the region grid, 110/70/0) are correct; highlighted rows match the sums; all source code verbatim; the other annotations checked by splitting the code.", "example-3 / pandas code block annotations | line 7 ('\"N*\" ≈ startswith'), line 8 ('\"<>North\" ≈ !='), line 10 ('between includes both ends') and line 11 ('Exact compare 0; lowercased 4') each point one line too early (line 7 is the closing `})`) | line 8 (startswith), line 9 (!=), line 11 (between) and line 12 (the two counts) [minor]", "example-1 / dataframe \"Sales: Region = North and Product = Pen\", caption | \"Qty ≥ 3 picks rows 1, 4, 5\" counts rows from 1, but the dataframe beside it shows a 0-based index, where those rows are 0, 3, 4 | \"Qty ≥ 3 picks rows 0, 3, 4 (Qty 3, 5, 4): 30 + 100 + 40 = 170\" [minor]", "Visual: passed. 1280 and 390 px, light and dark: HTTP 200, 0 console errors, 0 horizontal overflow, 0 clipped SVG text, 0 contrast failures (qa/p2b-visual-desktop.json, qa/p2b-visual-mobile.json); every drawn figure screenshotted (qa/screens/P2b) and read. PDF 15 pages: all 19 section headings present, no out-of-page text, no blank pages (qa/p2b-pdf.json). Engine-wide only (not failed): raw markdown in SVG table cells and node subs, mid-token wraps at 390 px (B2s 7). Engine only: the criteria table shows raw backticks and **inside**, and the mono font draws \">=\" and \"<>\" as ligatures (≥, ◇), which an Excel learner could copy wrongly.", "Re-check (HP2b, 2026-12-17): X5's fix verified in the changed block; line refs re-dumped against the code; gate passed. Content: passed."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Write `SUMIFS`, `COUNTIFS`, `AVERAGEIFS` with several criteria and state each argument order.",
+          "Build criteria with operators, wildcards and cell references: `\">=\"&F1`, `\"N*\"`, `\"<>\"`.",
+          "Use the dynamic array functions `UNIQUE`, `SORT`, `FILTER` to make a summary that **spills**.",
+          "Use named cells and ranges as criteria so a report changes in one place.",
+          "Replicate each with a pandas mask or `groupby`, and say where Excel and pandas differ.",
+        ] },
+      ],
+    },
+    {
+      id: "aggregating-some-rows",
+      heading: "Aggregating only some rows",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "Aggregating only some rows"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Conditional aggregate", md: "One number (total, count, average) that summarises **only the rows that meet a rule**, e.g. \"total amount for North\"." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: SALES_COLS, rows: SALES_ROWS, highlightRows: [0, 2, 4, 7] }],
+          op: "=SUMIFS(Sales[Amount], Sales[Region], \"North\")",
+          opLang: "text",
+          output: { type: "table", columns: ["North total"], rows: [[130]] },
+          caption: "The lesson's `Sales` Table. Only the highlighted North rows are added: 30 + 40 + 40 + 20 = 130 (Example 1 output).",
+        },
+        { type: "comparison", title: "Same idea, three tools", columns: [{ title: "How" }], rows: [
+          { label: "pandas", cells: ["boolean mask: `df.loc[mask, \"Amount\"].sum()`"] },
+          { label: "Excel", cells: ["`SUMIFS`, `COUNTIFS`, `AVERAGEIFS`"] },
+          { label: "SQL", cells: ["`WHERE` or a conditional aggregate"] },
+        ] },
+      ],
+    },
+    {
+      id: "sumifs",
+      heading: "SUMIFS",
+      kicker: "3",
+      covers: ["SUMIFS"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "SUMIFS: sum range first, then (range, rule) pairs joined by AND",
+            desc: "SUMIFS(sum_range, criteria_range1, criteria1, criteria_range2, criteria2) adds sum_range cells in rows where every pair is met. The sum range comes first, unlike SUMIF where it comes last. All ranges must have the same number of rows or Excel returns #VALUE!.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "sum", label: "sum_range", sub: "Sales[Amount] (FIRST)", tone: "result" },
+              { id: "p1", label: "pair 1", sub: "Sales[Region], \"North\"", tone: "definition" },
+              { id: "p2", label: "pair 2", sub: "Sales[Qty], \">=2\"", tone: "definition" },
+              { id: "and", label: "row passes ALL pairs?", shape: "diamond" },
+              { id: "add", label: "add its Amount", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "p1", to: "and" },
+              { from: "p2", to: "and", label: "AND" },
+              { from: "and", to: "add", label: "yes" },
+              { from: "sum", to: "add", label: "values from" },
+            ],
+            notes: [{ target: "sum", md: "`SUMIF` (older) puts the sum range **last**.", tone: "warning" }],
+          },
+        },
+        { type: "bullets", style: "arrow", items: [
+          "Ranges of different heights → `#VALUE!`.",
+          "OR instead of AND: add two `SUMIFS`, use `SUMPRODUCT`, or list choices in a spill formula.",
+          "With a Table it reads like a sentence: `=SUMIFS(Sales[Amount], Sales[Region], \"North\", Sales[Qty], \">=2\")`.",
+        ] },
+      ],
+    },
+    {
+      id: "countifs-averageifs",
+      heading: "COUNTIFS and AVERAGEIFS",
+      kicker: "4",
+      covers: ["COUNTIFS and AVERAGEIFS"],
+      blocks: [
+        { type: "comparison", title: "The three shapes and the empty case", columns: [{ title: "Arguments" }, { title: "No matching row" }, { title: "pandas, no rows" }], rows: [
+          { label: "`SUMIFS`", cells: ["sum_range, pairs…", "0", "`sum()` → 0"] },
+          { label: "`COUNTIFS`", cells: ["pairs only (counts rows)", "0", "`mask.sum()` → 0"] },
+          { label: "`AVERAGEIFS`", cells: ["average_range, pairs…", "**`#DIV/0!`**", "`mean()` → `NaN`, no error"], verdict: "bad" },
+        ], note: "An average of nothing is undefined." },
+      ],
+    },
+    {
+      id: "criteria",
+      heading: "How criteria are written",
+      kicker: "5",
+      layout: "wide",
+      covers: ["How criteria are written"],
+      blocks: [
+        { type: "table", columns: ["Criterion", "Meaning"], rows: [
+          ["`\"North\"` or `5`", "equal to (text ignores case: `\"north\"` matches North)"],
+          ["`\">=100\"`, `\"<50\"`", "operator **inside** the string"],
+          ["`\"<>North\"`", "not equal (blank cells count)"],
+          ["`\">=\"&F1`", "operator joined to a cell with `&`"],
+          ["`\"N*\"`, `\"?\"`", "wildcards: any run / one character; `~*` = a real asterisk"],
+          ["`\"\"` / `\"<>\"`", "empty / not empty (`\"<>\"&\"\"` = `\"<>\"`)"],
+          ["`\">=\"&DATE(2025,3,1)`", "dates compare as serial numbers (Day 93)"],
+        ] },
+        {
+          type: "compare",
+          left: { title: "\">=F1\"", tone: "warning", blocks: [{ type: "prose", md: "Compares with the **text** \"F1\": counts nothing." }] },
+          right: { title: "\">=\"&F1", tone: "result", blocks: [{ type: "prose", md: "Joins the operator to the **value** in F1." }] },
+        },
+        { type: "callout", tone: "warning", title: "Forgiving with text numbers", md: "`COUNTIFS(A:A, 5)` counts both the number 5 and the text `\"5\"` (unlike a lookup, Day 94). A count can look right while a `SUM` of the same column still ignores the text. Avoid typing dates as text in criteria: it depends on regional settings." },
+      ],
+    },
+    {
+      id: "named-criteria",
+      heading: "Named criteria",
+      kicker: "6",
+      covers: ["Named criteria"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Input cells drive every formula",
+            desc: "Named input cells RegionPick and MinQty hold the choices. The formula =SUMIFS(Sales[Amount], Sales[Region], RegionPick, Sales[Qty], \">=\"&MinQty) reads them. A data validation list on RegionPick makes the sheet a small interactive tool. The operator still needs & because a name holds only a value.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "rp", label: "RegionPick", sub: "validation list (Day 91)", tone: "definition", shape: "pill" },
+              { id: "mq", label: "MinQty", sub: "input cell", tone: "definition", shape: "pill" },
+              { id: "f", label: "=SUMIFS(Sales[Amount], Sales[Region], RegionPick, Sales[Qty], \">=\"&MinQty)" },
+              { id: "res", label: "result updates", tone: "result" },
+            ],
+            edges: [
+              { from: "rp", to: "f" },
+              { from: "mq", to: "f", label: "\">=\"&" },
+              { from: "f", to: "res" },
+            ],
+          },
+        },
+        { type: "margin", md: "Change the cell, not the formula. Readers also see the purpose of each criterion." },
+      ],
+    },
+    {
+      id: "dynamic-arrays",
+      heading: "Dynamic arrays",
+      kicker: "7",
+      layout: "wide",
+      covers: ["Dynamic arrays"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Spill", md: "In Microsoft 365 and Excel 2021 a formula typed **once** in the top-left cell can return a whole list or table that spills below and to the right. Not in Excel 2019 or earlier." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["Sales[Region]"], rows: [["North"], ["South"], ["North"], ["East"], ["North"], ["South"], ["East"], ["North"]] }],
+          op: "F2: =SORT(UNIQUE(Sales[Region]))   G2: =SUMIFS(Sales[Amount], Sales[Region], F2#)",
+          opLang: "text",
+          output: { type: "table", columns: ["F (F2#)", "G (spilled)"], rows: [["East", 120], ["North", 130], ["South", 30]] },
+          caption: "`F2#` = the whole spilled list; a criterion that is an array makes `SUMIFS` return an array. Totals from Example 4's output.",
+        },
+        { type: "comparison", title: "Spill functions", columns: [{ title: "Returns" }], rows: [
+          { label: "`UNIQUE(range)`", cells: ["distinct values"] },
+          { label: "`SORT(range, column, order)`", cells: ["sorted copy (1 ascending, -1 descending)"] },
+          { label: "`FILTER(range, condition, \"none\")`", cells: ["rows that meet the condition"] },
+          { label: "`F2#`", cells: ["the whole spill range starting at F2"] },
+          { label: "`#SPILL!`", cells: ["something blocks the spill range: clear the cells"], verdict: "bad" },
+        ] },
+      ],
+    },
+    {
+      id: "misconception",
+      heading: "Common misconception and why it matters",
+      kicker: "8",
+      tone: "warning",
+      covers: ["Common misconception and why it matters"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Misconception", tone: "warning", blocks: [{ type: "prose", md: "\"`SUMIFS` is a faster `SUMIF`.\"" }] },
+          right: { title: "Reality", tone: "result", blocks: [{ type: "prose", md: "The change is the **argument order** (sum range first) and **more than one condition**." }] },
+        },
+        { type: "prose", md: "Conditional aggregates build every summary report, KPI table and check total. A PivotTable (next lessons) is a point-and-click way to make the same grid." },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "=SUMIFS(sum_range, criteria_range1, criteria1, criteria_range2, criteria2)\n=COUNTIFS(criteria_range1, criteria1, criteria_range2, criteria2)\n=AVERAGEIFS(average_range, criteria_range1, criteria1)\n=UNIQUE(range)\n=FILTER(range, condition, \"if empty\")\n=SORT(range, column_number, 1)", annotations: [
+          { line: 1, note: "All ranges in one call: same size." },
+          { line: 6, note: "`1` ascending, `-1` descending." },
+        ] },
+        { type: "table", columns: ["Function", "Returns"], rows: [
+          ["`SUMIFS(s, r1, c1, ...)`", "Sum of `s` where all criteria hold; 0 if none."],
+          ["`COUNTIFS(r1, c1, ...)`", "Rows where all criteria hold."],
+          ["`AVERAGEIFS(a, r1, c1, ...)`", "Mean of `a`; `#DIV/0!` if none."],
+          ["`UNIQUE(r)`", "Distinct values, spilled."],
+          ["`FILTER(r, cond, alt)`", "Rows where `cond` is true; `alt` if none."],
+          ["`SORT(r, n, order)`", "Sorted spilled copy."],
+          ["`F2#`", "The whole spill range starting at F2."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: SUMIFS with one and two criteria",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: SUMIFS with one and two criteria"],
+      blocks: [
+        { type: "code", lang: "text", code: "=SUMIFS(Sales[Amount], Sales[Region], \"North\")\n=SUMIFS(Sales[Amount], Sales[Region], \"North\", Sales[Product], \"Pen\")\n=SUMIFS(Sales[Amount], Sales[Qty], \">=3\")" },
+        { type: "code", lang: "python", code: "import pandas as pd\n\nsales = pd.DataFrame({\n    \"Date\": pd.to_datetime([\"2025-03-01\", \"2025-03-02\", \"2025-03-05\", \"2025-03-09\", \"2025-03-12\", \"2025-03-15\", \"2025-03-20\", \"2025-03-28\"]),\n    \"Region\": [\"North\", \"South\", \"North\", \"East\", \"North\", \"South\", \"East\", \"North\"],\n    \"Product\": [\"Pen\", \"Pen\", \"Book\", \"Book\", \"Pen\", \"Book\", \"Pen\", \"Book\"],\n    \"Qty\": [3, 1, 2, 5, 4, 1, 2, 1],\n    \"Amount\": [30, 10, 40, 100, 40, 20, 20, 20],\n})\nprint(sales.loc[sales[\"Region\"] == \"North\", \"Amount\"].sum())\nprint(sales.loc[(sales[\"Region\"] == \"North\") & (sales[\"Product\"] == \"Pen\"), \"Amount\"].sum())\nprint(sales.loc[sales[\"Qty\"] >= 3, \"Amount\"].sum())", annotations: [
+          { line: 10, note: "One pair → one boolean test." },
+          { line: 11, note: "Two pairs → tests joined with `&` (AND)." },
+        ] },
+        { type: "code", lang: "text", code: "130\n70\n170", caption: "Output shown in the lesson." },
+        {
+          type: "dataframe",
+          name: "Sales: Region = North and Product = Pen",
+          columns: SALES_COLS,
+          rows: SALES_ROWS,
+          highlight: { rows: [0, 4], tone: "result" },
+          caption: "Two-criteria rows: 30 + 40 = 70. Qty ≥ 3 picks rows 0, 3, 4 (Qty 3, 5, 4): 30 + 100 + 40 = 170.",
+        },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: COUNTIFS and AVERAGEIFS, and the empty case",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 2: COUNTIFS and AVERAGEIFS, and the empty case"],
+      blocks: [
+        { type: "code", lang: "text", code: "=COUNTIFS(Sales[Region], \"North\", Sales[Amount], \">=30\")\n=AVERAGEIFS(Sales[Amount], Sales[Region], \"East\")\n=AVERAGEIFS(Sales[Amount], Sales[Region], \"West\")\n=IFERROR(AVERAGEIFS(Sales[Amount], Sales[Region], \"West\"), 0)", annotations: [
+          { line: 3, note: "No West rows → `#DIV/0!`." },
+          { line: 4, note: "Narrow `IFERROR` for the empty case." },
+        ] },
+        { type: "code", lang: "python", code: "import pandas as pd\n\nsales = pd.DataFrame({\n    \"Region\": [\"North\", \"South\", \"North\", \"East\", \"North\", \"South\", \"East\", \"North\"],\n    \"Amount\": [30, 10, 40, 100, 40, 20, 20, 20],\n})\nprint(((sales[\"Region\"] == \"North\") & (sales[\"Amount\"] >= 30)).sum())\nprint(sales.loc[sales[\"Region\"] == \"East\", \"Amount\"].mean())\nprint(sales.loc[sales[\"Region\"] == \"West\", \"Amount\"].mean())\nprint(sales.loc[sales[\"Region\"] == \"West\", \"Amount\"].sum())", annotations: [
+          { line: 7, note: "Summing a boolean mask = `COUNTIFS`." },
+          { line: 9, note: "`nan`, silently." },
+        ] },
+        { type: "code", lang: "text", code: "3\n60.0\nnan\n0", caption: "Output shown in the lesson." },
+        {
+          type: "compare",
+          left: { title: "Excel, West (no rows)", tone: "warning", blocks: [{ type: "prose", md: "`AVERAGEIFS` → `#DIV/0!`; `SUMIFS` → 0" }] },
+          right: { title: "pandas, West", tone: "definition", blocks: [{ type: "prose", md: "`mean()` → `nan` with no message; `sum()` → 0" }] },
+          verdict: "North ≥ 30: 30, 40, 40 = 3 rows. East average (100 + 20) / 2 = 60.",
+        },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: operators, wildcards, dates and case",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 3: Operators, wildcards, dates and case"],
+      blocks: [
+        { type: "code", lang: "text", code: "=SUMIFS(Sales[Amount], Sales[Region], \"N*\")\n=SUMIFS(Sales[Amount], Sales[Region], \"<>North\")\n=SUMIFS(Sales[Amount], Sales[Date], \">=\"&F1, Sales[Date], \"<=\"&F2)\n=COUNTIFS(Sales[Region], \"north\")", caption: "F1 = 2025-03-05, F2 = 2025-03-20: the 5th to the 20th inclusive." },
+        { type: "code", lang: "python", code: "import pandas as pd\n\nsales = pd.DataFrame({\n    \"Date\": pd.to_datetime([\"2025-03-01\", \"2025-03-02\", \"2025-03-05\", \"2025-03-09\", \"2025-03-12\", \"2025-03-15\", \"2025-03-20\", \"2025-03-28\"]),\n    \"Region\": [\"North\", \"South\", \"North\", \"East\", \"North\", \"South\", \"East\", \"North\"],\n    \"Amount\": [30, 10, 40, 100, 40, 20, 20, 20],\n})\nprint(sales.loc[sales[\"Region\"].str.startswith(\"N\"), \"Amount\"].sum())\nprint(sales.loc[sales[\"Region\"] != \"North\", \"Amount\"].sum())\nlo, hi = pd.Timestamp(\"2025-03-05\"), pd.Timestamp(\"2025-03-20\")\nprint(sales.loc[sales[\"Date\"].between(lo, hi), \"Amount\"].sum())\nprint((sales[\"Region\"] == \"north\").sum(), (sales[\"Region\"].str.lower() == \"north\").sum())", annotations: [
+          { line: 8, note: "`\"N*\"` ≈ `startswith(\"N\")`, but Excel also ignores case." },
+          { line: 9, note: "`\"<>North\"` ≈ `!=`: both include blanks." },
+          { line: 11, note: "`between` includes both ends, like `>=` and `<=`." },
+          { line: 12, note: "Exact compare 0; lowercased 4 = `COUNTIFS(…, \"north\")`." },
+        ] },
+        { type: "code", lang: "text", code: "130\n150\n220\n0 4", caption: "Output shown in the lesson." },
+        {
+          type: "dataframe",
+          name: "Sales: Date between F1 and F2",
+          columns: SALES_COLS,
+          rows: SALES_ROWS,
+          highlight: { rows: [2, 3, 4, 5, 6], tone: "result" },
+          caption: "40 + 100 + 40 + 20 + 20 = 220.",
+        },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: a spilled summary with UNIQUE and SUMIFS",
+      kicker: "13",
+      layout: "wide",
+      covers: ["Example 4: A spilled summary with UNIQUE and SUMIFS"],
+      blocks: [
+        { type: "code", lang: "text", code: "F2:  =SORT(UNIQUE(Sales[Region]))\nG2:  =SUMIFS(Sales[Amount], Sales[Region], F2#)\nH2:  =COUNTIFS(Sales[Region], F2#)", caption: "Each typed once; G2 and H2 spill to the length of `F2#`. Two-way grid: `=TRANSPOSE(UNIQUE(Sales[Product]))` in J1, then `=SUMIFS(Sales[Amount], Sales[Region], F2#, Sales[Product], J1#)`." },
+        { type: "code", lang: "python", code: "import pandas as pd\n\nsales = pd.DataFrame({\n    \"Region\": [\"North\", \"South\", \"North\", \"East\", \"North\", \"South\", \"East\", \"North\"],\n    \"Product\": [\"Pen\", \"Pen\", \"Book\", \"Book\", \"Pen\", \"Book\", \"Pen\", \"Book\"],\n    \"Amount\": [30, 10, 40, 100, 40, 20, 20, 20],\n})\ng = sales.groupby(\"Region\")[\"Amount\"].agg([\"sum\", \"count\"])\nprint(g.to_string())\ngrid = sales.groupby([\"Region\", \"Product\"])[\"Amount\"].sum().unstack(fill_value=0)\nprint(grid.to_string())", annotations: [
+          { line: 8, note: "= the spilled `SUMIFS` and `COUNTIFS` columns." },
+          { line: 10, note: "= the region-by-product spill grid, in one call." },
+        ] },
+        { type: "code", lang: "text", code: "        sum  count\nRegion            \nEast    120      2\nNorth   130      4\nSouth    30      2\nProduct  Book  Pen\nRegion            \nEast      100   20\nNorth      60   70\nSouth      20   10", caption: "Output shown in the lesson." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["Region", "Product", "Amount"], rows: [["North", "Pen", 30], ["South", "Pen", 10], ["North", "Book", 40], ["East", "Book", 100], ["North", "Pen", 40], ["South", "Book", 20], ["East", "Pen", 20], ["North", "Book", 20]] }],
+          op: "=SUMIFS(Sales[Amount], Sales[Region], F2#, Sales[Product], J1#)",
+          opLang: "text",
+          output: { type: "table", columns: ["Region", "Book", "Pen"], rows: [["East", 100, 20], ["North", 60, 70], ["South", 20, 10]] },
+          caption: "Rows in → grid out (values from the output above). Excel needs one `SUMIFS` per cell or a two-array spill; Day 96's PivotTable drags it together.",
+        },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: FILTER, and named criteria",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 5: FILTER, and named criteria"],
+      blocks: [
+        { type: "code", lang: "text", code: "=FILTER(Sales[[Region]:[Amount]], Sales[Amount]>=40, \"none\")\n=SUMIFS(Sales[Amount], Sales[Region], RegionPick, Sales[Qty], \">=\"&MinQty)", caption: "`RegionPick` = North, `MinQty` = 2 (named input cells).", annotations: [{ line: 1, note: "`Sales[[Region]:[Amount]]`: the columns from Region to Amount." }] },
+        { type: "code", lang: "python", code: "import pandas as pd\n\nsales = pd.DataFrame({\n    \"Region\": [\"North\", \"South\", \"North\", \"East\", \"North\", \"South\", \"East\", \"North\"],\n    \"Qty\": [3, 1, 2, 5, 4, 1, 2, 1],\n    \"Amount\": [30, 10, 40, 100, 40, 20, 20, 20],\n})\nprint(sales[sales[\"Amount\"] >= 40].to_string(index=False))\n\ndef report(region_pick, min_qty):\n    m = (sales[\"Region\"].str.lower() == region_pick.lower()) & (sales[\"Qty\"] >= min_qty)\n    return sales.loc[m, \"Amount\"].sum()\n\nprint(report(\"North\", 2), report(\"north\", 3), report(\"West\", 1))", annotations: [
+          { line: 8, note: "Boolean row filter = `FILTER`." },
+          { line: 10, note: "The arguments play the two named input cells." },
+          { line: 11, note: "Lowercased: Excel ignores case." },
+        ] },
+        { type: "code", lang: "text", code: "Region  Qty  Amount\n North    2      40\n  East    5     100\n North    4      40\n110 70 0", caption: "Output shown in the lesson." },
+        { type: "comparison", title: "report(region, min_qty)", columns: [{ title: "Rows" }, { title: "Result" }], rows: [
+          { label: "North, 2", cells: ["30 + 40 + 40", "110"] },
+          { label: "north, 3", cells: ["30 + 40", "70"] },
+          { label: "West, 1", cells: ["none", "0, like `SUMIFS`"] },
+        ] },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "15",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Conditional aggregates at work", columns: [{ title: "How" }, { title: "From" }], rows: [
+          { label: "Monthly KPI tables", cells: ["one `SUMIFS` per metric, month start/end in input cells", "Ex. 3"] },
+          { label: "Check totals", cells: ["`SUM(Sales[Amount])` = sum of spilled regional totals", "Ex. 4"] },
+          { label: "Interactive reports", cells: ["validation list `RegionPick` + number `MinQty`", "Ex. 5"] },
+          { label: "Exception lists", cells: ["`FILTER` orders above a threshold or without a price", "Ex. 5"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "16",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "prose", md: "`sum_range` last (as in `SUMIF`); ranges of different heights (`Sales[Amount]` with `D2:D50`) → `#VALUE!`" }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "prose", md: "`SUMIFS(sum, r1, c1, r2, c2)`, all ranges the same size" }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "`\">=F1\"` instead of `\">=\"&F1`: counts nothing.",
+          "Expecting `\"<>North\"` to exclude blanks: they are included.",
+          "`AVERAGEIFS` returning `#DIV/0!` inside a report that sums those cells.",
+          "A spill blocked by data below (`#SPILL!`), or dynamic arrays in Excel 2019.",
+        ] },
+        { type: "glossary", items: [
+          { term: "Functions", md: "`=SUMIFS(sum, r1, c1, r2, c2)`, `=COUNTIFS(r1, c1)`, `=AVERAGEIFS(avg, r1, c1)`" },
+          { term: "Criteria", md: "`\">=100\"`, `\"<>\"&\"\"`, `\">=\"&F1`, `\"N*\"`, `\"~*\"`" },
+          { term: "Spill", md: "`=UNIQUE(range)`, `=FILTER(range, cond)`, `=SORT(range)`, `F2#`" },
+          { term: "pandas", md: "`df.loc[mask, col].sum()`, `mask.sum()`, `groupby(...).agg(...)`" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 96 preview",
+      kicker: "17",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Build", md: "A sales table of 10+ rows: date, region, product, amount." },
+          { title: "Excel (or paper)", md: "Total of one region; orders in a date range from two input cells; average amount of one product." },
+          { title: "pandas", md: "Same three with masks and `groupby`; numbers must agree." },
+          { title: "Unmatched region", md: "Confirm what each formula returns (0, 0, `#DIV/0!`)." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 96 (PivotTables)", md: "Look again at Example 4's two-way grid: a PivotTable builds it by dragging fields into Rows, Columns and Values, without one `SUMIFS` per cell." },
+      ],
+    },
+  ],
+  takeaways: [
+    "`SUMIFS` / `AVERAGEIFS` take the value range first; `COUNTIFS` takes only criteria pairs.",
+    "All criteria are AND; all ranges must be the same size.",
+    "Operators live inside the string and join cells with `&`: `\">=\"&F1`.",
+    "Excel criteria ignore case and support `*` and `?`; pandas comparisons are exact.",
+    "No matching rows: `AVERAGEIFS` → `#DIV/0!`, `SUMIFS` and `COUNTIFS` → 0.",
+    "Named input cells plus `UNIQUE`, `FILTER`, `SORT` and `F2#` make reports easy to change.",
+  ],
+});

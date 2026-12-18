@@ -157,4 +157,11 @@ export interface PageData {
   klibRefs?: Record<string, import("./lib/klib/indexTypes").EntryRef>;
   // E guest edit (klib): contextual concept-note links per slot ("page", or a track id on /data-engineering), set in loadPage.
   klibRelated?: import("./lib/klib/context").KlibRelated;
+  /**
+   * Dual-format library (Agent B): the handwritten note of /handwritten/:type/:ref(/both), its printed source (title, page,
+   * library subject) and, on /both, the printed text loaded by G's lib/dual/printedSource.ts. Type-only imports.
+   */
+  dualNote?: import("./lib/dual/types").HandwrittenNote;
+  dualSource?: { sourceId: string; title: string; href: string; subject: import("./lib/klib/types").KlibSubject; kind?: string };
+  dualPrinted?: import("./lib/dual/formats").DualPrinted | null;
 }

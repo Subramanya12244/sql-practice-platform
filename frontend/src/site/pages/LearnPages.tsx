@@ -29,6 +29,7 @@ import { dueHint, nextActions, projectActivity, projectsBeforeMount } from "../l
 import { getProjectProgress } from "../lib/projects";
 import { continueTarget } from "../lib/continueTarget";
 import { firstStep, useLearnerGoal } from "../lib/learnerGoal";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
 
@@ -151,6 +152,7 @@ export function LessonPage() {
           <Chip>{l.level}</Chip>
         </div>
         <h1 className="mt-2 font-display text-h1 text-ink">{l.title}</h1>
+        <FormatSwitcher sourceId={`lesson:${l.slug}`} current="printed" />
         {l.segments.map((s, i) =>
           s.kind === "md" ? <Markdown key={i} source={s.text} className="mt-6" /> : <Exercise key={i} lesson={l} ex={s.exercise} />,
         )}

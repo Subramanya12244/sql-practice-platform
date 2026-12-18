@@ -1,0 +1,118 @@
+{
+  "guide/exists-vs-in": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/aggregation": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p8: \"BY\" × \".\"",
+      "p9: \"BY\" × \".\"",
+      "p10: \"BY\" × \".\""
+    ],
+    "blank": []
+  },
+  "map/cloud-track": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/dbt-track": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/etl-track": {
+    "pages": 11,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/indexing-optimization": {
+    "pages": 12,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/joins": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/postgresql-fundamentals": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/python-track": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/spark-track": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/sql-roadmap": {
+    "pages": 14,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/subqueries-ctes": {
+    "pages": 14,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/warehousing-track": {
+    "pages": 13,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/window-functions": {
+    "pages": 16,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

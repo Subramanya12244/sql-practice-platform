@@ -10,6 +10,7 @@ import type { ConceptNote, Difficulty, KlibSubject, LibraryEntry, LibraryKind } 
 import { LIBRARY_KINDS } from "../../../lib/klib/types";
 import type { EntryLite, EntryRef, TopicCoverage } from "../../../lib/klib/indexTypes";
 import type { EntryState } from "../../../lib/klib/progress";
+import { FormatActions, FormatBadges } from "../../dual/select/FormatBadges";
 import css from "./library.css?inline";
 
 /**
@@ -102,9 +103,11 @@ export function EntryRow({ e, state }: { e: EntryLite; state?: EntryState }) {
         </span>
         <span className="flex items-baseline justify-between gap-3 md:flex-col md:items-end md:gap-1">
           <span className="ln-row__meta">{meta}</span>
+          <FormatBadges id={e.id} />
           <StateMark state={state ?? null} />
         </span>
       </Link>
+      <FormatActions id={e.id} title={e.title} />
     </li>
   );
 }

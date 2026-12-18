@@ -1,8 +1,8 @@
 {
  "version": 1,
- "total": 841,
+ "total": 908,
  "byKind": {
-  "concept": 455,
+  "concept": 522,
   "visual": 11,
   "problem": 320,
   "dataset": 20,
@@ -127,6 +127,26 @@
     "topics": 12,
     "klib": 10,
     "existing": 2,
+    "missing": 0
+   }
+  },
+  {
+   "id": "analytics",
+   "label": "Data Analytics",
+   "blurb": "Statistics, Excel, exploratory analysis, visualisation, Power BI, dashboards, storytelling and business metrics.",
+   "total": 67,
+   "byKind": {
+    "concept": 67,
+    "visual": 0,
+    "problem": 0,
+    "dataset": 0,
+    "mindmap": 0,
+    "revision": 0
+   },
+   "coverage": {
+    "topics": 0,
+    "klib": 0,
+    "existing": 0,
     "missing": 0
    }
   }

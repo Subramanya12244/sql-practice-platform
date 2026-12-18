@@ -21,6 +21,8 @@ import type { VisualNote } from "../types";
 import { buildDocDefinition, type PdfOptions } from "./doc";
 import { pickHandFiles } from "./fonts";
 import { renderToBuffer, type FontReport } from "./render";
+// G (dual-format library): printed and merged printed + handwritten PDFs, same renderer and fonts.
+import { buildDualDoc, type DualPdfRequest } from "../../dual/printedPdf";
 
 /** Agent A's handwriting TTFs (lib/vnotes/fonts/*.ttf); an empty match falls back to DejaVu. */
 const HAND_URLS = import.meta.glob<string>("../fonts/*.ttf", { query: "?url", import: "default", eager: true });
@@ -65,11 +67,14 @@ export type VnPdfResponse =
   | { id: number; ok: true; pdf: ArrayBuffer; pages: number; fonts: FontReport; split: string[]; landscape: string[] }
   | { id: number; ok: false; error: string };
 
-self.onmessage = async (e: MessageEvent<VnPdfRequest>) => {
-  const { id, notes, options } = e.data;
+self.onmessage = async (e: MessageEvent<VnPdfRequest | DualPdfRequest>) => {
+  const { id } = e.data;
   const post = (m: VnPdfResponse, t: Transferable[] = []) => (self as unknown as Worker).postMessage(m, t);
   try {
-    const { def, report } = buildDocDefinition(notes, options);
+    // G: a `dual` request carries printed sources and handwritten notes in order; every other request is unchanged.
+    const { def, report } = "dual" in e.data
+      ? { def: buildDualDoc(e.data.dual, e.data.options).def, report: { split: [] as string[], landscape: [] as string[] } }
+      : buildDocDefinition(e.data.notes, e.data.options);
     const { bytes, pages, fonts } = await renderToBuffer(def, HAND, load);
     const pdf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     post({ id, ok: true, pdf, pages, fonts, split: report.split, landscape: report.landscape }, [pdf]);

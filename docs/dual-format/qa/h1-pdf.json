@@ -1,0 +1,156 @@
+{
+  "note/python-api-integration": {
+    "pages": 14,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-collections": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-comprehensions": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-conditionals": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-csv-json": {
+    "pages": 10,
+    "sections": 13,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-database-connectivity": {
+    "pages": 11,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-etl-pipelines": {
+    "pages": 13,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-exceptions": {
+    "pages": 13,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-file-handling": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": [
+      10
+    ]
+  },
+  "note/python-functions": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-fundamentals": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d001": {
+    "pages": 14,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d002": {
+    "pages": 12,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d003": {
+    "pages": 13,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d004": {
+    "pages": 15,
+    "sections": 20,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d005": {
+    "pages": 12,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d006": {
+    "pages": 15,
+    "sections": 16,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d007": {
+    "pages": 14,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d008": {
+    "pages": 13,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

@@ -1,0 +1,450 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/a102.md (Daily analyst day 102). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a102",
+  sourceHash: "247ff10ebeb9",
+  title: "Day 102: Linear regression: least squares, coefficients, R-squared and residuals",
+  summary: "Linear regression fits the prediction line predicted y = intercept + slope * x by least squares (slope = r * std_y / std_x), reads each slope in the data's units and, with two predictors, holding the other constant; R-squared = 1 - SSE/SST is the share of variation explained, and residuals must look like patternless noise before the line is trusted or extrapolated.",
+  author: "F6",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP2b", notes: ["X5: fixed example-6 annotation 'A straight line fitted to a parabola' moved from line 5 to line 6 (the sm.OLS line).", "Content: changes-requested [minor]. sourceHash matches; read side by side with daily/days/a102.md in full. Least squares closed form, residual definition, interpretation and 'holding constant', R² and its limits, the four assumptions, extrapolation and every printed value are correct; Examples 4 and 5 re-run in .venv-daily (194.91/-3.79, CI -4.17 to -3.41, -2.67 vs -3.94/2.46); the added residual-table example is gated against CPython; the transform table matches it; all source code verbatim; walkthrough lines checked.", "example-6 / code annotation line 5 ('A straight line fitted to a parabola.') | line 5 is `y = x ** 2`; the straight-line fit is `model = sm.OLS(y, sm.add_constant(x)).fit()` on line 6 | line 6 [minor]", "Visual: passed. 1280 and 390 px, light and dark: HTTP 200, 0 console errors, 0 horizontal overflow, 0 clipped SVG text, 0 contrast failures (qa/p2b-visual-desktop.json, qa/p2b-visual-mobile.json); every drawn figure screenshotted (qa/screens/P2b) and read. PDF 16 pages: all 19 section headings present, no out-of-page text, no blank pages (qa/p2b-pdf.json). Engine-wide only (not failed): raw markdown in SVG table cells and node subs, mid-token wraps at 390 px (B2s 7).", "Re-check (HP2b, 2026-12-17): X5's fix verified in the changed block; line refs re-dumped against the code; gate passed. Content: passed."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Fit a straight line by least squares; compute slope and intercept from means, standard deviations and the correlation.",
+          "Interpret intercept and slope in the data's units, including \"**holding other variables constant**\" with two predictors.",
+          "Calculate and interpret R-squared, and say what it does **not** tell you.",
+          "Calculate residuals, check them against the assumptions, recognise a curved pattern.",
+          "Fit models with `numpy.polyfit` and `statsmodels`; print rounded coefficients and R-squared instead of the summary table.",
+        ] },
+      ],
+    },
+    {
+      id: "prediction-line",
+      heading: "From correlation to a prediction line",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "From correlation to a prediction line"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "A regression line turns the predictor x into a predicted response y",
+            desc: "The predictor x (explanatory, independent) goes into the line predicted y = intercept + slope * x. The slope is the change in predicted y per one unit of x; the intercept is the predicted y at x = 0. The output is the response (dependent variable) y.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "x", label: "x", sub: "predictor / explanatory / independent", shape: "pill" },
+              { id: "line", label: "intercept + slope × x", sub: "the fitted line", tone: "definition" },
+              { id: "y", label: "predicted y", sub: "response / dependent", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "x", to: "line" },
+              { from: "line", to: "y" },
+            ],
+            notes: [
+              { target: "line", md: "**slope**: change in predicted `y` when `x` rises by 1. **intercept**: predicted `y` at `x = 0`.", side: "bottom" },
+            ],
+          },
+        },
+        { type: "comparison", title: "Correlation vs regression", columns: [{ title: "Correlation (Day 101)" }, { title: "Regression" }], rows: [
+          { label: "Answers", cells: ["do they move together, how tightly?", "the best line to **predict** `y` from `x`"] },
+          { label: "Units", cells: ["unit-free", "in the **units of the data**"] },
+          { label: "Symmetric?", cells: ["yes: swap `x`, `y` → same `r`", "**no**: sales-from-advertising ≠ advertising-from-sales"] },
+        ] },
+      ],
+    },
+    {
+      id: "least-squares",
+      heading: "Least squares",
+      kicker: "3",
+      layout: "wide",
+      covers: ["Least squares"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Residual and OLS", md: "**Residual** = actual `y` − predicted `y`: the vertical distance from point to line (positive above the line). **Ordinary least squares** picks the line with the **smallest sum of squared residuals**: squaring makes every residual positive and punishes large misses heavily." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["x", "y"], rows: [[1, 2], [2, 4], [3, 5], [4, 4], [5, 7], [6, 9]] }],
+          op: "fitted = 0.8667 + 1.2286 * x ; residual = y - fitted",
+          opLang: "text",
+          output: { type: "table", columns: ["fitted", "residual", "residual²"], rows: [[2.095, -0.095, 0.009], [3.324, 0.676, 0.457], [4.552, 0.448, 0.2], [5.781, -1.781, 3.172], [7.01, -0.01, 0.0], [8.238, 0.762, 0.58]], highlightRows: [3] },
+          caption: "Values from the verified example below. Squares add to **SSE 4.419**; the fourth point (residual -1.781) dominates. No other line has a smaller SSE.",
+        },
+        { type: "example", example: {
+          title: "Fitted values, residuals and their squares for the least squares line",
+          lang: "python",
+          code: "import numpy as np\n\nx = np.array([1, 2, 3, 4, 5, 6], dtype=float)\ny = np.array([2, 4, 5, 4, 7, 9], dtype=float)\nslope, intercept = np.polyfit(x, y, 1)\nfitted = intercept + slope * x\nres = y - fitted\nfor xi, yi, f, e in zip(x, y, fitted, res):\n    print(f\"{xi:.0f} {yi:.0f} {f:6.3f} {e:7.3f} {e * e:6.3f}\")\nprint(\"SSE\", round(float((res ** 2).sum()), 3), \"sum of residuals\", round(abs(float(res.sum())), 6))\nprint(\"line at mean_x:\", round(intercept + slope * x.mean(), 4), \"mean_y:\", round(y.mean(), 4))",
+          run: "cpython",
+          output: { kind: "text", text: "1 2  2.095  -0.095  0.009\n2 4  3.324   0.676  0.457\n3 5  4.552   0.448  0.200\n4 4  5.781  -1.781  3.172\n5 7  7.010  -0.010  0.000\n6 9  8.238   0.762  0.580\nSSE 4.419 sum of residuals 0.0\nline at mean_x: 5.1667 mean_y: 5.1667" },
+          walkthrough: [
+            { lines: [5, 7], md: "Fit, predict each `y`, subtract: residual = actual − predicted." },
+            { lines: [8, 9], md: "One row per point: x, y, fitted, residual, squared residual." },
+            { lines: [10, 11], md: "SSE matches the lesson's 4.419; residuals sum to 0; the line passes through the point of means." },
+          ],
+        } },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "The closed form of least squares and its two built-in properties",
+            desc: "slope = r times std_y over std_x. intercept = mean_y minus slope times mean_x. So the line always passes through the point of means, and with an intercept the residuals always sum to exactly 0, a property of the method, not a sign of a good model.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "r", label: "r, std_x, std_y", sub: "from the data" },
+              { id: "b", label: "slope = r · std_y / std_x", tone: "definition" },
+              { id: "a", label: "intercept = mean_y − slope · mean_x", tone: "definition" },
+              { id: "p1", label: "passes through (mean_x, mean_y)", tone: "result" },
+              { id: "p2", label: "residuals sum to 0", sub: "not a quality check", tone: "warning" },
+            ],
+            edges: [
+              { from: "r", to: "b" },
+              { from: "b", to: "a" },
+              { from: "a", to: "p1" },
+              { from: "a", to: "p2" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "coefficients",
+      heading: "Interpreting coefficients",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Interpreting coefficients"],
+      blocks: [
+        { type: "code", lang: "text", code: "units = 195 - 3.8 * price", annotations: [
+          { line: 1, note: "**-3.8**: each extra unit of price goes with 3.8 fewer units sold on average, *in this data* (association). **195**: prediction at price 0, meaningless if no price near 0 was observed." },
+        ] },
+        { type: "comparison", title: "Uncertainty attached to each coefficient", columns: [{ title: "Tells you" }], rows: [
+          { label: "standard error", cells: ["how much the coefficient would vary from sample to sample"] },
+          { label: "p-value", cells: ["tests the null hypothesis \"true slope = 0\" (Day 90)"] },
+          { label: "confidence interval", cells: ["range of plausible true slopes, e.g. `-4.17 to -3.41`"] },
+          { label: "\"causes\"", cells: ["justified only if the data came from a designed experiment"], verdict: "bad" },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Two related predictors: the price slope alone absorbs part of the advertising effect",
+            desc: "In y = b0 + b1*x1 + b2*x2, b1 is the expected change in y for a one-unit rise in x1 holding x2 constant. If higher-priced products also get more advertising, a regression on price alone mixes the two effects, and its slope can be quite different from the price slope once advertising is in the model.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "p", label: "price (x1)", tone: "definition" },
+              { id: "a", label: "advertising (x2)", tone: "definition" },
+              { id: "u", label: "units (y)", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "p", to: "u", label: "b1, holding x2 constant" },
+              { from: "a", to: "u", label: "b2" },
+              { from: "p", to: "a", label: "related: higher price, more ads", style: "dashed", tone: "warning", kind: "relates" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "r-squared",
+      heading: "R-squared",
+      kicker: "5",
+      layout: "wide",
+      covers: ["R-squared"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "R² = 1 − SSE / SST", md: "**SSE**: sum of squared residuals. **SST**: sum of squared distances of `y` from its mean. With one predictor `R² = r²`. 0 = no better than the mean; 1 = perfect fit." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "R-squared for the six advertising pairs: SST 30.833, SSE 4.419, R² 0.8567",
+            desc: "Total squared variation around the mean is 30.833. The line leaves 4.419 unexplained. 1 minus 4.419 over 30.833 gives 0.8567, which equals r squared.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "sst", label: "SST = 30.833", sub: "variation around the mean" },
+              { id: "sse", label: "SSE = 4.419", sub: "left over after the line", tone: "warning" },
+              { id: "r2", label: "R² = 0.8567", sub: "= r²; ≈ 86% accounted for", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "sst", to: "sse", label: "fit the line" },
+              { from: "sse", to: "r2", label: "1 − SSE/SST" },
+            ],
+            caption: "Numbers from the lesson's output (Example 3).",
+          },
+        },
+        { type: "comparison", title: "What R² does not tell you", columns: [{ title: "Because" }], rows: [
+          { label: "model is correct", cells: ["a line fitted to a curve can have a high `R²` (Example 6)"], verdict: "bad" },
+          { label: "relationship is causal", cells: ["it only measures fit"], verdict: "bad" },
+          { label: "predictions are accurate in your units", cells: ["the typical residual size says that"], verdict: "bad" },
+          { label: "low `R²` = useless", cells: ["a real, useful slope can sit in a noisy outcome"], verdict: "bad" },
+          { label: "added variable matters", cells: ["adding predictors **never lowers** `R²` on the fitted data"], verdict: "bad" },
+        ] },
+      ],
+    },
+    {
+      id: "residuals-assumptions",
+      heading: "Residuals and assumptions",
+      kicker: "6",
+      layout: "wide",
+      covers: ["Residuals and assumptions"],
+      blocks: [
+        { type: "comparison", title: "The four assumptions and how each breaks", columns: [{ title: "Means" }, { title: "Warning sign" }], rows: [
+          { label: "Linearity", cells: ["roughly a straight line", "residuals curve: + at both ends, − in the middle (or reverse)"] },
+          { label: "Independence", cells: ["one row's error says nothing about another's", "time series, repeated measurements"] },
+          { label: "Constant spread", cells: ["homoscedasticity: equal spread at all fitted values", "a **funnel** shape"] },
+          { label: "Roughly normal residuals", cells: ["matters for p-values and intervals", "mainly with small samples"] },
+        ] },
+        {
+          type: "array",
+          name: "mean residual by third of x (line fitted to y = x²)",
+          values: [3.96, -7.93, 3.96],
+          highlight: { cells: [[1]], tone: "warning" },
+          caption: "Lesson Example 6 output: + left, − middle, + right. The number version of a residual plot: a **U** means a curve is needed.",
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "timeline",
+            title: "Extrapolation: a price model fitted on 10 to 30 predicts impossible units at 100",
+            desc: "Observed prices run from 10 to 30. Inside that range the prediction at price 20 is 119.1 units. At price 100, far outside, the line predicts -184.3 units, which is impossible.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "lo", label: "price 10", sub: "observed range starts" },
+              { id: "mid", label: "price 20", sub: "119.1 units", tone: "result" },
+              { id: "hi", label: "price 30", sub: "observed range ends" },
+              { id: "far", label: "price 100", sub: "-184.3 units: impossible", tone: "warning" },
+            ],
+            edges: [
+              { from: "lo", to: "mid" },
+              { from: "mid", to: "hi" },
+              { from: "hi", to: "far", label: "the line is assumed to continue", style: "dashed", tone: "warning" },
+            ],
+            caption: "Predictions from the lesson's Example 4 output.",
+          },
+        },
+        { type: "margin", md: "No plots? Summarise in numbers: mean residual in the left, middle and right thirds of `x`, or the correlation of residuals with fitted values." },
+      ],
+    },
+    {
+      id: "why-misconception",
+      heading: "Why it matters, and the misconception",
+      kicker: "7",
+      covers: ["Why it matters, and the misconception"],
+      blocks: [
+        { type: "prose", md: "Regression turns a pattern into a usable quantity (\"each extra 1,000 of advertising goes with about 1,200 more sales\") and underlies forecasting and many later models." },
+        {
+          type: "compare",
+          left: { title: "Misconception", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: ["Large `R²` = good model.", "Significant slope = causal effect."] }] },
+          right: { title: "Instead", tone: "result", blocks: [{ type: "bullets", style: "check", items: ["Look at the residuals.", "Ask how the data were collected."] }] },
+          verdict: "Neither follows.",
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport statsmodels.api as sm\n\nslope, intercept = np.polyfit(x, y, 1)          # degree 1 = straight line\n\nX = sm.add_constant(x)                          # adds the intercept column of ones\nmodel = sm.OLS(y, X).fit()\nmodel.params                                    # intercept first, then slopes\nmodel.rsquared                                  # R-squared\nmodel.resid                                     # residuals\nmodel.fittedvalues                              # predicted y for the data\nmodel.bse, model.pvalues                        # standard errors and p-values\nmodel.conf_int()                                # 95% confidence intervals\nmodel.predict(new_X)                            # predictions for new rows", annotations: [
+          { line: 4, note: "Returns `[slope, intercept]`: slope **first**." },
+          { line: 6, note: "Without this: a line through the origin." },
+          { line: 7, note: "`y` **first**, then `X`." },
+          { line: 8, note: "`params`: intercept first, then slopes." },
+        ] },
+        { type: "table", columns: ["Item", "Meaning"], rows: [
+          ["`np.polyfit(x, y, 1)`", "Returns `[slope, intercept]` for the least squares line."],
+          ["`sm.add_constant(X)`", "Adds the column that lets the model have an intercept."],
+          ["`sm.OLS(y, X).fit()`", "Fits the model; note that `y` comes first."],
+          ["`params`, `rsquared`, `resid`", "Coefficients, R-squared and residuals."],
+          ["`conf_int()`", "Confidence intervals for the coefficients."],
+          ["Residual", "Actual `y` minus predicted `y`."],
+        ] },
+        { type: "margin", md: "`model.summary()` layout changes between versions, so the lessons print rounded numbers instead." },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: least squares by hand",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: Least squares by hand"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\n\nx = np.array([1, 2, 3, 4, 5, 6], dtype=float)\ny = np.array([2, 4, 5, 4, 7, 9], dtype=float)\nr = np.corrcoef(x, y)[0, 1]\nslope = r * y.std(ddof=1) / x.std(ddof=1)\nintercept = y.mean() - slope * x.mean()\nprint(round(slope, 4), round(intercept, 4))\nprint([round(float(v), 4) for v in np.polyfit(x, y, 1)])\n\ndef sse(a, b):\n    return float(((y - (a + b * x)) ** 2).sum())\n\nprint(round(sse(intercept, slope), 3), round(sse(0.5, 1.3), 3), round(sse(1.0, 1.2), 3))", annotations: [
+          { line: 6, note: "`slope = r * sy / sx`." },
+          { line: 7, note: "`intercept = my - slope * mx`." },
+          { line: 11, note: "SSE of any candidate line `a + b x`." },
+          { line: 14, note: "The OLS line vs two hand-picked lines." },
+        ] },
+        { type: "code", lang: "text", code: "1.2286 0.8667\n[1.2286, 0.8667]\n4.419 4.59 4.44", caption: "Output shown in the lesson." },
+        { type: "comparison", title: "Candidate lines and their SSE", columns: [{ title: "SSE" }], rows: [
+          { label: "0.8667 + 1.2286x (least squares)", cells: ["**4.419**"], verdict: "good" },
+          { label: "1.0 + 1.2x", cells: ["4.44"], verdict: "bad" },
+          { label: "0.5 + 1.3x", cells: ["4.59"], verdict: "bad" },
+        ], note: "Each extra thousand of spend goes with about 1.23 thousand more sales." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: statsmodels coefficients and R-squared",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 2: statsmodels coefficients and R-squared"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport statsmodels.api as sm\n\nx = np.array([1, 2, 3, 4, 5, 6], dtype=float)\ny = np.array([2, 4, 5, 4, 7, 9], dtype=float)\nmodel = sm.OLS(y, sm.add_constant(x)).fit()\nprint(model.params.round(3).tolist())\nprint(round(model.rsquared, 4), round(float(np.corrcoef(x, y)[0, 1]) ** 2, 4))\nprint(model.bse.round(3).tolist(), model.pvalues.round(4).tolist())\nprint(round(float(model.predict([[1.0, 7.0]])[0]), 3))", annotations: [
+          { line: 7, note: "Intercept first, then slope." },
+          { line: 8, note: "`R²` vs `r²`: equal with one predictor." },
+          { line: 10, note: "Row `[1.0, 7.0]`: the 1 is the constant column." },
+        ] },
+        { type: "code", lang: "text", code: "[0.867, 1.229]\n0.8567 0.8567\n[0.978, 0.251] [0.4258, 0.0081]\n9.467", caption: "Output shown in the lesson." },
+        { type: "table", columns: ["", "intercept", "slope"], rows: [["params", 0.867, 1.229], ["std error", 0.978, 0.251], ["p-value", 0.4258, 0.0081]], highlightCols: [2], caption: "Lesson output. `R² = 0.8567` ≈ 86% of sales variation in this sample. Prediction at `x = 7`, just outside 1–6: **9.467**, reliable only if the line keeps going." },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: residuals",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 3: Residuals"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport statsmodels.api as sm\n\nx = np.array([1, 2, 3, 4, 5, 6], dtype=float)\ny = np.array([2, 4, 5, 4, 7, 9], dtype=float)\nmodel = sm.OLS(y, sm.add_constant(x)).fit()\nres = model.resid\nprint(res.round(3).tolist())\nprint(round(abs(float(res.sum())), 6))\nsse = float((res ** 2).sum())\nsst = float(((y - y.mean()) ** 2).sum())\nprint(round(sse, 3), round(sst, 3), round(1 - sse / sst, 4))\nprint(int(np.argmax(np.abs(res))) + 1)", annotations: [
+          { line: 9, note: "Sum of residuals: 0 by construction." },
+          { line: 12, note: "`R²` rebuilt from `SSE` and `SST`." },
+          { line: 13, note: "Position (from 1) of the largest miss." },
+        ] },
+        { type: "code", lang: "text", code: "[-0.095, 0.676, 0.448, -1.781, -0.01, 0.762]\n0.0\n4.419 30.833 0.8567\n4", caption: "Output shown in the lesson." },
+        { type: "array", name: "model.resid", values: [-0.095, 0.676, 0.448, -1.781, -0.01, 0.762], highlight: { cells: [[3]], tone: "warning" }, caption: "Point 4: expected about 5.8, actual 4 → residual **-1.781**, the largest miss." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: interpreting a fitted model, and extrapolation",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 4: Interpreting a fitted model, and extrapolation"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport statsmodels.api as sm\n\nrng = np.random.default_rng(7)\nprice = rng.random(60) * 20 + 10\nunits = 200 - 4 * price + rng.normal(0, 10, 60)\nmodel = sm.OLS(units, sm.add_constant(price)).fit()\nprint(model.params.round(2).tolist(), round(model.rsquared, 3))\nprint(model.conf_int().round(2).tolist())\nprint(round(float(model.predict([[1.0, 20.0]])[0]), 1), round(float(model.predict([[1.0, 100.0]])[0]), 1))", annotations: [
+          { line: 5, note: "60 weeks, price between 10 and 30." },
+          { line: 6, note: "True slope -4, plus noise." },
+          { line: 10, note: "Inside the range (20) vs far outside (100)." },
+        ] },
+        { type: "code", lang: "text", code: "[194.91, -3.79] 0.873\n[[187.08, 202.74], [-4.17, -3.41]]\n119.1 -184.3", caption: "Output shown in the lesson." },
+        { type: "bullets", style: "arrow", items: [
+          "Fitted: `units = 194.91 - 3.79 * price`, `R² = 0.873`.",
+          "95% CI for the slope **-4.17 to -3.41** contains the true -4.",
+          "Price 20 → 119.1 units (sensible); price 100 → **-184.3** (impossible: extrapolation).",
+        ] },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: two predictors and holding constant",
+      kicker: "13",
+      layout: "wide",
+      covers: ["Example 5: Two predictors and \"holding constant\""],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport statsmodels.api as sm\n\nrng = np.random.default_rng(7)\nprice = rng.random(60) * 20 + 10\n_ = rng.normal(0, 10, 60)  # unused draw: keeps the random stream as in Example 4\nad = 0.5 * price + rng.normal(0, 3, 60)\nunits = 100 - 4 * price + 3 * ad + rng.normal(0, 10, 60)\n\nsimple = sm.OLS(units, sm.add_constant(price)).fit()\nboth = sm.OLS(units, sm.add_constant(np.column_stack([price, ad]))).fit()\nprint(simple.params.round(2).tolist())\nprint(both.params.round(2).tolist())\nprint(round(simple.rsquared, 3), round(both.rsquared, 3))", annotations: [
+          { line: 6, note: "Unused draw keeps the random stream as in Example 4." },
+          { line: 7, note: "Advertising rises with price." },
+          { line: 8, note: "True effects: price -4, ad +3." },
+          { line: 11, note: "`column_stack`: two predictor columns." },
+        ] },
+        { type: "code", lang: "text", code: "[100.86, -2.67]\n[103.44, -3.94, 2.46]\n0.648 0.768", caption: "Output shown in the lesson." },
+        { type: "comparison", title: "Price slope with and without advertising", columns: [{ title: "price slope" }, { title: "ad slope" }, { title: "R²" }], rows: [
+          { label: "price only", cells: ["-2.67 (biased: ads hide part of the effect)", "", "0.648"], verdict: "bad" },
+          { label: "price + ad", cells: ["**-3.94** (true -4)", "2.46 (true 3, noisy with 60 rows)", "0.768"], verdict: "good" },
+        ], note: "Read: \"units change by -3.94 for one unit of price, **holding advertising constant**\". `R²` can never fall when a variable is added." },
+      ],
+    },
+    {
+      id: "example-6",
+      heading: "Example 6: residuals reveal a curve",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 6: Residuals reveal a curve"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport statsmodels.api as sm\n\nx = np.linspace(0, 10, 30)\ny = x ** 2\nmodel = sm.OLS(y, sm.add_constant(x)).fit()\nprint(round(model.rsquared, 3))\nthirds = np.array_split(model.resid, 3)\nprint([round(float(t.mean()), 2) for t in thirds])", annotations: [
+          { line: 6, note: "A straight line fitted to a parabola." },
+          { line: 8, note: "Residuals split into left, middle, right thirds." },
+        ] },
+        { type: "code", lang: "text", code: "0.934\n[3.96, -7.93, 3.96]", caption: "Output shown in the lesson." },
+        { type: "callout", tone: "warning", title: "R² 0.934, still the wrong model", md: "Thirds: **+3.96, -7.93, +3.96**: the line is systematically wrong in each region. A curve is needed. Always look at the residuals." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "15",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Regression at work", columns: [{ title: "Tool" }, { title: "Job" }], rows: [
+          { label: "Forecasting a simple trend", cells: ["sales on month number + CI", "growth per month with its uncertainty (Ex. 2, 4)"] },
+          { label: "Price and promotion analysis", cells: ["several predictors", "unbiased price sensitivity needs the other drivers (Ex. 5)"] },
+          { label: "Quality checks of a model", cells: ["residual summaries per segment", "where the model is systematically off, e.g. large orders (Ex. 6)"] },
+          { label: "Setting expectations", cells: ["residual size + observed range", "how far to trust a prediction; where it is extrapolation (Ex. 4)"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "16",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "code", lang: "python", code: "sm.OLS(X, y).fit()" }, { type: "prose", md: "`X` first and no constant: wrong roles, line through the origin." }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "code", lang: "python", code: "sm.OLS(y, sm.add_constant(x)).fit()" }, { type: "prose", md: "`y` first; constant column added." }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "Reading the intercept literally when `x = 0` is outside the data.",
+          "Calling the slope an effect and claiming causation from observational data.",
+          "Trusting a high `R²` without looking at residuals.",
+          "Ignoring related predictors, so the coefficient you look at is biased.",
+          "Predicting far outside the observed range and reporting impossible values.",
+        ] },
+        { type: "glossary", items: [
+          { term: "least squares", md: "`slope = r * std_y / std_x`, `intercept = mean_y - slope * mean_x`" },
+          { term: "fit", md: "`np.polyfit(x, y, 1)` → `[slope, intercept]`; `sm.OLS(y, sm.add_constant(x)).fit()`" },
+          { term: "read", md: "`model.params`, `model.rsquared`, `model.resid`, `model.conf_int()`" },
+          { term: "residual", md: "actual − predicted; sum 0; check thirds or fitted values for patterns" },
+          { term: "R²", md: "`1 - SSE/SST`; equals `r²` with one predictor" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 103 preview",
+      kicker: "17",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Fit", md: "Ten `(x, y)` pairs with a rough upward pattern: slope and intercept from the correlation formula." },
+          { title: "Check", md: "`np.polyfit` and `statsmodels` agree; `R²` from `SSE` and `SST`." },
+          { title: "Residuals", md: "List them; confirm they sum to 0." },
+          { title: "Predict", md: "One `x` inside the data, one far outside; one sentence on which you trust and why." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 103 (t-tests)", md: "Pick two small groups of numbers (order values from two regions); write one sentence on whether their averages look different and how sure you are, to compare with a test result. Coming: one-sample, two-sample and paired tests, assumptions, effect size." },
+      ],
+    },
+  ],
+  takeaways: [
+    "Least squares minimises the sum of squared residuals: `slope = r * std_y / std_x`, `intercept = mean_y - slope * mean_x`.",
+    "The slope is the change in predicted `y` per unit of `x`; with several predictors, \"holding the others constant\".",
+    "`R² = 1 - SSE/SST` is the share of variation accounted for, not proof of a correct or causal model.",
+    "Residuals should look like patternless noise; a curve or funnel signals a problem.",
+    "Do not extrapolate beyond the observed range of the predictors.",
+  ],
+});

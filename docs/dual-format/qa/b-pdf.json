@@ -1,0 +1,74 @@
+{
+  "shortcut/interview-revision": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/joins": {
+    "pages": 10,
+    "sections": 6,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/nulls": {
+    "pages": 8,
+    "sections": 6,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/optimization": {
+    "pages": 9,
+    "sections": 6,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/postgresql": {
+    "pages": 12,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/set-operators": {
+    "pages": 7,
+    "sections": 5,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/strings": {
+    "pages": 8,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/subqueries": {
+    "pages": 9,
+    "sections": 6,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/window-functions": {
+    "pages": 12,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

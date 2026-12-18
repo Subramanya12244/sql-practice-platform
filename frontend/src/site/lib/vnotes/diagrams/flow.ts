@@ -182,14 +182,19 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
   // Edge labels: try spots along the curve (middle first) on the preferred side, then the other sides; the first spot that
   // stays on the canvas and clear of every node and earlier label wins.
   const placed: { x: number; y: number; w: number; h: number }[] = [];
-  let labelRight = 0;
-  const canvasH = Math.max(H, bottomAll + PAD);
-  const hits = (r: { x: number; y: number; w: number; h: number }) =>
-    boxes.some((n) => r.x < n.x + n.w + 3 && r.x + r.w > n.x - 3 && r.y < n.y + n.h + 3 && r.y + r.h > n.y - 3) ||
-    placed.some((q) => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+  let labelRight = 0, labelBottom = 0;
+  // Back edges loop under the band into the extra bottom strip, so their labels may use it too (without it every spot
+  // beside such a loop was "off the canvas" and the label fell back onto the middle spot, over other labels).
+  const extraBottom = edges.some((e) => byId.get(e.to)! < byId.get(e.from)!) ? 34 : 0;
+  const canvasH = Math.max(H, bottomAll + PAD) + extraBottom;
+  type R = { x: number; y: number; w: number; h: number };
+  const inter = (r: R, q: R, m = 0) => Math.max(0, Math.min(r.x + r.w, q.x + q.w + m) - Math.max(r.x, q.x - m)) * Math.max(0, Math.min(r.y + r.h, q.y + q.h + m) - Math.max(r.y, q.y - m));
+  // Overlap cost of a label patch: another label counts more than a node (two labels on top of each other are unreadable).
+  const cost = (r: R) => boxes.reduce((a, n) => a + inter(r, n, 3), 0) + 4 * placed.reduce((a, q) => a + inter(r, q), 0);
+  const hits = (r: R) => cost(r) > 0;
   const placeLabel = (lw: number, bh: number, side: "above" | "right", at: (t: number) => Pt, last: boolean): { lx: number; ly: number } | null => {
     const sides = side === "above" ? ["above", "below", "right", "left"] : ["right", "left", "above", "below"];
-    let best: { x: number; y: number } | null = null;
+    let best: { x: number; y: number } | null = null, bestCost = Infinity;
     for (const t of [0.5, 0.38, 0.62, 0.25, 0.75, 0.15, 0.85, 0.08, 0.92]) {
       const m = at(t);
       for (const [sd, gap] of sides.flatMap((x) => [[x, 6], [x, 16], [x, 30]] as const)) {
@@ -199,16 +204,18 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
         const y = sd === "above" ? m[1] - gap - bh : sd === "below" ? m[1] + gap : m[1] - bh / 2;
         const r = { x: x - 3, y, w: lw + 6, h: bh };
         if (r.x < 0 || r.x + r.w > maxW || r.y < 0 || r.y + r.h > canvasH) continue;
-        if (!hits(r)) { best = { x, y }; break; }
-        best ??= { x, y };
+        const c = cost(r);
+        if (c < bestCost) { best = { x, y }; bestCost = c; }
+        if (!c) break;
       }
-      if (best && !hits({ x: best.x - 3, y: best.y, w: lw + 6, h: bh })) break;
+      if (best && !bestCost) break;
     }
     if (!last && (!best || hits({ x: best.x - 3, y: best.y, w: lw + 6, h: bh }))) return null; // caller retries narrower
     const m = at(0.5);
     const fallback = best ?? { x: Math.max(3, Math.min(m[0] - lw / 2, W - lw - 3)), y: Math.max(2, m[1] - 6 - bh) };
     placed.push({ x: fallback.x - 3, y: fallback.y, w: lw + 6, h: bh });
     labelRight = Math.max(labelRight, fallback.x + lw + 3);
+    labelBottom = Math.max(labelBottom, fallback.y + bh + 2);
     return { lx: fallback.x, ly: fallback.y };
   };
 
@@ -382,7 +389,6 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
       if (!edgeDone.has(ei) && byId.get(e.from) === i && drawn.has(byId.get(e.to)!)) { drawEdge(e, ei); edgeDone.add(ei); }
     });
   });
-  const extraBottom = edges.some((e) => byId.get(e.to)! < byId.get(e.from)!) ? 34 : 0;
   const extraRight = dir === "right" && edges.some((e) => boxes[byId.get(e.to)!].band > boxes[byId.get(e.from)!].band + 1) ? 34 : 0;
-  return { svg: edgeSvg + nodeSvg, w: Math.ceil(Math.max(W, rightAll + PAD + extraRight, labelRight)), h: Math.ceil(Math.max(H, bottomAll + PAD) + extraBottom) };
+  return { svg: edgeSvg + nodeSvg, w: Math.ceil(Math.max(W, rightAll + PAD + extraRight, labelRight)), h: Math.ceil(Math.max(Math.max(H, bottomAll + PAD) + extraBottom, labelBottom)) };
 }

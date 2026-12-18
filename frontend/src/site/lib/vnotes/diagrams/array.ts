@@ -128,5 +128,6 @@ export function drawArray(ctx: Ctx, b: Pick<ArrayBlock, "values" | "name" | "dty
       texts += ctx.text(gx + gridW / 2, ay + 17, axis === 1 ? "axis 1" : "axis 0", { font: "hand", size: 13, bold: true, fill: hlInk, anchor: "middle", step: sa });
     }
   });
-  return { svg: under + lines + texts, w: Math.ceil(Math.max(W, metaBelow ? metaW + 4 : 4 + nameW + metaW)), h: Math.ceil(H) };
+  // The name line sets the width too: with the meta below it, a long name over a short array was clipped by the viewBox.
+  return { svg: under + lines + texts, w: Math.ceil(Math.max(W, metaBelow ? Math.max(2 + nameW, metaW + 4) : 4 + nameW + metaW)), h: Math.ceil(H) };
 }

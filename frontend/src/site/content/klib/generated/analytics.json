@@ -1,0 +1,2298 @@
+{
+ "version": 1,
+ "subject": "analytics",
+ "entries": [
+  {
+   "id": "day:a145",
+   "kind": "concept",
+   "title": "Customer analytics and RFM",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 145 (Analyst path). Covers recency, frequency, monetary, segmentation, customer value.",
+   "keywords": [
+    "recency, frequency, monetary",
+    "segmentation",
+    "customer value"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a144"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a145",
+    "href": "/daily/analyst/day/145"
+   },
+   "progressKey": "day:a145",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a151",
+   "kind": "concept",
+   "title": "Financial analytics: margin and variance",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 151 (Analyst path). Covers gross margin, budget vs actual, variance analysis, waterfall explanations.",
+   "keywords": [
+    "gross margin",
+    "budget vs actual",
+    "variance analysis",
+    "waterfall explanations"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a150"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a151",
+    "href": "/daily/analyst/day/151"
+   },
+   "progressKey": "day:a151",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a152",
+   "kind": "concept",
+   "title": "Forecasting basics",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 152 (Analyst path). Covers naive and moving-average forecasts, seasonality, error measures, communicating uncertainty.",
+   "keywords": [
+    "naive and moving-average forecasts",
+    "seasonality",
+    "error measures",
+    "communicating uncertainty"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a151"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a152",
+    "href": "/daily/analyst/day/152"
+   },
+   "progressKey": "day:a152",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a147",
+   "kind": "concept",
+   "title": "Funnel and conversion analysis",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 147 (Analyst path). Covers funnel steps, drop-off, conversion rates, bottlenecks.",
+   "keywords": [
+    "funnel steps",
+    "drop-off",
+    "conversion rates",
+    "bottlenecks"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a146"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a147",
+    "href": "/daily/analyst/day/147"
+   },
+   "progressKey": "day:a147",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a143",
+   "kind": "concept",
+   "title": "KPIs and metric trees",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 143 (Analyst path). Covers defining metrics, metric trees, leading and lagging indicators, vanity metrics.",
+   "keywords": [
+    "defining metrics",
+    "metric trees",
+    "leading and lagging indicators",
+    "vanity metrics"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a143",
+    "href": "/daily/analyst/day/143"
+   },
+   "progressKey": "day:a143",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a148",
+   "kind": "concept",
+   "title": "Marketing and campaign analytics",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 148 (Analyst path). Covers attribution basics, campaign ROI, incrementality, uplift.",
+   "keywords": [
+    "attribution basics",
+    "campaign roi",
+    "incrementality",
+    "uplift"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a147"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a148",
+    "href": "/daily/analyst/day/148"
+   },
+   "progressKey": "day:a148",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a150",
+   "kind": "concept",
+   "title": "Operations and inventory analytics",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 150 (Analyst path). Covers stock turnover, stock-outs, lead times, service levels.",
+   "keywords": [
+    "stock turnover",
+    "stock-outs",
+    "lead times",
+    "service levels"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a149"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a150",
+    "href": "/daily/analyst/day/150"
+   },
+   "progressKey": "day:a150",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a149",
+   "kind": "concept",
+   "title": "Pricing and product mix analytics",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 149 (Analyst path). Covers price elasticity, product mix, discounts, margin impact.",
+   "keywords": [
+    "price elasticity",
+    "product mix",
+    "discounts",
+    "margin impact"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a148"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a149",
+    "href": "/daily/analyst/day/149"
+   },
+   "progressKey": "day:a149",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a146",
+   "kind": "concept",
+   "title": "Retention and churn",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 146 (Analyst path). Covers retention curves, churn rate, survival thinking, drivers.",
+   "keywords": [
+    "retention curves",
+    "churn rate",
+    "survival thinking",
+    "drivers"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a145"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a146",
+    "href": "/daily/analyst/day/146"
+   },
+   "progressKey": "day:a146",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a144",
+   "kind": "concept",
+   "title": "Revenue and sales analytics",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 144 (Analyst path). Covers revenue decomposition, price, volume, mix, growth, seasonality.",
+   "keywords": [
+    "revenue decomposition",
+    "price, volume, mix",
+    "growth",
+    "seasonality"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a143"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a144",
+    "href": "/daily/analyst/day/144"
+   },
+   "progressKey": "day:a144",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a153",
+   "kind": "concept",
+   "title": "Scenario 1: diagnose a revenue drop",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 153 (Analyst path). Covers structured diagnosis, SQL and pandas, hypothesis tree.",
+   "keywords": [
+    "structured diagnosis",
+    "sql and pandas",
+    "hypothesis tree"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a152"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a153",
+    "href": "/daily/analyst/day/153"
+   },
+   "progressKey": "day:a153",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a154",
+   "kind": "concept",
+   "title": "Scenario 2: customer segmentation",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 154 (Analyst path). Covers RFM segments, profiling, recommendations.",
+   "keywords": [
+    "rfm segments",
+    "profiling",
+    "recommendations"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a153"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a154",
+    "href": "/daily/analyst/day/154"
+   },
+   "progressKey": "day:a154",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a155",
+   "kind": "concept",
+   "title": "Scenario 3: campaign ROI",
+   "subject": "analytics",
+   "category": "Daily: Business analytics",
+   "summary": "Day 155 (Analyst path). Covers measurement, comparison groups, recommendation.",
+   "keywords": [
+    "measurement",
+    "comparison groups",
+    "recommendation"
+   ],
+   "tags": [
+    "daily lesson",
+    "business-analytics"
+   ],
+   "prerequisites": [
+    "day:a154"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a155",
+    "href": "/daily/analyst/day/155"
+   },
+   "progressKey": "day:a155",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a139",
+   "kind": "concept",
+   "title": "Dashboard design principles",
+   "subject": "analytics",
+   "category": "Daily: Data storytelling and dashboard design",
+   "summary": "Day 139 (Analyst path). Covers purpose, layout, visual hierarchy, reducing noise.",
+   "keywords": [
+    "purpose",
+    "layout",
+    "visual hierarchy",
+    "reducing noise"
+   ],
+   "tags": [
+    "daily lesson",
+    "storytelling"
+   ],
+   "prerequisites": [
+    "day:a138"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a139",
+    "href": "/daily/analyst/day/139"
+   },
+   "progressKey": "day:a139",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a140",
+   "kind": "concept",
+   "title": "KPI design and scorecards",
+   "subject": "analytics",
+   "category": "Daily: Data storytelling and dashboard design",
+   "summary": "Day 140 (Analyst path). Covers choosing KPIs, targets, variance, context for numbers.",
+   "keywords": [
+    "choosing kpis",
+    "targets",
+    "variance",
+    "context for numbers"
+   ],
+   "tags": [
+    "daily lesson",
+    "storytelling"
+   ],
+   "prerequisites": [
+    "day:a139"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a140",
+    "href": "/daily/analyst/day/140"
+   },
+   "progressKey": "day:a140",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a141",
+   "kind": "concept",
+   "title": "Presenting insights to stakeholders",
+   "subject": "analytics",
+   "category": "Daily: Data storytelling and dashboard design",
+   "summary": "Day 141 (Analyst path). Covers writing insights, recommendations, handling questions, caveats.",
+   "keywords": [
+    "writing insights",
+    "recommendations",
+    "handling questions",
+    "caveats"
+   ],
+   "tags": [
+    "daily lesson",
+    "storytelling"
+   ],
+   "prerequisites": [
+    "day:a140"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a141",
+    "href": "/daily/analyst/day/141"
+   },
+   "progressKey": "day:a141",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a138",
+   "kind": "concept",
+   "title": "Story structure for data",
+   "subject": "analytics",
+   "category": "Daily: Data storytelling and dashboard design",
+   "summary": "Day 138 (Analyst path). Covers data storytelling basics, audience, situation, complication, resolution, one message per slide.",
+   "keywords": [
+    "data storytelling basics",
+    "audience",
+    "situation, complication, resolution",
+    "one message per slide"
+   ],
+   "tags": [
+    "daily lesson",
+    "storytelling"
+   ],
+   "prerequisites": [
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a138",
+    "href": "/daily/analyst/day/138"
+   },
+   "progressKey": "day:a138",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a114",
+   "kind": "concept",
+   "title": "Chart selection and design principles",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 114 (Analyst path). Covers chart types, encoding, clutter, honest axes.",
+   "keywords": [
+    "chart types",
+    "encoding",
+    "clutter",
+    "honest axes"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a114",
+    "href": "/daily/analyst/day/114"
+   },
+   "progressKey": "day:a114",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/114"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a114",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a122",
+   "kind": "concept",
+   "title": "Colour, accessibility and annotation",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 122 (Analyst path). Covers colour palettes, colour blindness, annotation, titles that say something.",
+   "keywords": [
+    "colour palettes",
+    "colour blindness",
+    "annotation",
+    "titles that say something"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a121"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a122",
+    "href": "/daily/analyst/day/122"
+   },
+   "progressKey": "day:a122",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a120",
+   "kind": "concept",
+   "title": "Interactive Plotly",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 120 (Analyst path). Covers graph_objects, interactivity, dashboards basics, exporting.",
+   "keywords": [
+    "graph_objects",
+    "interactivity",
+    "dashboards basics",
+    "exporting"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a119"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a120",
+    "href": "/daily/analyst/day/120"
+   },
+   "progressKey": "day:a120",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a115",
+   "kind": "concept",
+   "title": "Matplotlib 1",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 115 (Analyst path). Covers figure and axes, line, bar, scatter, labels.",
+   "keywords": [
+    "figure and axes",
+    "line, bar, scatter",
+    "labels"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a114"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a115",
+    "href": "/daily/analyst/day/115"
+   },
+   "progressKey": "day:a115",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/115"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a115",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a116",
+   "kind": "concept",
+   "title": "Matplotlib 2: subplots and styling",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 116 (Analyst path). Covers subplots, styles, annotations, saving figures.",
+   "keywords": [
+    "subplots",
+    "styles",
+    "annotations",
+    "saving figures"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a115"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a116",
+    "href": "/daily/analyst/day/116"
+   },
+   "progressKey": "day:a116",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/116"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a116",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a119",
+   "kind": "concept",
+   "title": "Plotly Express",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 119 (Analyst path). Covers px charts, hover, colour scales, animation frames.",
+   "keywords": [
+    "px charts",
+    "hover",
+    "colour scales",
+    "animation frames"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a118"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a119",
+    "href": "/daily/analyst/day/119"
+   },
+   "progressKey": "day:a119",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a117",
+   "kind": "concept",
+   "title": "Seaborn 1",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 117 (Analyst path). Covers distribution plots, categorical plots, themes.",
+   "keywords": [
+    "distribution plots",
+    "categorical plots",
+    "themes"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a116"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a117",
+    "href": "/daily/analyst/day/117"
+   },
+   "progressKey": "day:a117",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a118",
+   "kind": "concept",
+   "title": "Seaborn 2: heatmaps, pair plots and facets",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 118 (Analyst path). Covers heatmaps, pairplot, FacetGrid, regression plots.",
+   "keywords": [
+    "heatmaps",
+    "pairplot",
+    "facetgrid",
+    "regression plots"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a117"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a118",
+    "href": "/daily/analyst/day/118"
+   },
+   "progressKey": "day:a118",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a121",
+   "kind": "concept",
+   "title": "Time-series and distribution charts",
+   "subject": "analytics",
+   "category": "Daily: Data visualisation",
+   "summary": "Day 121 (Analyst path). Covers line charts, area charts, histograms, box and violin plots.",
+   "keywords": [
+    "line charts",
+    "area charts",
+    "histograms",
+    "box and violin plots"
+   ],
+   "tags": [
+    "daily lesson",
+    "visualisation"
+   ],
+   "prerequisites": [
+    "day:a120"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a121",
+    "href": "/daily/analyst/day/121"
+   },
+   "progressKey": "day:a121",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a097",
+   "kind": "concept",
+   "title": "Charts and dashboards in Excel",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 97 (Analyst path). Covers choosing charts, combo charts, formatting, interactive dashboards.",
+   "keywords": [
+    "choosing charts",
+    "combo charts",
+    "formatting",
+    "interactive dashboards"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a096"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a097",
+    "href": "/daily/analyst/day/97"
+   },
+   "progressKey": "day:a097",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/97"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a097",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a095",
+   "kind": "concept",
+   "title": "Conditional aggregation",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 95 (Analyst path). Covers SUMIFS, COUNTIFS, AVERAGEIFS, dynamic arrays, named criteria.",
+   "keywords": [
+    "sumifs",
+    "countifs",
+    "averageifs",
+    "dynamic arrays",
+    "named criteria"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a094"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a095",
+    "href": "/daily/analyst/day/95"
+   },
+   "progressKey": "day:a095",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/95"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a095",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a091",
+   "kind": "concept",
+   "title": "Excel workbooks, tables and formatting",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 91 (Analyst path). Covers structured tables, formatting, named ranges, data entry hygiene.",
+   "keywords": [
+    "structured tables",
+    "formatting",
+    "named ranges",
+    "data entry hygiene"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a091",
+    "href": "/daily/analyst/day/91"
+   },
+   "progressKey": "day:a091",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/91"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a091",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a092",
+   "kind": "concept",
+   "title": "Logical and math formulas",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 92 (Analyst path). Covers IF, IFS, AND, OR, SUM, ROUND, absolute and relative references, error values.",
+   "keywords": [
+    "if, ifs, and, or",
+    "sum, round",
+    "absolute and relative references",
+    "error values"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a091"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a092",
+    "href": "/daily/analyst/day/92"
+   },
+   "progressKey": "day:a092",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/92"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a092",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a094",
+   "kind": "concept",
+   "title": "Lookup functions",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 94 (Analyst path). Covers VLOOKUP, XLOOKUP, INDEX and MATCH, approximate vs exact match.",
+   "keywords": [
+    "vlookup",
+    "xlookup",
+    "index and match",
+    "approximate vs exact match"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a093"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a094",
+    "href": "/daily/analyst/day/94"
+   },
+   "progressKey": "day:a094",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/94"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a094",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a096",
+   "kind": "concept",
+   "title": "PivotTables",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 96 (Analyst path). Covers building pivots, grouping, calculated fields, slicers, refreshing.",
+   "keywords": [
+    "building pivots",
+    "grouping",
+    "calculated fields",
+    "slicers",
+    "refreshing"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a095"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a096",
+    "href": "/daily/analyst/day/96"
+   },
+   "progressKey": "day:a096",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/96"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a096",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a098",
+   "kind": "concept",
+   "title": "Power Query in Excel: import and clean",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 98 (Analyst path). Covers Get Data, applied steps, types, filtering, unpivot.",
+   "keywords": [
+    "get data",
+    "applied steps",
+    "types",
+    "filtering",
+    "unpivot"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a097"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a098",
+    "href": "/daily/analyst/day/98"
+   },
+   "progressKey": "day:a098",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/98"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a098",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a099",
+   "kind": "concept",
+   "title": "Power Query: merge, append and M basics",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 99 (Analyst path). Covers merge queries, append, custom columns, M language basics, refresh.",
+   "keywords": [
+    "merge queries",
+    "append",
+    "custom columns",
+    "m language basics",
+    "refresh"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a098"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a099",
+    "href": "/daily/analyst/day/99"
+   },
+   "progressKey": "day:a099",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/99"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a099",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a093",
+   "kind": "concept",
+   "title": "Text and date formulas",
+   "subject": "analytics",
+   "category": "Daily: Excel for analysis",
+   "summary": "Day 93 (Analyst path). Covers LEFT, MID, TEXT, TEXTJOIN, DATE functions, cleaning text.",
+   "keywords": [
+    "left, mid, text",
+    "textjoin",
+    "date functions",
+    "cleaning text"
+   ],
+   "tags": [
+    "daily lesson",
+    "excel"
+   ],
+   "prerequisites": [
+    "day:a092"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a093",
+    "href": "/daily/analyst/day/93"
+   },
+   "progressKey": "day:a093",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/93"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a093",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a108",
+   "kind": "concept",
+   "title": "Bivariate analysis",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 108 (Analyst path). Covers numeric vs numeric, categorical vs numeric, cross-tabs, correlation matrix.",
+   "keywords": [
+    "numeric vs numeric",
+    "categorical vs numeric",
+    "cross-tabs",
+    "correlation matrix"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:a107"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a108",
+    "href": "/daily/analyst/day/108"
+   },
+   "progressKey": "day:a108",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/108"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a108",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a112",
+   "kind": "concept",
+   "title": "Communicating EDA findings",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 112 (Analyst path). Covers findings and evidence, EDA report structure, caveats.",
+   "keywords": [
+    "findings and evidence",
+    "eda report structure",
+    "caveats"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:a111"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a112",
+    "href": "/daily/analyst/day/112"
+   },
+   "progressKey": "day:a112",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/112"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a112",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a106",
+   "kind": "concept",
+   "title": "EDA workflow and asking questions",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 106 (Analyst path). Covers profiling, questions first, documenting assumptions, checklist.",
+   "keywords": [
+    "profiling",
+    "questions first",
+    "documenting assumptions",
+    "checklist"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a106",
+    "href": "/daily/analyst/day/106"
+   },
+   "progressKey": "day:a106",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/106"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a106",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a109",
+   "kind": "concept",
+   "title": "Outliers and missing data",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 109 (Analyst path). Covers detecting outliers, IQR and z-score, missing patterns, treatment choices.",
+   "keywords": [
+    "detecting outliers",
+    "iqr and z-score",
+    "missing patterns",
+    "treatment choices"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:a108"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a109",
+    "href": "/daily/analyst/day/109"
+   },
+   "progressKey": "day:a109",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/109"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a109",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a111",
+   "kind": "concept",
+   "title": "Segmentation and cohort analysis",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 111 (Analyst path). Covers segments, cohort tables, comparison, lift.",
+   "keywords": [
+    "segments",
+    "cohort tables",
+    "comparison",
+    "lift"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:a110"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a111",
+    "href": "/daily/analyst/day/111"
+   },
+   "progressKey": "day:a111",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/111"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a111",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a110",
+   "kind": "concept",
+   "title": "Time-series EDA and derived metrics",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 110 (Analyst path). Covers trends, seasonality, rolling metrics, growth rates.",
+   "keywords": [
+    "trends",
+    "seasonality",
+    "rolling metrics",
+    "growth rates"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:a109"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a110",
+    "href": "/daily/analyst/day/110"
+   },
+   "progressKey": "day:a110",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/110"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a110",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a107",
+   "kind": "concept",
+   "title": "Univariate analysis",
+   "subject": "analytics",
+   "category": "Daily: Exploratory data analysis",
+   "summary": "Day 107 (Analyst path). Covers distributions, histograms, boxplots, summary tables.",
+   "keywords": [
+    "distributions",
+    "histograms",
+    "boxplots",
+    "summary tables"
+   ],
+   "tags": [
+    "daily lesson",
+    "eda"
+   ],
+   "prerequisites": [
+    "day:a106"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a107",
+    "href": "/daily/analyst/day/107"
+   },
+   "progressKey": "day:a107",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/107"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a107",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a168",
+   "kind": "concept",
+   "title": "Excel and Power BI interview practice",
+   "subject": "analytics",
+   "category": "Daily: Interview preparation: analyst",
+   "summary": "Day 168 (Analyst path). Covers lookups, pivots, DAX questions, model questions.",
+   "keywords": [
+    "lookups",
+    "pivots",
+    "dax questions",
+    "model questions"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-interview"
+   ],
+   "prerequisites": [
+    "day:a167"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a168",
+    "href": "/daily/analyst/day/168"
+   },
+   "progressKey": "day:a168",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a169",
+   "kind": "concept",
+   "title": "Statistics and case-study interviews",
+   "subject": "analytics",
+   "category": "Daily: Interview preparation: analyst",
+   "summary": "Day 169 (Analyst path). Covers probability, tests, metric cases, structured thinking.",
+   "keywords": [
+    "probability",
+    "tests",
+    "metric cases",
+    "structured thinking"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-interview"
+   ],
+   "prerequisites": [
+    "day:a168"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a169",
+    "href": "/daily/analyst/day/169"
+   },
+   "progressKey": "day:a169",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a134",
+   "kind": "concept",
+   "title": "Dashboard layout and design",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 134 (Analyst path). Covers layout grids, hierarchy, themes, mobile layout.",
+   "keywords": [
+    "layout grids",
+    "hierarchy",
+    "themes",
+    "mobile layout"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a133"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a134",
+    "href": "/daily/analyst/day/134"
+   },
+   "progressKey": "day:a134",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a126",
+   "kind": "concept",
+   "title": "Data modelling: star schema",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 126 (Analyst path). Covers facts and dimensions, relationships, avoiding flat tables.",
+   "keywords": [
+    "facts and dimensions",
+    "relationships",
+    "avoiding flat tables"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a125"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a126",
+    "href": "/daily/analyst/day/126"
+   },
+   "progressKey": "day:a126",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a128",
+   "kind": "concept",
+   "title": "Date tables",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 128 (Analyst path). Covers calendar tables, marking as date table, hierarchies, fiscal calendars.",
+   "keywords": [
+    "calendar tables",
+    "marking as date table",
+    "hierarchies",
+    "fiscal calendars"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a127"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a128",
+    "href": "/daily/analyst/day/128"
+   },
+   "progressKey": "day:a128",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a129",
+   "kind": "concept",
+   "title": "DAX 1: measures and calculated columns",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 129 (Analyst path). Covers measures vs columns, aggregations, implicit vs explicit measures, formatting.",
+   "keywords": [
+    "measures vs columns",
+    "aggregations",
+    "implicit vs explicit measures",
+    "formatting"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a128"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a129",
+    "href": "/daily/analyst/day/129"
+   },
+   "progressKey": "day:a129",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a130",
+   "kind": "concept",
+   "title": "DAX 2: CALCULATE and filter context",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 130 (Analyst path). Covers filter context, CALCULATE, ALL, FILTER, context transition.",
+   "keywords": [
+    "filter context",
+    "calculate",
+    "all",
+    "filter",
+    "context transition"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a129"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a130",
+    "href": "/daily/analyst/day/130"
+   },
+   "progressKey": "day:a130",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a131",
+   "kind": "concept",
+   "title": "DAX 3: time intelligence",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 131 (Analyst path). Covers YTD, previous period, same period last year, rolling periods.",
+   "keywords": [
+    "ytd",
+    "previous period",
+    "same period last year",
+    "rolling periods"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a130"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a131",
+    "href": "/daily/analyst/day/131"
+   },
+   "progressKey": "day:a131",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a132",
+   "kind": "concept",
+   "title": "DAX 4: variables, iterators and ranking",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 132 (Analyst path). Covers VAR, SUMX, RANKX, TOPN, readable DAX.",
+   "keywords": [
+    "var",
+    "sumx",
+    "rankx",
+    "topn",
+    "readable dax"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a131"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a132",
+    "href": "/daily/analyst/day/132"
+   },
+   "progressKey": "day:a132",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a136",
+   "kind": "concept",
+   "title": "Performance and best practices",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 136 (Analyst path). Covers model size, DAX performance, Performance Analyzer, naming conventions.",
+   "keywords": [
+    "model size",
+    "dax performance",
+    "performance analyzer",
+    "naming conventions"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a135"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a136",
+    "href": "/daily/analyst/day/136"
+   },
+   "progressKey": "day:a136",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a124",
+   "kind": "concept",
+   "title": "Power BI interface and getting data",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 124 (Analyst path). Covers Desktop, connectors, report, data and model views.",
+   "keywords": [
+    "desktop",
+    "connectors",
+    "report, data and model views"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a099",
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a124",
+    "href": "/daily/analyst/day/124"
+   },
+   "progressKey": "day:a124",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a125",
+   "kind": "concept",
+   "title": "Power Query in Power BI",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 125 (Analyst path). Covers transformations, query dependencies, parameters, query folding.",
+   "keywords": [
+    "transformations",
+    "query dependencies",
+    "parameters",
+    "query folding"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a124"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a125",
+    "href": "/daily/analyst/day/125"
+   },
+   "progressKey": "day:a125",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a135",
+   "kind": "concept",
+   "title": "Publishing, refresh and security",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 135 (Analyst path). Covers Power BI Service, scheduled refresh, row-level security, sharing.",
+   "keywords": [
+    "power bi service",
+    "scheduled refresh",
+    "row-level security",
+    "sharing"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a134"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a135",
+    "href": "/daily/analyst/day/135"
+   },
+   "progressKey": "day:a135",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a127",
+   "kind": "concept",
+   "title": "Relationships, cardinality and filter direction",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 127 (Analyst path). Covers one-to-many, cross-filter direction, inactive relationships, ambiguity.",
+   "keywords": [
+    "one-to-many",
+    "cross-filter direction",
+    "inactive relationships",
+    "ambiguity"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a126"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a127",
+    "href": "/daily/analyst/day/127"
+   },
+   "progressKey": "day:a127",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a133",
+   "kind": "concept",
+   "title": "Visuals and interactivity",
+   "subject": "analytics",
+   "category": "Daily: Power BI",
+   "summary": "Day 133 (Analyst path). Covers visual types, slicers, drill-through, bookmarks, tooltips.",
+   "keywords": [
+    "visual types",
+    "slicers",
+    "drill-through",
+    "bookmarks",
+    "tooltips"
+   ],
+   "tags": [
+    "daily lesson",
+    "power-bi"
+   ],
+   "prerequisites": [
+    "day:a132"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a133",
+    "href": "/daily/analyst/day/133"
+   },
+   "progressKey": "day:a133",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:a105",
+   "kind": "concept",
+   "title": "A/B testing in practice",
+   "subject": "analytics",
+   "category": "Daily: Statistics for analysts",
+   "summary": "Day 105 (Analyst path). Covers experiment design, sample size, significance, reporting results.",
+   "keywords": [
+    "experiment design",
+    "sample size",
+    "significance",
+    "reporting results"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-statistics"
+   ],
+   "prerequisites": [
+    "day:a104"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a105",
+    "href": "/daily/analyst/day/105"
+   },
+   "progressKey": "day:a105",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/105"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a105",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a104",
+   "kind": "concept",
+   "title": "Chi-square tests and categorical data",
+   "subject": "analytics",
+   "category": "Daily: Statistics for analysts",
+   "summary": "Day 104 (Analyst path). Covers contingency tables, chi-square test, expected counts, interpretation.",
+   "keywords": [
+    "contingency tables",
+    "chi-square test",
+    "expected counts",
+    "interpretation"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-statistics"
+   ],
+   "prerequisites": [
+    "day:a103"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a104",
+    "href": "/daily/analyst/day/104"
+   },
+   "progressKey": "day:a104",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/104"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a104",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a101",
+   "kind": "concept",
+   "title": "Correlation and covariance",
+   "subject": "analytics",
+   "category": "Daily: Statistics for analysts",
+   "summary": "Day 101 (Analyst path). Covers Pearson and Spearman, correlation vs causation, scatter plots.",
+   "keywords": [
+    "pearson and spearman",
+    "correlation vs causation",
+    "scatter plots"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-statistics"
+   ],
+   "prerequisites": [
+    "day:d090"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a101",
+    "href": "/daily/analyst/day/101"
+   },
+   "progressKey": "day:a101",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/101"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a101",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a102",
+   "kind": "concept",
+   "title": "Linear regression",
+   "subject": "analytics",
+   "category": "Daily: Statistics for analysts",
+   "summary": "Day 102 (Analyst path). Covers least squares, interpreting coefficients, R-squared, residuals.",
+   "keywords": [
+    "least squares",
+    "interpreting coefficients",
+    "r-squared",
+    "residuals"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-statistics"
+   ],
+   "prerequisites": [
+    "day:a101"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a102",
+    "href": "/daily/analyst/day/102"
+   },
+   "progressKey": "day:a102",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/102"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a102",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:a103",
+   "kind": "concept",
+   "title": "t-tests",
+   "subject": "analytics",
+   "category": "Daily: Statistics for analysts",
+   "summary": "Day 103 (Analyst path). Covers one-sample and two-sample tests, paired tests, assumptions, effect size.",
+   "keywords": [
+    "one-sample and two-sample tests",
+    "paired tests",
+    "assumptions",
+    "effect size"
+   ],
+   "tags": [
+    "daily lesson",
+    "analyst-statistics"
+   ],
+   "prerequisites": [
+    "day:a102"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "a103",
+    "href": "/daily/analyst/day/103"
+   },
+   "progressKey": "day:a103",
+   "topics": [],
+   "related": [],
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/103"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a103",
+     "status": "published"
+    }
+   }
+  },
+  {
+   "id": "day:d086",
+   "kind": "concept",
+   "title": "Descriptive statistics",
+   "subject": "analytics",
+   "category": "Daily: Statistics foundations",
+   "summary": "Day 86 (Common core). Covers mean, median, mode, percentiles, choosing the right summary, outliers.",
+   "keywords": [
+    "mean, median, mode",
+    "percentiles",
+    "choosing the right summary",
+    "outliers"
+   ],
+   "tags": [
+    "daily lesson",
+    "statistics-foundations"
+   ],
+   "prerequisites": [],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d086",
+    "href": "/daily/day/86"
+   },
+   "progressKey": "day:d086",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d090",
+   "kind": "concept",
+   "title": "Hypothesis testing and choosing your path",
+   "subject": "analytics",
+   "category": "Daily: Statistics foundations",
+   "summary": "Day 90 (Common core). Covers null and alternative, p-values, errors, common-core checkpoint, Data Analyst or Data Engineer.",
+   "keywords": [
+    "null and alternative",
+    "p-values",
+    "errors",
+    "common-core checkpoint",
+    "data analyst or data engineer"
+   ],
+   "tags": [
+    "daily lesson",
+    "statistics-foundations"
+   ],
+   "prerequisites": [
+    "day:d089"
+   ],
+   "estMinutes": 140,
+   "source": {
+    "type": "daily",
+    "ref": "d090",
+    "href": "/daily/day/90"
+   },
+   "progressKey": "day:d090",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d088",
+   "kind": "concept",
+   "title": "Probability and the normal distribution",
+   "subject": "analytics",
+   "category": "Daily: Statistics foundations",
+   "summary": "Day 88 (Common core). Covers probability rules, conditional probability, normal distribution, z-scores.",
+   "keywords": [
+    "probability rules",
+    "conditional probability",
+    "normal distribution",
+    "z-scores"
+   ],
+   "tags": [
+    "daily lesson",
+    "statistics-foundations"
+   ],
+   "prerequisites": [
+    "day:d087"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d088",
+    "href": "/daily/day/88"
+   },
+   "progressKey": "day:d088",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d089",
+   "kind": "concept",
+   "title": "Sampling and confidence intervals",
+   "subject": "analytics",
+   "category": "Daily: Statistics foundations",
+   "summary": "Day 89 (Common core). Covers sampling, standard error, central limit theorem, confidence intervals.",
+   "keywords": [
+    "sampling",
+    "standard error",
+    "central limit theorem",
+    "confidence intervals"
+   ],
+   "tags": [
+    "daily lesson",
+    "statistics-foundations"
+   ],
+   "prerequisites": [
+    "day:d088"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d089",
+    "href": "/daily/day/89"
+   },
+   "progressKey": "day:d089",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  },
+  {
+   "id": "day:d087",
+   "kind": "concept",
+   "title": "Spread and distributions",
+   "subject": "analytics",
+   "category": "Daily: Statistics foundations",
+   "summary": "Day 87 (Common core). Covers variance, standard deviation, IQR, skewness, histograms.",
+   "keywords": [
+    "variance",
+    "standard deviation",
+    "iqr",
+    "skewness",
+    "histograms"
+   ],
+   "tags": [
+    "daily lesson",
+    "statistics-foundations"
+   ],
+   "prerequisites": [
+    "day:d086"
+   ],
+   "estMinutes": 130,
+   "source": {
+    "type": "daily",
+    "ref": "d087",
+    "href": "/daily/day/87"
+   },
+   "progressKey": "day:d087",
+   "topics": [],
+   "related": [],
+   "status": "published"
+  }
+ ],
+ "topics": []
+}

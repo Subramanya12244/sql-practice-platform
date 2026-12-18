@@ -60,3 +60,7 @@ playwright-report/
 # Private build outputs (DF_DIST=dist-site-<name>)
 dist-site-*/
 frontend/dist-site-*/
+
+# Per-agent Playwright output folders (--output=test-results-<label>)
+test-results-*/
+frontend/test-results-*/

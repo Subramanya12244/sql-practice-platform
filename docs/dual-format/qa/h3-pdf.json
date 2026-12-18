@@ -1,0 +1,12 @@
+{
+  "shortcut/basics": {
+    "pages": 7,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p7: \"BY\" × \".\""
+    ],
+    "blank": []
+  }
+}

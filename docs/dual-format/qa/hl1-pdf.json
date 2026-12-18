@@ -1,0 +1,58 @@
+{
+  "lesson/group-by-having": {
+    "pages": 8,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/joins": {
+    "pages": 8,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/subqueries": {
+    "pages": 7,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/ctes": {
+    "pages": 9,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/set-operations": {
+    "pages": 7,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/case": {
+    "pages": 7,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/string-functions": {
+    "pages": 6,
+    "sections": 6,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

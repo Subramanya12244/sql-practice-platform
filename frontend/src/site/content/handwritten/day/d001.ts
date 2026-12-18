@@ -1,0 +1,437 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/d001.md (Daily day 1). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:d001",
+  sourceHash: "d19b6cf0b687",
+  title: "Day 1: Python setup, the REPL, scripts, print() and comments",
+  summary: "How the interpreter runs your instructions, the two ways to run Python (REPL and script), why only print() shows results in a script, and how comments and error messages work.",
+  author: "F1",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "H1", notes: ["Content: every ##/### heading taught (Objectives, all 8 Understand subsections, syntax, Examples 1-5, real-world, Daily review incl. Key takeaways/Common mistakes/Revision notes, revision task, next-day prep). Interpreter, PATH, REPL vs script, auto-print only in REPL, print() spacing/line rules, comments, NameError/SyntaxError and the quotes misconception match the lesson. All source code and output blocks verbatim; outputs labelled 'Output shown in the lesson' (printed, not re-run). REPL loop, script order, PATH search and error-stops diagrams are correct and topic-specific; Example 3 trace matches the printed output. Takeaways = the 5 key takeaways (lightly reworded, same meaning) plus a correct 'read the last error line' item.", "Visual: 1280 light/dark and 390 dark screenshots legible, no prior-scan flags."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        {
+          type: "bullets", style: "check",
+          items: [
+            "Check that Python is installed and start it with `python3` (or `python` / `py`, depending on your system).",
+            "Type expressions in the **REPL** and explain why the same line shows a result there but **not** inside a script.",
+            "Create a script file, save it with the `.py` extension and run it from a terminal.",
+            "Display text and numbers with `print()`.",
+            "Write comments with `#` to explain code or switch a line off temporarily.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "what-python-is",
+      heading: "What Python is and what a program is",
+      kicker: "2",
+      covers: ["Understand", "What Python is and what a program is"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Program", md: "A **list of instructions** a computer follows **from top to bottom**." },
+        { type: "callout", tone: "definition", title: "Python and the interpreter", md: "Python is a programming language: a fixed vocabulary plus grammar rules. The **interpreter** is the software that reads your plain-text instructions **one at a time** and carries each one out. \"Install Python\" = install the interpreter; without it your file is only text." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "From a text file to actions: the interpreter in the middle",
+            desc: "You write plain text instructions. The interpreter reads them one at a time, top to bottom, and the computer carries out each one, for example printing a line.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "you", label: "you write text", sub: "instructions in a .py file", shape: "doc" },
+              { id: "interp", label: "interpreter", sub: "reads one instruction at a time", tone: "definition", shape: "service" },
+              { id: "act", label: "computer acts", sub: "e.g. shows text on screen", tone: "result" },
+            ],
+            edges: [
+              { from: "you", to: "interp", label: "top to bottom" },
+              { from: "interp", to: "act", label: "does what each says" },
+            ],
+            notes: [{ target: "interp", md: "No interpreter installed = the file is just text.", tone: "warning" }],
+          },
+        },
+        { type: "bullets", style: "arrow", items: ["Why data people use it: instructions read close to English.", "Ships with many ready-made tools.", "The same skills scale from small cleaning jobs to large pipelines."] },
+        { type: "margin", md: "Today's goal: a working setup and your first output. Pipelines come later in the programme." },
+      ],
+    },
+    {
+      id: "install-and-check",
+      heading: "Installing Python and checking it works",
+      kicker: "3",
+      covers: ["Installing Python and checking it works"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Install", md: "Installer from python.org, or your system's package manager. **Windows:** tick the option that adds Python to the PATH." },
+          { title: "Open a terminal", md: "A window where you type text commands and get text answers: Terminal (macOS), a terminal app (Linux), PowerShell or Command Prompt (Windows)." },
+          { title: "Ask for the version", md: "macOS/Linux: `python3`. Windows: `python` or the launcher `py`. This sheet uses `python3`; substitute the name that works on your machine." },
+        ] },
+        { type: "callout", tone: "definition", title: "PATH", md: "The list of folders your terminal searches when you type a command name. Python not on the PATH = \"command not found\"." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "What happens when you type python3 in a terminal",
+            desc: "The terminal looks through each folder on the PATH for a program called python3. If it finds one, the interpreter starts; if no folder contains it, the terminal reports that it cannot find the command.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "type", label: "$ python3 --version", sub: "you type a command name", shape: "pill" },
+              { id: "path", label: "search PATH folders", sub: "one folder after another", shape: "diamond", tone: "definition" },
+              { id: "ok", label: "Python 3.12.4", sub: "interpreter found and runs", tone: "result" },
+              { id: "no", label: "command not found", sub: "Python not on the PATH", tone: "warning" },
+            ],
+            edges: [
+              { from: "type", to: "path" },
+              { from: "path", to: "ok", label: "found" },
+              { from: "path", to: "no", label: "not in any folder", style: "dashed" },
+            ],
+          },
+        },
+        {
+          type: "code", lang: "text",
+          code: "$ python3 --version\nPython 3.12.4",
+          caption: "Output as printed in the lesson; your version number will differ.",
+          annotations: [
+            { line: 1, note: "`$` = \"the terminal is waiting for you\". Never type it." },
+            { line: 2, note: "Any supported 3.x version is fine." },
+          ],
+        },
+        { type: "margin", tone: "result", md: "The in-browser DataForge exercises use their own Python: you can do today's work before your own install works." },
+      ],
+    },
+    {
+      id: "two-ways",
+      heading: "Two ways to run Python",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Two ways to run Python"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "REPL: Read, Evaluate, Print, Loop",
+            desc: "Typing python3 alone starts the REPL and shows a >>> prompt. Python reads one instruction, evaluates it, prints the result, then loops back and waits for the next one. exit() or Ctrl+D leaves.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "start", label: "$ python3", sub: "nothing after it", shape: "pill" },
+              { id: "read", label: "Read", sub: "one line at >>>", tone: "definition" },
+              { id: "eval", label: "Evaluate", sub: "work it out", tone: "definition" },
+              { id: "print", label: "Print", sub: "show the result", tone: "result" },
+              { id: "quit", label: "exit() / Ctrl+D", sub: "Windows: Ctrl+Z, Enter", tone: "warning", shape: "pill" },
+            ],
+            edges: [
+              { from: "start", to: "read" },
+              { from: "read", to: "eval" },
+              { from: "eval", to: "print" },
+              { from: "print", to: "read", label: "Loop: wait for next", style: "dashed" },
+              { from: "read", to: "quit", label: "leave" },
+            ],
+          },
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Script: python3 file.py runs every line once, top to bottom",
+            desc: "A script is a .py text file. python3 filename.py starts at line 1, carries out each line in order, and stops after the last line.",
+            provenance: "conceptual",
+            direction: "down",
+            nodes: [
+              { id: "cmd", label: "$ python3 time_facts.py", shape: "pill" },
+              { id: "l1", label: "line 1", sub: "carried out" },
+              { id: "l2", label: "line 2", sub: "carried out" },
+              { id: "ln", label: "last line", sub: "carried out" },
+              { id: "end", label: "program stops", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "cmd", to: "l1" },
+              { from: "l1", to: "l2" },
+              { from: "l2", to: "ln", label: "in order" },
+              { from: "ln", to: "end" },
+            ],
+          },
+        },
+        {
+          type: "comparison",
+          title: "REPL vs script",
+          columns: [{ title: "REPL (`python3`)" }, { title: "Script (`python3 file.py`)" }],
+          rows: [
+            { label: "Feels like", cells: ["A conversation, `>>>` prompt", "A file of many instructions"] },
+            { label: "Saved?", cells: ["No: nothing you type is kept", "Yes: keep, share, rerun"] },
+            { label: "Good for", cells: ["Scratchpad: what does `7 * 6` give?", "Almost all real work"] },
+            { label: "Shows values", cells: ["Automatically, after each expression", "Only what `print()` asks for"] },
+          ],
+          note: "Create scripts in any plain text editor; a code editor such as VS Code makes it easier.",
+        },
+      ],
+    },
+    {
+      id: "repl-vs-script-output",
+      heading: "Why a line shows a result in the REPL but not in a script",
+      kicker: "5",
+      covers: ["Why a line can show a result in the REPL but not in a script"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "REPL", tone: "result", blocks: [{ type: "code", lang: "text", code: "python3\n>>> 2 + 3\n5\n>>> exit()" }, { type: "prose", md: "The value `5` is printed **automatically**." }] },
+          right: { title: "Script line `2 + 3`", tone: "warning", blocks: [{ type: "prose", md: "Calculated, then the answer is **thrown away**. Nothing appears." }, { type: "prose", md: "To see it: `print(2 + 3)`." }] },
+          verdict: "Auto-printing exists **only** in the interactive session. In a file, ask for output with `print()`.",
+        },
+      ],
+    },
+    {
+      id: "print",
+      heading: "print(): showing a result",
+      kicker: "6",
+      covers: ["print(): showing a result"],
+      blocks: [
+        { type: "glossary", items: [
+          { term: "function", md: "A named, ready-made action. Call it: name + parentheses." },
+          { term: "argument", md: "What you put inside the parentheses." },
+          { term: "string", md: "Text in quotes, so Python knows it is text, not an instruction." },
+        ] },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["argument 1 (string)", "argument 2 (calculation)"], rows: [["\"2 + 3 =\"", "2 + 3 → 5"]] }],
+          op: "print(\"2 + 3 =\", 2 + 3)",
+          opLang: "python",
+          output: { type: "table", columns: ["one line on screen"], rows: [["2 + 3 = 5"]] },
+          caption: "Comma-separated arguments are shown on **one line**, joined by **one space**; then the line ends.",
+        },
+        { type: "bullets", style: "dot", items: ["Numbers and calculations: **no quotes**.", "Every `print()` call ends its line: two calls = two lines.", "`print()` with nothing inside = an empty line."] },
+      ],
+    },
+    {
+      id: "comments",
+      heading: "Comments",
+      kicker: "7",
+      covers: ["Comments"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Comment", md: "Starts with `#`, runs to the **end of the line**. Python ignores everything from `#` onward. Comments are for people." },
+        { type: "comparison", title: "Comment quality", columns: [{ title: "Example" }], rows: [
+          { label: "Good: explains a non-obvious reason", cells: ["`# 24 * 60 * 60: hours x minutes x seconds`"], verdict: "good" },
+          { label: "Bad: repeats the code", cells: ["`# print hello` above `print(\"hello\")`"], verdict: "bad" },
+        ], note: "Also used to label sections and to switch a line off without deleting it." },
+      ],
+    },
+    {
+      id: "errors",
+      heading: "Reading an error",
+      kicker: "8",
+      covers: ["Reading an error"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "A script stops at the line with the error",
+            desc: "Lines before the error run normally. At the faulty line, for example pritn(\"hi\"), Python stops and prints an error naming the line and the kind of problem. Nothing after that line runs.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "a", label: "line 1", sub: "runs", tone: "result" },
+              { id: "b", label: "pritn(\"hi\")", sub: "error here", tone: "warning" },
+              { id: "msg", label: "error message", sub: "line number + error type", shape: "note", tone: "warning" },
+              { id: "c", label: "later lines", sub: "never run" },
+            ],
+            edges: [
+              { from: "a", to: "b" },
+              { from: "b", to: "msg", label: "Python stops" },
+              { from: "b", to: "c", label: "skipped", style: "dotted" },
+            ],
+          },
+        },
+        { type: "comparison", title: "Read the LAST line of the message first: it names the error type", columns: [{ title: "Means" }, { title: "Typical cause" }], rows: [
+          { label: "`NameError`", cells: ["A name Python does not know", "Misspelling (`pritn`), or text without quotes"] },
+          { label: "`SyntaxError`", cells: ["Grammar Python cannot read", "Missing closing quote or parenthesis"] },
+        ] },
+        { type: "margin", tone: "result", md: "Errors are normal information, not a verdict on you." },
+      ],
+    },
+    {
+      id: "misconception",
+      heading: "Common misconception: quotes decide whether Python does the sum",
+      kicker: "9",
+      tone: "warning",
+      covers: ["Common misconception"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "print(\"2 + 3\")", tone: "warning", blocks: [{ type: "prose", md: "Inside quotes: plain characters, printed unchanged → `2 + 3`" }] },
+          right: { title: "print(2 + 3)", tone: "result", blocks: [{ type: "prose", md: "No quotes: a calculation. Python works out 5 → `5`" }] },
+          verdict: "They are **not** the same. The quotes decide.",
+        },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters",
+      kicker: "10",
+      covers: ["Why it matters"],
+      blocks: [
+        { type: "prose", md: "Every data task, from cleaning a spreadsheet export to loading a database, is **a script run by an interpreter**. `print()` is your first way to check what the code did." },
+        { type: "bullets", style: "check", items: ["Run a file.", "Read the output.", "Read an error message."] },
+        { type: "margin", md: "These three skills are the foundation for everything that follows." },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "python3 script.py", caption: "Run a script from the folder where it is saved; otherwise give a full or relative path.", annotations: [{ line: 1, note: "`python3` starts the interpreter; `script.py` is the file to run." }] },
+        { type: "code", lang: "text", code: "python3\n>>> 2 + 3\n5\n>>> exit()", annotations: [{ line: 2, note: "`>>>` lines are what you type." }, { line: 3, note: "No `>>>`: Python's answer." }] },
+        { type: "code", lang: "python", code: "print(value)\nprint(value1, value2, value3)\nprint()", annotations: [{ line: 1, note: "One value, then the line ends." }, { line: 2, note: "Several values, one space between." }, { line: 3, note: "Blank line." }] },
+        { type: "code", lang: "python", code: "# a full-line comment\nprint(\"hello\")  # a comment after code", annotations: [{ line: 2, note: "Everything after `#` is ignored." }] },
+        { type: "table", columns: ["Item", "What it does", "Example"], rows: [
+          ["`python3 --version`", "Shows the installed Python version.", "`Python 3.12.4`"],
+          ["`python3 file.py`", "Runs every line of the file, top to bottom.", "`python3 hello.py`"],
+          ["`print(x)`", "Shows `x` and moves to the next line.", "`print(\"Hi\")` shows `Hi`"],
+          ["`print()`", "Shows an empty line.", "`print()`"],
+          ["`\"text\"` or `'text'`", "A string: characters treated as text.", "`\"Hello\"`"],
+          ["`#`", "Starts a comment that Python ignores.", "`# note to self`"],
+          ["`exit()`", "Leaves the REPL.", "`exit()`"],
+        ] },
+      ],
+    },
+    {
+      id: "examples-1-2",
+      heading: "Learn by example: first output, text vs calculation",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: Your first output", "Example 2: Text versus a calculation"],
+      blocks: [
+        { type: "code", lang: "python", code: "print(\"Hello, data world!\")", caption: "Example 1", annotations: [{ line: 1, note: "The quotes mark text; they are not part of the output." }] },
+        { type: "code", lang: "text", code: "Hello, data world!", caption: "Output shown in the lesson." },
+        { type: "code", lang: "python", code: "print(\"2 + 3\")\nprint(2 + 3)\nprint(\"2 + 3 =\", 2 + 3)", caption: "Example 2", annotations: [
+          { line: 1, note: "In quotes: characters, printed unchanged." },
+          { line: 2, note: "No quotes: Python calculates 5 first." },
+          { line: 3, note: "Label + calculation, joined by one space." },
+        ] },
+        { type: "code", lang: "text", code: "2 + 3\n5\n2 + 3 = 5", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: comments switch lines off",
+      kicker: "13",
+      covers: ["Example 3: Comments"],
+      blocks: [
+        { type: "code", lang: "python", code: "# Greet the reader\nprint(\"Welcome\")  # this comment is ignored\n# print(\"This line is switched off\")\nprint(\"Goodbye\")", annotations: [
+          { line: 1, note: "Full-line comment." },
+          { line: 2, note: "Inline comment, ignored." },
+          { line: 3, note: "Disabled `print`: no output. Test without deleting code." },
+        ] },
+        {
+          type: "trace",
+          code: "# Greet the reader\nprint(\"Welcome\")  # this comment is ignored\n# print(\"This line is switched off\")\nprint(\"Goodbye\")",
+          steps: [
+            { line: 1, vars: { screen: "(empty)" }, note: "Comment: skipped." },
+            { line: 2, vars: { screen: "Welcome" }, note: "Runs up to `#`; the rest is ignored." },
+            { line: 3, vars: { screen: "Welcome" }, note: "Whole line is a comment: nothing printed." },
+            { line: 4, vars: { screen: "Welcome / Goodbye" } },
+          ],
+          caption: "What is on screen after each line (follows the lesson's output).",
+        },
+        { type: "code", lang: "text", code: "Welcome\nGoodbye", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "examples-4-5",
+      heading: "Examples 4 and 5: several lines and a tiny script",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 4: Several lines and a blank line", "Example 5: A tiny script"],
+      blocks: [
+        { type: "code", lang: "python", code: "print(\"Daily sales report\")\nprint()\nprint(\"Orders:\", 12)\nprint(\"Items sold:\", 7 * 5)\nprint(\"That's all\")", caption: "Example 4", annotations: [
+          { line: 2, note: "Empty `print()` = blank line between sections." },
+          { line: 4, note: "`7 * 5` is calculated → 35." },
+          { line: 5, note: "Double quotes let the text contain an apostrophe." },
+        ] },
+        { type: "code", lang: "text", code: "Daily sales report\n\nOrders: 12\nItems sold: 35\nThat's all", caption: "Output shown in the lesson." },
+        { type: "code", lang: "python", code: "# time_facts.py - how long is a day?\nprint(\"Time facts\")\nprint()\nprint(\"Minutes in a day:\", 24 * 60)\nprint(\"Seconds in a day:\", 24 * 60 * 60)\nprint(\"Hours in a week:\", 7 * 24)", caption: "Example 5: the shape of a real script", annotations: [
+          { line: 1, note: "Comment header: what the file does." },
+          { line: 2, note: "Title, then a blank line." },
+          { line: 5, note: "24 hours x 60 minutes x 60 seconds." },
+        ] },
+        { type: "code", lang: "text", code: "Time facts\n\nMinutes in a day: 1440\nSeconds in a day: 86400\nHours in a week: 168", caption: "Output shown in the lesson." },
+        { type: "margin", md: "No variables yet: those arrive on Day 2." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "15",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Today's tools at work", columns: [{ title: "How it is used" }], rows: [
+          { label: "`print()` in a pipeline step", cells: ["`print(\"Rows loaded:\", 1250)` shows whether a step worked before anything is saved."] },
+          { label: "REPL beside your data", cells: ["Test arithmetic (7-day total, unit conversion) before it goes in a report: faster than a spreadsheet."] },
+          { label: "Comments", cells: ["A header comment makes a nightly job clear to a colleague months later; `#` switches a line off safely and back on."] },
+          { label: "Scheduled scripts", cells: ["Automation tools run `python3 script.py` at a fixed time, so a job moves from laptop to server."] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "16",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "code", lang: "text", code: "$ python3 --version" }, { type: "prose", md: "typing the `$` (or `>>>`)" }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "prose", md: "type only `python3 --version`: `$` and `>>>` are prompts" }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "Text without quotes → Python looks for a name that does not exist (`NameError`).",
+          "Missing closing quote or parenthesis → `SyntaxError`.",
+          "A bare `2 + 3` in a script and expecting to see 5.",
+          "Naming your file `python.py` or `print.py`: use descriptive names like `time_facts.py`.",
+        ] },
+        { type: "glossary", items: [
+          { term: "Check install", md: "`python3 --version`" },
+          { term: "REPL", md: "start `python3`, leave `exit()`" },
+          { term: "Run a file", md: "`python3 file.py`" },
+          { term: "print", md: "`print(\"text\", 1 + 2)` shows `text 3`; `print()` shows a blank line" },
+          { term: "#", md: "comment for people; Python skips it" },
+          { term: "Error", md: "read the last line first: it names the error type" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 2 preview",
+      kicker: "17",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Write facts.py from memory", md: "One-line comment header, a title line, a blank line, three label + calculation lines (e.g. minutes in a work week)." },
+          { title: "Run it", md: "`python3 facts.py`" },
+          { title: "Check yourself", md: "Work each calculation out by hand first and compare. Then switch one `print` off with `#` and confirm its line disappears." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 2 (variables and data types)", md: "In the REPL try `type(5)` and `type(\"5\")`: Python reports different answers for the number 5 and the text \"5\"." },
+      ],
+    },
+  ],
+  takeaways: [
+    "The interpreter reads your file and carries out its instructions from top to bottom.",
+    "REPL (`python3`) prints expression values automatically; a script (`python3 file.py`) prints only what `print()` asks for.",
+    "`print()` shows its arguments separated by one space, then ends the line.",
+    "Text goes in quotes, calculations do not: `print(\"2 + 3\")` ≠ `print(2 + 3)`.",
+    "`#` starts a comment that Python ignores.",
+    "Read the last line of an error first: `NameError`, `SyntaxError`.",
+  ],
+});

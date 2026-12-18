@@ -1,0 +1,936 @@
+{
+  "note": "Conversion batches (lead plan). Status is derived from content/handwritten files, never stored here. 'assigned' records the agent task that owns a batch.",
+  "total": 505,
+  "unbatched": [],
+  "batches": [
+    {
+      "id": "lead-00",
+      "group": "lead",
+      "sources": [
+        "guide:cte"
+      ],
+      "words": 961,
+      "assigned": "lead"
+    },
+    {
+      "id": "sql-guide-01",
+      "group": "sql-guide",
+      "sources": [
+        "guide:aggregate-functions",
+        "guide:conditional-aggregation-pivot",
+        "guide:correlated-subquery",
+        "guide:count-star-vs-count-column",
+        "guide:cross-join",
+        "guide:date-functions-postgresql",
+        "guide:exists-vs-in",
+        "guide:find-duplicates",
+        "guide:full-outer-join",
+        "guide:gaps-and-islands",
+        "guide:group-by-having"
+      ],
+      "words": 9689,
+      "assigned": "C1"
+    },
+    {
+      "id": "sql-guide-02",
+      "group": "sql-guide",
+      "sources": [
+        "guide:inner-join",
+        "guide:intersect-except",
+        "guide:lag-and-lead",
+        "guide:leetcode-sql-patterns",
+        "guide:left-join",
+        "guide:nth-highest-value",
+        "guide:null-handling-coalesce",
+        "guide:pivot-rows-to-columns",
+        "guide:rank-vs-dense-rank-vs-row-number",
+        "guide:right-join",
+        "guide:running-total"
+      ],
+      "words": 9448,
+      "assigned": "C2,C2b"
+    },
+    {
+      "id": "sql-guide-03",
+      "group": "sql-guide",
+      "sources": [
+        "guide:second-highest-value",
+        "guide:self-join",
+        "guide:sql-for-excel-users",
+        "guide:sql-interview-questions-for-data-analysts",
+        "guide:sql-order-of-execution",
+        "guide:sql-vs-pandas",
+        "guide:top-n-per-group",
+        "guide:union-vs-union-all",
+        "guide:window-functions",
+        "guide:year-over-year-growth"
+      ],
+      "words": 9469,
+      "assigned": "C3"
+    },
+    {
+      "id": "sql-lesson-pattern-01",
+      "group": "sql-lesson-pattern",
+      "sources": [
+        "lesson:select-basics",
+        "lesson:where-operators",
+        "lesson:order-limit-distinct",
+        "lesson:nulls",
+        "lesson:aggregates",
+        "lesson:group-by-having",
+        "lesson:joins",
+        "lesson:subqueries",
+        "lesson:ctes",
+        "lesson:set-operations",
+        "lesson:case",
+        "lesson:string-functions",
+        "lesson:date-time",
+        "lesson:window-functions"
+      ],
+      "words": 4646,
+      "assigned": "C4"
+    },
+    {
+      "id": "sql-lesson-pattern-02",
+      "group": "sql-lesson-pattern",
+      "sources": [
+        "lesson:modifying-data",
+        "lesson:ddl-constraints",
+        "lesson:indexes-explain",
+        "lesson:transactions",
+        "pattern:anti-join",
+        "pattern:conditional-aggregation",
+        "pattern:consecutive-dates",
+        "pattern:customers-without-orders",
+        "pattern:earliest-latest-transactions",
+        "pattern:find-duplicates",
+        "pattern:gaps-and-islands",
+        "pattern:hierarchical-queries",
+        "pattern:inactive-customers",
+        "pattern:latest-record-per-group"
+      ],
+      "words": 6011,
+      "assigned": null
+    },
+    {
+      "id": "sql-lesson-pattern-03",
+      "group": "sql-lesson-pattern",
+      "sources": [
+        "pattern:missing-records",
+        "pattern:month-over-month-growth",
+        "pattern:moving-average",
+        "pattern:nth-highest",
+        "pattern:pivot-report",
+        "pattern:remove-duplicates",
+        "pattern:running-total",
+        "pattern:second-highest",
+        "pattern:self-referencing",
+        "pattern:top-n-per-group",
+        "pattern:unmatched-records",
+        "pattern:year-over-year-growth"
+      ],
+      "words": 5360,
+      "assigned": null
+    },
+    {
+      "id": "sql-note-01",
+      "group": "sql-note",
+      "sources": [
+        "note:constraints",
+        "note:database-design",
+        "note:date-time-functions",
+        "note:indexes",
+        "note:jsonb",
+        "note:normalization",
+        "note:primary-foreign-keys",
+        "note:query-optimization",
+        "note:string-functions",
+        "note:temporary-tables",
+        "note:transactions",
+        "note:views",
+        "note:avg"
+      ],
+      "words": 13101,
+      "assigned": null
+    },
+    {
+      "id": "sql-note-02",
+      "group": "sql-note",
+      "sources": [
+        "note:conditional-aggregation",
+        "note:count-case-when",
+        "note:count",
+        "note:filter-clause",
+        "note:group-by",
+        "note:having",
+        "note:min-max",
+        "note:sum",
+        "note:cte-vs-subquery",
+        "note:cte",
+        "note:multiple-ctes",
+        "note:recursive-cte",
+        "note:case"
+      ],
+      "words": 10346,
+      "assigned": null
+    },
+    {
+      "id": "sql-note-03",
+      "group": "sql-note",
+      "sources": [
+        "note:comparison-operators",
+        "note:distinct",
+        "note:intro-to-sql",
+        "note:limit-offset",
+        "note:logical-operators",
+        "note:null-handling",
+        "note:order-by",
+        "note:select",
+        "note:where",
+        "note:cross-join",
+        "note:full-outer-join",
+        "note:inner-join",
+        "note:join-cardinality"
+      ],
+      "words": 9336,
+      "assigned": null
+    },
+    {
+      "id": "sql-note-04",
+      "group": "sql-note",
+      "sources": [
+        "note:join-vs-subquery",
+        "note:left-join",
+        "note:multiple-joins",
+        "note:right-join",
+        "note:self-join",
+        "note:except",
+        "note:intersect",
+        "note:union-all",
+        "note:union",
+        "note:correlated-subqueries",
+        "note:exists-not-exists",
+        "note:in-not-in",
+        "note:scalar-subqueries"
+      ],
+      "words": 10104,
+      "assigned": null
+    },
+    {
+      "id": "sql-note-05",
+      "group": "sql-note",
+      "sources": [
+        "note:dense-rank",
+        "note:first-value",
+        "note:lag",
+        "note:last-value",
+        "note:lead",
+        "note:moving-averages",
+        "note:over",
+        "note:partition-by",
+        "note:rank",
+        "note:ranking-within-groups",
+        "note:row-number",
+        "note:running-totals",
+        "note:window-order-by"
+      ],
+      "words": 9035,
+      "assigned": null
+    },
+    {
+      "id": "python-note-01",
+      "group": "python-note",
+      "sources": [
+        "note:python-api-integration",
+        "note:python-collections",
+        "note:python-comprehensions",
+        "note:python-conditionals",
+        "note:python-csv-json",
+        "note:python-database-connectivity",
+        "note:python-etl-pipelines",
+        "note:python-exceptions",
+        "note:python-file-handling",
+        "note:python-functions",
+        "note:python-fundamentals"
+      ],
+      "words": 8797,
+      "assigned": "D1"
+    },
+    {
+      "id": "python-note-02",
+      "group": "python-note",
+      "sources": [
+        "note:python-lambdas",
+        "note:python-logging",
+        "note:python-loops",
+        "note:python-modules-packages",
+        "note:python-numpy",
+        "note:python-oop",
+        "note:python-pandas",
+        "note:python-regex",
+        "note:python-variables-data-types",
+        "note:python-virtual-environments"
+      ],
+      "words": 7272,
+      "assigned": "D2"
+    },
+    {
+      "id": "de-note-01",
+      "group": "de-note",
+      "sources": [
+        "note:airflow-architecture",
+        "note:airflow-backfilling",
+        "note:airflow-connections",
+        "note:airflow-dags",
+        "note:airflow-dependencies",
+        "note:airflow-failure-handling",
+        "note:airflow-monitoring",
+        "note:airflow-operators",
+        "note:airflow-retries",
+        "note:airflow-scheduling",
+        "note:airflow-sensors",
+        "note:airflow-tasks",
+        "note:airflow-variables",
+        "note:airflow-xcom"
+      ],
+      "words": 9428,
+      "assigned": "D3,D3b"
+    },
+    {
+      "id": "de-note-02",
+      "group": "de-note",
+      "sources": [
+        "note:cloud-aws-overview",
+        "note:cloud-azure-overview",
+        "note:cloud-compute",
+        "note:cloud-cost-management",
+        "note:cloud-data-lakes",
+        "note:cloud-data-warehouses",
+        "note:cloud-gcp-overview",
+        "note:cloud-iam",
+        "note:cloud-monitoring",
+        "note:cloud-networking",
+        "note:cloud-object-storage",
+        "note:cloud-orchestration",
+        "note:cloud-security",
+        "note:dbt-deployment"
+      ],
+      "words": 13701,
+      "assigned": "D4"
+    },
+    {
+      "id": "de-note-03",
+      "group": "de-note",
+      "sources": [
+        "note:dbt-documentation",
+        "note:dbt-fundamentals",
+        "note:dbt-incremental-models",
+        "note:dbt-jinja",
+        "note:dbt-macros",
+        "note:dbt-models",
+        "note:dbt-seeds",
+        "note:dbt-snapshots",
+        "note:dbt-sources",
+        "note:dbt-tests",
+        "note:elt-architecture",
+        "note:etl-architecture",
+        "note:etl-batch-processing",
+        "note:etl-change-data-capture"
+      ],
+      "words": 12663,
+      "assigned": null
+    },
+    {
+      "id": "de-note-04",
+      "group": "de-note",
+      "sources": [
+        "note:etl-data-validation",
+        "note:etl-error-handling",
+        "note:etl-extraction",
+        "note:etl-full-load",
+        "note:etl-idempotency",
+        "note:etl-incremental-load",
+        "note:etl-loading",
+        "note:etl-pipeline-monitoring",
+        "note:etl-retries",
+        "note:etl-streaming-fundamentals",
+        "note:etl-transformation",
+        "note:spark-actions",
+        "note:spark-aggregations",
+        "note:spark-architecture"
+      ],
+      "words": 12723,
+      "assigned": null
+    },
+    {
+      "id": "de-note-05",
+      "group": "de-note",
+      "sources": [
+        "note:spark-caching",
+        "note:spark-dataframes",
+        "note:spark-distributed-computing",
+        "note:spark-driver-executors",
+        "note:spark-joins",
+        "note:spark-lazy-evaluation",
+        "note:spark-partitioning",
+        "note:spark-performance",
+        "note:spark-rdd",
+        "note:spark-shuffling",
+        "note:spark-sql",
+        "note:spark-transformations",
+        "note:dwh-architecture",
+        "note:dwh-data-marts"
+      ],
+      "words": 11760,
+      "assigned": null
+    },
+    {
+      "id": "de-note-06",
+      "group": "de-note",
+      "sources": [
+        "note:dwh-data-modelling",
+        "note:dwh-dimension-tables",
+        "note:dwh-fact-tables",
+        "note:dwh-historical-data",
+        "note:dwh-natural-keys",
+        "note:dwh-oltp-vs-olap",
+        "note:dwh-partitioning",
+        "note:dwh-slowly-changing-dimensions",
+        "note:dwh-snowflake-schema",
+        "note:dwh-star-schema",
+        "note:dwh-surrogate-keys"
+      ],
+      "words": 8681,
+      "assigned": null
+    },
+    {
+      "id": "revision-01",
+      "group": "revision",
+      "sources": [
+        "map:aggregation",
+        "map:airflow-track",
+        "map:cloud-track",
+        "map:dbt-track",
+        "map:etl-track",
+        "map:execution-order",
+        "map:indexing-optimization",
+        "map:interview-patterns",
+        "map:joins",
+        "map:postgresql-fundamentals",
+        "map:python-track",
+        "map:set-operators"
+      ],
+      "words": 6664,
+      "assigned": "E1"
+    },
+    {
+      "id": "revision-02",
+      "group": "revision",
+      "sources": [
+        "map:spark-track",
+        "map:sql-roadmap",
+        "map:subqueries-ctes",
+        "map:warehousing-track",
+        "map:window-functions",
+        "shortcut:aggregations",
+        "shortcut:basics",
+        "shortcut:comparisons",
+        "shortcut:ctes",
+        "shortcut:dates",
+        "shortcut:filtering",
+        "shortcut:interview-revision"
+      ],
+      "words": 7295,
+      "assigned": "E2"
+    },
+    {
+      "id": "revision-03",
+      "group": "revision",
+      "sources": [
+        "shortcut:joins",
+        "shortcut:nulls",
+        "shortcut:optimization",
+        "shortcut:postgresql",
+        "shortcut:set-operators",
+        "shortcut:strings",
+        "shortcut:subqueries",
+        "shortcut:window-functions",
+        "cheatsheet:main"
+      ],
+      "words": 5123,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-01",
+      "group": "daily-common",
+      "sources": [
+        "day:d001",
+        "day:d002",
+        "day:d003",
+        "day:d004",
+        "day:d005",
+        "day:d006",
+        "day:d007",
+        "day:d008"
+      ],
+      "words": 18128,
+      "assigned": "F1"
+    },
+    {
+      "id": "daily-common-02",
+      "group": "daily-common",
+      "sources": [
+        "day:d009",
+        "day:d010",
+        "day:d011",
+        "day:d012",
+        "day:d013",
+        "day:d014",
+        "day:d016",
+        "day:d017"
+      ],
+      "words": 16105,
+      "assigned": "F2"
+    },
+    {
+      "id": "daily-common-03",
+      "group": "daily-common",
+      "sources": [
+        "day:d018",
+        "day:d019",
+        "day:d020",
+        "day:d021",
+        "day:d022",
+        "day:d023",
+        "day:d024",
+        "day:d025"
+      ],
+      "words": 18414,
+      "assigned": "F5"
+    },
+    {
+      "id": "daily-common-04",
+      "group": "daily-common",
+      "sources": [
+        "day:d026",
+        "day:d027",
+        "day:d028",
+        "day:d029",
+        "day:d030",
+        "day:d031",
+        "day:d032",
+        "day:d033"
+      ],
+      "words": 19796,
+      "assigned": "F8"
+    },
+    {
+      "id": "daily-common-05",
+      "group": "daily-common",
+      "sources": [
+        "day:d034",
+        "day:d035",
+        "day:d036",
+        "day:d037",
+        "day:d038",
+        "day:d039",
+        "day:d040",
+        "day:d041"
+      ],
+      "words": 19256,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-06",
+      "group": "daily-common",
+      "sources": [
+        "day:d042",
+        "day:d043",
+        "day:d044",
+        "day:d045",
+        "day:d046",
+        "day:d047",
+        "day:d048",
+        "day:d049"
+      ],
+      "words": 19302,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-07",
+      "group": "daily-common",
+      "sources": [
+        "day:d050",
+        "day:d051",
+        "day:d052",
+        "day:d053",
+        "day:d054",
+        "day:d055",
+        "day:d056",
+        "day:d057"
+      ],
+      "words": 19170,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-08",
+      "group": "daily-common",
+      "sources": [
+        "day:d058",
+        "day:d059",
+        "day:d060",
+        "day:d061",
+        "day:d062",
+        "day:d063",
+        "day:d064",
+        "day:d065"
+      ],
+      "words": 19635,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-09",
+      "group": "daily-common",
+      "sources": [
+        "day:d066",
+        "day:d068",
+        "day:d069",
+        "day:d070",
+        "day:d071",
+        "day:d072",
+        "day:d073",
+        "day:d074"
+      ],
+      "words": 19017,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-10",
+      "group": "daily-common",
+      "sources": [
+        "day:d075",
+        "day:d076",
+        "day:d077",
+        "day:d078",
+        "day:d079",
+        "day:d080",
+        "day:d081",
+        "day:d082"
+      ],
+      "words": 16215,
+      "assigned": null
+    },
+    {
+      "id": "daily-common-11",
+      "group": "daily-common",
+      "sources": [
+        "day:d083",
+        "day:d084",
+        "day:d086",
+        "day:d087",
+        "day:d088",
+        "day:d089",
+        "day:d090"
+      ],
+      "words": 15974,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-01",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a091",
+        "day:a092",
+        "day:a093",
+        "day:a094",
+        "day:a095",
+        "day:a096",
+        "day:a097",
+        "day:a098"
+      ],
+      "words": 21654,
+      "assigned": "F3"
+    },
+    {
+      "id": "daily-analyst-02",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a099",
+        "day:a101",
+        "day:a102",
+        "day:a103",
+        "day:a104",
+        "day:a105",
+        "day:a106",
+        "day:a107"
+      ],
+      "words": 23577,
+      "assigned": "F6,F6b"
+    },
+    {
+      "id": "daily-analyst-03",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a108",
+        "day:a109",
+        "day:a110",
+        "day:a111",
+        "day:a112",
+        "day:a114",
+        "day:a115",
+        "day:a116"
+      ],
+      "words": 26561,
+      "assigned": "F9"
+    },
+    {
+      "id": "daily-analyst-04",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a117",
+        "day:a118",
+        "day:a119",
+        "day:a120",
+        "day:a121",
+        "day:a122",
+        "day:a124",
+        "day:a125"
+      ],
+      "words": 21151,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-05",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a126",
+        "day:a127",
+        "day:a128",
+        "day:a129",
+        "day:a130",
+        "day:a131",
+        "day:a132",
+        "day:a133"
+      ],
+      "words": 24487,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-06",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a134",
+        "day:a135",
+        "day:a136",
+        "day:a138",
+        "day:a139",
+        "day:a140",
+        "day:a141",
+        "day:a143"
+      ],
+      "words": 22571,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-07",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a144",
+        "day:a145",
+        "day:a146",
+        "day:a147",
+        "day:a148",
+        "day:a149",
+        "day:a150",
+        "day:a151"
+      ],
+      "words": 19395,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-08",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a152",
+        "day:a153",
+        "day:a154",
+        "day:a155",
+        "day:a157",
+        "day:a158",
+        "day:a159",
+        "day:a160"
+      ],
+      "words": 22224,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-09",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a161",
+        "day:a162",
+        "day:a163",
+        "day:a164",
+        "day:a165",
+        "day:a167",
+        "day:a168",
+        "day:a169"
+      ],
+      "words": 25884,
+      "assigned": null
+    },
+    {
+      "id": "daily-analyst-10",
+      "group": "daily-analyst",
+      "sources": [
+        "day:a170"
+      ],
+      "words": 2207,
+      "assigned": null
+    },
+    {
+      "id": "daily-engineer-01",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e091",
+        "day:e092",
+        "day:e093",
+        "day:e094",
+        "day:e096",
+        "day:e097",
+        "day:e098",
+        "day:e099"
+      ],
+      "words": 22330,
+      "assigned": "F4"
+    },
+    {
+      "id": "daily-engineer-02",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e101",
+        "day:e102",
+        "day:e103",
+        "day:e104",
+        "day:e105",
+        "day:e106",
+        "day:e107",
+        "day:e108"
+      ],
+      "words": 21799,
+      "assigned": "F7,F7b"
+    },
+    {
+      "id": "daily-engineer-03",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e109",
+        "day:e110",
+        "day:e111",
+        "day:e112",
+        "day:e114",
+        "day:e115",
+        "day:e116",
+        "day:e117"
+      ],
+      "words": 22356,
+      "assigned": "F10"
+    },
+    {
+      "id": "daily-engineer-04",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e118",
+        "day:e120",
+        "day:e121",
+        "day:e122",
+        "day:e123",
+        "day:e124",
+        "day:e125",
+        "day:e126"
+      ],
+      "words": 19587,
+      "assigned": null
+    },
+    {
+      "id": "daily-engineer-05",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e127",
+        "day:e128",
+        "day:e129",
+        "day:e130",
+        "day:e132",
+        "day:e133",
+        "day:e134",
+        "day:e135"
+      ],
+      "words": 21929,
+      "assigned": null
+    },
+    {
+      "id": "daily-engineer-06",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e136",
+        "day:e137",
+        "day:e138",
+        "day:e139",
+        "day:e140",
+        "day:e142",
+        "day:e143",
+        "day:e144"
+      ],
+      "words": 24837,
+      "assigned": null
+    },
+    {
+      "id": "daily-engineer-07",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e145",
+        "day:e146",
+        "day:e147",
+        "day:e148",
+        "day:e149",
+        "day:e150",
+        "day:e151",
+        "day:e153"
+      ],
+      "words": 28895,
+      "assigned": null
+    },
+    {
+      "id": "daily-engineer-08",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e154",
+        "day:e155",
+        "day:e156",
+        "day:e157",
+        "day:e158",
+        "day:e159",
+        "day:e160",
+        "day:e161"
+      ],
+      "words": 20603,
+      "assigned": null
+    },
+    {
+      "id": "daily-engineer-09",
+      "group": "daily-engineer",
+      "sources": [
+        "day:e163",
+        "day:e164",
+        "day:e165",
+        "day:e166",
+        "day:e167",
+        "day:e169",
+        "day:e170",
+        "day:e171"
+      ],
+      "words": 22786,
+      "assigned": null
+    }
+  ]
+}

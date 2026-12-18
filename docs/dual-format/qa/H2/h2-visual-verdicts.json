@@ -1,0 +1,38 @@
+{
+  "reviewer": "H2 visual helper",
+  "checked": "2026-12-16",
+  "basis": "e2e/dual-qa-h2.spec.ts (desktop 1280 + mobile 390, light + dark, reduced motion), src/test/dualQaPdfH2.test.ts, manual look at every desktop-light diagram screenshot per note (contact sheets) and the mobile-dark diagrams",
+  "verdicts": {
+    "guide/aggregate-functions": "pass (contrast hit is engine-wide .vn-ic token)",
+    "guide/conditional-aggregation-pivot": "pass",
+    "guide/correlated-subquery": "pass (stepper figure: edge labels 'yes' and 'next outer row' touch: engine edge-label placement)",
+    "guide/count-star-vs-count-column": "pass",
+    "guide/cross-join": "pass (contrast hit is engine-wide .vn-ic token)",
+    "guide/date-functions-postgresql": "pass (edge label 'calendar difference' partly under the source cylinder: engine)",
+    "guide/exists-vs-in": "pass (contrast hit is engine-wide .vn-ic token)",
+    "guide/find-duplicates": "pass",
+    "guide/full-outer-join": "pass (two edge labels 'ON key =' stack next to 'matched': engine label placement)",
+    "guide/gaps-and-islands": "pass",
+    "guide/group-by-having": "pass",
+    "map/aggregation": "pass",
+    "map/airflow-track": "pass (architecture figure edge labels 'queues tasks' and 'runs on' hidden under Executor/Workers boxes on web and PDF p4: engine edge-label occlusion) At 390 px the same figure tangles ('runs on' x 'runs + states' overlap flagged by scan); engine layout.",
+    "map/cloud-track": "FAIL (note-specific): Processing section figure 'Processing: an orchestrator drives functions and Spark' - node label 'Orchestration (MWAA / ADF / Composer)' is too long for its box and breaks mid-word as 'Orchestrati / on'; the four long-labelled nodes in one row leave no room so edge labels 'submits' and 'read / write' are hidden under 'Functions' and 'Managed Spark' boxes (scan overlap on desktop light+dark; PDF p6 same). Shorten labels (e.g. 'Orchestrator' with 'MWAA / ADF / Composer' as the sub-line) or split the row. Confirmed at 390 px dark (screens/H2/map-cloud-track-390-dark-diagram5.png): same mid-word break, 'read / write' cut to 'ad / writ'.",
+    "map/dbt-track": "pass",
+    "map/etl-track": "pass",
+    "map/execution-order": "pass",
+    "map/indexing-optimization": "pass",
+    "map/interview-patterns": "pass (Time series figure: edges route behind nodes: engine routing)",
+    "map/joins": "pass (contrast hit is engine-wide .vn-ic token)",
+    "map/postgresql-fundamentals": "pass",
+    "map/python-track": "pass",
+    "map/set-operators": "pass (Precedence figure: edge from A to 'A UNION (...)' is drawn through cylinder C, so it reads as A->C: engine routing) At 390 px the Precedence figure routes correctly (desktop-only layout issue)."
+  },
+  "mobile": "390 px light+dark: 0 overflow, 0 clipped, 0 console errors, all 200, headings ok; mind maps render as a vertical outline tree, all labels readable. Only findings: engine-wide .vn-ic contrast (4 notes) and airflow-track edge-label overlap.",
+  "engine_defects": [
+    "E1 contrast: light theme .vn-ic icon glyph in margin notes/annotations #b4500e on #f0eee7 = 4.41:1 (< 4.5) on guide/aggregate-functions, guide/cross-join, guide/exists-vs-in, map/joins; H1 saw the same token (h1-visual-desktop.json).",
+    "E2 edge labels hidden under node boxes in tight rows: map/airflow-track architecture (web + PDF p4), map/cloud-track processing (web + PDF p6), guide/date-functions-postgresql 'calendar difference'.",
+    "E3 edge routing through/behind nodes: map/set-operators Precedence (1280 px), map/interview-patterns Time series, map/python-track Integration.",
+    "E4 edge labels stacked on each other: guide/full-outer-join ('ON key =' x2), guide/correlated-subquery ('yes' x 'next outer row'), map/etl-track ('load fails' on the dashed edge).",
+    "Not a defect: element screenshots taller than the viewport show the sticky DataForge header over the figure top (screenshot artifact)."
+  ]
+}

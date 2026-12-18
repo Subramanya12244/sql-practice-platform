@@ -12,8 +12,11 @@ import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { Download, Eye, Loader2, X } from "lucide-react";
 import { Button } from "../../ui";
 import type { NoteId } from "../../../lib/vnotes/types";
-import type { BookResult, MissingNote, ZipResult } from "../../../lib/vnotes/pdf";
+import type { BookResult, ZipResult } from "../../../lib/vnotes/pdf";
 import { buildPackBook, buildPackZip, isAbortError, planPack, renderPreview, saveFile, type PackItem, type PackPlan } from "../../../lib/klib/export";
+import type { SelItem } from "../../../lib/dual/selection";
+import { DualExportBody } from "../../dual/export/DualExportBody";
+import { Bar, ItemList } from "./parts";
 
 export interface ExportDialogProps {
   items: PackItem[];
@@ -23,6 +26,11 @@ export interface ExportDialogProps {
   fromPack?: boolean;
   initialFormat?: "book" | "zip";
   onClose: () => void;
+  /**
+   * G (dual-format library): export these selected topics as printed theory, handwritten notes or both (merged PDF and/or
+   * ZIP). The same dialog shell, styles and progress parts; `items` is ignored in this mode.
+   */
+  dual?: { items: SelItem[] };
 }
 
 type Phase = "planning" | "ready" | "running" | "done" | "error" | "cancelled";
@@ -30,24 +38,12 @@ const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-function ItemList({ items, heading, tone, testId }: { items: MissingNote[]; heading: string; tone?: "error"; testId: string }) {
-  if (!items.length) return null;
-  return (
-    <div className="klx-excluded" data-tone={tone} data-testid={testId}>
-      <p className="font-medium text-ink">{heading}</p>
-      <ul>{items.map((m) => <li key={m.id}><strong className="font-medium text-ink">{m.title ?? m.id}</strong> <code className="text-xs">{m.id}</code>: {m.reason}</li>)}</ul>
-    </div>
-  );
+/** One dialog for both exports: the study pack (concept notes, Visual Notes) and, with `dual`, printed / handwritten topics. */
+export default function ExportDialog(props: ExportDialogProps) {
+  return props.dual ? <DualExportBody items={props.dual.items} title={props.title} onClose={props.onClose} /> : <PackExportDialog {...props} />;
 }
 
-function Bar({ done, total, label }: { done: number; total: number; label: string }) {
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  return (
-    <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={label} className="klx-bar"><span style={{ width: `${pct}%` }} /></div>
-  );
-}
-
-export default function ExportDialog({ items, title, subtitle, fromPack, initialFormat = "book", onClose }: ExportDialogProps) {
+function PackExportDialog({ items, title, subtitle, fromPack, initialFormat = "book", onClose }: ExportDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const abort = useRef<AbortController | null>(null);
   const previewAbort = useRef<AbortController | null>(null);

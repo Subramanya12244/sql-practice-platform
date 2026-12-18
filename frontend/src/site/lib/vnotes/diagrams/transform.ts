@@ -35,6 +35,25 @@ export function transformTitle(b: TransformBlock): string {
 
 const OPF = 12.5;
 
+/**
+ * The operation's lines. Code keeps its line breaks and leading indentation (a Python `for` body stays indented, QA H5r
+ * day:d011); each source line wraps on its own and its continuation lines sit two characters further in. Prose ops wrap
+ * as one paragraph per line, as before.
+ */
+function opLayout(ctx: Ctx, op: string, max: number, size: number, kind: "hand" | "mono"): { x: number; s: string }[] {
+  if (kind === "hand") return ctx.wrap(op, max, size, kind).map((s) => ({ x: 0, s }));
+  const cw = ctx.measure(" ", size, kind);
+  const out: { x: number; s: string }[] = [];
+  for (const raw of op.replace(/\t/g, "    ").split("\n")) {
+    const body = raw.trimStart();
+    const x = Math.min((raw.length - body.length) * cw, max * 0.5);
+    let ls = ctx.wrap(body, max - x, size, kind);
+    if (ls.length > 1) ls = ctx.wrap(body, max - x - 2 * cw, size, kind);
+    ls.forEach((s, i) => out.push({ x: i ? x + 2 * cw : x, s }));
+  }
+  return out;
+}
+
 export function drawTransform(ctx: Ctx, b: TransformBlock, maxW: number): Drawn {
   // Measure with a throwaway context (same target) so the real one numbers its steps in drawing order.
   const probe = new Ctx("probe", ctx.target, 0);
@@ -49,8 +68,12 @@ export function drawTransform(ctx: Ctx, b: TransformBlock, maxW: number): Drawn 
   const horizontal = inW + ARW + Math.min(opNatural, opMaxH) + 24 + ARW + out.w <= maxW;
 
   const opInner = horizontal ? Math.min(opNatural, opMaxH) : Math.min(opNatural, maxW - 40);
-  const opLines = ctx.wrap(b.op, opInner + 0.5, opSize, kind);
-  const opW = Math.ceil(Math.max(...opLines.map((l) => ctx.measure(l, opSize, kind))) + 24);
+  const opLines = opLayout(ctx, b.op, opInner + 0.5, opSize, kind);
+  const opW = Math.ceil(Math.max(...opLines.map((l) => l.x + ctx.measure(l.s, opSize, kind))) + 24);
+  const opText = (x: number, top: number) => {
+    const st = ctx.step(), lh = lineHeight(opSize, kind);
+    return opLines.map((l, i) => ctx.lines(x + l.x, top + i * lh, [l.s], { font: kind, size: opSize, step: st }).svg).join("");
+  };
   const opH = Math.ceil(opLines.length * lineHeight(opSize, kind) + 18);
   const LBL = 20;
   const p = ctx.pen;
@@ -77,7 +100,7 @@ export function drawTransform(ctx: Ctx, b: TransformBlock, maxW: number): Drawn 
     const so = ctx.step();
     svg += ctx.path(p.roundedFill(opX, midY - opH / 2, opW, opH, 10), { fill: CODE_BG, anim: "pop", step: so });
     svg += ctx.path(p.roundedBox(opX, midY - opH / 2, opW, opH, 10, "op"), { stroke: GRAPHITE, width: 1.8, step: so });
-    svg += ctx.lines(opX + 12, midY - opH / 2 + 9, opLines, { font: kind, size: opSize, step: ctx.step() }).svg;
+    svg += opText(opX + 12, midY - opH / 2 + 9);
     const sb = ctx.step();
     svg += ctx.path(p.arrow(opX + opW + 4, midY, outX - 6, midY, { head: 8, key: "ao" }), { stroke: GRAPHITE, width: 1.8, step: sb });
     svg += ctx.text(outX, 14, "after", { font: "hand", size: 13, fill: MUTED, step: sb });
@@ -110,7 +133,7 @@ export function drawTransform(ctx: Ctx, b: TransformBlock, maxW: number): Drawn 
   const ox = Math.max(0, cx - opW / 2);
   svg += ctx.path(p.roundedFill(ox, y, opW, opH, 10), { fill: CODE_BG, anim: "pop", step: so });
   svg += ctx.path(p.roundedBox(ox, y, opW, opH, 10, "op"), { stroke: GRAPHITE, width: 1.8, step: so });
-  svg += ctx.lines(ox + 12, y + 9, opLines, { font: kind, size: opSize, step: ctx.step() }).svg;
+  svg += opText(ox + 12, y + 9);
   y += opH + 4;
   const sb = ctx.step();
   svg += ctx.path(p.arrow(cx, y, cx, y + 30, { head: 8, key: "av2" }), { stroke: GRAPHITE, width: 1.8, step: sb });

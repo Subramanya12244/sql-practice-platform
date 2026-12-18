@@ -18,6 +18,7 @@ import { track } from "../lib/activity";
 import { useDaily, useMounted, useToday, type DailyView } from "../lib/useDaily";
 import type { ResolvedLink } from "../lib/dailyLinks";
 import { visualNoteHref } from "../lib/visualNoteHref";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 // ── Dashboard ────────────────────────────────────────────────────────────
 export function DailyPage() {
@@ -102,6 +103,7 @@ function DayHeader({ day, view, children }: { day: DayMeta; view: DailyView; chi
       <Breadcrumbs className="mb-3" items={[{ label: "Daily Learning", to: "/daily" }, { label: phase?.title ?? "Lesson", to: roadmapHref }, { label: `Day ${day.day}` }]} />
       <p className="mb-2 text-label uppercase text-ink-muted">Day {day.day} of 180 · {pathTitle}</p>
       <h1 className="font-display text-h1 text-ink">{day.title}</h1>
+      <FormatSwitcher sourceId={`day:${day.id}`} current="printed" />
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
         <span className="inline-flex items-center gap-1"><StatusIcon status={status} /> {STATUS_LABEL[status]}</span>
         <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" aria-hidden /> about {Math.round((day.minutes / 60) * 10) / 10} h</span>

@@ -20,7 +20,8 @@
     "check:content-registry": "vite-node scripts/build-content-registry.ts --check",
     "e2e": "playwright test",
     "klib:index": "vite-node scripts/build-klib-index.ts",
-    "check:klib-index": "vite-node scripts/build-klib-index.ts --check"
+    "check:klib-index": "vite-node scripts/build-klib-index.ts --check",
+    "dual:status": "vite-node scripts/dual-status.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.10",

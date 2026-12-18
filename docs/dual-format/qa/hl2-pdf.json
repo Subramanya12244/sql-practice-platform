@@ -1,0 +1,58 @@
+{
+  "lesson/date-time": {
+    "pages": 7,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/window-functions": {
+    "pages": 9,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/modifying-data": {
+    "pages": 8,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/ddl-constraints": {
+    "pages": 8,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/indexes-explain": {
+    "pages": 10,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "lesson/transactions": {
+    "pages": 10,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "cheatsheet/main": {
+    "pages": 26,
+    "sections": 13,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

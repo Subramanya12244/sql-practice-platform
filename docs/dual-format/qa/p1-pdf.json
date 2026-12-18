@@ -1,0 +1,302 @@
+{
+  "map/aggregation": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p8: \"BY\" × \".\"",
+      "p9: \"BY\" × \".\"",
+      "p10: \"BY\" × \".\""
+    ],
+    "blank": []
+  },
+  "map/cloud-track": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/dbt-track": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/etl-track": {
+    "pages": 11,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/indexing-optimization": {
+    "pages": 12,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/joins": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/postgresql-fundamentals": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/python-track": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/spark-track": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/sql-roadmap": {
+    "pages": 14,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/subqueries-ctes": {
+    "pages": 14,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/warehousing-track": {
+    "pages": 13,
+    "sections": 8,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "map/window-functions": {
+    "pages": 16,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/exists-vs-in": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d010": {
+    "pages": 14,
+    "sections": 17,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d014": {
+    "pages": 14,
+    "sections": 16,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d017": {
+    "pages": 16,
+    "sections": 17,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d018": {
+    "pages": 18,
+    "sections": 17,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d019": {
+    "pages": 18,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d022": {
+    "pages": 16,
+    "sections": 16,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d024": {
+    "pages": 19,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d025": {
+    "pages": 16,
+    "sections": 16,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-loops": {
+    "pages": 12,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-modules-packages": {
+    "pages": 12,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-oop": {
+    "pages": 14,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-regex": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/python-virtual-environments": {
+    "pages": 8,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-backfilling": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-connections": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-dependencies": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-failure-handling": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-scheduling": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-sensors": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-variables": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-xcom": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/rank-vs-dense-rank-vs-row-number": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/right-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

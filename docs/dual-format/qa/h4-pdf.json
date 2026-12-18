@@ -1,0 +1,202 @@
+{
+  "note/airflow-architecture": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-backfilling": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-connections": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-dags": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-dependencies": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-failure-handling": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-monitoring": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-operators": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-retries": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-scheduling": {
+    "pages": 7,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-sensors": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-tasks": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-variables": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-xcom": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/inner-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/intersect-except": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/lag-and-lead": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/leetcode-sql-patterns": {
+    "pages": 12,
+    "sections": 10,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/left-join": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/nth-highest-value": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/null-handling-coalesce": {
+    "pages": 9,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/pivot-rows-to-columns": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/rank-vs-dense-rank-vs-row-number": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/right-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/running-total": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

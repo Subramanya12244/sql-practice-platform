@@ -973,7 +973,16 @@
    "progressKey": "day:e112",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/112"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e112",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e105",
@@ -1008,7 +1017,16 @@
     "api-bearer-tokens"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/105"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e105",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e103",
@@ -1041,7 +1059,16 @@
     "api-python-requests-library"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/103"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e103",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e109",
@@ -1072,7 +1099,16 @@
    "progressKey": "day:e109",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/109"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e109",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e108",
@@ -1105,7 +1141,16 @@
     "api-error-handling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/108"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e108",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e102",
@@ -1138,7 +1183,16 @@
     "api-status-codes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/102"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e102",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e110",
@@ -1169,7 +1223,16 @@
    "progressKey": "day:e110",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/110"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e110",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e106",
@@ -1201,7 +1264,16 @@
     "api-pagination"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/106"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e106",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e104",
@@ -1234,7 +1306,16 @@
     "api-json"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/104"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e104",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e107",
@@ -1268,7 +1349,16 @@
     "api-retries-and-timeouts"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/107"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e107",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e101",
@@ -1287,7 +1377,9 @@
     "daily lesson",
     "rest-api"
    ],
-   "prerequisites": [],
+   "prerequisites": [
+    "day:d090"
+   ],
    "estMinutes": 130,
    "source": {
     "type": "daily",
@@ -1299,7 +1391,16 @@
     "api-rest-architecture"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/101"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e101",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e111",
@@ -1330,7 +1431,16 @@
    "progressKey": "day:e111",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/111"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e111",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a164",
@@ -1429,7 +1539,16 @@
    "topics": [
     "api-python-requests-library"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-api-integration"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-api-integration",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "tool:api",

@@ -15,6 +15,7 @@ import { createLocalStore, useLocalStore } from "../vnotes/prefs";
 import type { NoteId, VisualNote } from "../vnotes/types";
 import type { BookProgress, BookResult, MissingNote, RegistryDeps, ZipResult } from "../vnotes/pdf";
 import type { KlibSubject, LibraryKind } from "./types";
+import { SUBJECT_IDS } from "./subjects";
 
 // ── Pack tray (local only) ───────────────────────────────────────────────
 export const KLIB_PACK_KEY = "sqlp.klib.pack.v1";
@@ -24,7 +25,7 @@ export const KLIB_PACK_LIMIT = 200;
 export interface PackItem { id: string; title: string; href: string; subject?: KlibSubject; kind?: LibraryKind }
 
 const ENTRY_ID = /^(note|guide|lesson|day|pattern|map|vn|shortcut|cheatsheet|dataset|tool|klib):[A-Za-z0-9:_.-]+$/;
-const SUBJECTS: readonly string[] = ["sql", "python", "apis", "data-engineering", "pandas-numpy", "devtools"];
+const SUBJECTS: readonly string[] = SUBJECT_IDS; // every library subject, analytics included (lib/klib/subjects.ts)
 
 export function parsePack(raw: unknown): PackItem[] | null {
   if (!Array.isArray(raw)) return null;

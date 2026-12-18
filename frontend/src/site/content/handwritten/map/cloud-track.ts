@@ -1,0 +1,292 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten study version of the mind map content/mindmaps/cloud-track.json (/mindmaps/cloud-track). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "map:cloud-track",
+  sourceHash: "3bf6af0276a0",
+  title: "Cloud Computing for Data Engineers: the mind map, drawn out",
+  summary: "The whole cloud-for-data map on paper: providers, storage, processing, security and operations across AWS, Azure and Google Cloud, with each node's note.",
+  author: "E1",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP1", notes: ["Content: changes-requested. Glossary \"Warehouses (Redshift / Synapse / BigQuery)\": \"MPP SQL engines that separate storage from compute\" over-generalises. Linked note cloud-data-warehouses.md:28 limits it for Redshift: \"Managed storage on S3, separate from compute (RA3/Serverless)\". Write e.g. \"MPP SQL engines; storage can be separate from compute (Redshift RA3/Serverless, Synapse, BigQuery)\".", "Checked: every glossary sentence against content/notes/cloud/*.md; all other service names and claims match; all node labels present.", "Visual: changes-requested. Processing figure (\"Processing: an orchestrator drives functions and Spark\"): node label \"Orchestration (MWAA / ADF / Composer)\" is too long for its box and breaks mid-word as \"Orchestrati / on\"; four long-labelled nodes in one row hide the edge labels \"submits\" and \"read / write\" under the Functions and Managed Spark boxes (scan overlap at 1280 px light and dark, also at 390 px, and PDF p6). Fix: label \"Orchestrator\" with sub \"MWAA / ADF / Composer\", shorten the Functions / Managed Spark labels to the service family and move the product names to sub-lines, or split the row. Screens: docs/dual-format/qa/screens/H2/map-cloud-track-1280-light-diagram5.png, map-cloud-track-390-dark-diagram5.png.", "fixed by H2r: Warehouses glossary now limits separate storage/compute to BigQuery and Redshift RA3 / Serverless, with Synapse dedicated pools on managed storage (cloud-data-warehouses.md:28). In the Processing figure, nodes are now \"Orchestrator\" (sub \"MWAA / ADF / Composer\"), \"Functions\" and \"Managed Spark\". Product names stay in desc, mindmap and glossary, and the long labels that hid edge labels are gone. Visual needs a re-scan. Gate handwrittenNotes.test.ts -t map:cloud-track green. Needs an independent re-check of content and visual.", "HP1 re-check: Warehouses glossary now matches cloud-data-warehouses.md:28 (BigQuery, Redshift RA3/Serverless separate; Synapse dedicated managed storage). Processing figure: Orchestrator / Functions / Managed Spark; edge labels submits and read / write now visible at both widths and PDF p6. Engine only: 'Orchestrato/r' splits at 390 px next to the icon (B2s item 7). Visual (HP1): preview build dist-site-p1, e2e/dual-qa-p1.spec.ts at 390 and 1280 px, light and dark, reduced motion: 200, no overflow, switcher present, no clipped or overlapping SVG text, headings, contrast and console clean (qa/p1-visual-*.json); PDF src/test/dualQaPdfP1.test.ts renders with every heading (qa/p1-pdf.json); changed figures screenshotted (qa/screens/P1/)."] },
+  sections: [
+    {
+      id: "overview",
+      heading: "The map at a glance",
+      kicker: "0",
+      layout: "wide",
+      covers: [],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Cloud for data", md: "**AWS, Azure and Google Cloud for data**: providers, storage, lakes, warehouses, compute, orchestration, IAM, security, networking, monitoring and cost. The map's nodes carry no text of their own: each one points to a theory note, linked below." },
+        {
+          type: "mindmap",
+          center: "Cloud for data",
+          branches: [
+            { label: "Providers", tone: "definition", children: ["AWS", "Azure", "Google Cloud"] },
+            { label: "Storage", tone: "definition", children: ["Object storage (S3 / ADLS Gen2 / GCS)", "Data lakes", "Warehouses (Redshift / Synapse / BigQuery)"] },
+            { label: "Processing", tone: "advanced", children: ["Functions (Lambda / Functions / Cloud Run)", "Managed Spark (Glue / Databricks / Dataproc)", "Orchestration (MWAA / ADF / Composer)"] },
+            { label: "Security", tone: "warning", children: ["IAM: roles, managed identities, service accounts", "Encryption and secrets", "VPC / VNet and private endpoints"] },
+            { label: "Operations", tone: "result", children: ["Monitoring and alerts", "Cost management"] },
+          ],
+          caption: "Five first-level branches, 25 nodes. Third level: storage tiers, lake layers and formats, warehouse layout, commitments.",
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Learn-first order from the map's prerequisites",
+            desc: "Providers before Storage; Storage before Processing; Processing before Operations. Inside Storage, object storage comes before data lakes and warehouses. Inside Security, IAM comes before encryption and secrets.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "prov", label: "Providers", tone: "definition" },
+              { id: "sto", label: "Storage", tone: "definition" },
+              { id: "proc", label: "Processing", tone: "advanced" },
+              { id: "ops", label: "Operations", tone: "result" },
+              { id: "iam", label: "IAM", tone: "warning" },
+              { id: "enc", label: "Encryption and secrets", tone: "warning" },
+            ],
+            edges: [
+              { from: "prov", to: "sto" },
+              { from: "sto", to: "proc" },
+              { from: "proc", to: "ops" },
+              { from: "iam", to: "enc" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "providers",
+      heading: "Providers",
+      kicker: "1",
+      tone: "definition",
+      layout: "wide",
+      covers: ["Providers"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Providers", md: "Three clouds, the **same jobs** under different names. Learn one, map the others. Notes: [AWS](/notes/cloud-aws-overview) · [Azure](/notes/cloud-azure-overview) · [Google Cloud](/notes/cloud-gcp-overview)." },
+        {
+          type: "comparison",
+          title: "The same data-platform job on each cloud (names from the map)",
+          columns: [{ title: "AWS" }, { title: "Azure" }, { title: "Google Cloud" }],
+          rows: [
+            { label: "Object storage", cells: ["S3", "ADLS Gen2", "GCS"] },
+            { label: "Warehouse", cells: ["Redshift", "Synapse", "BigQuery"] },
+            { label: "Functions", cells: ["Lambda", "Functions", "Cloud Run"] },
+            { label: "Managed Spark", cells: ["Glue", "Databricks", "Dataproc"] },
+            { label: "Orchestration", cells: ["MWAA", "ADF (Data Factory)", "Composer"] },
+            { label: "Identity for workloads", cells: ["IAM roles", "Managed identities", "Service accounts"] },
+            { label: "Private network", cells: ["VPC", "VNet", "VPC"] },
+          ],
+          note: "Read across a row to translate a design from one provider to another.",
+        },
+        {
+          type: "glossary",
+          items: [
+            { term: "AWS", md: "S3, Glue, Athena, Redshift, EMR, Lambda, MWAA, Kinesis, fitted into one pipeline. [Note](/notes/cloud-aws-overview)" },
+            { term: "Azure", md: "ADLS Gen2, Data Factory, Synapse, Databricks, Fabric, Event Hubs, Functions and managed identities. [Note](/notes/cloud-azure-overview)" },
+            { term: "Google Cloud", md: "GCS, BigQuery, Dataflow, Dataproc, Pub/Sub, Cloud Composer, Cloud Run and service accounts. [Note](/notes/cloud-gcp-overview)" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "storage",
+      heading: "Storage",
+      kicker: "2",
+      tone: "definition",
+      layout: "wide",
+      covers: ["Storage"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Storage", md: "Object storage is the floor everything stands on; data lakes and warehouses are built on top of it. Learn first: Providers. ([object storage note](/notes/cloud-object-storage))" },
+        {
+          type: "diagram",
+          spec: {
+            kind: "conceptmap",
+            title: "Storage: the complete subtree",
+            provenance: "conceptual",
+            nodes: [
+              { id: "sto", label: "Storage", tone: "definition", shape: "pill" },
+              { id: "obj", label: "Object storage (S3 / ADLS Gen2 / GCS)", shape: "db" },
+              { id: "tiers", label: "Storage tiers and lifecycle" },
+              { id: "lakes", label: "Data lakes", tone: "advanced" },
+              { id: "med", label: "Bronze / silver / gold" },
+              { id: "fmt", label: "Delta / Iceberg / Hudi" },
+              { id: "wh", label: "Warehouses (Redshift / Synapse / BigQuery)", tone: "result", shape: "db" },
+              { id: "lay", label: "Distribution, partitioning, clustering" },
+            ],
+            edges: [
+              { from: "sto", to: "obj", kind: "relates" },
+              { from: "obj", to: "tiers", kind: "relates" },
+              { from: "sto", to: "lakes", kind: "relates" },
+              { from: "lakes", to: "med", kind: "relates" },
+              { from: "lakes", to: "fmt", kind: "relates" },
+              { from: "sto", to: "wh", kind: "relates" },
+              { from: "wh", to: "lay", kind: "relates" },
+            ],
+            caption: "Data lakes and warehouses both list object storage as their prerequisite.",
+          },
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Lake layers: raw files become business-ready tables",
+            desc: "Raw files land in object storage as bronze, are cleaned and conformed into silver, then aggregated into gold, which feeds the warehouse and BI. Open table formats (Delta, Iceberg, Hudi) make the lake files behave like tables.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "src", label: "sources", shape: "db" },
+              { id: "b", label: "bronze", sub: "raw, as landed", tone: "warning" },
+              { id: "s", label: "silver", sub: "cleaned, conformed", tone: "definition" },
+              { id: "g", label: "gold", sub: "business-ready", tone: "result" },
+              { id: "wh", label: "warehouse / BI", shape: "db" },
+            ],
+            edges: [
+              { from: "src", to: "b", label: "ingest" },
+              { from: "b", to: "s", label: "clean" },
+              { from: "s", to: "g", label: "model, aggregate" },
+              { from: "g", to: "wh", label: "serve" },
+            ],
+          },
+        },
+        {
+          type: "glossary",
+          items: [
+            { term: "Object storage (S3 / ADLS Gen2 / GCS)", md: "Data stored as **objects** in buckets under keys, with storage classes and a file layout chosen for analytics. [Note](/notes/cloud-object-storage)" },
+            { term: "Storage tiers and lifecycle", md: "Cheaper tiers for colder data; **lifecycle rules** move or delete objects automatically as they age. [Note](/notes/cloud-object-storage)" },
+            { term: "Data lakes", tone: "advanced", md: "Files in object storage organised into layers, with a catalog and governance; a lakehouse adds table formats. Learn first: object storage. [Note](/notes/cloud-data-lakes)" },
+            { term: "Bronze / silver / gold", md: "The **medallion** layers: raw, cleaned, business-ready (figure above). [Note](/notes/cloud-data-lakes)" },
+            { term: "Delta / Iceberg / Hudi", md: "**Open table formats**: they give lake files table behaviour (transactions, schema, time travel). [Note](/notes/cloud-data-lakes)" },
+            { term: "Warehouses (Redshift / Synapse / BigQuery)", tone: "result", md: "**MPP** SQL engines. Storage is separate from compute in BigQuery and in Redshift RA3 / Serverless; Synapse dedicated pools use managed storage. Loaded from object storage. Learn first: object storage. [Note](/notes/cloud-data-warehouses)" },
+            { term: "Distribution, partitioning, clustering", md: "How a warehouse lays rows out so queries scan and move less data. [Note](/notes/cloud-data-warehouses)" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "processing",
+      heading: "Processing",
+      kicker: "3",
+      tone: "advanced",
+      covers: ["Processing"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Processing", md: "Pick compute for the job: small event-driven steps, big distributed transforms, and an orchestrator that runs them in order. Learn first: Storage. ([compute note](/notes/cloud-compute))" },
+        {
+          type: "diagram",
+          spec: {
+            kind: "architecture",
+            title: "Processing: an orchestrator drives functions and Spark over storage",
+            desc: "The orchestrator (MWAA, ADF or Composer) schedules and triggers work: functions (Lambda, Azure Functions, Cloud Run) handle small event-driven steps; managed Spark (Glue, Databricks, Dataproc) runs large transforms. Both read and write object storage.",
+            provenance: "conceptual",
+            nodes: [
+              { id: "orch", label: "Orchestrator", sub: "MWAA / ADF / Composer", tone: "advanced", shape: "service" },
+              { id: "fn", label: "Functions", sub: "small, event-driven", shape: "service" },
+              { id: "spark", label: "Managed Spark", sub: "large distributed jobs", shape: "service" },
+              { id: "obj", label: "object storage", shape: "db" },
+            ],
+            edges: [
+              { from: "orch", to: "fn", label: "triggers" },
+              { from: "orch", to: "spark", label: "submits" },
+              { from: "fn", to: "obj", label: "read / write" },
+              { from: "spark", to: "obj", label: "read / write" },
+            ],
+          },
+        },
+        {
+          type: "glossary",
+          items: [
+            { term: "Functions (Lambda / Functions / Cloud Run)", md: "Serverless compute for **short, event-driven** steps (a file lands, a function runs). [Note](/notes/cloud-compute)" },
+            { term: "Managed Spark (Glue / Databricks / Dataproc)", md: "Spark clusters run for you, for **large distributed transforms**. [Note](/notes/cloud-compute)" },
+            { term: "Orchestration (MWAA / ADF / Composer)", tone: "advanced", md: "Managed schedulers: MWAA and Composer are managed Airflow; ADF is Azure Data Factory. [Note](/notes/cloud-orchestration)" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "security",
+      heading: "Security",
+      kicker: "4",
+      tone: "warning",
+      covers: ["Security"],
+      blocks: [
+        { type: "callout", tone: "warning", title: "Security", md: "Who may act (identity), what stays secret (encryption), and which paths traffic may take (network). ([security note](/notes/cloud-security))" },
+        {
+          type: "diagram",
+          spec: {
+            kind: "conceptmap",
+            title: "Security: three layers of protection",
+            provenance: "conceptual",
+            nodes: [
+              { id: "sec", label: "Security", tone: "warning", shape: "pill" },
+              { id: "iam", label: "IAM: roles, managed identities, service accounts", sub: "who may do what" },
+              { id: "enc", label: "Encryption and secrets", sub: "KMS / Key Vault, secret stores" },
+              { id: "net", label: "VPC / VNet and private endpoints", sub: "private paths to services" },
+            ],
+            edges: [
+              { from: "sec", to: "iam", kind: "relates" },
+              { from: "sec", to: "enc", kind: "relates" },
+              { from: "sec", to: "net", kind: "relates" },
+              { from: "iam", to: "enc", label: "learn first", style: "dashed" },
+            ],
+          },
+        },
+        {
+          type: "glossary",
+          items: [
+            { term: "IAM: roles, managed identities, service accounts", md: "Principals and policies; workloads get an identity (AWS role, Azure managed identity, GCP service account) instead of stored keys. Grant **least privilege**. [Note](/notes/cloud-iam)" },
+            { term: "Encryption and secrets", md: "Encrypt data with managed keys (KMS / Key Vault); keep passwords and tokens in a secrets store, never in code. Learn first: IAM. [Note](/notes/cloud-security)" },
+            { term: "VPC / VNet and private endpoints", md: "Private networks with subnets; **private endpoints** reach storage and warehouses without the public internet. [Note](/notes/cloud-networking)" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "operations",
+      heading: "Operations",
+      kicker: "5",
+      tone: "result",
+      covers: ["Operations"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Operations", md: "Keep pipelines healthy and the bill under control. Learn first: Processing. ([monitoring note](/notes/cloud-monitoring))" },
+        {
+          type: "diagram",
+          spec: {
+            kind: "conceptmap",
+            title: "Operations: monitor it, then pay less for it",
+            provenance: "conceptual",
+            nodes: [
+              { id: "ops", label: "Operations", tone: "result", shape: "pill" },
+              { id: "mon", label: "Monitoring and alerts", sub: "metrics, logs, freshness" },
+              { id: "cost", label: "Cost management", sub: "tiers, pruning, autoscaling" },
+              { id: "com", label: "Reserved / committed use", sub: "discount for committing", tone: "advanced" },
+            ],
+            edges: [
+              { from: "ops", to: "mon", kind: "relates" },
+              { from: "ops", to: "cost", kind: "relates" },
+              { from: "cost", to: "com", kind: "relates" },
+            ],
+          },
+        },
+        {
+          type: "glossary",
+          items: [
+            { term: "Monitoring and alerts", md: "CloudWatch, Azure Monitor and Cloud Monitoring: **metrics, logs, alerts**, data freshness checks and dashboards. [Note](/notes/cloud-monitoring)" },
+            { term: "Cost management", md: "Levers that last: storage tiers, partition pruning, autoscaling, spot capacity, commitments, tagging and budgets. [Note](/notes/cloud-cost-management)" },
+            { term: "Reserved / committed use", tone: "advanced", md: "Commit to steady usage in advance in exchange for a lower price. [Note](/notes/cloud-cost-management)" },
+          ],
+        },
+      ],
+    },
+  ],
+  takeaways: [
+    "AWS, Azure and Google Cloud offer the same data jobs under different names: translate by row.",
+    "Object storage (S3 / ADLS Gen2 / GCS) comes first; lakes and warehouses build on it.",
+    "Lakes: bronze, silver, gold layers on open table formats (Delta / Iceberg / Hudi).",
+    "Warehouses (Redshift / Synapse / BigQuery) tune layout with distribution, partitioning, clustering.",
+    "Functions for small event-driven steps, managed Spark for big transforms, an orchestrator to run them.",
+    "Security = IAM identities with least privilege, encryption and secrets, private networking.",
+    "Operations = monitoring and alerts plus cost management (tiers, commitments).",
+  ],
+});

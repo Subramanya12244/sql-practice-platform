@@ -225,8 +225,10 @@ describe("subject mapping tables (pinned)", () => {
     expect(LEARN_SUBJECT_TO_KLIB).toEqual({ sql: "sql", python: "python", analytics: null, engineering: "data-engineering" });
     expect(VNOTE_SUBJECT_TO_KLIB).toEqual({ sql: "sql", python: "python", pandas: "pandas-numpy", numpy: "pandas-numpy", "data-engineering": "data-engineering" });
     expect(NOTE_SLUG_SUBJECT).toEqual({ "python-pandas": "pandas-numpy", "python-numpy": "pandas-numpy", "python-api-integration": "apis", "python-database-connectivity": "devtools" });
-    expect(Object.entries(DAILY_PHASE_SUBJECT).filter(([, s]) => s === null).map(([p]) => p).sort()).toEqual([
-      "analyst-capstone", "analyst-interview", "analyst-statistics", "business-analytics", "eda", "engineer-interview", "excel", "power-bi", "statistics-foundations", "storytelling", "visualisation",
+    // Dual-format lead decision (2026-12-11): the analyst theory phases file under "analytics"; capstone and engineer interview stay out.
+    expect(Object.entries(DAILY_PHASE_SUBJECT).filter(([, s]) => s === null).map(([p]) => p).sort()).toEqual(["analyst-capstone", "engineer-interview"]);
+    expect(Object.entries(DAILY_PHASE_SUBJECT).filter(([, s]) => s === "analytics").map(([p]) => p).sort()).toEqual([
+      "analyst-interview", "analyst-statistics", "business-analytics", "eda", "excel", "power-bi", "statistics-foundations", "storytelling", "visualisation",
     ]);
     expect(DAILY_PHASE_SUBJECT["rest-api"]).toBe("apis");
     expect(DAILY_PHASE_SUBJECT["linux-tools"]).toBe("devtools");

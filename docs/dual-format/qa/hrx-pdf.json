@@ -1,0 +1,74 @@
+{
+  "day/a092": {
+    "pages": 17,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e093": {
+    "pages": 17,
+    "sections": 20,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e096": {
+    "pages": 17,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e097": {
+    "pages": 16,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e102": {
+    "pages": 20,
+    "sections": 18,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e107": {
+    "pages": 20,
+    "sections": 19,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/airflow-connections": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/interview-revision": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "shortcut/postgresql": {
+    "pages": 12,
+    "sections": 7,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

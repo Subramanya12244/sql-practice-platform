@@ -879,7 +879,16 @@
    },
    "progressKey": "note:python-numpy",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-numpy"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-numpy",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-pandas",
@@ -915,7 +924,16 @@
    },
    "progressKey": "note:python-pandas",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/python-pandas"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/python-pandas",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "tool:data",

@@ -22,6 +22,8 @@ import { adaptCheatsheet, adaptShortcuts } from "./revision";
 import { adaptLabDatasets, type LabDatasetLite } from "./labDatasets";
 import { adaptTools } from "./tools";
 import { adaptConceptNotes, conceptHref } from "./concepts";
+import { handwrittenHref } from "../../dual/hrefs";
+import type { LibraryEntryWithFormats } from "../../dual/formats";
 
 export interface LibrarySources {
   notes: Parameters<typeof adaptTheoryNotes>[0];
@@ -40,6 +42,11 @@ export interface LibrarySources {
   cheatsheet: Parameters<typeof adaptCheatsheet>[0];
   labDatasets: readonly LabDatasetLite[];
   conceptNotes: readonly ConceptNote[];
+  /**
+   * Dual-format library (Agent B): source ids with a PUBLISHED handwritten note. Their entries gain
+   * `formats: { printed, handwritten }` (lib/dual/formats.ts). Draft and review notes never appear in the index.
+   */
+  publishedHandwritten?: readonly string[];
 }
 
 /** Expand `notecat:<folder>` shorthands of the coverage table into note ids. */
@@ -86,8 +93,11 @@ export function buildEntries(s: LibrarySources): LibraryEntry[] {
     }
   }
   const topicOrder = new Map(KLIB_TOPICS.map((t, i) => [t.id, i]));
-  return all.map((e) => ({
+  const hw = new Set(s.publishedHandwritten ?? []);
+  return all.map((e): LibraryEntryWithFormats => ({
     ...e,
+    // Printed href = the entry's own page (the same rule as lib/dual/hrefs.ts printedHref; src/test/dualEngine.test.ts).
+    ...(hw.has(e.id) ? { formats: { printed: { href: e.source.href }, handwritten: { href: handwrittenHref(e.id), status: "published" as const } } } : {}),
     topics: [...new Set([...e.topics, ...(topicsOf.get(e.id) ?? [])])].sort((a, b) => (topicOrder.get(a) ?? 999) - (topicOrder.get(b) ?? 999)),
     prerequisites: e.prerequisites.filter((p) => ids.has(p)),
     related: e.related.filter((r) => ids.has(r)),
@@ -162,7 +172,9 @@ export function buildIndex(entries: readonly LibraryEntry[], conceptNotes: reado
   // (problem notes harder: their title, tags and dataset carry the match).
   // Measured (gzip): summaries are ~40 % of the file. Problem notes keep a 60-character lead-in (the exercise title, tags and
   // dataset carry their match); everything else keeps 120 characters. The full summary stays in the subject files and pages.
-  const search = packSearch(entries, (e) => clip(e.summary, e.kind === "problem" ? 60 : 120));
+  // Daily lessons keep 60 characters too: their summary is "Day N (path). Covers <topics>", and the topics are already the
+  // entry's keywords (dual-format: 67 analytics days joined the index, measured 75.9 kB gzip before this rule).
+  const search = packSearch(entries, (e) => clip(e.summary, e.kind === "problem" || e.source.type === "daily" ? 60 : 120));
   const refs = Object.fromEntries(entries.map((e) => [e.id, [e.title, e.source.href, e.kind, e.subject] as [string, string, string, string]]));
   return { summary, subjects, search, refs };
 }

@@ -1304,7 +1304,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/nth-highest-value"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/nth-highest-value",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:find-duplicates",
@@ -1338,7 +1347,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/find-duplicates"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/find-duplicates",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:conditional-aggregation-pivot",
@@ -1372,7 +1390,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/conditional-aggregation-pivot"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/conditional-aggregation-pivot",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:date-functions-postgresql",
@@ -1407,7 +1434,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/date-functions-postgresql"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/date-functions-postgresql",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:rank-vs-dense-rank-vs-row-number",
@@ -1442,7 +1478,16 @@
     "sql-window-functions"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/rank-vs-dense-rank-vs-row-number"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/rank-vs-dense-rank-vs-row-number",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:aggregate-functions",
@@ -1477,7 +1522,16 @@
     "sql-aggregate-functions"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/aggregate-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/aggregate-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:correlated-subquery",
@@ -1511,7 +1565,16 @@
     "sql-correlated-subqueries"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/correlated-subquery"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/correlated-subquery",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:count-star-vs-count-column",
@@ -1544,7 +1607,16 @@
     "sql-aggregate-functions"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/count-star-vs-count-column"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/count-star-vs-count-column",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:cross-join",
@@ -1578,7 +1650,16 @@
     "sql-joins"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/cross-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/cross-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:cte",
@@ -1612,7 +1693,16 @@
     "sql-ctes"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/cte"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/cte",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:exists-vs-in",
@@ -1649,7 +1739,16 @@
     "sql-subqueries"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/exists-vs-in"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/exists-vs-in",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:sql-for-excel-users",
@@ -1683,7 +1782,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/sql-for-excel-users"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/sql-for-excel-users",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:full-outer-join",
@@ -1717,7 +1825,16 @@
     "sql-joins"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/full-outer-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/full-outer-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:gaps-and-islands",
@@ -1751,7 +1868,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/gaps-and-islands"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/gaps-and-islands",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:group-by-having",
@@ -1785,7 +1911,16 @@
     "sql-group-by-and-having"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/group-by-having"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/group-by-having",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:inner-join",
@@ -1819,7 +1954,16 @@
     "sql-joins"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/inner-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/inner-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:intersect-except",
@@ -1853,7 +1997,16 @@
     "sql-set-operations"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/intersect-except"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/intersect-except",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:lag-and-lead",
@@ -1889,7 +2042,16 @@
     "sql-window-functions"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/lag-and-lead"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/lag-and-lead",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:left-join",
@@ -1923,7 +2085,16 @@
     "sql-joins"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/left-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/left-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:null-handling-coalesce",
@@ -1958,7 +2129,16 @@
     "sql-null-handling"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/null-handling-coalesce"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/null-handling-coalesce",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:sql-order-of-execution",
@@ -1994,7 +2174,16 @@
     "sql-logical-processing-order"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/sql-order-of-execution"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/sql-order-of-execution",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:pivot-rows-to-columns",
@@ -2028,7 +2217,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/pivot-rows-to-columns"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/pivot-rows-to-columns",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:right-join",
@@ -2062,7 +2260,16 @@
     "sql-joins"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/right-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/right-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:running-total",
@@ -2098,7 +2305,16 @@
     "sql-window-functions"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/running-total"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/running-total",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:second-highest-value",
@@ -2132,7 +2348,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/second-highest-value"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/second-highest-value",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:self-join",
@@ -2166,7 +2391,16 @@
     "sql-joins"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/self-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/self-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:top-n-per-group",
@@ -2200,7 +2434,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/top-n-per-group"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/top-n-per-group",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:union-vs-union-all",
@@ -2234,7 +2477,16 @@
     "sql-set-operations"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/union-vs-union-all"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/union-vs-union-all",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:sql-vs-pandas",
@@ -2268,7 +2520,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/sql-vs-pandas"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/sql-vs-pandas",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:window-functions",
@@ -2306,7 +2567,16 @@
     "sql-window-functions"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/window-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/window-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:year-over-year-growth",
@@ -2340,7 +2610,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/year-over-year-growth"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/year-over-year-growth",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cte",
@@ -3018,7 +3297,8 @@
     "analyst-interview"
    ],
    "prerequisites": [
-    "day:d060"
+    "day:d060",
+    "day:d090"
    ],
    "estMinutes": 130,
    "source": {
@@ -3049,7 +3329,8 @@
     "engineer-interview"
    ],
    "prerequisites": [
-    "day:d060"
+    "day:d060",
+    "day:d090"
    ],
    "estMinutes": 130,
    "source": {
@@ -3423,7 +3704,16 @@
     "sql-fundamentals"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/31"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d031",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d032",
@@ -3457,7 +3747,16 @@
     "sql-select-and-filtering"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/32"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d032",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d042",
@@ -3557,7 +3856,16 @@
     "sql-select-and-filtering"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/33"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d033",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cross-join",
@@ -4777,7 +5085,16 @@
     "sql-aggregate-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/aggregates"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/aggregates",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:group-by-having",
@@ -4806,7 +5123,16 @@
     "sql-group-by-and-having"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/group-by-having"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/group-by-having",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:order-limit-distinct",
@@ -4835,7 +5161,16 @@
     "sql-sorting-and-pagination"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/order-limit-distinct"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/order-limit-distinct",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:select-basics",
@@ -4862,7 +5197,16 @@
     "sql-fundamentals"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/select-basics"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/select-basics",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:where-operators",
@@ -4891,7 +5235,16 @@
     "sql-select-and-filtering"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/where-operators"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/where-operators",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:nulls",
@@ -4920,7 +5273,16 @@
     "sql-null-handling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/nulls"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/nulls",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:case",
@@ -4949,7 +5311,16 @@
     "sql-case-expressions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/case"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/case",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:ctes",
@@ -4978,7 +5349,16 @@
     "sql-ctes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/ctes"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/ctes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:date-time",
@@ -5005,7 +5385,16 @@
    },
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/date-time"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/date-time",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:ddl-constraints",
@@ -5034,7 +5423,16 @@
     "sql-constraints"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/ddl-constraints"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/ddl-constraints",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:modifying-data",
@@ -5061,7 +5459,16 @@
    },
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/modifying-data"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/modifying-data",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:joins",
@@ -5090,7 +5497,16 @@
     "sql-joins"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/joins"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/joins",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:set-operations",
@@ -5119,7 +5535,16 @@
     "sql-set-operations"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/set-operations"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/set-operations",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:string-functions",
@@ -5146,7 +5571,16 @@
    },
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/string-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/string-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:subqueries",
@@ -5175,7 +5609,16 @@
     "sql-subqueries"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/subqueries"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/subqueries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:indexes-explain",
@@ -5204,7 +5647,16 @@
     "sql-indexes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/indexes-explain"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/indexes-explain",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:transactions",
@@ -5234,7 +5686,16 @@
     "sql-acid-properties"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/transactions"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/transactions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:window-functions",
@@ -5263,7 +5724,16 @@
     "sql-window-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/learn/window-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/lesson/window-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:case",
@@ -11740,7 +12210,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/indexing-optimization"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/indexing-optimization",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:postgresql-fundamentals",
@@ -11780,7 +12259,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/postgresql-fundamentals"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/postgresql-fundamentals",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:aggregation",
@@ -11817,7 +12305,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/aggregation"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/aggregation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:interview-patterns",
@@ -11854,7 +12351,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/interview-patterns"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/interview-patterns",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:joins",
@@ -11892,7 +12398,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/joins"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/joins",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:sql-roadmap",
@@ -11932,7 +12447,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/sql-roadmap"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/sql-roadmap",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:execution-order",
@@ -11972,7 +12496,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/execution-order"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/execution-order",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:set-operators",
@@ -12009,7 +12542,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/set-operators"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/set-operators",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:subqueries-ctes",
@@ -12048,7 +12590,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/subqueries-ctes"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/subqueries-ctes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "map:window-functions",
@@ -12085,7 +12636,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/mindmaps/window-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/map/window-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "cheatsheet:main",
@@ -12110,7 +12670,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/cheatsheet"
+    },
+    "handwritten": {
+     "href": "/handwritten/cheatsheet/main",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:leetcode-sql-patterns",
@@ -12145,7 +12714,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/leetcode-sql-patterns"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/leetcode-sql-patterns",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:sql-interview-questions-for-data-analysts",
@@ -12184,7 +12762,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/concepts/sql-interview-questions-for-data-analysts"
+    },
+    "handwritten": {
+     "href": "/handwritten/guide/sql-interview-questions-for-data-analysts",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:aggregations",
@@ -12216,7 +12803,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-aggregations"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/aggregations",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:basics",
@@ -12247,7 +12843,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-basics"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/basics",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:ctes",
@@ -12277,7 +12882,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-ctes"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/ctes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:dates",
@@ -12309,7 +12923,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-dates"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/dates",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:filtering",
@@ -12340,7 +12963,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-filtering"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/filtering",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:joins",
@@ -12373,7 +13005,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-joins"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/joins",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:nulls",
@@ -12404,7 +13045,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-nulls"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/nulls",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:optimization",
@@ -12437,7 +13087,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-optimization"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/optimization",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:postgresql",
@@ -12470,7 +13129,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-postgresql"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/postgresql",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:set-operators",
@@ -12500,7 +13168,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-set-operators"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/set-operators",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:comparisons",
@@ -12521,7 +13198,16 @@
    "keywords": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts/comparisons"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/comparisons",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:interview-revision",
@@ -12542,7 +13228,16 @@
    "keywords": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts/interview-revision"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/interview-revision",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:strings",
@@ -12574,7 +13269,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-strings"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/strings",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:subqueries",
@@ -12605,7 +13309,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-subqueries"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/subqueries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "shortcut:window-functions",
@@ -12638,7 +13351,16 @@
    "topics": [],
    "prerequisites": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/shortcuts#sc-window-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/shortcut/window-functions",
+     "status": "published"
+    }
+   }
   }
  ],
  "topics": [

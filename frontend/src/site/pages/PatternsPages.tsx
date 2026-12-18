@@ -9,6 +9,7 @@ import { LinkRows } from "../components/Figure";
 import { Seo, breadcrumbs, canonical } from "../lib/seo";
 import { PATTERN_CATEGORIES, headings } from "../lib/learning";
 import { recordVisit, useProgress } from "../lib/progress";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 export function PatternsIndexPage() {
   const { data } = usePage();
@@ -89,6 +90,7 @@ export function PatternPage() {
             {PATTERN_CATEGORIES[p.category] ?? p.category}
           </nav>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{p.title}</h1>
+          <FormatSwitcher sourceId={`pattern:${p.slug}`} current="printed" />
           <p className="mt-2 text-ink-muted">{p.description}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <LevelBadge level={p.difficulty} />

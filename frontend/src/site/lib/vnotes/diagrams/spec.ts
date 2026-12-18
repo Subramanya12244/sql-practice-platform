@@ -5,6 +5,8 @@
  *
  *   flow / conceptmap / state  → the Visual Notes flowchart layout (diagrams/flow.ts): FlowBlock shapes are accepted as is;
  *                                conceptmap draws labelled "relates" links top-down, state draws states as pills.
+ *   conceptmap WITH groups (some node in a declared group) → the architecture layout (zone frames), top-down by default,
+ *                                consecutive ungrouped nodes sharing one row; the flowchart cannot draw zones.
  *   sequence / lanes / architecture / timeline → diagrams/specLayouts.ts.
  *
  * Teaching steps (`spec.steps[k].show` = node/edge/lane/group ids): every element of an item first shown in step k gets
@@ -182,6 +184,10 @@ export function renderDiagramSpec(spec: DiagramSpec, opts: SpecOptions): SpecRes
     case "architecture": d = drawArchitecture(ctx, spec, inner, tag); break;
     case "timeline": d = drawTimeline(ctx, spec, inner, tag); break;
     default: {
+      if (spec.kind === "conceptmap" && spec.groups?.length && spec.nodes.some((n) => n.group && spec.groups!.some((g) => g.id === n.group))) {
+        d = drawArchitecture(ctx, { ...spec, direction: spec.direction ?? "down" }, inner, tag, true);
+        break;
+      }
       const flow = specToFlow(spec);
       d = drawFlow(ctx, flow, inner, (kind, key, svg) => tag(kind === "node" ? key : edgeKey(spec.edges[Number(key)]), svg));
     }

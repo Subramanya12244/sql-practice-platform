@@ -1,0 +1,130 @@
+{
+  "guide/second-highest-value": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/self-join": {
+    "pages": 9,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/sql-for-excel-users": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/sql-interview-questions-for-data-analysts": {
+    "pages": 13,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/sql-order-of-execution": {
+    "pages": 15,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/sql-vs-pandas": {
+    "pages": 12,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/top-n-per-group": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/union-vs-union-all": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/window-functions": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/year-over-year-growth": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "guide/cte": {
+    "pages": 7,
+    "sections": 9,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-aws-overview": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-azure-overview": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-compute": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-cost-management": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-data-lakes": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

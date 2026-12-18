@@ -2,6 +2,7 @@ import { usePage } from "../SiteApp";
 import { Markdown } from "../components/Markdown";
 import { Container, PageHeader } from "../components/ui";
 import { Seo, breadcrumbs } from "../lib/seo";
+import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
 
 export function CheatsheetPage() {
   const { data } = usePage();
@@ -16,6 +17,7 @@ export function CheatsheetPage() {
         jsonLd={[breadcrumbs([{ name: "Home", path: "/" }, { name: "Cheat sheet", path: "/cheatsheet" }])]}
       />
       <PageHeader eyebrow="Reference" title={sheet?.title ?? "SQL cheat sheet"} intro={sheet?.description} />
+      <FormatSwitcher sourceId="cheatsheet:main" current="printed" />
       {sheet && <Markdown source={sheet.body} className="max-w-4xl" />}
       <button
         type="button"

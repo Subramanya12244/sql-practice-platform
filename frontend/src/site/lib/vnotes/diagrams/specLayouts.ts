@@ -91,8 +91,18 @@ const solidHead = (tip: Pt, ang: number, size = 8.5): string => {
   return `M${f1(a[0])} ${f1(a[1])} L${f1(tip[0])} ${f1(tip[1])} L${f1(b[0])} ${f1(b[1])} Z`;
 };
 
-/** A labelled connector along a cubic curve. The label sits on a paper patch at the curve's middle. */
-function connector(ctx: Ctx, e: SEdge, p0: Pt, c1: Pt, c2: Pt, p1: Pt, key: string, labelCap: number, occupied: { x: number; y: number; w: number; h: number }[], maxX = Infinity): string {
+/** A placed rectangle that labels must avoid. `weight` > 1 for text (another label, a group or lane title). */
+export interface Occ { x: number; y: number; w: number; h: number; weight?: number }
+const inter = (r: Occ, q: Occ) => Math.max(0, Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x)) * Math.max(0, Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y));
+/** Lowest point of every placed label (connector() pushes its label patches with weight 4). */
+export const labelsBottom = (occ: Occ[]) => Math.max(0, ...occ.filter((r) => r.weight === 4).map((r) => r.y + r.h));
+
+/**
+ * A labelled connector along a cubic curve. The label sits on a paper patch near the curve's middle: the first spot,
+ * nearest first, that is clear of every node, title and earlier label; when none is clear, the spot that overlaps least
+ * (text on text costs four times a node border).
+ */
+function connector(ctx: Ctx, e: SEdge, p0: Pt, c1: Pt, c2: Pt, p1: Pt, key: string, labelCap: number, occupied: Occ[], maxX = Infinity, labelOut?: string[]): string {
   const p = ctx.pen, ink = ctx.ink(e.tone), s = ctx.step(), dash = dashOf(e);
   let out = ctx.path(p.bezier(p0, c1, c2, p1, key), { stroke: ink, width: 1.7, dash, step: s });
   let tx = p1[0] - c2[0], ty = p1[1] - c2[1];
@@ -106,22 +116,78 @@ function connector(ctx: Ctx, e: SEdge, p0: Pt, c1: Pt, c2: Pt, p1: Pt, key: stri
     const lw = Math.max(...ls.map((l) => ctx.measure(l, ELABEL, "hand")));
     const lh = ls.length * lineHeight(ELABEL, "hand") + 2;
     const m: Pt = [(p0[0] + 3 * c1[0] + 3 * c2[0] + p1[0]) / 8, (p0[1] + 3 * c1[1] + 3 * c2[1] + p1[1]) / 8];
-    let lx = m[0] - lw / 2, ly = m[1] - lh / 2;
-    const hit = (y: number) => occupied.some((r) => lx - 3 < r.x + r.w && lx + lw + 3 > r.x && y < r.y + r.h && y + lh > r.y);
-    for (const dy of [0, -lh / 2 - 6, lh / 2 + 6, -lh - 10, lh + 10]) if (!hit(m[1] - lh / 2 + dy)) { ly = m[1] - lh / 2 + dy; break; }
-    lx = Math.max(2, Math.min(lx, maxX - lw - 4));
-    occupied.push({ x: lx - 3, y: ly, w: lw + 6, h: lh });
-    out += ctx.rect(lx - 3, ly, lw + 6, lh, ctx.color("sheet"), { step: s, rx: 3 });
-    out += ctx.lines(lx, ly, ls, { font: "hand", size: ELABEL, fill: isInk(e.tone) ? ink : ctx.color("muted"), step: s }).svg;
+    const offs: Pt[] = [];
+    for (const dy of [0, -lh / 2 - 6, lh / 2 + 6, -lh - 10, lh + 10, -1.5 * lh - 16, 1.5 * lh + 16]) for (const dx of [0, lw / 2 + 10, -lw / 2 - 10, lw + 16, -lw - 16]) offs.push([dx, dy]);
+    offs.sort((u, v) => Math.hypot(u[0], u[1] * 1.6) - Math.hypot(v[0], v[1] * 1.6));
+    let lx = m[0] - lw / 2, ly = m[1] - lh / 2, best = Infinity;
+    for (const [dx, dy] of offs) {
+      const x = Math.max(2, Math.min(m[0] - lw / 2 + dx, maxX - lw - 4)), y = Math.max(2, m[1] - lh / 2 + dy);
+      const r = { x: x - 3, y, w: lw + 6, h: lh };
+      const c = occupied.reduce((a, q) => a + inter(r, q) * (q.weight ?? 1), 0);
+      if (c < best) { best = c; lx = x; ly = y; }
+      if (!c) break;
+    }
+    occupied.push({ x: lx - 3, y: ly, w: lw + 6, h: lh, weight: 4 });
+    const label = ctx.rect(lx - 3, ly, lw + 6, lh, ctx.color("sheet"), { step: s, rx: 3 })
+      + ctx.lines(lx, ly, ls, { font: "hand", size: ELABEL, fill: isInk(e.tone) ? ink : ctx.color("muted"), step: s }).svg;
+    // With `labelOut` the caller draws the label above the nodes, so a label that cannot avoid a node border stays readable.
+    if (labelOut) labelOut.push(label); else out += label;
   }
   return out;
 }
 
-/** Route between two boxes: leave/enter on the facing sides. */
-function route(a: Box, b: Box): [Pt, Pt, Pt, Pt] {
+type Curve = [Pt, Pt, Pt, Pt];
+const bezAt = ([p0, c1, c2, p1]: Curve, t: number): Pt => {
+  const u = 1 - t;
+  return [u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]];
+};
+/** Furthest point of a curve (for the drawing's size). */
+const curveMax = (c: Curve): Pt => { let x = 0, y = 0; for (let t = 0; t <= 1.001; t += 0.05) { const q = bezAt(c, t); x = Math.max(x, q[0]); y = Math.max(y, q[1]); } return [x, y]; };
+/** How many samples of the curve pass through a box other than its two ends. */
+const crossings = (c: Curve, others: Box[]) => {
+  let n = 0;
+  for (let t = 0.08; t < 0.93; t += 0.04) {
+    const [x, y] = bezAt(c, t);
+    if (others.some((o) => x > o.x + 3 && x < o.x + o.w - 3 && y > o.y + 3 && y < o.y + o.h - 3)) n++;
+  }
+  return n;
+};
+
+/**
+ * Route between two boxes. `others` (every other node) lets a straight route that would run through a node bow around it
+ * instead: stacked boxes connect around the right (else left) side, side-by-side boxes under (else over) the row.
+ * `down`: top-down layouts connect vertically separated boxes bottom to top.
+ */
+function route(a: Box, b: Box, others: Box[] = [], down = false, maxX = Infinity): Curve {
+  let c = straight(a, b, down);
+  const others2 = others.filter((o) => o !== a && o !== b);
+  if (!others2.length || !crossings(c, others2)) return c;
+  const ac: Pt = [a.x + a.w / 2, a.y + a.h / 2], bc: Pt = [b.x + b.w / 2, b.y + b.h / 2];
+  const vertical = Math.abs(bc[1] - ac[1]) >= Math.abs(bc[0] - ac[0]);
+  const between = others2.filter((o) => (vertical ? o.y < Math.max(a.y + a.h, b.y + b.h) && o.y + o.h > Math.min(a.y, b.y) : o.x < Math.max(a.x + a.w, b.x + b.w) && o.x + o.w > Math.min(a.x, b.x)));
+  const alts: Curve[] = [];
+  if (vertical) {
+    const outR = Math.max(a.x + a.w, b.x + b.w, ...between.filter((o) => o.x < Math.max(a.x + a.w, b.x + b.w) + 4).map((o) => o.x + o.w)) + 30;
+    if (outR < maxX - 4) alts.push([[a.x + a.w, ac[1]], [outR, ac[1]], [outR, bc[1]], [b.x + b.w + 2, bc[1]]]);
+    const outL = Math.min(a.x, b.x, ...between.filter((o) => o.x + o.w > Math.min(a.x, b.x) - 4).map((o) => o.x)) - 30;
+    if (outL > 4) alts.push([[a.x, ac[1]], [outL, ac[1]], [outL, bc[1]], [b.x - 2, bc[1]]]);
+  } else {
+    const low = Math.max(a.y + a.h, b.y + b.h, ...between.filter((o) => o.y < Math.max(a.y + a.h, b.y + b.h) + 4).map((o) => o.y + o.h)) + 28;
+    alts.push([[ac[0], a.y + a.h], [ac[0], low], [bc[0], low], [bc[0], b.y + b.h + 2]]);
+    const high = Math.min(a.y, b.y, ...between.filter((o) => o.y + o.h > Math.min(a.y, b.y) - 4).map((o) => o.y)) - 28;
+    if (high > 4) alts.push([[ac[0], a.y], [ac[0], high], [bc[0], high], [bc[0], b.y - 2]]);
+  }
+  let best = crossings(c, others2);
+  for (const alt of alts) { const n = crossings(alt, others2); if (n < best) { best = n; c = alt; } if (!n) break; }
+  return c;
+}
+
+/** Leave/enter on the facing sides. */
+function straight(a: Box, b: Box, down: boolean): Curve {
   const ac: Pt = [a.x + a.w / 2, a.y + a.h / 2], bc: Pt = [b.x + b.w / 2, b.y + b.h / 2];
   const dx = bc[0] - ac[0], dy = bc[1] - ac[1];
-  if (Math.abs(dx) >= Math.abs(dy) * 0.8 && Math.abs(dx) > (a.w + b.w) / 2) {
+  const sepY = b.y >= a.y + a.h + 4 || a.y >= b.y + b.h + 4;
+  if (!(down && sepY) && Math.abs(dx) >= Math.abs(dy) * 0.8 && Math.abs(dx) > (a.w + b.w) / 2) {
     const s = Math.sign(dx);
     const p0: Pt = [ac[0] + (s * a.w) / 2, ac[1]], p1: Pt = [bc[0] - (s * b.w) / 2 - s * 2, bc[1]];
     const k = (p1[0] - p0[0]) * 0.5;
@@ -254,13 +320,20 @@ export function drawLanes(ctx: Ctx, spec: DiagramSpec, maxW: number, tag: Tag): 
   const HEAD = 96;
   const vertical = maxW < HEAD + cols * 120;
   const laneIdx = new Map(lanes.map((l, i) => [l.id, i]));
-  const occupied: { x: number; y: number; w: number; h: number }[] = [];
+  // Nodes that share a lane AND a rank (parallel steps) stack inside that cell; they used to be drawn on top of each other.
+  const cellKey = (i: number) => `${laneIdx.get(spec.nodes[i].lane ?? "") ?? 0}|${r[i]}`;
+  const cells = new Map<string, number[]>();
+  spec.nodes.forEach((_, i) => cells.set(cellKey(i), [...(cells.get(cellKey(i)) ?? []), i]));
+  const STACK = 12;
+  const cellH = (i: number, sized: Box[]) => { const c = cells.get(cellKey(i))!; return c.reduce((a, j) => a + sized[j].h, 0) + (c.length - 1) * STACK; };
+  const cellOffset = (i: number, sized: Box[]) => { const c = cells.get(cellKey(i))!; let y = 0; for (const j of c) { if (j === i) break; y += sized[j].h + STACK; } return y; };
+  const occupied: Occ[] = [];
   const boxes = new Map<string, Box>();
   let svg = "", W: number, H: number;
   if (!vertical) {
     const colStep = Math.min(220, (maxW - HEAD - PAD) / cols);
     const sized = spec.nodes.map((n) => measureNode(ctx, n, colStep - 44, 70));
-    const laneH = lanes.map((l) => Math.max(70, ...spec.nodes.map((n, i) => (n.lane === l.id ? sized[i].h + 30 : 0))));
+    const laneH = lanes.map((l) => Math.max(70, ...spec.nodes.map((n, i) => (n.lane === l.id ? cellH(i, sized) + 30 : 0))));
     const laneTop: number[] = [];
     let y = PAD;
     lanes.forEach((_, i) => { laneTop.push(y); y += laneH[i]; });
@@ -272,11 +345,12 @@ export function drawLanes(ctx: Ctx, spec: DiagramSpec, maxW: number, tag: Tag): 
       if (i === 0) part += ctx.path(ctx.pen.line(PAD, laneTop[0], W - PAD, laneTop[0], { key: "lt" }), { stroke: ctx.color("faint"), width: 1.2, step: s });
       part += ctx.path(ctx.pen.line(HEAD - 6, laneTop[i] + 4, HEAD - 6, laneTop[i] + laneH[i] - 4, { key: `lh${i}` }), { stroke: ctx.color("faint"), width: 1.2, step: s });
       part += ctx.lines(PAD + 4, laneTop[i] + laneH[i] / 2 - (ls.length * lineHeight(14, "hand")) / 2, ls, { font: "hand", size: 14, bold: true, fill: ctx.color("graphite"), step: s }).svg;
+      occupied.push({ x: PAD, y: laneTop[i] + laneH[i] / 2 - (ls.length * lineHeight(14, "hand")) / 2, w: HEAD - 14, h: ls.length * lineHeight(14, "hand"), weight: 4 });
       svg += tag(l.id, part);
     });
     spec.nodes.forEach((n, i) => {
       const b = sized[i], li = laneIdx.get(n.lane ?? "") ?? 0;
-      b.x = HEAD + r[i] * colStep + (colStep - b.w) / 2; b.y = laneTop[li] + (laneH[li] - b.h) / 2;
+      b.x = HEAD + r[i] * colStep + (colStep - b.w) / 2; b.y = laneTop[li] + (laneH[li] - cellH(i, sized)) / 2 + cellOffset(i, sized);
       boxes.set(n.id, b);
     });
   } else {
@@ -285,7 +359,7 @@ export function drawLanes(ctx: Ctx, spec: DiagramSpec, maxW: number, tag: Tag): 
     sized.forEach((b) => { b.w = Math.min(b.w, colW - 10); });
     const headLs = lanes.map((l) => ctx.wrap(l.label, colW - 10, 13.5, "hand", true));
     const headH = Math.max(...headLs.map((l) => l.length)) * lineHeight(13.5, "hand") + 12;
-    const rowH = Array.from({ length: cols }, (_, k) => Math.max(...spec.nodes.map((_, i) => (r[i] === k ? sized[i].h : 0))) + 40);
+    const rowH = Array.from({ length: cols }, (_, k) => Math.max(...spec.nodes.map((_, i) => (r[i] === k ? cellH(i, sized) : 0))) + 40);
     const rowTop: number[] = [];
     let y = PAD + headH + 12;
     rowH.forEach((h) => { rowTop.push(y); y += h; });
@@ -293,31 +367,41 @@ export function drawLanes(ctx: Ctx, spec: DiagramSpec, maxW: number, tag: Tag): 
     lanes.forEach((l, i) => {
       const s = ctx.step(), x = PAD + i * colW;
       let part = ctx.lines(x + colW / 2, PAD, headLs[i], { font: "hand", size: 13.5, bold: true, fill: ctx.color("graphite"), anchor: "middle", step: s }).svg;
+      occupied.push({ x: x + 4, y: PAD, w: colW - 8, h: headLs[i].length * lineHeight(13.5, "hand"), weight: 4 });
       part += ctx.path(ctx.pen.line(x + 4, PAD + headH, x + colW - 4, PAD + headH, { key: `vh${i}` }), { stroke: ctx.color("faint"), width: 1.2, step: s });
       if (i > 0) part += ctx.path(ctx.pen.line(x, PAD, x, H - PAD, { key: `vl${i}` }), { stroke: ctx.color("faint"), width: 1.2, dash: "5 5", step: s });
       svg += tag(l.id, part);
     });
     spec.nodes.forEach((n, i) => {
       const b = sized[i], li = laneIdx.get(n.lane ?? "") ?? 0;
-      b.x = PAD + li * colW + (colW - b.w) / 2; b.y = rowTop[r[i]] + (rowH[r[i]] - 40 - b.h) / 2 + 8;
+      b.x = PAD + li * colW + (colW - b.w) / 2; b.y = rowTop[r[i]] + (rowH[r[i]] - 40 - cellH(i, sized)) / 2 + 8 + cellOffset(i, sized);
       boxes.set(n.id, b);
     });
   }
   for (const b of boxes.values()) occupied.push(b);
   let edges = "";
+  const all = [...boxes.values()];
+  let ext = 0, labels = "";
   spec.edges.forEach((e) => {
     const a = boxes.get(e.from), b = boxes.get(e.to);
     if (!a || !b) return;
-    const [p0, c1, c2, p1] = route(a, b);
-    edges += tag(edgeKey(e), connector(ctx, e, p0, c1, c2, p1, `e${edgeKey(e)}`, 120, occupied, W));
+    const [p0, c1, c2, p1] = route(a, b, all, vertical, W);
+    ext = Math.max(ext, curveMax([p0, c1, c2, p1])[1]);
+    const lo: string[] = [];
+    edges += tag(edgeKey(e), connector(ctx, e, p0, c1, c2, p1, `e${edgeKey(e)}`, 120, occupied, W, lo));
+    if (lo.length) labels += tag(edgeKey(e), lo.join(""));
   });
   let nodes = "";
   spec.nodes.forEach((n) => { nodes += tag(n.id, drawNode(ctx, n, boxes.get(n.id)!, `n${n.id}`)); });
-  return { svg: svg + edges + nodes, w: Math.ceil(W), h: Math.ceil(H) };
+  return { svg: svg + edges + nodes + labels, w: Math.ceil(W), h: Math.ceil(Math.max(H, labelsBottom(occupied) + PAD, ext + PAD)) };
 }
 
 // ── Architecture ────────────────────────────────────────────────────────
-export function drawArchitecture(ctx: Ctx, spec: DiagramSpec, maxW: number, tag: Tag): Drawn {
+/**
+ * `looseRows`: consecutive ungrouped nodes share one unframed column/row instead of one each (concept maps, whose loose
+ * nodes are hub ideas, not pipeline stages).
+ */
+export function drawArchitecture(ctx: Ctx, spec: DiagramSpec, maxW: number, tag: Tag, looseRows = false): Drawn {
   const groups = spec.groups ?? [];
   // Columns: one per group (in order of first use), one per ungrouped node.
   const cols: { group?: (typeof groups)[number]; nodes: SNode[] }[] = [];
@@ -326,7 +410,8 @@ export function drawArchitecture(ctx: Ctx, spec: DiagramSpec, maxW: number, tag:
     if (n.group && groups.some((g) => g.id === n.group)) {
       if (!byGroup.has(n.group)) { byGroup.set(n.group, cols.length); cols.push({ group: groups.find((g) => g.id === n.group), nodes: [] }); }
       cols[byGroup.get(n.group)!].nodes.push(n);
-    } else cols.push({ nodes: [n] });
+    } else if (looseRows && cols.length && !cols[cols.length - 1].group) cols[cols.length - 1].nodes.push(n);
+    else cols.push({ nodes: [n] });
   }
   const GAP = 46, GPAD = 12;
   const down = spec.direction === "down";
@@ -385,26 +470,40 @@ export function drawArchitecture(ctx: Ctx, spec: DiagramSpec, maxW: number, tag:
     W = maxW; H = y - GAP + PAD;
   }
   let svg = "";
+  const occupied: Occ[] = [...boxes.values()];
   for (const f of frames) {
     if (!f.col.group) continue;
     const g = f.col.group, s = ctx.step();
     const ink = ctx.ink(g.tone);
     let part = ctx.path(ctx.pen.roundedFill(f.x, f.y, f.w, f.h, 12), { fill: g.tone && g.tone !== "graphite" ? ctx.wash(g.tone) : ctx.color("graphite-wash"), anim: "fade", opacity: 0.55, step: s });
     part += ctx.path(ctx.pen.roundedBox(f.x, f.y, f.w, f.h, 12, `g${g.id}`), { stroke: ink, width: 1.4, dash: g.style === "dashed" ? "7 5" : null, step: s });
-    part += ctx.lines(f.x + GPAD, f.y + 6, ctx.wrap(g.label, f.w - 2 * GPAD, 13, "hand", true), { font: "hand", size: 13, bold: true, fill: ink, step: s }).svg;
+    const gl = ctx.wrap(g.label, f.w - 2 * GPAD, 13, "hand", true);
+    part += ctx.lines(f.x + GPAD, f.y + 6, gl, { font: "hand", size: 13, bold: true, fill: ink, step: s }).svg;
+    // The zone title is text too: edge labels keep off it (they used to land on it, e.g. "upsert rows" on "pipeline").
+    occupied.push({ x: f.x + GPAD - 2, y: f.y + 4, w: Math.max(...gl.map((l) => ctx.measure(l, 13, "hand", true))) + 4, h: gl.length * lineHeight(13, "hand") + 2, weight: 4 });
     svg += tag(g.id, part);
   }
-  const occupied: { x: number; y: number; w: number; h: number }[] = [...boxes.values()];
   let edges = "";
+  const all = [...boxes.values()];
+  let extX = 0, extY = 0, labels = "";
   spec.edges.forEach((e) => {
     const a = boxes.get(e.from), b = boxes.get(e.to);
     if (!a || !b) return;
-    const [p0, c1, c2, p1] = route(a, b);
-    edges += tag(edgeKey(e), connector(ctx, e, p0, c1, c2, p1, `e${edgeKey(e)}`, 110, occupied, Math.max(W, maxW)));
+    const [p0, c1, c2, p1] = route(a, b, all, down, Math.max(W, maxW));
+    const [mx, my] = curveMax([p0, c1, c2, p1]);
+    extX = Math.max(extX, mx); extY = Math.max(extY, my);
+    const lo: string[] = [];
+    edges += tag(edgeKey(e), connector(ctx, e, p0, c1, c2, p1, `e${edgeKey(e)}`, 110, occupied, Math.max(W, maxW), lo));
+    if (lo.length) labels += tag(edgeKey(e), lo.join(""));
   });
   let nodes = "";
   spec.nodes.forEach((n) => { nodes += tag(n.id, drawNode(ctx, n, boxes.get(n.id)!, `n${n.id}`)); });
-  return { svg: svg + edges + nodes, w: Math.ceil(Math.max(W, ...[...boxes.values()].map((b) => b.x + b.w + PAD))), h: Math.ceil(H) };
+  const labelsRight = Math.max(0, ...occupied.filter((r) => r.weight === 4).map((r) => r.x + r.w));
+  return {
+    svg: svg + edges + nodes + labels,
+    w: Math.ceil(Math.max(W, extX + PAD, labelsRight + 2, ...[...boxes.values()].map((b) => b.x + b.w + PAD))),
+    h: Math.ceil(Math.max(H, extY + PAD, labelsBottom(occupied) + PAD)),
+  };
 }
 
 // ── Timeline ────────────────────────────────────────────────────────────

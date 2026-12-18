@@ -1,0 +1,44 @@
+{
+ "learner": [
+  {
+   "id": "day",
+   "total": 232,
+   "published": 80
+  },
+  {
+   "id": "note",
+   "total": 167,
+   "published": 40
+  },
+  {
+   "id": "guide",
+   "total": 33,
+   "published": 33
+  },
+  {
+   "id": "lesson",
+   "total": 18,
+   "published": 18
+  },
+  {
+   "id": "pattern",
+   "total": 22,
+   "published": 0
+  },
+  {
+   "id": "map",
+   "total": 17,
+   "published": 17
+  },
+  {
+   "id": "shortcut",
+   "total": 15,
+   "published": 15
+  },
+  {
+   "id": "cheatsheet",
+   "total": 1,
+   "published": 1
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/concepts/leetcode-sql-patterns.md (/concepts/leetcode-sql-patterns). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "guide:leetcode-sql-patterns",
+  sourceHash: "73c367c5749d",
+  title: "LeetCode SQL: the 8 patterns behind most problems",
+  summary: "Most LeetCode-style and interview SQL problems are eight patterns in different clothes; spot the signal words in the question and reach for the matching tool: anti-join, Nth highest, duplicates, self join, top N per group, running total, previous row, pivot.",
+  author: "C2",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "H4r", notes: ["Content: passed. Every printed table re-run and matching: FISSA/PARIS, 123.79, USA 13 / France 11 / Germany 11 (tie broken by country), the 4 employee/manager rows (Fuller's manager NULL; the source prints it blank), the 4 running-total rows. 8 patterns, signal table and answers match; code verbatim; /questions/q152, q158 and concept links exist.", "Visual: passed. Playwright scan e2e/dual-qa-h4.spec.ts on preview build dist-site-h4r at 390 and 1280 px, light and dark, reduced motion: status 200, no horizontal overflow, switcher present, every SVG non-empty, no clipped SVG text, one h1 and no skipped heading levels, axe contrast clean, no console errors (qa/h4-visual-*.json). PDF (src/test/dualQaPdfH4.test.ts): 12 pages, title and all 10 section headings present, nothing outside the page, no overlaps, no blank pages. Every mobile diagram screenshot inspected (qa/screens/H4/). Engine-wide issues only (do not fail the note): none."] },
+  sections: [
+    {
+      id: "big-idea",
+      heading: "The big idea: signal words → pattern",
+      kicker: "1",
+      layout: "wide",
+      covers: [],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Recognise the pattern, and the query almost writes itself", md: "Problems look endless, but nearly all are **a handful of patterns**. These eight cover most \"SQL 50\" style lists and most real interview screens." },
+        {
+          type: "mindmap",
+          center: "8 SQL interview patterns",
+          branches: [
+            { label: "1 · Anti-join", tone: "definition", children: ["\"never\", \"without\"", "NOT EXISTS"] },
+            { label: "2 · Nth highest", tone: "definition", children: ["\"second highest\"", "DISTINCT … OFFSET N-1 LIMIT 1"] },
+            { label: "3 · Duplicates", tone: "definition", children: ["\"more than once\"", "GROUP BY … HAVING"] },
+            { label: "4 · Self join", tone: "definition", children: ["\"manager\", \"pairs\"", "table joined to itself"] },
+            { label: "5 · Top N per group", tone: "advanced", children: ["\"top 3 per department\"", "DENSE_RANK() OVER (PARTITION BY …)"] },
+            { label: "6 · Running total", tone: "advanced", children: ["\"cumulative\", \"to date\"", "SUM() OVER (ORDER BY …)"] },
+            { label: "7 · Previous row", tone: "advanced", children: ["\"rising\", \"consecutive\"", "LAG / LEAD"] },
+            { label: "8 · Pivot", tone: "result", children: ["\"one column per\"", "FILTER / CASE"] },
+          ],
+          caption: "Patterns 1–4: joins and grouping. 5–7: window functions. 8: conditional aggregation.",
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax: the skeleton most answers share",
+      kicker: "2",
+      covers: ["Syntax"],
+      blocks: [
+        {
+          type: "code", lang: "sql",
+          code: "-- The skeleton most answers share\nWITH step AS (\n    SELECT key, aggregate_or_window\n    FROM ...\n    GROUP BY key\n)\nSELECT ...\nFROM step\nWHERE filter_on_computed_column;",
+          annotations: [
+            { line: 3, note: "Compute the aggregate or window value first." },
+            { line: 9, note: "Then filter on it, outside the step that computed it." },
+          ],
+        },
+        {
+          type: "flow",
+          direction: "right",
+          nodes: [
+            { id: "src", label: "base tables", shape: "db" },
+            { id: "step", label: "step CTE", sub: "GROUP BY / OVER (...)", tone: "definition" },
+            { id: "filt", label: "outer WHERE", sub: "rnk <= N, n > 1, ...", tone: "warning" },
+            { id: "out", label: "answer", sub: "exact columns and order", tone: "result" },
+          ],
+          edges: [{ from: "src", to: "step" }, { from: "step", to: "filt", label: "computed column" }, { from: "filt", to: "out" }],
+          caption: "A window function cannot be filtered in the `WHERE` of the query that computes it: hence the two levels.",
+        },
+      ],
+    },
+    {
+      id: "pattern-1",
+      heading: "Pattern 1: anti-join",
+      kicker: "3",
+      covers: ["Example"],
+      blocks: [
+        { type: "prose", md: "**Signal:** \"customers who **never** ordered\"." },
+        {
+          type: "code", lang: "sql",
+          code: "SELECT c.customer_id, c.company_name\nFROM customers c\nWHERE NOT EXISTS (\n    SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n)\nORDER BY c.customer_id;",
+          annotations: [
+            { line: 3, note: "Keep the customer only if the subquery finds **no** row." },
+            { line: 4, note: "Correlated on the outer customer." },
+          ],
+        },
+        { type: "table", columns: ["customer_id", "company_name"], rows: [["FISSA", "FISSA Fabrica Inter. Salchichas"], ["PARIS", "Paris spécialités"]], caption: "As printed in the guide (same rows when re-run on the site's Northwind data).", tone: "result" },
+        { type: "margin", tone: "warning", md: "`NOT IN` here would return **nothing** if any `orders.customer_id` were NULL. `NOT EXISTS` is NULL-safe." },
+      ],
+    },
+    {
+      id: "patterns-2-4",
+      heading: "Patterns 2–4: Nth highest, duplicates, self join",
+      kicker: "4",
+      layout: "wide",
+      covers: ["How it works"],
+      blocks: [
+        { type: "prose", md: "Each pattern: the **signal** in the problem statement, then the **tool** to reach for." },
+        { type: "callout", tone: "definition", title: "Pattern 2 · second or Nth highest", md: "**Signal:** \"second highest\", \"Nth largest\". **Tool:** `DISTINCT ... OFFSET N-1 LIMIT 1` wrapped in a **scalar subquery**, so a missing value returns `NULL`. See [second highest value](/concepts/second-highest-value)." },
+        {
+          type: "code", lang: "sql",
+          code: "SELECT (SELECT DISTINCT unit_price FROM products\n        ORDER BY unit_price DESC OFFSET 1 LIMIT 1) AS second_highest;",
+          annotations: [{ line: 1, note: "Outer `SELECT` with no `FROM`: always one row." }],
+        },
+        { type: "table", columns: ["second_highest"], rows: [["123.79"]], caption: "As printed in the guide (same row when re-run)." },
+        {
+          type: "example",
+          example: {
+            title: "Why the scalar subquery: no second price → NULL, not zero rows",
+            lang: "sql",
+            setup: "CREATE TABLE products (product_id int, unit_price numeric);\nINSERT INTO products VALUES (1, 10.00), (2, 10.00);",
+            code: "SELECT (SELECT DISTINCT unit_price FROM products\n        ORDER BY unit_price DESC OFFSET 1 LIMIT 1) AS second_highest;",
+            run: "pglite",
+            output: { kind: "table", columns: ["second_highest"], rows: [[null]] },
+            walkthrough: [{ lines: [1, 2], md: "Only one distinct price exists, so the inner query is empty; the outer `SELECT` still returns one row holding NULL, which is what graders expect." }],
+          },
+        },
+        { type: "callout", tone: "definition", title: "Pattern 3 · duplicates", md: "**Signal:** \"duplicate emails\", \"appears more than once\". **Tool:** `GROUP BY ... HAVING COUNT(*) > 1`, or `ROW_NUMBER()` to delete all but one. See [find duplicates](/concepts/find-duplicates)." },
+        {
+          type: "code", lang: "sql",
+          code: "SELECT country, COUNT(*) AS customers\nFROM customers\nGROUP BY country\nHAVING COUNT(*) > 10\nORDER BY customers DESC, country;",
+          annotations: [{ line: 4, note: "`HAVING` filters groups after counting." }],
+        },
+        { type: "table", columns: ["country", "customers"], rows: [["USA", 13], ["France", 11], ["Germany", 11]], caption: "As printed in the guide (same rows when re-run)." },
+        { type: "callout", tone: "definition", title: "Pattern 4 · self join", md: "**Signal:** \"employees earning more than their manager\", \"pairs\". **Tool:** join the table to itself on the relationship column." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Self join: the employees table read twice",
+            desc: "Alias e is the employee row; alias m is the same employees table read as managers. e.reports_to matches m.employee_id. Andrew Fuller reports to nobody, so the LEFT JOIN keeps him with a NULL manager.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "e", label: "employees e", sub: "the employee", shape: "db", tone: "definition" },
+              { id: "m", label: "employees m", sub: "the same table, as manager", shape: "db", tone: "advanced" },
+              { id: "out", label: "employee · manager", sub: "Fuller · NULL kept by LEFT JOIN", tone: "result" },
+            ],
+            edges: [
+              { from: "e", to: "m", label: "m.employee_id = e.reports_to" },
+              { from: "m", to: "out" },
+            ],
+          },
+        },
+        {
+          type: "code", lang: "sql",
+          code: "SELECT e.first_name || ' ' || e.last_name AS employee,\n       m.first_name || ' ' || m.last_name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.employee_id = e.reports_to\nORDER BY e.employee_id\nLIMIT 4;",
+          annotations: [{ line: 4, note: "`LEFT JOIN`: the top manager has no manager but stays in the list." }],
+        },
+        { type: "table", columns: ["employee", "manager"], rows: [["Nancy Davolio", "Andrew Fuller"], ["Andrew Fuller", null], ["Janet Leverling", "Andrew Fuller"], ["Margaret Peacock", "Andrew Fuller"]], highlightRows: [1], caption: "As printed in the guide (same rows when re-run)." },
+      ],
+    },
+    {
+      id: "patterns-5-8",
+      heading: "Patterns 5–8: top N, running total, previous row, pivot",
+      kicker: "5",
+      layout: "wide",
+      covers: ["How it works"],
+      blocks: [
+        { type: "callout", tone: "advanced", title: "Pattern 5 · top N per group", md: "**Signal:** \"top 3 per department\", \"highest in each\". **Tool:** `DENSE_RANK() OVER (PARTITION BY ...)` filtered in an outer query. See [top N per group](/concepts/top-n-per-group)." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["name", "department", "salary"], rows: [["Ana", "Sales", 900], ["Ben", "Sales", 900], ["Cy", "Sales", 700], ["Di", "Sales", 500], ["Ed", "IT", 800], ["Flo", "IT", 600]], caption: "employees" }],
+          op: "DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) · WHERE rnk <= 2",
+          opLang: "sql",
+          output: { type: "table", columns: ["department", "name", "salary", "rnk"], rows: [["IT", "Ed", "800", "1"], ["IT", "Flo", "600", "2"], ["Sales", "Ana", "900", "1"], ["Sales", "Ben", "900", "1"], ["Sales", "Cy", "700", "2"]], highlightRows: [2, 3], tone: "result" },
+          caption: "Real result of the example below (PGlite). Ana and Ben tie at rank 1 and both stay; Di (rank 3) is cut.",
+        },
+        {
+          type: "example",
+          example: {
+            title: "Top 2 salaries per department, ties kept",
+            lang: "sql",
+            setup: "CREATE TABLE employees (name text, department text, salary int);\nINSERT INTO employees VALUES\n  ('Ana', 'Sales', 900), ('Ben', 'Sales', 900), ('Cy', 'Sales', 700), ('Di', 'Sales', 500),\n  ('Ed', 'IT', 800), ('Flo', 'IT', 600);",
+            code: "WITH ranked AS (\n    SELECT department, name, salary,\n           DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) AS rnk\n    FROM employees\n)\nSELECT department, name, salary, rnk\nFROM ranked\nWHERE rnk <= 2\nORDER BY department, rnk, name;",
+            run: "pglite",
+            output: { kind: "table", columns: ["department", "name", "salary", "rnk"], rows: [["IT", "Ed", "800", "1"], ["IT", "Flo", "600", "2"], ["Sales", "Ana", "900", "1"], ["Sales", "Ben", "900", "1"], ["Sales", "Cy", "700", "2"]] },
+            walkthrough: [
+              { lines: [3, 3], md: "The rank restarts in every department; equal salaries share a rank." },
+              { lines: [8, 8], md: "Filter the rank in the outer query, not in the CTE's `WHERE`." },
+            ],
+          },
+        },
+        { type: "callout", tone: "advanced", title: "Pattern 6 · running total", md: "**Signal:** \"cumulative\", \"to date\". **Tool:** `SUM(...) OVER (ORDER BY ...)`. See [running total](/concepts/running-total)." },
+        {
+          type: "code", lang: "sql",
+          code: "WITH monthly AS (\n    SELECT DATE_TRUNC('month', o.order_date)::date AS month,\n           SUM(od.unit_price * od.quantity * (1 - od.discount)) AS revenue\n    FROM orders o\n    JOIN order_details od ON od.order_id = o.order_id\n    GROUP BY 1\n)\nSELECT month,\n       ROUND(revenue::numeric, 2) AS revenue,\n       ROUND(SUM(revenue) OVER (ORDER BY month)::numeric, 2) AS running_total\nFROM monthly\nORDER BY month\nLIMIT 4;",
+          annotations: [
+            { line: 2, note: "Aggregate to one row per month first." },
+            { line: 10, note: "Window `SUM` over the monthly rows: total so far." },
+          ],
+        },
+        { type: "table", columns: ["month", "revenue", "running_total"], rows: [["1996-01-01", "5217.41", "5217.41"], ["1996-04-01", "18574.06", "23791.47"], ["1996-07-01", "19336.35", "43127.82"], ["1996-10-01", "9197.44", "52325.26"]], highlightCols: [2], caption: "As printed in the guide (same rows when re-run). Each running total = previous total + this month." },
+        { type: "callout", tone: "advanced", title: "Pattern 7 · compare with previous row", md: "**Signal:** \"rising temperature\", \"consecutive\", \"growth\", \"days since\". **Tool:** `LAG` or `LEAD`, or the [gaps and islands](/concepts/gaps-and-islands) trick for streaks." },
+        {
+          type: "example",
+          example: {
+            title: "Rising temperature with LAG",
+            lang: "sql",
+            setup: "CREATE TABLE weather (day date, temperature int);\nINSERT INTO weather VALUES ('2024-01-01', 10), ('2024-01-02', 25), ('2024-01-03', 20), ('2024-01-04', 30);",
+            code: "SELECT day, temperature\nFROM (SELECT day, temperature,\n             LAG(temperature) OVER (ORDER BY day) AS prev_temp\n      FROM weather) w\nWHERE temperature > prev_temp\nORDER BY day;",
+            run: "pglite",
+            output: { kind: "table", columns: ["day", "temperature"], rows: [["2024-01-02", "25"], ["2024-01-04", "30"]] },
+            walkthrough: [
+              { lines: [3, 3], md: "Put yesterday's temperature beside today's." },
+              { lines: [5, 5], md: "The first day's `prev_temp` is NULL, so the comparison is not true and the row is dropped." },
+            ],
+          },
+        },
+        { type: "callout", tone: "result", title: "Pattern 8 · pivot", md: "**Signal:** \"one column per month/status\". **Tool:** `SUM(...) FILTER (WHERE ...)` or `SUM(CASE WHEN ...)`. See [pivot rows to columns](/concepts/pivot-rows-to-columns)." },
+        {
+          type: "example",
+          example: {
+            title: "One column per status with FILTER",
+            lang: "sql",
+            setup: "CREATE TABLE orders (order_id int, customer_id text, status text);\nINSERT INTO orders VALUES\n  (1, 'ALFKI', 'shipped'), (2, 'ALFKI', 'shipped'), (3, 'ALFKI', 'pending'),\n  (4, 'BONAP', 'pending'), (5, 'BONAP', 'cancelled');",
+            code: "SELECT customer_id,\n       COUNT(*) FILTER (WHERE status = 'shipped')   AS shipped,\n       COUNT(*) FILTER (WHERE status = 'pending')   AS pending,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled\nFROM orders\nGROUP BY customer_id\nORDER BY customer_id;",
+            run: "pglite",
+            output: { kind: "table", columns: ["customer_id", "shipped", "pending", "cancelled"], rows: [["ALFKI", "2", "1", "0"], ["BONAP", "0", "1", "1"]] },
+            walkthrough: [{ lines: [2, 4], md: "Each aggregate only sees the rows its `FILTER` allows: one output column per status value." }],
+          },
+        },
+      ],
+    },
+    {
+      id: "mistakes",
+      heading: "Common mistakes",
+      kicker: "6",
+      tone: "warning",
+      covers: ["Common mistakes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong: NULL-unsafe", tone: "warning", blocks: [{ type: "code", lang: "sql", code: "WHERE customer_id NOT IN (SELECT customer_id FROM orders)" }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "code", lang: "sql", code: "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE ...)" }] },
+          verdict: "If the subquery returns any `NULL`, `NOT IN` returns nothing.",
+        },
+        {
+          type: "bullets", style: "cross",
+          items: [
+            "**Returning no rows when the grader wants `NULL`**: wrap single-value answers in a scalar subquery.",
+            "**`ROW_NUMBER` when ties matter**: \"highest salary in each department\" usually wants every tied employee; use `RANK` or `DENSE_RANK`.",
+            "**Filtering a window function in `WHERE`**: compute it in a CTE first.",
+            "**Forgetting the required output order or column names**: graders compare exactly.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "when-to-use",
+      heading: "When to use it vs alternatives",
+      kicker: "7",
+      covers: ["When to use it vs alternatives"],
+      blocks: [
+        {
+          type: "comparison",
+          title: "Problem signal → pattern",
+          columns: [{ title: "Pattern", tone: "result" }],
+          rows: [
+            { label: "\"never\", \"without\", \"no matching\"", cells: ["Anti-join (`NOT EXISTS`, `LEFT JOIN ... IS NULL`)"] },
+            { label: "\"second highest\", \"Nth\"", cells: ["`OFFSET` or `DENSE_RANK`"] },
+            { label: "\"duplicate\", \"more than once\"", cells: ["`GROUP BY ... HAVING`"] },
+            { label: "\"manager\", \"pairs\", \"same X\"", cells: ["Self join"] },
+            { label: "\"top N in each\"", cells: ["Partitioned ranking"] },
+            { label: "\"cumulative\", \"to date\"", cells: ["`SUM() OVER`"] },
+            { label: "\"previous\", \"consecutive\", \"streak\"", cells: ["`LAG`/`LEAD`, gaps and islands"] },
+            { label: "\"one column per\"", cells: ["Conditional aggregation"] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "interview",
+      heading: "Interview questions",
+      kicker: "8",
+      covers: [
+        "Interview questions",
+        "What SQL topics does LeetCode test most?",
+        "How should I practise LeetCode SQL efficiently?",
+        "Is NOT IN or NOT EXISTS better for anti-joins?",
+        "How do I avoid getting the wrong answer on ties?",
+      ],
+      blocks: [
+        {
+          type: "steps",
+          items: [
+            { title: "What does LeetCode test most?", md: "Joins and anti-joins, `GROUP BY` with `HAVING`, subqueries, window functions (`RANK`, `DENSE_RANK`, `ROW_NUMBER`, `LAG`, `LEAD`, running `SUM`), date arithmetic and `CASE`. Window functions appear in most medium and hard problems." },
+            { title: "How to practise efficiently?", md: "Group problems by **pattern**, not by number. Solve two or three of each until you recognise the signal words, then mix them. Always check ties, `NULL`s and empty results." },
+            { title: "NOT IN or NOT EXISTS?", md: "`NOT EXISTS` is safer. `NOT IN` returns no rows if the subquery contains any `NULL`; `NOT EXISTS` behaves as expected and usually gets the same anti-join plan." },
+            { title: "Ties?", md: "Read whether the question wants every tied row or exactly N rows. `DENSE_RANK` / `RANK` for \"all tied\", `ROW_NUMBER` with a tiebreaker for exactly N, `DISTINCT` before `OFFSET` for the Nth distinct value." },
+          ],
+        },
+      ],
+    },
+  ],
+  takeaways: [
+    "Read the signal words first; they name the pattern.",
+    "\"Never\" → `NOT EXISTS`, not `NOT IN`.",
+    "Single-value answers: a scalar subquery returns `NULL` instead of no rows.",
+    "Compute windows in a CTE, filter them outside.",
+    "\"All tied\" → `DENSE_RANK`/`RANK`; \"exactly N\" → `ROW_NUMBER` + tiebreaker.",
+    "Match the grader's column names and order exactly.",
+  ],
+  omitted: [{ heading: "Practice", reason: "The printed guide's Practice section is a list of question links rendered by the page; the sheet links back to the printed page instead." }],
+});

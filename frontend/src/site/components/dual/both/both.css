@@ -1,0 +1,46 @@
+/*
+ * Study both (Agent G). ?inline string rendered by <StudyBoth>. Desktop (>= 1024 px): two panes side by side, each scrolls on
+ * its own, with a draggable / keyboard-resizable divider. Narrower: a two-tab switcher shows one pane at a time.
+ * Both panes are always in the DOM (server render = client render); the tabs only hide one pane with CSS on small screens.
+ */
+.dfb { --dfb-left: 50%; margin-top: 0.5rem; }
+.dfb__tabs { display: none; }
+.dfb__grid { display: grid; grid-template-columns: minmax(0, var(--dfb-left)) 12px minmax(0, 1fr); gap: 0; border-top: 2px solid rgb(var(--color-ink)); }
+.dfb__pane { min-width: 0; height: calc(100vh - 11rem); min-height: 28rem; overflow: auto; overscroll-behavior: contain; padding: 1rem 1.25rem 3rem; }
+.dfb__pane:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: -2px; }
+.dfb__pane--hw { padding: 0.5rem 0.25rem 3rem; }
+.dfb__pane--hw .kl-toc-nav { display: none; }
+.dfb__head { position: sticky; top: -1rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem;
+  margin: -1rem -1.25rem 0.75rem; padding: 0.625rem 1.25rem; background: rgb(var(--color-surface)); border-bottom: 1px solid var(--color-border); }
+.dfb__pane--hw .dfb__head { margin: -0.5rem -0.25rem 0.5rem; top: -0.5rem; }
+.dfb__kicker { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(var(--color-ink-muted)); }
+.dfb__open { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.8125rem; color: rgb(var(--color-ink)); text-decoration: underline; text-underline-offset: 2px; }
+.dfb__sep { position: relative; cursor: col-resize; background: transparent; border: 0; padding: 0; touch-action: none; }
+.dfb__sep::before { content: ""; position: absolute; inset: 0 5px; background: var(--color-border-strong); }
+.dfb__sep:hover::before, .dfb__sep:focus-visible::before { inset: 0 4px; background: rgb(var(--color-ink)); }
+.dfb__sep:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; }
+.dfb__title { font-family: var(--font-display, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.2; color: rgb(var(--color-ink)); margin: 0 0 0.5rem; }
+.dfb__muted { font-size: 0.875rem; color: rgb(var(--color-ink-muted)); }
+.dfb__sc { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.dfb__sc > li { border: 1px solid var(--color-border); border-radius: 0.375rem; padding: 0.75rem; }
+.dfb__sc pre, .dfb__sc code.dfb__syn { display: block; overflow-x: auto; white-space: pre; font-family: var(--font-mono); font-size: 0.75rem; background: rgb(var(--color-ink) / 0.05); padding: 0.375rem 0.5rem; border-radius: 0.25rem; margin-top: 0.375rem; }
+.dfb__map ul { list-style: disc; padding-left: 1.25rem; }
+.dfb__map li { margin: 0.125rem 0; }
+.dfb__map h3 { font-weight: 700; margin-top: 1rem; color: rgb(var(--color-ink)); }
+.dfb__canvas { height: 26rem; border: 1px solid var(--color-border); margin: 0.75rem 0; }
+.dfb__btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.875rem; border: 1px solid var(--color-border-strong); border-radius: 0.375rem; background: rgb(var(--color-surface-raised)); color: rgb(var(--color-ink)); font-size: 0.875rem; }
+.dfb__btn:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; }
+@media (max-width: 1023px) {
+  .dfb__tabs { display: flex; position: sticky; top: 3.5rem; z-index: 5; background: rgb(var(--color-surface)); border-bottom: 2px solid rgb(var(--color-ink)); }
+  .dfb__tab { flex: 1 1 0; min-height: 44px; padding: 0 0.5rem; font-size: 0.9375rem; color: rgb(var(--color-ink-muted)); background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .dfb__tab[aria-selected="true"] { color: rgb(var(--color-ink)); font-weight: 700; border-bottom-color: rgb(var(--color-ink)); }
+  .dfb__tab:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: -2px; }
+  .dfb__grid { display: block; border-top: 0; }
+  .dfb__sep { display: none; }
+  .dfb__pane { height: auto; min-height: 0; overflow: visible; padding: 1rem 0 2rem; }
+  .dfb__pane--hw { padding: 0.5rem 0 2rem; }
+  .dfb__head { position: static; margin: 0 0 0.75rem; padding: 0 0 0.5rem; }
+  .dfb__pane--hw .dfb__head { margin: 0 0 0.5rem; }
+  .dfb[data-tab="printed"] .dfb__pane--hw, .dfb[data-tab="handwritten"] .dfb__pane--printed { display: none; }
+}
+@media print { .dfb__tabs, .dfb__sep { display: none; } .dfb__grid { display: block; } .dfb__pane { height: auto; overflow: visible; } }

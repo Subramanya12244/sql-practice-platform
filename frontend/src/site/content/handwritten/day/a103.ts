@@ -1,0 +1,446 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/a103.md (Daily analyst day 103). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a103",
+  sourceHash: "0c5797d8ba68",
+  title: "Day 103: t-tests: one-sample, Welch and pooled, paired, assumptions and effect size",
+  summary: "A t-test asks how many standard errors an observed difference in means lies from the null value: one-sample against a target, Welch (or pooled) for two independent groups, paired as a one-sample test on differences; the p-value is read carefully, assumptions are checked, and Cohen's d with a confidence interval separates significant from important.",
+  author: "F6",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HP2b", notes: ["Content: passed. sourceHash matches; read side by side with daily/days/a103.md in full. The t statistic, t distribution and df, the p-value (is / is not), one- vs two-sided, the one-sample, Welch, pooled and paired tests, assumptions, Cohen's d and significance vs importance are taught correctly; every printed value is carried exactly; the added paired-rows example is gated against CPython and the transform table matches it; all source code verbatim; every annotation and walkthrough line checked by splitting the code; the test-choice decision flow has the right branches.", "Visual: passed. 1280 and 390 px, light and dark: HTTP 200, 0 console errors, 0 horizontal overflow, 0 clipped SVG text, 0 contrast failures (qa/p2b-visual-desktop.json, qa/p2b-visual-mobile.json); every drawn figure screenshotted (qa/screens/P2b) and read. PDF 15 pages: all 20 section headings present, no out-of-page text, no blank pages (qa/p2b-pdf.json). Engine-wide only (not failed): raw markdown in SVG table cells and node subs, mid-token wraps at 390 px (B2s 7). Engine only: the PDF font has no glyph for ≪, so page 12 prints 'd = 0.047 (□ 0.2)' (the overlap the PDF check flagged); the web view is fine. Writing 'far below 0.2' would avoid it."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Run and interpret one-sample, two-sample (Welch and pooled) and paired t-tests with `scipy.stats`; compute t from its formula.",
+          "Choose between independent and paired designs; explain why the wrong one changes the answer.",
+          "State the assumptions (independence, roughly normal data or enough rows, similar spread for pooled) and check them.",
+          "Calculate and interpret Cohen's d and a confidence interval alongside the p-value.",
+          "Say precisely what a p-value **is and is not**; separate statistical significance from practical importance.",
+        ] },
+      ],
+    },
+    {
+      id: "question",
+      heading: "The question a t-test answers",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "The question a t-test answers"],
+      blocks: [
+        { type: "prose", md: "Day 89: confidence interval for a mean. Day 90: assume a **null hypothesis** (no difference), ask how surprising the data would be if it were true. The **t-test** is the standard test for questions about **means**." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Which t-test? Three questions about means, three versions of the test",
+            desc: "One group against a fixed number, such as delivery time against a 27-minute target: one-sample test. Two groups: if the measurements are matched pairs, such as the same customers before and after, use the paired test; if the groups are separate, such as two regions, use the two-sample test, Welch by default.",
+            provenance: "conceptual",
+            direction: "down",
+            nodes: [
+              { id: "q", label: "question about a mean", shape: "pill" },
+              { id: "g", label: "one group vs a number?", shape: "diamond", tone: "definition" },
+              { id: "one", label: "one-sample", sub: "delivery time vs 27-min target", tone: "result" },
+              { id: "p", label: "same units measured twice?", shape: "diamond", tone: "definition" },
+              { id: "pair", label: "paired", sub: "same customers before / after", tone: "result" },
+              { id: "two", label: "two-sample (Welch)", sub: "region A vs region B", tone: "result" },
+            ],
+            edges: [
+              { from: "q", to: "g" },
+              { from: "g", to: "one", label: "yes" },
+              { from: "g", to: "p", label: "no: two groups" },
+              { from: "p", to: "pair", label: "yes" },
+              { from: "p", to: "two", label: "no" },
+            ],
+          },
+        },
+        { type: "callout", tone: "definition", title: "The t statistic (every version)", md: "`t = (observed difference - hypothesised difference) / standard error of the difference`: how many standard errors the data lie from the null value. Near 0 → agrees with the null; beyond roughly **±2** (moderate samples) → it does not." },
+        { type: "comparison", title: "t distribution vs normal curve", columns: [{ title: "Why / when" }], rows: [
+          { label: "Wider than normal", cells: ["the standard error uses the **sample** SD, itself an estimate"] },
+          { label: "Width set by", cells: ["**degrees of freedom** (df), tied to sample size"] },
+          { label: "Small sample", cells: ["heavier tails"] },
+          { label: "Large sample", cells: ["matches the normal curve"] },
+        ] },
+      ],
+    },
+    {
+      id: "p-value",
+      heading: "The p-value, carefully",
+      kicker: "3",
+      layout: "wide",
+      covers: ["The p-value, carefully"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "p-value", md: "The probability, **assuming the null is true**, of a result at least as extreme as the one observed. p = 0.02: with no real difference, data this extreme turn up about 2% of the time." },
+        {
+          type: "compare",
+          left: { title: "A p-value is NOT", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: ["the probability that the null is true", "the probability the result happened by chance", "the size or importance of the effect", "large p = proof of no difference"] }] },
+          right: { title: "It IS", tone: "result", blocks: [{ type: "bullets", style: "check", items: ["small: data hard to reconcile with the null", "large: data do not rule the null out", "compared with **alpha** (often 0.05), chosen **before** the test", "alpha = long-run Type I error rate (Day 90)"] }] },
+        },
+        { type: "comparison", title: "Two-sided vs one-sided", columns: [{ title: "Use when" }, { title: "p-value" }], rows: [
+          { label: "two-sided (default)", cells: ["a difference in **either** direction matters", "full"] },
+          { label: "one-sided", cells: ["only one direction matters, chosen **before** seeing the data", "half the two-sided one when data lean that way"] },
+          { label: "switching after the fact", cells: ["never", "tempting because it halves p"], verdict: "bad" },
+        ] },
+      ],
+    },
+    {
+      id: "one-sample",
+      heading: "One-sample t-test",
+      kicker: "4",
+      layout: "two-col",
+      covers: ["One-sample t-test"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "One-sample t for 25 delivery times against the 27-minute target",
+            desc: "The difference is the sample mean 30.05 minus the target 27. The standard error is s over the square root of n, with s = 6.39 and n = 25. t = 2.388 with n - 1 = 24 degrees of freedom; two-sided p = 0.0252.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "d", label: "mean − target", sub: "30.05 − 27" },
+              { id: "se", label: "÷ s / √n", sub: "s = 6.39, n = 25", tone: "definition" },
+              { id: "t", label: "t = 2.388", sub: "df = n − 1 = 24", tone: "result" },
+              { id: "p", label: "p = 0.0252", sub: "two-sided", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "d", to: "se" },
+              { from: "se", to: "t" },
+              { from: "t", to: "p" },
+            ],
+            caption: "Numbers from the lesson's Example 1 output.",
+          },
+        },
+        { type: "prose", md: "Answers \"is the average different from the target?\"; the **confidence interval** for the mean gives the plausible range for the true average." },
+      ],
+    },
+    {
+      id: "two-sample",
+      heading: "Two-sample t-test",
+      kicker: "5",
+      layout: "two-col",
+      covers: ["Two-sample t-test"],
+      blocks: [
+        { type: "prose", md: "Two **separate** groups (two regions). Difference `mean_B - mean_A`; the standard error combines both groups' variances." },
+        { type: "comparison", title: "Welch vs Student (pooled)", columns: [{ title: "Welch" }, { title: "Student (pooled)" }], rows: [
+          { label: "Variances", cells: ["**not** assumed equal", "assumed equal, pooled into one"] },
+          { label: "df", cells: ["adjusted", "na + nb − 2"] },
+          { label: "Different spreads and sizes", cells: ["still sound", "can mislead"] },
+          { label: "scipy", cells: ["`equal_var=False`", "default `ttest_ind(a, b)`"] },
+        ], note: "Welch is the safe default." },
+      ],
+    },
+    {
+      id: "paired",
+      heading: "Paired t-test",
+      kicker: "6",
+      layout: "wide",
+      covers: ["Paired t-test"],
+      blocks: [
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["before", "after"], rows: [[100.0, 96.9], [104.5, 105.6], [95.9, 95.0], [86.6, 86.4], [93.2, 100.4]] }],
+          op: "diff = after - before ; then ttest_1samp(diff, 0)",
+          opLang: "python",
+          output: { type: "table", columns: ["diff"], rows: [[-3.1], [1.1], [-0.9], [-0.2], [7.2]] },
+          caption: "First 5 of the 30 customers in lesson Example 3 (values from the verified example below). Customers differ by tens of units; the changes are small. Pairing tests the **diff** column only, removing the between-customer variation.",
+        },
+        { type: "example", example: {
+          title: "The first paired rows and the two spreads",
+          lang: "python",
+          code: "import numpy as np\n\nrng = np.random.default_rng(7)\nbefore = rng.normal(100, 15, 30).round(1)\nafter = (before + rng.normal(3, 4, 30)).round(1)\ndiff = (after - before).round(1)\nfor b, a, d in zip(before[:5], after[:5], diff[:5]):\n    print(f\"{b:6.1f} {a:6.1f} {d:5.1f}\")\nprint(\"sd before\", round(before.std(ddof=1), 2), \"sd diff\", round(diff.std(ddof=1), 2))",
+          run: "cpython",
+          output: { kind: "text", text: " 100.0   96.9  -3.1\n 104.5  105.6   1.1\n  95.9   95.0  -0.9\n  86.6   86.4  -0.2\n  93.2  100.4   7.2\nsd before 12.55 sd diff 3.62" },
+          walkthrough: [
+            { lines: [3, 5], md: "Same seeded data as the lesson's Example 3." },
+            { lines: [6, 8], md: "Each customer's change: one number per pair." },
+            { lines: [9, 9], md: "Between-customer SD (sample of a population built with SD 15) vs SD of the changes: 12.55 against 3.62. Pairing removes the first." },
+          ],
+        } },
+        {
+          type: "compare",
+          left: { title: "Independent test on paired data", tone: "warning", blocks: [{ type: "prose", md: "Throws the pairing away: between-customer noise swamps the shift; can **miss a real effect**." }] },
+          right: { title: "Paired test on independent groups", tone: "warning", blocks: [{ type: "prose", md: "Just as wrong: needs a true **one-to-one** pairing." }] },
+        },
+      ],
+    },
+    {
+      id: "assumptions",
+      heading: "Assumptions and how to check them",
+      kicker: "7",
+      layout: "wide",
+      covers: ["Assumptions and how to check them"],
+      blocks: [
+        { type: "comparison", title: "Three assumptions", columns: [{ title: "Breaks when" }, { title: "Check / remedy" }], rows: [
+          { label: "Independence", cells: ["repeated measures of the same customer in an independent test", "design: use the paired version; **no statistic repairs it**"] },
+          { label: "Roughly normal, or enough rows", cells: ["strongly skewed data with a small sample (CLT, Day 89, covers moderate samples)", "histogram, mean vs median, `stats.shapiro` (small p = non-normal); log transform or a rank-based test"] },
+          { label: "Similar spread (pooled only)", cells: ["SDs clearly differ", "compare SDs, `stats.levene`; or just use Welch"] },
+        ] },
+      ],
+    },
+    {
+      id: "effect-size",
+      heading: "Effect size and confidence intervals",
+      kicker: "8",
+      layout: "wide",
+      covers: ["Effect size and confidence intervals"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Cohen's d", md: "Difference in means ÷ **pooled SD** (paired: mean difference ÷ SD of the differences). Does not depend on sample size, unlike the p-value." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "timeline",
+            title: "Cohen's d conventions, with the lesson's two effect sizes placed on the scale",
+            desc: "By convention 0.2 is small, 0.5 medium and 0.8 large; the useful threshold depends on the business. Example 4's d of 0.047 with p = 0.0184 sits far below small. Example 3's paired d of 0.823 is large.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "e4", label: "0.047", sub: "Ex. 4: p = 0.0184, trivial", tone: "warning" },
+              { id: "s", label: "0.2", sub: "small" },
+              { id: "m", label: "0.5", sub: "medium" },
+              { id: "l", label: "0.8", sub: "large" },
+              { id: "e3", label: "0.823", sub: "Ex. 3: paired", tone: "result" },
+            ],
+            edges: [
+              { from: "e4", to: "s" },
+              { from: "s", to: "m" },
+              { from: "m", to: "l" },
+              { from: "l", to: "e3" },
+            ],
+          },
+        },
+        { type: "bullets", style: "arrow", items: [
+          "5,000 rows per group: half a unit on SD 15 gives a tiny p-value, yet the difference is trivial.",
+          "Report the **confidence interval** for the difference: direction and size with the uncertainty.",
+          "\"Statistically significant\" is never \"important\": ask the size in business units, and whether the interval excludes sizes that matter.",
+        ] },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters",
+      kicker: "9",
+      covers: ["Why it matters"],
+      blocks: [
+        { type: "prose", md: "\"Is this difference real?\" The t-test gives a disciplined answer **provided** you report with the p-value: the design (independent or paired), the assumptions and the effect size." },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "python", code: "from scipy import stats\n\nstats.ttest_1samp(sample, popmean)                       # one sample vs a number\nstats.ttest_ind(a, b, equal_var=False)                   # Welch, two independent samples\nstats.ttest_ind(a, b)                                    # Student, assumes equal variance\nstats.ttest_rel(after, before)                           # paired\nstats.ttest_1samp(sample, popmean, alternative=\"greater\")  # one-sided\nstats.shapiro(sample)                                    # normality check\nstats.levene(a, b)                                       # equal-variance check\nstats.t.ppf(0.975, df)                                   # critical value for a 95% interval", annotations: [
+          { line: 4, note: "`equal_var=False` = Welch." },
+          { line: 6, note: "Paired: `after` first sets the sign." },
+          { line: 10, note: "Critical t for a 95% interval." },
+        ] },
+        { type: "table", columns: ["Function", "Returns"], rows: [
+          ["`ttest_1samp`, `ttest_ind`, `ttest_rel`", "An object with `.statistic` and `.pvalue`; the order of `a` and `b` sets the sign of t."],
+          ["`alternative=`", "`\"two-sided\"` (default), `\"greater\"` or `\"less\"`."],
+          ["`stats.shapiro(x)`", "Statistic and p-value; a small p-value suggests non-normality."],
+          ["`stats.levene(a, b)`", "Statistic and p-value for equal variances."],
+          ["`stats.t.ppf(q, df)`", "The t value below which a share `q` of the distribution lies."],
+        ] },
+        { type: "code", lang: "python", code: "sp = (((na - 1) * a.var(ddof=1) + (nb - 1) * b.var(ddof=1)) / (na + nb - 2)) ** 0.5\nd = (b.mean() - a.mean()) / sp", caption: "Cohen's d for two groups, from the pooled standard deviation.", annotations: [
+          { line: 1, note: "Pooled SD: variances weighted by `n - 1`." },
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: one-sample test, by hand and with scipy",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: One-sample test, by hand and with scipy"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(7)\nt = rng.normal(33, 8, 25).round(1)\nn, mean, s = len(t), t.mean(), t.std(ddof=1)\nby_hand = (mean - 27) / (s / np.sqrt(n))\nres = stats.ttest_1samp(t, 27)\nprint(round(mean, 2), round(s, 2))\nprint(round(by_hand, 3), round(res.statistic, 3), round(res.pvalue, 4))\nprint(round(stats.ttest_1samp(t, 27, alternative=\"greater\").pvalue, 4))\ntc = stats.t.ppf(0.975, n - 1)\nprint(round(mean - tc * s / np.sqrt(n), 2), round(mean + tc * s / np.sqrt(n), 2))", annotations: [
+          { line: 7, note: "The formula: `(mean - 27) / (s / sqrt(n))`." },
+          { line: 11, note: "One-sided: is it **greater**?" },
+          { line: 12, note: "Critical t with `n - 1` df." },
+        ] },
+        { type: "code", lang: "text", code: "30.05 6.39\n2.388 2.388 0.0252\n0.0126\n27.41 32.69", caption: "Output shown in the lesson." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "timeline",
+            title: "The 95% interval for mean delivery time excludes the 27-minute target",
+            desc: "Target 27 lies below the interval 27.41 to 32.69, whose centre is the sample mean 30.05. Excluding 27 agrees with rejecting the null at the 5% level.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "tg", label: "27", sub: "target (null)", tone: "warning" },
+              { id: "lo", label: "27.41", sub: "lower bound" },
+              { id: "m", label: "30.05", sub: "sample mean", tone: "result" },
+              { id: "hi", label: "32.69", sub: "upper bound" },
+            ],
+            edges: [
+              { from: "tg", to: "lo", label: "outside", style: "dashed" },
+              { from: "lo", to: "m" },
+              { from: "m", to: "hi" },
+            ],
+            caption: "Lesson output. t = 2.388; p two-sided 0.0252, one-sided 0.0126 (half). Whether ~3 minutes late matters is a business question.",
+          },
+        },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: two independent groups, Welch against pooled",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 2: Two independent groups, Welch against pooled"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(7)\na = rng.normal(50, 10, 40).round(1)\nb = rng.normal(56, 20, 35).round(1)\nprint(round(a.mean(), 2), round(b.mean(), 2), round(a.std(ddof=1), 2), round(b.std(ddof=1), 2))\nw = stats.ttest_ind(b, a, equal_var=False)\ns = stats.ttest_ind(b, a)\nprint(round(w.statistic, 3), round(w.pvalue, 4))\nprint(round(s.statistic, 3), round(s.pvalue, 4))\nby_hand = (b.mean() - a.mean()) / np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))\nprint(round(by_hand, 3))\nprint(round(stats.levene(a, b).pvalue, 4))", annotations: [
+          { line: 6, note: "Region B: larger mean, double the spread." },
+          { line: 8, note: "Welch." },
+          { line: 9, note: "Pooled (Student)." },
+          { line: 12, note: "Welch's t by hand: separate variances." },
+        ] },
+        { type: "code", lang: "text", code: "46.05 56.25 8.21 18.63\n2.994 0.0044\n3.134 0.0025\n2.994\n0.0001", caption: "Output shown in the lesson." },
+        { type: "comparison", title: "Same data, two tests", columns: [{ title: "t" }, { title: "p" }], rows: [
+          { label: "Welch", cells: ["2.994", "0.0044"], verdict: "good" },
+          { label: "Pooled", cells: ["3.134", "0.0025 (over-confident: one shared variance)"], verdict: "bad" },
+          { label: "Levene", cells: ["", "0.0001: spreads differ → Welch"] },
+        ], note: "A: mean 46.05, SD 8.21. B: mean 56.25, SD 18.63. Swapping `a` and `b` only flips the sign of t." },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: paired against independent",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 3: Paired against independent"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(7)\nbefore = rng.normal(100, 15, 30).round(1)\nafter = (before + rng.normal(3, 4, 30)).round(1)\npaired = stats.ttest_rel(after, before)\nindependent = stats.ttest_ind(after, before)\nprint(round(paired.statistic, 3), round(paired.pvalue, 4))\nprint(round(independent.statistic, 3), round(independent.pvalue, 4))\ndiff = after - before\nprint(round(diff.mean(), 3), round(diff.std(ddof=1), 3), round(diff.mean() / diff.std(ddof=1), 3))\nprint(round(stats.ttest_1samp(diff, 0).statistic, 3))", annotations: [
+          { line: 6, note: "Each customer shifts by about +3, noise SD 4." },
+          { line: 12, note: "Mean diff, SD of diffs, paired d." },
+          { line: 13, note: "Paired test = one-sample test on the differences." },
+        ] },
+        { type: "code", lang: "text", code: "4.509 0.0001\n0.917 0.3631\n2.98 3.62 0.823\n4.509", caption: "Output shown in the lesson." },
+        { type: "comparison", title: "Same 30 customers, two analyses", columns: [{ title: "t" }, { title: "p" }], rows: [
+          { label: "paired", cells: ["4.509", "**0.0001**: clear effect"], verdict: "good" },
+          { label: "independent", cells: ["0.917", "0.3631: effect missed"], verdict: "bad" },
+          { label: "one-sample on diff", cells: ["4.509", "identical to paired"] },
+        ], note: "Mean change 2.98, SD of changes 3.62 → d = **0.823**, large." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: significant is not the same as important",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 4: Significant is not the same as important"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(7)\ng1 = rng.normal(100, 15, 5000)\ng2 = rng.normal(100.5, 15, 5000)\nr = stats.ttest_ind(g2, g1)\npooled = np.sqrt((g1.var(ddof=1) + g2.var(ddof=1)) / 2)\nprint(round(r.statistic, 3), round(r.pvalue, 4))\nprint(round((g2.mean() - g1.mean()) / pooled, 3))\nprint(round(g2.mean() - g1.mean(), 2))", annotations: [
+          { line: 5, note: "5,000 rows per group." },
+          { line: 6, note: "True difference: 0.5 on SD 15." },
+          { line: 10, note: "Cohen's d." },
+        ] },
+        { type: "code", lang: "text", code: "2.359 0.0184\n0.047\n0.7", caption: "Output shown in the lesson." },
+        {
+          type: "compare",
+          left: { title: "Headline", tone: "warning", blocks: [{ type: "prose", md: "t = 2.359, **p = 0.0184**: \"significant at 5%\"." }] },
+          right: { title: "Size", tone: "result", blocks: [{ type: "prose", md: "d = **0.047** (≪ 0.2); difference 0.70 on a base of 100, under 1%." }] },
+          verdict: "p is small because the sample is large, not because the effect is big.",
+        },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: checking assumptions",
+      kicker: "15",
+      layout: "two-col",
+      covers: ["Example 5: Checking assumptions"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nfrom scipy import stats\n\nrng = np.random.default_rng(7)\nnormal = rng.normal(10, 2, 40)\nskewed = -np.log(rng.random(40)) * 5\nprint(round(stats.shapiro(normal).pvalue, 4), round(stats.shapiro(skewed).pvalue, 4))\nprint(round(float(np.mean(skewed) - np.median(skewed)), 2) > 0)\nlogged = np.log(skewed)\nprint(round(stats.shapiro(logged).pvalue, 4))", annotations: [
+          { line: 6, note: "Exponential-like, strongly right-skewed." },
+          { line: 8, note: "Mean above median: right-skew footprint." },
+          { line: 9, note: "Log transform." },
+        ] },
+        { type: "code", lang: "text", code: "0.9505 0.0008\nTrue\n0.0322", caption: "Output shown in the lesson." },
+        { type: "comparison", title: "Shapiro-Wilk p-values", columns: [{ title: "p" }, { title: "Reading" }], rows: [
+          { label: "normal sample", cells: ["0.9505", "no evidence against normality"], verdict: "good" },
+          { label: "skewed sample", cells: ["0.0008", "clear skew"], verdict: "bad" },
+          { label: "log of skewed", cells: ["0.0322", "better, still below 0.05"], verdict: "neutral" },
+        ], note: "A t-test on logs compares typical values on a multiplicative scale. Normality tests: little power in small samples, flag trivia in large ones; pair with a histogram." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "16",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "t-tests at work", columns: [{ title: "Test" }, { title: "Job" }], rows: [
+          { label: "Checking a service target", cells: ["one-sample + CI", "does average delivery/response time differ from the target, by how much (Ex. 1)"] },
+          { label: "Comparing segments", cells: ["Welch", "order value by region or channel, unequal variability (Ex. 2)"] },
+          { label: "Before-and-after studies", cells: ["paired", "redesign or policy effect on the same customers, more power (Ex. 3)"] },
+          { label: "Reporting honestly", cells: ["effect size + interval", "stop a big sample turning trivia into a headline (Ex. 4)"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "17",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "code", lang: "python", code: "stats.ttest_ind(after, before)" }, { type: "prose", md: "Independent test on the same customers: a real effect missed." }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "code", lang: "python", code: "stats.ttest_rel(after, before)" }, { type: "prose", md: "Paired: tests the differences." }] },
+        },
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "prose", md: "\"p = 0.03, so there is a 3% chance the null is true.\"" }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "prose", md: "\"If the null were true, data this extreme would appear about 3% of the time.\"" }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "Pooled test when the spreads clearly differ: use `equal_var=False`.",
+          "Choosing one-sided after seeing which way the data lean.",
+          "\"Not significant\" read as \"no effect\" in a small sample.",
+          "A tiny effect called important because p < 0.05 in a huge sample.",
+        ] },
+        { type: "glossary", items: [
+          { term: "t", md: "`(observed - hypothesised) / standard error`" },
+          { term: "tests", md: "`stats.ttest_1samp(x, mu)`, `stats.ttest_ind(a, b, equal_var=False)`, `stats.ttest_rel(after, before)`" },
+          { term: "Cohen's d", md: "difference / pooled SD; paired: mean diff / SD of diffs" },
+          { term: "95% interval", md: "`mean ± stats.t.ppf(0.975, df) * se`" },
+          { term: "checks", md: "`stats.shapiro`, `stats.levene` (rough)" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 104 preview",
+      kicker: "18",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Simulate (seeded)", md: "Two groups of 30 with a small true difference; one paired set of 25 with a consistent shift." },
+          { title: "Test", md: "Welch, pooled and paired; Cohen's d for each; a 95% CI for one mean difference." },
+          { title: "Check", md: "Levene and Shapiro." },
+          { title: "Write", md: "One sentence with the business result and effect size; one on the assumption you trust least." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 104 (chi-square and categorical data)", md: "Count how many customers in two regions chose each of two products; write the counts you would expect per cell if region and product were unrelated. Coming: contingency tables, the chi-square test, expected counts." },
+      ],
+    },
+  ],
+  takeaways: [
+    "`t = (observed - hypothesised) / standard error`; the p-value is how surprising the data are if the null were true.",
+    "One-sample for a target, Welch for two independent groups, paired (a one-sample test on differences) for matched measurements.",
+    "Check independence, rough normality or a large sample, and similar variances for the pooled test.",
+    "Report Cohen's d and a confidence interval, not only the p-value.",
+    "A small p-value is not a large effect; a large p-value does not prove no difference.",
+  ],
+});

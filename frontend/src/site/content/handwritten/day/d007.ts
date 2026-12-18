@@ -1,0 +1,403 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/d007.md (Daily day 7). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:d007",
+  sourceHash: "fd4cbec06d2d",
+  title: "Day 7: if, elif, else, conditional expressions and guard clauses",
+  summary: "Conditional statements let a program choose: Python tests if/elif conditions top to bottom and runs only the first true branch, indentation defines each block, conditional expressions pick a value, and guard clauses reject bad input first.",
+  author: "F1",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "H1", notes: ["Read source and note side by side in full. All Understand subsections are taught: choosing, if/else and indentation, elif top-to-bottom with the doors picture, truthiness, nesting vs flat, conditional expressions, guard clauses plus the one-else misconception, and the worked trace. Also checked: syntax rules, the forms table, real-world applications, all 5 common mistakes, revision notes, the revision task and the Day 8 prep. Key takeaways were carried faithfully.", "All 14 source code blocks appear verbatim. Every source 'python run' block was rerun with .venv-daily python -I and reproduces the printed output.", "Added cpython example (separate ifs vs one chain) run: output matches. The Example 5 alternative-input table (labelled 'as stated in the lesson') was rerun with 250, an empty line, abc and 0, and all 4 rows are correct. The guard and elif diagrams match the code.", "Visual: screenshots OK."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Write `if`, `elif` and `else` blocks that run different code depending on a condition.",
+          "Explain how Python picks **exactly one** branch, and order the branches correctly.",
+          "Nest conditions, and flatten them with `and` or an `elif` chain when that reads better.",
+          "Write a conditional expression `a if condition else b`.",
+          "Use **guard clauses** to reject bad input first.",
+        ] },
+      ],
+    },
+    {
+      id: "choose",
+      heading: "Making a program choose",
+      kicker: "2",
+      covers: ["Understand", "Making a program choose"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Conditional statement", md: "Some lines run **only when a condition is true**. The condition is any expression that gives a boolean: Day 6's comparisons and `and`/`or` combinations." },
+        { type: "margin", md: "Until today every line ran top to bottom, every time. Now a cancelled order can be treated differently from a shipped one." },
+      ],
+    },
+    {
+      id: "if-else",
+      heading: "if and else",
+      kicker: "3",
+      covers: ["if and else"],
+      blocks: [
+        { type: "code", lang: "text", code: "if condition:\n    lines that run when the condition is true\nelse:\n    lines that run when it is false", annotations: [
+          { line: 1, note: "The line ends with a **colon**." },
+          { line: 2, note: "Indented (4 spaces) = belongs to the branch: a **block**." },
+          { line: 3, note: "`else` is optional: without it, nothing happens when false." },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "if/else: test once, run one block, continue after the statement",
+            desc: "Python checks the condition once. If true it runs the if block, otherwise the else block. Either way it then continues with the first line back at the left margin, which always runs.",
+            provenance: "conceptual",
+            direction: "down",
+            nodes: [
+              { id: "c", label: "temperature > 30 ?", shape: "diamond", tone: "definition" },
+              { id: "t", label: "if block", sub: "print(\"hot\") · print(\"drink water\")", tone: "result" },
+              { id: "f", label: "else block", sub: "print(\"fine\")" },
+              { id: "after", label: "print(\"done\")", sub: "back at the margin: always runs", shape: "pill" },
+            ],
+            edges: [
+              { from: "c", to: "t", label: "True" },
+              { from: "c", to: "f", label: "False" },
+              { from: "t", to: "after" },
+              { from: "f", to: "after" },
+            ],
+            caption: "Example 1's program.",
+          },
+        },
+        { type: "callout", tone: "warning", title: "Indentation is not decoration", md: "It is the **only** thing that says which lines belong to the `if`." },
+      ],
+    },
+    {
+      id: "elif",
+      heading: "elif: more than two outcomes",
+      kicker: "4",
+      layout: "wide",
+      covers: ["elif: more than two outcomes"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "A row of doors: go through the first one that opens, never come back",
+            desc: "Python tests score >= 90, then score >= 80, then score >= 70, top to bottom. The first true condition runs its block and the rest are skipped. If none is true, the else block runs.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "c90", label: "score >= 90 ?", shape: "diamond" },
+              { id: "c80", label: "score >= 80 ?", shape: "diamond" },
+              { id: "c70", label: "score >= 70 ?", shape: "diamond" },
+              { id: "a", label: "grade = \"A\"", tone: "result" },
+              { id: "b", label: "grade = \"B\"", tone: "result" },
+              { id: "cg", label: "grade = \"C\"", tone: "result" },
+              { id: "fg", label: "else: grade = \"F\"", tone: "warning" },
+            ],
+            edges: [
+              { from: "c90", to: "a", label: "yes" },
+              { from: "c90", to: "c80", label: "no" },
+              { from: "c80", to: "b", label: "yes" },
+              { from: "c80", to: "c70", label: "no" },
+              { from: "c70", to: "cg", label: "yes" },
+              { from: "c70", to: "fg", label: "no" },
+            ],
+          },
+        },
+        {
+          type: "compare",
+          left: { title: "Wrong order", tone: "warning", blocks: [{ type: "code", lang: "python", code: "wrong_order = 95\nif wrong_order >= 70:\n    label = \"C\"\nelif wrong_order >= 90:\n    label = \"A\"" }, { type: "prose", md: "95 stops at the first test → `C`. The stricter test is never reached." }] },
+          right: { title: "Strictest first", tone: "result", blocks: [{ type: "code", lang: "python", code: "if score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"" }, { type: "prose", md: "95 → `A`." }] },
+          verdict: "The order of the branches changes the result: most specific or strictest condition first.",
+        },
+      ],
+    },
+    {
+      id: "truthiness",
+      heading: "Truthiness in conditions",
+      kicker: "5",
+      covers: ["Truthiness in conditions"],
+      blocks: [
+        { type: "comparison", title: "Any value works in an if (Day 6 rules)", columns: [{ title: "Reads as" }], rows: [
+          { label: "`if name:`", cells: ["\"if name is not empty\": compact and common"] },
+          { label: "`if total > 0:`", cells: ["explicit: use it when it makes the intent clearer"] },
+          { label: "`if count:` with `count = 0`", cells: ["falsy → the else runs (Example 2 prints `zero`)"] },
+        ] },
+      ],
+    },
+    {
+      id: "nested",
+      heading: "Nested conditions",
+      kicker: "6",
+      covers: ["Nested conditions"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Nested condition", md: "An `if` inside another `if`'s block: the inner test runs **only when the outer one was true**. Natural when the second question only makes sense after the first; deep nesting is hard to read." },
+        {
+          type: "compare",
+          left: { title: "Nested", tone: "definition", blocks: [{ type: "code", lang: "python", code: "if age >= 18:\n    if has_id:\n        print(\"entry allowed\")\n    else:\n        print(\"show your ID\")\nelse:\n    print(\"too young\")" }] },
+          right: { title: "Flat: and + elif", tone: "result", blocks: [{ type: "code", lang: "python", code: "if age >= 18 and has_id:\n    print(\"entry allowed\")\nelif age >= 18:\n    print(\"show your ID\")\nelse:\n    print(\"too young\")" }] },
+          verdict: "Same actions, same behaviour. The flat version repeats `age >= 18` but loses a level of indentation: choose what reads best (Example 3).",
+        },
+      ],
+    },
+    {
+      id: "conditional-expression",
+      heading: "Conditional expressions",
+      kicker: "7",
+      covers: ["Conditional expressions"],
+      blocks: [
+        { type: "code", lang: "text", code: "value_if_true if condition else value_if_false", annotations: [{ line: 1, note: "An **expression**: chooses a value; fits in an assignment or `print()`." }] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Condition first, then only the chosen value is evaluated",
+            desc: "For status = \"in stock\" if stock > 0 else \"sold out\", Python evaluates stock > 0 first. With stock = 0 it is false, so only \"sold out\" is evaluated and assigned.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "c", label: "stock > 0 ?", sub: "stock = 0", shape: "diamond", tone: "definition" },
+              { id: "t", label: "\"in stock\"", sub: "not evaluated" },
+              { id: "f", label: "\"sold out\"", tone: "result" },
+              { id: "s", label: "status", shape: "pill" },
+            ],
+            edges: [
+              { from: "c", to: "t", label: "True", style: "dotted" },
+              { from: "c", to: "f", label: "False" },
+              { from: "f", to: "s", label: "assigned" },
+            ],
+          },
+        },
+        { type: "comparison", title: "if statement vs conditional expression", columns: [{ title: "Use when" }], rows: [
+          { label: "`a if c else b`", cells: ["two outcomes, both short"], verdict: "good" },
+          { label: "chained `... else ... if ... else ...`", cells: ["more than one level gets dense: switch to `if`/`elif`/`else`"], verdict: "bad" },
+          { label: "`if` statement", cells: ["you need to **do** things, not just pick a value"], verdict: "neutral" },
+        ] },
+      ],
+    },
+    {
+      id: "guards",
+      heading: "Guard clauses",
+      kicker: "8",
+      layout: "wide",
+      covers: ["Guard clauses"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Guard clause", md: "A check at the **top** that deals with a bad or special case straight away, leaving the normal case for the rest. Code stays flat instead of a staircase of nested `if`s. On Day 14 (functions) a guard becomes an early `return`." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Guards in Example 5: reject bad input, then handle the good case",
+            desc: "The text is checked for being empty, then for not being digits only, then for being zero. Each failed check prints an error and ends the chain. Only text that passed all guards reaches int(text) in the else block.",
+            provenance: "conceptual",
+            direction: "down",
+            nodes: [
+              { id: "in", label: "text = input()", shape: "pill" },
+              { id: "g1", label: "text.strip() == \"\" ?", shape: "diamond" },
+              { id: "g2", label: "not digits only ?", shape: "diamond" },
+              { id: "g3", label: "int(text) == 0 ?", shape: "diamond" },
+              { id: "e1", label: "Error: empty amount", tone: "warning" },
+              { id: "e2", label: "Error: not a whole number", tone: "warning" },
+              { id: "e3", label: "Error: amount must be above zero", tone: "warning" },
+              { id: "ok", label: "else: amount, fee", sub: "normal case, safe to convert", tone: "result" },
+            ],
+            edges: [
+              { from: "in", to: "g1" },
+              { from: "g1", to: "e1", label: "yes" },
+              { from: "g1", to: "g2", label: "no" },
+              { from: "g2", to: "e2", label: "yes" },
+              { from: "g2", to: "g3", label: "no" },
+              { from: "g3", to: "e3", label: "yes" },
+              { from: "g3", to: "ok", label: "no" },
+            ],
+          },
+        },
+        { type: "callout", tone: "warning", title: "Misconception: one else for many ifs", md: "An `else` attaches **only** to the `if`/`elif` chain directly above it. Two separate `if` statements are two decisions, and both can run." },
+        {
+          type: "example",
+          example: {
+            title: "Separate ifs vs one chain: the else belongs only to the if above it",
+            lang: "python",
+            code: "x = 75\nif x >= 70:\n    print(\"if 1 ran\")\nif x >= 90:\n    print(\"if 2 ran\")\nelse:\n    print(\"else of if 2 ran\")\nprint(\"---\")\nif x >= 90:\n    print(\"chain: A\")\nelif x >= 70:\n    print(\"chain: C\")\nelse:\n    print(\"chain: F\")",
+            run: "cpython",
+            output: { kind: "text", text: "if 1 ran\nelse of if 2 ran\n---\nchain: C" },
+            walkthrough: [
+              { lines: [2, 3], md: "First decision: true, runs." },
+              { lines: [4, 7], md: "Second, separate decision: false, so **its** `else` runs too, even though `if 1` ran." },
+              { lines: [9, 14], md: "One chain: exactly one branch runs." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "worked-trace",
+      heading: "A worked trace",
+      kicker: "9",
+      covers: ["A worked trace"],
+      blocks: [
+        { type: "prose", md: "**Tracing** = follow the program by hand, one line at a time, writing down each variable. Do it with the actual values whenever a conditional surprises you." },
+        {
+          type: "trace",
+          code: "score = 72\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\nprint(score, grade)",
+          steps: [
+            { line: 1, vars: { score: "72" } },
+            { line: 2, vars: { score: "72" }, note: "72 >= 90? False: block skipped." },
+            { line: 4, vars: { score: "72" }, note: "72 >= 80? False." },
+            { line: 6, vars: { score: "72" }, note: "72 >= 70? True." },
+            { line: 7, vars: { score: "72", grade: "'C'" }, note: "Chain ends; `else` never looked at." },
+            { line: 10, vars: { score: "72", grade: "'C'" }, note: "Prints `72 C`." },
+          ],
+          caption: "With `score = 95` the trace stops at the first test.",
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "if condition:\n    block\n\nif condition:\n    block\nelse:\n    block\n\nif condition_1:\n    block\nelif condition_2:\n    block\nelse:\n    block\n\nresult = value_if_true if condition else value_if_false", annotations: [
+          { line: 1, note: "Missing colon → `SyntaxError: expected ':'`." },
+          { line: 2, note: "Block = lines indented further; four spaces, consistently." },
+          { line: 11, note: "Any number of `elif`; at most one `else`, last." },
+        ] },
+        { type: "table", columns: ["Form", "What it does"], rows: [
+          ["`if`", "Runs its block when the condition is truthy"],
+          ["`elif`", "Is tested only if all earlier branches were false"],
+          ["`else`", "Runs when no earlier branch ran"],
+          ["`a if c else b`", "Evaluates to `a` when `c` is truthy, otherwise `b`"],
+          ["`str.isdigit()`", "`True` when a non-empty string has only digits (Example 5)"],
+        ] },
+      ],
+    },
+    {
+      id: "examples-1-2",
+      heading: "Learn by example: if/else and elif order",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: if and else", "Example 2: elif chains and the order of branches"],
+      blocks: [
+        { type: "code", lang: "python", code: "temperature = 31\nif temperature > 30:\n    print(\"hot\")\n    print(\"drink water\")\nelse:\n    print(\"fine\")\nprint(\"done\")", caption: "Example 1", annotations: [
+          { line: 3, note: "The two indented lines are the block." },
+          { line: 7, note: "Not indented: always runs." },
+        ] },
+        { type: "code", lang: "text", code: "hot\ndrink water\ndone", caption: "Output shown in the lesson. With `temperature = 20`: only `fine` and `done`." },
+        { type: "code", lang: "python", code: "score = 72\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\nprint(score, grade)\n\nwrong_order = 95\nif wrong_order >= 70:\n    label = \"C\"\nelif wrong_order >= 90:\n    label = \"A\"\nelse:\n    label = \"F\"\nprint(wrong_order, label)\n\ncount = 0\nif count:\n    print(\"non-zero\")\nelse:\n    print(\"zero\")", caption: "Example 2", annotations: [
+          { line: 6, note: "First true branch for 72." },
+          { line: 13, note: "Loose test first: 95 stops here." },
+          { line: 22, note: "`0` is falsy." },
+        ] },
+        { type: "code", lang: "text", code: "72 C\n95 C\nzero", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "examples-3-4",
+      heading: "Examples 3 and 4: nested vs flat, conditional expressions",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 3: Nested and flat versions", "Example 4: Conditional expressions"],
+      blocks: [
+        { type: "code", lang: "python", code: "age = 20\nhas_id = True\nif age >= 18:\n    if has_id:\n        print(\"entry allowed\")\n    else:\n        print(\"show your ID\")\nelse:\n    print(\"too young\")\n\nif age >= 18 and has_id:\n    print(\"entry allowed\")\nelif age >= 18:\n    print(\"show your ID\")\nelse:\n    print(\"too young\")", caption: "Example 3", annotations: [
+          { line: 4, note: "Inner test only after the outer was true." },
+          { line: 11, note: "Flattened with `and`." },
+        ] },
+        { type: "code", lang: "text", code: "entry allowed\nentry allowed", caption: "Output shown in the lesson." },
+        { type: "code", lang: "python", code: "stock = 0\nstatus = \"in stock\" if stock > 0 else \"sold out\"\nprint(status)\nn = 7\nprint(\"even\" if n % 2 == 0 else \"odd\")\nprice = 80\ntier = \"low\" if price < 50 else \"mid\" if price < 100 else \"high\"\nprint(tier)\nprint(\"Items:\", stock if stock else \"none\")", caption: "Example 4", annotations: [
+          { line: 5, note: "Inside a `print()`." },
+          { line: 7, note: "Chained: already dense." },
+          { line: 9, note: "Truthiness inside the expression." },
+        ] },
+        { type: "code", lang: "text", code: "sold out\nodd\nmid\nItems: none", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: guard clauses for input",
+      kicker: "13",
+      covers: ["Example 5: Guard clauses for input"],
+      blocks: [
+        { type: "code", lang: "python", code: "text = input()\nrate = 0.2\nif text.strip() == \"\":\n    print(\"Error: empty amount\")\nelif not text.strip().isdigit():\n    print(\"Error: not a whole number\")\nelif int(text) == 0:\n    print(\"Error: amount must be above zero\")\nelse:\n    amount = int(text)\n    fee = amount * rate if amount < 100 else 20\n    print(\"Amount:\", amount)\n    print(\"Fee:\", fee)", annotations: [
+          { line: 3, note: "Guard 1: empty." },
+          { line: 5, note: "Guard 2: not digits." },
+          { line: 7, note: "Guard 3: safe to convert now." },
+          { line: 11, note: "20% below 100, else a flat 20." },
+        ] },
+        { type: "code", lang: "text", code: "42", caption: "stdin" },
+        { type: "code", lang: "text", code: "Amount: 42\nFee: 8.4", caption: "Output shown in the lesson." },
+        { type: "table", columns: ["input", "output (as stated in the lesson)"], rows: [
+          ["`250`", "`Amount: 250` / `Fee: 20`"],
+          ["empty line", "`Error: empty amount`"],
+          ["`abc`", "`Error: not a whole number`"],
+          ["`0`", "`Error: amount must be above zero`"],
+        ] },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "14",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Conditionals at work", columns: [{ title: "Tool" }, { title: "Job" }], rows: [
+          { label: "Labelling and bucketing", cells: ["`if`/`elif`/`else` chain", "number → size tier, grade, risk band"] },
+          { label: "Input validation", cells: ["guard clauses", "reject empty, malformed, out-of-range values (Example 5)"] },
+          { label: "Data cleaning", cells: ["`value if value else \"unknown\"`", "fill gaps in one line"] },
+          { label: "Business logic", cells: ["branches on several fields", "discounts, shipping fees, approval limits"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "15",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "prose", md: "`if x > 3` → `SyntaxError: expected ':'` · `if status = \"open\":` → `SyntaxError`" }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "prose", md: "`if x > 3:` · `if status == \"open\":`" }] },
+        },
+        { type: "bullets", style: "cross", items: [
+          "Missing indent → `IndentationError: expected an indented block`; too little indent → the line silently runs every time.",
+          "Checking `>= 70` before `>= 90`: put the strictest test first.",
+          "Two `if`s in a row can both run: use `elif` when cases exclude each other.",
+        ] },
+        { type: "glossary", items: [
+          { term: "Shape", md: "`if cond:` + indented block; `elif` for more cases; `else` last" },
+          { term: "Rule", md: "top to bottom, first true branch only" },
+          { term: "Expression", md: "`a if cond else b`" },
+          { term: "Style", md: "guards first, normal case last; flatten before nesting deeply" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 8 preview",
+      kicker: "16",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Read minutes", md: "Whole number from `input()`; not digits only → `Error: not a whole number`." },
+          { title: "Bucket", md: "`short` under 30 · `medium` 30 to 90 inclusive · `long` over 90." },
+          { title: "Check", md: "`20`, `30`, `90`, `91`, `abc` → `short`, `medium`, `medium`, `long`, the error." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 8 (lists)", md: "Imagine ten order totals without a list: ten variables, and today's `if` check repeated for each. Write down how that would look." },
+      ],
+    },
+  ],
+  takeaways: [
+    "`if` / `elif` / `else` choose one block: the first true condition wins.",
+    "Indentation defines the block; a colon ends each condition line.",
+    "Order `elif` branches from strictest to loosest.",
+    "`a if condition else b` picks a value: two short outcomes only.",
+    "Guard clauses handle bad input first and keep the main case flat.",
+    "An `else` belongs only to the chain directly above it.",
+  ],
+});

@@ -122,6 +122,10 @@ const KnowledgeLibraryHubPage = lazyRoute(() => import("./pages/KnowledgeLibrary
 const KnowledgeLibrarySubjectPage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibrarySubjectPage);
 const KnowledgeLibraryNotePage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibraryNotePage);
 const klib = () => import("./lib/klib/registry");
+// Dual-format library (Agent B): one lazy chunk; the dual registry (and note modules) load only through import() in load()/paths().
+const HandwrittenPage = lazyRoute(() => import("./pages/HandwrittenPages"), (m) => m.HandwrittenPage);
+const HandwrittenBothPage = lazyRoute(() => import("./pages/HandwrittenPages"), (m) => m.HandwrittenBothPage);
+const dualPage = () => import("./lib/dual/registry");
 
 export interface SiteRoute {
   path: string;
@@ -529,6 +533,24 @@ export const routes: SiteRoute[] = [
       return page ? { ...(await base()), klibNote: page.note, klibRefs: page.refs } : null;
     },
     paths: async () => (await (await klib()).libraryPaths()).filter((p) => p.split("/").length === 4),
+  },
+  {
+    path: "/handwritten/:type/:ref",
+    element: <HandwrittenPage />,
+    load: async ({ type, ref }) => {
+      const page = await (await dualPage()).handwrittenPageData(type ?? "", ref ?? "", false);
+      return page ? { ...(await base()), ...page } : null;
+    },
+    paths: async () => (await (await dualPage()).dualPaths()).filter((p) => !p.endsWith("/both")),
+  },
+  {
+    path: "/handwritten/:type/:ref/both",
+    element: <HandwrittenBothPage />,
+    load: async ({ type, ref }) => {
+      const page = await (await dualPage()).handwrittenPageData(type ?? "", ref ?? "", true);
+      return page ? { ...(await base()), ...page } : null;
+    },
+    paths: async () => (await (await dualPage()).dualPaths()).filter((p) => p.endsWith("/both")),
   },
   { path: "/study-notes", element: <StudyNotesPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/study-notes") },
   { path: "/history", element: <HistoryPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex() }), paths: one("/history") },

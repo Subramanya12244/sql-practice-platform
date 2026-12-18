@@ -46,7 +46,8 @@ export const SUBJECT_LABEL: Record<NoteSubject, string> = { sql: "SQL", python: 
 const SUBJECTS = Object.keys(SUBJECT_LABEL) as NoteSubject[];
 const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 // D guest edit (klib): NoteKind gained "concept" (Knowledge Library notes, not listed in /visual-notes).
-const KIND_LABEL: Record<NoteKind, string> = { dataset: "Dataset notes", subject: "Subject notes", sql: "Problem notes", python: "Problem notes", concept: "Concept notes" };
+// B guest edit (dual-format): NoteKind gained "handwritten" (/handwritten/<type>/<ref>, not listed in /visual-notes either).
+const KIND_LABEL: Record<NoteKind, string> = { dataset: "Dataset notes", subject: "Subject notes", sql: "Problem notes", python: "Problem notes", concept: "Concept notes", handwritten: "Handwritten notes" };
 const STATUS_LABEL = { partial: "Partial", "needs-review": "Needs review" } as const;
 const PAPER_LABEL: Record<PaperStyle, string> = { plain: "Plain", ruled: "Ruled", dotted: "Dotted", grid: "Grid" };
 
