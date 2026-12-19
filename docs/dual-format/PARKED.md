@@ -190,3 +190,10 @@ The lead fixed shortcut:postgresql (3 HC [minor] items), and its gate passed. Th
 16. (HL2, 2026-12-18) PDF comparison tables print literal backticks in row labels and column titles: 32 in the cheatsheet, 7 in ddl-constraints, 8 in indexes-explain, 3 in modifying-data and 3 in transactions. Item 10 covers the same problem in SVG.
 17. (HL2) Optional: the date-time.ts:96 caption uses the classic Northwind dates (10248 = 1996-07-04), but the site's data has 1996-01-01.
 18. **Fixed by the lead (2026-12-18):** the PDF silently dropped content. In `lib/vnotes/pdf/doc.ts` `code()`, the last chunk's caption and its up-to-6 annotation notes sat inside an unbreakable stack, and `attach()` also added the section heading to that stack. When the whole stack was taller than a page, pdfmake dropped it without any error (a115 and a116 lost Example 2). The fix: when the estimated tail is too tall, the caption and notes now go below the block. The HRA PDF test now passes 8/8, a115 included.
+
+## Released, 2026-12-18 (owner: "deploy once done", then "approve")
+- Live on `main` at `35c4724` (deploy run 50284673003, succeeded). The library ships with 204 published notes and 0 in review; the other 301 sources stay parked and show "Coming soon".
+- The first deploy, run 50274847661 for `a4593d7`, failed: the note examples had been checked on Python 3.14, but CI ran 3.13. `deploy.yml` now uses 3.14. Keep `.venv-daily` and CI on the same Python version.
+- The python-virtual-environments example now leaves out `lib64`, which only Linux venvs list. HP1 re-reviewed it.
+- The tracked `docs/dual-format/qa/*-pdf.json` files have local QA reruns that are not committed. They are evidence files and were left as they were.
+- To resume conversion of the parked sources, see section 14 of `docs/DUAL_FORMAT_SELECTIVE_EXECUTION_REPORT.md`; it needs the owner's go-ahead.

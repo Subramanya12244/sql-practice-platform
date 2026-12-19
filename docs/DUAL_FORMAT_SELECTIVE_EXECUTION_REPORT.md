@@ -127,3 +127,22 @@ See `docs/DUAL_FORMAT_TOKEN_EFFICIENCY_REPORT.md`, which reports measured API us
 ## 14. Next batch and release
 - **Next, needs the owner's go-ahead:** convert the 301 parked sources. Suggested order: SQL patterns (22), then the theory notes, then the remaining daily lessons. Use the round-R pattern: one shared preview build, single-owner review sets, the lead applies minor fixes, and the original reviewer re-checks.
 - **Release:** the owner said "deploy once done". The release section below records the commit, the push and the live check.
+
+### Release (2026-12-18)
+- **Commits on `main`:** `f79676f` is the Knowledge Library report, rebased from the old e514079. `a4593d7` adds the dual-format library with 204 published notes. `35c4724` is the CI fix. `75a5670` became the base by a clean rebase.
+- **Secrets check:** the pre-commit hook blocked the first commit attempt. Three teaching connection strings were flagged as false positives: e091's `user:password` caption, Airflow's `etl_user:s3cret`, and Airflow's f-string template `etl_user:{raw}`. The owner approved exact-value exceptions scoped to those files in the workspace hook `.claude/hooks/pre-commit-secrets.py`, which is not in this repo. The detection patterns did not change. The hook's 21 regression tests pass. The printed Markdown lessons did not change.
+- **First deploy, run 50274847661, failed** in the frontend tests: 6 handwritten-note examples failed. Their printed output had been checked on CPython 3.14 locally, but CI ran Python 3.13.
+  - Four of the six (d009, d025, d023, e092) print a different unhashable-type or date-range error message on 3.13.
+  - d022: Python 3.13 itself imports `random` at startup, so the example's shadowing `random.py` crashed it.
+  - python-virtual-environments: Linux venvs also list a `lib64` folder.
+  - Nothing was deployed; the live site kept the previous release.
+- **Fix, `35c4724`:** the lesson-test interpreter in `deploy.yml` is now Python 3.14. The venv example (line 9) leaves out `lib64`. Reviewer HP1 re-checked that note's content and visual and passed both.
+- **Second deploy, run 50284673003, succeeded.** Every step passed, including the Cloudflare deploy.
+- **Local gate before the push:** tsc, lint, Python blocks (96), the content registry, build:site (2031 pages), check:prerender and check:bundle all passed. The bundle came in at JS 264,433 B and CSS 43,441 B gzip.
+  - Full vitest with TZ=UTC: 15,506 passed and 3 failed: siteHomeMotion, siteNavFocus and the a176 Python equivalence test. The failures were timeouts under load, and all three passed on a rerun alone (160/160).
+  - Gap: the local gate used Python 3.14 while CI used 3.13, so it did not catch the first CI failure.
+- **Live check (dataforge.dataforge-learn.workers.dev):**
+  - HTTP 200 for `/`, `/login` (sign-in form present), `/knowledge-library` and these notes: python-virtual-environments, day e091, airflow-connections, lesson joins, `cheatsheet/main`, `shortcut/postgresql` and day a116.
+  - `/patterns/remove-duplicates` shows "Coming soon".
+  - Production pages carry an empty `author` and no reviewer notes.
+- **Not verified:** real Supabase sync, and browsers other than Chromium. Live pages were checked over HTTP, not in a browser.
