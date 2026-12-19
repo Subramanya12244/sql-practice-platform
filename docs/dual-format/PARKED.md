@@ -197,3 +197,63 @@ The lead fixed shortcut:postgresql (3 HC [minor] items), and its gate passed. Th
 - The python-virtual-environments example now leaves out `lib64`, which only Linux venvs list. HP1 re-reviewed it.
 - The tracked `docs/dual-format/qa/*-pdf.json` files have local QA reruns that are not committed. They are evidence files and were left as they were.
 - To resume conversion of the parked sources, see section 14 of `docs/DUAL_FORMAT_SELECTIVE_EXECUTION_REPORT.md`; it needs the owner's go-ahead.
+
+## Theory-notes round TN started, 2026-12-19 (owner: "Resume Theory Notes Conversion (127 Sources)")
+- Brief: `docs/dual-format/THEORY_NOTES_ROUND.md`. The scope is the 127 pending theory notes: 65 SQL and 62 DE, in 10 batches. Daily lessons and SQL patterns stay parked.
+- No screenshots. Visual QA is text-only, using `dualQaStaticTn.test.ts`, `dualQaPdfTn.test.ts` and the DOM-only `e2e/dual-qa-tn.spec.ts`; outputs go to `qa/tn/`.
+- The first wave is TS1, TS2, TS3, TD2 and TD3. The other converters start as slots free up.
+
+| Label | id | Batch | Started |
+|---|---|---|---|
+| TS1 | acf43627ba74ff998 | sql-note-01 | 2026-12-19 |
+| TS2 | ab5e6cc9b3b132cb7 | sql-note-02 | 2026-12-19 |
+| TS3 | a514ee872b7d4b497 | sql-note-03 | 2026-12-19 |
+| TD2 | a511e143b94749954 | de-note-02 | 2026-12-19 |
+| TD3 | abf65ac28f769f068 | de-note-03 | 2026-12-19 |
+| TS4 | a9fa2d296715c5f03 | sql-note-04 | 2026-12-19 |
+| HTD2 | aebcf23b9fc0a1754 | review de-note-02 | 2026-12-19 |
+- 2026-12-19 ~14:00 IST: all 6 running agents (TS1–TS4, TD3, HTD2) stopped on the 5-hour usage limit. Their work was saved. All 6 were resumed at 14:53 after the reset.
+| TS5 | a48ae3d366a0e1a65 | sql-note-05 | 2026-12-19 |
+| TD4 | af3e53b49fce8c765 | de-note-04 | 2026-12-19 |
+| TD5 | a94cf74402a002b4f | de-note-05 | 2026-12-19 |
+| HX1 | afe1432b74476a3c3 | re-check of 4 de-note-02 fixes | 2026-12-19 |
+| HTS2 | a16146b023afd841a | review sql-note-02 | 2026-12-19 |
+| TD6 | a54c2ae795e0aec53 | de-note-06 | 2026-12-19 |
+- de-note-02 is done: 9/9 published (5 by HTD2, 4 after the lead fixes and the HX1 re-check).
+| HTS3 | a94031bd6bcbbe4b2 | review sql-note-03 | 2026-12-19 |
+- Open item (from TS1 and TD3), lead decision: the pglite example runner (`src/test/exampleRunners.ts` `runSql`) shares one database across all notes. Temp tables and functions leak into later examples. Converters guard their own setups (`DROP … IF EXISTS`, `DISCARD TEMP`). The runner itself is unchanged: adding `DISCARD TEMP` there could change the outputs of the 204 published notes, so it needs a separate full-suite check before anyone changes it.
+- HTS2 (sql-note-02): 12 published. recursive-cte has [major] changes requested, so it stays in review and is not published, per the owner's rule. The converter claimed Nancy (1) has reports_to NULL, but `public/data/northwind.sql:720` sets it to 2.
+- Out-of-scope follow-up for the owner: `SOURCE_ISSUES.md:9` (guide:exists-vs-in) records the same wrong "Nancy NULL" claim. Published notes that may repeat it are guide/exists-vs-in and guide/self-join (both are guides, which round TN must not edit). They need a separate check.
+- 2026-12-19 ~15:20 IST: the usage limit hit again, then the Claude session restarted. Old agent transcripts are gone, so the agents were restarted fresh under the same labels; they resume from the files on disk:
+
+| Label | id | Work |
+|---|---|---|
+| TS4 | a6af5a4a1a9a51d94 | sql-note-04: all 13 files exist; end steps plus the Nancy fix |
+| TS5 | a2a640dcac6b72552 | sql-note-05: 7 done, 6 left |
+| TD4 | a863070df1aac9553 | de-note-04: 9 done, 5 left |
+| TD5 | a57c0ad5d4b6820ab | de-note-05: 10 done, 4 left |
+| TD6 | aef4cd364f5956367 | de-note-06: 1 done, 10 left |
+| HTS3 | a57756b06ee95d032 | review sql-note-03 (fresh start) |
+| HTD3 | a5a646c258deb0b4f | review de-note-03 (dbt-models has 2 px mobile overflow) |
+| HTS1 | ae3109c4262c33e27 | review sql-note-01 | 2026-12-19 |
+| HX2 | af364b412b42be0c1 | re-check of 8 fixed notes (2 de-note-03, 6 sql-note-03) | 2026-12-19 |
+- HTD3 (de-note-03): 12 published, 2 minor, lead-fixed. The dbt-models 2 px overflow came from a long compare side title; it was moved to the code caption, and the mobile re-scan is clean.
+- HTS3 (sql-note-03): 7 published, 6 minor, lead-fixed. TS4 (sql-note-04): done; Nancy facts corrected in self-join, right-join and in-not-in.
+- TD5 (de-note-05): done, all 14 notes in review. The 10 notes resumed from the earlier session were kept unchanged and not re-read, so the reviewer must read them fully.
+- HX2: all 8 fixes passed and are published. TD4 (de-note-04): done, 14 notes in review. Its gate with `-t "note:(etl|dbt)"` passed 274, so there is no clash in the shared database.
+| HTS4 | ad55b44868a05de99 | review sql-note-04 | 2026-12-19 |
+- 2026-12-19: the owner said "once done deploy these". This authorises the release once round TN finishes: commit the published theory notes, push main (deploy.yml runs), verify live. Unpublished notes stay "Coming soon".
+- TS5 (sql-note-05) and TD6 (de-note-06): done. All 10 converters are finished.
+| HX3 | af947561f6acb60af | re-check of 4 sql-note-01 fixes | 2026-12-19 |
+- HTS1 (sql-note-01): 9 published, 4 minor, lead-fixed (gate 100, static/PDF 10, tsc ok).
+- 2026-12-19 evening (after limit reset): HX3 passed the 4 sql-note-01 fixes (13/13). HTS4 (sql-note-04): 9 published, 4 minor lead-fixed (left-join, right-join, except, self-join diagram), HX4 passed them (13/13). Fix re-scan sql-note-04-fix clean, 0 PNG.
+| HTS5 | a0d1fd972f7258ecc | review sql-note-05 | 2026-12-19 |
+| HTD4 | a8817eb32db3ae27d | review de-note-04 | 2026-12-19 |
+| HTD5 | ac2bd4e5f71f3bb55 | review de-note-05 | 2026-12-19 |
+| HTD6 | a7430b9eaaab371c6 | review de-note-06 | 2026-12-19 |
+| HX4 | a945ecbb3e40ab486 | re-check of 4 sql-note-04 fixes | 2026-12-19 |
+- HTD5 (de-note-05): 11 published, 3 minor lead-fixed (spark-caching, spark-driver-executors, spark-performance); fix scan clean; HX5 re-checking.
+- HTD6 (de-note-06): 7 published, 4 minor lead-fixed (dimension-tables, slowly-changing-dimensions, star-schema, snowflake-schema walkthrough lines); fix scan queued.
+- HTD4 (de-note-04): 11 published, 3 minor lead-fixed with leadfix3.py (quoted keys): etl-full-load, etl-idempotency, spark-architecture; fix scan queued. Source issues to add to SOURCE_ISSUES.md: etl-full-load.md:92, etl-idempotency.md:84, spark-architecture.md:25.
+| HX5 | a62d52ccad6c10199 | re-check of 3 de-note-05 fixes | 2026-12-19 |
+- 2026-12-19 end of round TN: 126/127 published (SQL 64/65, DE 62/62); recursive-cte stays review [major]. 33 minor fixes re-checked by HX1-HX8. Full gate run; TN QA tests now skip without TN_IDS. Committing and deploying per owner "once done deploy these".

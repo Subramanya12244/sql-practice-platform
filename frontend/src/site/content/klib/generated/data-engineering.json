@@ -1102,7 +1102,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-actions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-actions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-dataframes",
@@ -1137,7 +1146,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-dataframes"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-dataframes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-distributed-computing",
@@ -1171,7 +1189,16 @@
     "de-apache-spark",
     "de-distributed-computing"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-distributed-computing"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-distributed-computing",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-architecture",
@@ -1206,7 +1233,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-architecture"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-architecture",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-sql",
@@ -1241,7 +1277,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-sql"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-sql",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-transformations",
@@ -1276,7 +1321,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-transformations"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-transformations",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-aggregations",
@@ -1313,7 +1367,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-aggregations"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-aggregations",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-caching",
@@ -1348,7 +1411,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-caching"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-caching",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-driver-executors",
@@ -1383,7 +1455,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-driver-executors"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-driver-executors",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-lazy-evaluation",
@@ -1419,7 +1500,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-lazy-evaluation"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-lazy-evaluation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-partitioning",
@@ -1456,7 +1546,16 @@
     "de-apache-spark",
     "de-partitioning"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-partitioning"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-partitioning",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-rdd",
@@ -1491,7 +1590,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-rdd"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-rdd",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-joins",
@@ -1529,7 +1637,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-joins"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-joins",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-performance",
@@ -1567,7 +1684,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-performance"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-performance",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:spark-shuffling",
@@ -1603,7 +1729,16 @@
    "topics": [
     "de-apache-spark"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/spark-shuffling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/spark-shuffling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-aws-overview",
@@ -1682,7 +1817,16 @@
    },
    "progressKey": "note:cloud-gcp-overview",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-gcp-overview"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-gcp-overview",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-azure-overview",
@@ -1760,7 +1904,16 @@
    },
    "progressKey": "note:cloud-object-storage",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-object-storage"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-object-storage",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-data-warehouses",
@@ -1798,7 +1951,16 @@
    "topics": [
     "de-data-warehouses"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-data-warehouses"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-data-warehouses",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-security",
@@ -1832,7 +1994,16 @@
    },
    "progressKey": "note:cloud-security",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-security"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-security",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-compute",
@@ -2004,7 +2175,16 @@
    "topics": [
     "de-orchestration"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-orchestration"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-orchestration",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-iam",
@@ -2038,7 +2218,16 @@
    },
    "progressKey": "note:cloud-iam",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-iam"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-iam",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-monitoring",
@@ -2072,7 +2261,16 @@
    },
    "progressKey": "note:cloud-monitoring",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-monitoring"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-monitoring",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cloud-networking",
@@ -2105,7 +2303,16 @@
    },
    "progressKey": "note:cloud-networking",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cloud-networking"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cloud-networking",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e157",
@@ -4144,7 +4351,16 @@
    "topics": [
     "de-data-warehouses"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-architecture"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-architecture",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-natural-keys",
@@ -4177,7 +4393,16 @@
    },
    "progressKey": "note:dwh-natural-keys",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-natural-keys"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-natural-keys",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-oltp-vs-olap",
@@ -4210,7 +4435,16 @@
    },
    "progressKey": "note:dwh-oltp-vs-olap",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-oltp-vs-olap"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-oltp-vs-olap",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-data-marts",
@@ -4244,7 +4478,16 @@
    },
    "progressKey": "note:dwh-data-marts",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-data-marts"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-data-marts",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-data-modelling",
@@ -4281,7 +4524,16 @@
    "topics": [
     "de-dimensional-modelling"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-data-modelling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-data-modelling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-dimension-tables",
@@ -4317,7 +4569,16 @@
    "topics": [
     "de-fact-and-dimension-tables"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-dimension-tables"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-dimension-tables",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-fact-tables",
@@ -4354,7 +4615,16 @@
    "topics": [
     "de-fact-and-dimension-tables"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-fact-tables"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-fact-tables",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-snowflake-schema",
@@ -4389,7 +4659,16 @@
    "topics": [
     "de-star-and-snowflake-schemas"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-snowflake-schema"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-snowflake-schema",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-star-schema",
@@ -4426,7 +4705,16 @@
    "topics": [
     "de-star-and-snowflake-schemas"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-star-schema"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-star-schema",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-surrogate-keys",
@@ -4460,7 +4748,16 @@
    },
    "progressKey": "note:dwh-surrogate-keys",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-surrogate-keys"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-surrogate-keys",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-historical-data",
@@ -4494,7 +4791,16 @@
    },
    "progressKey": "note:dwh-historical-data",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-historical-data"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-historical-data",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-partitioning",
@@ -4530,7 +4836,16 @@
    "topics": [
     "de-partitioning"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-partitioning"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-partitioning",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-slowly-changing-dimensions",
@@ -4566,7 +4881,16 @@
    "topics": [
     "de-slowly-changing-dimensions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dwh-slowly-changing-dimensions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dwh-slowly-changing-dimensions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-fundamentals",
@@ -4604,7 +4928,16 @@
    },
    "progressKey": "note:dbt-fundamentals",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-fundamentals"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-fundamentals",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-documentation",
@@ -4638,7 +4971,16 @@
    },
    "progressKey": "note:dbt-documentation",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-documentation"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-documentation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-models",
@@ -4674,7 +5016,16 @@
    },
    "progressKey": "note:dbt-models",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-models"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-models",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-seeds",
@@ -4708,7 +5059,16 @@
    },
    "progressKey": "note:dbt-seeds",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-seeds"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-seeds",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-sources",
@@ -4743,7 +5103,16 @@
    },
    "progressKey": "note:dbt-sources",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-sources"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-sources",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-jinja",
@@ -4777,7 +5146,16 @@
    },
    "progressKey": "note:dbt-jinja",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-jinja"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-jinja",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-macros",
@@ -4810,7 +5188,16 @@
    },
    "progressKey": "note:dbt-macros",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-macros"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-macros",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-snapshots",
@@ -4848,7 +5235,16 @@
    "topics": [
     "de-slowly-changing-dimensions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-snapshots"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-snapshots",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-tests",
@@ -4884,7 +5280,16 @@
    },
    "progressKey": "note:dbt-tests",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-tests"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-tests",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-deployment",
@@ -4920,7 +5325,16 @@
    },
    "progressKey": "note:dbt-deployment",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-deployment"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-deployment",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dbt-incremental-models",
@@ -4958,7 +5372,16 @@
    "topics": [
     "de-incremental-loading"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dbt-incremental-models"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dbt-incremental-models",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-extraction",
@@ -4995,7 +5418,16 @@
    "topics": [
     "de-data-ingestion"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-extraction"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-extraction",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:elt-architecture",
@@ -5032,7 +5464,16 @@
    "topics": [
     "de-etl-versus-elt"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/elt-architecture"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/elt-architecture",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-architecture",
@@ -5070,7 +5511,16 @@
     "de-etl-versus-elt",
     "de-data-pipelines"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-architecture"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-architecture",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-full-load",
@@ -5106,7 +5556,16 @@
    "topics": [
     "de-data-ingestion"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-full-load"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-full-load",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-batch-processing",
@@ -5143,7 +5602,16 @@
    "topics": [
     "de-batch-processing"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-batch-processing"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-batch-processing",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-loading",
@@ -5181,7 +5649,16 @@
    "topics": [
     "de-data-ingestion"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-loading"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-loading",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-transformation",
@@ -5221,7 +5698,16 @@
    "topics": [
     "de-data-transformation"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-transformation"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-transformation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-data-validation",
@@ -5260,7 +5746,16 @@
    "topics": [
     "de-data-validation"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-data-validation"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-data-validation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-error-handling",
@@ -5298,7 +5793,16 @@
    "topics": [
     "api-error-handling"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-error-handling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-error-handling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-incremental-load",
@@ -5337,7 +5841,16 @@
    "topics": [
     "de-incremental-loading"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-incremental-load"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-incremental-load",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-pipeline-monitoring",
@@ -5373,7 +5886,16 @@
    },
    "progressKey": "note:etl-pipeline-monitoring",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-pipeline-monitoring"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-pipeline-monitoring",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-retries",
@@ -5409,7 +5931,16 @@
    "topics": [
     "api-retries-and-timeouts"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-retries"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-retries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-change-data-capture",
@@ -5446,7 +5977,16 @@
    "topics": [
     "de-cdc"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-change-data-capture"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-change-data-capture",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-idempotency",
@@ -5483,7 +6023,16 @@
    },
    "progressKey": "note:etl-idempotency",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-idempotency"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-idempotency",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:etl-streaming-fundamentals",
@@ -5519,7 +6068,16 @@
    "topics": [
     "de-stream-processing"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/etl-streaming-fundamentals"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/etl-streaming-fundamentals",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "tool:etl",

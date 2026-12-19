@@ -1,0 +1,120 @@
+{
+  "checked": "2026-12-19T15:58:24.337Z",
+  "bad": [],
+  "report": {
+    "light /handwritten/note/dense-rank": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/first-value": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/note/row-number": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/dense-rank": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/first-value": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/note/row-number": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 10,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

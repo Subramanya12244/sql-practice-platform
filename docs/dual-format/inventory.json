@@ -76,10 +76,10 @@
  "totals": {
   "sources": 505,
   "byStatus": {
-   "pending": 301,
+   "pending": 174,
    "draft": 0,
-   "review": 0,
-   "published": 204,
+   "review": 1,
+   "published": 330,
    "stale": 0
   },
   "byType": {
@@ -124,10 +124,10 @@
     "total": 17
    },
    "note": {
-    "pending": 127,
+    "pending": 0,
     "draft": 0,
-    "review": 0,
-    "published": 40,
+    "review": 1,
+    "published": 166,
     "stale": 0,
     "total": 167
    },
@@ -166,10 +166,10 @@
     "total": 15
    },
    "data-engineering": {
-    "pending": 111,
+    "pending": 49,
     "draft": 0,
     "review": 0,
-    "published": 37,
+    "published": 99,
     "stale": 0,
     "total": 148
    },
@@ -198,10 +198,10 @@
     "total": 49
    },
    "sql": {
-    "pending": 116,
+    "pending": 51,
     "draft": 0,
-    "review": 0,
-    "published": 80,
+    "review": 1,
+    "published": 144,
     "stale": 0,
     "total": 196
    }
@@ -232,10 +232,10 @@
     "total": 72
    },
    "de-note": {
-    "pending": 62,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 19,
+    "published": 81,
     "stale": 0,
     "total": 81
    },
@@ -280,10 +280,10 @@
     "total": 40
    },
    "sql-note": {
-    "pending": 65,
+    "pending": 0,
     "draft": 0,
-    "review": 0,
-    "published": 0,
+    "review": 1,
+    "published": 64,
     "stale": 0,
     "total": 65
    }
@@ -538,42 +538,42 @@
     "total": 14
    },
    "de-note-02": {
-    "pending": 9,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 5,
+    "published": 14,
     "stale": 0,
     "total": 14
    },
    "de-note-03": {
-    "pending": 14,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 14,
     "stale": 0,
     "total": 14
    },
    "de-note-04": {
-    "pending": 14,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 14,
     "stale": 0,
     "total": 14
    },
    "de-note-05": {
-    "pending": 14,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 14,
     "stale": 0,
     "total": 14
    },
    "de-note-06": {
-    "pending": 11,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 11,
     "stale": 0,
     "total": 11
    },
@@ -674,42 +674,42 @@
     "total": 12
    },
    "sql-note-01": {
-    "pending": 13,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 13,
     "stale": 0,
     "total": 13
    },
    "sql-note-02": {
-    "pending": 13,
+    "pending": 0,
     "draft": 0,
-    "review": 0,
-    "published": 0,
+    "review": 1,
+    "published": 12,
     "stale": 0,
     "total": 13
    },
    "sql-note-03": {
-    "pending": 13,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 13,
     "stale": 0,
     "total": 13
    },
    "sql-note-04": {
-    "pending": 13,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 13,
     "stale": 0,
     "total": 13
    },
    "sql-note-05": {
-    "pending": 13,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 13,
     "stale": 0,
     "total": 13
    }
@@ -729,7 +729,9 @@
  "queues": {
   "stale": [],
   "awaitingQa": [],
-  "changesRequested": []
+  "changesRequested": [
+   "note:recursive-cte"
+  ]
  },
  "problems": [],
  "records": [
@@ -754,8 +756,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/constraints.ts",
+    "status": "published",
+    "sourceHash": "ef04f99d91af",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -784,8 +799,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/database-design.ts",
+    "status": "published",
+    "sourceHash": "e550baeba5e2",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -814,8 +842,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/date-time-functions.ts",
+    "status": "published",
+    "sourceHash": "56cc7fea0888",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -844,8 +885,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/indexes.ts",
+    "status": "published",
+    "sourceHash": "1f50a1ad3a14",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -874,8 +928,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/jsonb.ts",
+    "status": "published",
+    "sourceHash": "2e276c36bd75",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -904,8 +971,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/normalization.ts",
+    "status": "published",
+    "sourceHash": "a40de99582b4",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -934,8 +1014,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/primary-foreign-keys.ts",
+    "status": "published",
+    "sourceHash": "1db0f4ddb720",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -964,8 +1057,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/query-optimization.ts",
+    "status": "published",
+    "sourceHash": "7ab4985b9e74",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -994,8 +1100,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/string-functions.ts",
+    "status": "published",
+    "sourceHash": "3c9078f809cf",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1024,8 +1143,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/temporary-tables.ts",
+    "status": "published",
+    "sourceHash": "d432a46baee2",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1054,8 +1186,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/transactions.ts",
+    "status": "published",
+    "sourceHash": "d96383763dfa",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1084,8 +1229,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/views.ts",
+    "status": "published",
+    "sourceHash": "7dda9c2ab140",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1114,8 +1272,21 @@
    "batch": "sql-note-01",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/avg.ts",
+    "status": "published",
+    "sourceHash": "d2b1a8b0006e",
+    "author": "TS1",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS1",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1144,8 +1315,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/conditional-aggregation.ts",
+    "status": "published",
+    "sourceHash": "0dd83f977c30",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1174,8 +1358,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/count-case-when.ts",
+    "status": "published",
+    "sourceHash": "0c2071d140ad",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1204,8 +1401,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/count.ts",
+    "status": "published",
+    "sourceHash": "707299cbc13b",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1234,8 +1444,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/filter-clause.ts",
+    "status": "published",
+    "sourceHash": "a854feca5d25",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1264,8 +1487,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/group-by.ts",
+    "status": "published",
+    "sourceHash": "0dcac9db03f0",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1294,8 +1530,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/having.ts",
+    "status": "published",
+    "sourceHash": "9eb4c6c80625",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1324,8 +1573,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/min-max.ts",
+    "status": "published",
+    "sourceHash": "446e9259f78c",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -1354,8 +1616,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/sum.ts",
+    "status": "published",
+    "sourceHash": "0a772295b69b",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2201,8 +2476,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-data-warehouses.ts",
+    "status": "published",
+    "sourceHash": "2a5d2b17d10f",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD2",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2231,8 +2519,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-gcp-overview.ts",
+    "status": "published",
+    "sourceHash": "93302d6e9f65",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD2",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2261,8 +2562,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-iam.ts",
+    "status": "published",
+    "sourceHash": "edc9a3a18b8d",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD2",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2291,8 +2605,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-monitoring.ts",
+    "status": "published",
+    "sourceHash": "3a503cb6b53e",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2321,8 +2648,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-networking.ts",
+    "status": "published",
+    "sourceHash": "3df94038b1fd",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD2",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2351,8 +2691,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-object-storage.ts",
+    "status": "published",
+    "sourceHash": "e8fc87e6321f",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2381,8 +2734,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-orchestration.ts",
+    "status": "published",
+    "sourceHash": "84b88860f8bf",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2411,8 +2777,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cloud-security.ts",
+    "status": "published",
+    "sourceHash": "51aa94b97420",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD2",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2441,8 +2820,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cte-vs-subquery.ts",
+    "status": "published",
+    "sourceHash": "db8849d7ee42",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2471,8 +2863,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cte.ts",
+    "status": "published",
+    "sourceHash": "de742e8319ad",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2501,8 +2906,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/multiple-ctes.ts",
+    "status": "published",
+    "sourceHash": "8b3ac8f48fe5",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2531,8 +2949,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "review",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/recursive-cte.ts",
+    "status": "review",
+    "sourceHash": "6863d5cd9b5b",
+    "author": "TS2",
+    "review": {
+     "content": "changes-requested",
+     "visual": "changes-requested",
+     "reviewer": "HTS2",
+     "notes": 10
+    },
+    "changesRequested": true,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2561,8 +2992,21 @@
    "batch": "de-note-02",
    "batchGroup": "de-note",
    "assigned": "D4",
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-deployment.ts",
+    "status": "published",
+    "sourceHash": "fcade22c56cb",
+    "author": "TD2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2591,8 +3035,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-documentation.ts",
+    "status": "published",
+    "sourceHash": "bdef26c55989",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2621,8 +3078,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-fundamentals.ts",
+    "status": "published",
+    "sourceHash": "2ebd32c12c69",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2651,8 +3121,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-incremental-models.ts",
+    "status": "published",
+    "sourceHash": "7cb208a2196c",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2681,8 +3164,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-jinja.ts",
+    "status": "published",
+    "sourceHash": "b91879c4ba48",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2711,8 +3207,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-macros.ts",
+    "status": "published",
+    "sourceHash": "50c31ee8c9d4",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2741,8 +3250,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-models.ts",
+    "status": "published",
+    "sourceHash": "13bbf6d2afac",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2771,8 +3293,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-seeds.ts",
+    "status": "published",
+    "sourceHash": "736191fd0063",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2801,8 +3336,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-snapshots.ts",
+    "status": "published",
+    "sourceHash": "c732cbeefea1",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2831,8 +3379,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-sources.ts",
+    "status": "published",
+    "sourceHash": "4d95e6298b11",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2861,8 +3422,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dbt-tests.ts",
+    "status": "published",
+    "sourceHash": "f6f51097c393",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2891,8 +3465,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/elt-architecture.ts",
+    "status": "published",
+    "sourceHash": "139c33a7b6f6",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2921,8 +3508,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-architecture.ts",
+    "status": "published",
+    "sourceHash": "bc28c1fb4a32",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2951,8 +3551,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-batch-processing.ts",
+    "status": "published",
+    "sourceHash": "b72c401bace4",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -2981,8 +3594,21 @@
    "batch": "de-note-03",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-change-data-capture.ts",
+    "status": "published",
+    "sourceHash": "bd4a94d5f119",
+    "author": "TD3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3011,8 +3637,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-data-validation.ts",
+    "status": "published",
+    "sourceHash": "515f4225b815",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3041,8 +3680,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-error-handling.ts",
+    "status": "published",
+    "sourceHash": "d0bb400a97d4",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3071,8 +3723,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-extraction.ts",
+    "status": "published",
+    "sourceHash": "723eb26151be",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3101,8 +3766,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-full-load.ts",
+    "status": "published",
+    "sourceHash": "8cd31f53688b",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX7",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3131,8 +3809,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-idempotency.ts",
+    "status": "published",
+    "sourceHash": "9dfa4a0d3a93",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX7",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3161,8 +3852,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-incremental-load.ts",
+    "status": "published",
+    "sourceHash": "6933a8f4ca6e",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3191,8 +3895,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-loading.ts",
+    "status": "published",
+    "sourceHash": "b8a08e860e62",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3221,8 +3938,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-pipeline-monitoring.ts",
+    "status": "published",
+    "sourceHash": "0966c25bb55a",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3251,8 +3981,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-retries.ts",
+    "status": "published",
+    "sourceHash": "77c7f430744a",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3281,8 +4024,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-streaming-fundamentals.ts",
+    "status": "published",
+    "sourceHash": "b2b88023d32e",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3311,8 +4067,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/etl-transformation.ts",
+    "status": "published",
+    "sourceHash": "27fda1b9856c",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3341,8 +4110,21 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/case.ts",
+    "status": "published",
+    "sourceHash": "3e75ed42e191",
+    "author": "TS2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS2",
+     "notes": 1
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3371,8 +4153,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/comparison-operators.ts",
+    "status": "published",
+    "sourceHash": "278ab45409b5",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3401,8 +4196,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/distinct.ts",
+    "status": "published",
+    "sourceHash": "56f2ff0b31f2",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3431,8 +4239,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/intro-to-sql.ts",
+    "status": "published",
+    "sourceHash": "ea00b3643a17",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3461,8 +4282,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/limit-offset.ts",
+    "status": "published",
+    "sourceHash": "87169ea48108",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3491,8 +4325,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/logical-operators.ts",
+    "status": "published",
+    "sourceHash": "cc3450d76876",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3521,8 +4368,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/null-handling.ts",
+    "status": "published",
+    "sourceHash": "6ac9c3fe7bfa",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3551,8 +4411,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/order-by.ts",
+    "status": "published",
+    "sourceHash": "10918d50f48c",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3581,8 +4454,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/select.ts",
+    "status": "published",
+    "sourceHash": "24bb893ba05e",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3611,8 +4497,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/where.ts",
+    "status": "published",
+    "sourceHash": "59ff67edd590",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3641,8 +4540,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/cross-join.ts",
+    "status": "published",
+    "sourceHash": "32939af1ecf1",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3671,8 +4583,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/full-outer-join.ts",
+    "status": "published",
+    "sourceHash": "abdef25b16a2",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS3",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3701,8 +4626,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/inner-join.ts",
+    "status": "published",
+    "sourceHash": "7c2195b5f68e",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3731,8 +4669,21 @@
    "batch": "sql-note-03",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/join-cardinality.ts",
+    "status": "published",
+    "sourceHash": "475a60a7fbee",
+    "author": "TS3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3761,8 +4712,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/join-vs-subquery.ts",
+    "status": "published",
+    "sourceHash": "a44d7167298e",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3791,8 +4755,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/left-join.ts",
+    "status": "published",
+    "sourceHash": "2e93c3da92fa",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3821,8 +4798,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/multiple-joins.ts",
+    "status": "published",
+    "sourceHash": "8fe32874dc44",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3851,8 +4841,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/right-join.ts",
+    "status": "published",
+    "sourceHash": "4ee90b785c62",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -3881,8 +4884,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/self-join.ts",
+    "status": "published",
+    "sourceHash": "76e5f43af77b",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4814,8 +5830,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/except.ts",
+    "status": "published",
+    "sourceHash": "411c7a0c5ed8",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4844,8 +5873,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/intersect.ts",
+    "status": "published",
+    "sourceHash": "c06ee6cb277b",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4874,8 +5916,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/union-all.ts",
+    "status": "published",
+    "sourceHash": "e8d7511b693d",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4904,8 +5959,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/union.ts",
+    "status": "published",
+    "sourceHash": "c6c5f3c922d9",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4934,8 +6002,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-actions.ts",
+    "status": "published",
+    "sourceHash": "6d62db3a2dbf",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4964,8 +6045,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-aggregations.ts",
+    "status": "published",
+    "sourceHash": "f6534b2a5afc",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -4994,8 +6088,21 @@
    "batch": "de-note-04",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-architecture.ts",
+    "status": "published",
+    "sourceHash": "cd0b430cead6",
+    "author": "TD4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX7",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5024,8 +6131,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-caching.ts",
+    "status": "published",
+    "sourceHash": "e31d60117d7a",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX5",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5054,8 +6174,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-dataframes.ts",
+    "status": "published",
+    "sourceHash": "a3368b0ec572",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5084,8 +6217,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-distributed-computing.ts",
+    "status": "published",
+    "sourceHash": "1445632ba7fa",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5114,8 +6260,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-driver-executors.ts",
+    "status": "published",
+    "sourceHash": "31a6e176d375",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX5",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5144,8 +6303,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-joins.ts",
+    "status": "published",
+    "sourceHash": "4b73824a596d",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5174,8 +6346,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-lazy-evaluation.ts",
+    "status": "published",
+    "sourceHash": "ff30a37a7197",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5204,8 +6389,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-partitioning.ts",
+    "status": "published",
+    "sourceHash": "c1ef5100b971",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5234,8 +6432,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-performance.ts",
+    "status": "published",
+    "sourceHash": "f04179792410",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX5",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5264,8 +6475,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-rdd.ts",
+    "status": "published",
+    "sourceHash": "853d707b3a83",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5294,8 +6518,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-shuffling.ts",
+    "status": "published",
+    "sourceHash": "5bc90897d58c",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5324,8 +6561,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-sql.ts",
+    "status": "published",
+    "sourceHash": "46e1c6d3f471",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5354,8 +6604,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/spark-transformations.ts",
+    "status": "published",
+    "sourceHash": "705e8879c684",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5384,8 +6647,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/correlated-subqueries.ts",
+    "status": "published",
+    "sourceHash": "b78825f6662e",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5414,8 +6690,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/exists-not-exists.ts",
+    "status": "published",
+    "sourceHash": "ef3688cd90e1",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5444,8 +6733,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/in-not-in.ts",
+    "status": "published",
+    "sourceHash": "46caabcd9b1a",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5474,8 +6776,21 @@
    "batch": "sql-note-04",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/scalar-subqueries.ts",
+    "status": "published",
+    "sourceHash": "90ac32ad6de0",
+    "author": "TS4",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS4",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5504,8 +6819,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-architecture.ts",
+    "status": "published",
+    "sourceHash": "b415ef5a01dc",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5534,8 +6862,21 @@
    "batch": "de-note-05",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-data-marts.ts",
+    "status": "published",
+    "sourceHash": "16d4512df107",
+    "author": "TD5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5564,8 +6905,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-data-modelling.ts",
+    "status": "published",
+    "sourceHash": "0fdb3350afc9",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5594,8 +6948,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-dimension-tables.ts",
+    "status": "published",
+    "sourceHash": "07f7f6f95beb",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX6",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5624,8 +6991,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-fact-tables.ts",
+    "status": "published",
+    "sourceHash": "89b51b72cd83",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5654,8 +7034,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-historical-data.ts",
+    "status": "published",
+    "sourceHash": "49d4a4bf2d39",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5684,8 +7077,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-natural-keys.ts",
+    "status": "published",
+    "sourceHash": "3af00473cc04",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5714,8 +7120,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-oltp-vs-olap.ts",
+    "status": "published",
+    "sourceHash": "c3198450448f",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5744,8 +7163,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-partitioning.ts",
+    "status": "published",
+    "sourceHash": "803f92b9f4d8",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5774,8 +7206,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-slowly-changing-dimensions.ts",
+    "status": "published",
+    "sourceHash": "30c4bd0c0ca1",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX6",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5804,8 +7249,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-snowflake-schema.ts",
+    "status": "published",
+    "sourceHash": "fd82453935a8",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX6",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5834,8 +7292,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-star-schema.ts",
+    "status": "published",
+    "sourceHash": "f1e71c7c9a7f",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX6",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5864,8 +7335,21 @@
    "batch": "de-note-06",
    "batchGroup": "de-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dwh-surrogate-keys.ts",
+    "status": "published",
+    "sourceHash": "12a393407929",
+    "author": "TD6",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTD6",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5894,8 +7378,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/dense-rank.ts",
+    "status": "published",
+    "sourceHash": "07891e1cf693",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX8",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5924,8 +7421,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/first-value.ts",
+    "status": "published",
+    "sourceHash": "c40922352f54",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX8",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5954,8 +7464,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/lag.ts",
+    "status": "published",
+    "sourceHash": "12e4a1843783",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -5984,8 +7507,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/last-value.ts",
+    "status": "published",
+    "sourceHash": "fec7302a10b4",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6014,8 +7550,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/lead.ts",
+    "status": "published",
+    "sourceHash": "fb458e11cdc2",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6044,8 +7593,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/moving-averages.ts",
+    "status": "published",
+    "sourceHash": "41d18b58757f",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6074,8 +7636,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/over.ts",
+    "status": "published",
+    "sourceHash": "d6affa7b3b75",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6104,8 +7679,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/partition-by.ts",
+    "status": "published",
+    "sourceHash": "8232e175bc70",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6134,8 +7722,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/rank.ts",
+    "status": "published",
+    "sourceHash": "cd72a2650965",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6164,8 +7765,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/ranking-within-groups.ts",
+    "status": "published",
+    "sourceHash": "a9c1a2a88075",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6194,8 +7808,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/row-number.ts",
+    "status": "published",
+    "sourceHash": "1c604b454db6",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX8",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6224,8 +7851,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/running-totals.ts",
+    "status": "published",
+    "sourceHash": "9a65804fc033",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -6254,8 +7894,21 @@
    "batch": "sql-note-05",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/note/window-order-by.ts",
+    "status": "published",
+    "sourceHash": "d0dcc17b6ae8",
+    "author": "TS5",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTS5",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,

@@ -146,3 +146,94 @@ See `docs/DUAL_FORMAT_TOKEN_EFFICIENCY_REPORT.md`, which reports measured API us
   - `/patterns/remove-duplicates` shows "Coming soon".
   - Production pages carry an empty `author` and no reviewer notes.
 - **Not verified:** real Supabase sync, and browsers other than Chromium. Live pages were checked over HTTP, not in a browser.
+
+## 15. Round TN: theory notes (2026-12-19)
+
+**Owner instructions:**
+1. "Resume Theory Notes Conversion (127 Sources)", 2026-12-19. It applies the round-R process with no screenshots, and it does not touch the 40 published theory notes, Daily Lessons or SQL Patterns.
+2. "once done deploy these", given during the round.
+
+The round brief is `docs/dual-format/THEORY_NOTES_ROUND.md`. The durable log is `docs/dual-format/PARKED.md`. Per-agent reports are in `docs/dual-format/qa/tn/`.
+
+### Counts
+| | SQL | Data Engineering | Total |
+|---|---:|---:|---:|
+| Converted | 65 | 62 | 127 |
+| Reviewed (first review) | 65 | 62 | 127 |
+| Passed first review | 47 | 46 | 93 |
+| Small fixes (lead applied, a different reviewer re-checked) | 17 | 16 | 33 |
+| Substantial rework (kept In review, not published) | 1 | 0 | 1 |
+| **Published** | **64** | **62** | **126** |
+| Still not started | 0 | 0 | 0 |
+
+### Library totals
+The library holds 505 sources:
+- 330 are published: 204 before this round and 126 now.
+- 1 is in review: `note:recursive-cte`.
+- 174 are not started: 152 Daily Lessons and 22 SQL Patterns. Both categories stay parked.
+
+Learners see "Coming soon" for every unpublished resource.
+
+### Per batch
+| Batch | Converter | Reviewer | Notes | First pass | Fixed and re-checked | Major |
+|---|---|---|---:|---:|---:|---:|
+| sql-note-01 | TS1 | HTS1, HX3 | 13 | 9 | 4 | 0 |
+| sql-note-02 | TS2 | HTS2 | 13 | 12 | 0 | 1 |
+| sql-note-03 | TS3 | HTS3, HX2 | 13 | 7 | 6 | 0 |
+| sql-note-04 | TS4 | HTS4, HX4 | 13 | 9 | 4 | 0 |
+| sql-note-05 | TS5 | HTS5, HX8 | 13 | 10 | 3 | 0 |
+| de-note-02 | TD2 | HTD2, HX1 | 9 | 5 | 4 | 0 |
+| de-note-03 | TD3 | HTD3, HX2 | 14 | 12 | 2 | 0 |
+| de-note-04 | TD4 | HTD4, HX7 | 14 | 11 | 3 | 0 |
+| de-note-05 | TD5 | HTD5, HX5 | 14 | 11 | 3 | 0 |
+| de-note-06 | TD6 | HTD6, HX6 | 11 | 7 | 4 | 0 |
+
+**Process:**
+- Converters (T*) and first reviewers (H*) ran on Opus. Each batch had a single owner, and the gate requires a reviewer other than the author.
+- The lead applied [minor] fixes using each reviewer's exact "wrong | right" text. Each fix reset the affected review side to pending.
+- A fresh Sonnet agent (HX*) then re-checked the fix against the pre-fix copy, the gate and the QA JSON. Every re-check passed.
+
+### Substantial rework (not published)
+- **`note:recursive-cte` (sql-note-02):** HTS2 found that the note says employee 1 (Nancy) has a NULL `reports_to`.
+  - In `public/data/northwind.sql` the later UPDATE (lines 719–722) sets her manager to 2. Only Fuller (2) is NULL.
+  - The note's hierarchy and outputs rest on that claim, so the defect is [major]. The note stays In review with changes requested.
+
+### Visual QA without screenshots
+- **Static check:** `src/test/dualQaStaticTn.test.ts` checks diagram references and records long labels and crowded diagrams.
+- **PDF check:** `src/test/dualQaPdfTn.test.ts` checks headings, the first and last line of each code block, out-of-page text, overlaps and blank pages.
+- **DOM scan:** `e2e/dual-qa-tn.spec.ts` checks HTTP status, theme, horizontal overflow, the format switcher, SVG health, headings, contrast and console errors. It runs at 390 px and 1280 px, light and dark. The lead ran it once per batch on a shared preview build, plus a re-scan after each set of fixes.
+- **Screenshots:** none. Every scan reported 0 PNG files.
+- **Defects found:** two layout defects were found from text evidence and fixed in the note content:
+  - dbt-models: 2 px overflow at 390 px.
+  - dense-rank: 10 px overflow at 1280 px.
+  - No renderer code changed.
+- **Limitation:** pixel-level rendering is not verified. Examples are SVG label wrapping, edge routing in dense diagrams, and long output cells at 390 px. Each reviewer recorded these.
+
+### Source issues
+- 38 printed-source issues from this round are listed in `docs/dual-format/SOURCE_ISSUES.md` under "Round TN". The printed Markdown was not edited. Each note states the verified behaviour.
+- The earlier `guide:exists-vs-in` row in that file was wrong about Nancy and is corrected.
+
+### Tests (real runs, 2026-12-19)
+- **Passed:**
+  - `tsc -b`, `lint`, `check:klib-index` and the Python blocks (`scripts/check_python_blocks.py`).
+  - `check:content-registry`.
+  - `build:site` with the production Supabase variables: 2283 pages prerendered, 2256 in the sitemap.
+  - `check:prerender`: no failed Suspense boundaries.
+  - `check:bundle`: entry JS 264,425 B gzip (budget 285,000) and CSS 43,444 B gzip (budget 47,000).
+- **Full vitest with TZ=UTC: 17,278 passed and 3 failed.**
+  - `dualQaStaticTn` and `dualQaPdfTn` failed because they asserted that `TN_IDS` was set. These are this round's ad-hoc QA tools. Both now skip when `TN_IDS` is unset, and their `afterAll` no longer writes `adhoc-*.json`. The e2e spec `dual-qa-tn.spec.ts` got the same guard. Both modes were re-run: skipped without ids, and passing with ids.
+  - `siteVisualCoverage` flagged the 253 new, not-yet-committed content files as untracked. After staging, it passed 22 of 22.
+- **Per batch:**
+  - The gate (`handwrittenNotes.test.ts`) passed for every batch, before and after the verdicts were written.
+  - The static and PDF checks passed for every batch and every fix set.
+  - The DOM scan, at 390 px and 1280 px in light and dark, found no defects in its last run for every batch and fix set. It wrote 0 PNG files.
+- **Backend pytest** did not run locally, because the local `.venv-daily` has no `sqlglot`. This round changed no backend file. CI installs `backend/requirements.txt` before it runs these tests.
+
+### Outstanding issues
+- **`note:recursive-cte`:** [major] rework needed (wrong Nancy NULL claim); it stays In review. Learners see "Coming soon".
+- **Published guides `exists-vs-in` and `self-join`:** they may repeat the wrong Nancy-NULL claim. They are outside round TN and were not checked or changed.
+- **Shared PGlite example runner:** temp tables leak between notes. Converters guard with `DROP ... IF EXISTS` and `DISCARD TEMP`. A runner-level fix needs a full-suite check first.
+- **Not verified:**
+  - Pixel-level rendering: no screenshots, by rule.
+  - Browsers other than Chromium.
+  - Real Supabase sync.

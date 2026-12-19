@@ -1,0 +1,80 @@
+{
+  "note/constraints": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/database-design": {
+    "drawn": 7,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/date-time-functions": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/indexes": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/jsonb": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/normalization": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/primary-foreign-keys": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/query-optimization": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/string-functions": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/temporary-tables": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/transactions": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/views": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/avg": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

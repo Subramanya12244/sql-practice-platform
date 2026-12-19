@@ -1,0 +1,119 @@
+{
+  "note/comparison-operators": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/distinct": {
+    "pages": 8,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/intro-to-sql": {
+    "pages": 8,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/limit-offset": {
+    "pages": 7,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/logical-operators": {
+    "pages": 8,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/null-handling": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/order-by": {
+    "pages": 8,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/select": {
+    "pages": 7,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/where": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cross-join": {
+    "pages": 8,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/full-outer-join": {
+    "pages": 9,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/inner-join": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/join-cardinality": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

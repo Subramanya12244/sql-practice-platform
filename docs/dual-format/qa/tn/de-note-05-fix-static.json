@@ -1,0 +1,20 @@
+{
+  "note/spark-caching": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-driver-executors": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-performance": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

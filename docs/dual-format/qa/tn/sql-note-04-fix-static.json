@@ -1,0 +1,26 @@
+{
+  "note/left-join": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/right-join": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/except": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/self-join": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "note/spark-caching": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-dataframes": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-distributed-computing": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-driver-executors": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-joins": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-lazy-evaluation": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-partitioning": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-performance": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-rdd": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-shuffling": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-sql": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-transformations": {
+    "drawn": 6,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-architecture": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-data-marts": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

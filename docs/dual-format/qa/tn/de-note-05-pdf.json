@@ -1,0 +1,128 @@
+{
+  "note/spark-caching": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-dataframes": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-distributed-computing": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-driver-executors": {
+    "pages": 6,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-joins": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-lazy-evaluation": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-partitioning": {
+    "pages": 7,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-performance": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-rdd": {
+    "pages": 6,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-shuffling": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-sql": {
+    "pages": 12,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-transformations": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-architecture": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-data-marts": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

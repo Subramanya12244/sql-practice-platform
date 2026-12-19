@@ -1,0 +1,29 @@
+{
+  "note/etl-full-load": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-idempotency": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-architecture": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

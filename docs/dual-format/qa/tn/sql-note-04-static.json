@@ -1,0 +1,80 @@
+{
+  "note/join-vs-subquery": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/left-join": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/multiple-joins": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/right-join": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/self-join": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/except": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/intersect": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/union-all": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/union": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/correlated-subqueries": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/exists-not-exists": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/in-not-in": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/scalar-subqueries": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

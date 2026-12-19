@@ -1,0 +1,38 @@
+{
+  "note/left-join": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/right-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/except": {
+    "pages": 18,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/self-join": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

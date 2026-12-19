@@ -1,0 +1,14 @@
+{
+  "note/dbt-models": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dbt-incremental-models": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

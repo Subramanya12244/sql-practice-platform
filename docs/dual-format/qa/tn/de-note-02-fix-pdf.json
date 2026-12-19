@@ -1,0 +1,38 @@
+{
+  "note/cloud-monitoring": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-object-storage": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-orchestration": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dbt-deployment": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

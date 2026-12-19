@@ -1,0 +1,56 @@
+{
+  "note/cloud-data-warehouses": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-gcp-overview": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-iam": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-monitoring": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-networking": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-object-storage": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-orchestration": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cloud-security": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dbt-deployment": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

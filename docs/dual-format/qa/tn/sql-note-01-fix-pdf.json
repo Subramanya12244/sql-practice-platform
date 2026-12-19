@@ -1,0 +1,38 @@
+{
+  "note/indexes": {
+    "pages": 20,
+    "sections": 13,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/primary-foreign-keys": {
+    "pages": 21,
+    "sections": 13,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/string-functions": {
+    "pages": 16,
+    "sections": 13,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/temporary-tables": {
+    "pages": 13,
+    "sections": 13,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "note/etl-full-load": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-idempotency": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-architecture": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

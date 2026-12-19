@@ -1,0 +1,86 @@
+{
+  "note/etl-data-validation": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-error-handling": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-extraction": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-full-load": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-idempotency": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-incremental-load": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-loading": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-pipeline-monitoring": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-retries": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-streaming-fundamentals": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/etl-transformation": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-actions": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-aggregations": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/spark-architecture": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

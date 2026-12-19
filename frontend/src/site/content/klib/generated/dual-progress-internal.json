@@ -8,9 +8,9 @@
   },
   {
    "id": "note",
-   "review": 0,
+   "review": 1,
    "draft": 0,
-   "notStarted": 127
+   "notStarted": 0
   },
   {
    "id": "guide",

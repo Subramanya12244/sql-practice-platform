@@ -1,0 +1,38 @@
+{
+  "note/dwh-dimension-tables": {
+    "pages": 12,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-slowly-changing-dimensions": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-star-schema": {
+    "pages": 12,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-snowflake-schema": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

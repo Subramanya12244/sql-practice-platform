@@ -462,7 +462,16 @@
    "topics": [
     "sql-constraints"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/constraints"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/constraints",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:date-time-functions",
@@ -505,7 +514,16 @@
    },
    "progressKey": "note:date-time-functions",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/date-time-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/date-time-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:primary-foreign-keys",
@@ -549,7 +567,16 @@
    "topics": [
     "sql-primary-and-foreign-keys"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/primary-foreign-keys"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/primary-foreign-keys",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:string-functions",
@@ -586,7 +613,16 @@
    },
    "progressKey": "note:string-functions",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/string-functions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/string-functions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:temporary-tables",
@@ -623,7 +659,16 @@
    },
    "progressKey": "note:temporary-tables",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/temporary-tables"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/temporary-tables",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:views",
@@ -662,7 +707,16 @@
    "topics": [
     "sql-views-and-materialized-views"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/views"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/views",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:database-design",
@@ -705,7 +759,16 @@
    "topics": [
     "sql-normalization"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/database-design"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/database-design",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:indexes",
@@ -745,7 +808,16 @@
    "topics": [
     "sql-indexes"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/indexes"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/indexes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:jsonb",
@@ -781,7 +853,16 @@
    },
    "progressKey": "note:jsonb",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/jsonb"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/jsonb",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:normalization",
@@ -820,7 +901,16 @@
    "topics": [
     "sql-normalization"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/normalization"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/normalization",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:query-optimization",
@@ -864,7 +954,16 @@
    "topics": [
     "sql-query-optimization"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/query-optimization"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/query-optimization",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:transactions",
@@ -902,7 +1001,16 @@
     "sql-transactions",
     "sql-acid-properties"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/transactions"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/transactions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:avg",
@@ -942,7 +1050,16 @@
    "topics": [
     "sql-aggregate-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/avg"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/avg",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:count",
@@ -984,7 +1101,16 @@
    "topics": [
     "sql-aggregate-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/count"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/count",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:group-by",
@@ -1027,7 +1153,16 @@
    "topics": [
     "sql-group-by-and-having"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/group-by"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/group-by",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:having",
@@ -1067,7 +1202,16 @@
    "topics": [
     "sql-group-by-and-having"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/having"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/having",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:min-max",
@@ -1110,7 +1254,16 @@
    "topics": [
     "sql-aggregate-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/min-max"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/min-max",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:sum",
@@ -1151,7 +1304,16 @@
    "topics": [
     "sql-aggregate-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/sum"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/sum",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:conditional-aggregation",
@@ -1193,7 +1355,16 @@
    "topics": [
     "sql-case-expressions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/conditional-aggregation"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/conditional-aggregation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:count-case-when",
@@ -1232,7 +1403,16 @@
    },
    "progressKey": "note:count-case-when",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/count-case-when"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/count-case-when",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:filter-clause",
@@ -1271,7 +1451,16 @@
    },
    "progressKey": "note:filter-clause",
    "topics": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/filter-clause"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/filter-clause",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "guide:nth-highest-value",
@@ -2659,7 +2848,16 @@
    "topics": [
     "sql-ctes"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cte"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cte",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:cte-vs-subquery",
@@ -2701,7 +2899,16 @@
    "topics": [
     "sql-ctes"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cte-vs-subquery"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cte-vs-subquery",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:multiple-ctes",
@@ -2741,7 +2948,16 @@
    "topics": [
     "sql-ctes"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/multiple-ctes"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/multiple-ctes",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:recursive-cte",
@@ -3905,7 +4121,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/cross-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/cross-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:inner-join",
@@ -3944,7 +4169,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/inner-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/inner-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:left-join",
@@ -3986,7 +4220,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/left-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/left-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:right-join",
@@ -4024,7 +4267,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/right-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/right-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:full-outer-join",
@@ -4065,7 +4317,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/full-outer-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/full-outer-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:multiple-joins",
@@ -4105,7 +4366,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/multiple-joins"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/multiple-joins",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:self-join",
@@ -4147,7 +4417,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/self-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/self-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:join-cardinality",
@@ -4187,7 +4466,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/join-cardinality"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/join-cardinality",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:join-vs-subquery",
@@ -4230,7 +4518,16 @@
    "topics": [
     "sql-joins"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/join-vs-subquery"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/join-vs-subquery",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:consecutive-dates",
@@ -4938,7 +5235,16 @@
    "topics": [
     "sql-set-operations"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/union"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/union",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:union-all",
@@ -4976,7 +5282,16 @@
    "topics": [
     "sql-set-operations"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/union-all"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/union-all",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:except",
@@ -5018,7 +5333,16 @@
    "topics": [
     "sql-set-operations"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/except"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/except",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:intersect",
@@ -5056,7 +5380,16 @@
    "topics": [
     "sql-set-operations"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/intersect"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/intersect",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "lesson:aggregates",
@@ -5774,7 +6107,16 @@
    "topics": [
     "sql-case-expressions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/case"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/case",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:comparison-operators",
@@ -5812,7 +6154,16 @@
    "topics": [
     "sql-select-and-filtering"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/comparison-operators"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/comparison-operators",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:distinct",
@@ -5853,7 +6204,16 @@
    "topics": [
     "sql-select-and-filtering"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/distinct"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/distinct",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:intro-to-sql",
@@ -5889,7 +6249,16 @@
    "topics": [
     "sql-fundamentals"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/intro-to-sql"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/intro-to-sql",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:limit-offset",
@@ -5931,7 +6300,16 @@
    "topics": [
     "sql-sorting-and-pagination"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/limit-offset"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/limit-offset",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:logical-operators",
@@ -5969,7 +6347,16 @@
    "topics": [
     "sql-select-and-filtering"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/logical-operators"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/logical-operators",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:order-by",
@@ -6008,7 +6395,16 @@
    "topics": [
     "sql-sorting-and-pagination"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/order-by"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/order-by",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:select",
@@ -6046,7 +6442,16 @@
    "topics": [
     "sql-select-and-filtering"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/select"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/select",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:where",
@@ -6084,7 +6489,16 @@
    "topics": [
     "sql-select-and-filtering"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/where"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/where",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:null-handling",
@@ -6126,7 +6540,16 @@
    "topics": [
     "sql-null-handling"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/null-handling"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/null-handling",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:in-not-in",
@@ -6166,7 +6589,16 @@
    "topics": [
     "sql-subqueries"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/in-not-in"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/in-not-in",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:correlated-subqueries",
@@ -6206,7 +6638,16 @@
    "topics": [
     "sql-correlated-subqueries"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/correlated-subqueries"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/correlated-subqueries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:exists-not-exists",
@@ -6248,7 +6689,16 @@
    "topics": [
     "sql-subqueries"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/exists-not-exists"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/exists-not-exists",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:scalar-subqueries",
@@ -6288,7 +6738,16 @@
    "topics": [
     "sql-subqueries"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/scalar-subqueries"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/scalar-subqueries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dense-rank",
@@ -6330,7 +6789,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/dense-rank"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/dense-rank",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:first-value",
@@ -6370,7 +6838,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/first-value"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/first-value",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:lag",
@@ -6415,7 +6892,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/lag"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/lag",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:lead",
@@ -6455,7 +6941,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/lead"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/lead",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:over",
@@ -6496,7 +6991,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/over"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/over",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:partition-by",
@@ -6537,7 +7041,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/partition-by"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/partition-by",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:rank",
@@ -6577,7 +7090,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/rank"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/rank",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:row-number",
@@ -6621,7 +7143,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/row-number"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/row-number",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:running-totals",
@@ -6662,7 +7193,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/running-totals"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/running-totals",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:last-value",
@@ -6701,7 +7241,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/last-value"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/last-value",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:moving-averages",
@@ -6740,7 +7289,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/moving-averages"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/moving-averages",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:window-order-by",
@@ -6782,7 +7340,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/window-order-by"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/window-order-by",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:ranking-within-groups",
@@ -6826,7 +7393,16 @@
    "topics": [
     "sql-window-functions"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/ranking-within-groups"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/ranking-within-groups",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "vn:subject:sql",

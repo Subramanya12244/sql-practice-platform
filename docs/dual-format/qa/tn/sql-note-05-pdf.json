@@ -1,0 +1,121 @@
+{
+  "note/dense-rank": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/first-value": {
+    "pages": 9,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/lag": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/last-value": {
+    "pages": 8,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/lead": {
+    "pages": 7,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/moving-averages": {
+    "pages": 8,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/over": {
+    "pages": 10,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/partition-by": {
+    "pages": 14,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p1: \"BY\" × \".\""
+    ],
+    "blank": []
+  },
+  "note/rank": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/ranking-within-groups": {
+    "pages": 13,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/row-number": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/running-totals": {
+    "pages": 12,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/window-order-by": {
+    "pages": 13,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

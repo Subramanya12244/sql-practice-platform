@@ -1,0 +1,101 @@
+{
+  "note/dwh-data-modelling": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-dimension-tables": {
+    "pages": 12,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-fact-tables": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-historical-data": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-natural-keys": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-oltp-vs-olap": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-partitioning": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-slowly-changing-dimensions": {
+    "pages": 11,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-snowflake-schema": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-star-schema": {
+    "pages": 12,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dwh-surrogate-keys": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

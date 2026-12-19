@@ -1,0 +1,26 @@
+{
+  "note/indexes": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/primary-foreign-keys": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/string-functions": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/temporary-tables": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

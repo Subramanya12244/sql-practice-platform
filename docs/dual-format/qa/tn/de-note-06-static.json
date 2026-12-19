@@ -1,0 +1,68 @@
+{
+  "note/dwh-data-modelling": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-dimension-tables": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-fact-tables": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-historical-data": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-natural-keys": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-oltp-vs-olap": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-partitioning": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-slowly-changing-dimensions": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-snowflake-schema": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-star-schema": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-surrogate-keys": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

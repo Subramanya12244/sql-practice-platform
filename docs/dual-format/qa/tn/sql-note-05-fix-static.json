@@ -1,0 +1,20 @@
+{
+  "note/dense-rank": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/first-value": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/row-number": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

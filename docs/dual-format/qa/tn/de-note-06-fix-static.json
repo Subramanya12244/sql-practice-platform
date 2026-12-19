@@ -1,0 +1,26 @@
+{
+  "note/dwh-dimension-tables": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-slowly-changing-dimensions": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-star-schema": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/dwh-snowflake-schema": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

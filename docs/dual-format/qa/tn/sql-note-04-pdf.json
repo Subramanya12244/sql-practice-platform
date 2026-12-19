@@ -1,0 +1,119 @@
+{
+  "note/join-vs-subquery": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/left-join": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/multiple-joins": {
+    "pages": 11,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/right-join": {
+    "pages": 10,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/self-join": {
+    "pages": 11,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/except": {
+    "pages": 18,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/intersect": {
+    "pages": 16,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/union-all": {
+    "pages": 13,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/union": {
+    "pages": 16,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/correlated-subqueries": {
+    "pages": 15,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/exists-not-exists": {
+    "pages": 16,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/in-not-in": {
+    "pages": 16,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/scalar-subqueries": {
+    "pages": 15,
+    "sections": 10,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

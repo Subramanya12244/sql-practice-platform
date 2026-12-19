@@ -86,3 +86,89 @@ Lead (main conversation), measured from the session transcript:
 - The wall-clock time of each agent is in the task notifications, but this report does not use it.
 - Cost in currency: no prices are applied.
 - The agents without transcripts are listed above.
+
+## Round TN: theory notes (2026-12-19)
+
+The numbers come from the API `usage` blocks in each agent's transcript, counted with `docs/dual-format/token_usage.py` (deduplicated by message id). Nothing is estimated. All 35 round TN agent transcripts still exist, so every agent is counted.
+- Session `75d381e5` is the first lead session. It ended at the second 5-hour usage limit.
+- Session `f5346f7e` is the restarted lead session.
+- Agents marked "(resumed)" are fresh agents that continued a converter's batch from the files on disk after the restart.
+- The first instance of HTS3 wrote no verdicts before the limit, so its tokens bought nothing. A fresh HTS3 redid the review.
+
+### Per agent and per batch
+| Agent | Batch | Model | Session | API calls | Input | Output | Cache read | Cache creation |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| SI (source-issues compiler) | round support | sonnet-5-5 | f5346f7e | 13 | 26 | 12,156 | 760,154 | 73,641 |
+| TD2 | de-note-02 | opus-5-5 | 75d381e5 | 75 | 152 | 114,399 | 8,588,808 | 351,042 |
+| TD3 | de-note-03 | opus-5-5 | 75d381e5 | 116 | 232 | 172,124 | 17,852,018 | 696,274 |
+| TD4 (resumed) | de-note-04 | opus-5-5 | f5346f7e | 67 | 134 | 63,724 | 6,351,791 | 142,459 |
+| TD4 | de-note-04 | opus-5-5 | 75d381e5 | 68 | 134 | 87,672 | 8,059,393 | 190,574 |
+| TD5 (resumed) | de-note-05 | opus-5-5 | f5346f7e | 62 | 124 | 74,358 | 5,928,989 | 152,340 |
+| TD5 | de-note-05 | opus-5-5 | 75d381e5 | 66 | 130 | 94,230 | 7,730,455 | 197,093 |
+| TD6 (resumed) | de-note-06 | opus-5-5 | f5346f7e | 89 | 178 | 130,230 | 12,208,572 | 246,184 |
+| TD6 | de-note-06 | opus-5-5 | 75d381e5 | 65 | 128 | 54,446 | 5,392,031 | 140,984 |
+| TS1 | sql-note-01 | opus-5-5 | 75d381e5 | 111 | 224 | 226,559 | 17,874,687 | 630,848 |
+| TS2 | sql-note-02 | opus-5-5 | 75d381e5 | 98 | 196 | 171,732 | 13,627,766 | 540,129 |
+| TS3 | sql-note-03 | opus-5-5 | 75d381e5 | 76 | 152 | 130,274 | 9,607,200 | 489,894 |
+| TS4 (resumed) | sql-note-04 | opus-5-5 | f5346f7e | 73 | 146 | 44,445 | 5,997,562 | 116,085 |
+| TS4 | sql-note-04 | opus-5-5 | 75d381e5 | 76 | 150 | 100,978 | 9,299,186 | 331,544 |
+| TS5 (resumed) | sql-note-05 | opus-5-5 | f5346f7e | 89 | 178 | 109,773 | 10,646,807 | 213,725 |
+| TS5 | sql-note-05 | opus-5-5 | 75d381e5 | 74 | 146 | 79,123 | 7,726,906 | 172,856 |
+| HX1 | de-note-02 | sonnet-5-5 | 75d381e5 | 8 | 16 | 4,688 | 290,292 | 47,537 |
+| HX2 | shared (de-note-03 + sql-note-03 fixes) | sonnet-5-5 | f5346f7e | 12 | 24 | 7,659 | 600,641 | 66,062 |
+| HX3 | sql-note-01 | sonnet-5-5 | f5346f7e | 10 | 20 | 5,729 | 338,544 | 104,650 |
+| HX4 | sql-note-04 | sonnet-5-5 | f5346f7e | 12 | 24 | 6,243 | 586,636 | 48,379 |
+| HX5 | de-note-05 | sonnet-5-5 | f5346f7e | 7 | 14 | 3,804 | 286,283 | 52,983 |
+| HX6 | de-note-06 | sonnet-5-5 | f5346f7e | 10 | 20 | 5,299 | 476,816 | 45,353 |
+| HX7 | de-note-04 | sonnet-5-5 | f5346f7e | 8 | 16 | 4,563 | 345,351 | 42,069 |
+| HX8 | sql-note-05 | sonnet-5-5 | f5346f7e | 11 | 22 | 5,710 | 525,661 | 45,221 |
+| HTD2 | de-note-02 | opus-5-5 | 75d381e5 | 59 | 116 | 30,099 | 5,718,571 | 311,379 |
+| HTD3 | de-note-03 | opus-5-5 | f5346f7e | 76 | 152 | 38,853 | 9,429,607 | 226,252 |
+| HTD4 | de-note-04 | opus-5-5 | f5346f7e | 93 | 186 | 54,175 | 12,017,047 | 229,100 |
+| HTD5 | de-note-05 | opus-5-5 | f5346f7e | 83 | 166 | 41,581 | 10,553,799 | 218,962 |
+| HTD6 | de-note-06 | opus-5-5 | f5346f7e | 82 | 164 | 47,230 | 10,407,293 | 233,786 |
+| HTS1 | sql-note-01 | opus-5-5 | f5346f7e | 105 | 210 | 57,863 | 18,223,665 | 300,854 |
+| HTS2 | sql-note-02 | opus-5-5 | 75d381e5 | 82 | 164 | 44,131 | 11,059,329 | 225,824 |
+| HTS3 | sql-note-03 | opus-5-5 | 75d381e5 | 75 | 148 | 21,726 | 6,056,037 | 116,633 |
+| HTS3 | sql-note-03 | opus-5-5 | f5346f7e | 77 | 154 | 49,669 | 10,184,729 | 224,984 |
+| HTS4 | sql-note-04 | opus-5-5 | f5346f7e | 70 | 140 | 41,195 | 8,779,918 | 430,425 |
+| HTS5 | sql-note-05 | opus-5-5 | f5346f7e | 94 | 188 | 52,104 | 13,400,122 | 254,505 |
+
+
+Per batch. HX2 re-checked fixes in two batches and is listed on its own row.
+
+| Batch | Agents | API calls | Input | Output | Cache read | Cache creation |
+|---|---:|---:|---:|---:|---:|---:|
+| de-note-02 | 3 | 142 | 284 | 149,186 | 14,597,671 | 709,958 |
+| de-note-03 | 2 | 192 | 384 | 210,977 | 27,281,625 | 922,526 |
+| de-note-04 | 4 | 236 | 470 | 210,134 | 26,773,582 | 604,202 |
+| de-note-05 | 4 | 218 | 434 | 213,973 | 24,499,526 | 621,378 |
+| de-note-06 | 4 | 246 | 490 | 237,205 | 28,484,712 | 666,307 |
+| round support | 1 | 13 | 26 | 12,156 | 760,154 | 73,641 |
+| shared (de-note-03 + sql-note-03 fixes) | 1 | 12 | 24 | 7,659 | 600,641 | 66,062 |
+| sql-note-01 | 3 | 226 | 454 | 290,151 | 36,436,896 | 1,036,352 |
+| sql-note-02 | 2 | 180 | 360 | 215,863 | 24,687,095 | 765,953 |
+| sql-note-03 | 3 | 228 | 454 | 201,669 | 25,847,966 | 831,511 |
+| sql-note-04 | 4 | 231 | 460 | 192,861 | 24,663,302 | 926,433 |
+| sql-note-05 | 4 | 268 | 534 | 246,710 | 32,299,496 | 686,307 |
+| **All agents** | 35 | 2192 | 4,374 | 2,188,544 | 266,932,666 | 7,910,630 |
+
+### Lead (main session), measured
+The lead's own usage was counted from the session transcripts, from the first round TN agent spawn (2026-12-19 04:46 UTC) until this report was written. It covers 178 API calls:
+
+| Input | Output | Cache read | Cache creation |
+|---:|---:|---:|---:|
+| 360 | 121,548 | 38,090,772 | 520,024 |
+
+The lead's later work is not in these numbers: the final gate, the commit, the deploy and the live check.
+
+### Ratios (measured totals divided by counts)
+- **All agents:** 2,188,544 output tokens for 127 converted notes, or about 17,200 output tokens per note.
+- **Re-check agents (HX1–HX8):** 8 agents on Sonnet, with 33 fixes between them. Each used 3,800 to 7,700 output tokens.
+- **First reviews:** used Opus at 30,100 to 57,900 output tokens per batch of 9 to 14 notes. The first HTS3 (21,726 output tokens) is left out of that range, because it stopped at the usage limit before writing any verdicts.
+
+### Retries and rework
+- **Usage limits:** two 5-hour limits paused the round.
+  - After the first, agents resumed with SendMessage.
+  - After the second, the session restarted. TS4, TS5, TD4, TD5 and TD6 restarted from disk as "(resumed)" agents, and HTS3 started over.
+- **Fix rounds:** 33 small fixes needed one round each, and every re-check passed on the first try. One note (recursive-cte) has a [major] defect and was not reworked.

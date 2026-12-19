@@ -1,0 +1,91 @@
+{
+  "note/cloud-data-warehouses": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p9: \"SORTKEY\" × \".\""
+    ],
+    "blank": []
+  },
+  "note/cloud-gcp-overview": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-iam": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-monitoring": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-networking": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-object-storage": {
+    "pages": 9,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [
+      "p2: \"G\"",
+      "p2: \"gs\"",
+      "p2: \"Pr\"",
+      "p2: \"na\"",
+      "p2: \"St\""
+    ],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-orchestration": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/cloud-security": {
+    "pages": 8,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/dbt-deployment": {
+    "pages": 10,
+    "sections": 12,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

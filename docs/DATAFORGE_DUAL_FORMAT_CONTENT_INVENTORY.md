@@ -28,34 +28,34 @@ Words in scope: 817,395 (mind maps and shortcut categories count the words of th
 
 | Scope | pending | draft | review | published | stale | total |
 |---|---:|---:|---:|---:|---:|---:|
-| all | 301 | 0 | 0 | 204 | 0 | 505 |
+| all | 174 | 0 | 1 | 330 | 0 | 505 |
 | type: cheatsheet | 0 | 0 | 0 | 1 | 0 | 1 |
 | type: day | 152 | 0 | 0 | 80 | 0 | 232 |
 | type: guide | 0 | 0 | 0 | 33 | 0 | 33 |
 | type: lesson | 0 | 0 | 0 | 18 | 0 | 18 |
 | type: map | 0 | 0 | 0 | 17 | 0 | 17 |
-| type: note | 127 | 0 | 0 | 40 | 0 | 167 |
+| type: note | 0 | 0 | 1 | 166 | 0 | 167 |
 | type: pattern | 22 | 0 | 0 | 0 | 0 | 22 |
 | type: shortcut | 0 | 0 | 0 | 15 | 0 | 15 |
 | subject: analytics | 43 | 0 | 0 | 24 | 0 | 67 |
 | subject: apis | 2 | 0 | 0 | 13 | 0 | 15 |
-| subject: data-engineering | 111 | 0 | 0 | 37 | 0 | 148 |
+| subject: data-engineering | 49 | 0 | 0 | 99 | 0 | 148 |
 | subject: devtools | 4 | 0 | 0 | 3 | 0 | 7 |
 | subject: pandas-numpy | 21 | 0 | 0 | 2 | 0 | 23 |
 | subject: python | 4 | 0 | 0 | 45 | 0 | 49 |
-| subject: sql | 116 | 0 | 0 | 80 | 0 | 196 |
+| subject: sql | 51 | 0 | 1 | 144 | 0 | 196 |
 | group: daily-analyst | 49 | 0 | 0 | 24 | 0 | 73 |
 | group: daily-common | 55 | 0 | 0 | 32 | 0 | 87 |
 | group: daily-engineer | 48 | 0 | 0 | 24 | 0 | 72 |
-| group: de-note | 62 | 0 | 0 | 19 | 0 | 81 |
+| group: de-note | 0 | 0 | 0 | 81 | 0 | 81 |
 | group: lead | 0 | 0 | 0 | 1 | 0 | 1 |
 | group: python-note | 0 | 0 | 0 | 21 | 0 | 21 |
 | group: revision | 0 | 0 | 0 | 33 | 0 | 33 |
 | group: sql-guide | 0 | 0 | 0 | 32 | 0 | 32 |
 | group: sql-lesson-pattern | 22 | 0 | 0 | 18 | 0 | 40 |
-| group: sql-note | 65 | 0 | 0 | 0 | 0 | 65 |
+| group: sql-note | 0 | 0 | 1 | 64 | 0 | 65 |
 
-Queues: stale 0; in review awaiting QA 0; changes requested 0.
+Queues: stale 0; in review awaiting QA 0; changes requested 1 (note:recursive-cte).
 
 ## 2. Checks and discrepancies
 
@@ -72,19 +72,19 @@ None: every count matches, every source is batched, every route is prerendered a
 | sql-lesson-pattern-01 | sql-lesson-pattern | C4 | 14 | 4646 | 0 | 0 | 0 | 14 | 0 |
 | sql-lesson-pattern-02 | sql-lesson-pattern |  | 14 | 6011 | 10 | 0 | 0 | 4 | 0 |
 | sql-lesson-pattern-03 | sql-lesson-pattern |  | 12 | 5360 | 12 | 0 | 0 | 0 | 0 |
-| sql-note-01 | sql-note |  | 13 | 13101 | 13 | 0 | 0 | 0 | 0 |
-| sql-note-02 | sql-note |  | 13 | 10346 | 13 | 0 | 0 | 0 | 0 |
-| sql-note-03 | sql-note |  | 13 | 9336 | 13 | 0 | 0 | 0 | 0 |
-| sql-note-04 | sql-note |  | 13 | 10104 | 13 | 0 | 0 | 0 | 0 |
-| sql-note-05 | sql-note |  | 13 | 9035 | 13 | 0 | 0 | 0 | 0 |
+| sql-note-01 | sql-note |  | 13 | 13101 | 0 | 0 | 0 | 13 | 0 |
+| sql-note-02 | sql-note |  | 13 | 10346 | 0 | 0 | 1 | 12 | 0 |
+| sql-note-03 | sql-note |  | 13 | 9336 | 0 | 0 | 0 | 13 | 0 |
+| sql-note-04 | sql-note |  | 13 | 10104 | 0 | 0 | 0 | 13 | 0 |
+| sql-note-05 | sql-note |  | 13 | 9035 | 0 | 0 | 0 | 13 | 0 |
 | python-note-01 | python-note | D1 | 11 | 8797 | 0 | 0 | 0 | 11 | 0 |
 | python-note-02 | python-note | D2 | 10 | 7272 | 0 | 0 | 0 | 10 | 0 |
 | de-note-01 | de-note | D3,D3b | 14 | 9428 | 0 | 0 | 0 | 14 | 0 |
-| de-note-02 | de-note | D4 | 14 | 13701 | 9 | 0 | 0 | 5 | 0 |
-| de-note-03 | de-note |  | 14 | 12663 | 14 | 0 | 0 | 0 | 0 |
-| de-note-04 | de-note |  | 14 | 12723 | 14 | 0 | 0 | 0 | 0 |
-| de-note-05 | de-note |  | 14 | 11760 | 14 | 0 | 0 | 0 | 0 |
-| de-note-06 | de-note |  | 11 | 8681 | 11 | 0 | 0 | 0 | 0 |
+| de-note-02 | de-note | D4 | 14 | 13701 | 0 | 0 | 0 | 14 | 0 |
+| de-note-03 | de-note |  | 14 | 12663 | 0 | 0 | 0 | 14 | 0 |
+| de-note-04 | de-note |  | 14 | 12723 | 0 | 0 | 0 | 14 | 0 |
+| de-note-05 | de-note |  | 14 | 11760 | 0 | 0 | 0 | 14 | 0 |
+| de-note-06 | de-note |  | 11 | 8681 | 0 | 0 | 0 | 11 | 0 |
 | revision-01 | revision | E1 | 12 | 6664 | 0 | 0 | 0 | 12 | 0 |
 | revision-02 | revision | E2 | 12 | 7295 | 0 | 0 | 0 | 12 | 0 |
 | revision-03 | revision |  | 9 | 5123 | 0 | 0 | 0 | 9 | 0 |
@@ -125,27 +125,27 @@ None: every count matches, every source is batched, every route is prerendered a
 
 | Id | Title | Route | Subject | Course / module | Difficulty | Words | H | Code | Batch | Status |
 |---|---|---|---|---|---|---:|---:|---:|---|---|
-| `note:constraints` | Constraints | /notes/constraints | sql | Theory notes / Advanced SQL | Intermediate | 1123 | 19 | 9 | sql-note-01 | pending |
-| `note:database-design` | Database design | /notes/database-design | sql | Theory notes / Advanced SQL | Expert | 1205 | 20 | 9 | sql-note-01 | pending |
-| `note:date-time-functions` | Date and time functions | /notes/date-time-functions | sql | Theory notes / Advanced SQL | Intermediate | 981 | 19 | 9 | sql-note-01 | pending |
-| `note:indexes` | Indexes | /notes/indexes | sql | Theory notes / Advanced SQL | Advanced | 1068 | 20 | 9 | sql-note-01 | pending |
-| `note:jsonb` | JSONB | /notes/jsonb | sql | Theory notes / Advanced SQL | Advanced | 928 | 19 | 8 | sql-note-01 | pending |
-| `note:normalization` | Normalization | /notes/normalization | sql | Theory notes / Advanced SQL | Advanced | 1128 | 20 | 7 | sql-note-01 | pending |
-| `note:primary-foreign-keys` | Primary and foreign keys | /notes/primary-foreign-keys | sql | Theory notes / Advanced SQL | Intermediate | 1094 | 20 | 9 | sql-note-01 | pending |
-| `note:query-optimization` | Query optimization | /notes/query-optimization | sql | Theory notes / Advanced SQL | Expert | 1106 | 20 | 10 | sql-note-01 | pending |
-| `note:string-functions` | String functions | /notes/string-functions | sql | Theory notes / Advanced SQL | Intermediate | 833 | 19 | 9 | sql-note-01 | pending |
-| `note:temporary-tables` | Temporary tables | /notes/temporary-tables | sql | Theory notes / Advanced SQL | Intermediate | 860 | 19 | 4 | sql-note-01 | pending |
-| `note:transactions` | Transactions | /notes/transactions | sql | Theory notes / Advanced SQL | Advanced | 1193 | 20 | 8 | sql-note-01 | pending |
-| `note:views` | Views | /notes/views | sql | Theory notes / Advanced SQL | Intermediate | 890 | 19 | 6 | sql-note-01 | pending |
-| `note:avg` | AVG | /notes/avg | sql | Theory notes / Aggregation | Beginner | 692 | 19 | 8 | sql-note-01 | pending |
-| `note:conditional-aggregation` | Conditional aggregation | /notes/conditional-aggregation | sql | Theory notes / Aggregation | Intermediate | 1015 | 19 | 8 | sql-note-02 | pending |
-| `note:count-case-when` | COUNT with CASE WHEN | /notes/count-case-when | sql | Theory notes / Aggregation | Intermediate | 729 | 18 | 8 | sql-note-02 | pending |
-| `note:count` | COUNT | /notes/count | sql | Theory notes / Aggregation | Beginner | 697 | 19 | 7 | sql-note-02 | pending |
-| `note:filter-clause` | FILTER clause | /notes/filter-clause | sql | Theory notes / Aggregation | Intermediate | 762 | 18 | 8 | sql-note-02 | pending |
-| `note:group-by` | GROUP BY | /notes/group-by | sql | Theory notes / Aggregation | Beginner | 809 | 20 | 9 | sql-note-02 | pending |
-| `note:having` | HAVING | /notes/having | sql | Theory notes / Aggregation | Beginner | 781 | 19 | 9 | sql-note-02 | pending |
-| `note:min-max` | MIN and MAX | /notes/min-max | sql | Theory notes / Aggregation | Beginner | 698 | 19 | 9 | sql-note-02 | pending |
-| `note:sum` | SUM | /notes/sum | sql | Theory notes / Aggregation | Beginner | 683 | 19 | 8 | sql-note-02 | pending |
+| `note:constraints` | Constraints | /notes/constraints | sql | Theory notes / Advanced SQL | Intermediate | 1123 | 19 | 9 | sql-note-01 | published |
+| `note:database-design` | Database design | /notes/database-design | sql | Theory notes / Advanced SQL | Expert | 1205 | 20 | 9 | sql-note-01 | published |
+| `note:date-time-functions` | Date and time functions | /notes/date-time-functions | sql | Theory notes / Advanced SQL | Intermediate | 981 | 19 | 9 | sql-note-01 | published |
+| `note:indexes` | Indexes | /notes/indexes | sql | Theory notes / Advanced SQL | Advanced | 1068 | 20 | 9 | sql-note-01 | published |
+| `note:jsonb` | JSONB | /notes/jsonb | sql | Theory notes / Advanced SQL | Advanced | 928 | 19 | 8 | sql-note-01 | published |
+| `note:normalization` | Normalization | /notes/normalization | sql | Theory notes / Advanced SQL | Advanced | 1128 | 20 | 7 | sql-note-01 | published |
+| `note:primary-foreign-keys` | Primary and foreign keys | /notes/primary-foreign-keys | sql | Theory notes / Advanced SQL | Intermediate | 1094 | 20 | 9 | sql-note-01 | published |
+| `note:query-optimization` | Query optimization | /notes/query-optimization | sql | Theory notes / Advanced SQL | Expert | 1106 | 20 | 10 | sql-note-01 | published |
+| `note:string-functions` | String functions | /notes/string-functions | sql | Theory notes / Advanced SQL | Intermediate | 833 | 19 | 9 | sql-note-01 | published |
+| `note:temporary-tables` | Temporary tables | /notes/temporary-tables | sql | Theory notes / Advanced SQL | Intermediate | 860 | 19 | 4 | sql-note-01 | published |
+| `note:transactions` | Transactions | /notes/transactions | sql | Theory notes / Advanced SQL | Advanced | 1193 | 20 | 8 | sql-note-01 | published |
+| `note:views` | Views | /notes/views | sql | Theory notes / Advanced SQL | Intermediate | 890 | 19 | 6 | sql-note-01 | published |
+| `note:avg` | AVG | /notes/avg | sql | Theory notes / Aggregation | Beginner | 692 | 19 | 8 | sql-note-01 | published |
+| `note:conditional-aggregation` | Conditional aggregation | /notes/conditional-aggregation | sql | Theory notes / Aggregation | Intermediate | 1015 | 19 | 8 | sql-note-02 | published |
+| `note:count-case-when` | COUNT with CASE WHEN | /notes/count-case-when | sql | Theory notes / Aggregation | Intermediate | 729 | 18 | 8 | sql-note-02 | published |
+| `note:count` | COUNT | /notes/count | sql | Theory notes / Aggregation | Beginner | 697 | 19 | 7 | sql-note-02 | published |
+| `note:filter-clause` | FILTER clause | /notes/filter-clause | sql | Theory notes / Aggregation | Intermediate | 762 | 18 | 8 | sql-note-02 | published |
+| `note:group-by` | GROUP BY | /notes/group-by | sql | Theory notes / Aggregation | Beginner | 809 | 20 | 9 | sql-note-02 | published |
+| `note:having` | HAVING | /notes/having | sql | Theory notes / Aggregation | Beginner | 781 | 19 | 9 | sql-note-02 | published |
+| `note:min-max` | MIN and MAX | /notes/min-max | sql | Theory notes / Aggregation | Beginner | 698 | 19 | 9 | sql-note-02 | published |
+| `note:sum` | SUM | /notes/sum | sql | Theory notes / Aggregation | Beginner | 683 | 19 | 8 | sql-note-02 | published |
 | `note:airflow-architecture` | Airflow architecture | /notes/airflow-architecture | data-engineering | Theory notes / Apache Airflow | Beginner | 875 | 17 | 4 | de-note-01 | published |
 | `note:airflow-backfilling` | Backfilling | /notes/airflow-backfilling | data-engineering | Theory notes / Apache Airflow | Advanced | 689 | 17 | 4 | de-note-01 | published |
 | `note:airflow-connections` | Connections | /notes/airflow-connections | data-engineering | Theory notes / Apache Airflow | Beginner | 534 | 17 | 4 | de-note-01 | published |
@@ -165,63 +165,63 @@ None: every count matches, every source is batched, every route is prerendered a
 | `note:cloud-compute` | Compute services | /notes/cloud-compute | data-engineering | Theory notes / Cloud Computing | Intermediate | 1001 | 17 | 4 | de-note-02 | published |
 | `note:cloud-cost-management` | Cost management | /notes/cloud-cost-management | data-engineering | Theory notes / Cloud Computing | Intermediate | 992 | 17 | 5 | de-note-02 | published |
 | `note:cloud-data-lakes` | Data lakes | /notes/cloud-data-lakes | data-engineering | Theory notes / Cloud Computing | Intermediate | 913 | 17 | 4 | de-note-02 | published |
-| `note:cloud-data-warehouses` | Cloud data warehouses | /notes/cloud-data-warehouses | data-engineering | Theory notes / Cloud Computing | Intermediate | 986 | 17 | 6 | de-note-02 | pending |
-| `note:cloud-gcp-overview` | Google Cloud for data engineers | /notes/cloud-gcp-overview | data-engineering | Theory notes / Cloud Computing | Beginner | 894 | 17 | 3 | de-note-02 | pending |
-| `note:cloud-iam` | IAM fundamentals | /notes/cloud-iam | data-engineering | Theory notes / Cloud Computing | Intermediate | 1082 | 17 | 6 | de-note-02 | pending |
-| `note:cloud-monitoring` | Monitoring | /notes/cloud-monitoring | data-engineering | Theory notes / Cloud Computing | Intermediate | 930 | 17 | 7 | de-note-02 | pending |
-| `note:cloud-networking` | Networking fundamentals | /notes/cloud-networking | data-engineering | Theory notes / Cloud Computing | Intermediate | 1110 | 17 | 5 | de-note-02 | pending |
-| `note:cloud-object-storage` | Object storage | /notes/cloud-object-storage | data-engineering | Theory notes / Cloud Computing | Beginner | 948 | 17 | 5 | de-note-02 | pending |
-| `note:cloud-orchestration` | Data orchestration services | /notes/cloud-orchestration | data-engineering | Theory notes / Cloud Computing | Intermediate | 905 | 17 | 5 | de-note-02 | pending |
-| `note:cloud-security` | Cloud security | /notes/cloud-security | data-engineering | Theory notes / Cloud Computing | Intermediate | 1012 | 17 | 5 | de-note-02 | pending |
-| `note:cte-vs-subquery` | CTE vs Subquery | /notes/cte-vs-subquery | sql | Theory notes / CTEs | Intermediate | 862 | 19 | 8 | sql-note-02 | pending |
-| `note:cte` | Common Table Expressions (WITH) | /notes/cte | sql | Theory notes / CTEs | Intermediate | 826 | 19 | 7 | sql-note-02 | pending |
-| `note:multiple-ctes` | Multiple CTEs | /notes/multiple-ctes | sql | Theory notes / CTEs | Intermediate | 822 | 19 | 6 | sql-note-02 | pending |
-| `note:recursive-cte` | Recursive CTE | /notes/recursive-cte | sql | Theory notes / CTEs | Advanced | 901 | 19 | 8 | sql-note-02 | pending |
-| `note:dbt-deployment` | Deployment | /notes/dbt-deployment | data-engineering | Theory notes / dbt | Advanced | 1016 | 17 | 7 | de-note-02 | pending |
-| `note:dbt-documentation` | Documentation | /notes/dbt-documentation | data-engineering | Theory notes / dbt | Beginner | 717 | 16 | 6 | de-note-03 | pending |
-| `note:dbt-fundamentals` | dbt fundamentals | /notes/dbt-fundamentals | data-engineering | Theory notes / dbt | Beginner | 1031 | 17 | 8 | de-note-03 | pending |
-| `note:dbt-incremental-models` | Incremental models | /notes/dbt-incremental-models | data-engineering | Theory notes / dbt | Advanced | 994 | 18 | 7 | de-note-03 | pending |
-| `note:dbt-jinja` | Jinja | /notes/dbt-jinja | data-engineering | Theory notes / dbt | Intermediate | 888 | 16 | 9 | de-note-03 | pending |
-| `note:dbt-macros` | Macros | /notes/dbt-macros | data-engineering | Theory notes / dbt | Intermediate | 801 | 17 | 10 | de-note-03 | pending |
-| `note:dbt-models` | Models | /notes/dbt-models | data-engineering | Theory notes / dbt | Beginner | 1055 | 17 | 9 | de-note-03 | pending |
-| `note:dbt-seeds` | Seeds | /notes/dbt-seeds | data-engineering | Theory notes / dbt | Beginner | 648 | 16 | 8 | de-note-03 | pending |
-| `note:dbt-snapshots` | Snapshots | /notes/dbt-snapshots | data-engineering | Theory notes / dbt | Intermediate | 835 | 17 | 7 | de-note-03 | pending |
-| `note:dbt-sources` | Sources | /notes/dbt-sources | data-engineering | Theory notes / dbt | Beginner | 774 | 16 | 7 | de-note-03 | pending |
-| `note:dbt-tests` | Tests | /notes/dbt-tests | data-engineering | Theory notes / dbt | Intermediate | 888 | 17 | 10 | de-note-03 | pending |
-| `note:elt-architecture` | ELT architecture | /notes/elt-architecture | data-engineering | Theory notes / ETL / ELT | Beginner | 952 | 17 | 5 | de-note-03 | pending |
-| `note:etl-architecture` | ETL architecture | /notes/etl-architecture | data-engineering | Theory notes / ETL / ELT | Beginner | 1057 | 17 | 5 | de-note-03 | pending |
-| `note:etl-batch-processing` | Batch processing | /notes/etl-batch-processing | data-engineering | Theory notes / ETL / ELT | Intermediate | 847 | 16 | 5 | de-note-03 | pending |
-| `note:etl-change-data-capture` | Change Data Capture | /notes/etl-change-data-capture | data-engineering | Theory notes / ETL / ELT | Advanced | 1176 | 17 | 6 | de-note-03 | pending |
-| `note:etl-data-validation` | Data validation | /notes/etl-data-validation | data-engineering | Theory notes / ETL / ELT | Intermediate | 994 | 16 | 6 | de-note-04 | pending |
-| `note:etl-error-handling` | Error handling | /notes/etl-error-handling | data-engineering | Theory notes / ETL / ELT | Intermediate | 1081 | 17 | 5 | de-note-04 | pending |
-| `note:etl-extraction` | Data extraction | /notes/etl-extraction | data-engineering | Theory notes / ETL / ELT | Beginner | 869 | 16 | 6 | de-note-04 | pending |
-| `note:etl-full-load` | Full load | /notes/etl-full-load | data-engineering | Theory notes / ETL / ELT | Beginner | 782 | 16 | 4 | de-note-04 | pending |
-| `note:etl-idempotency` | Idempotency | /notes/etl-idempotency | data-engineering | Theory notes / ETL / ELT | Advanced | 1119 | 17 | 5 | de-note-04 | pending |
-| `note:etl-incremental-load` | Incremental load | /notes/etl-incremental-load | data-engineering | Theory notes / ETL / ELT | Intermediate | 1077 | 17 | 4 | de-note-04 | pending |
-| `note:etl-loading` | Data loading | /notes/etl-loading | data-engineering | Theory notes / ETL / ELT | Intermediate | 1051 | 17 | 7 | de-note-04 | pending |
-| `note:etl-pipeline-monitoring` | Pipeline monitoring | /notes/etl-pipeline-monitoring | data-engineering | Theory notes / ETL / ELT | Intermediate | 892 | 16 | 6 | de-note-04 | pending |
-| `note:etl-retries` | Retry mechanisms | /notes/etl-retries | data-engineering | Theory notes / ETL / ELT | Intermediate | 898 | 17 | 5 | de-note-04 | pending |
-| `note:etl-streaming-fundamentals` | Streaming fundamentals | /notes/etl-streaming-fundamentals | data-engineering | Theory notes / ETL / ELT | Advanced | 856 | 17 | 4 | de-note-04 | pending |
-| `note:etl-transformation` | Data transformation | /notes/etl-transformation | data-engineering | Theory notes / ETL / ELT | Intermediate | 798 | 16 | 6 | de-note-04 | pending |
-| `note:case` | CASE expressions | /notes/case | sql | Theory notes / SQL Fundamentals | Beginner | 761 | 19 | 8 | sql-note-02 | pending |
-| `note:comparison-operators` | Comparison operators | /notes/comparison-operators | sql | Theory notes / SQL Fundamentals | Beginner | 740 | 19 | 8 | sql-note-03 | pending |
-| `note:distinct` | DISTINCT | /notes/distinct | sql | Theory notes / SQL Fundamentals | Beginner | 658 | 19 | 8 | sql-note-03 | pending |
-| `note:intro-to-sql` | Introduction to SQL | /notes/intro-to-sql | sql | Theory notes / SQL Fundamentals | Beginner | 702 | 19 | 6 | sql-note-03 | pending |
-| `note:limit-offset` | LIMIT and OFFSET | /notes/limit-offset | sql | Theory notes / SQL Fundamentals | Beginner | 664 | 19 | 8 | sql-note-03 | pending |
-| `note:logical-operators` | Logical operators | /notes/logical-operators | sql | Theory notes / SQL Fundamentals | Beginner | 701 | 19 | 7 | sql-note-03 | pending |
-| `note:null-handling` | NULL handling | /notes/null-handling | sql | Theory notes / SQL Fundamentals | Intermediate | 836 | 20 | 8 | sql-note-03 | pending |
-| `note:order-by` | ORDER BY | /notes/order-by | sql | Theory notes / SQL Fundamentals | Beginner | 663 | 19 | 7 | sql-note-03 | pending |
-| `note:select` | SELECT | /notes/select | sql | Theory notes / SQL Fundamentals | Beginner | 640 | 19 | 8 | sql-note-03 | pending |
-| `note:where` | WHERE | /notes/where | sql | Theory notes / SQL Fundamentals | Beginner | 704 | 19 | 9 | sql-note-03 | pending |
-| `note:cross-join` | CROSS JOIN | /notes/cross-join | sql | Theory notes / JOINs | Beginner | 722 | 19 | 6 | sql-note-03 | pending |
-| `note:full-outer-join` | FULL OUTER JOIN | /notes/full-outer-join | sql | Theory notes / JOINs | Intermediate | 736 | 19 | 6 | sql-note-03 | pending |
-| `note:inner-join` | INNER JOIN | /notes/inner-join | sql | Theory notes / JOINs | Beginner | 753 | 19 | 8 | sql-note-03 | pending |
-| `note:join-cardinality` | Join cardinality | /notes/join-cardinality | sql | Theory notes / JOINs | Advanced | 817 | 19 | 6 | sql-note-03 | pending |
-| `note:join-vs-subquery` | JOIN vs subquery | /notes/join-vs-subquery | sql | Theory notes / JOINs | Advanced | 971 | 19 | 9 | sql-note-04 | pending |
-| `note:left-join` | LEFT JOIN | /notes/left-join | sql | Theory notes / JOINs | Beginner | 832 | 19 | 8 | sql-note-04 | pending |
-| `note:multiple-joins` | Multiple joins | /notes/multiple-joins | sql | Theory notes / JOINs | Intermediate | 844 | 19 | 8 | sql-note-04 | pending |
-| `note:right-join` | RIGHT JOIN | /notes/right-join | sql | Theory notes / JOINs | Beginner | 599 | 18 | 6 | sql-note-04 | pending |
-| `note:self-join` | SELF JOIN | /notes/self-join | sql | Theory notes / JOINs | Intermediate | 745 | 19 | 8 | sql-note-04 | pending |
+| `note:cloud-data-warehouses` | Cloud data warehouses | /notes/cloud-data-warehouses | data-engineering | Theory notes / Cloud Computing | Intermediate | 986 | 17 | 6 | de-note-02 | published |
+| `note:cloud-gcp-overview` | Google Cloud for data engineers | /notes/cloud-gcp-overview | data-engineering | Theory notes / Cloud Computing | Beginner | 894 | 17 | 3 | de-note-02 | published |
+| `note:cloud-iam` | IAM fundamentals | /notes/cloud-iam | data-engineering | Theory notes / Cloud Computing | Intermediate | 1082 | 17 | 6 | de-note-02 | published |
+| `note:cloud-monitoring` | Monitoring | /notes/cloud-monitoring | data-engineering | Theory notes / Cloud Computing | Intermediate | 930 | 17 | 7 | de-note-02 | published |
+| `note:cloud-networking` | Networking fundamentals | /notes/cloud-networking | data-engineering | Theory notes / Cloud Computing | Intermediate | 1110 | 17 | 5 | de-note-02 | published |
+| `note:cloud-object-storage` | Object storage | /notes/cloud-object-storage | data-engineering | Theory notes / Cloud Computing | Beginner | 948 | 17 | 5 | de-note-02 | published |
+| `note:cloud-orchestration` | Data orchestration services | /notes/cloud-orchestration | data-engineering | Theory notes / Cloud Computing | Intermediate | 905 | 17 | 5 | de-note-02 | published |
+| `note:cloud-security` | Cloud security | /notes/cloud-security | data-engineering | Theory notes / Cloud Computing | Intermediate | 1012 | 17 | 5 | de-note-02 | published |
+| `note:cte-vs-subquery` | CTE vs Subquery | /notes/cte-vs-subquery | sql | Theory notes / CTEs | Intermediate | 862 | 19 | 8 | sql-note-02 | published |
+| `note:cte` | Common Table Expressions (WITH) | /notes/cte | sql | Theory notes / CTEs | Intermediate | 826 | 19 | 7 | sql-note-02 | published |
+| `note:multiple-ctes` | Multiple CTEs | /notes/multiple-ctes | sql | Theory notes / CTEs | Intermediate | 822 | 19 | 6 | sql-note-02 | published |
+| `note:recursive-cte` | Recursive CTE | /notes/recursive-cte | sql | Theory notes / CTEs | Advanced | 901 | 19 | 8 | sql-note-02 | review (changes requested) |
+| `note:dbt-deployment` | Deployment | /notes/dbt-deployment | data-engineering | Theory notes / dbt | Advanced | 1016 | 17 | 7 | de-note-02 | published |
+| `note:dbt-documentation` | Documentation | /notes/dbt-documentation | data-engineering | Theory notes / dbt | Beginner | 717 | 16 | 6 | de-note-03 | published |
+| `note:dbt-fundamentals` | dbt fundamentals | /notes/dbt-fundamentals | data-engineering | Theory notes / dbt | Beginner | 1031 | 17 | 8 | de-note-03 | published |
+| `note:dbt-incremental-models` | Incremental models | /notes/dbt-incremental-models | data-engineering | Theory notes / dbt | Advanced | 994 | 18 | 7 | de-note-03 | published |
+| `note:dbt-jinja` | Jinja | /notes/dbt-jinja | data-engineering | Theory notes / dbt | Intermediate | 888 | 16 | 9 | de-note-03 | published |
+| `note:dbt-macros` | Macros | /notes/dbt-macros | data-engineering | Theory notes / dbt | Intermediate | 801 | 17 | 10 | de-note-03 | published |
+| `note:dbt-models` | Models | /notes/dbt-models | data-engineering | Theory notes / dbt | Beginner | 1055 | 17 | 9 | de-note-03 | published |
+| `note:dbt-seeds` | Seeds | /notes/dbt-seeds | data-engineering | Theory notes / dbt | Beginner | 648 | 16 | 8 | de-note-03 | published |
+| `note:dbt-snapshots` | Snapshots | /notes/dbt-snapshots | data-engineering | Theory notes / dbt | Intermediate | 835 | 17 | 7 | de-note-03 | published |
+| `note:dbt-sources` | Sources | /notes/dbt-sources | data-engineering | Theory notes / dbt | Beginner | 774 | 16 | 7 | de-note-03 | published |
+| `note:dbt-tests` | Tests | /notes/dbt-tests | data-engineering | Theory notes / dbt | Intermediate | 888 | 17 | 10 | de-note-03 | published |
+| `note:elt-architecture` | ELT architecture | /notes/elt-architecture | data-engineering | Theory notes / ETL / ELT | Beginner | 952 | 17 | 5 | de-note-03 | published |
+| `note:etl-architecture` | ETL architecture | /notes/etl-architecture | data-engineering | Theory notes / ETL / ELT | Beginner | 1057 | 17 | 5 | de-note-03 | published |
+| `note:etl-batch-processing` | Batch processing | /notes/etl-batch-processing | data-engineering | Theory notes / ETL / ELT | Intermediate | 847 | 16 | 5 | de-note-03 | published |
+| `note:etl-change-data-capture` | Change Data Capture | /notes/etl-change-data-capture | data-engineering | Theory notes / ETL / ELT | Advanced | 1176 | 17 | 6 | de-note-03 | published |
+| `note:etl-data-validation` | Data validation | /notes/etl-data-validation | data-engineering | Theory notes / ETL / ELT | Intermediate | 994 | 16 | 6 | de-note-04 | published |
+| `note:etl-error-handling` | Error handling | /notes/etl-error-handling | data-engineering | Theory notes / ETL / ELT | Intermediate | 1081 | 17 | 5 | de-note-04 | published |
+| `note:etl-extraction` | Data extraction | /notes/etl-extraction | data-engineering | Theory notes / ETL / ELT | Beginner | 869 | 16 | 6 | de-note-04 | published |
+| `note:etl-full-load` | Full load | /notes/etl-full-load | data-engineering | Theory notes / ETL / ELT | Beginner | 782 | 16 | 4 | de-note-04 | published |
+| `note:etl-idempotency` | Idempotency | /notes/etl-idempotency | data-engineering | Theory notes / ETL / ELT | Advanced | 1119 | 17 | 5 | de-note-04 | published |
+| `note:etl-incremental-load` | Incremental load | /notes/etl-incremental-load | data-engineering | Theory notes / ETL / ELT | Intermediate | 1077 | 17 | 4 | de-note-04 | published |
+| `note:etl-loading` | Data loading | /notes/etl-loading | data-engineering | Theory notes / ETL / ELT | Intermediate | 1051 | 17 | 7 | de-note-04 | published |
+| `note:etl-pipeline-monitoring` | Pipeline monitoring | /notes/etl-pipeline-monitoring | data-engineering | Theory notes / ETL / ELT | Intermediate | 892 | 16 | 6 | de-note-04 | published |
+| `note:etl-retries` | Retry mechanisms | /notes/etl-retries | data-engineering | Theory notes / ETL / ELT | Intermediate | 898 | 17 | 5 | de-note-04 | published |
+| `note:etl-streaming-fundamentals` | Streaming fundamentals | /notes/etl-streaming-fundamentals | data-engineering | Theory notes / ETL / ELT | Advanced | 856 | 17 | 4 | de-note-04 | published |
+| `note:etl-transformation` | Data transformation | /notes/etl-transformation | data-engineering | Theory notes / ETL / ELT | Intermediate | 798 | 16 | 6 | de-note-04 | published |
+| `note:case` | CASE expressions | /notes/case | sql | Theory notes / SQL Fundamentals | Beginner | 761 | 19 | 8 | sql-note-02 | published |
+| `note:comparison-operators` | Comparison operators | /notes/comparison-operators | sql | Theory notes / SQL Fundamentals | Beginner | 740 | 19 | 8 | sql-note-03 | published |
+| `note:distinct` | DISTINCT | /notes/distinct | sql | Theory notes / SQL Fundamentals | Beginner | 658 | 19 | 8 | sql-note-03 | published |
+| `note:intro-to-sql` | Introduction to SQL | /notes/intro-to-sql | sql | Theory notes / SQL Fundamentals | Beginner | 702 | 19 | 6 | sql-note-03 | published |
+| `note:limit-offset` | LIMIT and OFFSET | /notes/limit-offset | sql | Theory notes / SQL Fundamentals | Beginner | 664 | 19 | 8 | sql-note-03 | published |
+| `note:logical-operators` | Logical operators | /notes/logical-operators | sql | Theory notes / SQL Fundamentals | Beginner | 701 | 19 | 7 | sql-note-03 | published |
+| `note:null-handling` | NULL handling | /notes/null-handling | sql | Theory notes / SQL Fundamentals | Intermediate | 836 | 20 | 8 | sql-note-03 | published |
+| `note:order-by` | ORDER BY | /notes/order-by | sql | Theory notes / SQL Fundamentals | Beginner | 663 | 19 | 7 | sql-note-03 | published |
+| `note:select` | SELECT | /notes/select | sql | Theory notes / SQL Fundamentals | Beginner | 640 | 19 | 8 | sql-note-03 | published |
+| `note:where` | WHERE | /notes/where | sql | Theory notes / SQL Fundamentals | Beginner | 704 | 19 | 9 | sql-note-03 | published |
+| `note:cross-join` | CROSS JOIN | /notes/cross-join | sql | Theory notes / JOINs | Beginner | 722 | 19 | 6 | sql-note-03 | published |
+| `note:full-outer-join` | FULL OUTER JOIN | /notes/full-outer-join | sql | Theory notes / JOINs | Intermediate | 736 | 19 | 6 | sql-note-03 | published |
+| `note:inner-join` | INNER JOIN | /notes/inner-join | sql | Theory notes / JOINs | Beginner | 753 | 19 | 8 | sql-note-03 | published |
+| `note:join-cardinality` | Join cardinality | /notes/join-cardinality | sql | Theory notes / JOINs | Advanced | 817 | 19 | 6 | sql-note-03 | published |
+| `note:join-vs-subquery` | JOIN vs subquery | /notes/join-vs-subquery | sql | Theory notes / JOINs | Advanced | 971 | 19 | 9 | sql-note-04 | published |
+| `note:left-join` | LEFT JOIN | /notes/left-join | sql | Theory notes / JOINs | Beginner | 832 | 19 | 8 | sql-note-04 | published |
+| `note:multiple-joins` | Multiple joins | /notes/multiple-joins | sql | Theory notes / JOINs | Intermediate | 844 | 19 | 8 | sql-note-04 | published |
+| `note:right-join` | RIGHT JOIN | /notes/right-join | sql | Theory notes / JOINs | Beginner | 599 | 18 | 6 | sql-note-04 | published |
+| `note:self-join` | SELF JOIN | /notes/self-join | sql | Theory notes / JOINs | Intermediate | 745 | 19 | 8 | sql-note-04 | published |
 | `note:python-api-integration` | API integration | /notes/python-api-integration | apis | Theory notes / Python for Data Engineering | Intermediate | 812 | 17 | 6 | python-note-01 | published |
 | `note:python-collections` | Lists, tuples, sets and dictionaries | /notes/python-collections | python | Theory notes / Python for Data Engineering | Beginner | 597 | 17 | 4 | python-note-01 | published |
 | `note:python-comprehensions` | List comprehensions | /notes/python-comprehensions | python | Theory notes / Python for Data Engineering | Beginner | 938 | 17 | 4 | python-note-01 | published |
@@ -243,55 +243,55 @@ None: every count matches, every source is batched, every route is prerendered a
 | `note:python-regex` | Regular expressions | /notes/python-regex | python | Theory notes / Python for Data Engineering | Intermediate | 841 | 17 | 4 | python-note-02 | published |
 | `note:python-variables-data-types` | Variables and data types | /notes/python-variables-data-types | python | Theory notes / Python for Data Engineering | Beginner | 628 | 18 | 4 | python-note-02 | published |
 | `note:python-virtual-environments` | Virtual environments | /notes/python-virtual-environments | python | Theory notes / Python for Data Engineering | Beginner | 632 | 17 | 6 | python-note-02 | published |
-| `note:except` | EXCEPT | /notes/except | sql | Theory notes / Set Operators | Intermediate | 704 | 19 | 9 | sql-note-04 | pending |
-| `note:intersect` | INTERSECT | /notes/intersect | sql | Theory notes / Set Operators | Intermediate | 666 | 18 | 8 | sql-note-04 | pending |
-| `note:union-all` | UNION ALL | /notes/union-all | sql | Theory notes / Set Operators | Beginner | 709 | 18 | 5 | sql-note-04 | pending |
-| `note:union` | UNION | /notes/union | sql | Theory notes / Set Operators | Beginner | 851 | 19 | 8 | sql-note-04 | pending |
-| `note:spark-actions` | Actions | /notes/spark-actions | data-engineering | Theory notes / Apache Spark | Beginner | 714 | 17 | 5 | de-note-04 | pending |
-| `note:spark-aggregations` | Aggregations in Spark | /notes/spark-aggregations | data-engineering | Theory notes / Apache Spark | Intermediate | 761 | 17 | 3 | de-note-04 | pending |
-| `note:spark-architecture` | Spark architecture | /notes/spark-architecture | data-engineering | Theory notes / Apache Spark | Beginner | 831 | 17 | 5 | de-note-04 | pending |
-| `note:spark-caching` | Caching and persistence | /notes/spark-caching | data-engineering | Theory notes / Apache Spark | Intermediate | 828 | 17 | 3 | de-note-05 | pending |
-| `note:spark-dataframes` | DataFrames | /notes/spark-dataframes | data-engineering | Theory notes / Apache Spark | Beginner | 707 | 17 | 4 | de-note-05 | pending |
-| `note:spark-distributed-computing` | Distributed computing | /notes/spark-distributed-computing | data-engineering | Theory notes / Apache Spark | Beginner | 958 | 17 | 3 | de-note-05 | pending |
-| `note:spark-driver-executors` | Driver and executors | /notes/spark-driver-executors | data-engineering | Theory notes / Apache Spark | Intermediate | 881 | 17 | 4 | de-note-05 | pending |
-| `note:spark-joins` | Joins in Spark | /notes/spark-joins | data-engineering | Theory notes / Apache Spark | Advanced | 1092 | 17 | 5 | de-note-05 | pending |
-| `note:spark-lazy-evaluation` | Lazy evaluation | /notes/spark-lazy-evaluation | data-engineering | Theory notes / Apache Spark | Intermediate | 845 | 17 | 3 | de-note-05 | pending |
-| `note:spark-partitioning` | Partitioning | /notes/spark-partitioning | data-engineering | Theory notes / Apache Spark | Intermediate | 916 | 17 | 4 | de-note-05 | pending |
-| `note:spark-performance` | Performance optimization | /notes/spark-performance | data-engineering | Theory notes / Apache Spark | Expert | 1057 | 18 | 4 | de-note-05 | pending |
-| `note:spark-rdd` | RDD fundamentals | /notes/spark-rdd | data-engineering | Theory notes / Apache Spark | Intermediate | 796 | 17 | 5 | de-note-05 | pending |
-| `note:spark-shuffling` | Shuffling | /notes/spark-shuffling | data-engineering | Theory notes / Apache Spark | Advanced | 873 | 17 | 3 | de-note-05 | pending |
-| `note:spark-sql` | Spark SQL | /notes/spark-sql | data-engineering | Theory notes / Apache Spark | Beginner | 790 | 17 | 4 | de-note-05 | pending |
-| `note:spark-transformations` | Transformations | /notes/spark-transformations | data-engineering | Theory notes / Apache Spark | Beginner | 745 | 17 | 3 | de-note-05 | pending |
-| `note:correlated-subqueries` | Correlated subqueries | /notes/correlated-subqueries | sql | Theory notes / Subqueries | Intermediate | 758 | 19 | 7 | sql-note-04 | pending |
-| `note:exists-not-exists` | EXISTS and NOT EXISTS | /notes/exists-not-exists | sql | Theory notes / Subqueries | Intermediate | 788 | 19 | 8 | sql-note-04 | pending |
-| `note:in-not-in` | IN and NOT IN | /notes/in-not-in | sql | Theory notes / Subqueries | Beginner | 879 | 19 | 8 | sql-note-04 | pending |
-| `note:scalar-subqueries` | Scalar subqueries | /notes/scalar-subqueries | sql | Theory notes / Subqueries | Intermediate | 758 | 19 | 7 | sql-note-04 | pending |
-| `note:dwh-architecture` | Data warehouse architecture | /notes/dwh-architecture | data-engineering | Theory notes / Data Warehousing | Beginner | 690 | 16 | 4 | de-note-05 | pending |
-| `note:dwh-data-marts` | Data marts | /notes/dwh-data-marts | data-engineering | Theory notes / Data Warehousing | Intermediate | 582 | 16 | 4 | de-note-05 | pending |
-| `note:dwh-data-modelling` | Data modelling | /notes/dwh-data-modelling | data-engineering | Theory notes / Data Warehousing | Intermediate | 775 | 16 | 4 | de-note-06 | pending |
-| `note:dwh-dimension-tables` | Dimension tables | /notes/dwh-dimension-tables | data-engineering | Theory notes / Data Warehousing | Intermediate | 789 | 16 | 5 | de-note-06 | pending |
-| `note:dwh-fact-tables` | Fact tables | /notes/dwh-fact-tables | data-engineering | Theory notes / Data Warehousing | Intermediate | 776 | 17 | 5 | de-note-06 | pending |
-| `note:dwh-historical-data` | Historical data management | /notes/dwh-historical-data | data-engineering | Theory notes / Data Warehousing | Advanced | 840 | 16 | 5 | de-note-06 | pending |
-| `note:dwh-natural-keys` | Natural keys | /notes/dwh-natural-keys | data-engineering | Theory notes / Data Warehousing | Beginner | 591 | 16 | 5 | de-note-06 | pending |
-| `note:dwh-oltp-vs-olap` | OLTP vs OLAP | /notes/dwh-oltp-vs-olap | data-engineering | Theory notes / Data Warehousing | Beginner | 838 | 16 | 5 | de-note-06 | pending |
-| `note:dwh-partitioning` | Partitioning | /notes/dwh-partitioning | data-engineering | Theory notes / Data Warehousing | Advanced | 806 | 17 | 4 | de-note-06 | pending |
-| `note:dwh-slowly-changing-dimensions` | Slowly Changing Dimensions | /notes/dwh-slowly-changing-dimensions | data-engineering | Theory notes / Data Warehousing | Advanced | 1025 | 17 | 4 | de-note-06 | pending |
-| `note:dwh-snowflake-schema` | Snowflake schema | /notes/dwh-snowflake-schema | data-engineering | Theory notes / Data Warehousing | Intermediate | 644 | 16 | 4 | de-note-06 | pending |
-| `note:dwh-star-schema` | Star schema | /notes/dwh-star-schema | data-engineering | Theory notes / Data Warehousing | Intermediate | 845 | 16 | 4 | de-note-06 | pending |
-| `note:dwh-surrogate-keys` | Surrogate keys | /notes/dwh-surrogate-keys | data-engineering | Theory notes / Data Warehousing | Intermediate | 752 | 16 | 4 | de-note-06 | pending |
-| `note:dense-rank` | DENSE_RANK | /notes/dense-rank | sql | Theory notes / Window Functions | Intermediate | 556 | 18 | 5 | sql-note-05 | pending |
-| `note:first-value` | FIRST_VALUE | /notes/first-value | sql | Theory notes / Window Functions | Intermediate | 588 | 18 | 6 | sql-note-05 | pending |
-| `note:lag` | LAG | /notes/lag | sql | Theory notes / Window Functions | Intermediate | 582 | 18 | 6 | sql-note-05 | pending |
-| `note:last-value` | LAST_VALUE | /notes/last-value | sql | Theory notes / Window Functions | Advanced | 653 | 18 | 7 | sql-note-05 | pending |
-| `note:lead` | LEAD | /notes/lead | sql | Theory notes / Window Functions | Intermediate | 489 | 18 | 6 | sql-note-05 | pending |
-| `note:moving-averages` | Moving averages | /notes/moving-averages | sql | Theory notes / Window Functions | Advanced | 693 | 18 | 6 | sql-note-05 | pending |
-| `note:over` | OVER clause | /notes/over | sql | Theory notes / Window Functions | Intermediate | 976 | 19 | 7 | sql-note-05 | pending |
-| `note:partition-by` | PARTITION BY | /notes/partition-by | sql | Theory notes / Window Functions | Intermediate | 635 | 18 | 7 | sql-note-05 | pending |
-| `note:rank` | RANK | /notes/rank | sql | Theory notes / Window Functions | Intermediate | 596 | 18 | 5 | sql-note-05 | pending |
-| `note:ranking-within-groups` | Ranking within groups | /notes/ranking-within-groups | sql | Theory notes / Window Functions | Advanced | 908 | 19 | 8 | sql-note-05 | pending |
-| `note:row-number` | ROW_NUMBER | /notes/row-number | sql | Theory notes / Window Functions | Intermediate | 681 | 18 | 6 | sql-note-05 | pending |
-| `note:running-totals` | Running totals | /notes/running-totals | sql | Theory notes / Window Functions | Intermediate | 676 | 18 | 7 | sql-note-05 | pending |
-| `note:window-order-by` | ORDER BY in windows and frames | /notes/window-order-by | sql | Theory notes / Window Functions | Advanced | 1002 | 19 | 6 | sql-note-05 | pending |
+| `note:except` | EXCEPT | /notes/except | sql | Theory notes / Set Operators | Intermediate | 704 | 19 | 9 | sql-note-04 | published |
+| `note:intersect` | INTERSECT | /notes/intersect | sql | Theory notes / Set Operators | Intermediate | 666 | 18 | 8 | sql-note-04 | published |
+| `note:union-all` | UNION ALL | /notes/union-all | sql | Theory notes / Set Operators | Beginner | 709 | 18 | 5 | sql-note-04 | published |
+| `note:union` | UNION | /notes/union | sql | Theory notes / Set Operators | Beginner | 851 | 19 | 8 | sql-note-04 | published |
+| `note:spark-actions` | Actions | /notes/spark-actions | data-engineering | Theory notes / Apache Spark | Beginner | 714 | 17 | 5 | de-note-04 | published |
+| `note:spark-aggregations` | Aggregations in Spark | /notes/spark-aggregations | data-engineering | Theory notes / Apache Spark | Intermediate | 761 | 17 | 3 | de-note-04 | published |
+| `note:spark-architecture` | Spark architecture | /notes/spark-architecture | data-engineering | Theory notes / Apache Spark | Beginner | 831 | 17 | 5 | de-note-04 | published |
+| `note:spark-caching` | Caching and persistence | /notes/spark-caching | data-engineering | Theory notes / Apache Spark | Intermediate | 828 | 17 | 3 | de-note-05 | published |
+| `note:spark-dataframes` | DataFrames | /notes/spark-dataframes | data-engineering | Theory notes / Apache Spark | Beginner | 707 | 17 | 4 | de-note-05 | published |
+| `note:spark-distributed-computing` | Distributed computing | /notes/spark-distributed-computing | data-engineering | Theory notes / Apache Spark | Beginner | 958 | 17 | 3 | de-note-05 | published |
+| `note:spark-driver-executors` | Driver and executors | /notes/spark-driver-executors | data-engineering | Theory notes / Apache Spark | Intermediate | 881 | 17 | 4 | de-note-05 | published |
+| `note:spark-joins` | Joins in Spark | /notes/spark-joins | data-engineering | Theory notes / Apache Spark | Advanced | 1092 | 17 | 5 | de-note-05 | published |
+| `note:spark-lazy-evaluation` | Lazy evaluation | /notes/spark-lazy-evaluation | data-engineering | Theory notes / Apache Spark | Intermediate | 845 | 17 | 3 | de-note-05 | published |
+| `note:spark-partitioning` | Partitioning | /notes/spark-partitioning | data-engineering | Theory notes / Apache Spark | Intermediate | 916 | 17 | 4 | de-note-05 | published |
+| `note:spark-performance` | Performance optimization | /notes/spark-performance | data-engineering | Theory notes / Apache Spark | Expert | 1057 | 18 | 4 | de-note-05 | published |
+| `note:spark-rdd` | RDD fundamentals | /notes/spark-rdd | data-engineering | Theory notes / Apache Spark | Intermediate | 796 | 17 | 5 | de-note-05 | published |
+| `note:spark-shuffling` | Shuffling | /notes/spark-shuffling | data-engineering | Theory notes / Apache Spark | Advanced | 873 | 17 | 3 | de-note-05 | published |
+| `note:spark-sql` | Spark SQL | /notes/spark-sql | data-engineering | Theory notes / Apache Spark | Beginner | 790 | 17 | 4 | de-note-05 | published |
+| `note:spark-transformations` | Transformations | /notes/spark-transformations | data-engineering | Theory notes / Apache Spark | Beginner | 745 | 17 | 3 | de-note-05 | published |
+| `note:correlated-subqueries` | Correlated subqueries | /notes/correlated-subqueries | sql | Theory notes / Subqueries | Intermediate | 758 | 19 | 7 | sql-note-04 | published |
+| `note:exists-not-exists` | EXISTS and NOT EXISTS | /notes/exists-not-exists | sql | Theory notes / Subqueries | Intermediate | 788 | 19 | 8 | sql-note-04 | published |
+| `note:in-not-in` | IN and NOT IN | /notes/in-not-in | sql | Theory notes / Subqueries | Beginner | 879 | 19 | 8 | sql-note-04 | published |
+| `note:scalar-subqueries` | Scalar subqueries | /notes/scalar-subqueries | sql | Theory notes / Subqueries | Intermediate | 758 | 19 | 7 | sql-note-04 | published |
+| `note:dwh-architecture` | Data warehouse architecture | /notes/dwh-architecture | data-engineering | Theory notes / Data Warehousing | Beginner | 690 | 16 | 4 | de-note-05 | published |
+| `note:dwh-data-marts` | Data marts | /notes/dwh-data-marts | data-engineering | Theory notes / Data Warehousing | Intermediate | 582 | 16 | 4 | de-note-05 | published |
+| `note:dwh-data-modelling` | Data modelling | /notes/dwh-data-modelling | data-engineering | Theory notes / Data Warehousing | Intermediate | 775 | 16 | 4 | de-note-06 | published |
+| `note:dwh-dimension-tables` | Dimension tables | /notes/dwh-dimension-tables | data-engineering | Theory notes / Data Warehousing | Intermediate | 789 | 16 | 5 | de-note-06 | published |
+| `note:dwh-fact-tables` | Fact tables | /notes/dwh-fact-tables | data-engineering | Theory notes / Data Warehousing | Intermediate | 776 | 17 | 5 | de-note-06 | published |
+| `note:dwh-historical-data` | Historical data management | /notes/dwh-historical-data | data-engineering | Theory notes / Data Warehousing | Advanced | 840 | 16 | 5 | de-note-06 | published |
+| `note:dwh-natural-keys` | Natural keys | /notes/dwh-natural-keys | data-engineering | Theory notes / Data Warehousing | Beginner | 591 | 16 | 5 | de-note-06 | published |
+| `note:dwh-oltp-vs-olap` | OLTP vs OLAP | /notes/dwh-oltp-vs-olap | data-engineering | Theory notes / Data Warehousing | Beginner | 838 | 16 | 5 | de-note-06 | published |
+| `note:dwh-partitioning` | Partitioning | /notes/dwh-partitioning | data-engineering | Theory notes / Data Warehousing | Advanced | 806 | 17 | 4 | de-note-06 | published |
+| `note:dwh-slowly-changing-dimensions` | Slowly Changing Dimensions | /notes/dwh-slowly-changing-dimensions | data-engineering | Theory notes / Data Warehousing | Advanced | 1025 | 17 | 4 | de-note-06 | published |
+| `note:dwh-snowflake-schema` | Snowflake schema | /notes/dwh-snowflake-schema | data-engineering | Theory notes / Data Warehousing | Intermediate | 644 | 16 | 4 | de-note-06 | published |
+| `note:dwh-star-schema` | Star schema | /notes/dwh-star-schema | data-engineering | Theory notes / Data Warehousing | Intermediate | 845 | 16 | 4 | de-note-06 | published |
+| `note:dwh-surrogate-keys` | Surrogate keys | /notes/dwh-surrogate-keys | data-engineering | Theory notes / Data Warehousing | Intermediate | 752 | 16 | 4 | de-note-06 | published |
+| `note:dense-rank` | DENSE_RANK | /notes/dense-rank | sql | Theory notes / Window Functions | Intermediate | 556 | 18 | 5 | sql-note-05 | published |
+| `note:first-value` | FIRST_VALUE | /notes/first-value | sql | Theory notes / Window Functions | Intermediate | 588 | 18 | 6 | sql-note-05 | published |
+| `note:lag` | LAG | /notes/lag | sql | Theory notes / Window Functions | Intermediate | 582 | 18 | 6 | sql-note-05 | published |
+| `note:last-value` | LAST_VALUE | /notes/last-value | sql | Theory notes / Window Functions | Advanced | 653 | 18 | 7 | sql-note-05 | published |
+| `note:lead` | LEAD | /notes/lead | sql | Theory notes / Window Functions | Intermediate | 489 | 18 | 6 | sql-note-05 | published |
+| `note:moving-averages` | Moving averages | /notes/moving-averages | sql | Theory notes / Window Functions | Advanced | 693 | 18 | 6 | sql-note-05 | published |
+| `note:over` | OVER clause | /notes/over | sql | Theory notes / Window Functions | Intermediate | 976 | 19 | 7 | sql-note-05 | published |
+| `note:partition-by` | PARTITION BY | /notes/partition-by | sql | Theory notes / Window Functions | Intermediate | 635 | 18 | 7 | sql-note-05 | published |
+| `note:rank` | RANK | /notes/rank | sql | Theory notes / Window Functions | Intermediate | 596 | 18 | 5 | sql-note-05 | published |
+| `note:ranking-within-groups` | Ranking within groups | /notes/ranking-within-groups | sql | Theory notes / Window Functions | Advanced | 908 | 19 | 8 | sql-note-05 | published |
+| `note:row-number` | ROW_NUMBER | /notes/row-number | sql | Theory notes / Window Functions | Intermediate | 681 | 18 | 6 | sql-note-05 | published |
+| `note:running-totals` | Running totals | /notes/running-totals | sql | Theory notes / Window Functions | Intermediate | 676 | 18 | 7 | sql-note-05 | published |
+| `note:window-order-by` | ORDER BY in windows and frames | /notes/window-order-by | sql | Theory notes / Window Functions | Advanced | 1002 | 19 | 6 | sql-note-05 | published |
 
 ### SQL concept guides (33)
 

@@ -1,0 +1,128 @@
+{
+  "note/etl-data-validation": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-error-handling": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-extraction": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-full-load": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-idempotency": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-incremental-load": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-loading": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-pipeline-monitoring": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-retries": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-streaming-fundamentals": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/etl-transformation": {
+    "pages": 11,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-actions": {
+    "pages": 9,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-aggregations": {
+    "pages": 10,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "note/spark-architecture": {
+    "pages": 8,
+    "sections": 11,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

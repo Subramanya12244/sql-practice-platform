@@ -1,0 +1,360 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/notes/dbt/dbt-deployment.md (/notes/dbt-deployment). Converter TD2. */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "note:dbt-deployment",
+  sourceHash: "fcade22c56cb",
+  title: "dbt deployment: same code, three environments, cheap CI",
+  summary: "Running dbt outside development: targets and per-environment schemas in profiles.yml, scheduled dbt build jobs, node selectors and selectors.yml, slim CI with state:modified+, --defer and production manifest.json, dbt retry, model contracts, a GitHub Actions job and an Airflow layout.",
+  author: "TD2",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HX1", notes: ["lead: fixed HTD2 [minor] profiles.yml caption (no ci output) and selectors.yml line 13 annotation (lone exclude) with the reviewer's exact text. Please re-check.", "[minor] syntax / profiles.yml code caption (dbt-deployment.ts:141) | \"`profiles.yml` with environment variables, as printed. YAML and Jinja are not run here.\" | \"`profiles.yml` with environment variables, as printed. YAML and Jinja are not run here. It defines only `dev` and `prod`: the `--target ci` commands below need a third `ci` output of the same shape, with a CI schema such as `dbt_ci_pr_123`.\" Reason: an unlabelled printed inconsistency (converter source issue 2).", "[minor] syntax / selectors.yml code, annotation line 13 (dbt-deployment.ts:159) | \"`no_heavy`: a separate selector that excludes `tag:heavy`.\" | \"`no_heavy`: a separate selector. dbt documents `exclude` inside a `union` or `intersection`; on its own it has nothing to subtract from. To drop heavy models from `nightly`, add `- exclude: [{method: tag, value: heavy}]` to its union (CLI: `--exclude tag:heavy`).\" Reason: a lone top-level exclude does not select 'everything except heavy' (converter source issue 1).", "Content otherwise passed. The slim-CI diagram edges are right: prod parents point to CI children with dashed deferred ref(), and int_order_items points to fct_orders. The state-comparison model is labelled (one checksum per model); its output and the PGlite post-run query output were verified by the gate. The nightly-comment annotation is correct. Commands, GitHub Actions and the contract are verbatim, and the annotation lines are right.", "Visual: passed. No PDF or DOM findings.", "Checks: printed .md read side by side in full; code verbatim; every annotation and walkthrough line counted; every diagram edge checked against the source flow; gate handwrittenNotes -t note:dbt-deployment passed; static check 0 broken/longLines/crowded; PDF check 0 missing headings/code lines, no blank pages; lead DOM JSON 390/1280 light/dark bad [] (no overflow, clipping, contrast, heading or console issues).", "HX1 re-check: diff vs pre-fix = line 12, profiles.yml caption l.141, annotation line 13 only. Caption notes only dev and prod are defined and --target ci needs a third ci output. Annotation line 13 still targets `exclude:` (code line 13: selectors, name, definition, union, method, value, method, value, children, comment, name no_heavy, definition, exclude). Suggested `- exclude: [{method: tag, value: heavy}]` inside the union is valid YAML and dbt selector syntax (exclude inside union/intersection); CLI --exclude tag:heavy valid. PDF fix JSON clean. Gate passed."] },
+  sections: [
+    {
+      id: "big-idea",
+      heading: "The big idea: a laptop project is not a pipeline",
+      kicker: "1",
+      covers: ["Introduction", "Why it matters"],
+      blocks: [
+        { type: "prose", md: "Deployment means running **the same code in separate environments**, **testing pull requests cheaply**, and **scheduling production builds that stop on bad data**." },
+        {
+          type: "compare",
+          left: { title: "Build everything on every PR", tone: "warning", blocks: [{ type: "prose", md: "**Slow and expensive.**" }] },
+          right: { title: "Build nothing on a PR", tone: "warning", blocks: [{ type: "prose", md: "**Broken SQL reaches production.**" }] },
+          verdict: "**Slim CI** sits between: fast, isolated checks of only what changed.",
+        },
+      ],
+    },
+    {
+      id: "definition",
+      heading: "Definition: targets, jobs, slim CI",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Definition"],
+      blocks: [
+        {
+          type: "glossary",
+          items: [
+            { term: "Targets", md: "Per-environment connections in `profiles.yml` (`dev`, `ci`, `prod`), chosen with `--target`.", tone: "definition" },
+            { term: "Jobs", md: "Scheduled commands such as `dbt build`, run by dbt Cloud, Airflow, Dagster, GitHub Actions or cron." },
+            { term: "Slim CI", md: "Build **only changed models and their children**, using `--select state:modified+` and `--defer` against **production artifacts**.", tone: "result" },
+          ],
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "One project, one schema per environment",
+            desc: "The same dbt project is run against three targets. In development each developer writes to their own schema, such as dbt_alice. CI writes to a temporary schema per pull request, such as dbt_ci_pr_123. Production writes to analytics.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "proj", label: "dbt project", sub: "same code", shape: "doc" },
+              { id: "dev", label: "dbt_alice", sub: "one per developer", shape: "db" },
+              { id: "ci", label: "dbt_ci_pr_123", sub: "temporary, per PR", shape: "db", tone: "advanced" },
+              { id: "prod", label: "analytics", sub: "production", shape: "db", tone: "result" },
+            ],
+            edges: [
+              { from: "proj", to: "dev", label: "--target dev" },
+              { from: "proj", to: "ci", label: "--target ci" },
+              { from: "proj", to: "prod", label: "--target prod" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "how-it-works",
+      heading: "How it works: state, defer, build, retry",
+      kicker: "3",
+      layout: "wide",
+      covers: ["How it works"],
+      blocks: [
+        {
+          type: "steps",
+          items: [
+            { title: "Separate schemas", md: "Developers: `dbt_alice`. CI: one temporary schema per PR (`dbt_ci_pr_123`). Production: `analytics`." },
+            { title: "Save the production manifest", md: "Every production run writes `target/manifest.json`. **Save it as an artifact.**", tone: "definition" },
+            { title: "Compare state", md: "In CI, `--state path/to/prod_artifacts` compares the PR's manifest with production's. `state:modified` selects nodes whose **SQL, config or macros** changed." },
+            { title: "Defer", md: "`--defer` makes `ref()` to **unbuilt, unchanged parents** resolve to **production relations** instead of failing." },
+            { title: "Build", md: "`dbt build` runs seeds, models, snapshots and tests **in DAG order** and **skips children of failures**." },
+            { title: "Retry", md: "`dbt retry` (1.6+) re-runs **only the nodes that failed or were skipped** in the last run." },
+          ],
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "architecture",
+            title: "Slim CI: build the change, borrow the rest",
+            desc: "A pull request edits int_order_items. CI builds it and its child fct_orders in the PR schema. Their unchanged parents, stg_orders and stg_customers, are not built in CI; --defer resolves those ref() calls to the production relations in analytics.",
+            provenance: "conceptual",
+            direction: "right",
+            groups: [
+              { id: "prod", label: "prod schema: analytics", tone: "result", style: "dashed" },
+              { id: "ci", label: "CI schema: dbt_ci_pr_123", tone: "advanced" },
+            ],
+            nodes: [
+              { id: "so", label: "stg_orders", sub: "unchanged", group: "prod" },
+              { id: "sc", label: "stg_customers", sub: "unchanged", group: "prod" },
+              { id: "oi", label: "int_order_items", sub: "modified in the PR", group: "ci", tone: "warning" },
+              { id: "fo", label: "fct_orders", sub: "child: rebuilt", group: "ci" },
+            ],
+            edges: [
+              { from: "so", to: "oi", label: "deferred ref()", style: "dashed" },
+              { from: "oi", to: "fo", label: "ref()" },
+              { from: "sc", to: "fo", label: "deferred ref()", style: "dashed" },
+            ],
+            caption: "`state:modified+` = the changed node **plus its descendants**; `--defer` supplies the parents from production.",
+          },
+        },
+        {
+          type: "example",
+          example: {
+            title: "Which models slim CI builds, and which it defers",
+            lang: "python",
+            code: "parents = {                                   # model -> models it ref()s\n    \"stg_orders\": [], \"stg_customers\": [],\n    \"int_order_items\": [\"stg_orders\"],\n    \"fct_orders\": [\"int_order_items\", \"stg_customers\"],\n    \"dim_customers\": [\"stg_customers\"],\n}\nprod = {\"stg_orders\": \"a1\", \"stg_customers\": \"b2\", \"int_order_items\": \"c3\",\n        \"fct_orders\": \"d4\", \"dim_customers\": \"e5\"}  # checksums in prod manifest\npr = dict(prod, int_order_items=\"c9\")                # the PR edits one model\n\nmodified = {m for m in pr if pr[m] != prod.get(m)}\nselected = set(modified)\nfor _ in parents:                              # add children until stable\n    selected |= {c for c, ps in parents.items() if selected & set(ps)}\ndeferred = {p for m in selected for p in parents[m]} - selected\n\nprint(\"state:modified  ->\", sorted(modified))\nprint(\"state:modified+ ->\", sorted(selected))\nprint(\"--defer to prod ->\", sorted(deferred))",
+            run: "cpython",
+            output: { kind: "text", text: "state:modified  -> ['int_order_items']\nstate:modified+ -> ['fct_orders', 'int_order_items']\n--defer to prod -> ['stg_customers', 'stg_orders']" },
+            walkthrough: [
+              { lines: [1, 6], md: "A small DAG: each model and the models it `ref()`s." },
+              { lines: [7, 9], md: "Checksums from the production manifest and from the PR; only `int_order_items` differs." },
+              { lines: [11, 11], md: "`state:modified`: nodes whose checksum changed." },
+              { lines: [12, 14], md: "The `+`: keep adding children until nothing new joins. `dim_customers` is untouched, so it is not built." },
+              { lines: [15, 15], md: "Parents that are needed but not built: `--defer` points them at production." },
+            ],
+            outputNote: "A model of dbt's state comparison with made-up checksums, executed with CPython. Real dbt compares many manifest fields (SQL, config, macros), not a single checksum per model.",
+          },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax: profiles, selectors, commands, a CI job",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Syntax and configuration"],
+      blocks: [
+        {
+          type: "code", lang: "text",
+          code: "northwind:\n  target: dev\n  outputs:\n    dev:\n      type: postgres\n      host: localhost\n      user: \"{{ env_var('DBT_USER') }}\"\n      password: \"{{ env_var('DBT_PASSWORD') }}\"\n      port: 5432\n      dbname: northwind\n      schema: \"dbt_{{ env_var('DBT_USER') }}\"\n      threads: 4\n    prod:\n      type: postgres\n      host: \"{{ env_var('DBT_HOST') }}\"\n      user: \"{{ env_var('DBT_USER') }}\"\n      password: \"{{ env_var('DBT_PASSWORD') }}\"\n      port: 5432\n      dbname: northwind\n      schema: analytics\n      threads: 8",
+          caption: "`profiles.yml` with environment variables, as printed. YAML and Jinja are not run here. It defines only `dev` and `prod`: the `--target ci` commands below need a third `ci` output of the same shape, with a CI schema such as `dbt_ci_pr_123`.",
+          annotations: [
+            { line: 2, note: "Default target when `--target` is not given." },
+            { line: 8, note: "Credentials come from **environment variables**, never the file.", tone: "definition" },
+            { line: 11, note: "Developer schema: `dbt_` + user name." },
+            { line: 20, note: "Production schema `analytics`." },
+            { line: 21, note: "More **threads** in prod.", tone: "result" },
+          ],
+        },
+        {
+          type: "code", lang: "text",
+          code: "selectors:\n  - name: nightly\n    definition:\n      union:\n        - method: tag\n          value: daily\n        - method: source\n          value: northwind\n          children: true\n      # exclude slow tables from the nightly job\n  - name: no_heavy\n    definition:\n      exclude:\n        - method: tag\n          value: heavy",
+          caption: "Selectors in `selectors.yml`, as printed.",
+          annotations: [
+            { line: 4, note: "`nightly` = **union** of two sets..." },
+            { line: 6, note: "...models tagged `daily`..." },
+            { line: 9, note: "...and everything **downstream of** the `northwind` source." },
+            { line: 10, note: "Only a comment: `nightly` itself **excludes nothing**.", tone: "warning" },
+            { line: 13, note: "`no_heavy`: a separate selector. dbt documents `exclude` inside a `union` or `intersection`; on its own it has nothing to subtract from. To drop heavy models from `nightly`, add `- exclude: [{method: tag, value: heavy}]` to its union (CLI: `--exclude tag:heavy`)." },
+          ],
+        },
+        {
+          type: "code", lang: "text",
+          code: "# production job\ndbt deps\ndbt source freshness\ndbt build --target prod --selector nightly\ndbt docs generate --target prod\n\n# slim CI on a pull request\ndbt deps\ndbt build --target ci --select state:modified+ --defer --state ./prod-artifacts\n\n# useful selection syntax\ndbt build --select \"tag:daily,config.materialized:incremental\"   # intersection\ndbt build --select fct_orders+ --exclude tag:heavy\ndbt build --select result:error+ --state ./target                 # failures and children\ndbt retry",
+          caption: "Commands, as printed. Not run here (dbt is not installed in this environment).",
+          annotations: [
+            { line: 3, note: "Check sources are **fresh** before building." },
+            { line: 4, note: "Build and test the **nightly** selection in prod.", tone: "result" },
+            { line: 9, note: "**Slim CI**: changed nodes + children, parents deferred.", tone: "definition" },
+            { line: 12, note: "Comma = **intersection**: daily **and** incremental." },
+            { line: 13, note: "`fct_orders` and descendants, minus heavy models." },
+            { line: 14, note: "Last run's **errors and their children** (needs `--state`)." },
+            { line: 15, note: "Re-run failed and skipped nodes." },
+          ],
+        },
+        {
+          type: "code", lang: "text",
+          code: "name: dbt-ci\non: pull_request\njobs:\n  slim-ci:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install dbt-postgres\n      - run: aws s3 cp s3://dbt-artifacts/prod/manifest.json prod-artifacts/manifest.json\n      - run: dbt deps\n      - run: dbt build --target ci --select state:modified+ --defer --state prod-artifacts\n        env:\n          DBT_PASSWORD: ${{ secrets.DBT_PASSWORD }}",
+          caption: "GitHub Actions job outline, as printed.",
+          annotations: [
+            { line: 2, note: "Runs on **every pull request**." },
+            { line: 9, note: "Fetch **production's manifest** saved by the last prod run.", tone: "definition" },
+            { line: 11, note: "Slim CI against that manifest." },
+            { line: 13, note: "Password from **repository secrets**, read by `env_var()`.", tone: "result" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "examples",
+      heading: "Examples: a contract and a post-run check",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Examples"],
+      blocks: [
+        {
+          type: "code", lang: "text",
+          code: "models:\n  - name: fct_orders\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: integer\n        constraints:\n          - type: not_null\n          - type: primary_key\n      - name: order_date\n        data_type: date",
+          caption: "A **model contract** (1.5+), as printed. The build **fails** if the SQL's columns or types do not match.",
+          annotations: [
+            { line: 5, note: "Contract **enforced**: guards a public model in production.", tone: "definition" },
+            { line: 8, note: "Declared type the SQL must return." },
+            { line: 10, note: "Constraints on `order_id`." },
+          ],
+        },
+        {
+          type: "example",
+          example: {
+            title: "The printed post-run check, on a tiny orders table",
+            lang: "sql",
+            setup: "CREATE TABLE orders (order_id INT PRIMARY KEY, order_date DATE);\nINSERT INTO orders VALUES\n  (1, '1996-07-04'), (2, '1996-11-20'),\n  (3, '1997-01-15'), (4, '1997-06-30'), (5, '1997-12-01'),\n  (6, '1998-03-09');",
+            code: "SELECT EXTRACT(YEAR FROM order_date)::int AS order_year, COUNT(*) AS orders\nFROM orders\nGROUP BY 1\nORDER BY 1;",
+            run: "pglite",
+            output: { kind: "table", columns: ["order_year", "orders"], rows: [["1996", "2"], ["1997", "3"], ["1998", "1"]] },
+            walkthrough: [
+              { lines: [1, 1], md: "Year of each order, cast to `int`, and the row count." },
+              { lines: [3, 4], md: "One row per year, oldest first: a quick check that every year was built." },
+            ],
+            outputNote: "The query is printed in the note; the six sample rows are made up here so it runs in PGlite.",
+          },
+        },
+      ],
+    },
+    {
+      id: "architecture",
+      heading: "Architecture: from developer schema to production",
+      kicker: "6",
+      layout: "wide",
+      covers: ["Architecture"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "The manifest loop",
+            desc: "Work in the developer schema becomes a pull request. Slim CI (state:modified+ with --defer) runs on it, using the production manifest.json. After merge to main, the scheduled production dbt build runs; it writes a new production manifest.json for the next CI run and publishes the docs site.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "dev", label: "developer schema", shape: "db" },
+              { id: "pr", label: "pull request" },
+              { id: "ci", label: "slim CI", sub: "state:modified+ --defer", tone: "advanced" },
+              { id: "prodart", label: "prod manifest.json", shape: "doc", tone: "definition" },
+              { id: "merge", label: "merge to main" },
+              { id: "job", label: "scheduled dbt build", sub: "target prod", tone: "result" },
+              { id: "docs", label: "docs site" },
+            ],
+            edges: [
+              { from: "dev", to: "pr" },
+              { from: "pr", to: "ci" },
+              { from: "prodart", to: "ci" },
+              { from: "ci", to: "merge" },
+              { from: "merge", to: "job" },
+              { from: "job", to: "prodart" },
+              { from: "job", to: "docs" },
+            ],
+            caption: "The printed note's Mermaid diagram, redrawn with the same nodes and edges.",
+          },
+        },
+      ],
+    },
+    {
+      id: "practical",
+      heading: "Practical example: dbt in an Airflow DAG",
+      kicker: "7",
+      covers: ["Practical example"],
+      blocks: [
+        {
+          type: "flow",
+          direction: "right",
+          nodes: [
+            { id: "f", label: "dbt source freshness" },
+            { id: "b", label: "dbt build", sub: "--selector nightly", tone: "definition" },
+            { id: "d", label: "dbt docs generate", sub: "+ upload artifacts", tone: "result" },
+          ],
+          edges: [
+            { from: "f", to: "b" },
+            { from: "b", to: "d" },
+          ],
+          caption: "Three tasks, each a `BashOperator`.",
+        },
+        { type: "margin", tone: "advanced", md: "Or use **Astronomer Cosmos** to render **each dbt model as its own Airflow task**, for **per-model retries**." },
+      ],
+    },
+    {
+      id: "mistakes",
+      heading: "Common mistakes",
+      kicker: "8",
+      tone: "warning",
+      covers: ["Common mistakes"],
+      blocks: [
+        {
+          type: "bullets", style: "cross",
+          items: [
+            "**One schema shared** between developers and CI.",
+            "`dbt run` in production **without tests**.",
+            "**Not storing production `manifest.json`**, which makes state comparison impossible.",
+            "**Committing credentials** instead of using `env_var()`.",
+            "Running **`--full-refresh` on huge incremental models** in CI by accident; set `full_refresh: false` on them.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "performance",
+      heading: "Performance and best practices",
+      kicker: "9",
+      covers: ["Performance and best practices"],
+      blocks: [
+        {
+          type: "bullets", style: "check",
+          items: [
+            "**Tag models by schedule** (`daily`, `hourly`) and run each tag in its own job.",
+            "Use **slim CI** and **drop CI schemas** after the PR closes.",
+            "Run **`dbt source freshness` first**; skip the build when sources are stale.",
+            "Raise **`threads`** in prod to the warehouse's concurrency limit.",
+            "Enforce **contracts and versions** on models other teams depend on.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "interview",
+      heading: "Exercises and interview questions",
+      kicker: "10",
+      covers: [
+        "Exercises",
+        "Interview questions",
+        "How would you set up CI for a dbt project?",
+        "What are targets?",
+        "How do you schedule dbt in production?",
+        "What do selectors and YAML selectors give you?",
+      ],
+      blocks: [
+        {
+          type: "steps",
+          items: [
+            { title: "Why does slim CI need --defer?", md: "Only modified models are built in the CI schema. Their **unmodified parents do not exist there**, so `--defer` resolves those `ref()`s to **production relations**." },
+            { title: "What does state:modified+ select?", md: "Nodes whose definition **differs from the manifest** given by `--state`, **plus all their descendants**." },
+            { title: "A nightly run failed halfway. How do you resume?", md: "`dbt retry`, or `dbt build --select result:error+ result:skipped+ --state target`." },
+            { title: "How would you set up CI for a dbt project?", md: "On each PR, build into a **temporary schema** with `dbt build --select state:modified+ --defer --state <prod artifacts>`: only changed models and children are built and tested; unchanged parents come from production." },
+            { title: "What are targets?", md: "Named outputs in `profiles.yml`, **one per environment**, with their own connection and schema. `--target` picks one; `target.name` is available in Jinja." },
+            { title: "How do you schedule dbt in production?", md: "**dbt Cloud jobs** or an orchestrator (Airflow, Dagster, GitHub Actions) running `dbt deps`, `dbt source freshness`, `dbt build` and `dbt docs generate`, **storing artifacts after each run**." },
+            { title: "What do selectors and YAML selectors give you?", md: "Choose nodes by **name, path, tag, config, state or result**, with graph operators (`+`, `@`) and set logic (**union, intersection, exclude**). `selectors.yml` names **reusable** definitions." },
+          ],
+        },
+      ],
+    },
+  ],
+  takeaways: [
+    "Separate targets and schemas for dev, CI and prod.",
+    "Production: `dbt build`, not `run` then `test`.",
+    "Slim CI: `--select state:modified+ --defer --state <prod>`.",
+    "Store `manifest.json` from every prod run.",
+    "`selectors.yml` for reusable selections; `dbt retry` after failures.",
+    "Credentials via `env_var()`; contracts for public models.",
+  ],
+  omitted: [{ heading: "Quick revision", reason: "The printed Quick revision list is carried over verbatim as this sheet's takeaways card." }],
+  omittedCode: [{ index: 6, reason: "Mermaid flowchart source; redrawn natively as the manifest-loop diagram in section 6 with the same nodes and edges." }],
+});

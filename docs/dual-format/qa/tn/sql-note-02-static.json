@@ -1,0 +1,80 @@
+{
+  "note/conditional-aggregation": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/count-case-when": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/count": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/filter-clause": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/group-by": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/having": {
+    "drawn": 3,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/min-max": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/sum": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cte-vs-subquery": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/cte": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/multiple-ctes": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/recursive-cte": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "note/case": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}
