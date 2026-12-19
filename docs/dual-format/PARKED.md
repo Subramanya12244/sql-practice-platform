@@ -257,3 +257,4 @@ The lead fixed shortcut:postgresql (3 HC [minor] items), and its gate passed. Th
 - HTD4 (de-note-04): 11 published, 3 minor lead-fixed with leadfix3.py (quoted keys): etl-full-load, etl-idempotency, spark-architecture; fix scan queued. Source issues to add to SOURCE_ISSUES.md: etl-full-load.md:92, etl-idempotency.md:84, spark-architecture.md:25.
 | HX5 | a62d52ccad6c10199 | re-check of 3 de-note-05 fixes | 2026-12-19 |
 - 2026-12-19 end of round TN: 126/127 published (SQL 64/65, DE 62/62); recursive-cte stays review [major]. 33 minor fixes re-checked by HX1-HX8. Full gate run; TN QA tests now skip without TN_IDS. Committing and deploying per owner "once done deploy these".
+- 2026-12-19 release: 9dc1a63 pushed to main, deploy run 50513622818 succeeded, live check passed (126 notes live; recursive-cte Coming soon).

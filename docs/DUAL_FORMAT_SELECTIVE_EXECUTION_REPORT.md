@@ -237,3 +237,14 @@ Learners see "Coming soon" for every unpublished resource.
   - Pixel-level rendering: no screenshots, by rule.
   - Browsers other than Chromium.
   - Real Supabase sync.
+
+### Release (2026-12-19)
+- **Commit `9dc1a63` on `main`:** round TN theory notes, 366 files. It was a fast-forward from `5535e0b`, and the secrets hook did not block it.
+- **Deploy run 50513622818 succeeded.**
+- **Live check (dataforge.dataforge-learn.workers.dev), over HTTP:**
+  - `/` and `/knowledge-library` return HTTP 200.
+  - These handwritten notes return 200 with the right h1: self-join, spark-caching, dwh-star-schema, etl-full-load and dense-rank.
+  - The dwh-star-schema fix text ("some engines add a dedicated star join") is live.
+  - `/notes/self-join` links to its handwritten note.
+  - `/notes/recursive-cte` shows "Coming soon" and has no handwritten link. `/handwritten/note/recursive-cte` returns 404, because it is not prerendered while it is in review.
+- **Not verified:** real Supabase sync, and browsers other than Chromium. No screenshots were taken.
