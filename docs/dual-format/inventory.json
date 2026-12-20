@@ -76,10 +76,10 @@
  "totals": {
   "sources": 505,
   "byStatus": {
-   "pending": 174,
+   "pending": 152,
    "draft": 0,
-   "review": 1,
-   "published": 330,
+   "review": 0,
+   "published": 353,
    "stale": 0
   },
   "byType": {
@@ -126,16 +126,16 @@
    "note": {
     "pending": 0,
     "draft": 0,
-    "review": 1,
-    "published": 166,
+    "review": 0,
+    "published": 167,
     "stale": 0,
     "total": 167
    },
    "pattern": {
-    "pending": 22,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 22,
     "stale": 0,
     "total": 22
    },
@@ -198,10 +198,10 @@
     "total": 49
    },
    "sql": {
-    "pending": 51,
+    "pending": 29,
     "draft": 0,
-    "review": 1,
-    "published": 144,
+    "review": 0,
+    "published": 167,
     "stale": 0,
     "total": 196
    }
@@ -272,18 +272,18 @@
     "total": 32
    },
    "sql-lesson-pattern": {
-    "pending": 22,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 18,
+    "published": 40,
     "stale": 0,
     "total": 40
    },
    "sql-note": {
     "pending": 0,
     "draft": 0,
-    "review": 1,
-    "published": 64,
+    "review": 0,
+    "published": 65,
     "stale": 0,
     "total": 65
    }
@@ -658,18 +658,18 @@
     "total": 14
    },
    "sql-lesson-pattern-02": {
-    "pending": 10,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 4,
+    "published": 14,
     "stale": 0,
     "total": 14
    },
    "sql-lesson-pattern-03": {
-    "pending": 12,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 12,
     "stale": 0,
     "total": 12
    },
@@ -684,8 +684,8 @@
    "sql-note-02": {
     "pending": 0,
     "draft": 0,
-    "review": 1,
-    "published": 12,
+    "review": 0,
+    "published": 13,
     "stale": 0,
     "total": 13
    },
@@ -729,9 +729,7 @@
  "queues": {
   "stale": [],
   "awaitingQa": [],
-  "changesRequested": [
-   "note:recursive-cte"
-  ]
+  "changesRequested": []
  },
  "problems": [],
  "records": [
@@ -2949,19 +2947,19 @@
    "batch": "sql-note-02",
    "batchGroup": "sql-note",
    "assigned": null,
-   "status": "review",
+   "status": "published",
    "handwritten": {
     "file": "frontend/src/site/content/handwritten/note/recursive-cte.ts",
-    "status": "review",
+    "status": "published",
     "sourceHash": "6863d5cd9b5b",
     "author": "TS2",
     "review": {
-     "content": "changes-requested",
-     "visual": "changes-requested",
-     "reviewer": "HTS2",
-     "notes": 10
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HRC",
+     "notes": 13
     },
-    "changesRequested": true,
+    "changesRequested": false,
     "loadedBy": "import"
    },
    "checks": {
@@ -10130,8 +10128,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/anti-join.ts",
+    "status": "published",
+    "sourceHash": "00df155eb489",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX9",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10160,8 +10171,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/conditional-aggregation.ts",
+    "status": "published",
+    "sourceHash": "ebd6068a1134",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP2",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10190,8 +10214,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/consecutive-dates.ts",
+    "status": "published",
+    "sourceHash": "f2d88756d3b1",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP2",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10220,8 +10257,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/customers-without-orders.ts",
+    "status": "published",
+    "sourceHash": "80a69e3dfc3c",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX9",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10250,8 +10300,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/earliest-latest-transactions.ts",
+    "status": "published",
+    "sourceHash": "e144b8b31375",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP2",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10280,8 +10343,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/find-duplicates.ts",
+    "status": "published",
+    "sourceHash": "a57350684839",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP2",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10310,8 +10386,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/gaps-and-islands.ts",
+    "status": "published",
+    "sourceHash": "06eb91b9e88a",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP2",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10340,8 +10429,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/hierarchical-queries.ts",
+    "status": "published",
+    "sourceHash": "2c3e1c57b769",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX9",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10370,8 +10472,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/inactive-customers.ts",
+    "status": "published",
+    "sourceHash": "57db3ce962a3",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP2",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10400,8 +10515,21 @@
    "batch": "sql-lesson-pattern-02",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/latest-record-per-group.ts",
+    "status": "published",
+    "sourceHash": "6c8b38c10fcb",
+    "author": "TP2",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX9",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10430,8 +10558,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/missing-records.ts",
+    "status": "published",
+    "sourceHash": "168c15dd1867",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10460,8 +10601,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/month-over-month-growth.ts",
+    "status": "published",
+    "sourceHash": "5b8be8321de3",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10490,8 +10644,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/moving-average.ts",
+    "status": "published",
+    "sourceHash": "c6739d1c4a4d",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10520,8 +10687,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/nth-highest.ts",
+    "status": "published",
+    "sourceHash": "a5c4da7ae751",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10550,8 +10730,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/pivot-report.ts",
+    "status": "published",
+    "sourceHash": "7c6e5f76dadc",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10580,8 +10773,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/remove-duplicates.ts",
+    "status": "published",
+    "sourceHash": "936513724281",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10610,8 +10816,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/running-total.ts",
+    "status": "published",
+    "sourceHash": "f02e2dbe962b",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10640,8 +10859,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/second-highest.ts",
+    "status": "published",
+    "sourceHash": "5de352ccf17d",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10670,8 +10902,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/self-referencing.ts",
+    "status": "published",
+    "sourceHash": "ed88c3505f63",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX10",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10700,8 +10945,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/top-n-per-group.ts",
+    "status": "published",
+    "sourceHash": "83f0630f71fd",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10730,8 +10988,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/unmatched-records.ts",
+    "status": "published",
+    "sourceHash": "29be2bca457f",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTP3",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -10760,8 +11031,21 @@
    "batch": "sql-lesson-pattern-03",
    "batchGroup": "sql-lesson-pattern",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/pattern/year-over-year-growth.ts",
+    "status": "published",
+    "sourceHash": "ed32b9a99b62",
+    "author": "TP3",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX10",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,

@@ -1,0 +1,62 @@
+{
+  "pattern/anti-join": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/conditional-aggregation": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/consecutive-dates": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/customers-without-orders": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/earliest-latest-transactions": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/find-duplicates": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/gaps-and-islands": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/hierarchical-queries": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/inactive-customers": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/latest-record-per-group": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

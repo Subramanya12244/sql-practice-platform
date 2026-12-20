@@ -1,0 +1,14 @@
+{
+  "pattern/self-referencing": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/year-over-year-growth": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

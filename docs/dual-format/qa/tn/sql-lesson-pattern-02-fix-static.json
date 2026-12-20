@@ -1,0 +1,26 @@
+{
+  "pattern/anti-join": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/customers-without-orders": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/hierarchical-queries": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/latest-record-per-group": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

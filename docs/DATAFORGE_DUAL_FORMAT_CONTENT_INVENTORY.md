@@ -28,14 +28,14 @@ Words in scope: 817,395 (mind maps and shortcut categories count the words of th
 
 | Scope | pending | draft | review | published | stale | total |
 |---|---:|---:|---:|---:|---:|---:|
-| all | 174 | 0 | 1 | 330 | 0 | 505 |
+| all | 152 | 0 | 0 | 353 | 0 | 505 |
 | type: cheatsheet | 0 | 0 | 0 | 1 | 0 | 1 |
 | type: day | 152 | 0 | 0 | 80 | 0 | 232 |
 | type: guide | 0 | 0 | 0 | 33 | 0 | 33 |
 | type: lesson | 0 | 0 | 0 | 18 | 0 | 18 |
 | type: map | 0 | 0 | 0 | 17 | 0 | 17 |
-| type: note | 0 | 0 | 1 | 166 | 0 | 167 |
-| type: pattern | 22 | 0 | 0 | 0 | 0 | 22 |
+| type: note | 0 | 0 | 0 | 167 | 0 | 167 |
+| type: pattern | 0 | 0 | 0 | 22 | 0 | 22 |
 | type: shortcut | 0 | 0 | 0 | 15 | 0 | 15 |
 | subject: analytics | 43 | 0 | 0 | 24 | 0 | 67 |
 | subject: apis | 2 | 0 | 0 | 13 | 0 | 15 |
@@ -43,7 +43,7 @@ Words in scope: 817,395 (mind maps and shortcut categories count the words of th
 | subject: devtools | 4 | 0 | 0 | 3 | 0 | 7 |
 | subject: pandas-numpy | 21 | 0 | 0 | 2 | 0 | 23 |
 | subject: python | 4 | 0 | 0 | 45 | 0 | 49 |
-| subject: sql | 51 | 0 | 1 | 144 | 0 | 196 |
+| subject: sql | 29 | 0 | 0 | 167 | 0 | 196 |
 | group: daily-analyst | 49 | 0 | 0 | 24 | 0 | 73 |
 | group: daily-common | 55 | 0 | 0 | 32 | 0 | 87 |
 | group: daily-engineer | 48 | 0 | 0 | 24 | 0 | 72 |
@@ -52,10 +52,10 @@ Words in scope: 817,395 (mind maps and shortcut categories count the words of th
 | group: python-note | 0 | 0 | 0 | 21 | 0 | 21 |
 | group: revision | 0 | 0 | 0 | 33 | 0 | 33 |
 | group: sql-guide | 0 | 0 | 0 | 32 | 0 | 32 |
-| group: sql-lesson-pattern | 22 | 0 | 0 | 18 | 0 | 40 |
-| group: sql-note | 0 | 0 | 1 | 64 | 0 | 65 |
+| group: sql-lesson-pattern | 0 | 0 | 0 | 40 | 0 | 40 |
+| group: sql-note | 0 | 0 | 0 | 65 | 0 | 65 |
 
-Queues: stale 0; in review awaiting QA 0; changes requested 1 (note:recursive-cte).
+Queues: stale 0; in review awaiting QA 0; changes requested 0.
 
 ## 2. Checks and discrepancies
 
@@ -70,10 +70,10 @@ None: every count matches, every source is batched, every route is prerendered a
 | sql-guide-02 | sql-guide | C2,C2b | 11 | 9448 | 0 | 0 | 0 | 11 | 0 |
 | sql-guide-03 | sql-guide | C3 | 10 | 9469 | 0 | 0 | 0 | 10 | 0 |
 | sql-lesson-pattern-01 | sql-lesson-pattern | C4 | 14 | 4646 | 0 | 0 | 0 | 14 | 0 |
-| sql-lesson-pattern-02 | sql-lesson-pattern |  | 14 | 6011 | 10 | 0 | 0 | 4 | 0 |
-| sql-lesson-pattern-03 | sql-lesson-pattern |  | 12 | 5360 | 12 | 0 | 0 | 0 | 0 |
+| sql-lesson-pattern-02 | sql-lesson-pattern |  | 14 | 6011 | 0 | 0 | 0 | 14 | 0 |
+| sql-lesson-pattern-03 | sql-lesson-pattern |  | 12 | 5360 | 0 | 0 | 0 | 12 | 0 |
 | sql-note-01 | sql-note |  | 13 | 13101 | 0 | 0 | 0 | 13 | 0 |
-| sql-note-02 | sql-note |  | 13 | 10346 | 0 | 0 | 1 | 12 | 0 |
+| sql-note-02 | sql-note |  | 13 | 10346 | 0 | 0 | 0 | 13 | 0 |
 | sql-note-03 | sql-note |  | 13 | 9336 | 0 | 0 | 0 | 13 | 0 |
 | sql-note-04 | sql-note |  | 13 | 10104 | 0 | 0 | 0 | 13 | 0 |
 | sql-note-05 | sql-note |  | 13 | 9035 | 0 | 0 | 0 | 13 | 0 |
@@ -176,7 +176,7 @@ None: every count matches, every source is batched, every route is prerendered a
 | `note:cte-vs-subquery` | CTE vs Subquery | /notes/cte-vs-subquery | sql | Theory notes / CTEs | Intermediate | 862 | 19 | 8 | sql-note-02 | published |
 | `note:cte` | Common Table Expressions (WITH) | /notes/cte | sql | Theory notes / CTEs | Intermediate | 826 | 19 | 7 | sql-note-02 | published |
 | `note:multiple-ctes` | Multiple CTEs | /notes/multiple-ctes | sql | Theory notes / CTEs | Intermediate | 822 | 19 | 6 | sql-note-02 | published |
-| `note:recursive-cte` | Recursive CTE | /notes/recursive-cte | sql | Theory notes / CTEs | Advanced | 901 | 19 | 8 | sql-note-02 | review (changes requested) |
+| `note:recursive-cte` | Recursive CTE | /notes/recursive-cte | sql | Theory notes / CTEs | Advanced | 901 | 19 | 8 | sql-note-02 | published |
 | `note:dbt-deployment` | Deployment | /notes/dbt-deployment | data-engineering | Theory notes / dbt | Advanced | 1016 | 17 | 7 | de-note-02 | published |
 | `note:dbt-documentation` | Documentation | /notes/dbt-documentation | data-engineering | Theory notes / dbt | Beginner | 717 | 16 | 6 | de-note-03 | published |
 | `note:dbt-fundamentals` | dbt fundamentals | /notes/dbt-fundamentals | data-engineering | Theory notes / dbt | Beginner | 1031 | 17 | 8 | de-note-03 | published |
@@ -358,28 +358,28 @@ None: every count matches, every source is batched, every route is prerendered a
 
 | Id | Title | Route | Subject | Course / module | Difficulty | Words | H | Code | Batch | Status |
 |---|---|---|---|---|---|---:|---:|---:|---|---|
-| `pattern:anti-join` | Anti-join | /patterns/anti-join | sql | SQL patterns / Missing & unmatched | Intermediate | 393 | 8 | 4 | sql-lesson-pattern-02 | pending |
-| `pattern:conditional-aggregation` | Conditional aggregation | /patterns/conditional-aggregation | sql | SQL patterns / Reshaping | Intermediate | 399 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:consecutive-dates` | Consecutive dates | /patterns/consecutive-dates | sql | SQL patterns / Dates & sequences | Advanced | 456 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:customers-without-orders` | Customers without orders | /patterns/customers-without-orders | sql | SQL patterns / Missing & unmatched | Beginner | 342 | 8 | 4 | sql-lesson-pattern-02 | pending |
-| `pattern:earliest-latest-transactions` | Earliest and latest transactions | /patterns/earliest-latest-transactions | sql | SQL patterns / Latest / earliest | Intermediate | 411 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:find-duplicates` | Find duplicates | /patterns/find-duplicates | sql | SQL patterns / Duplicates | Beginner | 496 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:gaps-and-islands` | Gaps and islands | /patterns/gaps-and-islands | sql | SQL patterns / Dates & sequences | Advanced | 507 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:hierarchical-queries` | Hierarchical queries | /patterns/hierarchical-queries | sql | SQL patterns / Hierarchies | Advanced | 507 | 8 | 4 | sql-lesson-pattern-02 | pending |
-| `pattern:inactive-customers` | Inactive customers | /patterns/inactive-customers | sql | SQL patterns / Latest / earliest | Intermediate | 438 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:latest-record-per-group` | Latest record per group | /patterns/latest-record-per-group | sql | SQL patterns / Latest / earliest | Intermediate | 381 | 8 | 3 | sql-lesson-pattern-02 | pending |
-| `pattern:missing-records` | Missing records | /patterns/missing-records | sql | SQL patterns / Missing & unmatched | Intermediate | 471 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:month-over-month-growth` | Month-over-month growth | /patterns/month-over-month-growth | sql | SQL patterns / Growth | Intermediate | 439 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:moving-average` | Moving average | /patterns/moving-average | sql | SQL patterns / Running & moving | Intermediate | 437 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:nth-highest` | Nth highest value | /patterns/nth-highest | sql | SQL patterns / Ranking & top N | Intermediate | 406 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:pivot-report` | Pivot report | /patterns/pivot-report | sql | SQL patterns / Reshaping | Intermediate | 520 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:remove-duplicates` | Remove duplicates | /patterns/remove-duplicates | sql | SQL patterns / Duplicates | Intermediate | 551 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:running-total` | Running total | /patterns/running-total | sql | SQL patterns / Running & moving | Intermediate | 389 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:second-highest` | Second highest value | /patterns/second-highest | sql | SQL patterns / Ranking & top N | Beginner | 395 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:self-referencing` | Self-referencing tables | /patterns/self-referencing | sql | SQL patterns / Hierarchies | Intermediate | 384 | 8 | 4 | sql-lesson-pattern-03 | pending |
-| `pattern:top-n-per-group` | Top N per group | /patterns/top-n-per-group | sql | SQL patterns / Ranking & top N | Intermediate | 367 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:unmatched-records` | Unmatched records | /patterns/unmatched-records | sql | SQL patterns / Missing & unmatched | Intermediate | 514 | 8 | 3 | sql-lesson-pattern-03 | pending |
-| `pattern:year-over-year-growth` | Year-over-year growth | /patterns/year-over-year-growth | sql | SQL patterns / Growth | Intermediate | 487 | 8 | 3 | sql-lesson-pattern-03 | pending |
+| `pattern:anti-join` | Anti-join | /patterns/anti-join | sql | SQL patterns / Missing & unmatched | Intermediate | 393 | 8 | 4 | sql-lesson-pattern-02 | published |
+| `pattern:conditional-aggregation` | Conditional aggregation | /patterns/conditional-aggregation | sql | SQL patterns / Reshaping | Intermediate | 399 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:consecutive-dates` | Consecutive dates | /patterns/consecutive-dates | sql | SQL patterns / Dates & sequences | Advanced | 456 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:customers-without-orders` | Customers without orders | /patterns/customers-without-orders | sql | SQL patterns / Missing & unmatched | Beginner | 342 | 8 | 4 | sql-lesson-pattern-02 | published |
+| `pattern:earliest-latest-transactions` | Earliest and latest transactions | /patterns/earliest-latest-transactions | sql | SQL patterns / Latest / earliest | Intermediate | 411 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:find-duplicates` | Find duplicates | /patterns/find-duplicates | sql | SQL patterns / Duplicates | Beginner | 496 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:gaps-and-islands` | Gaps and islands | /patterns/gaps-and-islands | sql | SQL patterns / Dates & sequences | Advanced | 507 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:hierarchical-queries` | Hierarchical queries | /patterns/hierarchical-queries | sql | SQL patterns / Hierarchies | Advanced | 507 | 8 | 4 | sql-lesson-pattern-02 | published |
+| `pattern:inactive-customers` | Inactive customers | /patterns/inactive-customers | sql | SQL patterns / Latest / earliest | Intermediate | 438 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:latest-record-per-group` | Latest record per group | /patterns/latest-record-per-group | sql | SQL patterns / Latest / earliest | Intermediate | 381 | 8 | 3 | sql-lesson-pattern-02 | published |
+| `pattern:missing-records` | Missing records | /patterns/missing-records | sql | SQL patterns / Missing & unmatched | Intermediate | 471 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:month-over-month-growth` | Month-over-month growth | /patterns/month-over-month-growth | sql | SQL patterns / Growth | Intermediate | 439 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:moving-average` | Moving average | /patterns/moving-average | sql | SQL patterns / Running & moving | Intermediate | 437 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:nth-highest` | Nth highest value | /patterns/nth-highest | sql | SQL patterns / Ranking & top N | Intermediate | 406 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:pivot-report` | Pivot report | /patterns/pivot-report | sql | SQL patterns / Reshaping | Intermediate | 520 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:remove-duplicates` | Remove duplicates | /patterns/remove-duplicates | sql | SQL patterns / Duplicates | Intermediate | 551 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:running-total` | Running total | /patterns/running-total | sql | SQL patterns / Running & moving | Intermediate | 389 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:second-highest` | Second highest value | /patterns/second-highest | sql | SQL patterns / Ranking & top N | Beginner | 395 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:self-referencing` | Self-referencing tables | /patterns/self-referencing | sql | SQL patterns / Hierarchies | Intermediate | 384 | 8 | 4 | sql-lesson-pattern-03 | published |
+| `pattern:top-n-per-group` | Top N per group | /patterns/top-n-per-group | sql | SQL patterns / Ranking & top N | Intermediate | 367 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:unmatched-records` | Unmatched records | /patterns/unmatched-records | sql | SQL patterns / Missing & unmatched | Intermediate | 514 | 8 | 3 | sql-lesson-pattern-03 | published |
+| `pattern:year-over-year-growth` | Year-over-year growth | /patterns/year-over-year-growth | sql | SQL patterns / Growth | Intermediate | 487 | 8 | 3 | sql-lesson-pattern-03 | published |
 
 ### Daily Learning lessons (232)
 

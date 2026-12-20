@@ -8,8 +8,9 @@ import { DUAL_PREVIEW, statusOf } from "../site/lib/dual/registry";
 import dual from "../site/content/klib/generated/dual.json";
 
 // D: an unpublished note from the committed list (guide:cte, the old pin, was published by QA on 2026-12-16). Since round R
-// (2026-12-18) every note file is published, so fall back to a printed source with no note file yet (pending).
-const UNPUB = Object.keys(dual.preview).find((id) => id.startsWith("guide:")) ?? Object.keys(dual.preview)[0] ?? "pattern:anti-join";
+// (2026-12-18) every note file is published, so fall back to a printed source with no note file yet (pending). Round PR
+// (2026-12-20) published the SQL patterns (the old fallback pattern:anti-join), so the fallback is now a pending Daily lesson.
+const UNPUB = Object.keys(dual.preview).find((id) => id.startsWith("guide:")) ?? Object.keys(dual.preview)[0] ?? "day:d034";
 
 describe("format availability without the preview flag", () => {
   it("the test build is not a preview build", () => expect(DUAL_PREVIEW).toBe(false));

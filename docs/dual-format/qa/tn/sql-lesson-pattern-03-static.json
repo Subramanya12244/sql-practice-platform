@@ -1,0 +1,74 @@
+{
+  "pattern/missing-records": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/month-over-month-growth": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/moving-average": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/nth-highest": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/pivot-report": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/remove-duplicates": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/running-total": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/second-highest": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/self-referencing": {
+    "drawn": 2,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/top-n-per-group": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/unmatched-records": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "pattern/year-over-year-growth": {
+    "drawn": 1,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

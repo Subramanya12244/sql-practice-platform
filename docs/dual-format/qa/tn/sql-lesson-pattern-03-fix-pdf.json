@@ -1,0 +1,20 @@
+{
+  "pattern/self-referencing": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/year-over-year-growth": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

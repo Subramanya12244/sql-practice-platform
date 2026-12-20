@@ -1,0 +1,110 @@
+{
+  "pattern/missing-records": {
+    "pages": 11,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/month-over-month-growth": {
+    "pages": 10,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/moving-average": {
+    "pages": 9,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/nth-highest": {
+    "pages": 7,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/pivot-report": {
+    "pages": 9,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/remove-duplicates": {
+    "pages": 10,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/running-total": {
+    "pages": 7,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/second-highest": {
+    "pages": 6,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/self-referencing": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/top-n-per-group": {
+    "pages": 9,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/unmatched-records": {
+    "pages": 9,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/year-over-year-growth": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

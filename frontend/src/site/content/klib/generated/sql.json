@@ -3000,7 +3000,16 @@
    "topics": [
     "sql-recursive-ctes"
    ],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/notes/recursive-cte"
+    },
+    "handwritten": {
+     "href": "/handwritten/note/recursive-cte",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d056",
@@ -4558,7 +4567,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/consecutive-dates"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/consecutive-dates",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:gaps-and-islands",
@@ -4588,7 +4606,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/gaps-and-islands"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/gaps-and-islands",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:find-duplicates",
@@ -4618,7 +4645,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/find-duplicates"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/find-duplicates",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:remove-duplicates",
@@ -4648,7 +4684,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/remove-duplicates"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/remove-duplicates",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:month-over-month-growth",
@@ -4678,7 +4723,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/month-over-month-growth"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/month-over-month-growth",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:year-over-year-growth",
@@ -4708,7 +4762,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/year-over-year-growth"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/year-over-year-growth",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:self-referencing",
@@ -4738,7 +4801,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/self-referencing"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/self-referencing",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:hierarchical-queries",
@@ -4771,7 +4843,16 @@
     "sql-recursive-ctes"
    ],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/hierarchical-queries"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/hierarchical-queries",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:earliest-latest-transactions",
@@ -4801,7 +4882,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/earliest-latest-transactions"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/earliest-latest-transactions",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:inactive-customers",
@@ -4832,7 +4922,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/inactive-customers"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/inactive-customers",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:latest-record-per-group",
@@ -4862,7 +4961,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/latest-record-per-group"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/latest-record-per-group",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:customers-without-orders",
@@ -4893,7 +5001,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/customers-without-orders"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/customers-without-orders",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:anti-join",
@@ -4924,7 +5041,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/anti-join"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/anti-join",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:missing-records",
@@ -4954,7 +5080,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/missing-records"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/missing-records",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:unmatched-records",
@@ -4985,7 +5120,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/unmatched-records"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/unmatched-records",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:second-highest",
@@ -5015,7 +5159,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/second-highest"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/second-highest",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:nth-highest",
@@ -5046,7 +5199,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/nth-highest"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/nth-highest",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:top-n-per-group",
@@ -5076,7 +5238,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/top-n-per-group"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/top-n-per-group",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:conditional-aggregation",
@@ -5106,7 +5277,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/conditional-aggregation"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/conditional-aggregation",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:pivot-report",
@@ -5137,7 +5317,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/pivot-report"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/pivot-report",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:moving-average",
@@ -5167,7 +5356,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/moving-average"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/moving-average",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "pattern:running-total",
@@ -5197,7 +5395,16 @@
    },
    "topics": [],
    "prerequisites": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/patterns/running-total"
+    },
+    "handwritten": {
+     "href": "/handwritten/pattern/running-total",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:union",

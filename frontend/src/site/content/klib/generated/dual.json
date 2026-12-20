@@ -285,6 +285,7 @@
   "note:query-optimization",
   "note:rank",
   "note:ranking-within-groups",
+  "note:recursive-cte",
   "note:right-join",
   "note:row-number",
   "note:running-totals",
@@ -315,6 +316,28 @@
   "note:views",
   "note:where",
   "note:window-order-by",
+  "pattern:anti-join",
+  "pattern:conditional-aggregation",
+  "pattern:consecutive-dates",
+  "pattern:customers-without-orders",
+  "pattern:earliest-latest-transactions",
+  "pattern:find-duplicates",
+  "pattern:gaps-and-islands",
+  "pattern:hierarchical-queries",
+  "pattern:inactive-customers",
+  "pattern:latest-record-per-group",
+  "pattern:missing-records",
+  "pattern:month-over-month-growth",
+  "pattern:moving-average",
+  "pattern:nth-highest",
+  "pattern:pivot-report",
+  "pattern:remove-duplicates",
+  "pattern:running-total",
+  "pattern:second-highest",
+  "pattern:self-referencing",
+  "pattern:top-n-per-group",
+  "pattern:unmatched-records",
+  "pattern:year-over-year-growth",
   "shortcut:aggregations",
   "shortcut:basics",
   "shortcut:comparisons",
@@ -331,7 +354,5 @@
   "shortcut:subqueries",
   "shortcut:window-functions"
  ],
- "preview": {
-  "note:recursive-cte": "review"
- }
+ "preview": {}
 }

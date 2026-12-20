@@ -258,3 +258,27 @@ The lead fixed shortcut:postgresql (3 HC [minor] items), and its gate passed. Th
 | HX5 | a62d52ccad6c10199 | re-check of 3 de-note-05 fixes | 2026-12-19 |
 - 2026-12-19 end of round TN: 126/127 published (SQL 64/65, DE 62/62); recursive-cte stays review [major]. 33 minor fixes re-checked by HX1-HX8. Full gate run; TN QA tests now skip without TN_IDS. Committing and deploying per owner "once done deploy these".
 - 2026-12-19 release: 9dc1a63 pushed to main, deploy run 50513622818 succeeded, live check passed (126 notes live; recursive-cte Coming soon).
+
+## Round PR: SQL Patterns (22) + recursive-cte rework (2026-12-19)
+Owner brief "Priority Execution: SQL Patterns + Outstanding Note Rework". Brief: docs/dual-format/PATTERNS_ROUND.md. No commit/push/deploy authorized. Daily Lessons stay parked.
+| Agent | Id | Scope | Started |
+|---|---|---|---|
+| TP2 | aa9e7bcdfef871419 | convert sql-lesson-pattern-02 (10) | 2026-12-19 |
+| TP3 | aba4609ff5b712188 | convert sql-lesson-pattern-03 (12) | 2026-12-19 |
+| TR1 | a0bc2dc9ca001dbd0 | rework note:recursive-cte | 2026-12-19 |
+Resume: if an agent is lost, spawn a fresh one with the same label; files on disk are the state (handwritten/pattern/*.ts, recursive-cte.ts review notes).
+- TR1 done: recursive-cte reworked (HTS2 items 1-7 + extra walkthrough fix "1 and 3 to 9"); gate 20, static/PDF 4, tsc ok; DOM scan recursive-cte-rework clean, 0 PNG.
+| HRC | a9ba07d901927fd4f | full review of reworked recursive-cte | 2026-12-19 |
+- 2026-12-20 09:45: 5-hour limit (reset 2am) had stopped TP2 (anti-join done), TP3 (missing-records done) and HRC (checks verified, no verdict yet). All three resumed via SendMessage.
+- HRC passed recursive-cte (content + visual), status published. Rework workstream done.
+- TP2 done: 10 patterns in review (gate 156, static 11, tsc ok). DOM scan sql-lesson-pattern-02 clean, 0 PNG.
+| HTP2 | a0643a91e93859265 | review sql-lesson-pattern-02 | 2026-12-20 |
+- TP3 done: 12 patterns in review (gate 160, static 13, tsc ok). DOM scan sql-lesson-pattern-03 clean, 0 PNG.
+| HTP3 | a3406b43d3efe337b | review sql-lesson-pattern-03 | 2026-12-20 |
+- HTP2 (pattern-02): 6 published, 4 minor (6 defects) lead-fixed: anti-join, customers-without-orders, hierarchical-queries, latest-record-per-group; fix scan clean. New source issue: customers-without-orders Performance claim (add to SOURCE_ISSUES at end).
+| HX9 | a65465887aa3f82a0 | re-check of 4 pattern-02 fixes | 2026-12-20 |
+- HX9 passed the 4 pattern-02 fixes: pattern-02 10/10 published. Nit kept (customers-without-orders perf item opens with the printed claim, then corrects it).
+- HTP3 (pattern-03): 10 published, 2 minor lead-fixed (self-referencing caption, year-over-year-growth table rows+caption); fix scan clean. New source issue: unmatched-records right side.
+| HX10 | ad7341e6a935ba12b | re-check of 2 pattern-03 fixes | 2026-12-20 |
+- 2026-12-20 round PR done: 22/22 patterns + recursive-cte published locally (353/505 library). Full gate run; dualSwitcher fixture fallback fixed (day:d034). Reports updated. Not committed (owner approval needed).
+- 2026-12-20: owner said "deploy it once done" for round PR: commit, push main, deploy, verify live.

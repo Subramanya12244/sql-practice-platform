@@ -248,3 +248,122 @@ Learners see "Coming soon" for every unpublished resource.
   - `/notes/self-join` links to its handwritten note.
   - `/notes/recursive-cte` shows "Coming soon" and has no handwritten link. `/handwritten/note/recursive-cte` returns 404, because it is not prerendered while it is in review.
 - **Not verified:** real Supabase sync, and browsers other than Chromium. No screenshots were taken.
+
+## 16. Round PR: SQL Patterns and the recursive-cte rework (2026-12-19 to 2026-12-20)
+
+**Owner brief:** "DataForge — Priority Execution: SQL Patterns + Outstanding Note Rework", 2026-12-19.
+- Authorized: convert the 22 SQL Patterns, finish the rework, run reviews, apply fixes, run local validation.
+- Not authorized: Daily Lessons, commit, push, merge, deploy, screenshots.
+
+**Where things are:**
+- Round brief: `docs/dual-format/PATTERNS_ROUND.md`. It reuses the round TN rules.
+- Durable log: `docs/dual-format/PARKED.md`.
+- Reports: `docs/dual-format/qa/tn/` (TP2, TP3, TR1, HTP2, HTP3, HRC, HX9 and HX10).
+
+### SQL Patterns
+| | sql-lesson-pattern-02 | sql-lesson-pattern-03 | Total |
+|---|---:|---:|---:|
+| Eligible (reconciled from `inventory.json` and `batches.json`) | 10 | 12 | 22 |
+| Converted (`handwritten/pattern/<ref>.ts`) | 10 | 12 | 22 |
+| Reviewed (first review: HTP2, HTP3) | 10 | 12 | 22 |
+| Passed first review | 6 | 10 | 16 |
+| Small fixes (lead applied, a different reviewer re-checked: HX9, HX10) | 4 | 2 | 6 |
+| **Published** | **10** | **12** | **22** |
+| Small fixes pending | 0 | 0 | 0 |
+| Substantial rework pending | 0 | 0 | 0 |
+| Not started | 0 | 0 | 0 |
+
+**Patterns:**
+- **pattern-02:** anti-join, conditional-aggregation, consecutive-dates, customers-without-orders, earliest-latest-transactions, find-duplicates, gaps-and-islands, hierarchical-queries, inactive-customers, latest-record-per-group.
+- **pattern-03:** missing-records, month-over-month-growth, moving-average, nth-highest, pivot-report, remove-duplicates, running-total, second-highest, self-referencing, top-n-per-group, unmatched-records, year-over-year-growth.
+- The 4 lessons in pattern-02 were already published and were not touched.
+
+**Infrastructure:** no engine or page code changed. The pattern pages already had the format switcher and the "Coming soon" state. The registry glob, the `/handwritten/pattern/<ref>` route and the printed-source case for `pattern` already existed.
+
+**Small fixes:** the reviewers' exact "wrong | right" text was used for each.
+
+| Pattern | Fix |
+|---|---|
+| anti-join | A `WHERE` filter on the right side empties an anti-join (0 rows against products 6, 9, 17 and 46 when the filter is in `ON`). Only `IS NULL` on the join column gives the anti-join plan. |
+| customers-without-orders | The printed `LEFT JOIN … o.order_id IS NULL` runs as a Hash Right Join plus a filter, not as an anti-join. |
+| hierarchical-queries | The quoted error now reads "recursive query "org" column 5 …". |
+| latest-record-per-group | `LIMIT` is not standard SQL; the standard form is `FETCH FIRST 1 ROW ONLY`. |
+| self-referencing | The tie list in the pairs caption is complete. |
+| year-over-year-growth | The shortened table no longer skips rows silently. |
+
+**SQL testing:**
+- Every runnable example is `run: "pglite"` and is re-run by the gate (`handwrittenNotes.test.ts`): 156 tests for pattern-02 and 160 for pattern-03, all passing.
+- Every claim about site data and every captioned Northwind table was re-run in PGlite 0.5.10 (PostgreSQL 18.6) on the whole `public/data/northwind.sql`.
+  - TP3 re-ran them, and HTP3 re-ran them again on its own, because the gate does not run captioned tables.
+  - Destructive examples run inside `BEGIN … ROLLBACK` or on tables unique to the pattern.
+
+**Site-data finding:** the site's Northwind has orders in only 12 of 36 months. Each affected pattern states this with real values:
+- month-over-month `LAG` compares months 3–4 apart, and its self-join is NULL on every row;
+- the "3-month" moving average spans 7–8 calendar months;
+- the year-over-year same-month join is NULL on every row.
+
+**Source issues:** 20 printed-pattern issues were added to `SOURCE_ISSUES.md` under "Round PR". The printed Markdown is unchanged.
+
+### Existing rework: `note:recursive-cte`
+- **Note:** "Recursive CTEs" (SQL theory note, module CTEs). Route `/notes/recursive-cte`; author TS2.
+- **What the first review found (HTS2, round TN, [major]):** the note said employee 1 (Nancy) has a NULL `reports_to` in the site data. In `northwind.sql`, lines 719–722 set her manager to 2, so only Andrew Fuller (2) is NULL. The claim appeared in:
+  - the setup;
+  - a callout;
+  - the levels diagram (`provenance: "real"`);
+  - three outputs.
+- **What TR1 changed (Sonnet):**
+  - applied all 7 of HTS2's replacements: Nancy reports to 2 in the setup, the callout is removed, a caption is fixed, the levels diagram is redrawn from a real run (2; then 1, 3, 4, 5, 8; then 6, 7, 9), and the org, path and CYCLE outputs are corrected;
+  - fixed one more error it found: the reports-of-2 walkthrough now says "1 and 3 to 9";
+  - re-checked every other statement.
+- **Independent review (HRC, Opus):** content and visual both **passed**.
+  - Reviewed the whole note, not only the changes.
+  - All 7 SQL outputs and the diagram values match a fresh run on the site data.
+  - The 3 quoted error messages are word for word.
+  - All 8 printed code blocks are verbatim.
+  - The recursion semantics are correct.
+- **Status:** **Published** locally. It is not committed or deployed; that needs the owner's approval.
+
+### Library after round PR
+The library has 505 sources:
+- **353 published:** 330 before this round, plus 22 patterns and recursive-cte.
+- **0 in review.**
+- **152 not started:** all are Daily Lessons, which stay parked.
+
+`npm run dual:status` reports 0 stale, 0 awaiting QA, 0 changes requested and 0 problems.
+
+### Validation (real runs, 2026-12-20)
+- **Passed:**
+  - `tsc -b`, `lint`, `check:klib-index`, Python blocks and `check:content-registry`.
+  - `build:site` with the production Supabase variables: 2329 pages prerendered, 2302 in the sitemap.
+  - `check:prerender`.
+  - `check:bundle` (budget ok).
+- **Full vitest with TZ=UTC: 17,584 passed and 6 failed, with 5 unhandled errors.**
+  - **`dualSwitcher`** was a real break caused by this round. Its fixture fell back to `pattern:anti-join` as "a printed source with no published note", and that pattern is now published. The fallback is now a pending Daily lesson, `day:d034`, with a comment explaining why. The test passes.
+  - **Load timeouts:** `siteDailyPhase2Ui`, `siteHomeMotion`, `siteVisualTraceScale` and the `siteVisualEquivalencePython` a176 case timed out or found nothing under full-suite load. Each passed when re-run on its own: 70 of 70 for the first three, and 1 of 1 for a176.
+  - **`siteVisualCoverage`** flags 45 untracked content files: 22 pattern files, 22 generated `hw-pattern--*.json` and `hw-note--recursive-cte.json`. It passes once they are tracked, as in round TN. No commit was made, because the brief does not authorize one.
+  - **The 5 unhandled errors** were logged by the same load-heavy files. They are not separate failures.
+- **Backend pytest** did not run locally, because the local `.venv-daily` has no `sqlglot`. No backend file changed.
+- **Per batch:**
+  - The gate, the static and PDF checks, and the DOM-only scans at 390 px and 1280 px, light and dark, were clean for every batch, fix set and the rework.
+  - The scans wrote 0 PNG files.
+
+### Technical issues and blockers
+- **Blockers:** none for content.
+- **Release:** commit, push and deploy need the owner's approval; the brief does not authorize them.
+- **Still open:**
+  - The shared PGlite runner still leaks temp tables between notes. Patterns use table names unique to each pattern.
+  - The published guides `exists-vs-in` and `self-join` may still repeat the wrong Nancy-NULL claim. This is outside round PR and was not checked.
+- **Not verified:** pixel-level rendering (no screenshots, by rule), browsers other than Chromium, and real Supabase sync.
+
+### Git status (worktree `sql-practice-platform-dualformat`, branch `feature/dual-format-library`, HEAD `dd23ae8`, nothing committed)
+- **Modified:** `handwritten/note/recursive-cte.ts`, `test/dualSwitcher.test.tsx`, `klib/generated/{dual,dual-progress,dual-progress-internal,sql}.json`, `docs/dual-format/{PARKED,SOURCE_ISSUES}.md`, `inventory.json`, `DATAFORGE_DUAL_FORMAT_CONTENT_INVENTORY.md` and both execution reports.
+- **New:**
+  - `handwritten/pattern/*.ts` (22);
+  - `klib/generated/hw-pattern--*.json` (22) and `hw-note--recursive-cte.json`;
+  - `docs/dual-format/PATTERNS_ROUND.md`;
+  - the round PR reports and QA JSON in `docs/dual-format/qa/tn/`.
+- **Left out of any commit, as before:** the older untracked QA specs and tests (Dec 15–18), `qa/screens/`, and local reruns of `qa/*-pdf.json`.
+
+### Release approval (2026-12-20)
+- The owner replied "deploy it once done" to the round PR summary. That approves the commit, the push to `main` and the deploy.
+- After staging the 88 round PR files, `siteVisualCoverage` and `dualSwitcher` passed 25 of 25.

@@ -172,3 +172,47 @@ The lead's later work is not in these numbers: the final gate, the commit, the d
   - After the first, agents resumed with SendMessage.
   - After the second, the session restarted. TS4, TS5, TD4, TD5 and TD6 restarted from disk as "(resumed)" agents, and HTS3 started over.
 - **Fix rounds:** 33 small fixes needed one round each, and every re-check passed on the first try. One note (recursive-cte) has a [major] defect and was not reworked.
+
+## Round PR: SQL Patterns and the recursive-cte rework (2026-12-19 to 2026-12-20)
+
+**Method:** the same as round TN. The numbers are API `usage` blocks counted by `docs/dual-format/token_usage.py`, deduplicated by message id; nothing is estimated. All 9 round PR agent transcripts still exist and are counted.
+- **The limit pause:** TP2, TP3 and HRC hit the 5-hour usage limit at 2am IST on 2026-12-20. Each was resumed with SendMessage in the same transcript, so its numbers include the work done both before and after the pause.
+
+### Per agent and per batch
+| Agent | Batch | Model | Session | API calls | Input | Output | Cache read | Cache creation |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| SI (source-issues compiler) | round support | sonnet-5-5 | f5346f7e | 14 | 28 | 5,875 | 746,028 | 57,148 |
+| TP2 | sql-lesson-pattern-02 | opus-5-5 | f5346f7e | 89 | 178 | 111,305 | 11,277,606 | 613,118 |
+| TP3 | sql-lesson-pattern-03 | opus-5-5 | f5346f7e | 135 | 268 | 159,587 | 18,142,679 | 650,028 |
+| HX10 | sql-lesson-pattern-03 | sonnet-5-5 | f5346f7e | 7 | 14 | 3,795 | 299,216 | 39,128 |
+| HX9 | sql-lesson-pattern-02 | sonnet-5-5 | f5346f7e | 9 | 18 | 6,904 | 408,121 | 59,842 |
+| HRC | rework (recursive-cte) | opus-5-5 | f5346f7e | 27 | 54 | 13,989 | 1,509,351 | 295,352 |
+| HTP2 | sql-lesson-pattern-02 | opus-5-5 | f5346f7e | 58 | 116 | 42,615 | 6,734,337 | 183,831 |
+| HTP3 | sql-lesson-pattern-03 | opus-5-5 | f5346f7e | 57 | 114 | 48,969 | 6,786,213 | 197,332 |
+| TR1 | rework (recursive-cte) | sonnet-5-5 | f5346f7e | 17 | 36 | 12,487 | 960,875 | 77,194 |
+
+
+| Batch | Agents | API calls | Input | Output | Cache read | Cache creation |
+|---|---:|---:|---:|---:|---:|---:|
+| round support | 1 | 14 | 28 | 5,875 | 746,028 | 57,148 |
+| rework (recursive-cte) | 2 | 44 | 90 | 26,476 | 2,470,226 | 372,546 |
+| sql-lesson-pattern-02 | 3 | 156 | 312 | 160,824 | 18,420,064 | 856,791 |
+| sql-lesson-pattern-03 | 3 | 199 | 396 | 212,351 | 25,228,108 | 886,488 |
+| **All agents** | 9 | 413 | 826 | 405,526 | 46,864,426 | 2,172,973 |
+
+### Lead (main session), measured
+Counted from the session transcript, starting when `PATTERNS_ROUND.md` was written (2026-12-19 17:43 UTC) and ending when this report was written. That is 46 API calls.
+
+| Input | Output | Cache read | Cache creation |
+|---:|---:|---:|---:|
+| 92 | 29,980 | 12,961,088 | 318,245 |
+
+**Not included:**
+- the about 8 lead calls spent reconciling the scope before that point;
+- the final gate and the report edits after this point.
+
+### Ratios (measured)
+- **Converters:** TP2 produced 111,305 output tokens for 10 patterns, about 11,100 per pattern. TP3 produced 159,587 for 12, about 13,300 per pattern.
+- **First reviews (Opus):** 42,615 output tokens for 10 patterns (HTP2) and 48,969 for 12 (HTP3).
+- **Fix re-checks (Sonnet):** HX9 used 6,904 output tokens for 4 notes and HX10 used 3,795 for 2.
+- **Rework:** TR1 (Sonnet) used 12,487 output tokens to rework the note, and HRC (Opus) used 13,989 to review the whole note.

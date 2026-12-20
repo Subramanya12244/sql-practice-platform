@@ -1,0 +1,92 @@
+{
+  "pattern/anti-join": {
+    "pages": 9,
+    "sections": 9,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/conditional-aggregation": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/consecutive-dates": {
+    "pages": 12,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/customers-without-orders": {
+    "pages": 10,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/earliest-latest-transactions": {
+    "pages": 7,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/find-duplicates": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/gaps-and-islands": {
+    "pages": 9,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/hierarchical-queries": {
+    "pages": 9,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/inactive-customers": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "pattern/latest-record-per-group": {
+    "pages": 8,
+    "sections": 8,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

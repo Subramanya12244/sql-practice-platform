@@ -3,7 +3,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 /** The nine employees and reports_to links exactly as in the site's Northwind (public/data/northwind.sql); names keep varchar(50). */
 const EMP_SETUP = `CREATE TABLE employees (employee_id int PRIMARY KEY, first_name varchar(50), last_name varchar(50), reports_to int);
 INSERT INTO employees VALUES
-  (1, 'Nancy', 'Davolio', NULL),   (2, 'Andrew', 'Fuller', NULL),    (3, 'Janet', 'Leverling', 2),
+  (1, 'Nancy', 'Davolio', 2),      (2, 'Andrew', 'Fuller', NULL),    (3, 'Janet', 'Leverling', 2),
   (4, 'Margaret', 'Peacock', 2),   (5, 'Steven', 'Buchanan', 2),     (6, 'Michael', 'Suyama', 5),
   (7, 'Robert', 'King', 5),        (8, 'Laura', 'Callahan', 2),      (9, 'Anne', 'Dodsworth', 5);`;
 
@@ -17,8 +17,8 @@ export default defineHandwrittenNote({
   title: "Recursive CTE: repeat until no new rows",
   summary: "WITH RECURSIVE runs an anchor query, then repeatedly runs a recursive term against only the previous round's rows, appending results until a round returns nothing; it walks trees of any depth (org charts, paths) and generates sequences, with depth limits or CYCLE as guards.",
   author: "TS2",
-  status: "review",
-  review: { content: "changes-requested", visual: "changes-requested", reviewer: "HTS2", notes: ["Content: changes-requested [major]. The converter's source issue is wrong: the site's Northwind does NOT have Nancy's reports_to NULL. frontend/public/data/northwind.sql:719-722 ('Org chart (as in the original Northwind)') runs a second UPDATE that sets employee 1 reports_to = 2, after the :169-176 UPDATE the converter read. Loading the full northwind.sql in PGlite gives reports_to(1) = 2, so the printed iteration list (anchor 2; then 1, 3, 4, 5, 8; then 6, 7, 9) is correct for this site. The note contradicts it in a callout, a provenance-real diagram and three example outputs labelled as a copy of the site's employees. Major because the fix changes the setup, three executed outputs and redraws a diagram.", "1. EMP_SETUP (recursive-cte.ts:6) | (1, 'Nancy', 'Davolio', NULL) | (1, 'Nancy', 'Davolio', 2) ; and the comment at :3 then becomes true.", "2. intermediate / text block caption (:146) | The printed note's visual explanation (classic Northwind, where Nancy, id 1, reports to Andrew). | The printed note's visual explanation; it matches the site's Northwind, where Nancy (1) reports to Andrew (2).", "3. intermediate / callout 'On this site's Northwind, Nancy has no manager' (:149-153) | whole callout | delete it.", "4. intermediate / diagram 'Levels found by the org query' (:155-175) | nodes e1 '1 Nancy' level 1 and l2 '3, 4, 8'; desc 'Level 1, the anchor rows with no manager: Nancy (1) and Andrew (2). Level 2, found in iteration 1, reports to Andrew: 3, 4, 5 and 8.'; caption '...; Nancy has no reports.' | drop node e1; l2 label '1, 3, 4, 8'; desc 'Level 1, the anchor row with no manager: Andrew (2). Level 2, found in iteration 1, reports to Andrew: 1, 3, 4, 5 and 8.'; caption 'Levels are the real output of the next example.'", "5. intermediate / example 'Org chart from the top down' output (:199-203) | first rows [1 Nancy Davolio NULL 1], [2 Andrew Fuller NULL 1] | [\"2\",\"Andrew\",\"Fuller\",null,\"1\"], [\"1\",\"Nancy\",\"Davolio\",\"2\",\"2\"], then 3, 4, 5, 8 (level 2) and 6, 7, 9 (level 3) unchanged (run in PGlite on the full site northwind.sql).", "6. advanced / example 'Full management path' output (:268) | [\"1\", \"Nancy\"] | [\"1\", \"Nancy -> Andrew\"] (other 8 rows unchanged).", "7. advanced / example 'Cycle protection with CYCLE' output (:326) | [\"1\", null, \"false\"] | [\"1\", \"2\", \"false\"] (other rows unchanged).", "Verified and fine: count-to-5, reports-of-5 (6, 7, 9), varchar/text error message, both recursive-term errors, the made-up 3-row loop really sets is_cycle = true on the 4th row, January-2024 calendar outputNote (site orders span 1996-01-01..1998-12-28). All 8 printed blocks verbatim.", "Visual: changes-requested, only because the provenance-real diagram (item 4) must be redrawn; static/PDF/DOM evidence otherwise clean (0 broken/long/crowded; 0 PDF issues; DOM bad: []). Limitation: no screenshots by rule."] },
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HRC", notes: ["TR1 rework: fixed the wrong claim that Nancy (1) has reports_to NULL on the site (northwind.sql:719-722 sets it to 2). (1) EMP_SETUP row 1 is now (1, 'Nancy', 'Davolio', 2). (2) The intermediate text-block caption now says the list matches the site's Northwind, where Nancy (1) reports to Andrew (2). (3) Deleted the callout 'On this site\'s Northwind, Nancy has no manager'. (4) Levels diagram redrawn from re-run values: node e1 dropped; l2 label '1, 3, 4, 8'; desc and caption updated (provenance real kept). (5) Org output: first rows [2 Andrew NULL 1], [1 Nancy 2 2], then 3, 4, 5, 8, 6, 7, 9. (6) Path output: [1, 'Nancy -> Andrew']. (7) CYCLE output: [1, 2, false]. (8) Found beyond HTS2: the reports-of-5 walkthrough said 'For manager 2 the same query returns 3 to 9'; with Nancy under Andrew it returns 1 and 3 to 9, so it now reads '1 and 3 to 9: Nancy (1) reports to Andrew too'. All other statements, diagram values, walkthrough line numbers and outputs re-checked in PGlite with the whole northwind.sql and the fixed EMP_SETUP: unchanged. Code blocks verbatim. Details in docs/dual-format/qa/tn/TR1_REWORK.md.", "Content: changes-requested [major]. The converter's source issue is wrong: the site's Northwind does NOT have Nancy's reports_to NULL. frontend/public/data/northwind.sql:719-722 ('Org chart (as in the original Northwind)') runs a second UPDATE that sets employee 1 reports_to = 2, after the :169-176 UPDATE the converter read. Loading the full northwind.sql in PGlite gives reports_to(1) = 2, so the printed iteration list (anchor 2; then 1, 3, 4, 5, 8; then 6, 7, 9) is correct for this site. The note contradicts it in a callout, a provenance-real diagram and three example outputs labelled as a copy of the site's employees. Major because the fix changes the setup, three executed outputs and redraws a diagram.", "1. EMP_SETUP (recursive-cte.ts:6) | (1, 'Nancy', 'Davolio', NULL) | (1, 'Nancy', 'Davolio', 2) ; and the comment at :3 then becomes true.", "2. intermediate / text block caption (:146) | The printed note's visual explanation (classic Northwind, where Nancy, id 1, reports to Andrew). | The printed note's visual explanation; it matches the site's Northwind, where Nancy (1) reports to Andrew (2).", "3. intermediate / callout 'On this site's Northwind, Nancy has no manager' (:149-153) | whole callout | delete it.", "4. intermediate / diagram 'Levels found by the org query' (:155-175) | nodes e1 '1 Nancy' level 1 and l2 '3, 4, 8'; desc 'Level 1, the anchor rows with no manager: Nancy (1) and Andrew (2). Level 2, found in iteration 1, reports to Andrew: 3, 4, 5 and 8.'; caption '...; Nancy has no reports.' | drop node e1; l2 label '1, 3, 4, 8'; desc 'Level 1, the anchor row with no manager: Andrew (2). Level 2, found in iteration 1, reports to Andrew: 1, 3, 4, 5 and 8.'; caption 'Levels are the real output of the next example.'", "5. intermediate / example 'Org chart from the top down' output (:199-203) | first rows [1 Nancy Davolio NULL 1], [2 Andrew Fuller NULL 1] | [\"2\",\"Andrew\",\"Fuller\",null,\"1\"], [\"1\",\"Nancy\",\"Davolio\",\"2\",\"2\"], then 3, 4, 5, 8 (level 2) and 6, 7, 9 (level 3) unchanged (run in PGlite on the full site northwind.sql).", "6. advanced / example 'Full management path' output (:268) | [\"1\", \"Nancy\"] | [\"1\", \"Nancy -> Andrew\"] (other 8 rows unchanged).", "7. advanced / example 'Cycle protection with CYCLE' output (:326) | [\"1\", null, \"false\"] | [\"1\", \"2\", \"false\"] (other rows unchanged).", "Verified and fine: count-to-5, reports-of-5 (6, 7, 9), varchar/text error message, both recursive-term errors, the made-up 3-row loop really sets is_cycle = true on the 4th row, January-2024 calendar outputNote (site orders span 1996-01-01..1998-12-28). All 8 printed blocks verbatim.", "Visual: changes-requested, only because the provenance-real diagram (item 4) must be redrawn; static/PDF/DOM evidence otherwise clean (0 broken/long/crowded; 0 PDF issues; DOM bad: []). Limitation: no screenshots by rule.", "Content: passed (HRC, whole-note review after TR1 rework). Read side by side with content/notes/ctes/recursive-cte.md: all 15 printed headings taught (Quick revision verbatim as takeaways), all 8 printed code blocks verbatim (checked programmatically). In PGlite 18.6 with the WHOLE public/data/northwind.sql loaded: site employees match EMP_SETUP exactly (Nancy reports_to 2, only Andrew NULL, Andrew 'Vice President, Sales'); all 7 pglite outputs equal a fresh run on their setup, and the 4 EMP_SETUP examples also equal a run on the site data. Levels diagram (provenance real) equals a real per-iteration run: 0 -> 2; 1 -> 1,3,4,5,8; 2 -> 6,7,9; edges point manager -> reports. Reports-of-2 = 1,3..9 (TR1 walkthrough fix true). Three quoted error messages reproduced verbatim. Site orders 1996-01-01..1998-12-28, 0 rows in 2024 (outputNote true). Walkthrough/annotation line numbers all re-counted. Recursion semantics checked: count-to-5 and calendar terminate by WHERE; CYCLE marks the repeated row and stops; on the 3-row loop UNION alone stops (3 rows) but UNION with a level column does not dedupe (only the depth limit stops it), so 'prevents some cycles' is accurate; SEARCH BREADTH FIRST runs. No defects.", "Visual: passed (HRC, text evidence only). Static TN_LABEL=recursive-cte-hrc: 2 diagrams, 0 broken, 0 long lines, 0 crowded (levels diagram 4 nodes). PDF: 12 pages, 12 sections, 0 missing headings/code lines, 0 out-of-page, 0 overlaps, 0 blank. Lead's DOM scan recursive-cte-rework-visual-{desktop,mobile}.json: bad [], overflow 0, 2 SVGs not empty, 0 clipped/overlaps, no heading skips, 0 contrast, 0 console errors, light and dark. Limitation: no screenshots by rule; pixel label fit of the redrawn diagram is unverified."] },
   sections: [
     {
       id: "big-idea",
@@ -143,26 +143,19 @@ SELECT n FROM nums;`,
 Iteration 1:           1, 3, 4, 5, 8   (reports_to = 2)
 Iteration 2:           6, 7, 9         (reports_to = 5)
 Iteration 3:           (no rows) -> stop`,
-          caption: "The printed note's visual explanation (classic Northwind, where Nancy, id 1, reports to Andrew).",
-        },
-        {
-          type: "callout",
-          tone: "warning",
-          title: "On this site's Northwind, Nancy has no manager",
-          md: "In the site's dataset employee **1 (Nancy) has `reports_to` NULL**, so the anchor returns **1 and 2**, and iteration 1 finds **3, 4, 5, 8**. The run below uses that data; iteration 2 (6, 7, 9) and the stop are the same.",
+          caption: "The printed note's visual explanation; it matches the site's Northwind, where Nancy (1) reports to Andrew (2).",
         },
         {
           type: "diagram",
           spec: {
             kind: "flow",
             title: "Levels found by the org query",
-            desc: "Level 1, the anchor rows with no manager: Nancy (1) and Andrew (2). Level 2, found in iteration 1, reports to Andrew: 3, 4, 5 and 8. Level 3, found in iteration 2, reports to Steven (5): 6, 7 and 9. Iteration 3 finds no rows.",
+            desc: "Level 1, the anchor row with no manager: Andrew (2). Level 2, found in iteration 1, reports to Andrew: 1, 3, 4, 5 and 8. Level 3, found in iteration 2, reports to Steven (5): 6, 7 and 9. Iteration 3 finds no rows.",
             provenance: "real",
             direction: "down",
             nodes: [
-              { id: "e1", label: "1 Nancy", sub: "level 1", tone: "definition" },
               { id: "e2", label: "2 Andrew", sub: "level 1", tone: "definition" },
-              { id: "l2", label: "3, 4, 8", sub: "level 2" },
+              { id: "l2", label: "1, 3, 4, 8", sub: "level 2" },
               { id: "e5", label: "5 Steven", sub: "level 2" },
               { id: "l3", label: "6, 7, 9", sub: "level 3", tone: "result" },
             ],
@@ -171,7 +164,7 @@ Iteration 3:           (no rows) -> stop`,
               { from: "e2", to: "e5", label: "iteration 1" },
               { from: "e5", to: "l3", label: "iteration 2" },
             ],
-            caption: "Levels are the real output of the next example; Nancy has no reports.",
+            caption: "Levels are the real output of the next example.",
           },
         },
         {
@@ -197,7 +190,8 @@ ORDER BY level, employee_id;`,
               kind: "table",
               columns: ["employee_id", "first_name", "last_name", "reports_to", "level"],
               rows: [
-                ["1", "Nancy", "Davolio", null, "1"], ["2", "Andrew", "Fuller", null, "1"],
+                ["2", "Andrew", "Fuller", null, "1"],
+                ["1", "Nancy", "Davolio", "2", "2"],
                 ["3", "Janet", "Leverling", "2", "2"], ["4", "Margaret", "Peacock", "2", "2"], ["5", "Steven", "Buchanan", "2", "2"], ["8", "Laura", "Callahan", "2", "2"],
                 ["6", "Michael", "Suyama", "5", "3"], ["7", "Robert", "King", "5", "3"], ["9", "Anne", "Dodsworth", "5", "3"],
               ],
@@ -228,7 +222,7 @@ SELECT employee_id FROM reports ORDER BY employee_id;`,
             output: { kind: "table", columns: ["employee_id"], rows: [["6"], ["7"], ["9"]] },
             walkthrough: [
               { lines: [2, 2], md: "Anchor on the manager's **direct reports**: 6, 7, 9." },
-              { lines: [4, 6], md: "Nobody reports to 6, 7 or 9, so the second round is empty and recursion stops. For manager 2 the same query returns 3 to 9." },
+              { lines: [4, 6], md: "Nobody reports to 6, 7 or 9, so the second round is empty and recursion stops. For manager 2 the same query returns 1 and 3 to 9: Nancy (1) reports to Andrew too." },
             ],
             outputNote: EMP_NOTE,
           },
@@ -265,7 +259,7 @@ ORDER BY start_id;`,
             output: {
               kind: "table",
               columns: ["start_id", "path"],
-              rows: [["1", "Nancy"], ["2", "Andrew"], ["3", "Janet -> Andrew"], ["4", "Margaret -> Andrew"], ["5", "Steven -> Andrew"], ["6", "Michael -> Steven -> Andrew"], ["7", "Robert -> Steven -> Andrew"], ["8", "Laura -> Andrew"], ["9", "Anne -> Steven -> Andrew"]],
+              rows: [["1", "Nancy -> Andrew"], ["2", "Andrew"], ["3", "Janet -> Andrew"], ["4", "Margaret -> Andrew"], ["5", "Steven -> Andrew"], ["6", "Michael -> Steven -> Andrew"], ["7", "Robert -> Steven -> Andrew"], ["8", "Laura -> Andrew"], ["9", "Anne -> Steven -> Andrew"]],
             },
             walkthrough: [
               { lines: [3, 3], md: "`::text` in the anchor: without it PostgreSQL fails with `recursive query \"chain\" column 4 has type character varying(50) in non-recursive term but type character varying overall` (checked in PGlite)." },
@@ -323,7 +317,7 @@ SELECT employee_id, reports_to, is_cycle FROM org ORDER BY employee_id;`,
             output: {
               kind: "table",
               columns: ["employee_id", "reports_to", "is_cycle"],
-              rows: [["1", null, "false"], ["2", null, "false"], ["3", "2", "false"], ["4", "2", "false"], ["5", "2", "false"], ["6", "5", "false"], ["7", "5", "false"], ["8", "2", "false"], ["9", "5", "false"]],
+              rows: [["1", "2", "false"], ["2", null, "false"], ["3", "2", "false"], ["4", "2", "false"], ["5", "2", "false"], ["6", "5", "false"], ["7", "5", "false"], ["8", "2", "false"], ["9", "5", "false"]],
             },
             walkthrough: [
               { lines: [6, 6], md: "`CYCLE` tracks visited `employee_id`s in `visited` and sets `is_cycle` when one repeats; that row is not expanded further." },
