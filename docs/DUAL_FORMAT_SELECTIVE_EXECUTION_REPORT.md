@@ -367,3 +367,15 @@ The library has 505 sources:
 ### Release approval (2026-12-20)
 - The owner replied "deploy it once done" to the round PR summary. That approves the commit, the push to `main` and the deploy.
 - After staging the 88 round PR files, `siteVisualCoverage` and `dualSwitcher` passed 25 of 25.
+
+### Release (2026-12-20)
+- **Commit:** `2e18c19` on `main`, 88 files, fast-forward from `dd23ae8`. The secrets hook did not block it.
+- **Deploy:** run 50585614349 succeeded.
+- **Live check (dataforge.dataforge-learn.workers.dev), over HTTP:**
+  - `/` returns 200.
+  - `/patterns/anti-join`, `/patterns/remove-duplicates` and `/patterns/year-over-year-growth` return 200 and link to their handwritten pages.
+  - `/handwritten/pattern/{anti-join,gaps-and-islands,self-referencing,year-over-year-growth}` return 200 with the right h1.
+  - The anti-join fix text is live.
+  - `/notes/recursive-cte` now links to `/handwritten/note/recursive-cte`, which returns 200 with the corrected content.
+  - The pending Daily lesson `/daily/day/34` still shows "Coming soon" and has no handwritten link.
+- **Not verified:** real Supabase sync, browsers other than Chromium, and screenshots (by rule).

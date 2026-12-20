@@ -282,3 +282,4 @@ Resume: if an agent is lost, spawn a fresh one with the same label; files on dis
 | HX10 | ad7341e6a935ba12b | re-check of 2 pattern-03 fixes | 2026-12-20 |
 - 2026-12-20 round PR done: 22/22 patterns + recursive-cte published locally (353/505 library). Full gate run; dualSwitcher fixture fallback fixed (day:d034). Reports updated. Not committed (owner approval needed).
 - 2026-12-20: owner said "deploy it once done" for round PR: commit, push main, deploy, verify live.
+- 2026-12-20 release: 2e18c19 pushed to main, deploy run 50585614349 succeeded, live check passed (22 patterns + recursive-cte live; /daily/day/34 Coming soon).
