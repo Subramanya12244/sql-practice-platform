@@ -6,6 +6,7 @@ import { ThemeProvider } from "../contexts/ThemeContext";
 import { ToastProvider } from "../components/Toast";
 import { ResultsPanel, resultAnnouncement } from "../components/ResultsPanel";
 import { setMonacoLoaderForTest } from "../site/lib/monacoLoad";
+import { setCodeMirrorLoaderForTest } from "../site/lib/editor/cmLoad";
 import { getProgress, resetProgress } from "../site/lib/progress";
 import type { ResultTab } from "../types";
 
@@ -42,12 +43,14 @@ beforeEach(() => {
   localStorage.clear();
   resetProgress();
   setMonacoLoaderForTest(() => Promise.reject(new Error("cdn down")));
+  // Both editor engines unavailable (hybrid editor): the plain textarea these tests type into.
+  setCodeMirrorLoaderForTest(() => Promise.reject(new Error("chunk down")));
   db.getDb.mockReset().mockResolvedValue({});
   db.getSchemas.mockReset().mockResolvedValue([]);
   db.runQuery.mockReset().mockResolvedValue(OK);
   db.submitQuery.mockReset().mockResolvedValue(WRONG);
 });
-afterEach(() => { cleanup(); setMonacoLoaderForTest(null); });
+afterEach(() => { cleanup(); setMonacoLoaderForTest(null); setCodeMirrorLoaderForTest(null); });
 
 describe("a submit that never reached a verdict is not a wrong attempt (AR-A)", () => {
   it("timeout: no attempt recorded, onSolved not told, shown as a Timeout error (not a verdict); the buttons come back", async () => {
