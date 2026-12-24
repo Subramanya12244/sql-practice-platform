@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { EDITOR_SELECTOR, findEditorIndexIn, setEditorText } from "./editor-helpers";
 
 // Projects Lab in a real browser: discovery (search, filters, URL), card interaction, the task roadmap, and a real check that
 // passes or fails against a real PostgreSQL. Progress is seeded only where a test is about how stored progress is shown.
@@ -181,7 +182,7 @@ test("project page: a real check runs against PostgreSQL: the starter does not p
   await page.goto("/projects-lab/hr-analytics-warehouse");
   const panel = page.locator(`section[aria-labelledby="task-${first.id}"]`);
   await panel.scrollIntoViewIfNeeded();
-  const editor = panel.locator(".monaco-editor").first();
+  const editor = panel.locator(EDITOR_SELECTOR).first();
   await expect(editor).toBeVisible({ timeout: 90_000 });
 
   // 1. the starter code must not pass
@@ -190,13 +191,11 @@ test("project page: a real check runs against PostgreSQL: the starter does not p
   await expect(page.getByRole("list", { name: "Task roadmap" }).getByRole("listitem").first().getByLabel("Not passing yet")).toBeVisible();
 
   // 2. the project's own solution passes
-  // Typing into Monaco auto-closes brackets and quotes, which would change the SQL; set the editor's content through its own API.
-  await panel.evaluate((el, value) => {
-    const monaco = (window as unknown as { monaco: { editor: { getEditors(): { getContainerDomNode(): HTMLElement; setValue(v: string): void }[] } } }).monaco;
-    const ed = monaco.editor.getEditors().find((e) => el.contains(e.getContainerDomNode()));
-    if (!ed) throw new Error("no editor in this task panel");
-    ed.setValue(value);
-  }, first.solution);
+  // Typing auto-closes brackets and quotes (a paste-like insertText still gained a ")" in Monaco), which changes the SQL: set the text
+  // through the engine-agnostic hook. It does not know which panel an editor is in, so the panel's editor is matched by what it shows.
+  const at = await findEditorIndexIn(page, panel);
+  expect(at, "an editor in this task panel").toBeGreaterThanOrEqual(0);
+  await setEditorText(page, first.solution, at);
   await panel.getByRole("button", { name: "Check" }).click();
   await expect(panel.getByRole("status")).toContainText("Check passed", { timeout: 120_000 });
   const roadmapFirst = page.getByRole("list", { name: "Task roadmap" }).getByRole("listitem").first();

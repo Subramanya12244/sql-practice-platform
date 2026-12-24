@@ -275,7 +275,7 @@ test("Monaco follows the editor colours and the code font stack", async ({ page 
   await page.goto("/settings/theme");
   await card(page, "arctic-light").click();
   await page.getByTestId("font-select-code").selectOption("system-mono");
-  await page.goto("/playground");
+  await page.goto("/playground?editor=monaco"); // pinned: touch devices default to CodeMirror, this test reads Monaco's DOM and theme
   const editor = page.locator(".monaco-editor").first();
   const ready = await editor.waitFor({ state: "visible", timeout: 25_000 }).then(() => true, () => false);
   test.skip(!ready, "Monaco is served from a CDN that this environment cannot reach");

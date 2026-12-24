@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
 import type { Page, Dialog } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { EDITOR_SELECTOR, setEditorText, waitForEditor } from "./editor-helpers";
 
 // Phase 5 QA: the acceptance criteria end to end with real interactions, seeded localStorage and the real PGlite grader.
 // Python items are NOT exercised here (Pyodide is a large download); see docs/roadmap/PHASE5_QA_NOTES.md.
@@ -31,16 +32,10 @@ async function reference(page: Page, slug: string): Promise<string> { return ((a
 
 async function setSql(page: Page, isMobile: boolean | undefined, sql: string) {
   if (isMobile) { const jump = page.getByRole("link", { name: /Jump to the editor/ }); if (await jump.count()) await jump.first().click(); }
-  await page.locator(".monaco-editor").first().waitFor();
-  // Typing multi-line SQL into Monaco lets its auto-closing brackets add stray ")" characters, so set the model value directly
-  // (the same approach as e2e/sql-practice-stale.spec.ts); fall back to typing when the global is absent.
-  const set = await page.evaluate((q) => {
-    const m = (window as unknown as { monaco?: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco;
-    if (!m || !m.editor.getModels().length) return false;
-    m.editor.getModels()[0].setValue(q);
-    return true;
-  }, sql);
-  if (!set) { await page.locator(".monaco-editor").first().click(); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.insertText(sql); }
+  await waitForEditor(page);
+  // Typing multi-line SQL lets the editor's auto-closing brackets add stray ")" characters, so set the text through the engine-agnostic
+  // editor hook (Monaco on desktop, CodeMirror on touch devices; e2e/editor-helpers.ts).
+  await setEditorText(page, sql);
 }
 const submit = (page: Page) => page.getByRole("button", { name: "Submit", exact: true });
 
@@ -115,7 +110,7 @@ test.describe("b. struggling topic and recommendation", () => {
     await expect(page.getByRole("heading", { name: "Page not found" })).toHaveCount(0);
     // On a phone the editor sits below the description and mounts once the learner jumps to it.
     if (test.info().project.name === "mobile") await page.getByRole("link", { name: /Jump to the editor/ }).click();
-    await page.locator(".monaco-editor").first().waitFor({ state: "attached", timeout: 60_000 });
+    await page.locator(EDITOR_SELECTOR).first().waitFor({ state: "attached", timeout: 60_000 });
     expect(problems).toEqual([]);
   });
 });
@@ -265,7 +260,7 @@ test.describe("f. adaptive SQL assessment", () => {
     await page.getByRole("button", { name: "Start assessment" }).click();
     for (let n = 1; n <= 3; n++) {
       await expect(page.getByTestId("assess-position")).toHaveText(`Item ${n} of 5`, { timeout: 60_000 });
-      await page.locator(".monaco-editor").first().waitFor({ timeout: 90_000 });
+      await waitForEditor(page, 90_000);
       const title = (await page.locator("h3").first().innerText()).trim();
       const q = idx.find((x) => x.title === title)!;
       expect(q, `index entry for "${title}"`).toBeTruthy();

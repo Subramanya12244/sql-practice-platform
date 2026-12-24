@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { EDITOR_SELECTOR, getEditorText, waitForEditor } from "./editor-helpers";
 
 /** DataForge Guide in a real browser: Help on every major section, tours, search, onboarding, themes, mobile drawer, examples. */
 
@@ -127,34 +128,34 @@ test("keyboard: ? opens help, Tab reaches controls, Esc closes and focus returns
 
 test("SQL playground: Try example asks before replacing code and keeps it on Keep my code", async ({ page }) => {
   await page.goto("/playground");
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+  await waitForEditor(page);
   await page.waitForTimeout(500);
   await page.locator('[data-help="help-button"]:visible').first().click();
   const p = page.locator("[data-help-panel]");
   await p.getByRole("button", { name: /Practical example/ }).click();
   const tryBtn = p.getByRole("button", { name: /Try example/ });
   await expect(tryBtn).toBeVisible();
-  const before = await page.evaluate(() => (window as unknown as { monaco?: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco?.editor.getModels()[0]?.getValue() ?? null);
+  const before = await getEditorText(page);
   await tryBtn.click();
   // The playground cannot prove its editor is untouched, so it must ask.
   await expect(p.getByRole("alertdialog")).toBeVisible();
   await p.getByRole("button", { name: "Keep my code" }).click();
   await expect(p.getByRole("alertdialog")).toBeHidden();
-  if (before !== null) expect(await page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue())).toBe(before);
+  expect(await getEditorText(page)).toBe(before);
   // Replace: the example lands in the editor.
   await tryBtn.click();
   await p.getByRole("button", { name: "Replace", exact: true }).click();
   // On a phone the sheet closes so the editor is visible; on desktop the panel confirms.
   if ((page.viewportSize()?.width ?? 1440) > 500) await expect(p.getByRole("status")).toContainText(/Loaded into/);
   else await expect(p).toBeHidden();
-  await expect(page.locator(".monaco-editor").first()).toContainText("DENSE_RANK", { timeout: 15_000 });
+  await expect(page.locator(EDITOR_SELECTOR).first()).toContainText("DENSE_RANK", { timeout: 15_000 });
 });
 
 test("Python: Try example adds help_example.py and never touches solution.py", async ({ page }) => {
   await page.goto("/practice/python/cart-line-total");
   await expect(page.locator('[data-help="py-workspace"]').first()).toBeVisible({ timeout: 60_000 });
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
-  const editorText = () => page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue());
+  await waitForEditor(page);
+  const editorText = () => getEditorText(page);
   const solutionBefore = await editorText();
   expect(solutionBefore).toContain("def ");
   await page.locator('[data-help="help-button"]:visible').first().click();

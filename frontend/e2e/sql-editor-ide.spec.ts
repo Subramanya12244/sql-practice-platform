@@ -6,6 +6,7 @@
  * (model language "dfsql"). Every expectation below is a name from the Northwind catalog or from the query itself (decision S13).
  */
 import { expect, test, type Page } from "@playwright/test";
+import { EDITOR_SELECTOR, editorEngine, waitForEditor } from "./editor-helpers";
 
 const desktop = (page: Page) => (page.viewportSize()?.width ?? 1440) >= 1024;
 
@@ -137,7 +138,10 @@ test.describe("IDE layout", () => {
     await expect(page.getByRole("navigation", { name: "Page sections" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.getByRole("navigation", { name: "Page sections" }).getByRole("link", { name: "Editor" }).click();
-    await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+    // Touch device: CodeMirror 6 (hybrid editor, 2026-12-15).
+    await page.locator(EDITOR_SELECTOR).first().waitFor({ timeout: 60_000 });
+    await waitForEditor(page);
+    expect(await editorEngine(page)).toBe("codemirror");
     await expect(page.getByRole("button", { name: /Run All/ })).toBeVisible();
     // Results: a switcher entry that lands on the grid, below the sticky header and switcher.
     const nav = page.getByRole("navigation", { name: "Page sections" });

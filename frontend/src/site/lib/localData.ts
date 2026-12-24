@@ -81,6 +81,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "sqlp.vnotes.prefs.v1": "preference",
   "sqlp.klib.sheet.v1": "preference", // components/klib/sheet: paper / slate sheet choice
   "sqlp.solve.targetPref": "preference",
+  "sqlp.editor.engine": "preference", // lib/editor/engine.ts: monaco | codemirror | auto, chosen for this device
   "df.sidebar.collapsed": "preference",
   "df.goal.v1": "preference", // lib/learnerGoal.ts: the goal chosen at onboarding
   "df.help.v1": "preference", // help/progress.ts: tours seen, help panel state

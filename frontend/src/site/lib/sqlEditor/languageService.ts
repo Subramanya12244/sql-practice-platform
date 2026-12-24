@@ -7,44 +7,28 @@
  * - schema-, alias-, CTE- and scope-aware completion (completion.ts over B's `scopeAt` or the lexical fallback);
  * - hover with column types and keys (hover.ts);
  * - document and selection formatting with sql-formatter's PostgreSQL dialect, itself loaded on first use (S16);
- * - markers: engine errors (exact PostgreSQL position) and parser diagnostics, debounced (no parse per keystroke).
+ * - markers: engine errors (exact PostgreSQL position) and parser diagnostics, debounced (no parse per keystroke);
+ * - the semantic pre-run check (sqlCheck.ts: PREPARE against the page's database, never executed), debounced, owner "df-prepare".
+ * Every marker message from PostgreSQL carries the learner hint (errorHelp.ts) under the raw message.
  */
 import type * as Monaco from "monaco-editor";
-import type { CursorScope, Diagnostic, SchemaCatalog } from "../sqlviz/types";
 import type { EditorCatalog } from "./catalog";
-import { complete, type CompletionEntry, type ScopeInput } from "./completion";
+import { complete, type CompletionEntry } from "./completion";
 import { hoverAt } from "./hover";
 import { PG_FUNCTIONS, PG_KEYWORDS, PG_TYPES } from "./keywords";
 import { inCommentOrString } from "./lexer";
 import { engineMarker, parserMarkers, type EditorMarker, type EngineError } from "./markers";
-import { liteScopeAt } from "./scopeLite";
+import { checkSql, dedupeAgainstParser, type CheckDiagnostic, type KnownRange, type PrepareExecutor } from "./sqlCheck";
+import { explainError, withHint, type ErrorContext } from "../errorHelp";
+import { getAnalyzer, scopeFor, spaceTriggers } from "./service";
 
 type MonacoNs = typeof Monaco;
 export const SQL_LANGUAGE_ID = "dfsql";
 
 /* ───────────────────────────── providers from other agents ───────────────────────────── */
 
-export type ScopeProvider = (sql: string, offset: number, schema?: SchemaCatalog) => CursorScope;
-export type Analyzer = (sql: string, opts: { schema?: SchemaCatalog; signal?: AbortSignal }) => Promise<{ diagnostics: Diagnostic[] }>;
-
-let scopeProvider: ScopeProvider | null = null;
-let analyzer: Analyzer | null = null;
-/** B's parser-backed `scopeAt` (lib/sqlviz/scope.ts) once it is loaded. Until then, and when it can only answer lexically, the local lexical scope is used. */
-export function setScopeProvider(p: ScopeProvider | null) { scopeProvider = p; }
-/** B's `analyzeSql`, for parse-time markers. Without it, only engine errors are marked. */
-export function setAnalyzer(a: Analyzer | null) { analyzer = a; }
-
-export function scopeFor(sql: string, offset: number, catalog: EditorCatalog | null): ScopeInput {
-  if (scopeProvider) {
-    try {
-      const s = scopeProvider(sql, offset, catalog ?? undefined);
-      if (s.confidence !== "lexical") return s;
-    } catch {
-      /* fall through to the lexical scope */
-    }
-  }
-  return liteScopeAt(sql, offset, catalog ?? undefined);
-}
+// Engine-independent: shared with the CodeMirror adapter (lib/editor/cm). Re-exported so existing imports keep working.
+export { getAnalyzer, scopeFor, setAnalyzer, setScopeProvider, type Analyzer, type ScopeProvider } from "./service";
 
 /* ───────────────────────────── per-model context ───────────────────────────── */
 
@@ -127,9 +111,6 @@ const KIND: Record<CompletionEntry["kind"], keyof typeof Monaco.languages.Comple
   column: "Field", table: "Class", cte: "Struct", alias: "Variable", keyword: "Keyword", function: "Function", join: "Snippet",
 };
 
-/** Positions where a typed space should open the suggestion list (FROM items, after ON, after clause keywords). */
-const SPACE_TRIGGERS = new Set(["from", "join", "on", "select", "where", "by", "and", "or", "having", ","]);
-
 export function installSqlLanguage(monaco: MonacoNs) {
   if (installed.has(monaco)) return;
   installed.add(monaco);
@@ -146,9 +127,7 @@ export function installSqlLanguage(monaco: MonacoNs) {
       if (text.length > 100_000) return { suggestions: [] };
       const offset = model.getOffsetAt(position);
       if (context.triggerCharacter === " ") {
-        const before = text.slice(Math.max(0, offset - 40), offset - 1).trimEnd();
-        const last = (/([A-Za-z_]+|,)$/.exec(before)?.[1] ?? "").toLowerCase();
-        if (!SPACE_TRIGGERS.has(last) || inCommentOrString(text, offset)) return { suggestions: [] };
+        if (!spaceTriggers(text, offset) || inCommentOrString(text, offset)) return { suggestions: [] };
       }
       const catalog = catalogOf(model);
       const scope = scopeFor(text, offset, catalog);
@@ -211,10 +190,110 @@ function toMonacoMarkers(model: Monaco.editor.ITextModel, ms: EditorMarker[]): M
   });
 }
 
-/** Mark (or clear, with null) the error PostgreSQL reported for the last run. */
+const FUNCTION_NAMES = PG_FUNCTIONS.map((f) => f.name.toLowerCase());
+const hintContext = (model: Monaco.editor.ITextModel): ErrorContext => ({ catalog: catalogOf(model), functions: FUNCTION_NAMES });
+
+/** Mark (or clear, with null) the error PostgreSQL reported for the last run. The marker message carries the learner hint. */
 export function setEngineError(monaco: MonacoNs, model: Monaco.editor.ITextModel, err: EngineError | null) {
   const m = err ? engineMarker(model.getValue(), err) : null;
+  if (m && err) m.message = withHint(err.message, explainError(err.message, { ...hintContext(model), sql: err.sql }));
   monaco.editor.setModelMarkers(model, "df-engine", m ? toMonacoMarkers(model, [m]) : []);
+  // The run's own error replaces a pre-run marker on the same spot (one squiggle, one message).
+  if (m) publishPrepare(monaco, model, prepared.get(model) ?? []);
+}
+
+/* ───────────────────────────── the pre-run check (sqlCheck.ts) ───────────────────────────── */
+
+const PREPARE_OWNER = "df-prepare";
+/** Current pre-run diagnostics per model (re-filtered when the parser or the engine reports). */
+const prepared = new WeakMap<Monaco.editor.ITextModel, CheckDiagnostic[]>();
+/** The text the parser last analysed per model: while it matches, the parser is the authority on syntax. */
+const parsedText = new WeakMap<Monaco.editor.ITextModel, string>();
+
+function publishPrepare(monaco: MonacoNs, model: Monaco.editor.ITextModel, all: CheckDiagnostic[]) {
+  // Never a second marker where the last run's engine error already is.
+  const engine = monaco.editor.getModelMarkers({ owner: "df-engine", resource: model.uri })
+    .map((m) => ({ from: model.getOffsetAt({ lineNumber: m.startLineNumber, column: m.startColumn }), to: model.getOffsetAt({ lineNumber: m.endLineNumber, column: m.endColumn }) }));
+  const diags = engine.length ? all.filter((d) => engine.every((e) => d.to <= e.from || d.from >= Math.max(e.to, e.from + 1))) : all;
+  prepared.set(model, diags);
+  monaco.editor.setModelMarkers(model, PREPARE_OWNER, diags.map((d) => {
+    const a = model.getPositionAt(d.from);
+    const b = model.getPositionAt(Math.max(d.to, d.from + 1));
+    return { severity: SEVERITY[d.severity], message: d.message, code: d.code, source: "PostgreSQL (before running)", startLineNumber: a.lineNumber, startColumn: a.column, endLineNumber: b.lineNumber, endColumn: b.column };
+  }));
+}
+
+/** The parser's syntax diagnostics currently shown, as offsets. */
+function parserRanges(monaco: MonacoNs, model: Monaco.editor.ITextModel): KnownRange[] {
+  return monaco.editor.getModelMarkers({ owner: "df-parse", resource: model.uri })
+    .filter((m) => m.severity === SEVERITY.error)
+    .map((m) => ({ from: model.getOffsetAt({ lineNumber: m.startLineNumber, column: m.startColumn }), to: model.getOffsetAt({ lineNumber: m.endLineNumber, column: m.endColumn }) }));
+}
+
+export interface PrepareWatch {
+  /** Run a check soon if the last one was skipped (database not ready, a run in flight): call when the database becomes ready. */
+  poke(): void;
+  dispose(): void;
+}
+
+/**
+ * The pre-run check for one editor: `delay` ms after the last edit (not per keystroke, not on page load), the statements are
+ * PREPAREd through `executor()` (null = no database for this editor). A skipped check (database not loaded yet, run in flight, lock
+ * busy) is retried a few times and on the next focus or `poke`. Results for text that has changed since are dropped.
+ */
+export function watchPrepareChecks(monaco: MonacoNs, editor: Monaco.editor.IStandaloneCodeEditor, executor: () => PrepareExecutor | null, delay = 800): PrepareWatch {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let ctrl: AbortController | null = null;
+  let pending = false;
+  let retries = 0;
+  const schedule = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => void run(), ms); };
+  const run = async () => {
+    const model = editor.getModel();
+    const exec = executor();
+    if (!model || model.isDisposed() || !exec) return;
+    const text = model.getValue();
+    if (!text.trim() || text.length > 40_000) { pending = false; publishPrepare(monaco, model, []); return; }
+    ctrl?.abort();
+    const c = (ctrl = new AbortController());
+    const parser = parserRanges(monaco, model);
+    let out: CheckDiagnostic[] | null = null;
+    try {
+      out = await checkSql(text, exec, { parser, parserActive: parsedText.get(model) === text, hint: hintContext(model), signal: c.signal });
+    } catch {
+      out = null;
+    }
+    if (c.signal.aborted || model.isDisposed() || model.getValue() !== text) return;
+    if (!out) {
+      pending = true;
+      if (retries++ < 3) schedule(1500);
+      return;
+    }
+    pending = false;
+    publishPrepare(monaco, model, out);
+  };
+  const subs = [
+    editor.onDidChangeModelContent(() => { retries = 0; pending = true; schedule(delay); }),
+    editor.onDidFocusEditorText(() => { if (pending) schedule(200); }),
+    // The parser reported (or changed its mind): drop what it already says.
+    monaco.editor.onDidChangeMarkers((uris) => {
+      const model = editor.getModel();
+      if (!model || !uris.some((u) => u.toString() === model.uri.toString())) return;
+      const cur = prepared.get(model);
+      if (!cur?.length) return;
+      const next = dedupeAgainstParser(cur, parserRanges(monaco, model), parsedText.get(model) === model.getValue(), model.getValue());
+      if (next.length !== cur.length) publishPrepare(monaco, model, next);
+    }),
+  ];
+  return {
+    poke() { if (pending) schedule(200); },
+    dispose() {
+      clearTimeout(timer);
+      ctrl?.abort();
+      subs.forEach((s) => s.dispose());
+      const model = editor.getModel();
+      if (model && !model.isDisposed()) monaco.editor.setModelMarkers(model, PREPARE_OWNER, []);
+    },
+  };
 }
 
 /**
@@ -226,6 +305,7 @@ export function watchDiagnostics(monaco: MonacoNs, editor: Monaco.editor.IStanda
   let ctrl: AbortController | null = null;
   const run = () => {
     const model = editor.getModel();
+    const analyzer = getAnalyzer();
     if (!model || !analyzer) return;
     ctrl?.abort();
     ctrl = new AbortController();
@@ -234,6 +314,7 @@ export function watchDiagnostics(monaco: MonacoNs, editor: Monaco.editor.IStanda
     if (!text.trim() || text.length > 40_000) { monaco.editor.setModelMarkers(model, "df-parse", []); return; }
     analyzer(text, { schema: catalogOf(model) ?? undefined, signal }).then((a) => {
       if (signal.aborted || model.isDisposed() || model.getValue() !== text) return;
+      parsedText.set(model, text);
       monaco.editor.setModelMarkers(model, "df-parse", toMonacoMarkers(model, parserMarkers(a.diagnostics, text)));
     }, () => { /* aborted or parser unavailable: keep the editor quiet */ });
   };

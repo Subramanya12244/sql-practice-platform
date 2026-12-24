@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "./fixtures";
+import { EDITOR_TEXT_SELECTOR, setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * The pandas story on /visual/data, in a real browser with real Pyodide and pandas: the brief's filter example
@@ -33,15 +34,14 @@ const noHScroll = async (page: Page) => expect(await page.evaluate(() => documen
 const bar = (page: Page) => page.getByRole("group", { name: "Playback controls" });
 const stepOf = async (page: Page) => Number(/Step (\d+) of/.exec((await bar(page).getByRole("status").textContent()) ?? "")?.[1] ?? 0);
 const totalOf = async (page: Page) => Number(/of (\d+)/.exec((await bar(page).getByRole("status").textContent()) ?? "")?.[1] ?? 0);
-const setCode = (page: Page, code: string) =>
-  page.evaluate((c) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(c), code);
+const setCode = (page: Page, code: string) => setEditorText(page, code);
 
 async function openAndExplain(page: Page, code: string, last: string) {
   await page.goto("/visual/data");
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
-  await expect(page.locator(".monaco-editor .view-lines").first()).toContainText(/\S/, { timeout: 30_000 }); // the editor has rendered text
+  await waitForEditor(page, 60_000);
+  await expect(page.locator(EDITOR_TEXT_SELECTOR).first()).toContainText(/\S/, { timeout: 30_000 }); // the editor has rendered text
   await setCode(page, code);
-  await expect(page.locator(".monaco-editor .view-lines").first()).toContainText(last, { timeout: 30_000 });
+  await expect(page.locator(EDITOR_TEXT_SELECTOR).first()).toContainText(last, { timeout: 30_000 });
   await page.getByRole("button", { name: "Explain visually" }).click();
   await expect(page.getByRole("list", { name: "Source code" })).toBeVisible({ timeout: 240_000 });
   await expect(bar(page)).toBeVisible();
@@ -208,9 +208,9 @@ test("the same five beats play in the exercise workspace, driven by its own play
   await page.goto(`/workspace?e=${encodeURIComponent(new URL(href!, "http://x").searchParams.get("e")!)}`);
   await expect(page.getByTestId("exercise-workspace")).toBeVisible({ timeout: 60_000 });
   if (phone) await page.getByRole("tab", { name: "Editor" }).click();
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+  await waitForEditor(page, 60_000);
   await setCode(page, CODE);
-  await expect(page.locator(".monaco-editor .view-lines").first()).toContainText("> 50000", { timeout: 30_000 });
+  await expect(page.locator(EDITOR_TEXT_SELECTOR).first()).toContainText("> 50000", { timeout: 30_000 });
   await page.getByRole("button", { name: "Run", exact: true }).click();
   if (phone) await page.getByRole("tab", { name: "Results" }).click();
   await expect(page.getByTestId("workspace-results")).toContainText("80000", { timeout: 120_000 });

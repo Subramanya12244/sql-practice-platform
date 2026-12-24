@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { typeInEditor } from "./editor-helpers";
 
 /**
  * Visual Learning Engine across browser engines. Runs unchanged in every Playwright project (desktop, mobile, and the opt-in
@@ -14,7 +15,7 @@ const bar = (page: Page) => page.getByRole("group", { name: "Playback controls" 
 const status = (page: Page) => bar(page).getByRole("status");
 const step = async (page: Page) => Number(/Step (\d+) of/.exec((await status(page).textContent()) ?? "")?.[1] ?? 0);
 const total = async (page: Page) => Number(/of (\d+)/.exec((await status(page).textContent()) ?? "")?.[1] ?? 0);
-const editor = async (p: Page, text: string) => { await p.locator(".monaco-editor").first().click(); await p.keyboard.press("ControlOrMeta+A"); await p.keyboard.insertText(text); };
+const editor = (p: Page, text: string) => typeInEditor(p, text);
 const small = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 
 // ── SQL Query Cinema ─────────────────────────────────────────────────────

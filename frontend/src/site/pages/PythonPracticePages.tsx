@@ -445,6 +445,7 @@ export function PythonExercisePage() {
             slug={ex.slug}
             title={ex.title}
             task={task}
+            shareContext={`py:${ex.slug}`}
             defaultFiles={[
               { name: "solution.py", content: task?.starter ?? "# Write your Python solution here\n" },
               { name: "main.py", content: `# Interactive testing for ${ex.title}\nfrom solution import *\n\nprint("Testing ${ex.title}...")\n` },

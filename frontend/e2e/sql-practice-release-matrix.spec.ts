@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, test } from "./fixtures";
+import { EDITOR_SELECTOR, focusEditorAt, getEditorText, setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * RELEASE MATRIX: browser regression of the SQL Practice visualizer on the REAL route /questions/q01-product-revenue (the
@@ -98,25 +99,22 @@ async function openQuestion(page: Page, theme: Theme = "light") {
   // On a phone the editor is hidden until the learner opens the practice panel. A tap can miss while the page settles: retried with a fresh page.
   for (let attempt = 0; attempt < 3; attempt++) {
     if (small(page)) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click();
-    const ok = await page.locator(".monaco-editor").first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
+    const ok = await page.locator(EDITOR_SELECTOR).first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
     if (ok) break;
-    if (attempt === 2) throw new Error("the Monaco editor never became visible");
+    if (attempt === 2) throw new Error("the code editor never became visible");
     await page.reload();
   }
-  await page.waitForFunction(() => Boolean((window as unknown as { monaco?: { editor: { getModels: () => unknown[] } } }).monaco?.editor.getModels().length), null, { timeout: 60_000 });
+  await waitForEditor(page);
   await page.waitForTimeout(1500); // late hydration errors still belong to the load
   const w = watches.get(page);
   if (w) w.loading = false;
 }
-/** Set the editor text like a learner's edit. Focusing the editor matters in Firefox: after a bare model.setValue the first Run All click is lost (found by this spec: real typing or a focused editor runs at once). */
+/** Set the editor text like a learner's edit. Focusing the editor matters in Firefox: after a bare setValue the first Run All click is lost (found by this spec: real typing or a focused editor runs at once). */
 async function setSql(page: Page, sql: string) {
-  await page.evaluate((q) => {
-    const m = (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[]; getEditors: () => { focus: () => void }[] } } }).monaco.editor;
-    m.getModels()[0].setValue(q);
-    m.getEditors()[0]?.focus();
-  }, sql);
+  await setEditorText(page, sql);
+  await focusEditorAt(page);
 }
-const editorSql = (page: Page) => page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue());
+const editorSql = (page: Page) => getEditorText(page);
 interface Run { rows: number | null; first: string[][] | null }
 /** Run All and return what the Results panel reports: row count (null on a phone, where the panel is hidden) and its first rows. */
 async function runAll(page: Page, want?: { rows: number; first?: string[] }): Promise<Run> {
@@ -170,8 +168,8 @@ async function openVisualizer(page: Page, opts: { expectViz?: boolean; press?: b
 }
 /** The practice editor is in the same page; scroll it into view before editing the next query. */
 async function backToEditor(page: Page) {
-  await page.locator(".monaco-editor").first().scrollIntoViewIfNeeded().catch(() => undefined);
-  await page.locator(".monaco-editor").first().waitFor({ state: "visible", timeout: 30_000 });
+  await page.locator(EDITOR_SELECTOR).first().scrollIntoViewIfNeeded().catch(() => undefined);
+  await page.locator(EDITOR_SELECTOR).first().waitFor({ state: "visible", timeout: 30_000 });
 }
 /** The panel (without any press) now shows this query, fully built, as the current one. */
 async function expectShows(page: Page, q: { sql: string; name: string }, status: string = "current") {

@@ -477,7 +477,7 @@ export function QuestionPage() {
             <p role="status" className="border border-warn/40 bg-warn-dim p-4 text-sm text-ink">This question is temporarily unavailable while it is being reviewed. <Link to="/questions" className="pq-link">Choose another question</Link>.</p>
           ) : mounted ? (
             <Suspense fallback={<EditorSkeleton />}>
-              <PracticePanel question={q} fill onRan={onRan} onSolved={(r) => {
+              <PracticePanel question={q} fill onRan={onRan} shareContext={`q:${q.slug}`} onSolved={(r) => {
                 if (r.correct) setJustSolved(true);
                 setExecs(getExecs(histKey));
               }} />

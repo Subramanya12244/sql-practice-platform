@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * Audit C-16 (master stage 2, agent C): the Python learning loop in a real browser with real Pyodide. A failing Check Tests on the
@@ -14,8 +15,7 @@ const SLUG = "cart-line-total";
 const REF = `py:${SLUG}`;
 type Prog = { events?: { ref: string; t: string; ok?: boolean }[]; mistakes?: Record<string, { count: number; runErrors: number; categories: Record<string, number> }>; revision?: Record<string, { due: string }> };
 const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null") as Prog | null, KEY);
-const setCode = (page: Page, code: string) =>
-  page.evaluate((c) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(c), code);
+const setCode = (page: Page, code: string) => setEditorText(page, code);
 
 test("a failing Python check reaches /mistakes and /review; a pass after it counts once", async ({ page, isMobile }) => {
   const problems: string[] = [];
@@ -24,7 +24,7 @@ test("a failing Python check reaches /mistakes and /review; a pass after it coun
 
   await page.goto(`/practice/python/${SLUG}`);
   if (isMobile) await page.getByRole("link", { name: /Jump to the workspace/ }).click();
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+  await waitForEditor(page, 60_000);
 
   // C-13: a Run that imports numpy prints only the learner's own output.
   await setCode(page, "import numpy as np\nprint('PYOUT', int(np.arange(4).sum()))\n");

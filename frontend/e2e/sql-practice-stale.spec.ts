@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { EDITOR_SELECTOR, setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * SQL Practice, Visualize query tab: the visualization belongs to the newest SUCCESSFULLY executed query, and the notice above it says
@@ -11,7 +12,6 @@ const small = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 const A = "SELECT product_name FROM products ORDER BY product_name LIMIT 7";
 const B = "SELECT product_name FROM products ORDER BY product_name LIMIT 3";
 const BAD = "SELECT x FROM no_such_table";
-type M = { editor: { getModels: () => { setValue: (v: string) => void }[] } };
 
 const notice = (page: Page) => page.getByTestId("classic-stale-notice");
 const expectNotice = (page: Page, status: string, reason: string) =>
@@ -25,14 +25,14 @@ async function openQuestion(page: Page, pressVisualizeArrow = true) {
   // A tap that lands while the page is still settling can miss (the sticky header moves): retried with a fresh page, as in the QA spec.
   for (let attempt = 0; attempt < 3; attempt++) {
     if (small(page) && pressVisualizeArrow) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click();
-    const ok = await page.locator(".monaco-editor").first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
+    const ok = await page.locator(EDITOR_SELECTOR).first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
     if (ok) break;
-    if (attempt === 2) throw new Error("the Monaco editor never became visible");
+    if (attempt === 2) throw new Error("the code editor never became visible");
     await page.reload();
   }
-  await page.waitForFunction(() => Boolean((window as unknown as { monaco?: M }).monaco?.editor.getModels().length), null, { timeout: 60_000 });
+  await waitForEditor(page);
 }
-const setSql = (page: Page, sql: string) => page.evaluate((q) => (window as unknown as { monaco: M }).monaco.editor.getModels()[0].setValue(q), sql);
+const setSql = (page: Page, sql: string) => setEditorText(page, sql);
 async function run(page: Page, sql: string) {
   const before = await execCount(page);
   await setSql(page, sql);

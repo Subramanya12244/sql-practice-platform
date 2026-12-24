@@ -15,7 +15,7 @@
  */
 import { track } from "./activity";
 import { MAX_DRAFT_CHARS, withId } from "./dailyProgress";
-import { explainError } from "./errorHelp";
+import { errorTitle } from "./errorRules";
 import { classifySqlMistake, dailyMistake } from "./mistakes";
 import { appendEvent } from "./learning/events";
 import { completeExercise, isWriteBlocked, markMistakeSolved, recordMistake, updateDay } from "./progress";
@@ -69,7 +69,7 @@ export function recordDailyCheck({ dayId, exId, kind, ok, code, pyCategory = "wr
     completeExercise(`daily:${dayId}#${exId}`);
   } else {
     // A failed graded check goes into the Mistake Notebook: a count and a category, never the learner's code.
-    recordMistake({ ...mistake, category: kind === "python" ? pyCategory : classifySqlMistake(explainError(sqlErrorText)?.title, mistake.topicHint), graded: true });
+    recordMistake({ ...mistake, category: kind === "python" ? pyCategory : classifySqlMistake(errorTitle(sqlErrorText), mistake.topicHint), graded: true });
     updateDay(dayId, (r) => ({ ...r, attempted: withId(r.attempted, exId) }));
   }
 }

@@ -69,7 +69,7 @@ test.describe("sqlviz visualizer", () => {
 
   test("structure tree <-> editor: selecting a CTE highlights its text in the editor, and the caret in a CTE selects its node", async ({ page }) => {
     needs("structure-sync");
-    test.skip(small(page), "desktop: editor and visualizer side by side");
+    test.skip(small(page), "desktop: editor and visualizer side by side (the highlight is read from Monaco decorations; touch devices get CodeMirror)");
     await visualize(page, sqlOf("C12"));
     const tree = page.getByRole("tree");
     await tree.getByRole("treeitem", { name: /order_totals/ }).click();

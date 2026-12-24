@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { findEditorIndex, setEditorText } from "./editor-helpers";
 
 // Phase 6 stage 5 (integration) against a prerendered build (E2E_BASE_URL), desktop (1440) and mobile (390): lab evidence reaches the
 // dashboard (lab line and topic mastery), a failed debugging check is listed in the Mistake Notebook with a link back to the lab,
@@ -23,14 +24,8 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 
 async function setEditor(page: Page, prefix: string, value: string) {
   // expect.poll + evaluate, not waitForFunction: the site's CSP forbids the string eval waitForFunction polls with.
-  await expect.poll(() => page.evaluate((p) => {
-    const m = (window as unknown as { monaco?: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco;
-    return Boolean(m?.editor.getModels().some((x) => x.getValue().startsWith(p)));
-  }, prefix), { timeout: 90_000 }).toBe(true);
-  await page.evaluate(([p, v]) => {
-    const m = (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string; setValue: (s: string) => void }[] } } }).monaco;
-    m.editor.getModels().find((x) => x.getValue().startsWith(p))!.setValue(v);
-  }, [prefix, value] as const);
+  await expect.poll(() => findEditorIndex(page, prefix), { timeout: 90_000 }).toBeGreaterThanOrEqual(0);
+  await setEditorText(page, value, await findEditorIndex(page, prefix));
 }
 
 test("a case task and a debugging challenge solved: the dashboard shows the lab line and the topic's evidence", async ({ page }) => {

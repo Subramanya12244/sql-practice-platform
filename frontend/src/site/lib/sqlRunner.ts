@@ -113,7 +113,7 @@ const txLocks = new WeakMap<object, Promise<void>>();
 
 /** The part of the Web Locks API the runner uses (`navigator.locks`); tests pass a shared mock to simulate several tabs. */
 export interface TxLockManager {
-  request<T>(name: string, options: { mode: "exclusive"; signal?: AbortSignal }, callback: () => Promise<T>): Promise<T>;
+  request<T>(name: string, options: { mode: "exclusive"; signal?: AbortSignal; ifAvailable?: boolean }, callback: (lock?: unknown) => Promise<T>): Promise<T>;
 }
 
 interface SharedConnection {
@@ -177,12 +177,38 @@ export async function withTxLock<T>(db: SqlDb, fn: (tx: SqlDb) => Promise<T>, op
   let release!: () => void;
   const mine = new Promise<void>((r) => { release = r; });
   txLocks.set(db, prev.then(() => mine));
-  await prev;
+  txPending.set(db, (txPending.get(db) ?? 0) + 1);
   try {
+    await prev;
     return await fn(conn?.inner ?? db);
   } finally {
+    txPending.set(db, (txPending.get(db) ?? 1) - 1);
     release();
   }
+}
+
+/** In-tab queue only: callers holding or waiting for the lock (so `tryWithTxLock` can tell "free" without waiting). */
+const txPending = new WeakMap<object, number>();
+const LOCK_BUSY = Symbol("lock-busy");
+
+/**
+ * Like `withTxLock`, but never waits: when the lock is held or requested (in this tab, or by another tab through the Web Lock), it
+ * resolves to `{ ran: false }` at once and `fn` is not called. For background work that must never delay a learner's Run (the
+ * editor's pre-run check, lib/prepareCheck.ts). The holder gets the unlocked inner handle, as in `withTxLock`.
+ */
+export async function tryWithTxLock<T>(db: SqlDb, fn: (tx: SqlDb) => Promise<T>): Promise<{ ran: true; value: T } | { ran: false }> {
+  const conn = shared.get(db);
+  const locks = conn ? lockManager() : null;
+  if (conn && locks) {
+    const out = await locks.request(conn.name, { mode: "exclusive", ifAvailable: true }, async (lock) => {
+      if (!lock) return LOCK_BUSY;
+      const work = fn(conn.inner);
+      return conn.closed ? Promise.race([work, conn.closed]) : work;
+    });
+    return out === LOCK_BUSY ? { ran: false } : { ran: true, value: out as T };
+  }
+  if ((txPending.get(db) ?? 0) > 0) return { ran: false };
+  return { ran: true, value: await withTxLock(db, fn) };
 }
 
 /** Unique per run (tab id + counter): a cursor or savepoint name can never meet one left open by another tab or run. */

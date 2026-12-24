@@ -23,7 +23,7 @@ import {
   Eraser,
   Square,
 } from "lucide-react";
-import { runPython, stopPython, resetPython, isPythonWarmed, PY_TIMEOUT_MS } from "../lib/pyRunner";
+import { runPython, stopPython, resetPython, isPythonWarmed, PY_TIMEOUT_MS, type PyResult } from "../lib/pyRunner";
 import { Icon } from "./Icon";
 import { runPythonTask, type TaskResult, type TestCounts } from "../lib/tasks";
 import { PyTestResult } from "./practice-motion/PyResult";
@@ -39,6 +39,8 @@ import { explainPythonFailure, taskFailureFeedback } from "../workspace/adapters
 import type { FeedbackItem } from "../workspace/types";
 import { PY_START_MESSAGE, notAnAttemptPhase } from "../lib/pyStart";
 import type { HelpExample } from "../help/types";
+import { errorMarkOf, type PyErrorMark } from "../lib/pyMarkers";
+import { ShareButton, SharedCodeBanner, SharedCodeNotice, useShareIntake } from "./ShareCode";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
 
@@ -60,6 +62,8 @@ export interface PythonWorkspaceProps {
   height?: number;
   className?: string;
   mode?: "exercise" | "project";
+  /** Turns on share links (Share button, and opening a `#share=` link here). Names the page in the link, e.g. `py:two-sum`. */
+  shareContext?: string;
 }
 
 function getFileIcon(name: string) {
@@ -94,6 +98,7 @@ export function PythonWorkspace({
   height = 540,
   className = "",
   mode: _mode = "exercise",
+  shareContext,
 }: PythonWorkspaceProps) {
   const storageKey = `sqlp.py.workspace.${slug}`;
   const draftKey = `sqlp.py.draft.${slug}`;
@@ -149,7 +154,8 @@ export function PythonWorkspace({
   const [terminalOutput, setTerminalOutput] = useState<string>("");
   const [testResult, setTestResult] = useState<(TaskResult & { counts?: Record<string, TestCounts> }) | null>(null);
   const [lastMs, setLastMs] = useState<number | null>(null);
-  const [errorLine, setErrorLine] = useState<number | null>(null);
+  // The last run's error location: which file, which line, and the exact token range when Python reported one (audit A-19).
+  const [errorMark, setErrorMark] = useState<PyErrorMark | null>(null);
   // "Why it failed": the Python adapter's diagnoser (lib/visual/pyDiagnose) on this run's real error. Display only; grading is unchanged.
   const [failureHelp, setFailureHelp] = useState<FeedbackItem[]>([]);
   const [fullScreen, setFullScreen] = useState(false);
@@ -212,6 +218,45 @@ export function PythonWorkspace({
       }
     }
   }, [externalCode]);
+
+  // Share links (ShareCode.tsx): one file travels. It opens into the file it came from (solution.py when that name is not
+  // usable here), directly when that file is untouched, otherwise only after the learner chooses. Nothing runs.
+  const filesNow = useRef(files);
+  filesNow.current = files;
+  const intake = useShareIntake(shareContext ? "python" : null);
+  const [shareAsk, setShareAsk] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const shareTarget = (file?: string) => {
+    if (!file || !file.endsWith(".py")) return "solution.py";
+    try { validateVirtualPath(file); } catch { return "solution.py"; }
+    return file in filesNow.current || Object.keys(filesNow.current).length < VFS_LIMITS.MAX_FILES ? file : "solution.py";
+  };
+  const starterOf = (name: string) =>
+    defaultFiles?.length ? defaultFiles.find((f) => f.name === name)?.content
+      : name === "solution.py" ? task?.starter ?? "# Write your Python solution here\n" : undefined;
+  const openShared = (code: string, file: string, note: string) => {
+    updateFileContent(file, code);
+    setOpenTabs((prev) => (prev.includes(file) ? prev : [...prev, file]));
+    setActiveFile(file);
+    setShareNote(note);
+  };
+  useEffect(() => {
+    const inc = intake.incoming;
+    if (!inc) return;
+    const file = shareTarget(inc.file);
+    const mine = filesNow.current[file];
+    if (mine === inc.code) {
+      setActiveFile(file);
+      intake.finish();
+      setShareNote(`The shared code is already in ${file}.`);
+    } else if ((!inc.ctx || inc.ctx === shareContext) && (mine === undefined || !mine.trim() || mine === starterOf(file))) {
+      openShared(inc.code, file, `Opened the shared code in ${file}. Nothing has run; press Run Script when you are ready.`);
+      intake.finish();
+    } else {
+      setShareAsk(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intake.incoming]);
 
   // PY-020: a dataset table becomes a data file; the workspace limits decide, and the reason is shown when they refuse.
   const addDatasetFile = (name: string, csv: string): string | null => {
@@ -341,7 +386,7 @@ export function PythonWorkspace({
     setOpenTabs(["solution.py", "main.py"]);
     setTerminalOutput("");
     setTestResult(null);
-    setErrorLine(null);
+    setErrorMark(null);
     resetPython();
     setRuntimeStatus("uninitialized");
     try {
@@ -357,7 +402,7 @@ export function PythonWorkspace({
   const handleClearOutput = () => {
     setTerminalOutput("");
     setTestResult(null);
-    setErrorLine(null);
+    setErrorMark(null);
     setFailureHelp([]);
   };
 
@@ -367,7 +412,7 @@ export function PythonWorkspace({
     setBusy("run");
     setRuntimeStatus("running");
     setActiveBottomTab("output");
-    setErrorLine(null);
+    setErrorMark(null);
     setFailureHelp([]);
 
     const activeCode = files[activeFile] ?? "";
@@ -379,9 +424,7 @@ export function PythonWorkspace({
     if (!r.ok && r.phase !== "load") setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
     setTerminalOutput([r.stdout, r.error].filter(Boolean).join("\n") || "(no output)");
     setLastMs(r.ms ?? null);
-    if (!r.ok && r.errorLine) {
-      setErrorLine(r.errorLine);
-    }
+    if (!r.ok && r.phase === "code") setErrorMark(errorMarkOf(r, { ranFile: activeFile, sources: { ...otherFiles, [activeFile]: activeCode } }));
     // Only an error raised by this file's own code is explained (a frame in another file would point at the wrong source).
     if (!r.ok && r.phase === "code" && r.error && [...r.error.matchAll(/File "([^"]*)"/g)].pop()?.[1] === "<exec>") {
       setFailureHelp(explainPythonFailure({ code: activeCode, errorText: r.error, line: r.errorLine }));
@@ -399,7 +442,7 @@ export function PythonWorkspace({
     setBusy("check");
     setRuntimeStatus("running");
     setActiveBottomTab("tests");
-    setErrorLine(null);
+    setErrorMark(null);
     setFailureHelp([]);
 
     const solutionCode = files["solution.py"] ?? "";
@@ -419,16 +462,16 @@ export function PythonWorkspace({
       return;
     }
 
-    let reportedLine: number | undefined;
     let phase: string | undefined;
+    let failed: PyResult | undefined;
     setFxOn(true);
     const res = await withHeavyWork("py-check", () => runPythonTask(
       task,
       solutionCode,
       (c, t) =>
         runPython(c, t, PY_TIMEOUT_MS, stdin, otherFiles).then((r) => {
-          reportedLine = r.errorLine;
           phase = r.phase;
+          failed = r;
           return r;
         }),
       { count: true }
@@ -439,12 +482,15 @@ export function PythonWorkspace({
     // A start failure has no verdict: the banner explains it, and "Tests Incomplete" would blame the learner's code.
     setTestResult(notAnAttemptPhase(res.phase) ? null : res);
     setLastMs(res.ms ?? null);
-    if (reportedLine) setErrorLine(reportedLine);
+    // The graded code runs as solution.py; a location in another workspace file marks that file.
+    const last = failed as PyResult | undefined; // assigned in the runner callback above
+    const mark = last && !last.ok && (last.phase === "code" || last.phase === "tests") ? errorMarkOf(last, { ranFile: "solution.py", sources: { ...otherFiles, "solution.py": solutionCode } }) : null;
+    if (mark) setErrorMark(mark);
     if (!res.ok && phase !== "load" && phase !== "timeout" && phase !== "stopped") {
       const help = taskFailureFeedback({ code: solutionCode, tests: task.tests, message: res.message, output: res.output, phase });
       setFailureHelp(help);
       // A runtime error inside the learner's own function while the tests ran: mark that line (never a line of the tests).
-      if (!reportedLine) { const l = help.find((f) => f.line)?.line; if (l) setErrorLine(l); }
+      if (!mark) { const l = help.find((f) => f.line)?.line; if (l) setErrorMark({ file: "solution.py", line: l }); }
     }
     setRuntimeStatus(res.phase === "load" ? "failed" : "ready");
     // A start failure or a Stop is not an attempt: no statistics, history, mistake or revision entry.
@@ -521,6 +567,9 @@ export function PythonWorkspace({
         </div>
 
         <div className="flex min-w-0 flex-none flex-wrap items-center gap-1.5">
+          {shareContext && (
+            <ShareButton build={() => ({ lang: "python", code: files[activeFile] ?? "", ctx: shareContext, file: activeFile })} labelClass="hidden lg:inline" />
+          )}
           <IconButton label="Copy file code" onClick={copyCode} className="h-8 w-8">
             {copied ? <Check className="h-3.5 w-3.5 animate-pop text-success" /> : <Copy className="h-3.5 w-3.5" />}
           </IconButton>
@@ -590,6 +639,17 @@ export function PythonWorkspace({
           )}
         </div>
       </div>
+
+      <SharedCodeBanner incoming={shareAsk ? intake.incoming : null} error={intake.error}
+        note={`It opens in ${shareTarget(intake.incoming?.file)}.${intake.incoming?.ctx && intake.incoming.ctx !== shareContext ? " It was shared from a different exercise." : ""}`}
+        onOpen={() => {
+          const inc = intake.incoming;
+          if (inc) { const file = shareTarget(inc.file); openShared(inc.code, file, `Opened the shared code in ${file}. Nothing has run; press Run Script when you are ready.`); }
+          setShareAsk(false);
+          intake.finish();
+        }}
+        onKeep={() => { setShareAsk(false); intake.finish(); }} />
+      <SharedCodeNotice text={shareNote} onClose={() => setShareNote(null)} />
 
       {/* Main Workspace Body */}
       <div className="flex min-h-0 flex-1">
@@ -741,8 +801,10 @@ export function PythonWorkspace({
                 height={fullScreen ? 500 : 280}
                 label={`${activeFile} editor`}
                 language={activeFile.endsWith(".py") ? "python" : "sql"}
-                errorLine={errorLine}
-                errorMessage={testResult?.message || "Execution error"}
+                errorLine={errorMark?.file === activeFile ? errorMark.line : null}
+                errorRange={errorMark?.file === activeFile ? errorMark.range ?? null : null}
+                errorMessage={errorMark?.message || testResult?.message || "Execution error"}
+                docKey={activeFile}
               />
             </Suspense>
             </ResultArrival>

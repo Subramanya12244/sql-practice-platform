@@ -14,6 +14,7 @@ import { useToast } from "./Toast";
 import { applyResultView, nextSort, type ResultView } from "../utils/resultView";
 import { Null, RowCount, SchemaEyebrow } from "../site/components/ledger";
 import { columnGlyph, verdictText } from "../site/components/practice-motion/logic";
+import { explainError, type ErrorContext } from "../site/lib/errorHelp";
 
 interface Props {
   tabs: ResultTab[];
@@ -24,6 +25,8 @@ interface Props {
   loading?: boolean;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  /** Tables and columns that exist: lets the hint under an SQL error name the likely fix ("Did you mean `product_id`?"). */
+  hintCatalog?: ErrorContext["catalog"];
 }
 
 function cellDisplay(value: unknown): string {
@@ -53,10 +56,14 @@ function ResultBody({
   result,
   submitResult,
   loading,
+  sql,
+  hintCatalog,
 }: {
   result: ExecuteResult | null;
   submitResult?: SubmitResult | null;
   loading?: boolean;
+  sql?: string;
+  hintCatalog?: ErrorContext["catalog"];
 }) {
   const toast = useToast();
   const [copiedCell, setCopiedCell] = useState<string | null>(null);
@@ -217,6 +224,7 @@ function ResultBody({
           <pre className="whitespace-pre-wrap font-mono text-xs text-ink">
             {result.message}
           </pre>
+          <ErrorHint message={result.error_type === "SQL_ERROR" ? result.message : null} sql={sql} catalog={hintCatalog} />
         </div>
       )}
 
@@ -295,6 +303,17 @@ function ResultBody({
   );
 }
 
+/** The learner hint under a failed run's raw PostgreSQL message (lib/errorHelp.ts). Nothing when the error is not one it knows. */
+function ErrorHint({ message, sql, catalog }: { message?: string | null; sql?: string; catalog?: ErrorContext["catalog"] }) {
+  const help = useMemo(() => explainError(message, { sql, catalog }), [message, sql, catalog]);
+  if (!help) return null;
+  return (
+    <p className="mt-2 text-sm text-ink" data-testid="sql-error-hint">
+      <strong>{help.title}.</strong> {help.fix.replace(/`/g, "")}
+    </p>
+  );
+}
+
 export function ResultsPanel({
   tabs,
   activeTabId,
@@ -304,6 +323,7 @@ export function ResultsPanel({
   loading,
   collapsed = false,
   onToggleCollapse,
+  hintCatalog,
 }: Props) {
   const active = tabs.find((t) => t.id === activeTabId) ?? tabs[0] ?? null;
   const activeResult = active?.result ?? null;
@@ -410,6 +430,8 @@ export function ResultsPanel({
             result={activeResult}
             submitResult={activeSubmit}
             loading={loading}
+            sql={active?.sql}
+            hintCatalog={hintCatalog}
           />
         </div>
       )}

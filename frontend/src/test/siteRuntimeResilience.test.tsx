@@ -1,11 +1,15 @@
 // UX-003: the code editor (Monaco from the CDN) fails closed and usefully. A bounded wait, a plain-language message, a Retry that
 // really starts a new attempt (the library loader would stay rejected forever), a plain textarea that still works, SQL still runnable.
+// Hybrid editor (2026-12-15): when Monaco fails, CodeMirror (a same-origin lazy chunk) stands in first; the textarea is the last
+// resort, so the textarea tests below make the CodeMirror chunk fail too ("both editors unavailable").
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import { ToastProvider } from "../components/Toast";
 import { MONACO_LOAD_MESSAGE, MONACO_TIMEOUT_MS, loadMonaco, monacoReady, setMonacoLoaderForTest, useMonacoLoad } from "../site/lib/monacoLoad";
 import { clearDiagnosticEvents, getDiagnosticEvents } from "../site/lib/diagnostics";
+import { setCodeMirrorLoaderForTest, type CmModule } from "../site/lib/editor/cmLoad";
+import { __resetEngineChoice } from "../site/lib/editor/engine";
 
 // The real <Editor> would try the network itself; a stub shows when (and only when) the page decided Monaco is usable.
 vi.mock("@monaco-editor/react", () => ({ default: () => <div data-testid="monaco-stub">monaco</div> }));
@@ -22,8 +26,12 @@ window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListe
 const RAW = "Failed to fetch dynamically imported module: https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/loader.js";
 const wrap = (ui: React.ReactElement) => render(<ThemeProvider><ToastProvider>{ui}</ToastProvider></ThemeProvider>);
 
-beforeEach(() => { clearDiagnosticEvents(); vi.useFakeTimers(); });
-afterEach(() => { cleanup(); vi.useRealTimers(); setMonacoLoaderForTest(null); delete (window as { monaco?: unknown }).monaco; });
+const cmDown = () => setCodeMirrorLoaderForTest(() => Promise.reject(new Error("CodeMirror chunk offline")));
+const cmStub = vi.fn((p: { value: string; label: string }) => <div data-testid="cm-stub" aria-label={p.label}>{p.value}</div>);
+const cmUp = () => setCodeMirrorLoaderForTest(() => Promise.resolve({ CmEditor: cmStub, default: cmStub } as unknown as CmModule));
+
+beforeEach(() => { clearDiagnosticEvents(); vi.useFakeTimers(); cmDown(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); setMonacoLoaderForTest(null); setCodeMirrorLoaderForTest(null); __resetEngineChoice(); delete (window as { monaco?: unknown }).monaco; });
 
 function Probe() {
   const { status, retry } = useMonacoLoad();
@@ -169,5 +177,56 @@ describe("SQL practice page with only Monaco's CDN down (PGlite is bundled)", ()
     expect(document.body.textContent).not.toMatch(/wasm fetch failed/);
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await screen.findByText(/Ready · /);
+  });
+});
+
+describe("hybrid editor: CodeMirror before the textarea", () => {
+  const props = () => ({ value: "SELECT 1;", onChange: vi.fn(), onRun: vi.fn(), resultTarget: "same" as const, onResultTargetChange: vi.fn() });
+
+  it("desktop: Monaco's CDN fails, CodeMirror stands in (no textarea, no alert) and Run All still runs", async () => {
+    cmUp();
+    setMonacoLoaderForTest(() => Promise.reject(new Error(RAW)));
+    const p = props();
+    wrap(<SqlEditor {...p} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("cm-stub")).toHaveTextContent("SELECT 1;");
+    expect(screen.queryByTestId("editor-fallback")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.querySelector("[data-editor-engine=codemirror]")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Run All/ }));
+    expect(p.onRun).toHaveBeenCalledWith({ sql: "SELECT 1;", scope: "all" });
+  });
+
+  it("touch device: CodeMirror directly, Monaco is never downloaded", async () => {
+    cmUp();
+    const attempts = vi.fn<(s: AbortSignal) => Promise<void>>(() => Promise.resolve());
+    setMonacoLoaderForTest(attempts);
+    const before = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as never;
+    try {
+      wrap(<CodeEditor value="print(1)" onChange={vi.fn()} label="solution.py editor" language="python" />);
+      await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+      expect(screen.getByTestId("cm-stub")).toHaveAttribute("aria-label", "solution.py editor");
+      expect(screen.queryByTestId("monaco-stub")).toBeNull();
+      expect(attempts).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = before;
+    }
+  });
+
+  it("?editor=codemirror forces CodeMirror on desktop; ?editor=monaco forces Monaco", async () => {
+    cmUp();
+    setMonacoLoaderForTest(() => Promise.resolve());
+    window.history.replaceState(null, "", "/?editor=codemirror");
+    wrap(<SqlEditor {...props()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("cm-stub")).toBeInTheDocument();
+    cleanup();
+    __resetEngineChoice();
+    window.history.replaceState(null, "", "/?editor=monaco");
+    wrap(<SqlEditor {...props()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId("monaco-stub")).toBeInTheDocument();
+    window.history.replaceState(null, "", "/");
   });
 });

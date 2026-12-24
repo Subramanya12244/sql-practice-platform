@@ -19,6 +19,7 @@ import { friendlyPyError } from "../../lib/pyErrors";
 import { track } from "../../lib/activity";
 import { LessonVisual } from "../visual/LessonVisual";
 import { runPython, PY_TIMEOUT_MS } from "../../lib/pyRunner";
+import { errorMarkOf, type PyErrorMark } from "../../lib/pyMarkers";
 import { runQuery, submitQuery } from "../../lib/browserDb";
 import { emitHintEvent } from "../../lib/learning/hintRecord";
 import { levelOfAuthoredHint } from "../../workspace/sources/hintMap";
@@ -33,12 +34,15 @@ interface RunOutput {
   columns?: string[];
   rows?: unknown[][];
   ms?: number;
+  /** Python: where the code failed (the exact token when Python reported it), for the editor's error marker. */
+  mark?: PyErrorMark | null;
 }
 
 async function execute(lang: "python" | "sql", code: string, stdin?: string): Promise<RunOutput> {
   if (lang === "python") {
     const r = await runPython(code, undefined, PY_TIMEOUT_MS, stdin ? `${stdin}\n` : "");
-    return { ok: r.ok, text: r.ok ? r.stdout : [r.stdout, r.error].filter(Boolean).join("\n"), ms: r.ms };
+    const mark = !r.ok && r.phase === "code" ? errorMarkOf(r, { ranFile: "", sources: { "": code } }) : null;
+    return { ok: r.ok, text: r.ok ? r.stdout : [r.stdout, r.error].filter(Boolean).join("\n"), ms: r.ms, mark: mark?.file === "" ? mark : null };
   }
   const r = await runQuery(code);
   return r.success
@@ -46,10 +50,10 @@ async function execute(lang: "python" | "sql", code: string, stdin?: string): Pr
     : { ok: false, text: r.message ?? "The query failed." };
 }
 
-function Editor({ value, onChange, onRun, lang, height = 200, label }: { value: string; onChange: (v: string) => void; onRun: () => void; lang: "python" | "sql"; height?: number; label: string }) {
+function Editor({ value, onChange, onRun, lang, height = 200, label, mark }: { value: string; onChange: (v: string) => void; onRun: () => void; lang: "python" | "sql"; height?: number; label: string; mark?: PyErrorMark | null }) {
   return (
     <Suspense fallback={<Skeleton className="w-full" shimmer />}>
-      <CodeEditor value={value} onChange={onChange} onRun={onRun} height={height} language={lang} label={label} />
+      <CodeEditor value={value} onChange={onChange} onRun={onRun} height={height} language={lang} label={label} errorLine={mark?.line ?? null} errorRange={mark?.range ?? null} errorMessage={mark?.message} />
     </Suspense>
   );
 }
@@ -138,7 +142,7 @@ function BrowserExample({ dayId, ex, done }: { dayId: string; ex: ExampleBlock; 
         <h4 className="font-semibold text-ink">{ex.title}</h4>
         {done && <Badge tone="success"><Check className="h-3 w-3" aria-hidden /> Run and matched</Badge>}
       </div>
-      <Editor value={code} onChange={setCode} onRun={run} lang={lang} height={Math.min(320, 48 + code.split("\n").length * 20)} label={`Code for ${ex.title}`} />
+      <Editor value={code} onChange={setCode} onRun={run} lang={lang} height={Math.min(320, 48 + code.split("\n").length * 20)} label={`Code for ${ex.title}`} mark={out?.mark} />
       {ex.stdin !== undefined && <p className="text-xs text-ink-faint">Input given to the program: <code className="rounded bg-surface-soft px-1">{ex.stdin}</code></p>}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={run} disabled={busy}><Play className="h-4 w-4" aria-hidden /> Run</Button>
@@ -273,7 +277,7 @@ function GradedExercise({ dayId, ex, guided, rec, index }: { dayId: string; ex: 
         </span>
       </div>
       <Markdown source={ex.prompt} />
-      <Editor value={code} onChange={setCode} onRun={run} lang={kind} height={Math.min(360, 60 + code.split("\n").length * 20)} label={`${ex.title} code`} />
+      <Editor value={code} onChange={setCode} onRun={run} lang={kind} height={Math.min(360, 60 + code.split("\n").length * 20)} label={`${ex.title} code`} mark={out?.mark} />
       {saved !== undefined && code === saved && saved !== ex.starter && <p className="text-xs text-ink-faint">Your saved work was restored.</p>}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={run} disabled={busy}><Play className="h-4 w-4" aria-hidden /> Run</Button>

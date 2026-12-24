@@ -24,7 +24,15 @@
     "dual:status": "vite-node scripts/dual-status.ts"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
     "@electric-sql/pglite": "0.5.10",
+    "@lezer/highlight": "1.2.5",
     "@monaco-editor/react": "^4.6.0",
     "@supabase/supabase-js": "2.118.0",
     "@tanstack/react-query": "^5.62.8",
@@ -62,6 +70,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "jsdom": "^25.0.1",
+    "monaco-editor": "0.55.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.16",
     "typescript": "^5.7.2",

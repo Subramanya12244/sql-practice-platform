@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "./fixtures";
+import { EDITOR_TEXT_SELECTOR, setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * The Python story in the workspace, in a real browser with real Pyodide: the brief's prices / total example is played one step at a
@@ -33,8 +34,7 @@ const STEPS: Expect[] = [
 const noHScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 const bar = (page: Page) => page.getByRole("group", { name: "Playback controls" });
 const stepOf = async (page: Page) => Number(/Step (\d+) of/.exec((await bar(page).getByRole("status").textContent()) ?? "")?.[1] ?? 0);
-const setCode = (page: Page, code: string) =>
-  page.evaluate((c) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(c), code);
+const setCode = (page: Page, code: string) => setEditorText(page, code);
 const tab = async (page: Page, isMobile: boolean, name: string) => { if (isMobile) await page.getByRole("tab", { name }).click(); };
 
 // Firefox's touch profile is not "isMobile": the phone layout (tabs) is decided from the viewport width, like the app does.
@@ -44,10 +44,10 @@ async function openAndVisualize(page: Page, isMobile: boolean) {
   await page.goto(`/workspace?e=${encodeURIComponent("py:cart-line-total")}`);
   await expect(page.getByTestId("exercise-workspace")).toBeVisible({ timeout: 60_000 });
   if (isMobile) await page.getByRole("tab", { name: "Editor" }).click();
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
-  await expect(page.locator(".monaco-editor .view-lines").first()).toContainText(/\S/, { timeout: 30_000 }); // the editor has rendered text
+  await waitForEditor(page, 60_000);
+  await expect(page.locator(EDITOR_TEXT_SELECTOR).first()).toContainText(/\S/, { timeout: 30_000 }); // the editor has rendered text
   await setCode(page, CODE);
-  await expect(page.locator(".monaco-editor .view-lines").first()).toContainText("prices = [100, 200, 300]", { timeout: 30_000 });
+  await expect(page.locator(EDITOR_TEXT_SELECTOR).first()).toContainText("prices = [100, 200, 300]", { timeout: 30_000 });
   await page.getByRole("button", { name: "Visualize" }).click();
   await tab(page, isMobile, "Visualization");
   await expect(page.getByTestId("python-visualizer")).toBeVisible({ timeout: 180_000 });

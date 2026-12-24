@@ -17,6 +17,7 @@ import { receive } from "../lib/handoff";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { useHelpExample } from "../help/exampleBridge";
 import type { Question, SchemaTable } from "../types";
+import { SharedCodeBanner, SharedCodeNotice, useShareIntake } from "../components/ShareCode";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
 const ErDiagram = lazy(() => import("../../components/ErDiagram").then((m) => ({ default: m.ErDiagram })));
@@ -58,6 +59,11 @@ export function PlaygroundPage() {
   const [saved, setSaved] = useState<SavedQuery[]>([]);
   const [side, setSide] = useState<"schema" | "er" | "history" | "saved">("schema");
   const [schemaError, setSchemaError] = useState<string | null>(null);
+  // Which dataset the current seed was written for, and whether the dataset list has loaded (share links wait for both).
+  const [seedFor, setSeedFor] = useState<string | null>(null);
+  const [listed, setListed] = useState(false);
+  const intake = useShareIntake("sql");
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   const ds = datasets.find((d) => d.id === id) ?? NORTHWIND_INFO;
 
@@ -67,6 +73,7 @@ export function PlaygroundPage() {
     loadBuiltinDatasets().then((builtins) => {
       registerAll(builtins, customs);
       setDatasets([...builtins, ...customs]);
+      setListed(true);
     });
   }, []);
 
@@ -106,6 +113,7 @@ export function PlaygroundPage() {
     void refreshSchema().then((s) => {
       if (s === null) return;
       setSeed(handed?.a ?? starterFor(ds, s));
+      setSeedFor(id);
       setVersion((v) => v + 1);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,6 +123,21 @@ export function PlaygroundPage() {
     setSeed(sql);
     setVersion((v) => v + 1);
   };
+
+  // A `#share=` link: the Playground keeps no draft, so the shared query opens directly (it never runs by itself). It waits until
+  // the editor holds the seed of the link's database (the link carries ?db=), so the dataset switch cannot replace it.
+  useEffect(() => {
+    const inc = intake.incoming;
+    if (!inc || !mounted || seedFor !== id) return;
+    const want = inc.ctx?.startsWith("pg:") ? inc.ctx.slice(3) : null;
+    if (want && want !== id && !listed) return;
+    const missing = want && want !== id && !datasets.some((d) => d.id === want);
+    if (want && want !== id && !missing) return;
+    load(inc.code);
+    intake.finish();
+    setShareNote(`Opened the shared query${missing ? ` (it was written for a database not in this browser, so it opens on ${ds.title})` : ""}. Nothing has run; press Run when you are ready.`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intake.incoming, mounted, seedFor, id, listed, datasets]);
 
   const onRan = useCallback((sql: string, res: ExecuteResult) => {
     setLast({ sql, res });
@@ -262,9 +285,11 @@ export function PlaygroundPage() {
         </aside>
 
         <div data-help="playground-editor" className="order-1 min-w-0 space-y-3 lg:order-2">
+          <SharedCodeBanner incoming={null} error={intake.error} onOpen={intake.finish} onKeep={intake.finish} />
+          <SharedCodeNotice text={shareNote} onClose={() => setShareNote(null)} />
           {mounted && seed !== null ? (
             <Suspense fallback={<Skeleton className="h-[580px]" />}>
-              <PracticePanel key={`${id}-${version}`} question={question} playground fresh dataset={id} datasetLabel={ds.title} onRan={onRan} />
+              <PracticePanel key={`${id}-${version}`} question={question} playground fresh dataset={id} datasetLabel={ds.title} onRan={onRan} shareContext={`pg:${id}`} />
             </Suspense>
           ) : (
             <Skeleton className="h-[580px]" />

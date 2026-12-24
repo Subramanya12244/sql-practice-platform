@@ -23,9 +23,11 @@ class EditorBoundary extends Component<{ fallback: ReactNode; children: ReactNod
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function EditorPanel({ value, onChange, onRun, language, label, editor = "monaco", height = 260, errorLine, errorMessage, dataset }: {
+export function EditorPanel({ value, onChange, onRun, language, label, editor = "monaco", height = 260, errorLine, errorMessage, errorRange, dataset }: {
   value: string; onChange: (v: string) => void; onRun?: () => void; language: "sql" | "python"; label: string; editor?: "monaco" | "plain"; height?: number;
   errorLine?: number | null; errorMessage?: string;
+  /** The exact error range (Python: the failing token), when the engine reported one. */
+  errorRange?: { line: number; col: number; endLine: number; endCol: number; kind?: "syntax" | "runtime" } | null;
   /** SQL: the dataset id, so completion can name its real tables and columns (Northwind: schema.json). */
   dataset?: string;
 }) {
@@ -36,7 +38,7 @@ export function EditorPanel({ value, onChange, onRun, language, label, editor = 
       {editor === "plain" ? plain : (
         <EditorBoundary fallback={plain}>
           <Suspense fallback={plain}>
-            <CodeEditor value={value} onChange={onChange} onRun={onRun} height={height} label={label} language={language} errorLine={errorLine} errorMessage={errorMessage} catalog={language === "sql" ? catalog : null} />
+            <CodeEditor value={value} onChange={onChange} onRun={onRun} height={height} label={label} language={language} errorLine={errorLine} errorMessage={errorMessage} errorRange={errorRange} catalog={language === "sql" ? catalog : null} />
           </Suspense>
         </EditorBoundary>
       )}

@@ -3,6 +3,8 @@ import { validateWorkspaceFiles, VirtualFsError } from "./virtualFs";
 import { friendlyPyError } from "./pyErrors";
 import { withTimeout } from "./withTimeout";
 import { heapBytesOf } from "./pyHeap";
+import { pickErrorLocation, type PyRawErrorInfo } from "./pyMarkers";
+import { PY_MARKER_PROBE } from "./pyMarkerProbe";
 
 /**
  * Python sandbox: Pyodide (CPython compiled to WebAssembly) in its own worker.
@@ -15,6 +17,7 @@ const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
 
 interface Pyodide {
   loadPackagesFromImports(code: string, opts?: { messageCallback?: (m: string) => void; errorCallback?: (m: string) => void }): Promise<void>;
+  runPython(code: string, opts?: { globals?: unknown }): unknown;
   runPythonAsync(code: string, opts?: { globals?: unknown }): Promise<unknown>;
   globals: { get(name: string): (...a: unknown[]) => unknown };
   setStdout(o: { batched: (s: string) => void }): void;
@@ -22,6 +25,14 @@ interface Pyodide {
 }
 
 let py: Promise<Pyodide> | null = null;
+/** The interpreter once it has started: the syntax check uses only this, so it never starts (downloads) Python itself. */
+let ready: Pyodide | null = null;
+/** True while a run is in progress: a syntax check is then skipped, never interleaved with the learner's program. */
+let running = false;
+
+type PyFn = (...a: unknown[]) => unknown;
+/** The marker probe's functions (lib/pyMarkerProbe.ts), loaded into a private namespace once per interpreter. */
+let probe: { syntax: PyFn; markOwn: PyFn; errorInfo: PyFn } | null = null;
 
 /**
  * Audit C-13: the package loader's progress lines ("Loading numpy, pandas", "numpy already loaded from default channel", "No new
@@ -103,22 +114,77 @@ _s._df_initial_modules = frozenset(
     set(_s.modules.keys()) | set(_s.stdlib_module_names) | set(_s.builtin_module_names)
 )
 `);
+  try {
+    const hp = p.globals.get("dict")() as unknown as { get(name: string): PyFn };
+    p.runPython(PY_MARKER_PROBE, { globals: hp });
+    probe = { syntax: hp.get("_df_syntax"), markOwn: hp.get("_df_mark_own"), errorInfo: hp.get("_df_error_info") };
+  } catch (err) {
+    console.warn("Python error markers unavailable:", err); // runs still work; only the token markers are missing
+  }
+  ready = p;
   return p;
 }
 
-let queue: Promise<void> = Promise.resolve();
+/** The learner's error location from the exception Python stored, or undefined. Never throws: a marker is optional. */
+function errorLocationOf(err: unknown, phase: "code" | "tests", runDir: string | null, files: Record<string, string> | undefined) {
+  const type = (err as { type?: unknown })?.type;
+  if (!probe || typeof type !== "string") return undefined;
+  try {
+    const json = probe.errorInfo(type, phase, runDir ?? undefined); // JS null would arrive as JsNull
+    if (typeof json !== "string") return undefined;
+    const info = JSON.parse(json) as PyRawErrorInfo;
+    return pickErrorLocation(info, { runDir, files: files ? Object.keys(files) : undefined, phase }) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
 
-self.onmessage = (e: MessageEvent<{ id: number; code: string; tests?: string; stdin?: string; files?: Record<string, string> }>) => {
+interface SyntaxRequest { kind: "syntax"; id: number; code: string }
+
+/** Answers a syntax check at once (it is not queued behind runs): only when Python is already loaded and nothing is running. */
+function handleSyntax({ id, code }: SyntaxRequest) {
+  if (!ready || !probe || running) {
+    self.postMessage({ kind: "syntax", id, status: "skipped" });
+    return;
+  }
+  try {
+    const json = probe.syntax(code);
+    if (typeof json !== "string") {
+      self.postMessage({ kind: "syntax", id, status: "ok" });
+      return;
+    }
+    self.postMessage({ kind: "syntax", id, status: "error", error: JSON.parse(json) });
+  } catch {
+    self.postMessage({ kind: "syntax", id, status: "skipped" });
+  }
+}
+
+let queue: Promise<void> = Promise.resolve();
+/** Runs received and not finished yet. */
+let pending = 0;
+
+self.onmessage = (e: MessageEvent<{ id: number; code: string; tests?: string; stdin?: string; files?: Record<string, string> } | SyntaxRequest>) => {
+  if ("kind" in e.data && e.data.kind === "syntax") {
+    handleSyntax(e.data);
+    return;
+  }
+  const run = e.data as { id: number; code: string; tests?: string; stdin?: string; files?: Record<string, string> };
+  pending++;
+  running = true;
   queue = queue
-    .then(() => handleRun(e.data))
+    .then(() => handleRun(run))
     .catch((err) => {
       self.postMessage({
-        id: e.data.id,
+        id: run.id,
         ok: false,
         phase: "load",
         stdout: "",
         error: `Worker error: ${(err as Error).message ?? err}`,
       });
+    })
+    .finally(() => {
+      pending--;
+      running = pending > 0;
     });
 };
 
@@ -180,12 +246,16 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
   }
 
   const ns = p.globals.get("dict")();
+  // The run's temporary directory: tracebacks name the workspace files by their path under it.
+  let runDir: string | null = null;
 
   try {
     await p.runPythonAsync(GUARD, { globals: ns });
     await p.runPythonAsync(MODULE_CLEANUP, { globals: ns });
     await p.runPythonAsync(`import sys as _s, io as _io\n_s.stdin = _io.StringIO(${JSON.stringify(stdin ?? "")})`, { globals: ns });
     await p.runPythonAsync(SETUP_DIR, { globals: ns });
+    const dir = await p.runPythonAsync("_d", { globals: ns });
+    runDir = typeof dir === "string" ? dir : null;
 
     if (files && Object.keys(files).length > 0) {
       const fileData = JSON.stringify(files);
@@ -210,6 +280,12 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
     await p.runPythonAsync(code, { globals: ns });
     if (tests) {
       phase = "tests";
+      // The tests are compiled as "<exec>" too: remember which "<exec>" code is the learner's, so a marker never lands on a test line.
+      try {
+        probe?.markOwn(ns);
+      } catch {
+        /* markers are optional */
+      }
       await p.runPythonAsync(tests, { globals: ns });
     }
     self.postMessage({ id, ok: true, stdout: out, heapBytes: heapBytesOf(p) });
@@ -219,8 +295,15 @@ async function handleRun(data: { id: number; code: string; tests?: string; stdin
     const lines = friendlyPyError(msg).split("\n");
     // Line of the learner's code that raised (tracebacks name it "<exec>"), only for the code phase.
     const at = phase === "code" ? [...msg.matchAll(/File "<exec>", line (\d+)/g)].pop()?.[1] : undefined;
-    self.postMessage({ id, ok: false, phase, stdout: out, error: lines.slice(-16).join("\n").trim(), errorLine: at ? Number(at) : undefined, heapBytes: heapBytesOf(p) });
+    // The exact token range (Python 3.11+ positions) in the learner's code or workspace file, read from the exception itself.
+    const errorLocation = errorLocationOf(err, phase, runDir, files);
+    self.postMessage({ id, ok: false, phase, stdout: out, error: lines.slice(-16).join("\n").trim(), errorLine: at ? Number(at) : undefined, errorLocation, heapBytes: heapBytesOf(p) });
   } finally {
+    try {
+      probe?.markOwn();
+    } catch {
+      /* ignore */
+    }
     // Teardown ephemeral directory and clean sys.path.
     try {
       await p.runPythonAsync(TEARDOWN_DIR, { globals: ns });

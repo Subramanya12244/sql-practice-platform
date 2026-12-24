@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "./fixtures";
+import { setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * SQL Practice (the question page, /questions/q01-product-revenue) shows the ORIGINAL SQL visualizer, not the SQL Query Cinema:
@@ -28,9 +29,8 @@ async function runAndVisualize(page: Page, sql: string) {
   await page.goto("/questions/q01-product-revenue");
   // On a phone the editor is hidden until the learner opens the practice panel.
   if (small(page)) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click();
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 90_000 });
-  await page.waitForFunction(() => Boolean((window as unknown as { monaco?: { editor: { getModels: () => unknown[] } } }).monaco?.editor.getModels().length), null, { timeout: 60_000 });
-  await page.evaluate((q) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(q), sql);
+  await waitForEditor(page, 90_000);
+  await setEditorText(page, sql);
   await page.getByRole("button", { name: /Run All/ }).click();
   // The Results panel reports how many rows the query returned. On a phone that panel sits in a hidden container (its chip has no size)
   // and the only visible "N rows" chips belong to the visualizer itself, so the count is read on a desktop only; on a phone the
@@ -101,9 +101,8 @@ test.describe("SQL Practice shows the original visualizer", () => {
   test("an invalid query: Run reports the error and nothing is visualized as a result", async ({ page }) => {
     await page.goto("/questions/q01-product-revenue");
     if (small(page)) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click();
-    await page.locator(".monaco-editor").first().waitFor({ timeout: 90_000 });
-    await page.waitForFunction(() => Boolean((window as unknown as { monaco?: { editor: { getModels: () => unknown[] } } }).monaco?.editor.getModels().length), null, { timeout: 60_000 });
-    await page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue("SELECT x FROM no_such_table"));
+    await waitForEditor(page, 90_000);
+    await setEditorText(page, "SELECT x FROM no_such_table");
     await page.getByRole("button", { name: /Run All/ }).click();
     await expect(page.getByText(/no_such_table|does not exist/i).first()).toBeVisible({ timeout: 60_000 });
     await page.locator("button:visible", { hasText: "Visualize query" }).first().click();

@@ -4,7 +4,7 @@
  * (separate chunks) once they land. Until then the editor uses its lexical scope and marks engine errors only.
  */
 import type { CursorScope, Diagnostic, SchemaCatalog } from "../sqlviz/types";
-import { setAnalyzer, setScopeProvider } from "./languageService";
+import { setAnalyzer, setScopeProvider } from "./service";
 
 type ScopeModule = { scopeAt?: (sql: string, offset: number, schema?: SchemaCatalog) => CursorScope; preloadParser?: () => Promise<unknown> };
 type AnalyzeModule = { analyzeSql?: (sql: string, opts?: { schema?: SchemaCatalog; signal?: AbortSignal }) => Promise<{ diagnostics: Diagnostic[] }>; preloadParser?: () => Promise<unknown> };

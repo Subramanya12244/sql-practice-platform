@@ -30,6 +30,7 @@ import { ResultArrival, VerdictBurst, VerdictFlash } from "./practice-motion/Sql
 import { staggerDelay, verdictOf, withHeavyWork, type Verdict } from "./practice-motion/logic";
 import { Null, SchemaEyebrow } from "./ledger";
 import { SolvedStamp } from "./practice-motion/Glyphs";
+import { ShareButton, SharedCodeBanner, SharedCodeNotice, useShareIntake } from "./ShareCode";
 
 /** Editor + results for one question. Browser only — loaded lazily. */
 export default function PracticePanel({
@@ -42,6 +43,7 @@ export default function PracticePanel({
   dataset = "northwind",
   datasetLabel = "Northwind",
   onRan,
+  shareContext,
 }: {
   question: Question;
   /** After every submit, with the exact SQL that was submitted. */
@@ -59,6 +61,9 @@ export default function PracticePanel({
   datasetLabel?: string;
   /** Called after every Run with the SQL and its result (playground history/export). */
   onRan?: (sql: string, result: import("../../types").ExecuteResult) => void;
+  /** Turns on share links: the Share button, and (except in the Playground, whose page places shared code) opening a
+   * `#share=` link here. The value names the page in the link, e.g. `q:q01-product-revenue` or `pg:northwind`. */
+  shareContext?: string;
 }) {
   const progress = useProgress();
   const saved = lessonKey ? undefined : progress.questions[question.number];
@@ -159,6 +164,40 @@ export default function PracticePanel({
     [question.number, lessonKey],
   );
 
+  // Share links (ShareCode.tsx). A link never runs anything, and replaces the learner's own draft only after they choose to.
+  const sqlNow = useRef(sql);
+  sqlNow.current = sql;
+  const intake = useShareIntake(shareContext && !playground ? "sql" : null);
+  const [shareAsk, setShareAsk] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  useEffect(() => {
+    const inc = intake.incoming;
+    if (!inc) return;
+    const draft = lessonKey ? undefined : getProgress().questions[question.number]?.lastSql;
+    const mine = sqlNow.current;
+    const sameContext = !inc.ctx || inc.ctx === shareContext;
+    if (inc.code === mine) {
+      intake.finish();
+      setShareNote("The shared query is already in your editor.");
+    } else if (sameContext && (!draft || draft === starter(question)) && (mine === starter(question) || !mine.trim())) {
+      // Nothing of the learner's own to protect: open it, and say so (nothing has run).
+      setActiveQ("main");
+      onChange(inc.code);
+      intake.finish();
+      setShareNote("Opened the shared query. Nothing has run; press Run when you are ready.");
+    } else {
+      setShareAsk(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intake.incoming]);
+  const openShared = () => {
+    const inc = intake.incoming;
+    if (inc) { setActiveQ("main"); onChange(inc.code); setShareNote("Opened the shared query. Nothing has run; press Run when you are ready."); }
+    setShareAsk(false);
+    intake.finish();
+  };
+  const keepMine = () => { setShareAsk(false); intake.finish(); };
+
   // Graded question pages run under the capability policy derived from the question's own reference query (docs/WORKSPACE_SQL_SAFETY.md):
   // a read-only question refuses DML and DDL before anything reaches the database. The Playground and lessons stay unrestricted.
   // If the policy cannot be derived the page behaves as before (it never refuses on a failure of the checker itself).
@@ -257,6 +296,9 @@ export default function PracticePanel({
   const catalog = liveCatalog ?? fallbackCatalog ?? staticCatalog;
   // Tools beside the editor (resizable) from 640 px; on a phone they cover the editor and close with X.
   const wide = useMediaQuery("(min-width: 640px)");
+  const narrowToolsRef = useRef<HTMLDivElement>(null);
+  // Bring the tools on screen when they open below the editor (phones); the editor itself stays where it was in the page.
+  useEffect(() => { if (side && !wide) narrowToolsRef.current?.scrollIntoView({ block: "nearest" }); }, [side, wide]);
   const resultsRef = useRef<ImperativePanelHandle>(null);
   const [resultsHidden, setResultsHidden] = useState(false);
   const tabBtn = (on: boolean) => `inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors duration-fast ease-out ${on ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"}`;
@@ -295,6 +337,10 @@ export default function PracticePanel({
             <PanelRight className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Schema &amp; tools</span><span className="sr-only sm:hidden">Tools</span>
           </button>
           <ToolbarDivider />
+          {shareContext && (
+            <ShareButton build={() => ({ lang: "sql", code: current, ctx: shareContext })}
+              url={playground ? () => `${window.location.origin}${window.location.pathname}?db=${encodeURIComponent(dataset)}` : undefined} />
+          )}
           <IconButton label="Download query" onClick={() => downloadText(`${playground ? `playground-${dataset}` : safeName(question.slug || `q${question.number}`)}.sql`, current, "application/sql")} disabled={!current.trim()}>
             <Download className="h-4 w-4" aria-hidden />
           </IconButton>
@@ -303,6 +349,10 @@ export default function PracticePanel({
           </IconButton>
         </span>
       </Toolbar>
+      <SharedCodeBanner incoming={shareAsk ? intake.incoming : null} error={intake.error}
+        note={intake.incoming?.ctx && intake.incoming.ctx !== shareContext ? "It was shared from a different page, so it may not fit this question." : undefined}
+        onOpen={openShared} onKeep={keepMine} />
+      <SharedCodeNotice text={shareNote} onClose={() => setShareNote(null)} />
       <div className={`relative flex min-h-0 ${full ? "flex-1" : fill ? "h-[680px] lg:h-[80vh] lg:min-h-[560px]" : "h-[620px]"}`}>
         <PanelGroup direction="horizontal" autoSaveId="df-practice-tools" className="min-h-0 flex-1">
         <Panel id="pp-main" order={1} minSize={35} className="flex min-w-0 flex-col">
@@ -344,6 +394,7 @@ export default function PracticePanel({
                 starterSql={activeQ === "main" ? starter(question) : ""}
                 schemas={schemas}
                 catalog={catalog}
+                checkDataset={dataset}
                 resultTarget={target}
                 onResultTargetChange={setTarget}
                 submitLabel="Submit"
@@ -364,6 +415,7 @@ export default function PracticePanel({
                   onCloseTab={(id) => setTabs((prev) => prev.filter((t) => t.id !== id))}
                   submitResult={submitResult}
                   loading={running || submitting}
+                  hintCatalog={catalog}
                 />
               </ResultArrival>
             </Panel>
@@ -378,10 +430,11 @@ export default function PracticePanel({
           </>
         )}
         </PanelGroup>
-        {side && !wide && <div className="absolute inset-0 z-10 animate-slide-in">{sideNode}</div>}
       </div>
+      {/* Phones (A-27): the tools open below the editor and results, in the page flow, instead of covering the editor. */}
+      {side && !wide && <div ref={narrowToolsRef} data-testid="pp-tools-narrow" className={`shrink-0 scroll-mt-28 border-t border-surface-border animate-slide-in ${full ? "h-[45%]" : "h-[70vh] max-h-[560px] min-h-[320px]"}`}>{sideNode}</div>}
+      {/* A failed run's hint shows under its error in the results panel (ResultsPanel ErrorHint); the Coach explains submits. */}
       <Coach
-        runError={activeResult?.result}
         submit={submitResult}
         onExplain={onExplain}
       />

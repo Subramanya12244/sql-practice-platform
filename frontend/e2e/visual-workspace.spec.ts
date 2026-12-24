@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { getEditorText, setEditorText, typeInEditor, waitForEditor } from "./editor-helpers";
 
 /**
  * Python, pandas and NumPy visualization on the shared engines, in a real browser with real Pyodide. Nothing is mocked.
@@ -21,12 +22,10 @@ async function openWorkspace(page: Page, id: string, isMobile: boolean) {
   await page.goto(`/workspace?e=${encodeURIComponent(id)}`);
   await expect(page.getByTestId("exercise-workspace")).toBeVisible({ timeout: 60_000 });
   if (isMobile) await page.getByRole("tab", { name: "Editor" }).click();
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+  await waitForEditor(page, 60_000);
 }
-const setCode = (page: Page, code: string) =>
-  page.evaluate((c) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(c), code);
+const setCode = (page: Page, code: string) => setEditorText(page, code);
 const tab = async (page: Page, isMobile: boolean, name: string) => { if (isMobile) await page.getByRole("tab", { name }).click(); };
-const typeInEditor = async (p: Page, text: string) => { await p.locator(".monaco-editor").first().click(); await p.keyboard.press("ControlOrMeta+A"); await p.keyboard.insertText(text); };
 
 const NESTED = [
   "def add(a, b):", "    total = a + b", "    return total", "",
@@ -99,7 +98,7 @@ test.describe("Python errors and their line numbers in real Pyodide", () => {
   test("Pyodide prints <exec> frames with NO source text; the practice page still names the learner's own line and never a test line", async ({ page, isMobile }) => {
     await page.goto("/practice/python/cart-line-total");
     if (isMobile) await page.getByRole("link", { name: /Jump to the workspace/ }).click();
-    await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+    await waitForEditor(page, 60_000);
     await setCode(page, "def cart_total(items):\n    first = items[99]\n    return first\n"); // setValue: typing multi-line code into Monaco adds auto-indent and causes an IndentationError
     await page.getByRole("button", { name: /Check Tests/ }).click();
     const help = page.getByTestId("py-failure-help");
@@ -151,8 +150,8 @@ test.describe("/visual/data on the shared data adapter", () => {
   test("old ?preset= ids, new ids and aliases open on the right example", async ({ page }) => {
     const expectCode = async (q: string, snippet: string) => {
       await page.goto(`/visual/data${q}`);
-      await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
-      const code = await page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue());
+      await waitForEditor(page, 60_000);
+      const code = await getEditorText(page);
       expect(code, q).toContain(snippet);
     };
     await expectCode("?preset=numpy-broadcasting", "a + col");
@@ -220,7 +219,7 @@ test.describe("/visual/data on the shared data adapter", () => {
 
   test("the exact case np.ones((3,2)) + np.ones((4,2)): axis 0 (3 vs 4) is the conflict and the error is NumPy's own", async ({ page, isMobile }) => {
     await page.goto("/visual/data");
-    await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+    await waitForEditor(page, 60_000);
     await typeInEditor(page, "import numpy as np\na = np.ones((3, 2))\nb = np.ones((4, 2))\nc = a + b\n");
     await runStudio(page);
     await expect(page.getByRole("alert").filter({ hasText: "operands could not be broadcast together with shapes (3,2) (4,2)" }).first()).toBeVisible();

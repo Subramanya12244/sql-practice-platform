@@ -11,7 +11,7 @@ import type { PyExerciseMeta } from "./pyExercises";
 import { PY_CATEGORIES, type PyStat } from "./pyPractice";
 import type { QuestionSummary } from "../types";
 import type { SubmitResult } from "../../types";
-import { explainError } from "./errorHelp";
+import { errorTitle } from "./errorRules";
 import { DAY_BY_ID, PHASE_BY_ID, dayHref } from "./daily";
 import { RULES, pyTopicId, sqlTopicId } from "./revision";
 import { LAB_TOPIC_IDS, topicById } from "./learning/topics";
@@ -70,7 +70,7 @@ const TOPIC_TO_CATEGORY: [RegExp, string][] = [
 ];
 
 /**
- * `title` is the error title from `explainError` ("Unknown column", "Wrong result" ...). A wrong
+ * `title` is the error title from `errorTitle` (lib/errorRules.ts) ("Unknown column", "Wrong result" ...). A wrong
  * result carries no error text, so it is filed under the question's own topic (a wrong result in a
  * LEFT JOIN question counts as a JOIN mistake).
  */
@@ -96,7 +96,7 @@ export function sqlFailureKind(r: Pick<SubmitResult, "correct" | "feedback" | "d
   if (r.hidden_failed) return SQL_KIND.hidden;
   const first = r.feedback[0] ?? "";
   if (COLUMN_LINE.test(first)) return SQL_KIND.columns;
-  const titled = explainError(first)?.title;
+  const titled = errorTitle(first);
   if (r.diff) return titled ?? SQL_KIND.wrong;
   // It ran (the grader counted its rows) and there is no row diff: the column count differed.
   if (r.your_row_count != null) return SQL_KIND.columns;
@@ -109,7 +109,7 @@ export function sqlFailureKind(r: Pick<SubmitResult, "correct" | "feedback" | "d
  */
 export function sqlFailureKindFromText(text: string | null | undefined): string {
   const t = text ?? "";
-  const titled = explainError(t)?.title;
+  const titled = errorTitle(t);
   if (titled) return titled;
   if (/hidden test data/i.test(t)) return SQL_KIND.hidden;
   if (/different output columns|Rename column|Missing column|Unexpected column|Same columns, different order/i.test(t)) return SQL_KIND.columns;

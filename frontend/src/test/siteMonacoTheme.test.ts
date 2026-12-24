@@ -3,7 +3,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FORGE_EDITOR_OPTIONS, FORGE_PALETTE, FORGE_THEMES, defineForgeThemes } from "../site/lib/monacoTheme";
+import { FORGE_EDITOR_OPTIONS, FORGE_PALETTE, FORGE_THEMES, defineForgeThemes, studioThemeData } from "../site/lib/monacoTheme";
+import { ORIGINAL_VARIANTS, PRESETS } from "../site/lib/theme/presets";
+import type { ThemeColors, ThemeMode } from "../site/lib/theme/types";
 
 const lum = (h: string) => {
   const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -62,5 +64,48 @@ describe("forge Monaco theme", () => {
     const code = readFileSync(join(__dirname, "..", "site", "components", "CodeEditor.tsx"), "utf8");
     expect(code.lastIndexOf("...FORGE_EDITOR_OPTIONS")).toBeGreaterThan(code.indexOf("matchBrackets"));
     expect(code).not.toContain('cursorSmoothCaretAnimation: "on"');
+  });
+});
+
+// A-05: bracket-pair and bracket-match colours come from the theme, not Monaco's default gold / orchid / blue.
+const LEVELS = ["editorBracketHighlight.foreground1", "editorBracketHighlight.foreground2", "editorBracketHighlight.foreground3"] as const;
+function expectReadableBrackets(colors: Record<string, string>, label: string) {
+  const bg = colors["editor.background"];
+  const line = colors["editor.lineHighlightBackground"];
+  for (const k of [...LEVELS, "editorBracketHighlight.unexpectedBracket.foreground"]) {
+    const c = colors[k];
+    expect(c, `${label} ${k}`).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(ratio(c, bg), `${label} ${k} on background`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(c, line), `${label} ${k} on line highlight`).toBeGreaterThanOrEqual(4.5);
+  }
+  // The three nesting levels must be told apart, so no two are the same colour.
+  expect(new Set(LEVELS.map((k) => colors[k].toLowerCase())).size, `${label} distinct levels`).toBe(3);
+  // Monaco cycles through the non-transparent levels only: 4-6 are cleared so the cycle stays within the palette.
+  for (const n of [4, 5, 6]) expect(colors[`editorBracketHighlight.foreground${n}`]).toBe("#00000000");
+  // The matching pair: a border of 3:1 (a UI cue, WCAG 1.4.11) and a translucent wash.
+  expect(ratio(colors["editorBracketMatch.border"], bg), `${label} match border`).toBeGreaterThanOrEqual(3);
+  expect(colors["editorBracketMatch.background"]).toMatch(/^#[0-9a-f]{8}$/i);
+}
+
+describe("bracket colours (A-05)", () => {
+  it("forge dark and paper set every bracket key, readable and in the palette", () => {
+    for (const [i, mode] of (["dark", "light"] as const).entries()) {
+      const colors = defineTheme.mock.calls[i][1].colors as Record<string, string>;
+      expectReadableBrackets(colors, `forge ${mode}`);
+      // No Monaco defaults (gold ffd700, orchid da70d6, blue 179fff / 0431fa / 319331 / 7b3814) and no ember.
+      const dump = JSON.stringify(colors).toLowerCase();
+      for (const d of ["ffd700", "da70d6", "179fff", "0431fa", "319331", "7b3814", "ff6f31", "be3a08"]) expect(dump, d).not.toContain(d);
+    }
+  });
+
+  const studio: [string, ThemeColors, ThemeMode][] = [
+    ...PRESETS.map((p) => [p.id, p.colors, p.mode] as [string, ThemeColors, ThemeMode]),
+    ["original-light", ORIGINAL_VARIANTS.light, "light"],
+    // A learner's low-contrast choice: the derived bracket colours still reach the floor.
+    ["muddy-dark", { ...ORIGINAL_VARIANTS.dark, editorBackground: "#333333", editorForeground: "#888888", editorKeyword: "#555566", editorString: "#665544", editorNumber: "#556655", editorComment: "#4a4a4a" }, "dark"],
+    ["muddy-light", { ...ORIGINAL_VARIANTS.light, editorBackground: "#dddddd", editorForeground: "#999999", editorKeyword: "#aaaacc", editorString: "#ccbbaa", editorNumber: "#aaccaa", editorComment: "#bbbbbb" }, "light"],
+  ];
+  it.each(studio)("Studio theme %s: bracket colours derived from its own editor colours and readable", (id, colors, mode) => {
+    expectReadableBrackets(studioThemeData(colors, mode).colors as Record<string, string>, id);
   });
 });

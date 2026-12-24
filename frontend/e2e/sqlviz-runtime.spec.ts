@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { CASES } from "../src/test/sqlvizCases.data";
 import { focusEditorEnd, needs, openQuestion, openVisualizer, runAll, setSql, small } from "./sqlviz-helpers";
+import { waitForEditor } from "./editor-helpers";
 
 /**
  * Runtime checks of the upgrade on the real question page:
@@ -58,8 +59,7 @@ test.describe("sqlviz runtime", () => {
     await openQuestion(page);
     await second.goto("/questions/q01-product-revenue");
     await second.waitForSelector("html[data-hydrated]", { timeout: 60_000 });
-    await second.locator(".monaco-editor").first().waitFor({ timeout: 90_000 });
-    await second.waitForFunction(() => Boolean((window as unknown as { monaco?: { editor: { getModels: () => unknown[] } } }).monaco?.editor.getModels().length), null, { timeout: 60_000 });
+    await waitForEditor(second, 90_000);
     await setSql(page, C12);
     await setSql(second, C19);
     await Promise.all([runAll(page), runAll(second)]);

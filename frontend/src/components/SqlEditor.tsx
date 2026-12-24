@@ -14,14 +14,17 @@ import {
 import { useToast } from "./Toast";
 import { useTheme } from "../contexts/ThemeContext";
 import type { ResultTarget, RunScope, TableSchema } from "../types";
-import { useMonacoLoad } from "../site/lib/monacoLoad";
 import { EditorFallback, EditorLoading } from "../site/components/EditorFallback";
 import { FORGE_EDITOR_OPTIONS, remeasureWhenFontsReady } from "../site/lib/monacoTheme";
 import { remeasureWhenReady, useEditorAppearance } from "../site/lib/theme/useTheme";
 import { buttonClass } from "../site/components/ui";
+import { EditorOverflowMenu } from "../site/components/EditorOverflowMenu";
 import { catalogFromTableSchemas, type EditorCatalog } from "../site/lib/sqlEditor/catalog";
 import type { SqlEditorSession } from "../site/lib/sqlEditor/attach";
 import { RUN_SHORTCUT_HINT } from "../site/lib/sqlEditor/shortcuts";
+import { useEditorApi, useHybridEditor } from "../site/lib/editor/useHybridEditor";
+import { createMonacoApi } from "../site/lib/editor/monacoApi";
+import { exposeEditor, type DiagnosticsByOwner, type EditorApi } from "../site/lib/editor/api";
 
 export interface RunRequest {
   sql: string;
@@ -50,6 +53,19 @@ interface Props {
    * schema.json catalog as a warm start and the live catalog (with keys) once the database runs.
    */
   catalog?: EditorCatalog | null;
+  /**
+   * Public site: the dataset of the page's in-browser database. While set, the editor checks each statement against it before Run
+   * (PREPARE, never executed: lib/sqlEditor/sqlCheck.ts) and marks unknown columns, tables and type errors as the learner types.
+   */
+  checkDataset?: string | null;
+  /**
+   * Extra diagnostics by owner (lib/editor/api.ts): `{ "sql-prepare": [{ from, to, severity, message }] }`. Shown by either engine;
+   * replacing an owner's list replaces only that owner's marks.
+   */
+  diagnostics?: DiagnosticsByOwner;
+  /** The engine-agnostic editor API (Monaco or CodeMirror) once mounted; null on unmount. */
+  onEditorApi?: (api: EditorApi | null) => void;
+  readOnly?: boolean;
 }
 
 export function SqlEditor({
@@ -67,6 +83,10 @@ export function SqlEditor({
   themes,
   errorMarker,
   catalog: catalogProp,
+  checkDataset = null,
+  diagnostics,
+  onEditorApi,
+  readOnly = false,
 }: Props) {
   const toast = useToast();
   const { resolved: theme } = useTheme();
@@ -77,14 +97,18 @@ export function SqlEditor({
   const catalogRef = useRef(catalog);
   catalogRef.current = catalog;
   const sessionRef = useRef<SqlEditorSession | null>(null);
+  const checkDatasetRef = useRef(checkDataset);
+  checkDatasetRef.current = checkDataset;
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
   const valueRef = useRef(value);
   valueRef.current = value;
   const [hasSelection, setHasSelection] = useState(false);
   const [copied, setCopied] = useState(false);
-  // Monaco comes from a CDN: wait for it with a time limit and fall back to a plain textarea (SQL still runs: the engine is bundled).
-  const monacoLoad = useMonacoLoad();
+  // Touch devices get CodeMirror (lazy chunk), others Monaco from a CDN (lib/editor/engine.ts). If Monaco fails, CodeMirror stands in;
+  // if that fails too, a plain textarea (SQL still runs: the engine is bundled).
+  const hybrid = useHybridEditor();
+  const { apiRef, onApi } = useEditorApi(diagnostics, onEditorApi);
   const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Public site (`themes` given): the editor follows the Theme Studio colours and code font (the forge themes while nothing is customised).
@@ -107,13 +131,8 @@ export function SqlEditor({
   const getSelectionSql = useCallback(() => {
     const box = fallbackRef.current;
     if (box) return box.value.slice(box.selectionStart, box.selectionEnd);
-    const editor = editorRef.current;
-    if (!editor) return "";
-    const model = editor.getModel();
-    const sel = editor.getSelection();
-    if (!model || !sel || sel.isEmpty()) return "";
-    return model.getValueInRange(sel);
-  }, []);
+    return apiRef.current?.getSelectedText() ?? "";
+  }, [apiRef]);
 
   const runAll = useCallback(() => {
     const sql = valueRef.current.trim();
@@ -159,26 +178,34 @@ export function SqlEditor({
     if (themes) remeasureWhenFontsReady(monaco as unknown as typeof import("monaco-editor"));
     if (studioFont) remeasureWhenReady(monaco, studioFont);
     // The SQL language service (completion, hover, markers, formatting) is its own lazy chunk.
+    const api = createMonacoApi(editor, monaco as unknown as typeof import("monaco-editor"), "sql");
+    unexposeRef.current();
+    unexposeRef.current = exposeEditor(api);
+    onApi(api);
     void import("../site/lib/sqlEditor/attach").then(({ attachSqlEditor }) => {
       if (editorRef.current !== editor) return;
       sessionRef.current?.dispose();
-      sessionRef.current = attachSqlEditor(editor, monaco as unknown as typeof import("monaco-editor"), { catalog: catalogRef.current });
+      sessionRef.current = attachSqlEditor(editor, monaco as unknown as typeof import("monaco-editor"), { catalog: catalogRef.current, checkDataset: checkDatasetRef.current });
       applyMarkerRef.current();
     }).catch(() => { /* the plain Monaco editor keeps working without the language service */ });
   };
 
-  useEffect(() => () => { sessionRef.current?.dispose(); sessionRef.current = null; }, []);
+  const unexposeRef = useRef<() => void>(() => {});
+  useEffect(() => () => {
+    sessionRef.current?.dispose();
+    sessionRef.current = null;
+    unexposeRef.current();
+    onApi(null);
+  }, [onApi]);
   useEffect(() => { sessionRef.current?.setCatalog(catalog); }, [catalog]);
+  useEffect(() => { sessionRef.current?.setCheckDataset(checkDataset); }, [checkDataset]);
 
   // Error squiggle at PostgreSQL's reported position (offset by where the failed text sits). Cleared by the next edit.
   const applyMarkerRef = useRef(() => {});
   applyMarkerRef.current = () => sessionRef.current?.setEngineError(errorMarker ?? null);
   useEffect(() => { applyMarkerRef.current(); }, [errorMarker]);
 
-  const toggleComment = useCallback(() => {
-    editorRef.current?.focus();
-    editorRef.current?.trigger("toolbar", "editor.action.commentLine", null);
-  }, []);
+  const toggleComment = useCallback(() => { apiRef.current?.toggleComment(); }, [apiRef]);
 
   const formatSql = useCallback(async () => {
     const source = valueRef.current;
@@ -187,19 +214,15 @@ export function SqlEditor({
       const { formatStandardSql } = await import("../utils/formatSql");
       const formatted = formatStandardSql(source);
       if (valueRef.current !== source) return; // the learner kept typing: do not overwrite
-      const editor = editorRef.current;
-      const model = editor?.getModel();
-      if (editor && model && model.getValue() === source) {
-        // One undoable edit inside Monaco, so Ctrl/Cmd+Z restores the original text.
-        editor.pushUndoStop();
-        editor.executeEdits("format", [{ range: model.getFullModelRange(), text: formatted }]);
-        editor.pushUndoStop();
-      } else onChange(formatted);
+      const api = apiRef.current;
+      // One undoable edit inside the editor (either engine), so Ctrl/Cmd+Z restores the original text.
+      if (api && api.getValue() === source) api.setValue(formatted);
+      else onChange(formatted);
       toast.push("SQL formatted", "success");
     } catch {
       toast.push("Could not format SQL", "error");
     }
-  }, [onChange, toast]);
+  }, [apiRef, onChange, toast]);
   formatRef.current = () => { void formatSql(); };
 
   const copySql = async () => {
@@ -222,8 +245,10 @@ export function SqlEditor({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-3 py-2">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Below lg (phones, tablets) the toolbar is one row (A-27): Format, Run selection, Run All, Submit and a More menu holding
+          the result-tab choice and the secondary actions; touch targets 44 px. From lg up it is exactly the desktop toolbar. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-3 py-2 max-lg:flex-nowrap" data-testid="sql-editor-toolbar">
+        <div className="flex flex-wrap items-center gap-2 max-lg:hidden">
           <span className="hidden font-mono text-xs text-ink-faint 2xl:inline">
             SQL Editor
           </span>
@@ -257,27 +282,27 @@ export function SqlEditor({
             {RUN_SHORTCUT_HINT}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={() => void formatSql()} title="Format SQL (Shift+Alt+F)" aria-label="Format SQL">
+        <div className="flex flex-wrap items-center gap-1.5 max-lg:ml-auto max-lg:flex-nowrap">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs max-lg:!min-h-[44px] max-lg:!min-w-[44px]")} onClick={() => void formatSql()} title="Format SQL (Shift+Alt+F)" aria-label="Format SQL">
             <AlignLeft className="h-3.5 w-3.5" />
             <span className="hidden 2xl:inline">Format</span>
           </button>
-          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={toggleComment} title="Comment or uncomment lines (⌘/Ctrl+/)" aria-label="Toggle comment">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs max-lg:hidden")} onClick={toggleComment} title="Comment or uncomment lines (⌘/Ctrl+/)" aria-label="Toggle comment">
             <MessageSquareCode className="h-3.5 w-3.5" />
           </button>
-          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={copySql} title="Copy" aria-label="Copy SQL">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs max-lg:hidden")} onClick={copySql} title="Copy" aria-label="Copy SQL">
             {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
-          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={clearSql} title="Clear" aria-label="Clear editor">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs max-lg:hidden")} onClick={clearSql} title="Clear" aria-label="Clear editor">
             <Eraser className="h-3.5 w-3.5" />
           </button>
-          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")} onClick={resetSql} title="Reset to the starter query" aria-label="Reset to the starter query">
+          <button type="button" className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs max-lg:hidden")} onClick={resetSql} title="Reset to the starter query" aria-label="Reset to the starter query">
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden 2xl:inline">Reset</span>
           </button>
           <button
             type="button"
-            className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs")}
+            className={buttonClass("secondary", "sm", "!min-h-[32px] !px-2.5 text-xs max-lg:!min-h-[44px] max-lg:!min-w-[44px]")}
             onClick={runSelection}
             disabled={running || !hasSelection}
             title="Run selected SQL only"
@@ -288,42 +313,70 @@ export function SqlEditor({
           </button>
           <button
             type="button"
-            className={buttonClass("primary", "sm", "!min-h-[32px] !px-3 text-xs")}
+            className={buttonClass("primary", "sm", "!min-h-[32px] !px-3 text-xs max-lg:!min-h-[44px] max-lg:!min-w-[44px]")}
             onClick={runAll}
             disabled={running || !value.trim()}
             title="Run the entire editor contents"
           >
             {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Play className="h-3.5 w-3.5" />}
-            {running ? "Running…" : "Run All"}
+            {/* Phones: "Run" (the name stays "Run All"); while busy only the spinner shows and the word is for screen readers. */}
+            <span className={running ? "max-sm:sr-only" : undefined}>{running ? "Running…" : <>Run<span className="max-sm:sr-only"> All</span></>}</span>
           </button>
           {onSubmit && (
             <button
               type="button"
-              className={buttonClass("secondary", "sm", "!min-h-[32px] !px-3 text-xs")}
+              className={buttonClass("secondary", "sm", "!min-h-[32px] !px-3 text-xs max-lg:!min-h-[44px] max-lg:!min-w-[44px]")}
               data-help="sql-submit"
               onClick={onSubmit}
               disabled={submitting || !value.trim()}
             >
               {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Send className="h-3.5 w-3.5" />}
-              {submitting
-                ? "Submitting…"
-                : submitLabel || "Submit"}
+              <span className={submitting ? "max-sm:sr-only" : undefined}>{submitting ? "Submitting…" : submitLabel || "Submit"}</span>
             </button>
           )}
+          <EditorOverflowMenu
+            className="lg:hidden"
+            items={[
+              { id: "same", group: "results", label: "Results in the same tab", checked: resultTarget === "same", onSelect: () => onResultTargetChange("same") },
+              { id: "new", group: "results", label: "Results in a new tab", checked: resultTarget === "new", onSelect: () => onResultTargetChange("new") },
+              { id: "comment", group: "edit", label: "Toggle comment", icon: <MessageSquareCode className="h-4 w-4" />, onSelect: toggleComment },
+              { id: "copy", group: "edit", label: "Copy SQL", icon: <Copy className="h-4 w-4" />, onSelect: () => void copySql() },
+              { id: "clear", group: "edit", label: "Clear editor", icon: <Eraser className="h-4 w-4" />, onSelect: clearSql },
+              { id: "reset", group: "edit", label: "Reset to the starter query", icon: <RotateCcw className="h-4 w-4" />, onSelect: resetSql },
+            ]}
+          />
         </div>
       </div>
-      <div className="min-h-0 flex-1">
-        {monacoLoad.status === "loading" ? <EditorLoading /> : monacoLoad.status === "failed" ? (
+      <div className="min-h-0 flex-1" data-editor-engine={hybrid.status === "ready" ? hybrid.engine : undefined}>
+        {hybrid.status === "loading" ? <EditorLoading /> : hybrid.status === "failed" ? (
           <EditorFallback
             ref={fallbackRef}
             value={value}
             onChange={onChange}
             onRun={runAll}
             onRunSelection={runSelection}
-            onRetry={monacoLoad.retry}
+            onRetry={hybrid.retry}
             label="SQL editor"
             onSelect={(e) => setHasSelection(e.currentTarget.selectionStart !== e.currentTarget.selectionEnd)}
             note="You can still type SQL here and run it (Ctrl or Cmd + Enter, or Run All)."
+          />
+        ) : hybrid.engine === "codemirror" && hybrid.CmEditor ? (
+          <hybrid.CmEditor
+            value={value}
+            onChange={onChange}
+            language="sql"
+            label="SQL editor"
+            height="100%"
+            catalog={catalog}
+            readOnly={readOnly}
+            baseFontSize={14}
+            onRun={runAll}
+            onRunSelection={runSelection}
+            onFormat={() => formatRef.current()}
+            onSelectionChange={setHasSelection}
+            onApi={onApi}
+            engineError={errorMarker ?? null}
+            checkDataset={checkDataset}
           />
         ) : (
         <Editor
@@ -364,6 +417,7 @@ export function SqlEditor({
             },
             wordBasedSuggestions: "off",
             parameterHints: { enabled: false },
+            readOnly,
             // Site practice screens: the mono face and nothing that animates while typing. Last, so it wins over the keys above.
             ...(themes ? FORGE_EDITOR_OPTIONS : {}),
             // A saved Studio theme (or font choice) sets the code font, weight and size; otherwise the editor is exactly as it was.

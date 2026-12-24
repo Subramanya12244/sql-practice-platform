@@ -15,6 +15,10 @@ export type DatasetSource = { id: string; url: string } | { id: string; sql: str
 export const NORTHWIND: DatasetSource = { id: "northwind", url: "/data/northwind.sql" };
 
 const handles = new Map<string, Promise<Handle>>();
+/** Handles that have finished loading (same objects as `handles` resolves to): lets background work skip a database still starting. */
+const loaded = new Map<string, Handle>();
+/** Runs, submits and visualizer batches in progress per dataset (the editor's pre-run check waits its turn by skipping). */
+const inFlight = new Map<string, number>();
 const sources = new Map<string, DatasetSource>([[NORTHWIND.id, NORTHWIND]]);
 
 /** Tell the runner how to load a dataset before querying it by id. */
@@ -44,7 +48,9 @@ export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
       closed.catch(() => undefined);
       const outer = withSharedLock(inner);
       shareConnection(outer, { name: `sqlp-tx-${dataset}`, inner, closed });
-      return { db: outer, terminate: () => { kill(new Error("The database was restarted.")); w.terminate(); } };
+      const handle: Handle = { db: outer, terminate: () => { kill(new Error("The database was restarted.")); w.terminate(); } };
+      if (handles.get(dataset) === h) loaded.set(dataset, handle);
+      return handle;
     })().catch((err) => {
       handles.delete(dataset);
       throw err;
@@ -110,11 +116,35 @@ function withErrorPositions(db: SqlDb): SqlDb {
 export function resetDb(dataset = NORTHWIND.id) {
   const h = handles.get(dataset);
   handles.delete(dataset);
+  loaded.delete(dataset);
   void h?.then((x) => x.terminate()).catch(() => undefined);
 }
 
 /** A runaway query can't be cancelled inside wasm, so kill the worker and start fresh. */
 async function withTimeout<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset = NORTHWIND.id, budgetMs = QUERY_TIMEOUT_MS): Promise<T> {
+  const done = busy(dataset);
+  try {
+    return await withTimeoutNow(work, onTimeout, dataset, budgetMs);
+  } finally {
+    done();
+  }
+}
+
+function busy(dataset: string): () => void {
+  inFlight.set(dataset, (inFlight.get(dataset) ?? 0) + 1);
+  return () => inFlight.set(dataset, Math.max(0, (inFlight.get(dataset) ?? 1) - 1));
+}
+
+/**
+ * The dataset's handle if it has finished loading and nothing (Run, Submit, a visualizer batch) is in progress on it; otherwise null.
+ * Never starts or waits for a database: for background work (the editor's pre-run check, lib/prepareCheck.ts).
+ */
+export function idleDb(dataset = NORTHWIND.id): SqlDb | null {
+  if ((inFlight.get(dataset) ?? 0) > 0) return null;
+  return loaded.get(dataset)?.db ?? null;
+}
+
+async function withTimeoutNow<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset: string, budgetMs: number): Promise<T> {
   const hp = getDb(dataset);
   const h = await hp;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -217,6 +247,19 @@ export async function runStageBatch(
   opts: { dataset?: string; signal?: AbortSignal; budgetMs?: number; onItem?: (index: number, outcome: BatchOutcome) => void; followUp?: (first: BatchOutcome[]) => BatchItem[] } = {},
 ): Promise<BatchOutcome[]> {
   const dataset = opts.dataset ?? NORTHWIND.id;
+  const done = busy(dataset);
+  try {
+    return await runStageBatchNow(items, opts, dataset);
+  } finally {
+    done();
+  }
+}
+
+async function runStageBatchNow(
+  items: BatchItem[],
+  opts: { signal?: AbortSignal; budgetMs?: number; onItem?: (index: number, outcome: BatchOutcome) => void; followUp?: (first: BatchOutcome[]) => BatchItem[] },
+  dataset: string,
+): Promise<BatchOutcome[]> {
   const budgetMs = opts.budgetMs ?? QUERY_TIMEOUT_MS;
   const { runBatch } = await import("./visual/exec/batch");
   const hp = getDb(dataset);

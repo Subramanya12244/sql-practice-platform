@@ -7,6 +7,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { focusEditorEnd, getSql, needs, openQuestion, setSql, small } from "./sqlviz-helpers";
+import { EDITOR_SELECTOR, editorEngine } from "./editor-helpers";
 
 /** Open the suggestion widget at the caret and return the labels it shows. */
 async function suggestions(page: Page): Promise<string[]> {
@@ -99,14 +100,17 @@ test.describe("sqlviz editor", () => {
 
   // S10 (lead decision 2026-12-08): phones get A's sticky "Page sections" switcher (Problem / Editor / Results), not hidden tabs.
   // Every section stays in the page; a link scrolls to it and marks itself current.
-  test("phone: the sticky Page sections switcher jumps to Problem, Editor and Results; nothing is hidden; the editor stays Monaco", async ({ page }) => {
+  // Hybrid editor (owner decision 2026-12-15): the phone's editor is CodeMirror 6 (touch device), not Monaco.
+  test("phone: the sticky Page sections switcher jumps to Problem, Editor and Results; nothing is hidden; the editor is CodeMirror", async ({ page }) => {
     needs("mobile-tabs");
     test.skip(!small(page), "mobile project only");
     await openQuestion(page);
     const nav = page.getByRole("navigation", { name: "Page sections" });
     await expect(nav).toBeVisible();
     for (const name of ["Problem", "Editor", "Results"]) await expect(nav.getByRole("link", { name })).toBeVisible();
-    await expect(page.locator(".monaco-editor").first()).toBeVisible();
+    await expect(page.locator(EDITOR_SELECTOR).first()).toBeVisible();
+    expect(await editorEngine(page)).toBe("codemirror");
+    await expect(page.locator(".monaco-editor")).toHaveCount(0);
     await setSql(page, "SELECT product_id FROM products ORDER BY product_id LIMIT 4");
     await page.getByRole("button", { name: /Run All/ }).click();
     await nav.getByRole("link", { name: "Results" }).click();
@@ -121,7 +125,7 @@ test.describe("sqlviz editor", () => {
     await nav.getByRole("link", { name: "Problem" }).click();
     await expect(page.locator("#question-pane")).toBeInViewport();
     await nav.getByRole("link", { name: "Editor" }).click();
-    await expect(page.locator(".monaco-editor").first()).toBeInViewport();
+    await expect(page.locator(EDITOR_SELECTOR).first()).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
 });

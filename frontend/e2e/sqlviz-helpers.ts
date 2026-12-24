@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, test } from "./fixtures";
+import { EDITOR_SELECTOR, focusEditorAt, getEditorText, setEditorText, waitForEditor } from "./editor-helpers";
 
 export type Feature =
   | "completion" // A: scope-aware completion (aliases, CTE names)
@@ -25,7 +26,7 @@ export type Feature =
   | "setop-label" // D: UNION ALL labelled as such
   | "dml-refusal" // C + D: Learning mode refuses data-changing SQL (S3)
   | "analyze-refusal" // C + D: EXPLAIN ANALYZE only for verified read-only statements (S4)
-  | "mobile-tabs"; // A: phone layout = the sticky "Page sections" switcher (S10 lead decision), Monaco kept (S14)
+  | "mobile-tabs"; // A: phone layout = the sticky "Page sections" switcher (S10 lead decision); editor = CodeMirror on touch (hybrid, 2026-12-15)
 
 /** Features whose owners reported done and whose selectors F verified. Flip one at a time, with a notes entry. */
 export const READY: ReadonlySet<Feature> = new Set<Feature>([
@@ -55,34 +56,27 @@ export async function closeReference() { await refDb?.close(); refDb = null; }
 
 export const small = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 
-type MonacoWin = { monaco: { editor: { getModels: () => { setValue(v: string): void; getValue(): string }[]; getEditors: () => { focus(): void; setPosition(p: { lineNumber: number; column: number }): void; getModel(): { getLineCount(): number; getLineMaxColumn(n: number): number } }[] } } };
-
 export async function openQuestion(page: Page, slug = "q01-product-revenue") {
   await page.goto(`/questions/${slug}`);
   for (let attempt = 0; attempt < 3; attempt++) {
     if (small(page)) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click().catch(() => undefined);
-    const ok = await page.locator(".monaco-editor").first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
+    // Either engine: Monaco on desktop, CodeMirror on touch devices (e2e/editor-helpers.ts).
+    const ok = await page.locator(EDITOR_SELECTOR).first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
     if (ok) break;
-    if (attempt === 2) throw new Error("the Monaco editor never became visible");
+    if (attempt === 2) throw new Error("the code editor never became visible");
     await page.reload();
   }
-  await page.waitForFunction(() => Boolean((window as unknown as MonacoWin).monaco?.editor.getModels().length), null, { timeout: 60_000 });
+  await waitForEditor(page);
 }
 export async function setSql(page: Page, sql: string) {
-  await page.evaluate((q) => (window as unknown as MonacoWin).monaco.editor.getModels()[0].setValue(q), sql);
+  await setEditorText(page, sql);
 }
 export async function getSql(page: Page) {
-  return page.evaluate(() => (window as unknown as MonacoWin).monaco.editor.getModels()[0].getValue());
+  return getEditorText(page);
 }
 /** Focus the editor with the caret at the end of the text. */
 export async function focusEditorEnd(page: Page) {
-  await page.evaluate(() => {
-    const ed = (window as unknown as MonacoWin).monaco.editor.getEditors()[0];
-    const m = ed.getModel();
-    const n = m.getLineCount();
-    ed.setPosition({ lineNumber: n, column: m.getLineMaxColumn(n) });
-    ed.focus();
-  });
+  await focusEditorAt(page);
 }
 /**
  * Run All and wait for an outcome: the editor's last-run summary (PracticePanel LastRun, aria-label "Last run", present on every

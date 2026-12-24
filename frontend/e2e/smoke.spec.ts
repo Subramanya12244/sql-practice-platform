@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { EDITOR_SELECTOR } from "./editor-helpers";
 
 const timerSeconds = async (p: Page) => {
   const t = await p.getByRole("timer").first().innerText();
@@ -7,7 +8,7 @@ const timerSeconds = async (p: Page) => {
   return n.length === 3 ? n[0] * 3600 + n[1] * 60 + n[2] : n[0] * 60 + n[1];
 };
 const editor = async (p: Page, text: string) => {
-  await p.locator(".monaco-editor").first().click();
+  await p.locator(EDITOR_SELECTOR).first().click();
   await p.keyboard.press("ControlOrMeta+A");
   await p.keyboard.insertText(text);
 };

@@ -14,6 +14,7 @@ import { traceRun } from "../../../lib/visual/pyTrace";
 import { parseErrorText } from "../../../lib/visual/pyDiagnose";
 import { explainPythonFailure, taskFailureFeedback } from "./failure";
 import { PYTHON_LIMITATIONS } from "./limitations";
+import { errorMarkOf } from "../../../lib/pyMarkers";
 import { buildPythonVisualModel, untraceableReason } from "./model";
 
 /** Only what is true: the workspace shows a control for each of these. */
@@ -44,14 +45,16 @@ export function stdinOf(ex: ExerciseDef): string {
 
 const firstLine = (s: string) => s.trim().split("\n")[0].slice(0, 160);
 
-export function toRunOutcome(r: PyResult): RunOutcome {
+/** `code`: the source that ran, to turn Python's error position into an editor range (only a location in that code is used). */
+export function toRunOutcome(r: PyResult, code?: string): RunOutcome {
   if (r.ok) return { status: "ok", durationMs: r.ms, stdout: r.stdout, raw: r };
   const text = r.error ?? "The run failed.";
   if (r.phase === "timeout") return { status: "timeout", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: "TimeoutError", message: text }, raw: r };
   if (r.phase === "stopped") return { status: "stopped", durationMs: r.ms, stdout: r.stdout, stderr: text, raw: r };
   if (r.phase === "load") return { status: "error", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: "LoadError", message: text }, raw: r };
   const p = parseErrorText(text);
-  return { status: "error", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: p?.type, message: p?.message ?? firstLine(text), line: r.errorLine ?? p?.line }, raw: r };
+  const mark = code !== undefined && r.errorLocation && r.errorLocation.file === null ? errorMarkOf(r, { ranFile: "", sources: { "": code } }) : null;
+  return { status: "error", durationMs: r.ms, stdout: r.stdout, stderr: text, error: { type: p?.type, message: p?.message ?? firstLine(text), line: r.errorLine ?? mark?.line ?? p?.line, ...(mark?.range ? { range: mark.range } : {}) }, raw: r };
 }
 
 export function createPythonAdapter(opts: PythonAdapterOptions = {}): PythonAdapter {
@@ -81,7 +84,7 @@ export function createPythonAdapter(opts: PythonAdapterOptions = {}): PythonAdap
 
     async run(code, ctx) {
       if (!code.trim()) return { status: "error", durationMs: 0, error: { type: "EMPTY", message: "Write some code first." } };
-      return guarded(ctx.signal, async () => toRunOutcome(await runner(code, undefined, PY_TIMEOUT_MS, stdinOf(ctx.exercise))), stopped());
+      return guarded(ctx.signal, async () => toRunOutcome(await runner(code, undefined, PY_TIMEOUT_MS, stdinOf(ctx.exercise)), code), stopped());
     },
 
     async validate(code, outcome, ctx): Promise<ValidationOutcome> {

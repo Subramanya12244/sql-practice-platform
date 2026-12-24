@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, test } from "./fixtures";
+import { EDITOR_SELECTOR, getEditorText, setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * QA of the SQL Practice visualizer on the REAL route /questions/q01-product-revenue (real PostgreSQL in WebAssembly in the
@@ -72,15 +73,15 @@ async function openQuestion(page: Page, theme: Theme = "light") {
   // can miss (the sticky header moves), so the open is retried once with a fresh page: the same harness retry for every test.
   for (let attempt = 0; attempt < 3; attempt++) {
     if (small(page)) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click();
-    const ok = await page.locator(".monaco-editor").first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
+    const ok = await page.locator(EDITOR_SELECTOR).first().waitFor({ timeout: attempt < 2 ? 20_000 : 90_000 }).then(() => true, () => false);
     if (ok) break;
-    if (attempt === 2) throw new Error("the Monaco editor never became visible");
+    if (attempt === 2) throw new Error("the code editor never became visible");
     await page.reload();
   }
-  await page.waitForFunction(() => Boolean((window as unknown as { monaco?: { editor: { getModels: () => unknown[] } } }).monaco?.editor.getModels().length), null, { timeout: 60_000 });
+  await waitForEditor(page);
 }
 async function setSql(page: Page, sql: string) {
-  await page.evaluate((q) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(q), sql);
+  await setEditorText(page, sql);
 }
 /** Run All and return what the Results panel reports: the row count (null when the panel is in another tab on a phone) and its first rows. */
 async function runAll(page: Page) {
@@ -392,7 +393,7 @@ test.describe("interaction: navigation, keyboard, reset, replay, playback, edito
     await walk(page);
     // back on the editor: the same SQL, the same result, and Submit grades it as correct
     if (small(page)) await page.locator("button:visible", { hasText: "Visualize ↗" }).first().click().catch(() => undefined);
-    const model = await page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue());
+    const model = await getEditorText(page);
     expect(model).toBe(Q01);
     const after = await runAll(page);
     expect(after.rows).toBe(before.rows);

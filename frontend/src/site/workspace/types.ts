@@ -133,7 +133,8 @@ export interface RunOutcome {
   durationMs: number;
   stdout?: string; // python
   stderr?: string;
-  error?: { type?: string; message: string; line?: number };
+  /** `range`: the exact place (1-based lines, 1-based UTF-16 columns, end exclusive) when the engine reports one (Python 3.11+). */
+  error?: { type?: string; message: string; line?: number; range?: { line: number; col: number; endLine: number; endCol: number; kind?: "syntax" | "runtime" } };
   /** Tabular result (SQL rows, or a printed DataFrame converted to rows). Never fabricated. */
   table?: { columns: string[]; rows: unknown[][]; truncated?: boolean };
   /** Domain-specific raw payload the adapter's visualizer understands. */

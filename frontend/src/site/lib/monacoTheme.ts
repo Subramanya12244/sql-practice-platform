@@ -10,7 +10,7 @@
  * numbers green, comments italic. There is no ember in the editor: ember means earned or changed, never syntax. Registered once per page.
  * A saved Theme Studio theme gets a generated theme from its own editor colours instead (`editorThemeFor`, below).
  */
-import { mix, parseHex, toHex, type Rgb } from "./theme/contrast";
+import { AA_LARGE, AA_TEXT, ensureContrast, mix, parseHex, toHex, type Rgb } from "./theme/contrast";
 import type { ThemeColors, ThemeMode } from "./theme/types";
 
 type Monaco = typeof import("monaco-editor");
@@ -57,6 +57,37 @@ export const FORGE_PALETTE = {
 } as const;
 
 const hex = (c: string) => c.slice(1);
+const bare = (h: string) => h.replace(/^#/, "");
+const rgbOf = (h: string): Rgb => parseHex(h) ?? [0, 0, 0];
+const blend = (a: string, b: string, t: number) => toHex(mix(rgbOf(a), rgbOf(b), t));
+
+/** Status red of the site tokens (--color-danger in site.css), used only for a bracket that closes nothing. */
+const DANGER: Record<ThemeMode, string> = { dark: "#f27068", light: "#b02424" };
+
+/**
+ * Bracket-pair and bracket-match colours (audit A-05), derived from the theme's own syntax colours so nested parentheses stay in
+ * the palette instead of Monaco's default gold / orchid / blue. Levels 1-3 are the keyword, string and number hues pulled a fifth
+ * toward the text colour (a bracket is punctuation, not a token); every one is kept at 4.5:1 or more on the editor background and
+ * on the highlighted line, because a bracket is text. Monaco cycles through the non-transparent levels, so 4-6 are cleared.
+ * The matching pair gets a faint keyword wash and a border of at least 3:1 (WCAG 1.4.11, a UI cue, not text).
+ */
+export function bracketColors(t: { background: string; lineHighlight: string; foreground: string; keyword: string; string: string; number: string; matchBorder: string; mode: ThemeMode }) {
+  const bgs = [rgbOf(t.background), rgbOf(t.lineHighlight)];
+  // A small margin over the floor: ensureContrast works on unrounded channels and toHex rounds them.
+  const TEXT = AA_TEXT + 0.05;
+  const level = (c: string) => toHex(ensureContrast(mix(rgbOf(c), rgbOf(t.foreground), 0.2), bgs, TEXT));
+  return {
+    "editorBracketHighlight.foreground1": level(t.keyword),
+    "editorBracketHighlight.foreground2": level(t.string),
+    "editorBracketHighlight.foreground3": level(t.number),
+    "editorBracketHighlight.foreground4": "#00000000",
+    "editorBracketHighlight.foreground5": "#00000000",
+    "editorBracketHighlight.foreground6": "#00000000",
+    "editorBracketHighlight.unexpectedBracket.foreground": toHex(ensureContrast(rgbOf(DANGER[t.mode]), bgs, TEXT)),
+    "editorBracketMatch.background": `${t.keyword}${t.mode === "dark" ? "33" : "26"}`,
+    "editorBracketMatch.border": toHex(ensureContrast(rgbOf(t.matchBorder), bgs, AA_LARGE + 0.05)),
+  };
+}
 
 export function defineForgeThemes(monaco: Monaco) {
   if (defined) return;
@@ -102,6 +133,7 @@ export function defineForgeThemes(monaco: Monaco) {
         "scrollbarSlider.hoverBackground": `${p.lineNumber}55`,
         "scrollbarSlider.activeBackground": `${p.lineNumber}77`,
         "focusBorder": "#00000000",
+        ...bracketColors({ background: p.background, lineHighlight: p.lineHighlight, foreground: p.foreground, keyword: p.keyword, string: p.string, number: p.number, matchBorder: p.lineNumberActive, mode }),
       },
     });
   }
@@ -136,13 +168,10 @@ export function remeasureWhenFontsReady(monaco: Monaco) {
 
 // --- Theme Studio: Monaco follows the active theme's editor colours ------------------------------------------------------------
 
-const bare = (h: string) => h.replace(/^#/, "");
-const rgbOf = (h: string): Rgb => parseHex(h) ?? [0, 0, 0];
-const blend = (a: string, b: string, t: number) => toHex(mix(rgbOf(a), rgbOf(b), t));
-
 /** Monaco theme data built from a theme's 14 colours. Pure; used by the tests and `editorThemeFor`. Mirrors the forge themes' structure (bold keywords, italic comments, no ember in syntax). */
 export function studioThemeData(colors: ThemeColors, mode: ThemeMode) {
   const { editorBackground: bg, editorForeground: fg } = colors;
+  const lineHighlight = blend(bg, fg, 0.06);
   return {
     base: (mode === "dark" ? "vs-dark" : "vs") as "vs-dark" | "vs",
     inherit: true,
@@ -163,7 +192,7 @@ export function studioThemeData(colors: ThemeColors, mode: ThemeMode) {
       "editor.foreground": fg,
       "editorLineNumber.foreground": blend(bg, colors.editorComment, 0.85),
       "editorLineNumber.activeForeground": fg,
-      "editor.lineHighlightBackground": blend(bg, fg, 0.06),
+      "editor.lineHighlightBackground": lineHighlight,
       "editor.lineHighlightBorder": "#00000000",
       "editor.selectionBackground": `${colors.editorKeyword}40`,
       "editor.inactiveSelectionBackground": `${colors.editorKeyword}22`,
@@ -177,6 +206,7 @@ export function studioThemeData(colors: ThemeColors, mode: ThemeMode) {
       "editorHoverWidget.background": blend(bg, fg, 0.04),
       "editorHoverWidget.border": blend(bg, fg, 0.16),
       focusBorder: "#00000000",
+      ...bracketColors({ background: bg, lineHighlight, foreground: fg, keyword: colors.editorKeyword, string: colors.editorString, number: colors.editorNumber, matchBorder: blend(bg, fg, 0.6), mode }),
     },
   };
 }

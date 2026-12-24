@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { findEditorIndex, setEditorText } from "./editor-helpers";
 
 // Phase 6 lab UI against a prerendered build (E2E_BASE_URL), desktop (1440) and mobile (390): one case task solved with its
 // reference on the real PGlite worker, one SQL debugging challenge failed then fixed, the pipeline reference run end to end.
@@ -22,17 +23,11 @@ function watch(page: Page) {
 }
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-/** Set the Monaco model whose current text starts with `prefix` (several editors can be on one page). */
+/** Set the editor (either engine) whose current text starts with `prefix` (several editors can be on one page). */
 async function setEditor(page: Page, prefix: string, value: string) {
   // expect.poll + evaluate, not waitForFunction: the site's CSP forbids the string eval waitForFunction polls with.
-  await expect.poll(() => page.evaluate((p) => {
-    const m = (window as unknown as { monaco?: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco;
-    return Boolean(m?.editor.getModels().some((x) => x.getValue().startsWith(p)));
-  }, prefix), { timeout: 90_000 }).toBe(true);
-  await page.evaluate(([p, v]) => {
-    const m = (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string; setValue: (s: string) => void }[] } } }).monaco;
-    m.editor.getModels().find((x) => x.getValue().startsWith(p))!.setValue(v);
-  }, [prefix, value] as const);
+  await expect.poll(() => findEditorIndex(page, prefix), { timeout: 90_000 }).toBeGreaterThanOrEqual(0);
+  await setEditorText(page, value, await findEditorIndex(page, prefix));
 }
 
 test("prerendered HTML: metadata only, no reference, fix or root cause", async ({ page }) => {

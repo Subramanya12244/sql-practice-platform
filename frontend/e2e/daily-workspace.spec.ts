@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { EDITOR_SELECTOR, EDITOR_TEXT_SELECTOR, getEditorText, setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * Daily Learning lessons with the unified exercise workspace embedded, in a real browser (desktop and phone). One SQL, one Python, one
@@ -20,15 +21,15 @@ const exerciseOf = (id: string) => (JSON.parse(readFileSync(`src/site/content/da
 const progress = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("sqlp.public.progress") ?? "{}"));
 const events = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("sqlp.activity.queue") ?? "[]") as { type: string; ref?: string; meta?: { passed?: boolean } }[]);
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth <= 1);
-// A tab switch on a phone remounts Monaco. Typing into the model in the first milliseconds can be lost, because the editor has not
+// A tab switch on a phone remounts the editor (CodeMirror on touch devices, Monaco on desktop). Typing into the model in the first milliseconds can be lost, because the editor has not
 // attached its change handler yet (a person cannot type that fast). Wait until the editor has drawn its text.
 const setCode = async (page: Page, code: string) => {
-  await expect(page.locator(".monaco-editor .view-lines").first()).not.toHaveText("", { timeout: 30_000 });
+  await expect(page.locator(EDITOR_TEXT_SELECTOR).first()).not.toHaveText("", { timeout: 30_000 });
   await page.waitForTimeout(300);
   await setCodeNow(page, code);
 };
-const setCodeNow = (page: Page, code: string) => page.evaluate((c) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(c), code);
-const getCode = (page: Page) => page.evaluate(() => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue());
+const setCodeNow = (page: Page, code: string) => setEditorText(page, code);
+const getCode = (page: Page) => getEditorText(page);
 
 async function guided(page: Page, n: number) {
   await page.goto(`/daily/day/${n}`);
@@ -56,13 +57,13 @@ test.describe("Daily Learning: embedded exercise workspace", () => {
 
       // Not opened yet: the prompt, an Open button, no editor and no engine.
       await expect(card.getByRole("button", { name: "Open the exercise" })).toBeVisible();
-      await expect(page.locator(".monaco-editor")).toHaveCount(0);
+      await expect(page.locator(EDITOR_SELECTOR)).toHaveCount(0);
       await card.getByRole("button", { name: "Open the exercise" }).click();
       const workspace = card.getByTestId("exercise-workspace");
       await expect(workspace).toBeVisible({ timeout: 60_000 });
       expect(await noOverflow(page)).toBe(true);
       if (isMobile) await workspace.getByRole("tab", { name: "Editor" }).click();
-      await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+      await waitForEditor(page);
       await expect(card.getByTestId("daily-embedded-exercise")).toHaveAttribute("data-exercise-id", `daily:${L.id}#g1`);
 
       // Looking is free: run the starter and build the step view. Neither passes anything.
@@ -101,7 +102,7 @@ test.describe("Daily Learning: embedded exercise workspace", () => {
       await expect(again.getByText("Passed", { exact: true })).toBeVisible({ timeout: 30_000 });
       await expect(again.getByTestId("exercise-workspace")).toBeVisible({ timeout: 60_000 });
       if (isMobile) await again.getByRole("tab", { name: "Editor" }).click();
-      await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+      await waitForEditor(page);
       expect((await getCode(page)).trim()).toBe(ex.solution.trim());
       await expect(again.getByText("Your saved work was restored.")).toBeVisible();
       p = await progress(page);

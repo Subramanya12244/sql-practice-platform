@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { setEditorText, waitForEditor } from "./editor-helpers";
 
 /**
  * Unified Exercise Workspace, in a real browser: one SQL, one Python, one Pandas and one NumPy exercise, on desktop and phone.
@@ -8,17 +9,16 @@ import type { Page } from "@playwright/test";
  */
 const sqlSolution: string = JSON.parse(readFileSync("public/data/q/q01-product-revenue.json", "utf8")).solution;
 
-const modelValue = () => (window as unknown as { monaco: { editor: { getModels: () => { getValue: () => string }[] } } }).monaco.editor.getModels()[0].getValue();
 
 async function open(page: Page, id: string, isMobile: boolean) {
   await page.goto(`/workspace?e=${encodeURIComponent(id)}`);
   await expect(page.getByTestId("exercise-workspace")).toBeVisible({ timeout: 60_000 });
   if (isMobile) await page.getByRole("tab", { name: "Editor" }).click();
-  await page.locator(".monaco-editor").first().waitFor({ timeout: 60_000 });
+  await waitForEditor(page, 60_000);
 }
 
 async function setCode(page: Page, code: string) {
-  await page.evaluate((c) => (window as unknown as { monaco: { editor: { getModels: () => { setValue: (v: string) => void }[] } } }).monaco.editor.getModels()[0].setValue(c), code);
+  await setEditorText(page, code);
 }
 
 async function tab(page: Page, isMobile: boolean, name: string) {
@@ -164,6 +164,5 @@ test.describe("Exercise workspace", () => {
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    void modelValue;
   });
 });
