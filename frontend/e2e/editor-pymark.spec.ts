@@ -23,9 +23,7 @@ test.skip(({ isMobile }) => isMobile, "desktop keeps Monaco; touch devices get t
 
 test("run errors mark the token; the syntax check marks and clears without downloading Python or counting an attempt", async ({ page }) => {
   const problems: string[] = [];
-  // React hydration errors #418/#423/#425 are a known issue on main too: a saved multi-file workspace renders differently from the
-  // prerendered page, and React recovers with a client render. That is not what this spec checks, so they are left out here.
-  page.on("pageerror", (e) => { if (e.message !== "Canceled" && !/Minified React error #(418|423|425)\b/.test(e.message)) problems.push(e.message); });
+  page.on("pageerror", (e) => { if (e.message !== "Canceled") problems.push(e.message); });
   page.on("dialog", (d) => { void d.accept(); });
   const pyodideRequests: string[] = [];
   page.on("request", (r) => { if (/pyodide/.test(r.url())) pyodideRequests.push(r.url()); });

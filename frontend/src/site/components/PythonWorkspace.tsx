@@ -103,21 +103,10 @@ export function PythonWorkspace({
   const storageKey = `sqlp.py.workspace.${slug}`;
   const draftKey = `sqlp.py.draft.${slug}`;
 
-  // Initialize files from storage or defaults
+  // The first render always uses the defaults, the same files the prerendered page shows. Reading saved files here instead made
+  // the first client render differ from the server HTML, and React threw hydration errors #418/#423/#425. The saved workspace
+  // (or draft) loads in the effect below, right after mount.
   const [files, setFiles] = useState<Record<string, string>>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) return JSON.parse(saved);
-      const draft = localStorage.getItem(draftKey);
-      if (draft) {
-        return {
-          "solution.py": draft,
-          "main.py": `# Interactive script testing\nfrom solution import *\n\nprint("Workspace initialized.")\n`,
-        };
-      }
-    } catch {
-      /* ignore */
-    }
     const initial: Record<string, string> = {};
     if (defaultFiles && defaultFiles.length > 0) {
       defaultFiles.forEach((f) => {
@@ -135,6 +124,29 @@ export function PythonWorkspace({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [clientReady, setClientReady] = useState(false);
   useEffect(() => setClientReady(true), []);
+  // Load the saved workspace (or the single-file draft) after mount. This effect is declared before the externalCode effect, so
+  // an example loaded on mount still lands on top of the saved files.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) setFiles(parsed as Record<string, string>);
+        return;
+      }
+      const draft = localStorage.getItem(draftKey);
+      if (draft) {
+        setFiles({
+          "solution.py": draft,
+          "main.py": `# Interactive script testing\nfrom solution import *\n\nprint("Workspace initialized.")\n`,
+        });
+      }
+    } catch {
+      /* ignore */
+    }
+    // Mount only, as the old initializer was: a slug change without a remount kept the files then too.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // On phones the explorer would leave the editor ~150px wide: start collapsed (it stays one tap away).
   useEffect(() => {
     if (window.matchMedia?.("(max-width: 639px)").matches) setSidebarOpen(false);
