@@ -116,7 +116,13 @@ describe("in-review and draft are never exposed as published (non-preview build)
     // Since round R (2026-12-18) every note file is published, so the pending sources keep this check non-empty.
     const pending = inventory.records.filter((r) => r.status === "pending").map((r) => ({ sourceId: r.sourceId, title: r.sourceId }));
     const unpublished = [...all.filter((n) => topicStatus(n) !== "published"), ...pending];
-    expect(unpublished.length).toBeGreaterThan(0);
+    // Since round DL (2026-12-24) every printed source has a published note, so there may be nothing left to hide: then
+    // confirm that really is the state (no pending record, no preview-only note) instead of failing on an empty list.
+    if (unpublished.length === 0) {
+      expect(inventory.records.every((r) => r.status === "published")).toBe(true);
+      expect(dualFile.preview).toEqual({});
+      return;
+    }
     const paths = new Set(handwrittenPaths());
     for (const n of unpublished) {
       const id = n.sourceId;
