@@ -37,7 +37,7 @@ test("first SQL question: the reference solution runs and is accepted", async ({
   const submit = page.getByRole("button", { name: "Submit" });
   await expect(submit).toBeEnabled({ timeout: 120_000 }); // disabled until the in-browser database has loaded
   await submit.click();
-  await expect(page.getByText(/Correct!/)).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("verdict").getByText(/Correct!/)).toBeVisible({ timeout: 90_000 }); // the live region repeats the verdict for screen readers
 });
 
 test("a Python practice page runs Python in the browser", async ({ page }) => {

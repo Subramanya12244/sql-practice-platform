@@ -81,7 +81,6 @@ async function startDb(dataset: string, src: DatasetSource): Promise<Handle> {
   const publish = (s: DbStatus) => { if (currentGen.get(dataset) === gen) setDbStatus(dataset, s); };
   setDbStatus(dataset, { phase: "loading", stage: "engine" });
   let w: Worker | undefined;
-  let pg: { close: () => Promise<void> } | undefined;
   let abandoned = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let fail!: (e: Error) => void;
@@ -103,7 +102,6 @@ async function startDb(dataset: string, src: DatasetSource): Promise<Handle> {
       w.addEventListener("error", onError);
       const meta = "sql" in src ? { sql: src.sql } : { url: src.url };
       const db = await PGliteWorker.create(w, { id: `sqlp-${dataset}-${TAB_ID}-${gen}`, meta });
-      pg = db;
       if (abandoned) throw new DbStartError("Start-up was abandoned.");
       await db.waitReady; // the dataset is loaded (see above)
       return db;
@@ -135,14 +133,14 @@ async function startDb(dataset: string, src: DatasetSource): Promise<Handle> {
       db: outer,
       terminate: () => {
         kill(new Error("The database was restarted."));
-        void db.close().catch(() => undefined);
         worker.terminate();
       },
     };
   } catch (err) {
     abandoned = true;
     const e = err instanceof DbStartError ? err : new DbStartError(err instanceof Error ? err.message : String(err));
-    void pg?.close().catch(() => undefined);
+    // Terminate only: closing the PGliteWorker first closes its BroadcastChannel while leader-election messages are in flight,
+    // which throws "Channel is closed" as an uncaught page error.
     w?.terminate();
     publish({ phase: "error", message: e.message });
     throw e;
