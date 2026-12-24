@@ -42,7 +42,10 @@ function watch(page: Page) {
 async function box44(page: Page, sel: string) {
   const boxes = await page.locator(sel).evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }));
   expect(boxes.length, sel).toBeGreaterThan(0);
-  for (const [w, h] of boxes) { expect(w, sel).toBeGreaterThanOrEqual(44); expect(h, sel).toBeGreaterThanOrEqual(44); }
+  // getBoundingClientRect returns layout units: a 44 px target can measure 43.99998 at some zoom/scroll offsets (seen on
+  // desktop Chrome, 2026-12-24). Allow that float error only, not a smaller target.
+  const MIN = 44 - 0.01;
+  for (const [w, h] of boxes) { expect(w, sel).toBeGreaterThanOrEqual(MIN); expect(h, sel).toBeGreaterThanOrEqual(MIN); }
 }
 async function contrast(page: Page, include: string) {
   const r = await new AxeBuilder({ page }).withRules(["color-contrast", "target-size"]).include(include).analyze();
