@@ -6,20 +6,20 @@
 import type { MindmapBlock } from "../types";
 import { INK } from "../ink";
 import { type Pt } from "../sketch";
-import { Ctx, GRAPHITE, lineHeight } from "./core";
+import { Ctx, GRAPHITE, lineHeight, md, plain } from "./core";
 import type { Drawn } from "./grid";
 
 const CENTER = 20, BRANCH = 17, CHILD = 13.5, GAP = 18, PAD = 8;
 
 export function mindmapTitle(b: MindmapBlock): string {
-  return `Mind map of ${b.center}: ${b.branches.map((br) => `${br.label}${br.children?.length ? ` (${br.children.join(", ")})` : ""}`).join("; ")}.`;
+  return `Mind map of ${plain(b.center)}: ${b.branches.map((br) => `${plain(br.label)}${br.children?.length ? ` (${br.children.map(plain).join(", ")})` : ""}`).join("; ")}.`;
 }
 
 interface Br { label: string[]; children: string[][]; tone: MindmapBlock["branches"][number]["tone"]; h: number; w: number; side: 1 | -1; x: number; y: number; idx: number }
 
 export function drawMindmap(ctx: Ctx, b: MindmapBlock, maxW: number): Drawn {
   const narrow = maxW < 560;
-  const cLines = ctx.wrap(b.center, narrow ? Math.min(220, maxW - 80) : 150, CENTER, "hand", true);
+  const cLines = ctx.wrap(md(b.center), narrow ? Math.min(220, maxW - 80) : 150, CENTER, "hand", true);
   const cW = Math.max(...cLines.map((l) => ctx.measure(l, CENTER, "hand", true)));
   const cH = cLines.length * lineHeight(CENTER, "hand");
   const rx = cW / 2 + 26, ry = cH / 2 + 16;
@@ -27,8 +27,8 @@ export function drawMindmap(ctx: Ctx, b: MindmapBlock, maxW: number): Drawn {
 
   const sideW = narrow ? maxW - 2 * PAD - 40 : Math.max(120, (maxW - 2 * PAD - 2 * rx - 2 * 46) / 2);
   const mk = (br: MindmapBlock["branches"][number], idx: number): Br => {
-    const label = ctx.wrap(br.label, sideW, BRANCH, "hand", true);
-    const children = (br.children ?? []).map((c) => ctx.wrap(c, sideW - 18, CHILD, "text"));
+    const label = ctx.wrap(md(br.label), sideW, BRANCH, "hand", true);
+    const children = (br.children ?? []).map((c) => ctx.wrap(md(c), sideW - 18, CHILD, "text"));
     const lw = Math.max(...label.map((l) => ctx.measure(l, BRANCH, "hand", true)));
     const chW = Math.max(0, ...children.flat().map((l) => ctx.measure(l, CHILD, "text") + 16));
     const h = label.length * lineHeight(BRANCH, "hand") + 6 + children.reduce((a, c) => a + c.length * lineHeight(CHILD, "text") + 4, 0);

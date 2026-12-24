@@ -11,6 +11,7 @@ import type { DiagramSpec } from "../../../lib/klib/types";
 import { renderDiagramSpec } from "../../../lib/vnotes/diagrams/spec";
 import { Md } from "../../vnotes/blocks/Md";
 import { Badge } from "../../vnotes/blocks/marks";
+import { inlinePlain } from "../../../lib/vnotes/inline";
 
 const PROV: Record<NonNullable<DiagramSpec["provenance"]>, string> = { conceptual: "Conceptual diagram", simulated: "Simulated", real: "From a real run" };
 const bucket = (w: number) => Math.max(280, Math.min(1080, Math.floor(w / 20) * 20));
@@ -49,13 +50,13 @@ export function SpecFigure({ spec, seed, width = 680 }: { spec: DiagramSpec; see
     });
   }, [at, r.svg]);
   const descId = `${seed.replace(/[^\w-]/g, "-")}-d`;
-  const status = at === null ? `Showing all ${n} steps` : `Step ${at} of ${n}: ${r.stepList[at - 1].label}`;
+  const status = at === null ? `Showing all ${n} steps` : `Step ${at} of ${n}: ${inlinePlain(r.stepList[at - 1].label)}`;
   return (
     <figure className="kl-fig" data-kl-diagram={spec.kind} aria-describedby={descId}>
       <div className="kl-fig-top">
         {spec.provenance && <span className="kl-prov">{PROV[spec.provenance]}</span>}
         {n > 0 && (
-          <div className="kl-player" role="group" aria-label={`Steps of: ${spec.title}`}>
+          <div className="kl-player" role="group" aria-label={`Steps of: ${inlinePlain(spec.title)}`}>
             {at === null ? (
               <button type="button" className="kl-btn" onClick={() => setAt(1)}>Step through ({n})</button>
             ) : (
@@ -69,7 +70,7 @@ export function SpecFigure({ spec, seed, width = 680 }: { spec: DiagramSpec; see
           </div>
         )}
       </div>
-      <div ref={wrap} className="vn-svg-wrap" tabIndex={measured && !overflows ? undefined : 0} aria-label={measured && !overflows ? undefined : `${spec.title} (scrollable)`}>
+      <div ref={wrap} className="vn-svg-wrap" tabIndex={measured && !overflows ? undefined : 0} aria-label={measured && !overflows ? undefined : `${inlinePlain(spec.title)} (scrollable)`}>
         <div className="vn-svg" style={{ maxWidth: `${r.width}px`, minWidth: `${Math.min(r.width, 520)}px` }} dangerouslySetInnerHTML={{ __html: r.svg }} />
       </div>
       <p id={descId} className="kl-sr">{r.desc}</p>

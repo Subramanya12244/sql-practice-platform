@@ -167,7 +167,7 @@ export function ConceptNoteView({ note, related = [] }: ConceptNoteViewProps) {
           ))}
           {sec("how-it-works", note.howItWorks.map((h, i) => (
             <div key={i} className="kl-body">
-              <h3 className="kl-h3">{h.heading}</h3>
+              <h3 className="kl-h3"><Md md={h.heading} /></h3>
               {h.blocks.map((b, k) => <KlibBlockView key={k} block={b} noteId={noteId} sectionId={`how${i}`} index={k} width={640} />)}
             </div>
           )))}
@@ -186,7 +186,7 @@ export function ConceptNoteView({ note, related = [] }: ConceptNoteViewProps) {
           {note.syntax && sec("syntax", <SyntaxCallout syntax={note.syntax} />)}
           {note.examples.length > 0 && sec("examples", note.examples.map((ex, i) => (
             <div key={i} className="kl-body">
-              <h3 className="kl-h3">{note.examples.length > 1 ? `Example ${i + 1}: ` : ""}{ex.title}</h3>
+              <h3 className="kl-h3">{note.examples.length > 1 ? `Example ${i + 1}: ` : ""}<Md md={ex.title} /></h3>
               <ExampleView ex={ex} index={i} />
             </div>
           )))}

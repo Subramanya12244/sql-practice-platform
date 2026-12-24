@@ -6,7 +6,7 @@
  */
 import type { TraceBlock } from "../types";
 import { INK } from "../ink";
-import { Ctx, CODE_BG, GRAPHITE, MUTED, baseline, lineHeight, plain } from "./core";
+import { Ctx, CODE_BG, GRAPHITE, MUTED, baseline, lineHeight, md, plain } from "./core";
 import type { Drawn } from "./grid";
 
 const CODE = 12.5, LNO = 10.5, VAR = 12, PAD = 4;
@@ -105,7 +105,7 @@ export function drawTrace(ctx: Ctx, b: TraceBlock, maxW: number): Drawn {
     }
     let rowBottom = cy + rowH;
     if (st.note) {
-      const nl = ctx.wrap(plain(st.note), panelW - 46, 13.5, "hand");
+      const nl = ctx.wrap(md(st.note), panelW - 46, 13.5, "hand");
       svg += ctx.text(panelX + 30, rowBottom + 13, "→", { font: "hand", size: 13.5, fill: MUTED, step: sv });
       svg += ctx.lines(panelX + 46, rowBottom + 2, nl, { font: "hand", size: 13.5, fill: MUTED, step: sv }).svg;
       rowBottom += nl.length * lineHeight(13.5, "hand") + 4;

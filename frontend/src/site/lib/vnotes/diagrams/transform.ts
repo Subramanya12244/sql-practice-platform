@@ -10,7 +10,7 @@ import { drawArray } from "./array";
 export function tableSpec(b: TableBlock) {
   const shown = b.rows.length;
   return {
-    columns: b.columns, rows: b.rows, hlRows: b.highlightRows, hlCols: b.highlightCols, tone: b.tone,
+    columns: b.columns, rows: b.rows, hlRows: b.highlightRows, hlCols: b.highlightCols, tone: b.tone, md: true,
     footer: b.totalRows !== undefined && b.totalRows > shown ? `showing ${shown} of ${b.totalRows} rows` : undefined,
   };
 }

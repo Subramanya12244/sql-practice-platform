@@ -9,6 +9,7 @@ import type { NoteId, Tone } from "../../../lib/vnotes/types";
 import { toneInkCss } from "../../../lib/vnotes/diagrams/palette";
 import { LANG_LABEL, OUTPUT_LABEL, codeLang } from "../../../lib/klib/toVisualNote";
 import { Md } from "../../vnotes/blocks/Md";
+import { inlinePlain } from "../../../lib/vnotes/inline";
 import { Badge, BulletMark, ToneGlyph } from "../../vnotes/blocks/marks";
 import { NoteBlockView } from "../../vnotes/blocks/NoteBlockView";
 import { tokenize } from "../../vnotes/blocks/code";
@@ -17,7 +18,7 @@ import { SpecFigure } from "./SpecFigure";
 const iv = (tone?: Tone | "tip") => ({ "--kl-i": toneInkCss(tone === "tip" ? "definition" : tone) }) as CSSProperties;
 
 function CodeLine({ text, lang }: { text: string; lang: ConceptLang }) {
-  return <code>{tokenize(text, codeLang(lang)).map((t, k) => (t.k ? <span key={k} className={`vn-t-${t.k}`}>{t.s}</span> : t.s))}{text === "" ? "​" : null}</code>;
+  return <code>{tokenize(text, codeLang(lang)).map((t, k) => (t.k ? <span key={k} className={`vn-t-${t.k}`}>{t.s}</span> : t.s))}</code>;
 }
 
 /** A read-only code box (horizontal scroll inside the box, never the page). */
@@ -145,7 +146,7 @@ function Side({ side, which }: { side: ConceptMistake["wrong"]; which: "wrong" |
 export function MistakeCard({ m }: { m: ConceptMistake }) {
   return (
     <article className="kl-mist">
-      <h3 className="kl-h3">{m.title}</h3>
+      <h3 className="kl-h3"><Md md={m.title} /></h3>
       <div className="kl-mist-grid"><Side side={m.wrong} which="wrong" /><Side side={m.right} which="right" /></div>
       <p className="kl-why"><BulletMark kind="arrow" seed={`why#${m.title}`} /><span><b>Why: </b><Md md={m.why} /></span></p>
     </article>
@@ -161,7 +162,7 @@ export function RecallCard({ q, a, level, n }: { q: string; a: string; level?: s
       <h3 style={{ margin: 0 }}>
         <button type="button" className="kl-card-q" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
           <span className="kl-q" aria-hidden="true">Q{n}</span>
-          <span>{q}</span>
+          <span><Md md={q} /></span>
           <span className="kl-act">{open ? "hide answer" : "show answer"}</span>
         </button>
       </h3>
@@ -173,18 +174,33 @@ export function RecallCard({ q, a, level, n }: { q: string; a: string; level?: s
 }
 
 const VERDICT = { good: { kind: "check", label: "Good fit" }, bad: { kind: "cross", label: "Poor fit" }, neutral: { kind: "dot", label: "Depends" } } as const;
+
+/**
+ * PARKED B2s item 5 (R1): a grid with no rowHeader whose every row has exactly one cell fewer than there are columns was
+ * written with the label column's header as the first column title (klib sql-logical-order: "Clause"). Rendered as is, each
+ * cell sits one column to the left of its header and the last column is empty. Read the first column title as the row
+ * header instead. Any other mismatch is left alone (cells stay in their columns; missing cells are empty, extra ones
+ * are dropped) and reported by comparisonProblems().
+ */
+export function normalizeComparison(block: ComparisonBlock): ComparisonBlock {
+  const n = block.columns.length;
+  if (block.rowHeader || n < 2 || !block.rows.length || !block.rows.every((r) => r.cells.length === n - 1)) return block;
+  return { ...block, rowHeader: block.columns[0].title, columns: block.columns.slice(1) };
+}
+
 /** ComparisonBlock as an accessible table (stacked cards on narrow sheets). */
-export function ComparisonGrid({ block, seed }: { block: ComparisonBlock; seed: string }) {
-  if (import.meta.env.DEV) { const p = comparisonProblems(block); if (p.length) console.warn(`[klib] comparison "${block.title ?? ""}": ${p.join("; ")}`); }
+export function ComparisonGrid({ block: raw, seed }: { block: ComparisonBlock; seed: string }) {
+  if (import.meta.env.DEV) { const p = comparisonProblems(raw); if (p.length) console.warn(`[klib] comparison "${raw.title ?? ""}": ${p.join("; ")}`); }
+  const block = normalizeComparison(raw);
   return (
     <figure className="kl-cmp">
-      {block.title && <figcaption className="kl-cmp-t">{block.title}</figcaption>}
+      {block.title && <figcaption className="kl-cmp-t"><Md md={block.title} /></figcaption>}
       <table>
         <thead>
           <tr>
             {/* The row-label column has a header too (QA H5r): the author's rowHeader, else a visually hidden one. */}
-            <th scope="col">{block.rowHeader ?? <span className="kl-sr">Compared</span>}</th>
-            {block.columns.map((c, i) => <th key={i} scope="col" style={iv(c.tone)}>{c.title}</th>)}
+            <th scope="col">{block.rowHeader ? <Md md={block.rowHeader} /> : <span className="kl-sr">Compared</span>}</th>
+            {block.columns.map((c, i) => <th key={i} scope="col" style={iv(c.tone)}><Md md={c.title} /></th>)}
           </tr>
         </thead>
         <tbody>
@@ -192,10 +208,10 @@ export function ComparisonGrid({ block, seed }: { block: ComparisonBlock; seed: 
             <tr key={ri}>
               <th scope="row">
                 {r.verdict ? (
-                  <span className="kl-verdict"><BulletMark kind={VERDICT[r.verdict].kind} seed={`${seed}v${ri}`} color={r.verdict === "good" ? toneInkCss("result") : r.verdict === "bad" ? toneInkCss("warning") : undefined} /><span className="kl-sr">{VERDICT[r.verdict].label}: </span>{r.label}</span>
-                ) : r.label}
+                  <span className="kl-verdict"><BulletMark kind={VERDICT[r.verdict].kind} seed={`${seed}v${ri}`} color={r.verdict === "good" ? toneInkCss("result") : r.verdict === "bad" ? toneInkCss("warning") : undefined} /><span className="kl-sr">{VERDICT[r.verdict].label}: </span><Md md={r.label} /></span>
+                ) : <Md md={r.label} />}
               </th>
-              {block.columns.map((c, ci) => <td key={ci} data-col={c.title} style={iv(c.tone)}><Md md={r.cells[ci] ?? ""} /></td>)}
+              {block.columns.map((c, ci) => <td key={ci} data-col={inlinePlain(c.title)} style={iv(c.tone)}><Md md={r.cells[ci] ?? ""} /></td>)}
             </tr>
           ))}
         </tbody>

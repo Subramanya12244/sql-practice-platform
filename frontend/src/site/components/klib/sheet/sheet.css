@@ -101,17 +101,21 @@ html[data-df-motion="reduce"] .kl-fig [data-kl-step] { transition: none; }
 .kl-walk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem 1.5rem; }
 @container vnpaper (min-width: 860px) { .kl-walk { grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 1fr); align-items: start; } }
 .kl-code { position: relative; margin: 0; background: var(--vn-code-bg); border: 1.5px solid var(--vn-graphite); border-radius: 12px 16px 10px 14px / 14px 10px 16px 12px; padding: 1.5rem 0 0.7rem; min-width: 0; }
-.kl-code-lang { position: absolute; top: 0.3rem; right: 0.8rem; font-family: var(--vn-hand); font-size: 0.85rem; color: var(--vn-muted); }
+.kl-code-lang { position: absolute; top: 0.3rem; right: 0.8rem; font-family: var(--vn-hand); font-size: 0.85rem; color: var(--vn-muted); user-select: none; }
 .kl-code-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 .kl-code-scroll:focus-visible { outline-offset: -2px; }
 .kl-code ol { list-style: none; margin: 0; padding: 0; min-width: max-content; font-family: var(--vn-mono); font-size: 0.86rem; line-height: 1.7; }
 .kl-ln { display: grid; grid-template-columns: 2.6rem auto; padding-right: 1rem; border-left: 3px solid transparent; }
 .kl-ln > span:first-child { text-align: right; padding-right: 0.9rem; color: var(--vn-muted); font-size: 0.75rem; line-height: 2.27; user-select: none; }
 .kl-ln code { white-space: pre; font-family: inherit; }
+/* An empty source line keeps its height without a character in the DOM (generated content is not selected or copied). */
+.kl-ln code:empty::before { content: "\200b"; }
 .kl-ln[data-in] { border-left-color: var(--vn-faint); }
 .kl-ln[data-on] { background: var(--vn-highlight, #ffe46b); border-left-color: var(--vn-ink-definition, #1d5fa6); }
 .kl-code .vn-t-kw { font-weight: 700; }
 .kl-code .vn-t-cm { color: var(--vn-muted); font-style: italic; }
+/* Code keeps its exact characters on screen: no `>=` to ≥ or `<>` to diamond ligatures (see the rule in src/index.css). */
+.kl-syn pre, .kl-code ol, .kl-table, .kl-out pre, .kl-side pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .kl-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
 .kl-notes button { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.25rem 0.6rem; align-items: start; width: 100%; min-height: 44px; padding: 0.45rem 0.6rem; text-align: left; font: inherit; color: inherit; background: none; border: 1.5px dashed transparent; border-radius: 10px; cursor: pointer; }
 .kl-notes button:hover { border-color: var(--vn-faint); }
@@ -190,7 +194,11 @@ html[data-df-motion="reduce"] .kl-fig [data-kl-step] { transition: none; }
 .kl-cmp table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.95rem; border: 1.5px solid var(--vn-graphite); border-radius: 8px 12px 9px 11px; overflow: hidden; }
 .kl-cmp th, .kl-cmp td { padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px dashed var(--vn-faint); }
 .kl-cmp thead th { font-family: var(--vn-hand); font-size: 1.1rem; color: var(--kl-i, var(--vn-graphite)); background: var(--vn-graphite-wash, #f1f1ef); border-bottom: 2px solid var(--vn-graphite); }
-.kl-cmp tbody th { font-weight: 700; white-space: nowrap; }
+/* Row labels wrap at spaces (long SQL labels, d052, overflowed the sheet under nowrap); a label that fits stays on one line,
+ * and the min-width stops a squeezed table from breaking short labels word by word. */
+.kl-cmp tbody th { font-weight: 700; white-space: normal; overflow-wrap: break-word; min-width: 6.5rem; }
+/* Code in a label breaks at its spaces; inside a token only when that token alone is wider than the column. */
+.kl-cmp tbody th .vn-ic { overflow-wrap: break-word; }
 .kl-cmp tbody tr:last-child > * { border-bottom: 0; }
 .kl-verdict { display: inline-flex; align-items: center; gap: 0.25rem; }
 .kl-cmp-note { margin-top: 0.45rem; font-family: var(--vn-hand); font-size: 1rem; color: var(--vn-muted); }

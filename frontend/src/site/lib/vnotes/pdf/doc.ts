@@ -24,6 +24,7 @@ import type { ComparisonBlock, DiagramSpec, DiagramSpecBlock } from "../../klib/
 import { INK, PAPER, TIP } from "../ink";
 import type { CalloutBlock, CodeBlock, CompareBlock, DiagramBlock, NoteBlock, NoteId, NoteSection, TableBlock, Tone, VisualNote } from "../types";
 import { HAND, MONO, TEXT, inHand } from "./fonts";
+import { inlinePlain, inlineTokens, type InlineToken } from "../inline";
 import { badgeSvg, svgBand, svgViewBox, underlineSvg } from "./sketch";
 
 // ── Geometry ─────────────────────────────────────────────────────────────
@@ -87,21 +88,32 @@ export function handRuns(s: string, extra: Record<string, unknown> = {}): Run[] 
   return out;
 }
 
-/** Inline Markdown subset (**bold**, *italic*, `code`, [link](/path)) → runs. `hand`: plain parts in the hand font. */
-export function inline(md: string, o: { hand?: boolean; siteUrl?: string; color?: string } = {}): Run[] {
+/**
+ * Inline Markdown subset (**bold**, *italic*, `code`, [link](/path)) → runs, on the shared tokenizer (../inline.ts, R1),
+ * so the PDF reads marks exactly like the site: code inside bold, one level of nesting, escapes, literal `x**2`.
+ * `hand`: plain parts in the hand font. `codeSize`: code-run size (default 8.4 pt for body text; null = inherit, for
+ * titles and headings). Links: internal paths become absolute with `siteUrl`, http(s) stays, anything else is its label.
+ */
+export function inline(md: string, o: { hand?: boolean; siteUrl?: string; color?: string; codeSize?: number | null } = {}): Run[] {
   const out: Run[] = [];
-  const plain = (s: string, extra: Record<string, unknown> = {}) => { if (o.hand) out.push(...handRuns(s, extra)); else out.push({ text: s, ...extra } as Run); };
-  for (const m of md.matchAll(/(`[^`]+`)|\[([^\]]+)\]\(([^)\s]+)\)|(\*\*[^*]+\*\*)|(\*[^*\s][^*]*\*)|([^`*[]+|[*[])/g)) {
-    if (m[1]) out.push({ text: m[1].slice(1, -1), font: MONO, fontSize: 8.4, background: "#eeeee8", color: o.color ?? C.ink } as Run);
-    else if (m[2]) {
-      const href = m[3].startsWith("/") && o.siteUrl ? o.siteUrl + m[3] : /^https?:\/\//.test(m[3]) ? m[3] : undefined;
-      plain(m[2], href ? { link: href, decoration: "underline", color: INK.definition.ink } : {});
-    } else if (m[4]) plain(m[4].slice(2, -2).replace(/`/g, ""), { bold: true });
-    else if (m[5]) plain(m[5].slice(1, -1), { italics: true });
-    else plain(m[6]);
-  }
+  const codeSize = o.codeSize === undefined ? 8.4 : o.codeSize;
+  const walk = (ts: InlineToken[], st: Record<string, unknown>) => {
+    for (const t of ts) {
+      if (t.type === "text") { if (o.hand) out.push(...handRuns(t.value, st)); else out.push({ text: t.value, ...st } as Run); }
+      else if (t.type === "code") out.push({ text: t.value, ...st, font: MONO, ...(codeSize ? { fontSize: codeSize } : {}), background: "#eeeee8", color: o.color ?? C.ink } as Run);
+      else if (t.type === "strong") walk(t.children, { ...st, bold: true });
+      else if (t.type === "em") walk(t.children, { ...st, italics: true });
+      else {
+        const href = t.kind === "internal" && o.siteUrl ? o.siteUrl + t.href : t.kind === "external" ? t.href : undefined;
+        walk(t.children, href ? { ...st, link: href, decoration: "underline", color: INK.definition.ink } : st);
+      }
+    }
+  };
+  walk(inlineTokens(md), {});
   return out;
 }
+/** Title-like strings (typed string but rendered as Md on the site): marks resolved, code at the surrounding size. */
+const mdTitle = (s: string, hand = false) => inline(s, { hand, codeSize: null });
 const toneInk = (t?: Tone) => (t && t !== "graphite" && t !== "highlight" ? INK[t].ink : C.ink);
 const truncate = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 /** Rough width of hand-font text (Kalam is wide: ~0.55 em per character). */
@@ -121,7 +133,7 @@ function dashedBox(color: string) {
 // ── Blocks ───────────────────────────────────────────────────────────────
 function callout(b: CalloutBlock, c: Ctx): Content {
   const tone = b.tone === "tip" ? TIP : INK[b.tone];
-  const label = `${tone.glyph} ${tone.label}${b.title ? ` · ${b.title}` : ""}`;
+  const label = [{ text: `${tone.glyph} ${tone.label}` }, ...(b.title ? [{ text: " · " }, ...mdTitle(b.title)] : [])];
   return {
     table: { widths: ["*"], body: [[{ stack: [
       { text: label, bold: true, fontSize: 7.5, color: tone.ink, characterSpacing: 0.4, margin: [0, 0, 0, 2] },
@@ -323,19 +335,31 @@ function specFigure(b: DiagramSpecBlock, c: Ctx, width: number, seed: string, ne
   return placeFigure(c, width, seed, nested, (w) => c.renderSpec(spec, { width: w, seed, target: "pdf", roughness: c.rough }), cap, head || undefined, legendH);
 }
 
+/**
+ * Same rule as normalizeComparison in components/klib/sheet/parts.tsx (R1, PARKED B2s item 5), copied because the
+ * worker must not import a React component module: no rowHeader and every row exactly one cell short means the first
+ * column title is the row-label header. Any other mismatch is left alone. Keep the two in step.
+ */
+export function normalizeComparison(b: ComparisonBlock): ComparisonBlock {
+  const n = b.columns.length;
+  if (b.rowHeader || n < 2 || !b.rows.length || !b.rows.every((r) => r.cells.length === n - 1)) return b;
+  return { ...b, rowHeader: b.columns[0].title, columns: b.columns.slice(1) };
+}
+
 /** ComparisonBlock as a native table: one column per approach, verdict glyph per row (✓ good, ✗ bad, ○ neutral). */
-function comparison(b: ComparisonBlock, c: Ctx): Content[] {
+function comparison(raw: ComparisonBlock, c: Ctx): Content[] {
+  const b = normalizeComparison(raw);
   const site = c.o.siteUrl;
   const V = { good: { g: "✓ ", color: INK.result.ink }, bad: { g: "✗ ", color: INK.warning.ink }, neutral: { g: "○ ", color: C.muted } } as const;
   return [
-    ...(b.title ? [{ text: handRuns(b.title), font: HAND, bold: true, fontSize: 12, margin: [0, 2, 0, 3] } as Content] : []),
+    ...(b.title ? [{ text: mdTitle(b.title, true), font: HAND, bold: true, fontSize: 12, margin: [0, 2, 0, 3] } as Content] : []),
     {
       table: {
         headerRows: 1, dontBreakRows: true, widths: [Math.round(CONTENT_W * 0.22), ...b.columns.map(() => "*")],
         body: [
-          [{ text: b.rowHeader ?? "", bold: true, fillColor: INK.graphite.wash }, ...b.columns.map((col) => ({ text: col.title, bold: true, color: toneInk(col.tone), fillColor: INK.graphite.wash }))],
+          [{ text: mdTitle(b.rowHeader ?? ""), bold: true, fillColor: INK.graphite.wash }, ...b.columns.map((col) => ({ text: mdTitle(col.title), bold: true, color: toneInk(col.tone), fillColor: INK.graphite.wash }))],
           ...b.rows.map((r) => [
-            { text: [...(r.verdict ? [{ text: V[r.verdict].g, color: V[r.verdict].color, bold: true }] : []), { text: r.label, bold: true }] },
+            { text: [...(r.verdict ? [{ text: V[r.verdict].g, color: V[r.verdict].color, bold: true }] : []), ...mdTitle(r.label)], bold: true },
             ...b.columns.map((_, i) => ({ text: inline(r.cells[i] ?? "", { siteUrl: site }) })),
           ]),
         ],
@@ -354,7 +378,7 @@ function compare(b: CompareBlock, c: Ctx, width: number, seed: string): Content[
     const tone = s.tone ?? "graphite";
     const glyph = INK[tone].glyph;
     return [
-      { text: [...(glyph ? [{ text: `${glyph} `, font: TEXT, fontSize: 10 }] : []), ...handRuns(s.title)], font: HAND, bold: true, fontSize: 12.5, color: toneInk(tone), margin: [0, 0, 0, 3] } as Content,
+      { text: [...(glyph ? [{ text: `${glyph} `, font: TEXT, fontSize: 10 }] : []), ...mdTitle(s.title, true)], font: HAND, bold: true, fontSize: 12.5, color: toneInk(tone), margin: [0, 0, 0, 3] } as Content,
       ...s.blocks.flatMap((x, i) => block(x, c, w, `${seed}-${key}${i}`, true)),
     ];
   };
@@ -396,7 +420,7 @@ export function block(b: NoteBlock, c: Ctx, width: number, seed: string, nested 
     case "steps": return [{
       table: { widths: [20, "*"], dontBreakRows: true, body: b.items.map((s, i) => [
         { svg: badgeSvg(String(i + 1), toneInk(s.tone), `${seed}-s${i}`, 17, c.rough), width: 17, height: 17 },
-        { stack: [{ text: s.title, bold: true, color: toneInk(s.tone) }, ...(s.md ? [{ text: inline(s.md, { siteUrl: site }), color: C.muted }] : [])] },
+        { stack: [{ text: mdTitle(s.title), bold: true, color: toneInk(s.tone) }, ...(s.md ? [{ text: inline(s.md, { siteUrl: site }), color: C.muted }] : [])] },
       ]) },
       layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingLeft: () => 0, paddingRight: () => 4, paddingTop: () => 2, paddingBottom: () => 3 },
       margin: [0, 0, 0, 7],
@@ -423,10 +447,11 @@ function heading(sec: NoteSection, i: number, c: Ctx): { node: Content; height: 
   const color = toneInk(sec.tone);
   const textW = CONTENT_W - 30;
   // An id makes pdfmake fix the node's page number when it sits in an unbreakable block (running header).
-  const textNode = { text: handRuns(sec.heading), font: HAND, bold: true, fontSize: 16, lineHeight: 1.1, color, width: "*", id: `vns-${++c.uid.n}` };
-  c.marks.push({ node: textNode, note: c.noteTitle, section: `${sec.kicker ?? i + 1}. ${sec.heading}` });
-  const lines = Math.max(1, Math.ceil(handWidth(sec.heading, 16) / textW));
-  const w = Math.min(textW, Math.max(60, handWidth(sec.heading, 16) / lines));
+  const plainHeading = inlinePlain(sec.heading);
+  const textNode = { text: mdTitle(sec.heading, true), font: HAND, bold: true, fontSize: 16, lineHeight: 1.1, color, width: "*", id: `vns-${++c.uid.n}` };
+  c.marks.push({ node: textNode, note: c.noteTitle, section: `${sec.kicker ?? i + 1}. ${plainHeading}` });
+  const lines = Math.max(1, Math.ceil(handWidth(plainHeading, 16) / textW));
+  const w = Math.min(textW, Math.max(60, handWidth(plainHeading, 16) / lines));
   return {
     node: { stack: [
       { columns: [{ svg: badgeSvg(sec.kicker ?? String(i + 1), color, `${c.noteId}#${sec.id}#k`, 22, c.rough), width: 22, height: 22 }, textNode], columnGap: 8 },

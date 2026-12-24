@@ -8,7 +8,7 @@
 import type { ErBlock, ErColumn, ErRelation, ErTable } from "../types";
 import { INK } from "../ink";
 import { f1, type Pt } from "../sketch";
-import { Ctx, FAINT, GRAPHITE, MUTED, SHEET, lineHeight, baseline } from "./core";
+import { Ctx, FAINT, GRAPHITE, MUTED, SHEET, lineHeight, baseline, md } from "./core";
 import type { Drawn } from "./grid";
 
 const NAME = 16, COL = 12, TYPE = 10.5, HEAD = 30, ROW = 19, PADX = 8, MARK = 22, GAPX = 64, GAPY = 40, PAD = 8;
@@ -106,7 +106,7 @@ export function drawEr(ctx: Ctx, b: ErBlock, maxW: number): Drawn {
   // Grid placement.
   const cardW = Math.max(...cards.map((c) => c.w), 0);
   // The gap between card columns fits the widest relationship label, so a label between two cards never covers either.
-  const labelW = (r: ErRelation) => (r.label ? ctx.measure(r.label, 12, "hand") + 8 : 0);
+  const labelW = (r: ErRelation) => (r.label ? ctx.measure(md(r.label), 12, "hand") + 8 : 0);
   const gapX = Math.max(GAPX, ...b.relations.map((r) => labelW(r) + 16));
   const perRow = Math.max(1, Math.min(cards.length, Math.floor((maxW - 2 * PAD + gapX) / (cardW + gapX))));
   const nRows = Math.ceil(cards.length / perRow);
@@ -201,7 +201,7 @@ export function drawEr(ctx: Ctx, b: ErBlock, maxW: number): Drawn {
     for (let k = 0; k <= 32; k++) pts.push(cubic(q0, c1, c2, q1, k / 32));
     for (const [q, u] of [[p0, u0], [p1, u1]] as [Pt, Pt][]) for (const k of [0, 4, 8, 12]) for (const side of [-6, 0, 6]) pts.push([q[0] + u[0] * k - u[1] * side, q[1] + u[1] * k + u[0] * side]);
     traces.push({ ri, pts });
-    if (rel.label) pending.push({ ri, text: rel.label, curve: [q0, c1, c2, q1], s });
+    if (rel.label) pending.push({ ri, text: md(rel.label), curve: [q0, c1, c2, q1], s });
   };
 
   for (const c of cards) {

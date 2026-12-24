@@ -16,7 +16,7 @@
  */
 import type { DiagramSpec } from "../../klib/types";
 import type { FlowBlock } from "../types";
-import { Ctx, esc, plain } from "./core";
+import { Ctx, esc, joinStyled, md, plain } from "./core";
 import { drawFlow } from "./flow";
 import type { Drawn } from "./grid";
 import type { DiagramResult } from "./index";
@@ -110,11 +110,11 @@ const KIND_NAME: Record<DiagramSpec["kind"], string> = {
 };
 export function specDescription(spec: DiagramSpec): string {
   if (spec.desc?.trim()) return spec.desc.trim();
-  const name = new Map<string, string>([...spec.nodes.map((n) => [n.id, n.label] as const), ...(spec.lanes ?? []).map((l) => [l.id, l.label] as const)]);
+  const name = new Map<string, string>([...spec.nodes.map((n) => [n.id, plain(n.label)] as const), ...(spec.lanes ?? []).map((l) => [l.id, plain(l.label)] as const)]);
   const parts = spec.kind === "timeline"
-    ? [`Events in order: ${spec.nodes.map((n) => n.label).join(", ")}.`]
+    ? [`Events in order: ${spec.nodes.map((n) => plain(n.label)).join(", ")}.`]
     : [
-      `${KIND_NAME[spec.kind]} with ${spec.nodes.map((n) => n.label).join(", ")}.`,
+      `${KIND_NAME[spec.kind]} with ${spec.nodes.map((n) => plain(n.label)).join(", ")}.`,
       ...(spec.edges.length ? [`${spec.kind === "sequence" ? "Messages in order" : "Connections"}: ${spec.edges.map((e) => `${name.get(e.from) ?? e.from} to ${name.get(e.to) ?? e.to}${e.label ? ` (${plain(e.label)})` : ""}${e.kind === "return" ? ", reply" : e.kind === "async" ? ", asynchronous" : ""}`).join("; ")}.`] : []),
     ];
   return parts.join(" ");
@@ -154,7 +154,7 @@ function notesStrip(ctx: Ctx, spec: DiagramSpec, maxW: number, top: number, tag:
   let y = top, svg = "";
   const label = new Map(spec.nodes.map((n) => [n.id, n.label]));
   for (const no of spec.notes ?? []) {
-    const text = `${label.get(no.target) ?? no.target}: ${plain(no.md)}`;
+    const text = joinStyled(label.get(no.target) ?? no.target, ": ", md(no.md));
     const ls = ctx.wrap(text, maxW - 30, 12.5, "hand");
     const w = Math.min(maxW - 4, Math.max(...ls.map((l) => ctx.measure(l, 12.5, "hand"))) + 20), h = ls.length * 16.5 + 10;
     const s = ctx.step();
@@ -166,7 +166,23 @@ function notesStrip(ctx: Ctx, spec: DiagramSpec, maxW: number, top: number, tag:
   return { svg, w: maxW, h: y - top };
 }
 
-export function renderDiagramSpec(spec: DiagramSpec, opts: SpecOptions): SpecResult {
+/**
+ * The spec with every drawn label as a drawable string (core.ts md(): Md marks become styled runs). Ids, order and array
+ * indexes are unchanged, so edge keys and steps still match. Title, desc and steps are not drawn in the SVG.
+ */
+export function drawableSpec(spec: DiagramSpec): DiagramSpec {
+  const opt = (s: string | undefined) => (s === undefined ? undefined : md(s));
+  return {
+    ...spec,
+    lanes: spec.lanes?.map((l) => ({ ...l, label: md(l.label) })),
+    groups: spec.groups?.map((g) => ({ ...g, label: md(g.label) })),
+    nodes: spec.nodes.map((n) => ({ ...n, label: md(n.label), sub: opt(n.sub) })),
+    edges: spec.edges.map((e) => ({ ...e, label: opt(e.label) })),
+  };
+}
+
+export function renderDiagramSpec(source: DiagramSpec, opts: SpecOptions): SpecResult {
+  const spec = drawableSpec(source);
   const width = Math.max(280, Math.floor(opts.width || 0));
   const ctx = new Ctx(`${opts.seed}|spec-${spec.kind}`, opts.target, opts.roughness ?? (spec.nodes.length > 12 ? 0.6 : 1), opts.palette);
   const steps = stepMap(spec);
@@ -197,11 +213,11 @@ export function renderDiagramSpec(spec: DiagramSpec, opts: SpecOptions): SpecRes
     d = { svg: d.svg + nd.svg, w: Math.max(d.w, nd.w), h: d.h + 8 + nd.h };
   }
   const W = Math.ceil(d.w + 2 * M), H = Math.ceil(d.h + 2 * M);
-  const title = spec.title, desc = specDescription(spec);
+  const title = source.title, desc = specDescription(source);
   const bg = opts.background ? `<rect x="0" y="0" width="${W}" height="${H}" fill="${opts.background}"/>` : "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}" data-kl-kind="${spec.kind}"${hasSteps ? ` data-kl-steps="${spec.steps!.length}"` : ""}><title>${esc(title)}</title><desc>${esc(desc)}</desc>${bg}${ctx.group(M, M, d.svg)}</svg>`;
   return {
     svg, width: W, height: H, steps: hasSteps ? spec.steps!.length + 1 : ctx.steps, title, desc,
-    stepList: (spec.steps ?? []).map((s, i) => ({ n: i + 1, label: s.label, md: s.md })),
+    stepList: (source.steps ?? []).map((s, i) => ({ n: i + 1, label: s.label, md: s.md })),
   };
 }

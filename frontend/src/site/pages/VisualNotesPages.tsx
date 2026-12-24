@@ -13,6 +13,7 @@ import { Seo, breadcrumbs, clip } from "../lib/seo";
 import { Badge, Breadcrumbs, Button, Chip, Container, Difficulty, EmptyState, PageHeader } from "../components/ui";
 import { NoteSectionView, Paper } from "../components/vnotes/blocks";
 import { Player } from "../components/vnotes/Player";
+import { inlinePlain } from "../lib/vnotes/inline";
 import { markRevealed, toggleBookmark, useProgress, type Progress } from "../lib/progress";
 import { PAPER_STYLES, useVnPrefs, writePrefs } from "../lib/vnotes/prefs";
 import { recordRecent, useDownloads, useRecent, type DownloadMap, type RecentNote } from "../lib/vnotes/recent";
@@ -510,7 +511,7 @@ function Toc({ sections, active }: { sections: { id: string; heading: string }[]
         <li key={s.id}>
           <a href={`#vn-${s.id}`} aria-current={i === active ? "location" : undefined}
             className={`flex gap-2 rounded px-2 py-1.5 hover:bg-hover/5 ${i === active ? "bg-surface-soft font-medium text-ink" : "text-ink-muted"}`}>
-            <span className="w-5 shrink-0 font-mono text-xs tabular-nums text-ink-faint">{i + 1}</span><span className="min-w-0">{s.heading}</span>
+            <span className="w-5 shrink-0 font-mono text-xs tabular-nums text-ink-faint">{i + 1}</span><span className="min-w-0">{inlinePlain(s.heading)}</span>
           </a>
         </li>
       ))}

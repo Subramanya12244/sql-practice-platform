@@ -11,7 +11,7 @@
  */
 import type { DiagramBlock, NoteBlock } from "../types";
 import { DIAGRAM_TYPES } from "../types";
-import { Ctx, svgRoot } from "./core";
+import { Ctx, plain, svgRoot } from "./core";
 import type { PaletteMode } from "./palette";
 import { drawFlow, flowTitle } from "./flow";
 import { drawMindmap, mindmapTitle } from "./mindmap";
@@ -54,7 +54,7 @@ export function diagramTitle(block: DiagramBlock): string {
     case "flow": return flowTitle(block);
     case "mindmap": return mindmapTitle(block);
     case "er": return erTitle(block);
-    case "table": return `Table with columns ${block.columns.join(", ")}; ${block.rows.length} row${block.rows.length === 1 ? "" : "s"} shown${block.totalRows !== undefined ? ` of ${block.totalRows}` : ""}.`;
+    case "table": return `Table with columns ${block.columns.map(plain).join(", ")}; ${block.rows.length} row${block.rows.length === 1 ? "" : "s"} shown${block.totalRows !== undefined ? ` of ${block.totalRows}` : ""}.`;
     case "dataframe": return `DataFrame ${block.name ?? ""} with columns ${block.columns.join(", ")} and ${block.rows.length} rows.`.replace("  ", " ");
     case "array": return `Array ${block.name ?? ""} ${shapeLabel(arrayShape(block.values))}${block.dtype ? `, dtype ${block.dtype}` : ""}${block.highlight?.axis !== undefined ? `, axis ${block.highlight.axis} marked` : ""}.`.replace("  ", " ");
     case "transform": return transformTitle(block);

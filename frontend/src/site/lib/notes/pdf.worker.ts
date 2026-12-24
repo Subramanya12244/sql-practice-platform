@@ -103,7 +103,8 @@ self.onmessage = async (e: MessageEvent<PdfRequest>) => {
     const header = def.header as DynamicContent;
     const size = { width: 595.28, height: 841.89, orientation: "portrait" as const };
     const { fonts, vfs, report } = await fontsFor(def, [header(2, 2, size), footer(2, 2, size)]);
-    def.footer = (p, n, s) => { pages = n; return footer(p, n, s); };
+    const planned = def.footer as DynamicContent; // wrapped by analyse's per-glyph fallback
+    def.footer = (p, n, s) => { pages = n; return planned(p, n, s); };
     const doc = pdfMake.createPdf(def, undefined, fonts, vfs);
     const buf: ArrayBuffer = await new Promise((resolve) => doc.getBuffer((b: Uint8Array) => resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer)));
     (self as unknown as Worker).postMessage({ id, ok: true, pdf: buf, pages, fonts: report } satisfies PdfResponse, [buf]);

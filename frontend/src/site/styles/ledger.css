@@ -92,7 +92,9 @@
 .ledger-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "zero" 1;
+  /* Data stays exactly as stored: no `>=` to ≥ or `<>` to diamond ligatures (see the code rule in src/index.css). */
+  font-variant-ligatures: none;
+  font-feature-settings: "zero" 1, "liga" 0, "calt" 0;
 }
 
 /* The psql footer: (23 rows). */

@@ -13,6 +13,7 @@ import { useMotionConfig } from "../../lib/motion-studio";
 import { buildTimeline, collectSections, PlaybackController, type CollectedSection, type PlayState, type SectionTimeline } from "../../lib/vnotes/playback";
 import { useVnPrefs, VN_SPEEDS, writePrefs } from "../../lib/vnotes/prefs";
 import type { VnPrefs } from "../../lib/vnotes/types";
+import { inlinePlain } from "../../lib/vnotes/inline";
 import "../../styles/vnotes-motion.css";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -63,7 +64,7 @@ function stuckOffset(player: HTMLElement | null): number {
 
 export function statusText(state: PlayState | "reduced", section: number, count: number, heading?: string): string {
   if (!count) return "This note has no sections.";
-  const where = `Section ${section + 1} of ${count}${heading ? `: ${heading}` : ""}`;
+  const where = `Section ${section + 1} of ${count}${heading ? `: ${inlinePlain(heading)}` : ""}`;
   switch (state) {
     case "reduced": return `${where}. Animation is off (reduced motion).`;
     case "playing": return `Playing. ${where}`;

@@ -5,7 +5,7 @@
  */
 import type { Cell, Tone } from "../types";
 import { INK } from "../ink";
-import { Ctx, FAINT, GRAPHITE, MUTED, cellText, isNumeric, lineHeight, baseline } from "./core";
+import { Ctx, FAINT, GRAPHITE, MUTED, cellText, isNumeric, lineHeight, baseline, md, visibleText } from "./core";
 
 export interface GridSpec {
   columns: string[];
@@ -18,6 +18,8 @@ export interface GridSpec {
   tone?: Tone;
   title?: { name: string; note?: string };
   footer?: string;
+  /** Header and string cells are Md (authored tables): marks draw as styled runs. DataFrames (data) stay literal. */
+  md?: boolean;
 }
 export interface Drawn { svg: string; w: number; h: number }
 
@@ -32,12 +34,14 @@ export function drawGrid(ctx: Ctx, spec: GridSpec, maxW: number): Drawn {
   const hlRows = new Set(spec.hlRows ?? []), hlCols = new Set(spec.hlCols ?? []);
   const leftM = hlRows.size ? 22 : 0;
   const nCols = Math.max(spec.columns.length, ...spec.rows.map((r) => r.length), 0);
-  const cols = Array.from({ length: nCols }, (_, i) => spec.columns[i] ?? "");
-  const cell = (r: number, c: number) => cellText(spec.rows[r]?.[c] ?? null);
+  const M = spec.md ? md : (s: string) => s;
+  const cols = Array.from({ length: nCols }, (_, i) => M(spec.columns[i] ?? ""));
+  const cell = (r: number, c: number) => { const v = spec.rows[r]?.[c] ?? null; return typeof v === "string" ? M(v) : cellText(v); };
+  const chars0 = (s: string) => [...visibleText(s)].length;
   const idx = (r: number) => (hasIndex ? cellText(spec.index![r] ?? "") : "");
 
   // Natural widths in characters, then shrink the widest until the table fits (font down to 10 px as a last resort).
-  const natural = (c: number) => Math.min(32, Math.max(3, [...cols[c]].length, ...spec.rows.map((_, r) => [...cell(r, c)].length), [...(spec.dtypes?.[c] ?? "")].length * 0.85));
+  const natural = (c: number) => Math.min(32, Math.max(3, chars0(cols[c]), ...spec.rows.map((_, r) => chars0(cell(r, c))), [...(spec.dtypes?.[c] ?? "")].length * 0.85));
   const idxNat = hasIndex ? Math.min(16, Math.max(2, ...spec.rows.map((_, r) => [...idx(r)].length))) : 0;
   let size = 12;
   let chars: number[] = cols.map((_, c) => natural(c));

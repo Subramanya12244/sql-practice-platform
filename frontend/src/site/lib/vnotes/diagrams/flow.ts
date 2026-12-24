@@ -9,7 +9,7 @@
 import type { FlowBlock, FlowNode } from "../types";
 import { INK } from "../ink";
 import { f1, type Pt } from "../sketch";
-import { Ctx, GRAPHITE, MUTED, SHEET, inkOf, lineHeight } from "./core";
+import { Ctx, GRAPHITE, MUTED, SHEET, inkOf, lineHeight, md, plain } from "./core";
 import type { Drawn } from "./grid";
 
 const LABEL = 16, SUB = 12, PADX = 14, PADY = 10, GAPX = 50, GAPY = 20, BAND_GAP = 50, PAD = 8, ROW_GAP = 44;
@@ -29,9 +29,9 @@ const bez = (p0: Pt, c1: Pt, c2: Pt, p1: Pt, t: number): Pt => {
 };
 
 export function flowTitle(b: FlowBlock): string {
-  const label = new Map(b.nodes.map((n) => [n.id, n.label]));
-  const links = b.edges.filter((e) => label.has(e.from) && label.has(e.to)).map((e) => `${label.get(e.from)} to ${label.get(e.to)}${e.label ? ` (${e.label})` : ""}`);
-  return `Flowchart: ${b.nodes.map((n) => n.label).join(", ")}.${links.length ? ` Connections: ${links.join("; ")}.` : ""}`;
+  const label = new Map(b.nodes.map((n) => [n.id, plain(n.label)]));
+  const links = b.edges.filter((e) => label.has(e.from) && label.has(e.to)).map((e) => `${label.get(e.from)} to ${label.get(e.to)}${e.label ? ` (${plain(e.label)})` : ""}`);
+  return `Flowchart: ${b.nodes.map((n) => plain(n.label)).join(", ")}.${links.length ? ` Connections: ${links.join("; ")}.` : ""}`;
 }
 
 /**
@@ -42,7 +42,8 @@ export type FlowWrap = (kind: "node" | "edge", key: string, svg: string) => stri
 
 export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap): Drawn {
   let dir = b.direction ?? "right";
-  const nodes = b.nodes;
+  // Md labels → styled runs (core.ts md()); edges keep their identity (the wrap hook looks them up in b.edges).
+  const nodes = b.nodes.map((n) => ({ ...n, label: md(n.label), sub: n.sub === undefined ? undefined : md(n.sub) }));
   const byId = new Map(nodes.map((n, i) => [n.id, i]));
   const edges = b.edges.filter((e) => byId.has(e.from) && byId.has(e.to) && e.from !== e.to);
 
@@ -63,7 +64,7 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
     const shape = n.shape ?? "box";
     const k = dir === "down" ? layerSize(rank[idx]) : 1;
     const share = k > 1 ? Math.max(74, (maxW - 2 * PAD - skipRoom - (k - 1) * GAPX * 0.6) / k - 2 * PADX - 14) : Infinity;
-    const longest = Math.max(...n.label.split(/\s+/).map((w) => ctx.measure(w, LABEL, "hand")));
+    const longest = ctx.longestWord(n.label, LABEL, "hand");
     const cap = Math.min(Math.max(share, Math.min(longest, 190)), shape === "diamond" ? Math.min(110, maxW / 2 - 40) : Math.min(190, maxW - 2 * PAD - 2 * PADX - 16 - skipRoom));
     const lines = ctx.wrap(n.label, Math.max(60, cap), LABEL, "hand");
     const sub = n.sub ? ctx.wrap(n.sub, Math.max(60, cap), SUB, "text") : [];
@@ -87,7 +88,7 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
   const maxRank = Math.max(0, ...rank);
   const layers: NodeBox[][] = Array.from({ length: maxRank + 1 }, () => []);
   boxes.forEach((bx) => layers[bx.rank].push(bx));
-  const labelW = (e: FlowBlock["edges"][number], cap: number) => (e.label ? Math.min(cap, Math.max(...ctx.wrap(e.label, cap, 12.5, "hand").map((l) => ctx.measure(l, 12.5, "hand")))) : 0);
+  const labelW = (e: FlowBlock["edges"][number], cap: number) => (e.label ? Math.min(cap, Math.max(...ctx.wrap(md(e.label), cap, 12.5, "hand").map((l) => ctx.measure(l, 12.5, "hand")))) : 0);
 
   let W = 0, H = 0;
   const bandTops: number[] = [], bandH: number[] = [];
@@ -164,7 +165,7 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
       const h = Math.max(...r.map((n) => n.h));
       let x = (W - rowW[ri]) / 2;
       r.forEach((n, ci) => { n.x = x; n.y = y + (h - n.h) / 2; n.band = ri; n.col = ci; x += n.w + rowGap(n, r[ci + 1]); });
-      const gap = Math.max(ROW_GAP, ...edges.filter((e) => r.some((n) => n.n.id === e.from)).map((e) => (e.label ? Math.min(40, ctx.wrap(e.label, 150, 12.5, "hand").length * 16 + 12) : 0)));
+      const gap = Math.max(ROW_GAP, ...edges.filter((e) => r.some((n) => n.n.id === e.from)).map((e) => (e.label ? Math.min(40, ctx.wrap(md(e.label), 150, 12.5, "hand").length * 16 + 12) : 0)));
       y += h + gap;
     });
     H = y - ROW_GAP + PAD;
@@ -320,7 +321,7 @@ export function drawFlow(ctx: Ctx, b: FlowBlock, maxW: number, wrap?: FlowWrap):
       let ls: string[] = [], lx = 0, ly = 0;
       const widths = [134, 96, 64];
       for (const [k, cap] of widths.entries()) {
-        ls = ctx.wrap(e.label, cap, 12.5, "hand");
+        ls = ctx.wrap(md(e.label), cap, 12.5, "hand");
         const lw = Math.max(...ls.map((l) => ctx.measure(l, 12.5, "hand")));
         const spot = placeLabel(lw, ls.length * lh + 2, labelSide, at, k === widths.length - 1);
         if (spot) { lx = spot.lx; ly = spot.ly; break; }

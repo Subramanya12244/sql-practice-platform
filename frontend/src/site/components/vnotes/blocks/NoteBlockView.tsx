@@ -9,6 +9,7 @@ import { toneInkCss, toneWashCss } from "../../../lib/vnotes/diagrams/palette";
 import { isDiagram, renderDiagram, MIN_DIAGRAM_WIDTH } from "../../../lib/vnotes/diagrams";
 import type { DiagramBlock } from "../../../lib/vnotes/types";
 import { Md } from "./Md";
+import { inlinePlain } from "../../../lib/vnotes/inline";
 import { Badge, BulletMark, MarginArrow, ToneGlyph } from "./marks";
 import { tokenize } from "./code";
 
@@ -66,9 +67,9 @@ export function NoteBlockView(props: NoteBlockViewProps) {
       const dash = t.dash === "6 4" ? "dash" : t.dash ? "dot" : undefined;
       const shape = (index % 4) as 0 | 1 | 2 | 3;
       return (
-        <aside className="vn-callout" data-vn-block="callout" data-tone={block.tone} data-dash={dash} data-shape={shape} data-vn-anim="pop" style={toneVars(block.tone)} aria-label={block.title ? `${t.label.toLowerCase()}: ${block.title}` : t.label.toLowerCase()}>
+        <aside className="vn-callout" data-vn-block="callout" data-tone={block.tone} data-dash={dash} data-shape={shape} data-vn-anim="pop" style={toneVars(block.tone)} aria-label={block.title ? `${t.label.toLowerCase()}: ${inlinePlain(block.title)}` : t.label.toLowerCase()}>
           <span className="vn-callout-tag"><ToneGlyph tone={block.tone} seed={`${seed}g`} />{t.label}</span>
-          {block.title && <p className="vn-callout-title" data-vn-anim="text">{block.title}</p>}
+          {block.title && <p className="vn-callout-title" data-vn-anim="text"><Md md={block.title} /></p>}
           <p className="vn-callout-body"><Md md={block.md} /></p>
         </aside>
       );
@@ -93,7 +94,7 @@ export function NoteBlockView(props: NoteBlockViewProps) {
               <li key={i} data-vn-anim="pop" style={toneVars(s.tone)}>
                 <Badge n={i + 1} seed={`${seed}s${i}`} color={color} />
                 <div className="vn-step-body">
-                  <p className="vn-step-title" data-vn-anim="text">{s.title}{isTone(s.tone) && <ToneGlyph tone={s.tone!} seed={`${seed}sg${i}`} />}</p>
+                  <p className="vn-step-title" data-vn-anim="text"><Md md={s.title} />{isTone(s.tone) && <ToneGlyph tone={s.tone!} seed={`${seed}sg${i}`} />}</p>
                   {s.md && <p className="vn-step-md"><Md md={s.md} /></p>}
                 </div>
               </li>
@@ -106,7 +107,7 @@ export function NoteBlockView(props: NoteBlockViewProps) {
         <dl className="vn-gloss" data-vn-block="glossary">
           {block.items.map((g, i) => (
             <div key={i} className="vn-gloss-row" data-vn-anim="fade" style={toneVars(g.tone)}>
-              <dt><span className="vn-term">{g.term}</span>{g.tag && <span className="vn-tag">{g.tag}</span>}</dt>
+              <dt><span className="vn-term"><Md md={g.term} /></span>{g.tag && <span className="vn-tag"><Md md={g.tag} /></span>}</dt>
               <dd><Md md={g.md} /></dd>
             </div>
           ))}
@@ -119,8 +120,8 @@ export function NoteBlockView(props: NoteBlockViewProps) {
             {(["left", "right"] as const).map((side) => {
               const c = block[side];
               return (
-                <section key={side} className="vn-side" data-vn-anim="pop" style={toneVars(c.tone)} aria-label={c.title}>
-                  <h3 className="vn-side-title">{isTone(c.tone) && <ToneGlyph tone={c.tone!} seed={`${seed}${side}`} />}<span data-vn-anim="text">{c.title}</span></h3>
+                <section key={side} className="vn-side" data-vn-anim="pop" style={toneVars(c.tone)} aria-label={inlinePlain(c.title)}>
+                  <h3 className="vn-side-title">{isTone(c.tone) && <ToneGlyph tone={c.tone!} seed={`${seed}${side}`} />}<span data-vn-anim="text"><Md md={c.title} /></span></h3>
                   <div className="vn-side-body">
                     {c.blocks.map((b, i) => (
                       <NoteBlockView key={i} {...props} block={b} index={index * 100 + (side === "left" ? 0 : 50) + i} width={Math.min(props.width ?? 640, 440)} />
@@ -170,7 +171,7 @@ function CodeView({ block, seed }: { block: CodeBlock; seed: string }) {
           return (
             <div key={i} className="vn-line" data-annotated={an ? "" : undefined}>
               <span className="vn-ln" aria-hidden="true">{i + 1}</span>
-              <code className="vn-lc">{tokenize(l, block.lang).map((t, k) => (t.k ? <span key={k} className={`vn-t-${t.k}`}>{t.s}</span> : t.s))}{l === "" ? "​" : null}</code>
+              <code className="vn-lc">{tokenize(l, block.lang).map((t, k) => (t.k ? <span key={k} className={`vn-t-${t.k}`}>{t.s}</span> : t.s))}</code>
               {an && (
                 <span className="vn-annos">
                   {an.map((a) => (

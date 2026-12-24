@@ -9,7 +9,7 @@
  * Unused variants point at the family's normal face, so they are never loaded.
  * Adapted from lib/notes/fonts.ts `analyse` (same walk), extended to the VN families and SVG text.
  */
-import { inCore, inFull, sanitize } from "../../notes/fonts";
+import { applyFallback, fallbackWalker, monoDraws, sanitize, sansDraws, svgFallback, tierFor } from "../../notes/fonts";
 import { VN_FONTS } from "../ink";
 
 export type VnFamily = (typeof VN_FONTS)[keyof typeof VN_FONTS];
@@ -52,7 +52,7 @@ export interface FontNeeds {
   variants: Set<`${VnFamily}:${Variant}`>;
   tier: "core" | "full";
   /** Characters no embedded font can draw. */ outside: string[];
-  /** Characters in hand-font SVG text (diagrams) the handwriting font may not have. */ handOutside: string[];
+  /** Characters in hand-font SVG text (diagrams) the handwriting font may not have; drawn with VN Text since R4. */ handOutside: string[];
 }
 
 type Style = { font: VnFamily; bold: boolean; italics: boolean };
@@ -66,7 +66,6 @@ const familyOf = (name: string): VnFamily | null => {
   }
   return null;
 };
-const decode = (s: string) => s.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);/gi, "x");
 
 /** Walk a pdfmake definition: sanitise every string (and SVG) in place, record faces and characters used. */
 export function analyse(def: Record<string, unknown>, extra: unknown[] = []): FontNeeds {
@@ -78,20 +77,18 @@ export function analyse(def: Record<string, unknown>, extra: unknown[] = []): Fo
     for (const ch of s) {
       const cp = ch.codePointAt(0)!;
       if (cp < 0x20) continue;
-      if (svg && st.font === HAND && !inHand(cp)) handOutside.add(ch);
-      if (inCore(cp)) continue;
-      if (inFull(cp)) needFull = true;
-      else outside.add(ch);
+      if (st.font === HAND && inHand(cp)) continue;
+      if (svg && st.font === HAND) handOutside.add(ch);
+      // Hand and Mono text fall back to VN Text per glyph (below), so a Sans-only glyph such as ≪ selects the full tier.
+      const t = tierFor(cp, st.font === MONO);
+      if (t === "full") needFull = true;
+      else if (!t) outside.add(ch);
     }
   };
   const svgText = (svg: string, base: Style) => {
     const rootFamily = familyOf(/<svg[^>]*font-family="([^"]*)"/.exec(svg)?.[1] ?? "") ?? base.font;
-    for (const m of svg.matchAll(/<(text|tspan)\b([^>]*)>([^<]*)/g)) {
-      const attrs = m[2];
-      const fam = familyOf(/font-family(?:="([^"]*)"|='([^']*)'|:\s*([^;"]+))/.exec(attrs)?.slice(1).find(Boolean) ?? "") ?? rootFamily;
-      const bold = /font-weight(?:=["']|:\s*)(bold|[6-9]00)/.test(attrs);
-      chars(decode(m[3]), { font: fam, bold, italics: false }, true);
-    }
+    // Same scanner as the fallback rewrite, so text after a nested </tspan> counts too (entities count as ASCII).
+    svgFallback(svg, { root: rootFamily, familyOf, to: TEXT, falls: (f, cp) => { chars(String.fromCodePoint(cp), { font: f, bold: false, italics: false }, true); return false; } });
     // Faces named anywhere (e.g. on a <g> or in a <style>) are made available too.
     for (const fam of FAMILIES) if (svg.includes(fam)) variants.add(`${fam}:normal`);
     if (/font-weight(?:=["']|:\s*)(bold|[6-9]00)/.test(svg)) for (const fam of FAMILIES) if (svg.includes(fam)) variants.add(`${fam}:bold`);
@@ -115,7 +112,16 @@ export function analyse(def: Record<string, unknown>, extra: unknown[] = []): Fo
   def.content = walk(def.content, base);
   if (def.info && typeof def.info === "object") for (const [k, v] of Object.entries(def.info)) if (typeof v === "string") (def.info as Record<string, string>)[k] = sanitize(v);
   for (const e of extra) walk(e, base);
-  return { variants, tier: needFull ? "full" : "core", outside: [...outside], handOutside: [...handOutside] };
+  const tier = needFull ? "full" : "core";
+  // Per-glyph fallback (R4): characters the hand face (HAND_SAFE) or the Mono faces at this tier lack are drawn with
+  // VN Text, in pdfmake runs and in SVG text alike. Characters are never replaced.
+  const falls = (f: VnFamily, cp: number) => (f === HAND ? !inHand(cp) : f === MONO ? !monoDraws(cp, tier) && sansDraws(cp, tier) : false);
+  const used = (bold: boolean, italics: boolean) => variants.add(`${TEXT}:${variantOf({ bold, italics })}`);
+  applyFallback(def, fallbackWalker<VnFamily>(base, {
+    familyOf: (o, inh) => (typeof o.font === "string" ? familyOf(o.font) ?? inh : inh), falls, to: TEXT, used,
+    svg: (svg, f) => svgFallback(svg, { root: f, familyOf, falls, to: TEXT, used: (b) => used(b, false) }),
+  }));
+  return { variants, tier, outside: [...outside], handOutside: [...handOutside] };
 }
 
 export interface FontPlan {

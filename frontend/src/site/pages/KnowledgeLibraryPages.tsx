@@ -16,6 +16,8 @@ import { useUrlFilter } from "../lib/useUrlFilter";
 import { useProgress } from "../lib/progress";
 import { useRecent as useVnRecent } from "../lib/vnotes/recent";
 import { noteHref, type NoteId } from "../lib/vnotes/types";
+import { inlinePlain } from "../lib/vnotes/inline";
+import { Md as InlineMd } from "../components/vnotes/blocks/Md";
 import { getEntries, listSearchEntries, refsFor } from "../lib/klib/registry";
 import { recordKlibRecent, useKlibRecent } from "../lib/klib/recent";
 import { entryState, markConceptRead, useKlibProgress } from "../lib/klib/progress";
@@ -456,7 +458,7 @@ function FallbackNote({ note: n }: { note: ConceptNote }) {
       <Sec id="kl-learn" title="What you will learn"><Bullets items={n.learn} /></Sec>
       <Sec id="kl-def" title="Definition"><Md md={n.definition} /></Sec>
       <Sec id="kl-why" title="Why it matters"><Md md={n.why} />{n.analogy && <div className="border-l-2 border-surface-border pl-3"><Md md={n.analogy} /></div>}</Sec>
-      <Sec id="kl-how" title="How it works">{n.howItWorks.map((h) => <div key={h.heading}><h3 className="font-semibold text-ink">{h.heading}</h3>{h.blocks.map((b, i) => <Block key={i} b={b} />)}</div>)}</Sec>
+      <Sec id="kl-how" title="How it works">{n.howItWorks.map((h) => <div key={inlinePlain(h.heading)}><h3 className="font-semibold text-ink"><InlineMd md={h.heading} /></h3>{h.blocks.map((b, i) => <Block key={i} b={b} />)}</div>)}</Sec>
       <Sec id="kl-visual" title="Visual">{n.visual.map((b, i) => <Block key={i} b={b} />)}</Sec>
       {n.syntax && <Sec id="kl-syntax" title="Syntax"><pre className="kl-code"><code>{n.syntax.template}</code></pre><dl className="space-y-1 text-sm">{n.syntax.parts.map((p) => <div key={p.key}><dt className="inline font-semibold text-ink">{p.label}{p.optional ? " (optional)" : ""}: </dt><dd className="inline"><InlineMarkdown source={p.md} /></dd></div>)}</dl></Sec>}
       <Sec id="kl-examples" title="Examples">{n.examples.map((ex) => <Example key={ex.title} ex={ex} />)}</Sec>

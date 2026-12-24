@@ -10,6 +10,7 @@ import { Download, Loader2 } from "lucide-react";
 import { buttonClass } from "../../ui";
 import { VN_KEYS, type NoteId, type VisualNote } from "../../../lib/vnotes/types";
 import { listNoteDiagrams, type NoteDiagram } from "../../../lib/vnotes/pdf/diagramExport";
+import { inlinePlain } from "../../../lib/vnotes/inline";
 
 const StudyBookDialog = lazy(() => import("./StudyBook"));
 
@@ -108,7 +109,7 @@ export default function NoteDownloadMenu({ note, fullNote }: NoteDownloadMenuPro
     const blob = await diagramBlob(d, format);
     lib.saveBlob(blob, `dataforge-${lib.fileSlug(note.title)}-${lib.fileSlug(d.label).slice(0, 40)}.${format}`);
     lib.recordDownloads([note.id]);
-    return `${format.toUpperCase()} downloaded: ${d.label}.`;
+    return `${format.toUpperCase()} downloaded: ${inlinePlain(d.label)}.`;
   });
 
   return (
@@ -144,9 +145,9 @@ export default function NoteDownloadMenu({ note, fullNote }: NoteDownloadMenuPro
               <p className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-faint" aria-hidden>Diagrams</p>
               {diagrams.map((d) => (
                 <div key={d.key} className="flex items-center gap-1 px-3 py-1 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-ink-muted" title={d.label}>{d.label}</span>
-                  <button role="menuitem" type="button" tabIndex={-1} aria-label={`${d.label}: download SVG`} className="px-2 py-1 text-xs font-semibold text-ink hover:bg-hover/10 focus:bg-hover/10 focus:outline-none" onClick={() => downloadDiagram(d, "svg")}>SVG</button>
-                  <button role="menuitem" type="button" tabIndex={-1} aria-label={`${d.label}: download PNG`} className="px-2 py-1 text-xs font-semibold text-ink hover:bg-hover/10 focus:bg-hover/10 focus:outline-none" onClick={() => downloadDiagram(d, "png")}>PNG</button>
+                  <span className="min-w-0 flex-1 truncate text-ink-muted" title={inlinePlain(d.label)}>{inlinePlain(d.label)}</span>
+                  <button role="menuitem" type="button" tabIndex={-1} aria-label={`${inlinePlain(d.label)}: download SVG`} className="px-2 py-1 text-xs font-semibold text-ink hover:bg-hover/10 focus:bg-hover/10 focus:outline-none" onClick={() => downloadDiagram(d, "svg")}>SVG</button>
+                  <button role="menuitem" type="button" tabIndex={-1} aria-label={`${inlinePlain(d.label)}: download PNG`} className="px-2 py-1 text-xs font-semibold text-ink hover:bg-hover/10 focus:bg-hover/10 focus:outline-none" onClick={() => downloadDiagram(d, "png")}>PNG</button>
                 </div>
               ))}
             </div>

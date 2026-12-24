@@ -7,6 +7,7 @@ import type { NoteBlock, NoteId, NoteSection } from "../../../lib/vnotes/types";
 import { toneInkCss } from "../../../lib/vnotes/diagrams/palette";
 import { NoteBlockView, SpoilerGate } from "./NoteBlockView";
 import { Badge, HandUnderline, ToneGlyph } from "./marks";
+import { Md } from "./Md";
 
 export interface NoteSectionViewProps {
   noteId: NoteId;
@@ -53,7 +54,7 @@ export function NoteSectionView({ noteId, section, index, revealSpoilers, onReve
       <header className="vn-sec-head">
         {section.kicker && <Badge n={section.kicker} seed={`${seed}#k`} size="lg" color={ink} />}
         <h2 id={headId} className="vn-h2" style={{ color: ink }}>
-          <span className="vn-h2-text" data-vn-anim="text">{section.heading}</span>
+          <span className="vn-h2-text" data-vn-anim="text"><Md md={section.heading} /></span>
           {tone && <ToneGlyph tone={tone} seed={`${seed}#g`} />}
           <HandUnderline seed={`${seed}#u`} color={ink} />
         </h2>

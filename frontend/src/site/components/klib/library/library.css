@@ -35,6 +35,8 @@
 .kl-code { overflow-x: auto; padding: 0.75rem 1rem; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; background: rgb(var(--color-code-bg, 17 16 15)); color: rgb(var(--color-code-fg, 238 232 220)); }
 .kl-out { overflow-x: auto; }
 .kl-out table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.8125rem; }
+/* Code keeps its exact characters on screen: no `>=` to ≥ or `<>` to diamond ligatures (see the rule in src/index.css). */
+.kl-code, .kl-out table { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .kl-out th, .kl-out td { border-bottom: 1px solid var(--color-border); padding: 0.25rem 0.75rem 0.25rem 0; text-align: left; }
 .kl-ref > a { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 0.625rem 0; }
 .ln-tab[aria-current="page"] { color: rgb(var(--color-ink)); font-weight: 700; border-bottom-color: rgb(var(--color-ink)); }

@@ -88,6 +88,26 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
+/*
+ * Code fidelity (renderer hardening B3). Programming text must look exactly like its source: the code fonts (JetBrains Mono,
+ * and Cascadia Code from Theme Studio) draw `>=`, `<>`, `<=`, `!=` and `->` as one glyph (≥, a diamond, ≤, ≠, →) through
+ * their contextual alternates. `font-variant-ligatures: none` turns off liga, clig, dlig, hlig and calt; the explicit
+ * font-feature-settings is the fallback for engines that only honour the low-level property. Scoped to code elements,
+ * the Tailwind `font-mono` utility and SVG text set in a monospace family (diagram code runs; `vn-svg-code` is the class
+ * the diagram renderer puts on them). Prose keeps its typography, and an authored ≥ is a real character either way.
+ * Guarded by src/test/rendererCodeFidelity.test.tsx.
+ */
+code,
+kbd,
+samp,
+pre,
+.font-mono,
+svg text[font-family*="mono" i],
+.vn-svg-code {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

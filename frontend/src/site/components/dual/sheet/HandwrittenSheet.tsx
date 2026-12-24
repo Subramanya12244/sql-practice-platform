@@ -16,6 +16,7 @@ import { SOURCE_TYPE_LABEL } from "../../../lib/dual/toVisualNote";
 import { SHEET_CSS } from "../../klib/sheet/ConceptNoteView";
 import { ExampleView, KlibBlockView } from "../../klib/sheet/parts";
 import { Md } from "../../vnotes/blocks/Md";
+import { inlinePlain } from "../../../lib/vnotes/inline";
 import { Badge, HandUnderline, ToneGlyph } from "../../vnotes/blocks/marks";
 import hwCss from "./hw.css?inline";
 
@@ -41,7 +42,7 @@ function Head({ id, n, heading, tone, seed }: { id: string; n: string; heading: 
     <header className="vn-sec-head">
       <Badge n={n} seed={`${seed}#k`} size="lg" color={ink} />
       <h2 id={`hwh-${id}`} className="vn-h2" style={{ color: ink }}>
-        <span>{heading}</span>
+        <span><Md md={heading} /></span>
         {tone && <ToneGlyph tone={tone} seed={`${seed}#g`} />}
         <HandUnderline seed={`${seed}#u`} color={ink} />
       </h2>
@@ -66,7 +67,7 @@ function Block({ b, i, noteId, section, width, exampleNo }: { b: HwBlock; i: num
   if (b.type === "example") {
     return (
       <div className="kl-body hw-example" data-hw-example={b.example.run}>
-        <h3 className="kl-h3">{b.example.title}</h3>
+        <h3 className="kl-h3"><Md md={b.example.title} /></h3>
         <ExampleView ex={b.example} index={exampleNo} />
       </div>
     );
@@ -124,7 +125,7 @@ export function HandwrittenSheet({ note, printed, subjectLabel, tools }: Handwri
     return () => io.disconnect();
   }, []);
 
-  const toc = [...note.sections.map((s) => ({ id: s.id, title: s.heading })), { id: "quick-revision", title: "Quick revision" }, { id: "printed-version", title: "Printed version" }];
+  const toc = [...note.sections.map((s) => ({ id: s.id, title: inlinePlain(s.heading) })), { id: "quick-revision", title: "Quick revision" }, { id: "printed-version", title: "Printed version" }];
   let examples = 0;
   const starts = note.sections.map((s) => { const at = examples; examples += s.blocks.filter((b) => b.type === "example").length; return at; });
   const typeLabel = p ? SOURCE_TYPE_LABEL[p.type] : "Printed page";

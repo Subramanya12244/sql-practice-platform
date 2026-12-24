@@ -18,7 +18,9 @@ export async function renderToBuffer(def: TDocumentDefinitions, hand: HandFiles,
   const vfs: Record<string, string> = {};
   for (const f of plan.files) vfs[f] = await load(f);
   let pages = 0;
-  if (footer) def.footer = ((p: number, n: number, s: unknown) => { pages = n; return footer(p, n, s); }) as TDocumentDefinitions["footer"];
+  // planFonts wraps header/footer with the per-glyph fallback: count pages around the wrapped footer.
+  const planned = def.footer as Dyn | undefined;
+  if (planned) def.footer = ((p: number, n: number, s: unknown) => { pages = n; return planned(p, n, s); }) as TDocumentDefinitions["footer"];
   const mod = await import("pdfmake/build/pdfmake");
   const pdfMake = ((mod as { default?: unknown }).default ?? mod) as PdfMake;
   const bytes: Uint8Array = await new Promise((resolve, reject) => {
