@@ -25,6 +25,7 @@ import { NoteBlockView } from "../../vnotes/blocks/NoteBlockView";
 import { WidgetMount } from "../widgets/WidgetMount";
 import { WIDGET_LOADERS } from "../widgets/registry";
 import { ComparisonGrid, ExampleView, KlibBlockView, MistakeCard, RecallCard, SyntaxCallout } from "./parts";
+import { SheetToc } from "./SheetToc";
 
 export interface ConceptNoteViewProps {
   note: ConceptNote;
@@ -71,31 +72,18 @@ export function ConceptNoteView({ note, related = [] }: ConceptNoteViewProps) {
   const noteId = `concept:${note.id}` as NoteId;
   const seed = noteId;
   const [sheet, setSheet] = useState<"auto" | "paper">("auto");
-  const [current, setCurrent] = useState<string>("");
-  const [tocOpen, setTocOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  // Learner's sheet choice (local only) and the desktop default of an open section nav. Effects: SSR output is stable.
+  // Learner's sheet choice (local only). Effects: SSR output is stable. The section nav (SheetToc) owns its own open state.
   useEffect(() => {
     try { if (localStorage.getItem(SHEET_KEY) === "paper") setSheet("paper"); } catch { /* storage blocked */ }
-    if (typeof matchMedia === "function" && matchMedia("(min-width: 1100px)").matches) setTocOpen(true);
   }, []);
   const toggleSheet = () => {
     const next = sheet === "paper" ? "auto" : "paper";
     setSheet(next);
     try { localStorage.setItem(SHEET_KEY, next); } catch { /* storage blocked */ }
   };
-  // Section nav: mark the section in view (aria-current), no scroll hijacking.
-  useEffect(() => {
-    const el = root.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((es) => {
-      const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (vis[0]) setCurrent(vis[0].target.id.replace(/^kl-/, ""));
-    }, { rootMargin: "-20% 0px -70% 0px" });
-    el.querySelectorAll("section.kl-sec").forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, []);
+  // Section nav: SheetToc marks the section in view (aria-current) and holds that state, so scrolling re-renders only the nav.
 
   const prereqEntries = related.filter((r) => note.prerequisites.includes(r.id));
   const relatedEntries = related.filter((r) => note.related.includes(r.id) && !note.prerequisites.includes(r.id));
@@ -116,18 +104,7 @@ export function ConceptNoteView({ note, related = [] }: ConceptNoteViewProps) {
   return (
     <div className="kl-wrap" ref={root}>
       <style dangerouslySetInnerHTML={{ __html: SHEET_CSS }} />
-      <nav className="kl-toc-nav" aria-label="On this page">
-        <details className="kl-toc" open={tocOpen} onToggle={(e) => setTocOpen((e.currentTarget as HTMLDetailsElement).open)}>
-          <summary>On this page</summary>
-          <ol>
-            {present.map((id, i) => (
-              <li key={id}>
-                <a href={`#kl-${id}`} aria-current={current === id ? "true" : undefined}><span className="kl-toc-n" aria-hidden="true">{i + 1}</span>{SECTION_TITLE[id]}</a>
-              </li>
-            ))}
-          </ol>
-        </details>
-      </nav>
+      <SheetToc items={present.map((id) => ({ id, title: SECTION_TITLE[id] }))} root={root} prefix="kl-" selector="section.kl-sec" />
 
       <article className="vn-paper kl-sheet" data-vn-paper="ruled" data-kl-sheet={sheet} data-kl-note={note.id} aria-labelledby="kl-title">
         <div className="vn-sheet">

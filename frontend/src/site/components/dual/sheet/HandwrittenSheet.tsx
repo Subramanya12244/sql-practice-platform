@@ -15,6 +15,7 @@ import { parseSourceId } from "../../../lib/dual/hrefs";
 import { SOURCE_TYPE_LABEL } from "../../../lib/dual/toVisualNote";
 import { SHEET_CSS } from "../../klib/sheet/ConceptNoteView";
 import { ExampleView, KlibBlockView } from "../../klib/sheet/parts";
+import { SheetToc } from "../../klib/sheet/SheetToc";
 import { Md } from "../../vnotes/blocks/Md";
 import { inlinePlain } from "../../../lib/vnotes/inline";
 import { Badge, HandUnderline, ToneGlyph } from "../../vnotes/blocks/marks";
@@ -102,29 +103,15 @@ export function HandwrittenSheet({ note, printed, subjectLabel, tools }: Handwri
   const p = parseSourceId(note.sourceId);
   const noteId = `handwritten:${p?.type}:${p?.ref}` as NoteId;
   const [sheet, setSheet] = useState<"auto" | "paper">("auto");
-  const [current, setCurrent] = useState("");
-  const [tocOpen, setTocOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try { if (localStorage.getItem(SHEET_KEY) === "paper") setSheet("paper"); } catch { /* storage blocked */ }
-    if (typeof matchMedia === "function" && matchMedia("(min-width: 1100px)").matches) setTocOpen(true);
   }, []);
   const toggleSheet = () => {
     const next = sheet === "paper" ? "auto" : "paper";
     setSheet(next);
     try { localStorage.setItem(SHEET_KEY, next); } catch { /* storage blocked */ }
   };
-  useEffect(() => {
-    const el = root.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((es) => {
-      const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (vis[0]) setCurrent(vis[0].target.id.replace(/^hw-/, ""));
-    }, { rootMargin: "-20% 0px -70% 0px" });
-    el.querySelectorAll("section.hw-sec").forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, []);
-
   const toc = [...note.sections.map((s) => ({ id: s.id, title: inlinePlain(s.heading) })), { id: "quick-revision", title: "Quick revision" }, { id: "printed-version", title: "Printed version" }];
   let examples = 0;
   const starts = note.sections.map((s) => { const at = examples; examples += s.blocks.filter((b) => b.type === "example").length; return at; });
@@ -133,16 +120,7 @@ export function HandwrittenSheet({ note, printed, subjectLabel, tools }: Handwri
   return (
     <div className="kl-wrap hw-wrap" ref={root}>
       <style dangerouslySetInnerHTML={{ __html: SHEET_CSS + hwCss }} />
-      <nav className="kl-toc-nav" aria-label="On this page">
-        <details className="kl-toc" open={tocOpen} onToggle={(e) => setTocOpen((e.currentTarget as HTMLDetailsElement).open)}>
-          <summary>On this page</summary>
-          <ol>
-            {toc.map((t, i) => (
-              <li key={t.id}><a href={`#hw-${t.id}`} aria-current={current === t.id ? "true" : undefined}><span className="kl-toc-n" aria-hidden="true">{i + 1}</span>{t.title}</a></li>
-            ))}
-          </ol>
-        </details>
-      </nav>
+      <SheetToc items={toc} root={root} prefix="hw-" selector="section.hw-sec" />
 
       <article className="vn-paper kl-sheet hw-sheet" data-vn-paper="ruled" data-kl-sheet={sheet} data-hw-note={note.sourceId} aria-labelledby="hw-title">
         <div className="vn-sheet">
