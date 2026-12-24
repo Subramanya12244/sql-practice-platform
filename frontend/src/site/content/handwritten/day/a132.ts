@@ -1,0 +1,360 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/a132.md (Daily analyst day 132). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a132",
+  sourceHash: "f9a9315b6a63",
+  title: "Day 132: DAX 4: variables, iterators, RANKX, TOPN and readable DAX",
+  summary: "VAR names a value computed once where it is declared, SUMX and the other X iterators evaluate an expression per row before aggregating, RANKX ranks items over ALL of them with skip or dense ties, TOPN returns a table used as a CALCULATE filter that can grow on ties, and readable DAX uses variables and one argument per line, with every result reproduced by pandas row-wise arithmetic, rank and nlargest.",
+  author: "TA05",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HTA05", notes: ["Content: read side by side with daily/days/a132.md in full. sourceHash gate passed. All 5 printed python run blocks re-run with ./.venv-daily/bin/python -I: outputs identical. Script check: every non-output source block is in the note verbatim; every excerpt is an exact suffix and its hidden prefix equals the fully shown generator. All annotation and walkthrough line refs land on the right code line. new cpython example (per-row cap, product of totals) re-run: identical; the run:none VAR rewrite of the nested YoY measure is labelled not executed (outputNote) and is equivalent by DAX semantics (CALCULATE([m]) with no row context = [m]).", "Visual (text evidence only): static check 4 drawn diagrams, no broken, longLines or crowded entries. PDF 13 pages: every heading and every code first/last line present, no out-of-page text, no blank pages, no overlaps. Diagram specs read: edges follow the real filter or data flow; values on provenance-real figures match the lesson output.", "Limitation: the lead's DOM JSON (daily-analyst-05-visual-{desktop,mobile}.json) did not exist when this review ended, so overflow, clipping, contrast, heading order and console errors were not checked from the DOM. No screenshots taken."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Use `VAR` and `RETURN` to name intermediate results, and say **when** a variable is evaluated.",
+          "Write iterator measures with `SUMX` and explain their **row-by-row** calculation.",
+          "Rank items with `RANKX`, choose how **ties** are handled, and select the best N with `TOPN`.",
+          "Rewrite a nested DAX expression into a **readable** form with variables and layout.",
+          "Reproduce each result with pandas row-wise arithmetic, `rank` and `nlargest`.",
+        ] },
+      ],
+    },
+    {
+      id: "variables",
+      heading: "Variables: VAR and RETURN",
+      kicker: "2",
+      layout: "two-col",
+      covers: ["Understand", "Variables: VAR and RETURN"],
+      blocks: [
+        { type: "code", lang: "text", code: "Gross Margin % =\nVAR Revenue = [Total Revenue]\nVAR Cost = [Total Cost]\nRETURN\n    DIVIDE(Revenue - Cost, Revenue)", caption: "Two variables, one `RETURN` (from the lesson).", annotations: [
+          { line: 2, note: "Named once; reusable as often as needed." },
+          { line: 4, note: "The final expression. Debug by temporarily writing `RETURN Revenue`." },
+        ] },
+        { type: "bullets", style: "check", items: ["**Readable**: each step has a name.", "**No repetition**: computed once, used many times.", "**Debuggable**: return one step to see it.", "Holds a number, a text or a **whole table**; a name cannot be reused inside the same measure."] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "A variable is fixed where it is declared",
+            desc: "The variable is evaluated once, at its declaration, in the filter context of that point. A later CALCULATE changes the context. Inside it, a measure reference is re-evaluated in the new context, but the variable keeps its original value.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "decl", label: "VAR declared", sub: "value fixed now", tone: "definition" },
+              { id: "calc", label: "CALCULATE", sub: "changes the context", tone: "advanced" },
+              { id: "var", label: "variable inside", sub: "keeps old value", tone: "warning" },
+              { id: "meas", label: "measure inside", sub: "re-evaluated", tone: "result" },
+            ],
+            edges: [
+              { from: "decl", to: "calc" },
+              { from: "calc", to: "var", label: "not recomputed" },
+              { from: "calc", to: "meas", label: "new context" },
+            ],
+            caption: "Many \"my share is always 100%\" bugs come from a variable declared in the wrong place.",
+          },
+        },
+      ],
+    },
+    {
+      id: "iterators",
+      heading: "Iterators: the X functions",
+      kicker: "3",
+      layout: "two-col",
+      covers: ["Iterators: the X functions"],
+      blocks: [
+        { type: "prose", md: "`SUM(Sales[Revenue])` needs a stored column. `SUMX(<table>, <expression>)` goes through each row, evaluates the expression with that row as the **row context** (Day 130), and adds the results. `AVERAGEX`, `MINX`, `MAXX`, `COUNTX` follow the same pattern." },
+        { type: "code", lang: "text", code: "Total Cost = SUMX(Sales, Sales[quantity] * RELATED(Products[unit_cost]))", caption: "`RELATED` is allowed because `SUMX` creates a row context on each `Sales` row (from the lesson)." },
+        {
+          type: "compare",
+          left: { title: "Per row, then add", tone: "result", blocks: [{ type: "prose", md: "`SUMX(Sales, Sales[quantity] * Sales[unit_price])`: revenue with no stored column. pandas: `(df.quantity * df.unit_price).sum()`." }] },
+          right: { title: "Product of totals", tone: "warning", blocks: [{ type: "prose", md: "`SUM(Sales[quantity]) * AVERAGE(Products[unit_cost])`: a different, wrong number (Example 2)." }] },
+          verdict: "The table argument can be filtered: `SUMX(FILTER(Sales, Sales[quantity] > 3), ...)` iterates only passing rows, and always only the rows still visible in the cell.",
+        },
+        { type: "example", example: {
+          title: "Per-row cap and the product-of-totals trap on three rows",
+          lang: "python",
+          code: "qty = [2, 5, 1]\nprice = [100.0, 80.0, 400.0]\nrows = [q * p for q, p in zip(qty, price)]\nprint(\"row values:\", rows)\nprint(\"cap each row, then sum:\", sum(min(r, 300) for r in rows))\nprint(\"cap the total:\", min(sum(rows), 300))\nprint(\"true revenue:\", sum(rows))\nprint(\"sum(qty) * avg(price):\", round(sum(qty) * sum(price) / len(price), 2))",
+          run: "cpython",
+          output: { kind: "text", text: "row values: [200.0, 400.0, 400.0]\ncap each row, then sum: 800.0\ncap the total: 300\ntrue revenue: 1000.0\nsum(qty) * avg(price): 1546.67" },
+          walkthrough: [
+            { lines: [3, 4], md: "The iterator's first step: one value per row." },
+            { lines: [5, 6], md: "A cap per row (like `SUMX` with `MIN`) against one cap on the total: different questions." },
+            { lines: [7, 8], md: "Multiplying totals ignores which quantity went with which price." },
+          ],
+        } },
+      ],
+    },
+    {
+      id: "rankx",
+      heading: "Ranking with RANKX",
+      kicker: "4",
+      layout: "two-col",
+      covers: ["Ranking with RANKX"],
+      blocks: [
+        { type: "prose", md: "`RANKX(<table>, <expression>, [value], [order], [ties])` evaluates the expression for each row of the table, orders the results and returns the **position of the current item**. Write the table with `ALL` so every item is compared, not only those visible in the cell." },
+        { type: "code", lang: "text", code: "Customer Rank = RANKX(ALL(Customers[customer_name]), [Total Revenue])", caption: "From the lesson." },
+        { type: "comparison", title: "Tie rules", columns: [{ title: "Skip (default)" }, { title: "DENSE" }], rows: [
+          { label: "Two items share rank 2", cells: ["next item is rank **4**", "next item is rank **3**"] },
+          { label: "pandas", cells: ["`rank(method=\"min\")`", "`rank(method=\"dense\")`"] },
+        ], note: "Default order is descending: highest revenue = rank 1. Without `ALL`, a visual showing one customer ranks every customer 1." },
+      ],
+    },
+    {
+      id: "topn",
+      heading: "TOPN",
+      kicker: "5",
+      layout: "two-col",
+      covers: ["TOPN"],
+      blocks: [
+        { type: "code", lang: "text", code: "Top 5 Customers Revenue = CALCULATE([Total Revenue], TOPN(5, ALL(Customers), [Total Revenue]))", caption: "`TOPN(<n>, <table>, <expression>, [order])` returns a **table**, so it is a filter inside `CALCULATE` (from the lesson)." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "TOPN as a filter",
+            desc: "ALL(Customers) supplies all 40 customers as candidates regardless of the current customer filter. TOPN keeps the five with the highest Total Revenue, more if there is a tie at fifth place. CALCULATE uses that table as a filter, and Total Revenue over those customers is 14422.5.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "all", label: "ALL(Customers)", sub: "40 candidates", shape: "db" },
+              { id: "top", label: "TOPN(5, ...)", sub: "5 rows, more on ties", tone: "advanced" },
+              { id: "calc", label: "CALCULATE", sub: "table as a filter", tone: "definition" },
+              { id: "v", label: "14422.5", sub: "21.5% of total", tone: "result" },
+            ],
+            edges: [
+              { from: "all", to: "top", label: "rank by revenue" },
+              { from: "top", to: "calc" },
+              { from: "calc", to: "v", label: "[Total Revenue]" },
+            ],
+            caption: "Value from Example 4 (lesson output). pandas: `nlargest(5)`; `nlargest(5, keep=\"all\")` shows the tie behaviour.",
+          },
+        },
+      ],
+    },
+    {
+      id: "readable",
+      heading: "Readable DAX",
+      kicker: "6",
+      layout: "wide",
+      covers: ["Readable DAX"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "One argument per line, consistent indents" },
+          { title: "Variables named with the business meaning", md: "`Revenue`, `PriorRevenue`." },
+          { title: "Variables instead of a repeated expression" },
+          { title: "A single `RETURN` at the end", tone: "result" },
+        ] },
+        {
+          type: "compare",
+          left: { title: "Nested (from the lesson)", tone: "warning", blocks: [{ type: "prose", md: "`DIVIDE(CALCULATE([Total Revenue]) - CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Calendar[date])), CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Calendar[date])))`" }] },
+          right: { title: "With two variables", tone: "result", blocks: [{ type: "prose", md: "Can be read aloud: the prior-year revenue is computed once and named (rewrite below)." }] },
+          verdict: "Measures are read far more often than written: by colleagues, and by you in three months.",
+        },
+        { type: "example", example: {
+          title: "The nested measure rewritten with variables",
+          lang: "text",
+          code: "YoY % =\nVAR Revenue = [Total Revenue]\nVAR PriorRevenue =\n    CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Calendar[date]))\nRETURN\n    DIVIDE(Revenue - PriorRevenue, PriorRevenue)",
+          run: "none",
+          outputNote: "DAX is not executed here (Power BI Desktop is Windows-only). The rewrite uses the variable names the lesson suggests; it returns the same value as the nested form, and Day 131's `YoY %` gives the numbers.",
+          walkthrough: [
+            { lines: [2, 2], md: "The current revenue, named once." },
+            { lines: [3, 4], md: "The prior-year revenue, computed once instead of twice." },
+            { lines: [5, 6], md: "One `RETURN`: numerator, denominator, ratio." },
+          ],
+        } },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters",
+      kicker: "7",
+      covers: ["Why it matters"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Variables, iterators and ranking cover the measures stakeholders ask for **second**: margin per row, capped or rule-based totals, top customers, rank of this product.",
+          "They are also where performance and correctness problems appear (Day 136).",
+          "Misconception: `SUMX` is \"just a slow SUM\". It is the only way to compute from several columns or related tables **per row** before totalling.",
+        ] },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "Measure =\nVAR name = <expression>\nRETURN <expression using name>\n\nSUMX(<table>, <row expression>)\nRANKX(<table>, <expression>, [value], [order], [ties])\nTOPN(<n>, <table>, <expression>, [order])", caption: "From the lesson." },
+        { type: "table", columns: ["Function", "Returns"], rows: [
+          ["`VAR ... RETURN`", "The final expression, using named intermediate values computed once."],
+          ["`SUMX(table, expr)`", "The sum of `expr` evaluated for each row of `table`."],
+          ["`AVERAGEX`, `MINX`, `MAXX`, `COUNTX`", "The same pattern with other aggregations."],
+          ["`RANKX(table, expr)`", "The rank of the current item (descending by default, ties skip)."],
+          ["`TOPN(n, table, expr)`", "A table of the top `n` rows by `expr`."],
+        ] },
+        { type: "code", lang: "python", code: "(df[\"quantity\"] * df[\"unit_cost\"]).sum()      # SUMX\nseries.rank(method=\"min\", ascending=False)    # RANKX, ties skip\nseries.nlargest(5)                            # TOPN", caption: "pandas counterparts (from the lesson)." },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: variables name the steps",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: Variables name the steps"],
+      blocks: [
+        { type: "code", lang: "python", code: "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(7)\ncountries = [\"UK\", \"Germany\", \"France\", \"Spain\"]\ncats = [\"Hardware\", \"Software\", \"Services\"]\ncustomers = pd.DataFrame({\n    \"customer_id\": range(1, 41),\n    \"customer_name\": [f\"Customer {i:02d}\" for i in range(1, 41)],\n    \"country\": [countries[i % 4] for i in range(40)],\n    \"segment\": [[\"Retail\", \"Corporate\"][(i // 4) % 2] for i in range(40)],\n})\nproducts = pd.DataFrame({\n    \"product_id\": range(1, 13),\n    \"product_name\": [f\"Product {i:02d}\" for i in range(1, 13)],\n    \"category\": [cats[i % 3] for i in range(12)],\n    \"unit_cost\": [float(10 + 5 * i) for i in range(12)],\n})\nn = 400\nsales = pd.DataFrame({\n    \"order_id\": range(1, n + 1),\n    \"order_date\": pd.to_datetime(\"2025-01-01\") + pd.to_timedelta(rng.integers(0, 365, n), unit=\"D\"),\n    \"customer_id\": rng.integers(1, 41, n),\n    \"product_id\": rng.integers(1, 13, n),\n    \"quantity\": rng.integers(1, 6, n),\n})\nsales[\"unit_price\"] = (sales[\"product_id\"].map(products.set_index(\"product_id\")[\"unit_cost\"]) * 1.5).round(2)\ncalendar = pd.DataFrame({\"date\": pd.date_range(\"2025-01-01\", \"2025-12-31\")})\ncalendar[\"year\"] = calendar[\"date\"].dt.year\ncalendar[\"quarter\"] = calendar[\"date\"].dt.quarter\ncalendar[\"month_number\"] = calendar[\"date\"].dt.month\ncalendar[\"month_name\"] = calendar[\"date\"].dt.strftime(\"%B\")\nsales[\"revenue\"] = sales[\"quantity\"] * sales[\"unit_price\"]\nfact = (sales.merge(customers, on=\"customer_id\").merge(products, on=\"product_id\")\n        .merge(calendar, left_on=\"order_date\", right_on=\"date\"))\nrevenue = float(fact[\"revenue\"].sum())\ncost = float((fact[\"quantity\"] * fact[\"unit_cost\"]).sum())\nmargin = (revenue - cost) / revenue\nprint(revenue, cost, round(margin, 4))\n\nby_cat = fact.assign(cost=fact[\"quantity\"] * fact[\"unit_cost\"]).groupby(\"category\")[[\"revenue\", \"cost\"]].sum()\nprint(((by_cat[\"revenue\"] - by_cat[\"cost\"]) / by_cat[\"revenue\"]).round(4).to_string())", caption: "Lines 1 to 35: the seeded model of Day 129. The DAX variables become ordinary Python variables.", annotations: [
+          { line: 36, note: "`VAR Revenue`." },
+          { line: 37, note: "`VAR Cost`: a per-row product, then a sum." },
+          { line: 38, note: "`RETURN DIVIDE(Revenue - Cost, Revenue)`." },
+          { line: 41, note: "The same formula in each category's filter context." },
+        ] },
+        { type: "code", lang: "text", code: "67132.5 44755.0 0.3333\ncategory\nHardware    0.3333\nServices    0.3333\nSoftware    0.3333", caption: "Output shown in the lesson (re-run here: identical)." },
+        { type: "margin", md: "Every row sells at 1.5 × cost, so the margin is 0.3333 overall **and** in every category." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: SUMX evaluates per row, then adds",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 2: SUMX evaluates per row, then adds"],
+      blocks: [
+        { type: "code", lang: "text", code: "Capped Revenue = SUMX(Sales, MIN(Sales[quantity] * Sales[unit_price], 300))", caption: "A rule applied row by row (from the lesson)." },
+        { type: "code", lang: "python", code: "row_value = fact[\"quantity\"] * fact[\"unit_price\"]\ncapped = row_value.clip(upper=300)\nprint(round(float(row_value.sum()), 2), round(float(capped.sum()), 2), int((row_value > 300).sum()))\n\nwrong = fact[\"quantity\"].sum() * fact[\"unit_cost\"].mean()\nprint(round(float(wrong), 2), float((fact[\"quantity\"] * fact[\"unit_cost\"]).sum()))", caption: "After the model code of Example 1 (its lines 1 to 35).", annotations: [
+          { line: 2, note: "`MIN(..., 300)` per row." },
+          { line: 5, note: "The product-of-totals trap." },
+        ] },
+        { type: "code", lang: "text", code: "67132.5 61777.5 56\n44654.3 44755.0", caption: "Output shown in the lesson (re-run here: identical)." },
+        { type: "comparison", title: "Reading the output", columns: [{ title: "Value" }, { title: "Meaning" }], rows: [
+          { label: "uncapped", cells: ["67,132.50", "400 rows added"], verdict: "neutral" },
+          { label: "capped per row", cells: ["61,777.50", "56 rows changed by the cap"], verdict: "good" },
+          { label: "total qty × average cost", cells: ["44,654.30", "plausible but wrong"], verdict: "bad" },
+          { label: "SUMX cost", cells: ["44,755.00", "the true cost"], verdict: "good" },
+        ], note: "Lesson output." },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: RANKX and ties",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 3: RANKX and ties"],
+      blocks: [
+        { type: "code", lang: "text", code: "Customer Rank = RANKX(ALL(Customers[customer_name]), [Total Revenue])", caption: "From the lesson." },
+        { type: "code", lang: "python", code: "cr = fact.groupby(\"customer_name\")[\"revenue\"].sum()\nrank = cr.rank(method=\"min\", ascending=False).astype(int)\nprint(pd.DataFrame({\"revenue\": cr, \"rank\": rank}).sort_values(\"rank\", kind=\"stable\").head(5).to_string())\n\ndemo = pd.Series([300, 250, 250, 200], index=list(\"ABCD\"))\nprint(pd.DataFrame({\"skip\": demo.rank(method=\"min\", ascending=False).astype(int), \"dense\": demo.rank(method=\"dense\", ascending=False).astype(int)}).to_string())", caption: "After the model code of Example 1 (its lines 1 to 35).", annotations: [
+          { line: 2, note: "`RANKX` default: descending, ties skip." },
+          { line: 5, note: "Four made-up items with a tie at 250." },
+        ] },
+        { type: "code", lang: "text", code: "               revenue  rank\ncustomer_name               \nCustomer 13     3195.0     1\nCustomer 14     3112.5     2\nCustomer 16     2797.5     3\nCustomer 34     2677.5     4\nCustomer 06     2640.0     5\n   skip  dense\nA     1      1\nB     2      2\nC     2      2\nD     4      3", caption: "Output shown in the lesson (re-run here: identical)." },
+        { type: "dataframe", name: "tie demo", columns: ["value", "skip", "dense"], index: ["A", "B", "C", "D"], rows: [[300, 1, 1], [250, 2, 2], [250, 2, 2], [200, 4, 3]], highlight: { rows: [3], tone: "result" }, caption: "B and C share rank 2; D is 4 with skip, 3 with `DENSE`. Customer 13 is rank 1 with 3,195.00 (lesson output)." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: TOPN as a filter",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 4: TOPN as a filter"],
+      blocks: [
+        { type: "code", lang: "text", code: "Top 5 Customers Revenue = CALCULATE([Total Revenue], TOPN(5, ALL(Customers), [Total Revenue]))", caption: "From the lesson." },
+        { type: "code", lang: "python", code: "cr = fact.groupby(\"customer_name\")[\"revenue\"].sum()\ntop = cr.nlargest(5)\nprint(top.to_string())\nprint(float(top.sum()), round(float(top.sum() / cr.sum()), 4))\n\ntied = pd.Series([90, 80, 70, 70, 60], index=list(\"ABCDE\"))\nprint(len(tied.nlargest(3)), len(tied.nlargest(3, keep=\"all\")))", caption: "After the model code of Example 1 (its lines 1 to 35).", annotations: [
+          { line: 2, note: "`TOPN(5, ...)`." },
+          { line: 4, note: "Top-5 revenue and its share of the total." },
+          { line: 7, note: "A tie at the boundary: `keep=\"all\"` returns 4 items." },
+        ] },
+        { type: "code", lang: "text", code: "customer_name\nCustomer 13    3195.0\nCustomer 14    3112.5\nCustomer 16    2797.5\nCustomer 34    2677.5\nCustomer 06    2640.0\n14422.5 0.2148\n3 4", caption: "Output shown in the lesson (re-run here: identical). 14,422.50 is 21.5% of 67,132.50; `TOPN` can grow at a boundary tie the same way." },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: a readable top-N share measure",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 5: A readable top-N share measure"],
+      blocks: [
+        { type: "code", lang: "text", code: "Top 5 Share =\nVAR TopRevenue =\n    CALCULATE([Total Revenue], TOPN(5, ALL(Customers[customer_name]), [Total Revenue]))\nVAR AllRevenue =\n    CALCULATE([Total Revenue], ALL(Customers[customer_name]))\nRETURN\n    DIVIDE(TopRevenue, AllRevenue)", caption: "Variables for numerator and denominator, `TOPN` for the numerator (from the lesson).", annotations: [
+          { line: 3, note: "Candidates: all customer names; a country filter stays." },
+          { line: 5, note: "Denominator: the customer-name filter removed, country kept." },
+        ] },
+        { type: "code", lang: "python", code: "def top_share(df, n):\n    by_customer = df.groupby(\"customer_id\")[\"revenue\"].sum()\n    top_revenue = by_customer.nlargest(n).sum()\n    all_revenue = by_customer.sum()\n    return top_revenue / all_revenue\n\nprint(round(float(top_share(fact, 5)), 4))\nfor country, d in fact.groupby(\"country\"):\n    print(country, round(float(top_share(d, 5)), 4))", caption: "After the model code of Example 1 (its lines 1 to 35).", annotations: [
+          { line: 3, note: "`TopRevenue`." },
+          { line: 4, note: "`AllRevenue`." },
+          { line: 8, note: "One matrix row per country: the country filter is kept." },
+        ] },
+        { type: "code", lang: "text", code: "0.2148\nFrance 0.6465\nGermany 0.6228\nSpain 0.6724\nUK 0.8003", caption: "Output shown in the lesson (re-run here: identical)." },
+        { type: "dataframe", name: "Top 5 Share by country", columns: ["share"], index: ["all", "France", "Germany", "Spain", "UK"], rows: [[0.2148], [0.6465], [0.6228], [0.6724], [0.8003]], highlight: { rows: [4], tone: "result" }, caption: "In each country row the candidates are its ten customers. With `ALL(Customers)` instead, the country filter is cleared too and every row would show 21.5% (lesson output)." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "14",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "On the job", columns: [{ title: "Use" }, { title: "Lesson link" }], rows: [
+          { label: "Rule-based totals", cells: ["`SUMX` applies capped orders, discounts or currency conversion per row before totalling", "Example 2"] },
+          { label: "Leaderboards", cells: ["`RANKX` for \"rank of this salesperson\", ties handled deliberately", "Example 3"] },
+          { label: "Concentration analysis", cells: ["top-N share: how dependent revenue is on a few customers", "Examples 4, 5"] },
+          { label: "Maintainable models", cells: ["variables make reviewed measures understandable by the next analyst", "Example 1"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "15",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "bullets", style: "cross", items: [
+          "Declaring a variable before `CALCULATE` and expecting it to change inside it: it keeps the value from where it was declared.",
+          "Multiplying totals (`SUM(a) * AVERAGE(b)`) instead of iterating: plausible but wrong.",
+          "Leaving out `ALL` in `RANKX`: every visible item ranks 1.",
+          "Assuming `TOPN(5, ...)` always returns exactly five rows.",
+          "Reusing a variable name in the same measure, or using a variable in another measure, where it does not exist.",
+        ] },
+        { type: "glossary", items: [
+          { term: "VAR", md: "`VAR x = ... RETURN ...`; evaluated once at the declaration." },
+          { term: "SUMX", md: "`SUMX(table, row expression)`: row context, then sum." },
+          { term: "RANKX", md: "`RANKX(ALL(items), measure)`: descending, skip ties unless `DENSE`." },
+          { term: "TOPN", md: "`TOPN(n, ALL(items), measure)` inside `CALCULATE`; ties can add rows." },
+          { term: "pandas", md: "row-wise arithmetic, `rank(method=\"min\")`, `nlargest`." },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 133 preview",
+      kicker: "16",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Without the lesson", md: "write `Total Cost` with `SUMX`, `Customer Rank` with `RANKX`, `Top 5 Share` with variables." },
+          { title: "In pandas", md: "the cost, the rank of Customer 13, the top-5 share." },
+          { title: "Check", md: "cost 44,755.00, rank 1 for Customer 13, share 0.2148.", tone: "result" },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 133 (visuals and interactivity)", md: "Pick three questions for the sales model (\"which category is largest\", \"how did revenue move by month\") and write which visual shape you would choose for each." },
+      ],
+    },
+  ],
+  takeaways: [
+    "`VAR` names a value computed once, where it is declared, in the filter context at that point.",
+    "`SUMX` and the other X functions evaluate an expression per row and then aggregate.",
+    "`RANKX` needs `ALL` on the items to rank; default is descending with ties skipping ranks.",
+    "`TOPN` returns a table used as a filter in `CALCULATE`, and can return more than N rows on ties.",
+    "Readable DAX uses variables, one argument per line and a single `RETURN`.",
+  ],
+  omittedCode: [
+    { index: 9, reason: "Repeats the model code of Example 1 (block 6, its first 35 lines) unchanged; the per-row cap and product-of-totals lines after it are shown verbatim as an excerpt." },
+    { index: 12, reason: "Repeats the model code of Example 1 (block 6, its first 35 lines) unchanged; the ranking and tie-demo lines after it are shown verbatim as an excerpt." },
+    { index: 15, reason: "Repeats the model code of Example 1 (block 6, its first 35 lines) unchanged; the nlargest and tie lines after it are shown verbatim as an excerpt." },
+    { index: 18, reason: "Repeats the model code of Example 1 (block 6, its first 35 lines) unchanged; the top_share function and per-country loop are shown verbatim as an excerpt." },
+  ],
+});

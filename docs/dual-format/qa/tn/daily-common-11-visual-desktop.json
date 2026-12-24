@@ -1,0 +1,310 @@
+{
+  "checked": "2026-12-23T13:02:23.693Z",
+  "bad": [],
+  "report": {
+    "light /handwritten/day/d083": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d084": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d086": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d087": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 19,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d088": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d089": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 3,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/d090": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 21,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "light /handwritten/day/a170": {
+      "status": 200,
+      "dark": false,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d083": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 8,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d084": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d086": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 6,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d087": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 19,
+      "svg": {
+        "svgs": 7,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d088": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d089": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 3,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d090": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 21,
+      "svg": {
+        "svgs": 5,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/a170": {
+      "status": 200,
+      "dark": true,
+      "overflow": 0,
+      "switcher": 1,
+      "sections": 18,
+      "svg": {
+        "svgs": 9,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

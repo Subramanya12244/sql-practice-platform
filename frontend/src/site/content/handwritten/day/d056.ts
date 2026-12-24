@@ -1,0 +1,370 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/d056.md (Daily day 56). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:d056",
+  sourceHash: "a20b08d6f3ed",
+  title: "Day 56: Cohort, retention and funnel SQL",
+  summary: "A cohort groups customers by the period of their first event (MIN per customer, then truncated to a period); retention counts distinct cohort members active at each later age and divides by the age-0 size, FILTER pivots ages into a grid, and a funnel counts nested \"at least this far\" steps with LAG for step conversion and FIRST_VALUE for overall conversion.",
+  author: "TC07",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HTC07", notes: ["Content: passed. Read side by side with d056.md in full. All printed fences (sql-syntax, sql run, output) found verbatim in the note (d054 Example 5 and d055 Example 2 outputs as dataframes with identical values); every ##/### heading in covers; nothing omitted. The note's own pglite examples pass the gate (94 tests for d050-d057). Revision solutions (run \"none\") re-run by HTC07 in a fresh PGlite 0.5.10 (PostgreSQL 18.6) on public/data/northwind.sql: pasted/summarised output matches. Verified: quarterly revision output (8 quarters, 55 new customers, returned 1/1/1/0...) identical; FISSA and PARIS are the only customers without orders. Small monthly grid, \"at least vs exactly\" counts and the long-to-grid transform (values from Examples 3 and 4, caption says so) checked by hand.", "Visual (text evidence only): static check 0 broken, 0 label lines over 24, 0 crowded diagrams; PDF 15 pages, no missing heading or code line, no out-of-page text, overlaps or blank pages. Walkthrough ranges and annotation lines checked by script and by hand: no overlap, no blank start or end, the last statement is covered. Diagram edge directions, labels, tones and table/dataframe headers checked against the code and outputs. Funnel diagram counts and step percentages match Example 6's output.", "Limitation: the lead's DOM scan JSON (qa/tn/daily-common-07-visual-{desktop,mobile}.json) did not exist when this review ended, so overflow, clipping, contrast and console errors at 390/1280 px are unverified. No screenshot taken."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Define a cohort as the group of customers who share the period of their first order, and compute it with `MIN` and a `GROUP BY`.",
+          "Build a retention table: the number and percentage of each cohort that is active in later periods.",
+          "Turn a long result into a one-row-per-cohort table with conditional aggregation.",
+          "Compute funnel steps and the conversion rate from the previous step and from the first step.",
+        ] },
+      ],
+    },
+    {
+      id: "why-cohorts",
+      heading: "Why group customers by their start",
+      kicker: "2",
+      covers: ["Understand", "Why group customers by their start"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Cohort", md: "A set of entities that share a defining event in the same period, most often the period of their **first purchase** or sign-up. **Cohort analysis** follows each cohort over time and shows whether newer cohorts behave better or worse than older ones." },
+        {
+          type: "compare",
+          left: { title: "One overall figure", tone: "warning", blocks: [{ type: "prose", md: "\"5,000 active customers this year\" mixes last week's joiners with five-year-old customers. It cannot tell whether the business keeps customers." }] },
+          right: { title: "Cohorts", tone: "result", blocks: [{ type: "prose", md: "Compare groups that **began at the same time**, period by period." }] },
+        },
+      ],
+    },
+    {
+      id: "defining-and-retention",
+      heading: "Defining the cohort, and retention",
+      kicker: "3",
+      layout: "wide",
+      covers: ["Defining the cohort in SQL", "Retention"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "From orders to a retention rate",
+            desc: "From orders, take each customer's MIN(order_date) and truncate it to a period: the cohort, exactly one row per customer. Separately, list the distinct periods in which each customer ordered: the activity. Join activity to the customer's cohort and compute the age, periods since the cohort period, 0 being the cohort period itself. Count distinct customers per cohort and age. Divide by the age-0 count, the cohort size, to get the retention rate.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "orders", label: "orders", shape: "db" },
+              { id: "first", label: "cohort", sub: "MIN date per customer", tone: "definition" },
+              { id: "act", label: "activity", sub: "DISTINCT active periods" },
+              { id: "age", label: "join, age", sub: "periods since cohort", tone: "advanced" },
+              { id: "cnt", label: "COUNT(DISTINCT)", sub: "per cohort and age" },
+              { id: "ret", label: "retention rate", sub: "count / age-0 count", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "orders", to: "first", label: "GROUP BY customer" },
+              { from: "orders", to: "act" },
+              { from: "first", to: "age" },
+              { from: "act", to: "age" },
+              { from: "age", to: "cnt" },
+              { from: "cnt", to: "ret" },
+            ],
+            caption: "\"Active\" must be defined: here, at least one order in that period. A customer must belong to **one and only one** cohort, so the cohort step has one row per customer.",
+          },
+        },
+        { type: "code", lang: "sql", code: "SELECT customer_id, MIN(order_date) AS first_order FROM orders GROUP BY customer_id", caption: "Step one: each customer's first event. Step two: `date_trunc('month', first_order)` or `EXTRACT(YEAR FROM first_order)`." },
+        { type: "callout", tone: "advanced", title: "Choose the period to fit the data", md: "Monthly cohorts suit a busy shop. This Northwind copy has 100 orders over three years from 89 customers who ordered, so monthly retention is mostly empty and **yearly** cohorts read better. Say so in the report rather than force a period that hides the shape." },
+        {
+          type: "example",
+          example: {
+            title: "A small monthly retention grid",
+            lang: "sql",
+            setup: "CREATE TABLE orders (customer_id TEXT, order_date DATE);\nINSERT INTO orders VALUES ('a', '2024-01-05'), ('a', '2024-02-10'), ('a', '2024-03-15'), ('b', '2024-01-20'),\n  ('c', '2024-02-03'), ('c', '2024-03-01'), ('c', '2024-03-20'), ('d', '2024-02-25');",
+            code: "WITH first_order AS (\n  SELECT customer_id, date_trunc('month', MIN(order_date))::date AS cohort_month\n  FROM orders\n  GROUP BY customer_id\n), activity AS (\n  SELECT DISTINCT customer_id, date_trunc('month', order_date)::date AS active_month\n  FROM orders\n), aged AS (\n  SELECT f.cohort_month, a.customer_id,\n         ((EXTRACT(YEAR FROM a.active_month) - EXTRACT(YEAR FROM f.cohort_month)) * 12\n          + EXTRACT(MONTH FROM a.active_month) - EXTRACT(MONTH FROM f.cohort_month))::int AS age\n  FROM first_order AS f\n  JOIN activity AS a ON a.customer_id = f.customer_id\n)\nSELECT cohort_month,\n       COUNT(DISTINCT customer_id) FILTER (WHERE age = 0) AS age_0,\n       COUNT(DISTINCT customer_id) FILTER (WHERE age = 1) AS age_1,\n       COUNT(DISTINCT customer_id) FILTER (WHERE age = 2) AS age_2\nFROM aged\nGROUP BY cohort_month\nORDER BY cohort_month;",
+            run: "pglite",
+            output: { kind: "table", columns: ["cohort_month", "age_0", "age_1", "age_2"], rows: [["2024-01-01", "2", "1", "1"], ["2024-02-01", "2", "1", "0"]] },
+            walkthrough: [
+              { lines: [1, 4], md: "Cohort: a and b start in January, c and d in February." },
+              { lines: [5, 7], md: "Distinct active months: c's two March orders count once." },
+              { lines: [8, 14], md: "Age in months since the cohort month." },
+              { lines: [15, 21], md: "One column per age. The February cohort's `age_2` (April) is 0 because the data ends in March: not observed yet, not churn." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "grid-and-distinct",
+      heading: "Pivoting into a grid; counting distinct entities",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Pivoting into a retention grid", "Counting distinct entities"],
+      blocks: [
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["cohort_year", "years_since", "active_customers"], rows: [[1996, 0, 34], [1996, 1, 3], [1996, 2, 4], [1997, 0, 30], [1997, 1, 3], [1998, 0, 25]], caption: "long: Example 3" }],
+          op: "COUNT(DISTINCT ...) FILTER (WHERE age = n)",
+          opLang: "sql",
+          output: { type: "table", columns: ["cohort_year", "cohort_size", "year_1", "year_2"], rows: [[1996, 34, 3, 4], [1997, 30, 3, 0], [1998, 25, 0, 0]], tone: "result" },
+          caption: "Values from the printed outputs of Examples 3 and 4. Long form: one row per cohort and age. Grid: one row per cohort, one column per age. `FILTER` comes right after the aggregate; the column list is fixed in the query, so a new age needs a new column.",
+        },
+        { type: "callout", tone: "warning", title: "Customers, not orders", md: "Retention and funnels count **customers**: `COUNT(DISTINCT customer_id)`. A customer with five orders in one period is one active customer, not five." },
+        { type: "margin", md: "The cohort size can come from a join to the sizes or from `FIRST_VALUE(active) OVER (PARTITION BY cohort ORDER BY age)`: the first row of each cohort is age 0 (day 53). Age 0 is always 100 percent." },
+      ],
+    },
+    {
+      id: "funnels",
+      heading: "Funnels",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Funnels"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Funnel", md: "An ordered series of steps an entity can pass through: visited, signed up, ordered, ordered again. Each step holds the entities that **reached** it, so counts decrease." },
+        { type: "comparison", title: "Two conversion figures", columns: [{ title: "Divides by" }, { title: "SQL" }], rows: [
+          { label: "Step conversion", cells: ["the previous step's count: what share continued", "`LAG(n) OVER (ORDER BY step_no)`"] },
+          { label: "Overall conversion", cells: ["the first step's count", "`FIRST_VALUE(n) OVER (ORDER BY step_no)`"] },
+        ], note: "Build it as one row per step (`UNION ALL` or `VALUES`), then read the previous step with `LAG` (day 51)." },
+        {
+          type: "dataframe",
+          name: "\"at least\" against \"exactly\"",
+          columns: ["step_orders", "at_least", "exactly"],
+          rows: [[0, 5, 1], [1, 4, 2], [2, 2, 1], [3, 1, 1]],
+          highlight: { cols: [1], tone: "result" },
+          caption: "Output of the example below. \"At least\" counts shrink step by step (5, 4, 2, 1): nested subsets. \"Exactly\" counts (1, 2, 1, 1) are not nested, and step 1 over step 0 would read 200 percent.",
+        },
+        {
+          type: "example",
+          example: {
+            title: "Define steps as reached at least this far",
+            lang: "sql",
+            setup: "CREATE TABLE per_customer (customer_id TEXT PRIMARY KEY, n_orders INTEGER);\nINSERT INTO per_customer VALUES ('a', 0), ('b', 1), ('c', 1), ('d', 2), ('e', 3);",
+            code: "SELECT n AS step_orders,\n       (SELECT COUNT(*) FROM per_customer WHERE n_orders >= n) AS at_least,\n       (SELECT COUNT(*) FROM per_customer WHERE n_orders = n) AS exactly\nFROM (VALUES (0), (1), (2), (3)) AS s (n)\nORDER BY n;",
+            run: "pglite",
+            output: { kind: "table", columns: ["step_orders", "at_least", "exactly"], rows: [["0", "5", "1"], ["1", "4", "2"], ["2", "2", "1"], ["3", "1", "1"]] },
+            walkthrough: [
+              { lines: [2, 2], md: "A customer with three orders counts in every step up to 3." },
+              { lines: [3, 3], md: "\"Stopped exactly here\": each customer in one step only." },
+              { lines: [4, 5], md: "The steps 0 to 3 as rows." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "misconception-why",
+      heading: "Common misconception, and why it matters",
+      kicker: "6",
+      covers: ["Common misconception", "Why it matters"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "\"Retention drops only because customers leave\"", tone: "warning", blocks: [{ type: "prose", md: "Later periods are also limited by **how much time has passed**. The 1998 cohort has no later year at all: its absence at age 1 is missing data, not churn. Check how far each cohort has been observed before comparing." }] },
+          right: { title: "Why it matters", tone: "result", blocks: [{ type: "prose", md: "Big cohorts make acquisition look good; the business is healthy only if customers return. Retention tables and funnels decide whether to spend on acquiring customers or on improving the experience." }] },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "7",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "sql", code: "-- cohort assignment: one row per customer\nSELECT customer_id, MIN(order_date) AS first_order\nFROM orders\nGROUP BY customer_id;\n\n-- cohort period\ndate_trunc('month', first_order)::date        -- monthly\nEXTRACT(YEAR FROM first_order)::int            -- yearly" },
+        { type: "code", lang: "sql", code: "-- age of an activity in months\n(EXTRACT(YEAR FROM activity_month) - EXTRACT(YEAR FROM cohort_month)) * 12\n  + EXTRACT(MONTH FROM activity_month) - EXTRACT(MONTH FROM cohort_month)\n\n-- one column of a retention grid\nCOUNT(DISTINCT customer_id) FILTER (WHERE age = 1) AS age_1", annotations: [
+          { line: 2, note: "whole years as months" },
+          { line: 3, note: "plus the month difference" },
+        ] },
+        { type: "comparison", title: "The pieces", columns: [{ title: "Purpose" }], rows: [
+          { label: "`MIN(order_date)` per customer", cells: ["first event, defines the cohort"] },
+          { label: "`COUNT(DISTINCT customer_id)`", cells: ["customers, not rows"] },
+          { label: "`FILTER (WHERE ...)`", cells: ["conditional aggregate for pivoted columns"] },
+          { label: "`FIRST_VALUE(n) OVER (PARTITION BY cohort ORDER BY age)`", cells: ["cohort size on every row"] },
+          { label: "`LAG(n) OVER (ORDER BY step_no)`", cells: ["previous step count for step conversion"] },
+        ] },
+      ],
+    },
+    {
+      id: "examples-1-2",
+      heading: "Examples 1 and 2: yearly cohort sizes, monthly activity",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: yearly cohorts and their sizes", "Example 2: monthly activity of the earliest cohorts"],
+      blocks: [
+        { type: "code", lang: "sql", code: "WITH first_order AS (\n  SELECT customer_id, MIN(order_date) AS first_order_date\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT EXTRACT(YEAR FROM first_order_date)::int AS cohort_year, COUNT(*) AS customers\nFROM first_order\nGROUP BY 1\nORDER BY 1;", caption: "Example 1: customers who never ordered have no first order and belong to no cohort.", annotations: [
+          { line: 2, note: "one row per customer" },
+          { line: 6, note: "cohort year, size" },
+        ] },
+        { type: "code", lang: "text", code: "cohort_year | customers\n1996 | 34\n1997 | 30\n1998 | 25", caption: "Output shown in the lesson (re-run on PGlite with the course's Northwind: identical)." },
+        { type: "code", lang: "sql", code: "WITH first_order AS (\n  SELECT customer_id, date_trunc('month', MIN(order_date))::date AS cohort_month\n  FROM orders\n  GROUP BY customer_id\n), activity AS (\n  SELECT DISTINCT customer_id, date_trunc('month', order_date)::date AS active_month\n  FROM orders\n)\nSELECT f.cohort_month,\n       ((EXTRACT(YEAR FROM a.active_month) - EXTRACT(YEAR FROM f.cohort_month)) * 12\n        + EXTRACT(MONTH FROM a.active_month) - EXTRACT(MONTH FROM f.cohort_month))::int AS months_since,\n       COUNT(*) AS customers\nFROM first_order AS f\nJOIN activity AS a ON a.customer_id = f.customer_id\nGROUP BY f.cohort_month, months_since\nORDER BY f.cohort_month, months_since\nLIMIT 6;", caption: "Example 2: the same idea per month, with the age in months.", annotations: [
+          { line: 6, note: "distinct active months" },
+          { line: 10, note: "age in months" },
+        ] },
+        { type: "code", lang: "text", code: "cohort_month | months_since | customers\n1996-01-01 | 0 | 9\n1996-01-01 | 19 | 1\n1996-01-01 | 29 | 1\n1996-04-01 | 0 | 9\n1996-04-01 | 19 | 1\n1996-04-01 | 29 | 1", caption: "Output shown in the lesson (re-run: identical). 9 started in January 1996; one returned after 19 months, one after 29: sparse, hence yearly cohorts next." },
+      ],
+    },
+    {
+      id: "examples-3-4",
+      heading: "Examples 3 and 4: retention percentages, the retention grid",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Example 3: a retention table with percentages", "Example 4: the retention grid, one row per cohort"],
+      blocks: [
+        { type: "code", lang: "sql", code: "WITH first_order AS (\n  SELECT customer_id, EXTRACT(YEAR FROM MIN(order_date))::int AS cohort_year\n  FROM orders\n  GROUP BY customer_id\n), activity AS (\n  SELECT DISTINCT customer_id, EXTRACT(YEAR FROM order_date)::int AS active_year\n  FROM orders\n), counts AS (\n  SELECT f.cohort_year, a.active_year - f.cohort_year AS years_since, COUNT(*) AS active_customers\n  FROM first_order AS f\n  JOIN activity AS a ON a.customer_id = f.customer_id\n  GROUP BY f.cohort_year, years_since\n)\nSELECT cohort_year, years_since, active_customers,\n       ROUND(100.0 * active_customers / FIRST_VALUE(active_customers) OVER (PARTITION BY cohort_year ORDER BY years_since), 1) AS retention_pct\nFROM counts\nORDER BY cohort_year, years_since;", caption: "Example 3", annotations: [
+          { line: 9, note: "age in years" },
+          { line: 15, note: "divide by the age-0 count" },
+        ] },
+        { type: "code", lang: "text", code: "cohort_year | years_since | active_customers | retention_pct\n1996 | 0 | 34 | 100.0\n1996 | 1 | 3 | 8.8\n1996 | 2 | 4 | 11.8\n1997 | 0 | 30 | 100.0\n1997 | 1 | 3 | 10.0\n1998 | 0 | 25 | 100.0", caption: "Output shown in the lesson (re-run: identical). 1998 has only age 0: the data ends in 1998." },
+        { type: "code", lang: "sql", code: "WITH first_order AS (\n  SELECT customer_id, EXTRACT(YEAR FROM MIN(order_date))::int AS cohort_year\n  FROM orders\n  GROUP BY customer_id\n), activity AS (\n  SELECT DISTINCT customer_id, EXTRACT(YEAR FROM order_date)::int AS active_year\n  FROM orders\n)\nSELECT f.cohort_year,\n       COUNT(DISTINCT f.customer_id) AS cohort_size,\n       COUNT(DISTINCT a.customer_id) FILTER (WHERE a.active_year - f.cohort_year = 1) AS year_1,\n       COUNT(DISTINCT a.customer_id) FILTER (WHERE a.active_year - f.cohort_year = 2) AS year_2\nFROM first_order AS f\nJOIN activity AS a ON a.customer_id = f.customer_id\nGROUP BY f.cohort_year\nORDER BY f.cohort_year;", caption: "Example 4: conditional aggregation.", annotations: [
+          { line: 11, note: "age-1 column" },
+          { line: 12, note: "age-2 column" },
+        ] },
+        { type: "code", lang: "text", code: "cohort_year | cohort_size | year_1 | year_2\n1996 | 34 | 3 | 4\n1997 | 30 | 3 | 0\n1998 | 25 | 0 | 0", caption: "Output shown in the lesson (re-run: identical). For 1998 the 0s mean \"not applicable yet\"." },
+      ],
+    },
+    {
+      id: "examples-5-6",
+      heading: "Examples 5 and 6: a fulfilment funnel, a customer funnel",
+      kicker: "10",
+      layout: "wide",
+      covers: ["Example 5: a fulfilment funnel for orders", "Example 6: a customer funnel by order count"],
+      blocks: [
+        { type: "code", lang: "sql", code: "WITH steps (step_no, step, orders) AS (\n  SELECT 1, 'placed', COUNT(*) FROM orders\n  UNION ALL\n  SELECT 2, 'shipped', COUNT(shipped_date) FROM orders\n  UNION ALL\n  SELECT 3, 'shipped on time', COUNT(*) FROM orders WHERE shipped_date <= required_date\n)\nSELECT step, orders,\n       ROUND(100.0 * orders / LAG(orders) OVER (ORDER BY step_no), 1) AS pct_of_previous,\n       ROUND(100.0 * orders / FIRST_VALUE(orders) OVER (ORDER BY step_no), 1) AS pct_of_first\nFROM steps\nORDER BY step_no;", caption: "Example 5: each step a subset of the previous one.", annotations: [
+          { line: 4, note: "COUNT(column) skips NULL" },
+          { line: 6, note: "on or before required date" },
+          { line: 9, note: "step conversion" },
+          { line: 10, note: "overall conversion" },
+        ] },
+        { type: "code", lang: "text", code: "step | orders | pct_of_previous | pct_of_first\nplaced | 100 | NULL | 100.0\nshipped | 85 | 85.0 | 85.0\nshipped on time | 77 | 90.6 | 77.0", caption: "Output shown in the lesson (re-run: identical)." },
+        { type: "code", lang: "sql", code: "WITH per_customer AS (\n  SELECT c.customer_id, COUNT(o.order_id) AS n_orders\n  FROM customers AS c\n  LEFT JOIN orders AS o ON o.customer_id = c.customer_id\n  GROUP BY c.customer_id\n), steps (step_no, step, customers) AS (\n  SELECT 1, 'registered', COUNT(*) FROM per_customer\n  UNION ALL SELECT 2, 'ordered once', COUNT(*) FROM per_customer WHERE n_orders >= 1\n  UNION ALL SELECT 3, 'ordered twice', COUNT(*) FROM per_customer WHERE n_orders >= 2\n  UNION ALL SELECT 4, 'ordered three times', COUNT(*) FROM per_customer WHERE n_orders >= 3\n)\nSELECT step, customers,\n       ROUND(100.0 * customers / LAG(customers) OVER (ORDER BY step_no), 1) AS pct_of_previous,\n       ROUND(100.0 * customers / FIRST_VALUE(customers) OVER (ORDER BY step_no), 1) AS pct_of_first\nFROM steps\nORDER BY step_no;", caption: "Example 6: the `LEFT JOIN` keeps FISSA and PARIS, who never ordered, in step 1.", annotations: [
+          { line: 4, note: "keep customers with no orders" },
+          { line: 8, note: "\"at least\", not \"exactly\"" },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Example 6's funnel",
+            desc: "Registered: 91 customers. Ordered at least once: 89, 97.8 percent of the previous step. Ordered at least twice: 10, 11.2 percent of the previous step. Ordered at least three times: 1, 10.0 percent of the previous step and 1.1 percent of the first.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "s1", label: "registered", sub: "91" },
+              { id: "s2", label: "ordered once", sub: "89" },
+              { id: "s3", label: "ordered twice", sub: "10", tone: "warning" },
+              { id: "s4", label: "three times", sub: "1, 1.1% of first", tone: "result" },
+            ],
+            edges: [
+              { from: "s1", to: "s2", label: "97.8%" },
+              { from: "s2", to: "s3", label: "11.2%", tone: "warning" },
+              { from: "s3", to: "s4", label: "10.0%" },
+            ],
+            caption: "Counts and step conversions from the printed output (re-run: identical). The biggest loss is between the first and the second order.",
+          },
+        },
+        { type: "code", lang: "text", code: "step | customers | pct_of_previous | pct_of_first\nregistered | 91 | NULL | 100.0\nordered once | 89 | 97.8 | 97.8\nordered twice | 10 | 11.2 | 11.0\nordered three times | 1 | 10.0 | 1.1", caption: "Output shown in the lesson." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "11",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Cohorts and funnels at work", columns: [{ title: "Shape" }, { title: "Use" }], rows: [
+          { label: "Acquisition quality", cells: ["retention grid, Examples 3 and 4", "do customers from one period or campaign come back as often as earlier cohorts?"] },
+          { label: "Where users drop out", cells: ["Example 6", "the big loss between first and second order points at the repeat-purchase experience"] },
+          { label: "Operational funnels", cells: ["Example 5", "lead to opportunity to deal; signup to activation to payment"] },
+          { label: "Forecasting revenue", cells: ["retention per age", "year-2 orders = cohort size x retention rate x average order frequency (lifetime-value models)"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "12",
+      layout: "wide",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: [
+            "Counting orders instead of customers.",
+            "Cohort taken from each order row: one customer in several cohorts.",
+            "Steps defined as \"exactly\": not nested, conversions above 100 percent.",
+            "A young cohort's 0 compared with an old cohort's real retention.",
+            "`INNER JOIN` customers to orders: non-buyers vanish from step 1.",
+            "Integer division: `10 / 91` is 0.",
+          ] }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "bullets", style: "check", items: [
+            "`COUNT(DISTINCT customer_id)`.",
+            "First order per customer first.",
+            "\"At least this far\".",
+            "Check how long each cohort was observed.",
+            "`LEFT JOIN` from customers.",
+            "`100.0 *` before dividing.",
+          ] }] },
+        },
+        {
+          type: "example",
+          example: {
+            title: "Why 100.0 and not 100",
+            lang: "sql",
+            code: "SELECT 10 / 91 AS integer_division, ROUND(100.0 * 10 / 91, 1) AS pct;",
+            run: "pglite",
+            output: { kind: "table", columns: ["integer_division", "pct"], rows: [["0", "11.0"]] },
+            walkthrough: [
+              { lines: [1, 1], md: "Two integers divide as integers and truncate to 0; `100.0` makes the arithmetic numeric (10 of 91 is Example 6's \"ordered twice\" share of the first step)." },
+            ],
+          },
+        },
+        { type: "glossary", items: [
+          { term: "Cohort", md: "`MIN(order_date)` per customer, then `date_trunc` or `EXTRACT`" },
+          { term: "Age", md: "later period minus cohort period; age 0 is the cohort size" },
+          { term: "Grid", md: "`COUNT(DISTINCT ...) FILTER (WHERE age = n)`" },
+          { term: "Funnel", md: "counts per step, `LAG` for step conversion, `FIRST_VALUE` for overall conversion" },
+        ] },
+      ],
+    },
+    {
+      id: "revision-task",
+      heading: "Revision task and Day 57 preview",
+      kicker: "13",
+      layout: "wide",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Part 1", md: "Quarterly cohorts (`date_trunc('quarter', ...)`) for first orders in 1997 or 1998: `cohort_quarter`, `new_customers`, ordered by `cohort_quarter`." },
+          { title: "Part 2", md: "Add `returned` (ordered again at any later time) and `returned_pct`." },
+          { title: "Check", md: "`new_customers` sums to 55 (30 + 25 from Example 1)." },
+        ] },
+        {
+          type: "example",
+          example: {
+            title: "One possible solution (try it yourself first)",
+            lang: "sql",
+            code: "WITH first_order AS (\n  SELECT customer_id, MIN(order_date) AS first_order_date\n  FROM orders\n  GROUP BY customer_id\n), cohorts AS (\n  SELECT customer_id, first_order_date, date_trunc('quarter', first_order_date)::date AS cohort_quarter\n  FROM first_order\n  WHERE first_order_date >= DATE '1997-01-01' AND first_order_date < DATE '1999-01-01'\n), flagged AS (\n  SELECT c.*, EXISTS (SELECT 1 FROM orders AS o\n                      WHERE o.customer_id = c.customer_id AND o.order_date > c.first_order_date) AS came_back\n  FROM cohorts AS c\n)\nSELECT cohort_quarter, COUNT(*) AS new_customers,\n       COUNT(*) FILTER (WHERE came_back) AS returned,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE came_back) / COUNT(*), 1) AS returned_pct\nFROM flagged\nGROUP BY cohort_quarter\nORDER BY cohort_quarter;",
+            run: "none",
+            output: { kind: "text", text: "1997-01-01 | 8 | 1 | 12.5\n1997-04-01 | 8 | 1 | 12.5\n1997-07-01 | 7 | 1 | 14.3\n1997-10-01 | 7 | 0 | 0.0\n1998-01-01 | 7 | 0 | 0.0\n1998-04-01 | 7 | 0 | 0.0\n1998-07-01 | 5 | 0 | 0.0\n1998-10-01 | 6 | 0 | 0.0\n(new_customers sum: 55)" },
+            outputNote: "Not run by the sheet's test, which has no Northwind database. Pasted from a PGlite run of this query against the course's Northwind copy. The later quarters show 0 partly because they were observed for a short time.",
+            walkthrough: [
+              { lines: [1, 8], md: "First order per customer, reduced to its quarter, only 1997 and 1998." },
+              { lines: [9, 13], md: "Flag customers with any order after their first order date." },
+              { lines: [14, 19], md: "Count new and returned customers per quarter." },
+            ],
+          },
+        },
+        { type: "callout", tone: "tip", title: "Before Day 57 (indexes)", md: "Run `SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'orders';` to see the indexes that already exist on `orders`." },
+      ],
+    },
+  ],
+  takeaways: [
+    "A cohort: customers sharing the period of their first event; `MIN(date)` per customer, then truncate to a period.",
+    "Each customer in exactly one cohort; count customers with `COUNT(DISTINCT customer_id)`.",
+    "Retention = active customers at age n divided by the cohort size (age 0).",
+    "`FILTER` with conditional aggregation pivots ages into columns.",
+    "Funnel steps are nested subsets; show conversion from the previous step and from the first.",
+    "Check how long each cohort has been observed before comparing retention.",
+  ],
+});

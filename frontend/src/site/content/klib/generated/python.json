@@ -1005,7 +1005,16 @@
    "progressKey": "day:a170",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/170"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a170",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e170",
@@ -1036,7 +1045,16 @@
    "progressKey": "day:e170",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/170"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e170",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d006",
@@ -1662,7 +1680,16 @@
     "python-testing-and-debugging"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/62"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d062",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d061",
@@ -1697,7 +1724,16 @@
     "python-testing-and-debugging"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/61"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d061",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-conditionals",

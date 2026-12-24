@@ -1470,7 +1470,16 @@
    "progressKey": "day:a164",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/164"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a164",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a163",
@@ -1501,7 +1510,16 @@
    "progressKey": "day:a163",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/163"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a163",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-api-integration",

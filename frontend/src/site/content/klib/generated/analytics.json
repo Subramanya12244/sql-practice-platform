@@ -30,7 +30,16 @@
    "progressKey": "day:a145",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/145"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a145",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a151",
@@ -61,7 +70,16 @@
    "progressKey": "day:a151",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/151"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a151",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a152",
@@ -92,7 +110,16 @@
    "progressKey": "day:a152",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/152"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a152",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a147",
@@ -123,7 +150,16 @@
    "progressKey": "day:a147",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/147"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a147",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a143",
@@ -154,7 +190,16 @@
    "progressKey": "day:a143",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/143"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a143",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a148",
@@ -185,7 +230,16 @@
    "progressKey": "day:a148",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/148"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a148",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a150",
@@ -216,7 +270,16 @@
    "progressKey": "day:a150",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/150"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a150",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a149",
@@ -247,7 +310,16 @@
    "progressKey": "day:a149",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/149"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a149",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a146",
@@ -278,7 +350,16 @@
    "progressKey": "day:a146",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/146"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a146",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a144",
@@ -309,7 +390,16 @@
    "progressKey": "day:a144",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/144"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a144",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a153",
@@ -339,7 +429,16 @@
    "progressKey": "day:a153",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/153"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a153",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a154",
@@ -369,7 +468,16 @@
    "progressKey": "day:a154",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/154"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a154",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a155",
@@ -399,7 +507,16 @@
    "progressKey": "day:a155",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/155"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a155",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a139",
@@ -430,7 +547,16 @@
    "progressKey": "day:a139",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/139"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a139",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a140",
@@ -461,7 +587,16 @@
    "progressKey": "day:a140",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/140"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a140",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a141",
@@ -492,7 +627,16 @@
    "progressKey": "day:a141",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/141"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a141",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a138",
@@ -523,7 +667,16 @@
    "progressKey": "day:a138",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/138"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a138",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a114",
@@ -594,7 +747,16 @@
    "progressKey": "day:a122",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/122"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a122",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a120",
@@ -625,7 +787,16 @@
    "progressKey": "day:a120",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/120"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a120",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a115",
@@ -735,7 +906,16 @@
    "progressKey": "day:a119",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/119"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a119",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a117",
@@ -765,7 +945,16 @@
    "progressKey": "day:a117",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/117"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a117",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a118",
@@ -796,7 +985,16 @@
    "progressKey": "day:a118",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/118"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a118",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a121",
@@ -827,7 +1025,16 @@
    "progressKey": "day:a121",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/121"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a121",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a097",
@@ -1501,7 +1708,16 @@
    "progressKey": "day:a168",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/168"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a168",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a169",
@@ -1532,7 +1748,16 @@
    "progressKey": "day:a169",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/169"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a169",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a134",
@@ -1563,7 +1788,16 @@
    "progressKey": "day:a134",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/134"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a134",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a126",
@@ -1593,7 +1827,16 @@
    "progressKey": "day:a126",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/126"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a126",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a128",
@@ -1624,7 +1867,16 @@
    "progressKey": "day:a128",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/128"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a128",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a129",
@@ -1655,7 +1907,16 @@
    "progressKey": "day:a129",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/129"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a129",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a130",
@@ -1687,7 +1948,16 @@
    "progressKey": "day:a130",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/130"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a130",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a131",
@@ -1718,7 +1988,16 @@
    "progressKey": "day:a131",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/131"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a131",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a132",
@@ -1750,7 +2029,16 @@
    "progressKey": "day:a132",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/132"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a132",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a136",
@@ -1781,7 +2069,16 @@
    "progressKey": "day:a136",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/136"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a136",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a124",
@@ -1812,7 +2109,16 @@
    "progressKey": "day:a124",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/124"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a124",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a125",
@@ -1843,7 +2149,16 @@
    "progressKey": "day:a125",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/125"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a125",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a135",
@@ -1874,7 +2189,16 @@
    "progressKey": "day:a135",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/135"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a135",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a127",
@@ -1905,7 +2229,16 @@
    "progressKey": "day:a127",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/127"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a127",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a133",
@@ -1937,7 +2270,16 @@
    "progressKey": "day:a133",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/133"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a133",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a105",
@@ -2165,7 +2507,16 @@
    "progressKey": "day:d086",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/86"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d086",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d090",
@@ -2197,7 +2548,16 @@
    "progressKey": "day:d090",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/90"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d090",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d088",
@@ -2228,7 +2588,16 @@
    "progressKey": "day:d088",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/88"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d088",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d089",
@@ -2259,7 +2628,16 @@
    "progressKey": "day:d089",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/89"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d089",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d087",
@@ -2291,7 +2669,16 @@
    "progressKey": "day:d087",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/87"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d087",
+     "status": "published"
+    }
+   }
   }
  ],
  "topics": []

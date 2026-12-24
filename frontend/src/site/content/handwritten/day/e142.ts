@@ -1,0 +1,395 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Source fenced code blocks of content/daily/days/e142.md, verbatim and in file order (index = position in the lesson). */
+const SRC: string[] = [
+  /* 0 text */ " OLTP sources        pipelines          warehouse (OLAP)        marts          consumers\n ---------------     -----------     ---------------------   -----------     -------------\n shop database  -->                                           sales mart  --> dashboards\n payments db    -->  extract,        integrated, historical    finance mart --> finance reports\n marketing api  -->  clean, load  -->  fact and dimension  -->  marketing   --> analysts, models\n                                       tables",
+  /* 1 sql-syntax */ "-- OLTP: one row by primary key, one row updated\nSELECT * FROM purchase WHERE order_id = 3;\nUPDATE purchase SET status = 'refunded' WHERE order_id = 3;\n\n-- OLAP: scan, join, group, aggregate\nSELECT c.country, date_trunc('month', o.order_date) AS month, SUM(i.qty * p.unit_price) AS revenue\nFROM purchase o\nJOIN customer c ON c.customer_id = o.customer_id\nJOIN order_item i ON i.order_id = o.order_id\nJOIN product p ON p.product_id = i.product_id\nGROUP BY c.country, date_trunc('month', o.order_date);\n\n-- Building a mart table from the source schema\nCREATE TABLE mart_daily_sales AS SELECT ... GROUP BY ...;",
+  /* 2 sql run */ "CREATE TABLE customer (customer_id int PRIMARY KEY, name text NOT NULL, country text NOT NULL);\nCREATE TABLE product (product_id int PRIMARY KEY, name text NOT NULL, category text NOT NULL, unit_price numeric(8,2) NOT NULL);\nCREATE TABLE purchase (order_id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customer, order_date date NOT NULL, status text NOT NULL);\nCREATE TABLE order_item (order_id int REFERENCES purchase, line_no int, product_id int NOT NULL REFERENCES product, qty int NOT NULL, PRIMARY KEY (order_id, line_no));\nINSERT INTO customer VALUES (1, 'Ana', 'DE'), (2, 'Ben', 'FR'), (3, 'Cy', 'DE'), (4, 'Di', 'US');\nINSERT INTO product VALUES (1, 'Pen', 'office', 2.00), (2, 'Desk', 'furniture', 150.00), (3, 'Lamp', 'furniture', 40.00);\nINSERT INTO purchase VALUES (1, 1, '2026-01-05', 'paid'), (2, 2, '2026-01-12', 'paid'), (3, 1, '2026-02-03', 'paid'), (4, 3, '2026-02-10', 'refunded'), (5, 4, '2026-02-14', 'paid'), (6, 2, '2026-03-01', 'paid');\nINSERT INTO order_item VALUES (1, 1, 1, 10), (1, 2, 3, 1), (2, 1, 2, 1), (3, 1, 3, 2), (3, 2, 1, 5), (4, 1, 2, 1), (5, 1, 1, 20), (5, 2, 3, 1), (6, 1, 2, 2);\nUPDATE purchase SET status = 'refunded' WHERE order_id = 3;\nSELECT order_id, customer_id, status FROM purchase WHERE order_id = 3;",
+  /* 3 output */ "order_id | customer_id | status\n3 | 1 | refunded",
+  /* 4 sql run */ "CREATE TABLE customer (customer_id int PRIMARY KEY, name text NOT NULL, country text NOT NULL);\nCREATE TABLE product (product_id int PRIMARY KEY, name text NOT NULL, category text NOT NULL, unit_price numeric(8,2) NOT NULL);\nCREATE TABLE purchase (order_id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customer, order_date date NOT NULL, status text NOT NULL);\nCREATE TABLE order_item (order_id int REFERENCES purchase, line_no int, product_id int NOT NULL REFERENCES product, qty int NOT NULL, PRIMARY KEY (order_id, line_no));\nINSERT INTO customer VALUES (1, 'Ana', 'DE'), (2, 'Ben', 'FR'), (3, 'Cy', 'DE'), (4, 'Di', 'US');\nINSERT INTO product VALUES (1, 'Pen', 'office', 2.00), (2, 'Desk', 'furniture', 150.00), (3, 'Lamp', 'furniture', 40.00);\nINSERT INTO purchase VALUES (1, 1, '2026-01-05', 'paid'), (2, 2, '2026-01-12', 'paid'), (3, 1, '2026-02-03', 'paid'), (4, 3, '2026-02-10', 'refunded'), (5, 4, '2026-02-14', 'paid'), (6, 2, '2026-03-01', 'paid');\nINSERT INTO order_item VALUES (1, 1, 1, 10), (1, 2, 3, 1), (2, 1, 2, 1), (3, 1, 3, 2), (3, 2, 1, 5), (4, 1, 2, 1), (5, 1, 1, 20), (5, 2, 3, 1), (6, 1, 2, 2);\nSELECT c.country,\n       to_char(date_trunc('month', o.order_date), 'YYYY-MM') AS month,\n       SUM(i.qty * p.unit_price) AS revenue\nFROM purchase o\nJOIN customer c ON c.customer_id = o.customer_id\nJOIN order_item i ON i.order_id = o.order_id\nJOIN product p ON p.product_id = i.product_id\nWHERE o.status = 'paid'\nGROUP BY c.country, date_trunc('month', o.order_date)\nORDER BY c.country, month\nLIMIT 10;",
+  /* 5 output */ "country | month | revenue\nDE | 2026-01 | 60.00\nDE | 2026-02 | 90.00\nFR | 2026-01 | 150.00\nFR | 2026-03 | 300.00\nUS | 2026-02 | 80.00",
+  /* 6 python run */ "rows = [\n    {\"order_id\": 1, \"customer\": \"Ana\", \"country\": \"DE\", \"amount\": 30.0, \"status\": \"paid\"},\n    {\"order_id\": 2, \"customer\": \"Ben\", \"country\": \"FR\", \"amount\": 150.0, \"status\": \"paid\"},\n    {\"order_id\": 3, \"customer\": \"Ana\", \"country\": \"DE\", \"amount\": 90.0, \"status\": \"paid\"},\n    {\"order_id\": 4, \"customer\": \"Cy\", \"country\": \"DE\", \"amount\": 150.0, \"status\": \"refunded\"},\n]\ncolumns = {k: [r[k] for r in rows] for k in rows[0]}\n\n# Row store: reading a row's values means touching every cell in that row\ncells_row_scan = sum(len(r) for r in rows)\n# Column store: summing \"amount\" reads only that column\ncells_col_scan = len(columns[\"amount\"])\nprint(\"sum of amount:\", sum(r[\"amount\"] for r in rows), sum(columns[\"amount\"]))\nprint(\"cells read to sum one column: row store\", cells_row_scan, \"column store\", cells_col_scan)\n\n# Fetching order 3 as a whole row\ncells_row_fetch = len(rows[2])\ncells_col_fetch = len(columns)\nprint(\"cells read to fetch one row: row store\", cells_row_fetch, \"column store\", cells_col_fetch, \"(one per column, in different places)\")\nprint(\"distinct countries:\", sorted(set(columns[\"country\"])), \"of\", len(columns[\"country\"]), \"values\")",
+  /* 7 output */ "sum of amount: 420.0 420.0\ncells read to sum one column: row store 20 column store 4\ncells read to fetch one row: row store 5 column store 5 (one per column, in different places)\ndistinct countries: ['DE', 'FR'] of 4 values",
+  /* 8 sql run */ "CREATE TABLE customer (customer_id int PRIMARY KEY, name text NOT NULL, country text NOT NULL);\nCREATE TABLE product (product_id int PRIMARY KEY, name text NOT NULL, category text NOT NULL, unit_price numeric(8,2) NOT NULL);\nCREATE TABLE purchase (order_id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customer, order_date date NOT NULL, status text NOT NULL);\nCREATE TABLE order_item (order_id int REFERENCES purchase, line_no int, product_id int NOT NULL REFERENCES product, qty int NOT NULL, PRIMARY KEY (order_id, line_no));\nINSERT INTO customer VALUES (1, 'Ana', 'DE'), (2, 'Ben', 'FR'), (3, 'Cy', 'DE'), (4, 'Di', 'US');\nINSERT INTO product VALUES (1, 'Pen', 'office', 2.00), (2, 'Desk', 'furniture', 150.00), (3, 'Lamp', 'furniture', 40.00);\nINSERT INTO purchase VALUES (1, 1, '2026-01-05', 'paid'), (2, 2, '2026-01-12', 'paid'), (3, 1, '2026-02-03', 'paid'), (4, 3, '2026-02-10', 'refunded'), (5, 4, '2026-02-14', 'paid'), (6, 2, '2026-03-01', 'paid');\nINSERT INTO order_item VALUES (1, 1, 1, 10), (1, 2, 3, 1), (2, 1, 2, 1), (3, 1, 3, 2), (3, 2, 1, 5), (4, 1, 2, 1), (5, 1, 1, 20), (5, 2, 3, 1), (6, 1, 2, 2);\nCREATE TABLE sales_wide AS\nSELECT o.order_id, o.order_date, o.status, c.country, p.category, i.qty, i.qty * p.unit_price AS revenue\nFROM purchase o\nJOIN customer c ON c.customer_id = o.customer_id\nJOIN order_item i ON i.order_id = o.order_id\nJOIN product p ON p.product_id = i.product_id;\n\nSELECT country, SUM(revenue) AS revenue,\n       (SELECT COUNT(*) FROM (\n          SELECT c.country, SUM(i.qty * p.unit_price)\n          FROM purchase o JOIN customer c ON c.customer_id = o.customer_id\n          JOIN order_item i ON i.order_id = o.order_id JOIN product p ON p.product_id = i.product_id\n          WHERE o.status = 'paid' GROUP BY c.country\n          EXCEPT\n          SELECT country, SUM(revenue) FROM sales_wide WHERE status = 'paid' GROUP BY country\n       ) d) AS differences\nFROM sales_wide\nWHERE status = 'paid'\nGROUP BY country\nORDER BY country\nLIMIT 10;",
+  /* 9 output */ "country | revenue | differences\nDE | 150.00 | 0\nFR | 450.00 | 0\nUS | 80.00 | 0",
+  /* 10 sql run */ "CREATE TABLE customer (customer_id int PRIMARY KEY, name text NOT NULL, country text NOT NULL);\nCREATE TABLE product (product_id int PRIMARY KEY, name text NOT NULL, category text NOT NULL, unit_price numeric(8,2) NOT NULL);\nCREATE TABLE purchase (order_id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customer, order_date date NOT NULL, status text NOT NULL);\nCREATE TABLE order_item (order_id int REFERENCES purchase, line_no int, product_id int NOT NULL REFERENCES product, qty int NOT NULL, PRIMARY KEY (order_id, line_no));\nINSERT INTO customer VALUES (1, 'Ana', 'DE'), (2, 'Ben', 'FR'), (3, 'Cy', 'DE'), (4, 'Di', 'US');\nINSERT INTO product VALUES (1, 'Pen', 'office', 2.00), (2, 'Desk', 'furniture', 150.00), (3, 'Lamp', 'furniture', 40.00);\nINSERT INTO purchase VALUES (1, 1, '2026-01-05', 'paid'), (2, 2, '2026-01-12', 'paid'), (3, 1, '2026-02-03', 'paid'), (4, 3, '2026-02-10', 'refunded'), (5, 4, '2026-02-14', 'paid'), (6, 2, '2026-03-01', 'paid');\nINSERT INTO order_item VALUES (1, 1, 1, 10), (1, 2, 3, 1), (2, 1, 2, 1), (3, 1, 3, 2), (3, 2, 1, 5), (4, 1, 2, 1), (5, 1, 1, 20), (5, 2, 3, 1), (6, 1, 2, 2);\nCREATE TABLE mart_monthly_sales AS\nSELECT to_char(date_trunc('month', o.order_date), 'YYYY-MM') AS month,\n       p.category,\n       COUNT(DISTINCT o.order_id) AS orders,\n       SUM(i.qty * p.unit_price) AS revenue\nFROM purchase o\nJOIN order_item i ON i.order_id = o.order_id\nJOIN product p ON p.product_id = i.product_id\nWHERE o.status = 'paid'\nGROUP BY 1, 2;\n\nSELECT month, category, orders, revenue\nFROM mart_monthly_sales\nORDER BY month, category\nLIMIT 10;",
+  /* 11 output */ "month | category | orders | revenue\n2026-01 | furniture | 2 | 190.00\n2026-01 | office | 1 | 20.00\n2026-02 | furniture | 2 | 120.00\n2026-02 | office | 2 | 50.00\n2026-03 | furniture | 1 | 300.00",
+];
+
+const EX_SETUP = "CREATE TABLE customer (customer_id int PRIMARY KEY, name text NOT NULL, country text NOT NULL);\nCREATE TABLE product (product_id int PRIMARY KEY, name text NOT NULL, category text NOT NULL, unit_price numeric(8,2) NOT NULL);\nCREATE TABLE purchase (order_id int PRIMARY KEY, customer_id int NOT NULL REFERENCES customer, order_date date NOT NULL, status text NOT NULL);\nCREATE TABLE order_item (order_id int REFERENCES purchase, line_no int, product_id int NOT NULL REFERENCES product, qty int NOT NULL, PRIMARY KEY (order_id, line_no));\nINSERT INTO customer VALUES (1, 'Ana', 'DE'), (2, 'Ben', 'FR'), (3, 'Cy', 'DE'), (4, 'Di', 'US');\nINSERT INTO product VALUES (1, 'Pen', 'office', 2.00), (2, 'Desk', 'furniture', 150.00), (3, 'Lamp', 'furniture', 40.00);\nINSERT INTO purchase VALUES (1, 1, '2026-01-05', 'paid'), (2, 2, '2026-01-12', 'paid'), (3, 1, '2026-02-03', 'paid'), (4, 3, '2026-02-10', 'refunded'), (5, 4, '2026-02-14', 'paid'), (6, 2, '2026-03-01', 'paid');\nINSERT INTO order_item VALUES (1, 1, 1, 10), (1, 2, 3, 1), (2, 1, 2, 1), (3, 1, 3, 2), (3, 2, 1, 5), (4, 1, 2, 1), (5, 1, 1, 20), (5, 2, 3, 1), (6, 1, 2, 2);";
+const EX_WIDE = "CREATE TABLE sales_wide AS\nSELECT o.order_id, o.order_date, o.status, c.country, p.category, i.qty, i.qty * p.unit_price AS revenue\nFROM purchase o\nJOIN customer c ON c.customer_id = o.customer_id\nJOIN order_item i ON i.order_id = o.order_id\nJOIN product p ON p.product_id = i.product_id;\n\nSELECT order_id, status, country, category, qty, revenue\nFROM sales_wide\nORDER BY order_id, category;";
+
+/** Handwritten counterpart of content/daily/days/e142.md (Daily engineer path, day 142). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:e142",
+  sourceHash: "80f4124a5778",
+  title: "Day 142: OLTP, OLAP, warehouses and marts",
+  summary: "OLTP runs many short transactions on current state by key, OLAP runs few large scans and aggregations over history; row stores suit the first and column stores the second, so pipelines copy operational data into a warehouse and build wide tables and team marts with CREATE TABLE AS SELECT.",
+  author: "TE06",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HTE06", notes: ["Content: passed. SRC verbatim vs source fences; all source python/sql/pytest/git outputs re-run (match); new examples re-run (match); annotations and walkthrough ranges checked; static 0 broken/long/crowded; PDF 0 missing/out-of-page/blank. ASCII flow (fence 0) in omittedCode, redrawn as a 9-node architecture diagram matching the source; ER matches the DDL; sales_wide example reproduces (DE on 5 of 9 rows).", "Visual: passed from text evidence (static check 0 broken/long/crowded; PDF 0 missing headings or code lines, 0 out-of-page, 0 overlaps, 0 blank pages; diagram specs read for edge direction, labels, tones and node count). Limitation: the lead's DOM JSON (daily-engineer-06-visual-{desktop,mobile}.json) was not available when this review ended, so overflow, contrast and console errors at 390/1280 px are unchecked."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Tell **OLTP** from **OLAP** by their queries, the rows they touch and how they treat history.",
+          "How a **row store** and a **column store** lay data out on disk, and which workload each favours.",
+          "What a **data warehouse** and a **data mart** are, and where each sits between sources and reports.",
+          "Run a transactional and an analytical query on one small schema and compare their shape.",
+          "Move data from a normalised source schema to a summary table: the first step of loading a warehouse.",
+        ] },
+      ],
+    },
+    {
+      id: "two-workloads",
+      heading: "Two kinds of work on data",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "Two kinds of work on data"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Workload", md: "The pattern of queries a database is asked to answer. Almost every data-engineering design decision follows from which one you serve." },
+        { type: "compare",
+          left: { title: "OLTP: online transaction processing", tone: "definition", blocks: [{ type: "bullets", style: "dot", items: ["Runs the business: record an order, move money, update a profile.", "Many short queries about **single things**, by primary key or index.", "Each a **transaction** (Day 91): fast, consistent; thousands of users at once.", "Holds **current state**: a new address overwrites the old one."] }] },
+          right: { title: "OLAP: online analytical processing", tone: "advanced", blocks: [{ type: "bullets", style: "dot", items: ["Answers questions about the business as a whole.", "Few long queries: scan **millions of rows**, use **few columns**, `SUM` / `COUNT` / `AVG`.", "Mostly read; loaded in batches (Days 120 to 131).", "Keeps **history**: the questions are about change over time."] }] },
+          verdict: "OLTP is the supermarket till; OLAP is the head-office report on last quarter. Neither does the other's job.",
+        },
+        { type: "comparison", title: "OLTP against OLAP", columns: [{ title: "OLTP", tone: "definition" }, { title: "OLAP", tone: "advanced" }], rows: [
+          { label: "Typical query", cells: ["Fetch or change one order", "Revenue by country and month"] },
+          { label: "Rows touched", cells: ["A few", "Millions"] },
+          { label: "Columns used", cells: ["Most of the row", "A few"] },
+          { label: "Users", cells: ["Thousands, concurrent", "Few analysts and dashboards"] },
+          { label: "Writes", cells: ["Constant small inserts and updates", "Periodic bulk loads"] },
+          { label: "History", cells: ["Current state", "Full history"] },
+          { label: "Design", cells: ["Normalised: each fact stored once", "Denormalised: wide tables built for aggregation"] },
+        ] },
+      ],
+    },
+    {
+      id: "why-not-one",
+      heading: "Why not one database for both?",
+      kicker: "3",
+      covers: ["Why not one database for both?"],
+      blocks: [
+        { type: "bullets", style: "cross", tone: "warning", items: [
+          "A long analytical scan competes with transactions for **CPU, disk and locks**: a slow report slows the checkout page.",
+          "The **normalised** tables that keep OLTP consistent need **many joins** for an analytical question: slow and awkward.",
+        ] },
+        { type: "callout", tone: "result", title: "So companies copy the data", md: "From the operational databases into a separate system built for analysis. That copy is the job of the ETL pipelines you have been building." },
+      ],
+    },
+    {
+      id: "row-column",
+      heading: "Row stores and column stores",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Row stores and column stores"],
+      blocks: [
+        { type: "dataframe", name: "row store: fetch order 3", columns: ["order_id", "customer", "country", "amount", "status"], rows: [[1, "Ana", "DE", 30.0, "paid"], [2, "Ben", "FR", 150.0, "paid"], [3, "Ana", "DE", 90.0, "paid"], [4, "Cy", "DE", 150.0, "refunded"]], highlight: { rows: [2], tone: "result" }, caption: "A **row store** keeps a row's values together: one place gives every column. PostgreSQL, MySQL, SQLite: ideal for OLTP. (Data of Example 3.)" },
+        { type: "dataframe", name: "column store: SUM(amount)", columns: ["order_id", "customer", "country", "amount", "status"], rows: [[1, "Ana", "DE", 30.0, "paid"], [2, "Ben", "FR", 150.0, "paid"], [3, "Ana", "DE", 90.0, "paid"], [4, "Cy", "DE", 150.0, "refunded"]], highlight: { cols: [3], tone: "definition" }, caption: "A **column store** keeps a column's values together: summing amounts reads only that column. Parquet, BigQuery, Redshift, Snowflake, ClickHouse." },
+        { type: "comparison", title: "Layout trade-offs", rowHeader: "Operation", columns: [{ title: "Row store" }, { title: "Column store" }], rows: [
+          { label: "Sum one column", cells: ["reads every row in full, unneeded columns too", "reads one column"] },
+          { label: "Fetch or update one row", cells: ["one place, every column", "many places, one per column: slow single-row writes"] },
+          { label: "Compression", cells: ["mixed types side by side", "same type, repeated values (a few dozen countries): compresses very well"] },
+        ], note: "Storage layout is not SQL: the same `SELECT SUM(amount) ... GROUP BY country` runs on both; only the speed differs." },
+      ],
+    },
+    {
+      id: "warehouses-marts",
+      heading: "Warehouses and marts",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Warehouses and marts"],
+      blocks: [
+        { type: "glossary", items: [
+          { term: "Data warehouse", md: "an OLAP database that **integrates several source systems** into one consistent, **historical** store; loaded by pipelines, read by analysts, dashboards and models, rarely edited by hand. One agreed answer per business question." },
+          { term: "Data mart", md: "a smaller, **subject-focused** slice for one team (sales, finance, marketing): a subset of the warehouse or a summary built from it. Fewer tables and columns, so easier and faster; each team can define a few metrics its own way on shared data." },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "architecture",
+            title: "From OLTP sources to consumers",
+            desc: "The shop database, payments database and marketing API are OLTP sources. Pipelines extract, clean and load them into the warehouse, which holds integrated, historical fact and dimension tables. From the warehouse, the sales, finance and marketing marts are built, and they feed dashboards, finance reports, analysts and models.",
+            provenance: "conceptual",
+            direction: "right",
+            groups: [
+              { id: "src", label: "OLTP sources" },
+              { id: "wh", label: "warehouse (OLAP)", tone: "definition" },
+              { id: "mart", label: "marts", tone: "result" },
+            ],
+            nodes: [
+              { id: "shop", label: "shop database", shape: "db", group: "src" },
+              { id: "pay", label: "payments db", shape: "db", group: "src" },
+              { id: "mkt", label: "marketing api", shape: "service", group: "src" },
+              { id: "etl", label: "pipelines", sub: "extract, clean, load", shape: "queue" },
+              { id: "fd", label: "fact and dimension", sub: "integrated, historical", shape: "db", group: "wh" },
+              { id: "ms", label: "sales mart", group: "mart" },
+              { id: "mf", label: "finance mart", group: "mart" },
+              { id: "mm", label: "marketing mart", group: "mart" },
+              { id: "use", label: "dashboards, reports", sub: "analysts, models", shape: "actor" },
+            ],
+            edges: [
+              { from: "shop", to: "etl" },
+              { from: "pay", to: "etl" },
+              { from: "mkt", to: "etl" },
+              { from: "etl", to: "fd" },
+              { from: "fd", to: "ms" },
+              { from: "fd", to: "mf" },
+              { from: "fd", to: "mm" },
+              { from: "ms", to: "use" },
+              { from: "mf", to: "use" },
+              { from: "mm", to: "use" },
+            ],
+            caption: "The lesson's text diagram redrawn. Usual flow: sources, staging or landing area, warehouse, marts, reports.",
+          },
+        },
+      ],
+    },
+    {
+      id: "misconception",
+      heading: "Common misconceptions",
+      kicker: "6",
+      tone: "warning",
+      covers: ["Common misconception"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Belief", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: ["OLAP is the opposite of OLTP and replaces it.", "A warehouse is just a big database.", "Column stores are always better."] }] },
+          right: { title: "Reality", tone: "result", blocks: [{ type: "bullets", style: "check", items: ["Partners: OLTP **creates** the data, OLAP analyses a **copy**.", "A big PostgreSQL with the shop's tables is still OLTP. A warehouse = analytical purpose + integrated sources + history + aggregation schema.", "For single-row lookups and updates they are worse."] }] },
+        },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters",
+      kicker: "7",
+      covers: ["Why it matters"],
+      blocks: [
+        { type: "comparison", title: "Two common failures", columns: [{ title: "Cause" }], rows: [
+          { label: "Outage", cells: ["A reporting query scanning the live orders table on the production database."], verdict: "bad" },
+          { label: "Slow reports", cells: ["A dashboard joining eight normalised tables on every refresh."], verdict: "bad" },
+          { label: "Fix for both", cells: ["Separate the workloads; load a purpose-built analytical store."], verdict: "good" },
+        ] },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[1], caption: "OLTP-style (few rows, by key) and OLAP-style (many rows, grouped). Templates: `SELECT ...` on line 14 is a placeholder.", annotations: [
+          { line: 2, note: "Point lookup by primary key." },
+          { line: 3, note: "One row changed." },
+          { line: 6, note: "Few columns, aggregated." },
+          { line: 11, note: "Many rows into few." },
+          { line: 14, note: "Create and fill from a query." },
+        ] },
+        { type: "table", columns: ["Item", "What it does or returns"], rows: [
+          ["`WHERE pk = value`", "Point lookup; uses the primary-key index, touches one row."],
+          ["`GROUP BY` with `SUM`, `COUNT`", "Aggregates many rows into few; the core OLAP pattern."],
+          ["`date_trunc('month', d)`", "Rounds a date down to the first day of its month."],
+          ["`CREATE TABLE t AS SELECT ...`", "Creates and fills a table from a query; the basic way to build a mart or summary."],
+          ["Row store", "Stores each row's values together; fast row access."],
+          ["Column store", "Stores each column together; fast scans of few columns, good compression."],
+          ["Data mart", "A subject-focused subset or summary prepared for one team."],
+        ] },
+      ],
+    },
+    {
+      id: "shop-schema",
+      heading: "The shop schema of the examples",
+      kicker: "9",
+      layout: "wide",
+      covers: ["Learn by example"],
+      blocks: [
+        { type: "er", tables: [
+          { name: "customer", columns: [{ name: "customer_id", type: "int", pk: true }, { name: "name", type: "text", notNull: true }, { name: "country", type: "text", notNull: true }] },
+          { name: "product", columns: [{ name: "product_id", type: "int", pk: true }, { name: "name", type: "text", notNull: true }, { name: "category", type: "text", notNull: true }, { name: "unit_price", type: "numeric(8,2)", notNull: true }] },
+          { name: "purchase", columns: [{ name: "order_id", type: "int", pk: true }, { name: "customer_id", type: "int", notNull: true, fk: { table: "customer", column: "customer_id" } }, { name: "order_date", type: "date", notNull: true }, { name: "status", type: "text", notNull: true }] },
+          { name: "order_item", columns: [{ name: "order_id", type: "int", pk: true, fk: { table: "purchase", column: "order_id" } }, { name: "line_no", type: "int", pk: true }, { name: "product_id", type: "int", notNull: true, fk: { table: "product", column: "product_id" } }, { name: "qty", type: "int", notNull: true }], note: "PRIMARY KEY (order_id, line_no)" },
+        ], relations: [
+          { from: { table: "purchase", column: "customer_id" }, to: { table: "customer", column: "customer_id" }, label: "N orders : 1 customer" },
+          { from: { table: "order_item", column: "order_id" }, to: { table: "purchase", column: "order_id" }, label: "N lines : 1 order" },
+          { from: { table: "order_item", column: "product_id" }, to: { table: "product", column: "product_id" }, label: "N lines : 1 product" },
+        ], caption: "Normalised OLTP schema; every SQL example creates it afresh (4 customers, 3 products, 6 orders, 9 lines). A short Python example shows the layout difference." },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: an OLTP workload, small and by key",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 1: An OLTP workload, small and by key"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[2], caption: "Example 1: a one-row update, then a point lookup.", annotations: [
+          { line: 9, note: "Overwrites the current state." },
+          { line: 10, note: "One row by primary key." },
+        ] },
+        { type: "code", lang: "text", code: SRC[3], caption: "Output shown in the lesson (re-run in PGlite: matches)." },
+        { type: "callout", tone: "warning", title: "The earlier value is gone", md: "\"How many orders were refunded in February?\" is awkward on a table that overwrites state: one reason warehouses keep history." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: an OLAP workload, wide and aggregated",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 2: An OLAP workload, wide and aggregated"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[4], caption: "Example 2: every order line, three joins, a few result rows. On a large table, the query that must not run on production.", annotations: [
+          { line: 10, note: "Month as text, e.g. 2026-01." },
+          { line: 13, note: "Join chain over four tables." },
+          { line: 16, note: "Paid orders only." },
+          { line: 17, note: "Many lines into few groups." },
+        ] },
+        { type: "code", lang: "text", code: SRC[5], caption: "Output shown in the lesson (re-run in PGlite: matches). Order 4 (refunded) is left out." },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: row layout against column layout",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 3: Row layout against column layout"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[6], caption: "Example 3: counts of stored values read, not timings.", annotations: [
+          { line: 7, note: "Same data as a dict of columns." },
+          { line: 10, note: "4 rows × 5 cells." },
+          { line: 12, note: "Only the amount column." },
+          { line: 18, note: "One value per column, in different places." },
+          { line: 20, note: "Few distinct values: compressible." },
+        ] },
+        { type: "code", lang: "text", code: SRC[7], caption: "Output shown in the lesson (re-run with `.venv-daily`: matches)." },
+        { type: "comparison", title: "Cells read (printed)", rowHeader: "Task", columns: [{ title: "Row store" }, { title: "Column store" }], rows: [
+          { label: "Sum one column", cells: ["20", "4"], verdict: "good" },
+          { label: "Fetch one row", cells: ["5", "5, in different places"], verdict: "neutral" },
+        ], note: "5 times fewer cells for the scan; the ratio grows with the number of columns." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: one answer, normalised schema and wide table",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 4: The same answer from a normalised schema and a wide table"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[8], caption: "Example 4: build `sales_wide` once, report from one table, prove equality with `EXCEPT`.", annotations: [
+          { line: 9, note: "Pre-join once." },
+          { line: 18, note: "Answer from the join chain..." },
+          { line: 22, note: "...minus the answer from the wide table." },
+          { line: 24, note: "Rows left = differences." },
+        ] },
+        { type: "code", lang: "text", code: SRC[9], caption: "Output shown in the lesson (re-run in PGlite: matches)." },
+        {
+          type: "example",
+          example: {
+            title: "What sales_wide holds",
+            lang: "sql",
+            setup: EX_SETUP,
+            code: EX_WIDE,
+            run: "pglite",
+            output: { kind: "table", columns: ["order_id", "status", "country", "category", "qty", "revenue"], rows: [[1, "paid", "DE", "furniture", 1, "40.00"], [1, "paid", "DE", "office", 10, "20.00"], [2, "paid", "FR", "furniture", 1, "150.00"], [3, "paid", "DE", "furniture", 2, "80.00"], [3, "paid", "DE", "office", 5, "10.00"], [4, "refunded", "DE", "furniture", 1, "150.00"], [5, "paid", "US", "furniture", 1, "40.00"], [5, "paid", "US", "office", 20, "40.00"], [6, "paid", "FR", "furniture", 2, "300.00"]] },
+            walkthrough: [
+              { lines: [1, 6], md: "Example 4's `CREATE TABLE ... AS SELECT`, unchanged: one row per order line." },
+              { lines: [8, 10], md: "The wide rows: `country` is **copied on every line** (DE on five of the nine rows). That repetition is the storage price of join-free queries." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: a data mart for the sales team",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 5: A data mart for the sales team"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[10], caption: "Example 5: one row per month and category; the sales team's query needs no join.", annotations: [
+          { line: 12, note: "Orders, not lines." },
+          { line: 17, note: "The definition, written once." },
+          { line: 18, note: "Group by month and category." },
+          { line: 21, note: "Plain columns, no join." },
+        ] },
+        { type: "code", lang: "text", code: SRC[11], caption: "Output shown in the lesson (re-run in PGlite: matches)." },
+        { type: "dataframe", name: "mart_monthly_sales", columns: ["month", "category", "orders", "revenue"], rows: [["2026-01", "furniture", 2, "190.00"], ["2026-01", "office", 1, "20.00"], ["2026-02", "furniture", 2, "120.00"], ["2026-02", "office", 2, "50.00"], ["2026-03", "furniture", 1, "300.00"]], caption: "The printed mart. Rebuilt on every load; \"only paid orders\" is defined once, so the metric is the same for everyone." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "15",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Workloads at work", columns: [{ title: "How" }], rows: [
+          { label: "Reports off production", cells: ["A nightly pipeline copies orders into a warehouse: analysts' long queries never compete with checkouts."] },
+          { label: "Storage format", cells: ["Large analytical datasets written as Parquet (column-oriented): most reports read few columns of many rows."] },
+          { label: "Team marts", cells: ["Finance, sales, marketing each get a mart with metrics defined once: \"revenue\" means the same in every dashboard."] },
+          { label: "Designing a load", cells: ["An OLTP source overwrites state: capture history yourself with incremental loads and change capture (Days 125 and 127)."] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "16",
+      tone: "result",
+      layout: "wide",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: [
+            "Heavy reports on the production OLTP database.",
+            "Calling any large database a warehouse.",
+            "Column stores for every workload.",
+            "Overwriting state in the warehouse.",
+            "Confusing storage layout with SQL.",
+          ] }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "bullets", style: "check", items: [
+            "Copy the data to an analytical store.",
+            "Needs integration, history, an analytical schema.",
+            "Keep OLTP on a row store.",
+            "Keep dated rows or snapshots for trends.",
+            "Same SQL on both; only speed differs.",
+          ] }] },
+        },
+        { type: "glossary", items: [
+          { term: "OLTP", md: "transactions, key lookups, current state, normalised, row store" },
+          { term: "OLAP", md: "aggregations, scans, history, denormalised, column store" },
+          { term: "Flow", md: "sources, staging, warehouse, marts, reports" },
+          { term: "Build", md: "`CREATE TABLE ... AS SELECT` for marts and wide tables" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 143 preview",
+      kicker: "17",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Schema", md: "The shop schema with at least six orders." },
+          { title: "Two workloads", md: "One OLTP statement (look up and change one order); one OLAP query (revenue by country and month)." },
+          { title: "Mart", md: "Monthly revenue by category with `CREATE TABLE ... AS SELECT`." },
+          { title: "Check yourself", md: "The mart's total equals the OLAP sum for paid orders; the OLTP update changes exactly one row.", tone: "result" },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 143 (normalisation and data modelling)", md: "Look at `purchase` and `customer`: what would go wrong if the customer's country were stored on every order row instead of once in `customer`?" },
+      ],
+    },
+  ],
+  takeaways: [
+    "OLTP: many small concurrent transactions on current data, by key. OLAP: few large scans and aggregations over history.",
+    "Row stores keep rows together (fast row access and updates); column stores keep columns together (fast narrow scans, high compression).",
+    "A warehouse integrates sources into a historical analytical store; a mart is a subject-focused slice or summary for one team.",
+    "Analytical queries on a normalised schema need many joins; analytical schemas are wide and denormalised.",
+    "Pipelines move data from OLTP systems to the warehouse and on to marts.",
+  ],
+  omittedCode: [
+    { index: 0, reason: "ASCII text diagram of sources, pipelines, warehouse, marts and consumers; redrawn natively as the architecture diagram in section 5." },
+  ],
+});

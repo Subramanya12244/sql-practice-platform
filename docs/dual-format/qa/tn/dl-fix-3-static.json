@@ -1,0 +1,44 @@
+{
+  "day/e124": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "day/e125": {
+    "drawn": 5,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "day/d071": {
+    "drawn": 10,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "day/d072": {
+    "drawn": 6,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "day/a136": {
+    "drawn": 6,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "day/a141": {
+    "drawn": 4,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  },
+  "day/a143": {
+    "drawn": 6,
+    "broken": [],
+    "longLines": [],
+    "crowded": []
+  }
+}

@@ -76,10 +76,10 @@
  "totals": {
   "sources": 505,
   "byStatus": {
-   "pending": 152,
+   "pending": 0,
    "draft": 0,
    "review": 0,
-   "published": 353,
+   "published": 505,
    "stale": 0
   },
   "byType": {
@@ -92,10 +92,10 @@
     "total": 1
    },
    "day": {
-    "pending": 152,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 80,
+    "published": 232,
     "stale": 0,
     "total": 232
    },
@@ -150,84 +150,84 @@
   },
   "bySubject": {
    "analytics": {
-    "pending": 43,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 24,
+    "published": 67,
     "stale": 0,
     "total": 67
    },
    "apis": {
-    "pending": 2,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 13,
+    "published": 15,
     "stale": 0,
     "total": 15
    },
    "data-engineering": {
-    "pending": 49,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 99,
+    "published": 148,
     "stale": 0,
     "total": 148
    },
    "devtools": {
-    "pending": 4,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 3,
+    "published": 7,
     "stale": 0,
     "total": 7
    },
    "pandas-numpy": {
-    "pending": 21,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 2,
+    "published": 23,
     "stale": 0,
     "total": 23
    },
    "python": {
-    "pending": 4,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 45,
+    "published": 49,
     "stale": 0,
     "total": 49
    },
    "sql": {
-    "pending": 29,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 167,
+    "published": 196,
     "stale": 0,
     "total": 196
    }
   },
   "byBatchGroup": {
    "daily-analyst": {
-    "pending": 49,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 24,
+    "published": 73,
     "stale": 0,
     "total": 73
    },
    "daily-common": {
-    "pending": 55,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 32,
+    "published": 87,
     "stale": 0,
     "total": 87
    },
    "daily-engineer": {
-    "pending": 48,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 24,
+    "published": 72,
     "stale": 0,
     "total": 72
    },
@@ -314,58 +314,58 @@
     "total": 8
    },
    "daily-analyst-04": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-analyst-05": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-analyst-06": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-analyst-07": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-analyst-08": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-analyst-09": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-analyst-10": {
-    "pending": 1,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 1,
     "stale": 0,
     "total": 1
    },
@@ -402,58 +402,58 @@
     "total": 8
    },
    "daily-common-05": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-common-06": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-common-07": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-common-08": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-common-09": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-common-10": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-common-11": {
-    "pending": 7,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 7,
     "stale": 0,
     "total": 7
    },
@@ -482,50 +482,50 @@
     "total": 8
    },
    "daily-engineer-04": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-engineer-05": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-engineer-06": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-engineer-07": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-engineer-08": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
    "daily-engineer-09": {
-    "pending": 8,
+    "pending": 0,
     "draft": 0,
     "review": 0,
-    "published": 0,
+    "published": 8,
     "stale": 0,
     "total": 8
    },
@@ -12450,8 +12450,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d034.ts",
+    "status": "published",
+    "sourceHash": "1b8a5401ec81",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC05",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12480,8 +12493,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d035.ts",
+    "status": "published",
+    "sourceHash": "c2946b6c9507",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC05",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12510,8 +12536,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d036.ts",
+    "status": "published",
+    "sourceHash": "3a7bc9d7e24a",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12540,8 +12579,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d037.ts",
+    "status": "published",
+    "sourceHash": "112d1722a7be",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12570,8 +12622,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d038.ts",
+    "status": "published",
+    "sourceHash": "a00b8f2d957a",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC05",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12600,8 +12665,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d039.ts",
+    "status": "published",
+    "sourceHash": "e72829d2ad72",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12630,8 +12708,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d040.ts",
+    "status": "published",
+    "sourceHash": "4dd834b7b505",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC05",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12660,8 +12751,21 @@
    "batch": "daily-common-05",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d041.ts",
+    "status": "published",
+    "sourceHash": "047b5b29455c",
+    "author": "TC05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC05",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12690,8 +12794,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d042.ts",
+    "status": "published",
+    "sourceHash": "664ce7542008",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12720,8 +12837,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d043.ts",
+    "status": "published",
+    "sourceHash": "4e94b3970954",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12750,8 +12880,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d044.ts",
+    "status": "published",
+    "sourceHash": "7a9494b5e4e2",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12780,8 +12923,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d045.ts",
+    "status": "published",
+    "sourceHash": "3a409840c9d7",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12810,8 +12966,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d046.ts",
+    "status": "published",
+    "sourceHash": "7dc6ca7dc772",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12840,8 +13009,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d047.ts",
+    "status": "published",
+    "sourceHash": "71f6edf92c71",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12870,8 +13052,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d048.ts",
+    "status": "published",
+    "sourceHash": "ae4eacd5d831",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12900,8 +13095,21 @@
    "batch": "daily-common-06",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d049.ts",
+    "status": "published",
+    "sourceHash": "519faae45ea9",
+    "author": "TC06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12930,8 +13138,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d050.ts",
+    "status": "published",
+    "sourceHash": "d06f2581dc7a",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12960,8 +13181,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d051.ts",
+    "status": "published",
+    "sourceHash": "29335ec61bb7",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -12990,8 +13224,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d052.ts",
+    "status": "published",
+    "sourceHash": "0f936f028c17",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13020,8 +13267,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d053.ts",
+    "status": "published",
+    "sourceHash": "8826d3508e60",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13050,8 +13310,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d054.ts",
+    "status": "published",
+    "sourceHash": "5f869c71adde",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13080,8 +13353,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d055.ts",
+    "status": "published",
+    "sourceHash": "42f51f1e551a",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13110,8 +13396,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d056.ts",
+    "status": "published",
+    "sourceHash": "a20b08d6f3ed",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13140,8 +13439,21 @@
    "batch": "daily-common-07",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d057.ts",
+    "status": "published",
+    "sourceHash": "f408fee2d104",
+    "author": "TC07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13170,8 +13482,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d058.ts",
+    "status": "published",
+    "sourceHash": "10f2ed2586cd",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13200,8 +13525,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d059.ts",
+    "status": "published",
+    "sourceHash": "f2b28bc43e49",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13230,8 +13568,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d060.ts",
+    "status": "published",
+    "sourceHash": "8516b219a599",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13260,8 +13611,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d061.ts",
+    "status": "published",
+    "sourceHash": "040b108cdd34",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13290,8 +13654,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d062.ts",
+    "status": "published",
+    "sourceHash": "4235a950de8d",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13320,8 +13697,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d063.ts",
+    "status": "published",
+    "sourceHash": "6342bc277e21",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13350,8 +13740,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d064.ts",
+    "status": "published",
+    "sourceHash": "8ef890291d89",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13380,8 +13783,21 @@
    "batch": "daily-common-08",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d065.ts",
+    "status": "published",
+    "sourceHash": "70f49bedaaff",
+    "author": "TC08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13410,8 +13826,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d066.ts",
+    "status": "published",
+    "sourceHash": "1a2a064b675d",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13440,8 +13869,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d068.ts",
+    "status": "published",
+    "sourceHash": "96d076b46e1c",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13470,8 +13912,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d069.ts",
+    "status": "published",
+    "sourceHash": "0582e7e6dc93",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13500,8 +13955,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d070.ts",
+    "status": "published",
+    "sourceHash": "acbf2b0d62dc",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13530,8 +13998,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d071.ts",
+    "status": "published",
+    "sourceHash": "624a7f0e11d7",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13560,8 +14041,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d072.ts",
+    "status": "published",
+    "sourceHash": "0ab859deec1d",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13590,8 +14084,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d073.ts",
+    "status": "published",
+    "sourceHash": "c3cb705c45f8",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13620,8 +14127,21 @@
    "batch": "daily-common-09",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d074.ts",
+    "status": "published",
+    "sourceHash": "96c5ee427f54",
+    "author": "TC09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13650,8 +14170,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d075.ts",
+    "status": "published",
+    "sourceHash": "ae599c05e09f",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13680,8 +14213,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d076.ts",
+    "status": "published",
+    "sourceHash": "d4edc0eb1f81",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13710,8 +14256,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d077.ts",
+    "status": "published",
+    "sourceHash": "02deb734a241",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13740,8 +14299,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d078.ts",
+    "status": "published",
+    "sourceHash": "2b59f46ecc63",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13770,8 +14342,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d079.ts",
+    "status": "published",
+    "sourceHash": "af459c625971",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13800,8 +14385,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d080.ts",
+    "status": "published",
+    "sourceHash": "5566b8e91b95",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13830,8 +14428,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d081.ts",
+    "status": "published",
+    "sourceHash": "134234b57765",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13860,8 +14471,21 @@
    "batch": "daily-common-10",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d082.ts",
+    "status": "published",
+    "sourceHash": "bce29fd23ed2",
+    "author": "TC10",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC10",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13890,8 +14514,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d083.ts",
+    "status": "published",
+    "sourceHash": "e34a9ace4adf",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC11",
+     "notes": 4
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13920,8 +14557,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d084.ts",
+    "status": "published",
+    "sourceHash": "5809f9812239",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13950,8 +14600,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d086.ts",
+    "status": "published",
+    "sourceHash": "1349d0835cea",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC11",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -13980,8 +14643,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d087.ts",
+    "status": "published",
+    "sourceHash": "86dfd95dad3b",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC11",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -14010,8 +14686,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d088.ts",
+    "status": "published",
+    "sourceHash": "ffabf00906d3",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC11",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -14040,8 +14729,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d089.ts",
+    "status": "published",
+    "sourceHash": "ef82709eb13d",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTC11",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -14070,8 +14772,21 @@
    "batch": "daily-common-11",
    "batchGroup": "daily-common",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/d090.ts",
+    "status": "published",
+    "sourceHash": "a172a3d558eb",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15132,8 +15847,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a117.ts",
+    "status": "published",
+    "sourceHash": "aa2c636a16a8",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15162,8 +15890,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a118.ts",
+    "status": "published",
+    "sourceHash": "e3e60d7bad51",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15192,8 +15933,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a119.ts",
+    "status": "published",
+    "sourceHash": "0613c703d713",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15222,8 +15976,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a120.ts",
+    "status": "published",
+    "sourceHash": "7e18988002d7",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15252,8 +16019,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a121.ts",
+    "status": "published",
+    "sourceHash": "9523192d65e6",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15282,8 +16062,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a122.ts",
+    "status": "published",
+    "sourceHash": "fb4d94e56d31",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15312,8 +16105,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a124.ts",
+    "status": "published",
+    "sourceHash": "c410e994698d",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA04",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15342,8 +16148,21 @@
    "batch": "daily-analyst-04",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a125.ts",
+    "status": "published",
+    "sourceHash": "d841a14af15d",
+    "author": "TA04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15372,8 +16191,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a126.ts",
+    "status": "published",
+    "sourceHash": "c9daf27059b4",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15402,8 +16234,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a127.ts",
+    "status": "published",
+    "sourceHash": "dcdd755c66d1",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15432,8 +16277,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a128.ts",
+    "status": "published",
+    "sourceHash": "1f02bd92995e",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15462,8 +16320,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a129.ts",
+    "status": "published",
+    "sourceHash": "3b3cc0de3a88",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15492,8 +16363,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a130.ts",
+    "status": "published",
+    "sourceHash": "93ce31ce5002",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15522,8 +16406,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a131.ts",
+    "status": "published",
+    "sourceHash": "52d9189e2263",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15552,8 +16449,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a132.ts",
+    "status": "published",
+    "sourceHash": "f9a9315b6a63",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15582,8 +16492,21 @@
    "batch": "daily-analyst-05",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a133.ts",
+    "status": "published",
+    "sourceHash": "237764fc63d6",
+    "author": "TA05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15612,8 +16535,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a134.ts",
+    "status": "published",
+    "sourceHash": "736be8c190d5",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15642,8 +16578,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a135.ts",
+    "status": "published",
+    "sourceHash": "a89501f16da6",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15672,8 +16621,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a136.ts",
+    "status": "published",
+    "sourceHash": "e36699f00b91",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15702,8 +16664,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a138.ts",
+    "status": "published",
+    "sourceHash": "379fef526308",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15732,8 +16707,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a139.ts",
+    "status": "published",
+    "sourceHash": "93cda65e2eee",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15762,8 +16750,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a140.ts",
+    "status": "published",
+    "sourceHash": "1255f8a0401d",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA06",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15792,8 +16793,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a141.ts",
+    "status": "published",
+    "sourceHash": "fb36645a80d8",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15822,8 +16836,21 @@
    "batch": "daily-analyst-06",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a143.ts",
+    "status": "published",
+    "sourceHash": "a90b14977ffe",
+    "author": "TA06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15852,8 +16879,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a144.ts",
+    "status": "published",
+    "sourceHash": "29f564e3091d",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15882,8 +16922,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a145.ts",
+    "status": "published",
+    "sourceHash": "b00dba9d5a55",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15912,8 +16965,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a146.ts",
+    "status": "published",
+    "sourceHash": "f8353caee194",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15942,8 +17008,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a147.ts",
+    "status": "published",
+    "sourceHash": "bdd9de7cc412",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -15972,8 +17051,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a148.ts",
+    "status": "published",
+    "sourceHash": "b6b29b8d738c",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16002,8 +17094,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a149.ts",
+    "status": "published",
+    "sourceHash": "20945e29cc65",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16032,8 +17137,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a150.ts",
+    "status": "published",
+    "sourceHash": "22090d3d864e",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16062,8 +17180,21 @@
    "batch": "daily-analyst-07",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a151.ts",
+    "status": "published",
+    "sourceHash": "82f86db44be1",
+    "author": "TA07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA07",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16092,8 +17223,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a152.ts",
+    "status": "published",
+    "sourceHash": "995b1510579c",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16122,8 +17266,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a153.ts",
+    "status": "published",
+    "sourceHash": "5b28c27e3966",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16152,8 +17309,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a154.ts",
+    "status": "published",
+    "sourceHash": "e86a837a0ae2",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16182,8 +17352,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a155.ts",
+    "status": "published",
+    "sourceHash": "ea020f3d4dc5",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16212,8 +17395,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a157.ts",
+    "status": "published",
+    "sourceHash": "252b8c3a1fce",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16242,8 +17438,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a158.ts",
+    "status": "published",
+    "sourceHash": "64ee5d1e20b7",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16272,8 +17481,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a159.ts",
+    "status": "published",
+    "sourceHash": "9982295f0c6a",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA08",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16302,8 +17524,21 @@
    "batch": "daily-analyst-08",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a160.ts",
+    "status": "published",
+    "sourceHash": "507485e888e8",
+    "author": "TA08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16332,8 +17567,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a161.ts",
+    "status": "published",
+    "sourceHash": "af7d3cb12e7d",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16362,8 +17610,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a162.ts",
+    "status": "published",
+    "sourceHash": "6d835109a78f",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA09",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16392,8 +17653,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a163.ts",
+    "status": "published",
+    "sourceHash": "e268e3850dc2",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16422,8 +17696,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a164.ts",
+    "status": "published",
+    "sourceHash": "50629e6c555a",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA09",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16452,8 +17739,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a165.ts",
+    "status": "published",
+    "sourceHash": "5abec697000a",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA09",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16482,8 +17782,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a167.ts",
+    "status": "published",
+    "sourceHash": "b91f982a99e2",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA09",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16512,8 +17825,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a168.ts",
+    "status": "published",
+    "sourceHash": "7d3c2cacab33",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTA09",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16542,8 +17868,21 @@
    "batch": "daily-analyst-09",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a169.ts",
+    "status": "published",
+    "sourceHash": "e9bdc9c3af04",
+    "author": "TA09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -16572,8 +17911,21 @@
    "batch": "daily-analyst-10",
    "batchGroup": "daily-analyst",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/a170.ts",
+    "status": "published",
+    "sourceHash": "c70f53a1308a",
+    "author": "TC11",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17634,8 +18986,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e118.ts",
+    "status": "published",
+    "sourceHash": "d66d4da93347",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE04",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17664,8 +19029,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e120.ts",
+    "status": "published",
+    "sourceHash": "5fa08deb4eec",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE04",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17694,8 +19072,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e121.ts",
+    "status": "published",
+    "sourceHash": "3cc4e91a4fef",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE04",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17724,8 +19115,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e122.ts",
+    "status": "published",
+    "sourceHash": "80705aac1ae8",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE04",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17754,8 +19158,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e123.ts",
+    "status": "published",
+    "sourceHash": "b38745f91344",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE04",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17784,8 +19201,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e124.ts",
+    "status": "published",
+    "sourceHash": "8f458ca90468",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17814,8 +19244,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e125.ts",
+    "status": "published",
+    "sourceHash": "64907e70091b",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX2",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17844,8 +19287,21 @@
    "batch": "daily-engineer-04",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e126.ts",
+    "status": "published",
+    "sourceHash": "20ff6ee603a4",
+    "author": "TE04",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE04",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17874,8 +19330,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e127.ts",
+    "status": "published",
+    "sourceHash": "06eb2e834e96",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17904,8 +19373,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e128.ts",
+    "status": "published",
+    "sourceHash": "73f81442f05c",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17934,8 +19416,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e129.ts",
+    "status": "published",
+    "sourceHash": "fd36743253bc",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17964,8 +19459,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e130.ts",
+    "status": "published",
+    "sourceHash": "28bfd5fb5248",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -17994,8 +19502,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e132.ts",
+    "status": "published",
+    "sourceHash": "98f3c0c95990",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 7
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18024,8 +19545,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e133.ts",
+    "status": "published",
+    "sourceHash": "a16fd7c40629",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18054,8 +19588,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e134.ts",
+    "status": "published",
+    "sourceHash": "e5f215f6c268",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18084,8 +19631,21 @@
    "batch": "daily-engineer-05",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e135.ts",
+    "status": "published",
+    "sourceHash": "72265c94a0a7",
+    "author": "TE05",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE05",
+     "notes": 3
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18114,8 +19674,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e136.ts",
+    "status": "published",
+    "sourceHash": "fb870525afad",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE06",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18144,8 +19717,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e137.ts",
+    "status": "published",
+    "sourceHash": "f9ab9684b334",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18174,8 +19760,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e138.ts",
+    "status": "published",
+    "sourceHash": "d3a1b529687e",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE06",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18204,8 +19803,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e139.ts",
+    "status": "published",
+    "sourceHash": "2a2dc01cac04",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE06",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18234,8 +19846,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e140.ts",
+    "status": "published",
+    "sourceHash": "962c23a4eec4",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18264,8 +19889,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e142.ts",
+    "status": "published",
+    "sourceHash": "80f4124a5778",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE06",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18294,8 +19932,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e143.ts",
+    "status": "published",
+    "sourceHash": "96f6e53e6b64",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE06",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18324,8 +19975,21 @@
    "batch": "daily-engineer-06",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e144.ts",
+    "status": "published",
+    "sourceHash": "a17b2c7bd6d0",
+    "author": "TE06",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE06",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18354,8 +20018,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e145.ts",
+    "status": "published",
+    "sourceHash": "fdc06d905969",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18384,8 +20061,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e146.ts",
+    "status": "published",
+    "sourceHash": "65bcfaa4fb47",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18414,8 +20104,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e147.ts",
+    "status": "published",
+    "sourceHash": "e6d449e16da2",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE07",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18444,8 +20147,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e148.ts",
+    "status": "published",
+    "sourceHash": "6a6694bb6361",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE07",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18474,8 +20190,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e149.ts",
+    "status": "published",
+    "sourceHash": "67d4ca77304d",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE07",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18504,8 +20233,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e150.ts",
+    "status": "published",
+    "sourceHash": "0b58ae285004",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE07",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18534,8 +20276,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e151.ts",
+    "status": "published",
+    "sourceHash": "4ab1d4cd949b",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18564,8 +20319,21 @@
    "batch": "daily-engineer-07",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e153.ts",
+    "status": "published",
+    "sourceHash": "9c0af709dec0",
+    "author": "TE07",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX3",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18594,8 +20362,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e154.ts",
+    "status": "published",
+    "sourceHash": "85c858d122be",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18624,8 +20405,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e155.ts",
+    "status": "published",
+    "sourceHash": "e4596b4bb39e",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 6
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18654,8 +20448,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e156.ts",
+    "status": "published",
+    "sourceHash": "00207d7a4b0f",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX1",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18684,8 +20491,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e157.ts",
+    "status": "published",
+    "sourceHash": "fb9ae930a152",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE08",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18714,8 +20534,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e158.ts",
+    "status": "published",
+    "sourceHash": "5f1ac8240a91",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE08",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18744,8 +20577,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e159.ts",
+    "status": "published",
+    "sourceHash": "1ed602be7fae",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE08",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18774,8 +20620,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e160.ts",
+    "status": "published",
+    "sourceHash": "ed525e705c6d",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE08",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18804,8 +20663,21 @@
    "batch": "daily-engineer-08",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e161.ts",
+    "status": "published",
+    "sourceHash": "7a3ea57a02ce",
+    "author": "TE08",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE08",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18834,8 +20706,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e163.ts",
+    "status": "published",
+    "sourceHash": "db417ddefaa2",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18864,8 +20749,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e164.ts",
+    "status": "published",
+    "sourceHash": "5a53d131a8b0",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18894,8 +20792,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e165.ts",
+    "status": "published",
+    "sourceHash": "649196cd7013",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 8
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18924,8 +20835,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e166.ts",
+    "status": "published",
+    "sourceHash": "1b4325aa76b0",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18954,8 +20878,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e167.ts",
+    "status": "published",
+    "sourceHash": "eae367c7cdf1",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -18984,8 +20921,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e169.ts",
+    "status": "published",
+    "sourceHash": "d41ee80f1870",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -19014,8 +20964,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e170.ts",
+    "status": "published",
+    "sourceHash": "51445a28306a",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HX4",
+     "notes": 5
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,
@@ -19044,8 +21007,21 @@
    "batch": "daily-engineer-09",
    "batchGroup": "daily-engineer",
    "assigned": null,
-   "status": "pending",
-   "handwritten": null,
+   "status": "published",
+   "handwritten": {
+    "file": "frontend/src/site/content/handwritten/day/e171.ts",
+    "status": "published",
+    "sourceHash": "65db24fa5147",
+    "author": "TE09",
+    "review": {
+     "content": "passed",
+     "visual": "passed",
+     "reviewer": "HTE09",
+     "notes": 2
+    },
+    "changesRequested": false,
+    "loadedBy": "import"
+   },
    "checks": {
     "prerendered": true,
     "klibIndexed": true,

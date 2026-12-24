@@ -28,25 +28,25 @@ Words in scope: 817,395 (mind maps and shortcut categories count the words of th
 
 | Scope | pending | draft | review | published | stale | total |
 |---|---:|---:|---:|---:|---:|---:|
-| all | 152 | 0 | 0 | 353 | 0 | 505 |
+| all | 0 | 0 | 0 | 505 | 0 | 505 |
 | type: cheatsheet | 0 | 0 | 0 | 1 | 0 | 1 |
-| type: day | 152 | 0 | 0 | 80 | 0 | 232 |
+| type: day | 0 | 0 | 0 | 232 | 0 | 232 |
 | type: guide | 0 | 0 | 0 | 33 | 0 | 33 |
 | type: lesson | 0 | 0 | 0 | 18 | 0 | 18 |
 | type: map | 0 | 0 | 0 | 17 | 0 | 17 |
 | type: note | 0 | 0 | 0 | 167 | 0 | 167 |
 | type: pattern | 0 | 0 | 0 | 22 | 0 | 22 |
 | type: shortcut | 0 | 0 | 0 | 15 | 0 | 15 |
-| subject: analytics | 43 | 0 | 0 | 24 | 0 | 67 |
-| subject: apis | 2 | 0 | 0 | 13 | 0 | 15 |
-| subject: data-engineering | 49 | 0 | 0 | 99 | 0 | 148 |
-| subject: devtools | 4 | 0 | 0 | 3 | 0 | 7 |
-| subject: pandas-numpy | 21 | 0 | 0 | 2 | 0 | 23 |
-| subject: python | 4 | 0 | 0 | 45 | 0 | 49 |
-| subject: sql | 29 | 0 | 0 | 167 | 0 | 196 |
-| group: daily-analyst | 49 | 0 | 0 | 24 | 0 | 73 |
-| group: daily-common | 55 | 0 | 0 | 32 | 0 | 87 |
-| group: daily-engineer | 48 | 0 | 0 | 24 | 0 | 72 |
+| subject: analytics | 0 | 0 | 0 | 67 | 0 | 67 |
+| subject: apis | 0 | 0 | 0 | 15 | 0 | 15 |
+| subject: data-engineering | 0 | 0 | 0 | 148 | 0 | 148 |
+| subject: devtools | 0 | 0 | 0 | 7 | 0 | 7 |
+| subject: pandas-numpy | 0 | 0 | 0 | 23 | 0 | 23 |
+| subject: python | 0 | 0 | 0 | 49 | 0 | 49 |
+| subject: sql | 0 | 0 | 0 | 196 | 0 | 196 |
+| group: daily-analyst | 0 | 0 | 0 | 73 | 0 | 73 |
+| group: daily-common | 0 | 0 | 0 | 87 | 0 | 87 |
+| group: daily-engineer | 0 | 0 | 0 | 72 | 0 | 72 |
 | group: de-note | 0 | 0 | 0 | 81 | 0 | 81 |
 | group: lead | 0 | 0 | 0 | 1 | 0 | 1 |
 | group: python-note | 0 | 0 | 0 | 21 | 0 | 21 |
@@ -92,32 +92,32 @@ None: every count matches, every source is batched, every route is prerendered a
 | daily-common-02 | daily-common | F2 | 8 | 16105 | 0 | 0 | 0 | 8 | 0 |
 | daily-common-03 | daily-common | F5 | 8 | 18414 | 0 | 0 | 0 | 8 | 0 |
 | daily-common-04 | daily-common | F8 | 8 | 19796 | 0 | 0 | 0 | 8 | 0 |
-| daily-common-05 | daily-common |  | 8 | 19256 | 8 | 0 | 0 | 0 | 0 |
-| daily-common-06 | daily-common |  | 8 | 19302 | 8 | 0 | 0 | 0 | 0 |
-| daily-common-07 | daily-common |  | 8 | 19170 | 8 | 0 | 0 | 0 | 0 |
-| daily-common-08 | daily-common |  | 8 | 19635 | 8 | 0 | 0 | 0 | 0 |
-| daily-common-09 | daily-common |  | 8 | 19017 | 8 | 0 | 0 | 0 | 0 |
-| daily-common-10 | daily-common |  | 8 | 16215 | 8 | 0 | 0 | 0 | 0 |
-| daily-common-11 | daily-common |  | 7 | 15974 | 7 | 0 | 0 | 0 | 0 |
+| daily-common-05 | daily-common |  | 8 | 19256 | 0 | 0 | 0 | 8 | 0 |
+| daily-common-06 | daily-common |  | 8 | 19302 | 0 | 0 | 0 | 8 | 0 |
+| daily-common-07 | daily-common |  | 8 | 19170 | 0 | 0 | 0 | 8 | 0 |
+| daily-common-08 | daily-common |  | 8 | 19635 | 0 | 0 | 0 | 8 | 0 |
+| daily-common-09 | daily-common |  | 8 | 19017 | 0 | 0 | 0 | 8 | 0 |
+| daily-common-10 | daily-common |  | 8 | 16215 | 0 | 0 | 0 | 8 | 0 |
+| daily-common-11 | daily-common |  | 7 | 15974 | 0 | 0 | 0 | 7 | 0 |
 | daily-analyst-01 | daily-analyst | F3 | 8 | 21654 | 0 | 0 | 0 | 8 | 0 |
 | daily-analyst-02 | daily-analyst | F6,F6b | 8 | 23577 | 0 | 0 | 0 | 8 | 0 |
 | daily-analyst-03 | daily-analyst | F9 | 8 | 26561 | 0 | 0 | 0 | 8 | 0 |
-| daily-analyst-04 | daily-analyst |  | 8 | 21151 | 8 | 0 | 0 | 0 | 0 |
-| daily-analyst-05 | daily-analyst |  | 8 | 24487 | 8 | 0 | 0 | 0 | 0 |
-| daily-analyst-06 | daily-analyst |  | 8 | 22571 | 8 | 0 | 0 | 0 | 0 |
-| daily-analyst-07 | daily-analyst |  | 8 | 19395 | 8 | 0 | 0 | 0 | 0 |
-| daily-analyst-08 | daily-analyst |  | 8 | 22224 | 8 | 0 | 0 | 0 | 0 |
-| daily-analyst-09 | daily-analyst |  | 8 | 25884 | 8 | 0 | 0 | 0 | 0 |
-| daily-analyst-10 | daily-analyst |  | 1 | 2207 | 1 | 0 | 0 | 0 | 0 |
+| daily-analyst-04 | daily-analyst |  | 8 | 21151 | 0 | 0 | 0 | 8 | 0 |
+| daily-analyst-05 | daily-analyst |  | 8 | 24487 | 0 | 0 | 0 | 8 | 0 |
+| daily-analyst-06 | daily-analyst |  | 8 | 22571 | 0 | 0 | 0 | 8 | 0 |
+| daily-analyst-07 | daily-analyst |  | 8 | 19395 | 0 | 0 | 0 | 8 | 0 |
+| daily-analyst-08 | daily-analyst |  | 8 | 22224 | 0 | 0 | 0 | 8 | 0 |
+| daily-analyst-09 | daily-analyst |  | 8 | 25884 | 0 | 0 | 0 | 8 | 0 |
+| daily-analyst-10 | daily-analyst |  | 1 | 2207 | 0 | 0 | 0 | 1 | 0 |
 | daily-engineer-01 | daily-engineer | F4 | 8 | 22330 | 0 | 0 | 0 | 8 | 0 |
 | daily-engineer-02 | daily-engineer | F7,F7b | 8 | 21799 | 0 | 0 | 0 | 8 | 0 |
 | daily-engineer-03 | daily-engineer | F10 | 8 | 22356 | 0 | 0 | 0 | 8 | 0 |
-| daily-engineer-04 | daily-engineer |  | 8 | 19587 | 8 | 0 | 0 | 0 | 0 |
-| daily-engineer-05 | daily-engineer |  | 8 | 21929 | 8 | 0 | 0 | 0 | 0 |
-| daily-engineer-06 | daily-engineer |  | 8 | 24837 | 8 | 0 | 0 | 0 | 0 |
-| daily-engineer-07 | daily-engineer |  | 8 | 28895 | 8 | 0 | 0 | 0 | 0 |
-| daily-engineer-08 | daily-engineer |  | 8 | 20603 | 8 | 0 | 0 | 0 | 0 |
-| daily-engineer-09 | daily-engineer |  | 8 | 22786 | 8 | 0 | 0 | 0 | 0 |
+| daily-engineer-04 | daily-engineer |  | 8 | 19587 | 0 | 0 | 0 | 8 | 0 |
+| daily-engineer-05 | daily-engineer |  | 8 | 21929 | 0 | 0 | 0 | 8 | 0 |
+| daily-engineer-06 | daily-engineer |  | 8 | 24837 | 0 | 0 | 0 | 8 | 0 |
+| daily-engineer-07 | daily-engineer |  | 8 | 28895 | 0 | 0 | 0 | 8 | 0 |
+| daily-engineer-08 | daily-engineer |  | 8 | 20603 | 0 | 0 | 0 | 8 | 0 |
+| daily-engineer-09 | daily-engineer |  | 8 | 22786 | 0 | 0 | 0 | 8 | 0 |
 
 ## 4. Every in-scope resource
 
@@ -417,61 +417,61 @@ None: every count matches, every source is batched, every route is prerendered a
 | `day:d031` | Relational model, PostgreSQL and the Northwind database | /daily/day/31 | sql | Daily Learning: Common core / SQL fundamentals |  | 2456 | 25 | 16 | daily-common-04 | published |
 | `day:d032` | SELECT, aliases and expressions | /daily/day/32 | sql | Daily Learning: Common core / SQL fundamentals |  | 2703 | 24 | 15 | daily-common-04 | published |
 | `day:d033` | WHERE, LIKE, IN and BETWEEN | /daily/day/33 | sql | Daily Learning: Common core / SQL fundamentals |  | 2549 | 25 | 15 | daily-common-04 | published |
-| `day:d034` | ORDER BY, LIMIT and DISTINCT | /daily/day/34 | sql | Daily Learning: Common core / SQL fundamentals |  | 2532 | 25 | 14 | daily-common-05 | pending |
-| `day:d035` | NULL handling | /daily/day/35 | sql | Daily Learning: Common core / SQL fundamentals |  | 2736 | 27 | 14 | daily-common-05 | pending |
-| `day:d036` | Aggregate functions | /daily/day/36 | sql | Daily Learning: Common core / SQL fundamentals |  | 2164 | 24 | 15 | daily-common-05 | pending |
-| `day:d037` | GROUP BY and HAVING | /daily/day/37 | sql | Daily Learning: Common core / SQL fundamentals |  | 2332 | 25 | 14 | daily-common-05 | pending |
-| `day:d038` | CASE, string and numeric functions | /daily/day/38 | sql | Daily Learning: Common core / SQL fundamentals |  | 2519 | 24 | 14 | daily-common-05 | pending |
-| `day:d039` | Date and time functions | /daily/day/39 | sql | Daily Learning: Common core / SQL fundamentals |  | 2344 | 24 | 14 | daily-common-05 | pending |
-| `day:d040` | INNER JOIN | /daily/day/40 | sql | Daily Learning: Common core / SQL fundamentals |  | 2323 | 25 | 15 | daily-common-05 | pending |
-| `day:d041` | LEFT, RIGHT and FULL joins | /daily/day/41 | sql | Daily Learning: Common core / SQL fundamentals |  | 2306 | 25 | 14 | daily-common-05 | pending |
-| `day:d042` | Self joins, cross joins and multi-table joins | /daily/day/42 | sql | Daily Learning: Common core / SQL fundamentals |  | 2434 | 24 | 14 | daily-common-06 | pending |
-| `day:d043` | Subqueries | /daily/day/43 | sql | Daily Learning: Common core / SQL fundamentals |  | 2421 | 25 | 13 | daily-common-06 | pending |
-| `day:d044` | INSERT, UPDATE and DELETE | /daily/day/44 | sql | Daily Learning: Common core / SQL fundamentals |  | 2289 | 25 | 13 | daily-common-06 | pending |
-| `day:d045` | DDL, data types and constraints | /daily/day/45 | sql | Daily Learning: Common core / SQL fundamentals |  | 2686 | 25 | 14 | daily-common-06 | pending |
-| `day:d046` | Common table expressions (CTEs) | /daily/day/46 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2488 | 25 | 13 | daily-common-06 | pending |
-| `day:d047` | Set operators | /daily/day/47 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2233 | 26 | 13 | daily-common-06 | pending |
-| `day:d048` | EXISTS, NOT EXISTS and anti-joins | /daily/day/48 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2351 | 25 | 14 | daily-common-06 | pending |
-| `day:d049` | Window functions 1: OVER and PARTITION BY | /daily/day/49 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2400 | 24 | 14 | daily-common-06 | pending |
-| `day:d050` | Ranking and top N per group | /daily/day/50 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2320 | 24 | 14 | daily-common-07 | pending |
-| `day:d051` | LAG and LEAD | /daily/day/51 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2335 | 25 | 13 | daily-common-07 | pending |
-| `day:d052` | Running totals and window frames | /daily/day/52 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2517 | 24 | 14 | daily-common-07 | pending |
-| `day:d053` | NTILE, FIRST_VALUE and percentiles | /daily/day/53 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2307 | 24 | 13 | daily-common-07 | pending |
-| `day:d054` | Recursive CTEs | /daily/day/54 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2468 | 26 | 13 | daily-common-07 | pending |
-| `day:d055` | Deduplication and gaps and islands | /daily/day/55 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2440 | 24 | 14 | daily-common-07 | pending |
-| `day:d056` | Cohort, retention and funnel SQL | /daily/day/56 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2521 | 25 | 14 | daily-common-07 | pending |
-| `day:d057` | Indexes | /daily/day/57 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2262 | 26 | 14 | daily-common-07 | pending |
-| `day:d058` | Execution plans with EXPLAIN | /daily/day/58 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2425 | 27 | 14 | daily-common-08 | pending |
-| `day:d059` | SQL query optimisation | /daily/day/59 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2342 | 25 | 14 | daily-common-08 | pending |
-| `day:d060` | Transactions, views and SQL checkpoint | /daily/day/60 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2423 | 24 | 15 | daily-common-08 | pending |
-| `day:d061` | Testing Python with pytest | /daily/day/61 | python | Daily Learning: Common core / Python testing with pytest |  | 2410 | 26 | 15 | daily-common-08 | pending |
-| `day:d062` | pytest fixtures, parametrisation and test design | /daily/day/62 | python | Daily Learning: Common core / Python testing with pytest |  | 2453 | 25 | 14 | daily-common-08 | pending |
-| `day:d063` | ndarray basics | /daily/day/63 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2592 | 24 | 12 | daily-common-08 | pending |
-| `day:d064` | Indexing, slicing and boolean masks | /daily/day/64 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2468 | 24 | 13 | daily-common-08 | pending |
-| `day:d065` | Vectorisation and broadcasting | /daily/day/65 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2522 | 23 | 12 | daily-common-08 | pending |
-| `day:d066` | Aggregation and axes | /daily/day/66 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2325 | 25 | 14 | daily-common-09 | pending |
-| `day:d068` | Series and DataFrame | /daily/day/68 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2328 | 25 | 11 | daily-common-09 | pending |
-| `day:d069` | Reading and writing CSV, Excel and JSON | /daily/day/69 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2480 | 27 | 15 | daily-common-09 | pending |
-| `day:d070` | Inspecting data | /daily/day/70 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2389 | 25 | 11 | daily-common-09 | pending |
-| `day:d071` | Selecting with loc and iloc | /daily/day/71 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2409 | 24 | 12 | daily-common-09 | pending |
-| `day:d072` | Boolean filtering and query | /daily/day/72 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2427 | 25 | 13 | daily-common-09 | pending |
-| `day:d073` | Sorting, new columns and assign | /daily/day/73 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2324 | 24 | 11 | daily-common-09 | pending |
-| `day:d074` | Missing values | /daily/day/74 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2335 | 25 | 11 | daily-common-09 | pending |
-| `day:d075` | Duplicates and dtype conversion | /daily/day/75 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2302 | 26 | 11 | daily-common-10 | pending |
-| `day:d076` | String methods | /daily/day/76 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2242 | 25 | 11 | daily-common-10 | pending |
-| `day:d077` | Datetime handling | /daily/day/77 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1917 | 22 | 9 | daily-common-10 | pending |
-| `day:d078` | apply, map and vectorisation | /daily/day/78 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2037 | 23 | 11 | daily-common-10 | pending |
-| `day:d079` | groupby 1 | /daily/day/79 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1893 | 24 | 11 | daily-common-10 | pending |
-| `day:d080` | groupby 2: agg and transform | /daily/day/80 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2000 | 23 | 11 | daily-common-10 | pending |
-| `day:d081` | merge and join types | /daily/day/81 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2080 | 23 | 11 | daily-common-10 | pending |
-| `day:d082` | concat, pivot and reshaping | /daily/day/82 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1744 | 22 | 9 | daily-common-10 | pending |
-| `day:d083` | Rolling, expanding and shift | /daily/day/83 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1809 | 23 | 11 | daily-common-11 | pending |
-| `day:d084` | Memory, categoricals and chunked reading | /daily/day/84 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1982 | 23 | 11 | daily-common-11 | pending |
-| `day:d086` | Descriptive statistics | /daily/day/86 | analytics | Daily Learning: Common core / Statistics foundations |  | 2225 | 24 | 11 | daily-common-11 | pending |
-| `day:d087` | Spread and distributions | /daily/day/87 | analytics | Daily Learning: Common core / Statistics foundations |  | 2296 | 24 | 11 | daily-common-11 | pending |
-| `day:d088` | Probability and the normal distribution | /daily/day/88 | analytics | Daily Learning: Common core / Statistics foundations |  | 2305 | 23 | 11 | daily-common-11 | pending |
-| `day:d089` | Sampling and confidence intervals | /daily/day/89 | analytics | Daily Learning: Common core / Statistics foundations |  | 2478 | 23 | 11 | daily-common-11 | pending |
-| `day:d090` | Hypothesis testing and choosing your path | /daily/day/90 | analytics | Daily Learning: Common core / Statistics foundations |  | 2879 | 28 | 13 | daily-common-11 | pending |
+| `day:d034` | ORDER BY, LIMIT and DISTINCT | /daily/day/34 | sql | Daily Learning: Common core / SQL fundamentals |  | 2532 | 25 | 14 | daily-common-05 | published |
+| `day:d035` | NULL handling | /daily/day/35 | sql | Daily Learning: Common core / SQL fundamentals |  | 2736 | 27 | 14 | daily-common-05 | published |
+| `day:d036` | Aggregate functions | /daily/day/36 | sql | Daily Learning: Common core / SQL fundamentals |  | 2164 | 24 | 15 | daily-common-05 | published |
+| `day:d037` | GROUP BY and HAVING | /daily/day/37 | sql | Daily Learning: Common core / SQL fundamentals |  | 2332 | 25 | 14 | daily-common-05 | published |
+| `day:d038` | CASE, string and numeric functions | /daily/day/38 | sql | Daily Learning: Common core / SQL fundamentals |  | 2519 | 24 | 14 | daily-common-05 | published |
+| `day:d039` | Date and time functions | /daily/day/39 | sql | Daily Learning: Common core / SQL fundamentals |  | 2344 | 24 | 14 | daily-common-05 | published |
+| `day:d040` | INNER JOIN | /daily/day/40 | sql | Daily Learning: Common core / SQL fundamentals |  | 2323 | 25 | 15 | daily-common-05 | published |
+| `day:d041` | LEFT, RIGHT and FULL joins | /daily/day/41 | sql | Daily Learning: Common core / SQL fundamentals |  | 2306 | 25 | 14 | daily-common-05 | published |
+| `day:d042` | Self joins, cross joins and multi-table joins | /daily/day/42 | sql | Daily Learning: Common core / SQL fundamentals |  | 2434 | 24 | 14 | daily-common-06 | published |
+| `day:d043` | Subqueries | /daily/day/43 | sql | Daily Learning: Common core / SQL fundamentals |  | 2421 | 25 | 13 | daily-common-06 | published |
+| `day:d044` | INSERT, UPDATE and DELETE | /daily/day/44 | sql | Daily Learning: Common core / SQL fundamentals |  | 2289 | 25 | 13 | daily-common-06 | published |
+| `day:d045` | DDL, data types and constraints | /daily/day/45 | sql | Daily Learning: Common core / SQL fundamentals |  | 2686 | 25 | 14 | daily-common-06 | published |
+| `day:d046` | Common table expressions (CTEs) | /daily/day/46 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2488 | 25 | 13 | daily-common-06 | published |
+| `day:d047` | Set operators | /daily/day/47 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2233 | 26 | 13 | daily-common-06 | published |
+| `day:d048` | EXISTS, NOT EXISTS and anti-joins | /daily/day/48 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2351 | 25 | 14 | daily-common-06 | published |
+| `day:d049` | Window functions 1: OVER and PARTITION BY | /daily/day/49 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2400 | 24 | 14 | daily-common-06 | published |
+| `day:d050` | Ranking and top N per group | /daily/day/50 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2320 | 24 | 14 | daily-common-07 | published |
+| `day:d051` | LAG and LEAD | /daily/day/51 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2335 | 25 | 13 | daily-common-07 | published |
+| `day:d052` | Running totals and window frames | /daily/day/52 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2517 | 24 | 14 | daily-common-07 | published |
+| `day:d053` | NTILE, FIRST_VALUE and percentiles | /daily/day/53 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2307 | 24 | 13 | daily-common-07 | published |
+| `day:d054` | Recursive CTEs | /daily/day/54 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2468 | 26 | 13 | daily-common-07 | published |
+| `day:d055` | Deduplication and gaps and islands | /daily/day/55 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2440 | 24 | 14 | daily-common-07 | published |
+| `day:d056` | Cohort, retention and funnel SQL | /daily/day/56 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2521 | 25 | 14 | daily-common-07 | published |
+| `day:d057` | Indexes | /daily/day/57 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2262 | 26 | 14 | daily-common-07 | published |
+| `day:d058` | Execution plans with EXPLAIN | /daily/day/58 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2425 | 27 | 14 | daily-common-08 | published |
+| `day:d059` | SQL query optimisation | /daily/day/59 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2342 | 25 | 14 | daily-common-08 | published |
+| `day:d060` | Transactions, views and SQL checkpoint | /daily/day/60 | sql | Daily Learning: Common core / Advanced SQL, optimisation and analytics |  | 2423 | 24 | 15 | daily-common-08 | published |
+| `day:d061` | Testing Python with pytest | /daily/day/61 | python | Daily Learning: Common core / Python testing with pytest |  | 2410 | 26 | 15 | daily-common-08 | published |
+| `day:d062` | pytest fixtures, parametrisation and test design | /daily/day/62 | python | Daily Learning: Common core / Python testing with pytest |  | 2453 | 25 | 14 | daily-common-08 | published |
+| `day:d063` | ndarray basics | /daily/day/63 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2592 | 24 | 12 | daily-common-08 | published |
+| `day:d064` | Indexing, slicing and boolean masks | /daily/day/64 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2468 | 24 | 13 | daily-common-08 | published |
+| `day:d065` | Vectorisation and broadcasting | /daily/day/65 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2522 | 23 | 12 | daily-common-08 | published |
+| `day:d066` | Aggregation and axes | /daily/day/66 | pandas-numpy | Daily Learning: Common core / NumPy |  | 2325 | 25 | 14 | daily-common-09 | published |
+| `day:d068` | Series and DataFrame | /daily/day/68 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2328 | 25 | 11 | daily-common-09 | published |
+| `day:d069` | Reading and writing CSV, Excel and JSON | /daily/day/69 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2480 | 27 | 15 | daily-common-09 | published |
+| `day:d070` | Inspecting data | /daily/day/70 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2389 | 25 | 11 | daily-common-09 | published |
+| `day:d071` | Selecting with loc and iloc | /daily/day/71 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2409 | 24 | 12 | daily-common-09 | published |
+| `day:d072` | Boolean filtering and query | /daily/day/72 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2427 | 25 | 13 | daily-common-09 | published |
+| `day:d073` | Sorting, new columns and assign | /daily/day/73 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2324 | 24 | 11 | daily-common-09 | published |
+| `day:d074` | Missing values | /daily/day/74 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2335 | 25 | 11 | daily-common-09 | published |
+| `day:d075` | Duplicates and dtype conversion | /daily/day/75 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2302 | 26 | 11 | daily-common-10 | published |
+| `day:d076` | String methods | /daily/day/76 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2242 | 25 | 11 | daily-common-10 | published |
+| `day:d077` | Datetime handling | /daily/day/77 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1917 | 22 | 9 | daily-common-10 | published |
+| `day:d078` | apply, map and vectorisation | /daily/day/78 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2037 | 23 | 11 | daily-common-10 | published |
+| `day:d079` | groupby 1 | /daily/day/79 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1893 | 24 | 11 | daily-common-10 | published |
+| `day:d080` | groupby 2: agg and transform | /daily/day/80 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2000 | 23 | 11 | daily-common-10 | published |
+| `day:d081` | merge and join types | /daily/day/81 | pandas-numpy | Daily Learning: Common core / Pandas |  | 2080 | 23 | 11 | daily-common-10 | published |
+| `day:d082` | concat, pivot and reshaping | /daily/day/82 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1744 | 22 | 9 | daily-common-10 | published |
+| `day:d083` | Rolling, expanding and shift | /daily/day/83 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1809 | 23 | 11 | daily-common-11 | published |
+| `day:d084` | Memory, categoricals and chunked reading | /daily/day/84 | pandas-numpy | Daily Learning: Common core / Pandas |  | 1982 | 23 | 11 | daily-common-11 | published |
+| `day:d086` | Descriptive statistics | /daily/day/86 | analytics | Daily Learning: Common core / Statistics foundations |  | 2225 | 24 | 11 | daily-common-11 | published |
+| `day:d087` | Spread and distributions | /daily/day/87 | analytics | Daily Learning: Common core / Statistics foundations |  | 2296 | 24 | 11 | daily-common-11 | published |
+| `day:d088` | Probability and the normal distribution | /daily/day/88 | analytics | Daily Learning: Common core / Statistics foundations |  | 2305 | 23 | 11 | daily-common-11 | published |
+| `day:d089` | Sampling and confidence intervals | /daily/day/89 | analytics | Daily Learning: Common core / Statistics foundations |  | 2478 | 23 | 11 | daily-common-11 | published |
+| `day:d090` | Hypothesis testing and choosing your path | /daily/day/90 | analytics | Daily Learning: Common core / Statistics foundations |  | 2879 | 28 | 13 | daily-common-11 | published |
 | `day:a091` | Excel workbooks, tables and formatting | /daily/analyst/day/91 | analytics | Daily Learning: Analyst path / Excel for analysis |  | 2830 | 22 | 12 | daily-analyst-01 | published |
 | `day:a092` | Logical and math formulas | /daily/analyst/day/92 | analytics | Daily Learning: Analyst path / Excel for analysis |  | 3008 | 23 | 15 | daily-analyst-01 | published |
 | `day:a093` | Text and date formulas | /daily/analyst/day/93 | analytics | Daily Learning: Analyst path / Excel for analysis |  | 2344 | 23 | 16 | daily-analyst-01 | published |
@@ -496,55 +496,55 @@ None: every count matches, every source is batched, every route is prerendered a
 | `day:a114` | Chart selection and design principles | /daily/analyst/day/114 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2475 | 20 | 10 | daily-analyst-03 | published |
 | `day:a115` | Matplotlib 1 | /daily/analyst/day/115 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2277 | 22 | 9 | daily-analyst-03 | published |
 | `day:a116` | Matplotlib 2: subplots and styling | /daily/analyst/day/116 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2243 | 23 | 11 | daily-analyst-03 | published |
-| `day:a117` | Seaborn 1 | /daily/analyst/day/117 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2399 | 22 | 11 | daily-analyst-04 | pending |
-| `day:a118` | Seaborn 2: heatmaps, pair plots and facets | /daily/analyst/day/118 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2456 | 22 | 11 | daily-analyst-04 | pending |
-| `day:a119` | Plotly Express | /daily/analyst/day/119 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2366 | 23 | 11 | daily-analyst-04 | pending |
-| `day:a120` | Interactive Plotly | /daily/analyst/day/120 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2488 | 21 | 11 | daily-analyst-04 | pending |
-| `day:a121` | Time-series and distribution charts | /daily/analyst/day/121 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2583 | 22 | 11 | daily-analyst-04 | pending |
-| `day:a122` | Colour, accessibility and annotation | /daily/analyst/day/122 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2465 | 22 | 11 | daily-analyst-04 | pending |
-| `day:a124` | Power BI interface and getting data | /daily/analyst/day/124 | analytics | Daily Learning: Analyst path / Power BI |  | 2889 | 22 | 11 | daily-analyst-04 | pending |
-| `day:a125` | Power Query in Power BI | /daily/analyst/day/125 | analytics | Daily Learning: Analyst path / Power BI |  | 3505 | 23 | 13 | daily-analyst-04 | pending |
-| `day:a126` | Data modelling: star schema | /daily/analyst/day/126 | analytics | Daily Learning: Analyst path / Power BI |  | 3078 | 22 | 12 | daily-analyst-05 | pending |
-| `day:a127` | Relationships, cardinality and filter direction | /daily/analyst/day/127 | analytics | Daily Learning: Analyst path / Power BI |  | 3308 | 22 | 12 | daily-analyst-05 | pending |
-| `day:a128` | Date tables | /daily/analyst/day/128 | analytics | Daily Learning: Analyst path / Power BI |  | 3209 | 22 | 12 | daily-analyst-05 | pending |
-| `day:a129` | DAX 1: measures and calculated columns | /daily/analyst/day/129 | analytics | Daily Learning: Analyst path / Power BI |  | 3336 | 25 | 19 | daily-analyst-05 | pending |
-| `day:a130` | DAX 2: CALCULATE and filter context | /daily/analyst/day/130 | analytics | Daily Learning: Analyst path / Power BI |  | 2910 | 22 | 19 | daily-analyst-05 | pending |
-| `day:a131` | DAX 3: time intelligence | /daily/analyst/day/131 | analytics | Daily Learning: Analyst path / Power BI |  | 2957 | 23 | 18 | daily-analyst-05 | pending |
-| `day:a132` | DAX 4: variables, iterators and ranking | /daily/analyst/day/132 | analytics | Daily Learning: Analyst path / Power BI |  | 2847 | 22 | 20 | daily-analyst-05 | pending |
-| `day:a133` | Visuals and interactivity | /daily/analyst/day/133 | analytics | Daily Learning: Analyst path / Power BI |  | 2842 | 22 | 11 | daily-analyst-05 | pending |
-| `day:a134` | Dashboard layout and design | /daily/analyst/day/134 | analytics | Daily Learning: Analyst path / Power BI |  | 2635 | 20 | 10 | daily-analyst-06 | pending |
-| `day:a135` | Publishing, refresh and security | /daily/analyst/day/135 | analytics | Daily Learning: Analyst path / Power BI |  | 2812 | 21 | 13 | daily-analyst-06 | pending |
-| `day:a136` | Performance and best practices | /daily/analyst/day/136 | analytics | Daily Learning: Analyst path / Power BI |  | 2664 | 21 | 11 | daily-analyst-06 | pending |
-| `day:a138` | Story structure for data | /daily/analyst/day/138 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 2680 | 22 | 11 | daily-analyst-06 | pending |
-| `day:a139` | Dashboard design principles | /daily/analyst/day/139 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 2699 | 21 | 11 | daily-analyst-06 | pending |
-| `day:a140` | KPI design and scorecards | /daily/analyst/day/140 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 2879 | 21 | 11 | daily-analyst-06 | pending |
-| `day:a141` | Presenting insights to stakeholders | /daily/analyst/day/141 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 3001 | 22 | 10 | daily-analyst-06 | pending |
-| `day:a143` | KPIs and metric trees | /daily/analyst/day/143 | analytics | Daily Learning: Analyst path / Business analytics |  | 3201 | 22 | 11 | daily-analyst-06 | pending |
-| `day:a144` | Revenue and sales analytics | /daily/analyst/day/144 | analytics | Daily Learning: Analyst path / Business analytics |  | 2586 | 21 | 10 | daily-analyst-07 | pending |
-| `day:a145` | Customer analytics and RFM | /daily/analyst/day/145 | analytics | Daily Learning: Analyst path / Business analytics |  | 2386 | 21 | 10 | daily-analyst-07 | pending |
-| `day:a146` | Retention and churn | /daily/analyst/day/146 | analytics | Daily Learning: Analyst path / Business analytics |  | 2372 | 21 | 9 | daily-analyst-07 | pending |
-| `day:a147` | Funnel and conversion analysis | /daily/analyst/day/147 | analytics | Daily Learning: Analyst path / Business analytics |  | 2262 | 21 | 10 | daily-analyst-07 | pending |
-| `day:a148` | Marketing and campaign analytics | /daily/analyst/day/148 | analytics | Daily Learning: Analyst path / Business analytics |  | 2355 | 21 | 9 | daily-analyst-07 | pending |
-| `day:a149` | Pricing and product mix analytics | /daily/analyst/day/149 | analytics | Daily Learning: Analyst path / Business analytics |  | 2575 | 22 | 12 | daily-analyst-07 | pending |
-| `day:a150` | Operations and inventory analytics | /daily/analyst/day/150 | analytics | Daily Learning: Analyst path / Business analytics |  | 2513 | 21 | 10 | daily-analyst-07 | pending |
-| `day:a151` | Financial analytics: margin and variance | /daily/analyst/day/151 | analytics | Daily Learning: Analyst path / Business analytics |  | 2346 | 21 | 10 | daily-analyst-07 | pending |
-| `day:a152` | Forecasting basics | /daily/analyst/day/152 | analytics | Daily Learning: Analyst path / Business analytics |  | 2591 | 21 | 9 | daily-analyst-08 | pending |
-| `day:a153` | Scenario 1: diagnose a revenue drop | /daily/analyst/day/153 | analytics | Daily Learning: Analyst path / Business analytics |  | 2704 | 21 | 10 | daily-analyst-08 | pending |
-| `day:a154` | Scenario 2: customer segmentation | /daily/analyst/day/154 | analytics | Daily Learning: Analyst path / Business analytics |  | 2480 | 21 | 10 | daily-analyst-08 | pending |
-| `day:a155` | Scenario 3: campaign ROI | /daily/analyst/day/155 | analytics | Daily Learning: Analyst path / Business analytics |  | 2679 | 22 | 9 | daily-analyst-08 | pending |
-| `day:a157` | SQL from Python | /daily/analyst/day/157 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 2861 | 23 | 15 | daily-analyst-08 | pending |
-| `day:a158` | SQL or pandas: where to do the work | /daily/analyst/day/158 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 2596 | 22 | 11 | daily-analyst-08 | pending |
-| `day:a159` | Combined SQL and pandas workflow | /daily/analyst/day/159 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3101 | 21 | 12 | daily-analyst-08 | pending |
-| `day:a160` | Excel to DataFrame to PostgreSQL 1 | /daily/analyst/day/160 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3212 | 23 | 14 | daily-analyst-08 | pending |
-| `day:a161` | Excel to DataFrame to PostgreSQL 2: loading | /daily/analyst/day/161 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3145 | 24 | 15 | daily-analyst-09 | pending |
-| `day:a162` | Source-to-target validation and reconciliation | /daily/analyst/day/162 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3233 | 23 | 15 | daily-analyst-09 | pending |
-| `day:a163` | REST API data for analysts: authentication and pagination | /daily/analyst/day/163 | apis | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 4856 | 23 | 14 | daily-analyst-09 | pending |
-| `day:a164` | API JSON to DataFrame to report | /daily/analyst/day/164 | apis | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3034 | 24 | 14 | daily-analyst-09 | pending |
-| `day:a165` | Reporting automation | /daily/analyst/day/165 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3612 | 22 | 15 | daily-analyst-09 | pending |
-| `day:a167` | SQL interview practice | /daily/analyst/day/167 | sql | Daily Learning: Analyst path / Interview preparation: analyst |  | 2304 | 22 | 13 | daily-analyst-09 | pending |
-| `day:a168` | Excel and Power BI interview practice | /daily/analyst/day/168 | analytics | Daily Learning: Analyst path / Interview preparation: analyst |  | 3178 | 24 | 14 | daily-analyst-09 | pending |
-| `day:a169` | Statistics and case-study interviews | /daily/analyst/day/169 | analytics | Daily Learning: Analyst path / Interview preparation: analyst |  | 2522 | 22 | 11 | daily-analyst-09 | pending |
-| `day:a170` | Python and pandas interview practice | /daily/analyst/day/170 | python | Daily Learning: Analyst path / Interview preparation: analyst |  | 2207 | 22 | 11 | daily-analyst-10 | pending |
+| `day:a117` | Seaborn 1 | /daily/analyst/day/117 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2399 | 22 | 11 | daily-analyst-04 | published |
+| `day:a118` | Seaborn 2: heatmaps, pair plots and facets | /daily/analyst/day/118 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2456 | 22 | 11 | daily-analyst-04 | published |
+| `day:a119` | Plotly Express | /daily/analyst/day/119 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2366 | 23 | 11 | daily-analyst-04 | published |
+| `day:a120` | Interactive Plotly | /daily/analyst/day/120 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2488 | 21 | 11 | daily-analyst-04 | published |
+| `day:a121` | Time-series and distribution charts | /daily/analyst/day/121 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2583 | 22 | 11 | daily-analyst-04 | published |
+| `day:a122` | Colour, accessibility and annotation | /daily/analyst/day/122 | analytics | Daily Learning: Analyst path / Data visualisation |  | 2465 | 22 | 11 | daily-analyst-04 | published |
+| `day:a124` | Power BI interface and getting data | /daily/analyst/day/124 | analytics | Daily Learning: Analyst path / Power BI |  | 2889 | 22 | 11 | daily-analyst-04 | published |
+| `day:a125` | Power Query in Power BI | /daily/analyst/day/125 | analytics | Daily Learning: Analyst path / Power BI |  | 3505 | 23 | 13 | daily-analyst-04 | published |
+| `day:a126` | Data modelling: star schema | /daily/analyst/day/126 | analytics | Daily Learning: Analyst path / Power BI |  | 3078 | 22 | 12 | daily-analyst-05 | published |
+| `day:a127` | Relationships, cardinality and filter direction | /daily/analyst/day/127 | analytics | Daily Learning: Analyst path / Power BI |  | 3308 | 22 | 12 | daily-analyst-05 | published |
+| `day:a128` | Date tables | /daily/analyst/day/128 | analytics | Daily Learning: Analyst path / Power BI |  | 3209 | 22 | 12 | daily-analyst-05 | published |
+| `day:a129` | DAX 1: measures and calculated columns | /daily/analyst/day/129 | analytics | Daily Learning: Analyst path / Power BI |  | 3336 | 25 | 19 | daily-analyst-05 | published |
+| `day:a130` | DAX 2: CALCULATE and filter context | /daily/analyst/day/130 | analytics | Daily Learning: Analyst path / Power BI |  | 2910 | 22 | 19 | daily-analyst-05 | published |
+| `day:a131` | DAX 3: time intelligence | /daily/analyst/day/131 | analytics | Daily Learning: Analyst path / Power BI |  | 2957 | 23 | 18 | daily-analyst-05 | published |
+| `day:a132` | DAX 4: variables, iterators and ranking | /daily/analyst/day/132 | analytics | Daily Learning: Analyst path / Power BI |  | 2847 | 22 | 20 | daily-analyst-05 | published |
+| `day:a133` | Visuals and interactivity | /daily/analyst/day/133 | analytics | Daily Learning: Analyst path / Power BI |  | 2842 | 22 | 11 | daily-analyst-05 | published |
+| `day:a134` | Dashboard layout and design | /daily/analyst/day/134 | analytics | Daily Learning: Analyst path / Power BI |  | 2635 | 20 | 10 | daily-analyst-06 | published |
+| `day:a135` | Publishing, refresh and security | /daily/analyst/day/135 | analytics | Daily Learning: Analyst path / Power BI |  | 2812 | 21 | 13 | daily-analyst-06 | published |
+| `day:a136` | Performance and best practices | /daily/analyst/day/136 | analytics | Daily Learning: Analyst path / Power BI |  | 2664 | 21 | 11 | daily-analyst-06 | published |
+| `day:a138` | Story structure for data | /daily/analyst/day/138 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 2680 | 22 | 11 | daily-analyst-06 | published |
+| `day:a139` | Dashboard design principles | /daily/analyst/day/139 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 2699 | 21 | 11 | daily-analyst-06 | published |
+| `day:a140` | KPI design and scorecards | /daily/analyst/day/140 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 2879 | 21 | 11 | daily-analyst-06 | published |
+| `day:a141` | Presenting insights to stakeholders | /daily/analyst/day/141 | analytics | Daily Learning: Analyst path / Data storytelling and dashboard design |  | 3001 | 22 | 10 | daily-analyst-06 | published |
+| `day:a143` | KPIs and metric trees | /daily/analyst/day/143 | analytics | Daily Learning: Analyst path / Business analytics |  | 3201 | 22 | 11 | daily-analyst-06 | published |
+| `day:a144` | Revenue and sales analytics | /daily/analyst/day/144 | analytics | Daily Learning: Analyst path / Business analytics |  | 2586 | 21 | 10 | daily-analyst-07 | published |
+| `day:a145` | Customer analytics and RFM | /daily/analyst/day/145 | analytics | Daily Learning: Analyst path / Business analytics |  | 2386 | 21 | 10 | daily-analyst-07 | published |
+| `day:a146` | Retention and churn | /daily/analyst/day/146 | analytics | Daily Learning: Analyst path / Business analytics |  | 2372 | 21 | 9 | daily-analyst-07 | published |
+| `day:a147` | Funnel and conversion analysis | /daily/analyst/day/147 | analytics | Daily Learning: Analyst path / Business analytics |  | 2262 | 21 | 10 | daily-analyst-07 | published |
+| `day:a148` | Marketing and campaign analytics | /daily/analyst/day/148 | analytics | Daily Learning: Analyst path / Business analytics |  | 2355 | 21 | 9 | daily-analyst-07 | published |
+| `day:a149` | Pricing and product mix analytics | /daily/analyst/day/149 | analytics | Daily Learning: Analyst path / Business analytics |  | 2575 | 22 | 12 | daily-analyst-07 | published |
+| `day:a150` | Operations and inventory analytics | /daily/analyst/day/150 | analytics | Daily Learning: Analyst path / Business analytics |  | 2513 | 21 | 10 | daily-analyst-07 | published |
+| `day:a151` | Financial analytics: margin and variance | /daily/analyst/day/151 | analytics | Daily Learning: Analyst path / Business analytics |  | 2346 | 21 | 10 | daily-analyst-07 | published |
+| `day:a152` | Forecasting basics | /daily/analyst/day/152 | analytics | Daily Learning: Analyst path / Business analytics |  | 2591 | 21 | 9 | daily-analyst-08 | published |
+| `day:a153` | Scenario 1: diagnose a revenue drop | /daily/analyst/day/153 | analytics | Daily Learning: Analyst path / Business analytics |  | 2704 | 21 | 10 | daily-analyst-08 | published |
+| `day:a154` | Scenario 2: customer segmentation | /daily/analyst/day/154 | analytics | Daily Learning: Analyst path / Business analytics |  | 2480 | 21 | 10 | daily-analyst-08 | published |
+| `day:a155` | Scenario 3: campaign ROI | /daily/analyst/day/155 | analytics | Daily Learning: Analyst path / Business analytics |  | 2679 | 22 | 9 | daily-analyst-08 | published |
+| `day:a157` | SQL from Python | /daily/analyst/day/157 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 2861 | 23 | 15 | daily-analyst-08 | published |
+| `day:a158` | SQL or pandas: where to do the work | /daily/analyst/day/158 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 2596 | 22 | 11 | daily-analyst-08 | published |
+| `day:a159` | Combined SQL and pandas workflow | /daily/analyst/day/159 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3101 | 21 | 12 | daily-analyst-08 | published |
+| `day:a160` | Excel to DataFrame to PostgreSQL 1 | /daily/analyst/day/160 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3212 | 23 | 14 | daily-analyst-08 | published |
+| `day:a161` | Excel to DataFrame to PostgreSQL 2: loading | /daily/analyst/day/161 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3145 | 24 | 15 | daily-analyst-09 | published |
+| `day:a162` | Source-to-target validation and reconciliation | /daily/analyst/day/162 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3233 | 23 | 15 | daily-analyst-09 | published |
+| `day:a163` | REST API data for analysts: authentication and pagination | /daily/analyst/day/163 | apis | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 4856 | 23 | 14 | daily-analyst-09 | published |
+| `day:a164` | API JSON to DataFrame to report | /daily/analyst/day/164 | apis | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3034 | 24 | 14 | daily-analyst-09 | published |
+| `day:a165` | Reporting automation | /daily/analyst/day/165 | data-engineering | Daily Learning: Analyst path / SQL, Python and data preparation for analysts |  | 3612 | 22 | 15 | daily-analyst-09 | published |
+| `day:a167` | SQL interview practice | /daily/analyst/day/167 | sql | Daily Learning: Analyst path / Interview preparation: analyst |  | 2304 | 22 | 13 | daily-analyst-09 | published |
+| `day:a168` | Excel and Power BI interview practice | /daily/analyst/day/168 | analytics | Daily Learning: Analyst path / Interview preparation: analyst |  | 3178 | 24 | 14 | daily-analyst-09 | published |
+| `day:a169` | Statistics and case-study interviews | /daily/analyst/day/169 | analytics | Daily Learning: Analyst path / Interview preparation: analyst |  | 2522 | 22 | 11 | daily-analyst-09 | published |
+| `day:a170` | Python and pandas interview practice | /daily/analyst/day/170 | python | Daily Learning: Analyst path / Interview preparation: analyst |  | 2207 | 22 | 11 | daily-analyst-10 | published |
 | `day:e091` | Python to PostgreSQL connections | /daily/engineer/day/91 | data-engineering | Daily Learning: Engineer path / Python and PostgreSQL: CSV and Excel ingestion |  | 2946 | 25 | 15 | daily-engineer-01 | published |
 | `day:e092` | Designing target schemas | /daily/engineer/day/92 | data-engineering | Daily Learning: Engineer path / Python and PostgreSQL: CSV and Excel ingestion |  | 3309 | 25 | 14 | daily-engineer-01 | published |
 | `day:e093` | Reading and validating CSV in chunks | /daily/engineer/day/93 | data-engineering | Daily Learning: Engineer path / Python and PostgreSQL: CSV and Excel ingestion |  | 2774 | 25 | 15 | daily-engineer-01 | published |
@@ -569,54 +569,54 @@ None: every count matches, every source is batched, every route is prerendered a
 | `day:e115` | SQL or pandas: where to do the work | /daily/engineer/day/115 | data-engineering | Daily Learning: Engineer path / SQL and Python combined analytics |  | 2362 | 21 | 11 | daily-engineer-03 | published |
 | `day:e116` | Combined SQL and pandas workflow | /daily/engineer/day/116 | data-engineering | Daily Learning: Engineer path / SQL and Python combined analytics |  | 2517 | 24 | 11 | daily-engineer-03 | published |
 | `day:e117` | Windows and aggregates from Python | /daily/engineer/day/117 | data-engineering | Daily Learning: Engineer path / SQL and Python combined analytics |  | 2307 | 23 | 12 | daily-engineer-03 | published |
-| `day:e118` | Charts for pipeline reporting | /daily/engineer/day/118 | data-engineering | Daily Learning: Engineer path / SQL and Python combined analytics |  | 2249 | 23 | 11 | daily-engineer-04 | pending |
-| `day:e120` | ETL versus ELT | /daily/engineer/day/120 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2920 | 22 | 11 | daily-engineer-04 | pending |
-| `day:e121` | Modular extract and transform code | /daily/engineer/day/121 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2709 | 23 | 12 | daily-engineer-04 | pending |
-| `day:e122` | Configuration and secrets | /daily/engineer/day/122 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2036 | 23 | 13 | daily-engineer-04 | pending |
-| `day:e123` | Batch processing | /daily/engineer/day/123 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2411 | 23 | 12 | daily-engineer-04 | pending |
-| `day:e124` | Full loads and idempotency | /daily/engineer/day/124 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2257 | 23 | 12 | daily-engineer-04 | pending |
-| `day:e125` | Incremental loading and watermarks | /daily/engineer/day/125 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2717 | 23 | 12 | daily-engineer-04 | pending |
-| `day:e126` | Upserts with ON CONFLICT | /daily/engineer/day/126 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2288 | 22 | 11 | daily-engineer-04 | pending |
-| `day:e127` | Change data capture | /daily/engineer/day/127 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2546 | 22 | 12 | daily-engineer-05 | pending |
-| `day:e128` | Late data and backfills | /daily/engineer/day/128 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2645 | 24 | 12 | daily-engineer-05 | pending |
-| `day:e129` | Error handling, retries and logging | /daily/engineer/day/129 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2499 | 23 | 11 | daily-engineer-05 | pending |
-| `day:e130` | Pipeline monitoring | /daily/engineer/day/130 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2371 | 23 | 12 | daily-engineer-05 | pending |
-| `day:e132` | Data quality dimensions | /daily/engineer/day/132 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2876 | 26 | 13 | daily-engineer-05 | pending |
-| `day:e133` | Validation rules in pandas | /daily/engineer/day/133 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 3232 | 24 | 11 | daily-engineer-05 | pending |
-| `day:e134` | Schema checks and data contracts | /daily/engineer/day/134 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2741 | 24 | 14 | daily-engineer-05 | pending |
-| `day:e135` | SQL quality checks and constraints | /daily/engineer/day/135 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 3019 | 24 | 13 | daily-engineer-05 | pending |
-| `day:e136` | Source-to-target validation | /daily/engineer/day/136 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 3100 | 23 | 13 | daily-engineer-06 | pending |
-| `day:e137` | Reconciliation | /daily/engineer/day/137 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2820 | 24 | 12 | daily-engineer-06 | pending |
-| `day:e138` | Testing pipelines with pytest | /daily/engineer/day/138 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2788 | 22 | 12 | daily-engineer-06 | pending |
-| `day:e139` | Quality reports and alerts | /daily/engineer/day/139 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2736 | 23 | 12 | daily-engineer-06 | pending |
-| `day:e140` | GitHub workflows for pipelines | /daily/engineer/day/140 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2838 | 24 | 12 | daily-engineer-06 | pending |
-| `day:e142` | OLTP versus OLAP | /daily/engineer/day/142 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3667 | 22 | 12 | daily-engineer-06 | pending |
-| `day:e143` | Normalisation and data modelling | /daily/engineer/day/143 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3445 | 24 | 14 | daily-engineer-06 | pending |
-| `day:e144` | Dimensional modelling | /daily/engineer/day/144 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3443 | 23 | 12 | daily-engineer-06 | pending |
-| `day:e145` | Star schema design | /daily/engineer/day/145 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3630 | 23 | 13 | daily-engineer-07 | pending |
-| `day:e146` | Slowly changing dimensions | /daily/engineer/day/146 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3646 | 22 | 13 | daily-engineer-07 | pending |
-| `day:e147` | Build a star schema in PostgreSQL | /daily/engineer/day/147 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3280 | 24 | 12 | daily-engineer-07 | pending |
-| `day:e148` | Load facts and dimensions | /daily/engineer/day/148 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 4036 | 25 | 11 | daily-engineer-07 | pending |
-| `day:e149` | Partitioning and indexing for analytics | /daily/engineer/day/149 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3902 | 23 | 14 | daily-engineer-07 | pending |
-| `day:e150` | Materialised views and aggregates | /daily/engineer/day/150 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3669 | 23 | 14 | daily-engineer-07 | pending |
-| `day:e151` | Analytical queries on the warehouse | /daily/engineer/day/151 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3997 | 24 | 14 | daily-engineer-07 | pending |
-| `day:e153` | Linux for engineers: shell scripting and cron | /daily/engineer/day/153 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 2735 | 23 | 12 | daily-engineer-07 | pending |
-| `day:e154` | Linux processes, files and permissions | /daily/engineer/day/154 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 2528 | 23 | 13 | daily-engineer-08 | pending |
-| `day:e155` | Docker basics: PostgreSQL in a container | /daily/engineer/day/155 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 2208 | 21 | 11 | daily-engineer-08 | pending |
-| `day:e156` | Configuration and packaging pipelines | /daily/engineer/day/156 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 1968 | 21 | 12 | daily-engineer-08 | pending |
-| `day:e157` | Airflow concepts: DAGs and tasks | /daily/engineer/day/157 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2634 | 21 | 9 | daily-engineer-08 | pending |
-| `day:e158` | Operators and schedules | /daily/engineer/day/158 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2595 | 21 | 9 | daily-engineer-08 | pending |
-| `day:e159` | Task dependencies and XComs | /daily/engineer/day/159 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 3368 | 20 | 10 | daily-engineer-08 | pending |
-| `day:e160` | Retries, backfills and idempotent DAGs | /daily/engineer/day/160 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2708 | 23 | 14 | daily-engineer-08 | pending |
-| `day:e161` | Sensors, monitoring and alerting | /daily/engineer/day/161 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2594 | 23 | 15 | daily-engineer-08 | pending |
-| `day:e163` | Spark fundamentals | /daily/engineer/day/163 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 3140 | 22 | 14 | daily-engineer-09 | pending |
-| `day:e164` | DataFrame transformations | /daily/engineer/day/164 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 3243 | 23 | 21 | daily-engineer-09 | pending |
-| `day:e165` | Spark SQL | /daily/engineer/day/165 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 2813 | 23 | 19 | daily-engineer-09 | pending |
-| `day:e166` | Joins, partitions and shuffles | /daily/engineer/day/166 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 3491 | 22 | 12 | daily-engineer-09 | pending |
-| `day:e167` | Reading and writing data with PySpark | /daily/engineer/day/167 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 2836 | 24 | 13 | daily-engineer-09 | pending |
-| `day:e169` | SQL interview practice | /daily/engineer/day/169 | sql | Daily Learning: Engineer path / Interview preparation: engineer |  | 2281 | 22 | 11 | daily-engineer-09 | pending |
-| `day:e170` | Python interview practice | /daily/engineer/day/170 | python | Daily Learning: Engineer path / Interview preparation: engineer |  | 2456 | 24 | 11 | daily-engineer-09 | pending |
-| `day:e171` | Pipeline design and data modelling interviews | /daily/engineer/day/171 | data-engineering | Daily Learning: Engineer path / Interview preparation: engineer |  | 2526 | 23 | 12 | daily-engineer-09 | pending |
+| `day:e118` | Charts for pipeline reporting | /daily/engineer/day/118 | data-engineering | Daily Learning: Engineer path / SQL and Python combined analytics |  | 2249 | 23 | 11 | daily-engineer-04 | published |
+| `day:e120` | ETL versus ELT | /daily/engineer/day/120 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2920 | 22 | 11 | daily-engineer-04 | published |
+| `day:e121` | Modular extract and transform code | /daily/engineer/day/121 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2709 | 23 | 12 | daily-engineer-04 | published |
+| `day:e122` | Configuration and secrets | /daily/engineer/day/122 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2036 | 23 | 13 | daily-engineer-04 | published |
+| `day:e123` | Batch processing | /daily/engineer/day/123 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2411 | 23 | 12 | daily-engineer-04 | published |
+| `day:e124` | Full loads and idempotency | /daily/engineer/day/124 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2257 | 23 | 12 | daily-engineer-04 | published |
+| `day:e125` | Incremental loading and watermarks | /daily/engineer/day/125 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2717 | 23 | 12 | daily-engineer-04 | published |
+| `day:e126` | Upserts with ON CONFLICT | /daily/engineer/day/126 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2288 | 22 | 11 | daily-engineer-04 | published |
+| `day:e127` | Change data capture | /daily/engineer/day/127 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2546 | 22 | 12 | daily-engineer-05 | published |
+| `day:e128` | Late data and backfills | /daily/engineer/day/128 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2645 | 24 | 12 | daily-engineer-05 | published |
+| `day:e129` | Error handling, retries and logging | /daily/engineer/day/129 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2499 | 23 | 11 | daily-engineer-05 | published |
+| `day:e130` | Pipeline monitoring | /daily/engineer/day/130 | data-engineering | Daily Learning: Engineer path / ETL and incremental loading |  | 2371 | 23 | 12 | daily-engineer-05 | published |
+| `day:e132` | Data quality dimensions | /daily/engineer/day/132 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2876 | 26 | 13 | daily-engineer-05 | published |
+| `day:e133` | Validation rules in pandas | /daily/engineer/day/133 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 3232 | 24 | 11 | daily-engineer-05 | published |
+| `day:e134` | Schema checks and data contracts | /daily/engineer/day/134 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2741 | 24 | 14 | daily-engineer-05 | published |
+| `day:e135` | SQL quality checks and constraints | /daily/engineer/day/135 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 3019 | 24 | 13 | daily-engineer-05 | published |
+| `day:e136` | Source-to-target validation | /daily/engineer/day/136 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 3100 | 23 | 13 | daily-engineer-06 | published |
+| `day:e137` | Reconciliation | /daily/engineer/day/137 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2820 | 24 | 12 | daily-engineer-06 | published |
+| `day:e138` | Testing pipelines with pytest | /daily/engineer/day/138 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2788 | 22 | 12 | daily-engineer-06 | published |
+| `day:e139` | Quality reports and alerts | /daily/engineer/day/139 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2736 | 23 | 12 | daily-engineer-06 | published |
+| `day:e140` | GitHub workflows for pipelines | /daily/engineer/day/140 | data-engineering | Daily Learning: Engineer path / Data quality and validation |  | 2838 | 24 | 12 | daily-engineer-06 | published |
+| `day:e142` | OLTP versus OLAP | /daily/engineer/day/142 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3667 | 22 | 12 | daily-engineer-06 | published |
+| `day:e143` | Normalisation and data modelling | /daily/engineer/day/143 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3445 | 24 | 14 | daily-engineer-06 | published |
+| `day:e144` | Dimensional modelling | /daily/engineer/day/144 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3443 | 23 | 12 | daily-engineer-06 | published |
+| `day:e145` | Star schema design | /daily/engineer/day/145 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3630 | 23 | 13 | daily-engineer-07 | published |
+| `day:e146` | Slowly changing dimensions | /daily/engineer/day/146 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3646 | 22 | 13 | daily-engineer-07 | published |
+| `day:e147` | Build a star schema in PostgreSQL | /daily/engineer/day/147 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3280 | 24 | 12 | daily-engineer-07 | published |
+| `day:e148` | Load facts and dimensions | /daily/engineer/day/148 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 4036 | 25 | 11 | daily-engineer-07 | published |
+| `day:e149` | Partitioning and indexing for analytics | /daily/engineer/day/149 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3902 | 23 | 14 | daily-engineer-07 | published |
+| `day:e150` | Materialised views and aggregates | /daily/engineer/day/150 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3669 | 23 | 14 | daily-engineer-07 | published |
+| `day:e151` | Analytical queries on the warehouse | /daily/engineer/day/151 | data-engineering | Daily Learning: Engineer path / Databases and data warehousing |  | 3997 | 24 | 14 | daily-engineer-07 | published |
+| `day:e153` | Linux for engineers: shell scripting and cron | /daily/engineer/day/153 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 2735 | 23 | 12 | daily-engineer-07 | published |
+| `day:e154` | Linux processes, files and permissions | /daily/engineer/day/154 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 2528 | 23 | 13 | daily-engineer-08 | published |
+| `day:e155` | Docker basics: PostgreSQL in a container | /daily/engineer/day/155 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 2208 | 21 | 11 | daily-engineer-08 | published |
+| `day:e156` | Configuration and packaging pipelines | /daily/engineer/day/156 | devtools | Daily Learning: Engineer path / Linux, containers and practical tools |  | 1968 | 21 | 12 | daily-engineer-08 | published |
+| `day:e157` | Airflow concepts: DAGs and tasks | /daily/engineer/day/157 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2634 | 21 | 9 | daily-engineer-08 | published |
+| `day:e158` | Operators and schedules | /daily/engineer/day/158 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2595 | 21 | 9 | daily-engineer-08 | published |
+| `day:e159` | Task dependencies and XComs | /daily/engineer/day/159 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 3368 | 20 | 10 | daily-engineer-08 | published |
+| `day:e160` | Retries, backfills and idempotent DAGs | /daily/engineer/day/160 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2708 | 23 | 14 | daily-engineer-08 | published |
+| `day:e161` | Sensors, monitoring and alerting | /daily/engineer/day/161 | data-engineering | Daily Learning: Engineer path / Airflow orchestration |  | 2594 | 23 | 15 | daily-engineer-08 | published |
+| `day:e163` | Spark fundamentals | /daily/engineer/day/163 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 3140 | 22 | 14 | daily-engineer-09 | published |
+| `day:e164` | DataFrame transformations | /daily/engineer/day/164 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 3243 | 23 | 21 | daily-engineer-09 | published |
+| `day:e165` | Spark SQL | /daily/engineer/day/165 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 2813 | 23 | 19 | daily-engineer-09 | published |
+| `day:e166` | Joins, partitions and shuffles | /daily/engineer/day/166 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 3491 | 22 | 12 | daily-engineer-09 | published |
+| `day:e167` | Reading and writing data with PySpark | /daily/engineer/day/167 | data-engineering | Daily Learning: Engineer path / Spark and PySpark |  | 2836 | 24 | 13 | daily-engineer-09 | published |
+| `day:e169` | SQL interview practice | /daily/engineer/day/169 | sql | Daily Learning: Engineer path / Interview preparation: engineer |  | 2281 | 22 | 11 | daily-engineer-09 | published |
+| `day:e170` | Python interview practice | /daily/engineer/day/170 | python | Daily Learning: Engineer path / Interview preparation: engineer |  | 2456 | 24 | 11 | daily-engineer-09 | published |
+| `day:e171` | Pipeline design and data modelling interviews | /daily/engineer/day/171 | data-engineering | Daily Learning: Engineer path / Interview preparation: engineer |  | 2526 | 23 | 12 | daily-engineer-09 | published |
 
 ### Mind maps (17)
 

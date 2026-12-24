@@ -1,0 +1,76 @@
+{
+  "day/e163": {
+    "pages": 22,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e164": {
+    "pages": 20,
+    "sections": 19,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e165": {
+    "pages": 18,
+    "sections": 19,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [
+      "p4: \"30).groupBy(\"category\").agg(F.sum(\"amoun\""
+    ],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e166": {
+    "pages": 18,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e167": {
+    "pages": 16,
+    "sections": 20,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e169": {
+    "pages": 13,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e170": {
+    "pages": 16,
+    "sections": 20,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e171": {
+    "pages": 15,
+    "sections": 19,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

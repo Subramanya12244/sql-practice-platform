@@ -194,7 +194,16 @@
     "numpy-mathematical-operations"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/66"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d066",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d064",
@@ -227,7 +236,16 @@
     "numpy-indexing-and-slicing"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/64"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d064",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d063",
@@ -261,7 +279,16 @@
     "numpy-arrays"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/63"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d063",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d065",
@@ -296,7 +323,16 @@
     "numpy-mathematical-operations"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/65"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d065",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d078",
@@ -330,7 +366,16 @@
     "pandas-performance-optimization"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/78"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d078",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d072",
@@ -364,7 +409,16 @@
     "pandas-filtering"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/72"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d072",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d082",
@@ -397,7 +451,16 @@
     "pandas-reshaping"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/82"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d082",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d077",
@@ -428,7 +491,16 @@
    "progressKey": "day:d077",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/77"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d077",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d075",
@@ -460,7 +532,16 @@
    "progressKey": "day:d075",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/75"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d075",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d079",
@@ -493,7 +574,16 @@
     "pandas-groupby"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/79"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d079",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d080",
@@ -527,7 +617,16 @@
     "pandas-aggregation"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/80"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d080",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d070",
@@ -558,7 +657,16 @@
    "progressKey": "day:d070",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/70"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d070",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d084",
@@ -591,7 +699,16 @@
     "pandas-performance-optimization"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/84"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d084",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d081",
@@ -624,7 +741,16 @@
     "pandas-merge-and-join"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/81"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d081",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d074",
@@ -658,7 +784,16 @@
     "pandas-missing-values"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/74"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d074",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d069",
@@ -689,7 +824,16 @@
    "progressKey": "day:d069",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/69"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d069",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d083",
@@ -720,7 +864,16 @@
    "progressKey": "day:d083",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/83"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d083",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d071",
@@ -752,7 +905,16 @@
     "pandas-indexing-and-selection"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/71"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d071",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d068",
@@ -783,7 +945,16 @@
     "pandas-series-and-dataframes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/68"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d068",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d073",
@@ -815,7 +986,16 @@
    "progressKey": "day:d073",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/73"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d073",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d076",
@@ -846,7 +1026,16 @@
    "progressKey": "day:d076",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/76"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d076",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-numpy",

@@ -1,0 +1,413 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Handwritten counterpart of content/daily/days/a135.md (Daily analyst day 135). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a135",
+  sourceHash: "a89501f16da6",
+  title: "Day 135: Publishing, refresh and security",
+  summary: "Publishing sends a semantic model and a report from Desktop to a workspace; an import-mode model is only as fresh as its last successful refresh (through a gateway for private sources); row-level security roles are DAX filters, static or dynamic with USERPRINCIPALNAME(), that add up as a union and do not restrict editors; and sharing runs through workspace roles, report links and apps.",
+  author: "TA06",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HTA06", notes: ["Content: read side by side with daily/days/a135.md in full. sourceHash gate passed (handwrittenNotes day:a135). All 5 printed python run blocks re-run with ./.venv-daily/bin/python -I: output identical. Script check: every non-omitted source block is in the note verbatim; each omittedCode excerpt is an exact line-suffix of its source block and the hidden prefix equals the first lines of the referenced example, as the caption says. Every annotation and walkthrough line lands on a non-blank code line; walkthrough ranges are ordered, do not overlap and cover the last statement. New cpython examples matched by the gate. The 3 DAX blocks are shown as text, not executed; RLS claims (roles add up as a union, workspace editors not restricted, missing user sees no rows) checked against documented Power BI behaviour and the note's own Example 1 to 3 outputs.", "Visual (text evidence only): static check 7 drawn diagrams, no broken, longLines or crowded entries. PDF 16 pages: every heading and every code first/last line present, no out-of-page text, overlaps or blank pages. Diagram specs read: edge directions follow the real flow, edge labels agree with the edge, node values match the code output, tones match content; no compare side title is a code token; longest unsplittable label token 19 characters.", "Limitation: the lead's DOM JSON (qa/tn/daily-analyst-06-visual-{desktop,mobile}.json) did not exist when this review ended, so overflow, clipping, contrast, heading order and console errors were not checked from the DOM. No screenshots taken."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "What **publishing** does, and what a workspace, a semantic model and a report are.",
+          "**Scheduled refresh**, why a **gateway** is needed for on-premises sources, how to check data is fresh.",
+          "Write **static and dynamic RLS** rules in DAX and reproduce them as pandas filters per user.",
+          "Several roles combine as a **union**; report filters are **not** security.",
+          "A simple **sharing** model: workspace roles, apps, who can see what.",
+        ] },
+      ],
+    },
+    {
+      id: "publishing",
+      heading: "Publishing: from Desktop to the Service",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "Publishing: from Desktop to the Service"],
+      blocks: [
+        { type: "glossary", items: [
+          { term: "Power BI Desktop", md: "where the model and report are built; Windows only" },
+          { term: "Power BI Service", md: "the cloud side, in a browser: hosts, refreshes, shares" },
+          { term: "Workspace", md: "a shared folder in the Service with its own members" },
+          { term: "Semantic model", md: "tables, relationships, measures (\"dataset\" in older material)" },
+          { term: "Report", md: "pages of visuals that use a semantic model" },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "architecture",
+            title: "Publish creates two items",
+            desc: "Home, Publish in Desktop sends the file to a workspace in the Service. It creates a semantic model and a report that uses it. Reports built later in the browser or in another file can connect to the same model, so measures are defined once.",
+            provenance: "conceptual",
+            direction: "right",
+            groups: [
+              { id: "desk", label: "Desktop (author's disk)", tone: "graphite" },
+              { id: "svc", label: "Service: workspace", tone: "definition" },
+            ],
+            nodes: [
+              { id: "pbix", label: "model + report file", group: "desk", shape: "doc" },
+              { id: "model", label: "semantic model", sub: "measures defined once", group: "svc", shape: "db", tone: "definition" },
+              { id: "rep", label: "report", group: "svc", tone: "result" },
+              { id: "rep2", label: "later reports", sub: "browser or other file", group: "svc" },
+            ],
+            edges: [
+              { from: "pbix", to: "model", label: "Publish (a copy)" },
+              { from: "rep", to: "model", label: "reads" },
+              { from: "rep2", to: "model", label: "connect to" },
+            ],
+          },
+        },
+        { type: "callout", tone: "warning", title: "Publishing sends a copy", md: "The file on disk and the model in the Service are **separate**: a Desktop change reaches readers only after the next publish. Published data is the data as of the **last refresh**." },
+        { type: "margin", md: "One published model, many reports: why the explicit-measure habit of Day 129 matters." },
+      ],
+    },
+    {
+      id: "refresh",
+      heading: "Refresh",
+      kicker: "3",
+      layout: "wide",
+      covers: ["Refresh"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Import mode and refresh", md: "An import-mode model stores a **copy** of the data. It stays as loaded until a **refresh** runs the Power Query steps again: manually, or on a **schedule** (days, times, time zone) in the model's settings. Refreshes per day depend on the licence: check your plan's current limits." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "A scheduled refresh and where it fails",
+            desc: "The schedule in the Service starts a refresh with stored credentials. A private-network source is reached through an on-premises data gateway installed inside the network. On success the model is reloaded. On failure, for example from an expired password, a changed column name, an unavailable source or a gateway machine that is off, the model keeps the old data and the failure appears only in the refresh history.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "sched", label: "schedule in Service", sub: "stored credentials", shape: "pill" },
+              { id: "gw", label: "on-prem data gateway", sub: "machine in the network", tone: "definition" },
+              { id: "src", label: "private source", sub: "database, local file", shape: "db" },
+              { id: "ok", label: "model reloaded", sub: "Power Query re-run", tone: "result" },
+              { id: "fail", label: "refresh failed", sub: "old data kept", tone: "warning", shape: "diamond" },
+              { id: "hist", label: "refresh history", sub: "only place it shows", tone: "warning", shape: "note" },
+            ],
+            edges: [
+              { from: "sched", to: "gw", label: "query" },
+              { from: "gw", to: "src" },
+              { from: "src", to: "ok", label: "success" },
+              { from: "src", to: "fail", label: "error", style: "dashed", tone: "warning" },
+              { from: "fail", to: "hist", label: "logged" },
+            ],
+            notes: [{ target: "gw", md: "Gateway machine off = refresh fails.", side: "top" }],
+          },
+        },
+        { type: "bullets", style: "check", items: [
+          "Show the last refresh time on the report: `Last Refresh = MAX(RefreshLog[loaded_at])` from a small table.",
+          "Check refresh history after **any** source change: a stale report looks normal.",
+        ] },
+        { type: "comparison", title: "Import mode against DirectQuery", columns: [{ title: "Import (this lesson)" }, { title: "DirectQuery" }], rows: [
+          { label: "Data", cells: ["a stored copy", "queried at the source on every interaction"] },
+          { label: "Scheduled refresh", cells: ["needed", "not needed"] },
+          { label: "Cost", cells: ["data as old as the last refresh", "slower, some DAX limits"] },
+        ] },
+      ],
+    },
+    {
+      id: "rls",
+      heading: "Row-level security",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Row-level security"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Row-level security (RLS)", md: "Restricts which **rows** a signed-in user can see. The only mechanism in this lesson that really restricts data: a hidden slicer or a page filter does not (Day 133)." },
+        { type: "steps", items: [
+          { title: "Desktop: Modeling, Manage roles", md: "create a **role**; give each table a DAX filter that is true for the allowed rows." },
+          { title: "Service: semantic model security settings", md: "add people or groups to the role." },
+        ] },
+        { type: "code", lang: "text", code: "[country] = \"UK\"", caption: "**Static** role `UK Sales`, filter on `Customers` (source DAX)." },
+        {
+          type: "er",
+          tables: [
+            { name: "Customers", columns: [{ name: "customer_id", type: "int", pk: true }, { name: "country", type: "text" }, { name: "segment", type: "text" }], note: "role filter here" },
+            { name: "Sales", columns: [{ name: "order_id", type: "int", pk: true }, { name: "customer_id", type: "int", fk: { table: "Customers", column: "customer_id" } }, { name: "revenue", type: "number" }] },
+            { name: "UserSecurity", columns: [{ name: "email", type: "text" }, { name: "country", type: "text" }], note: "hidden; read by the role" },
+          ],
+          relations: [{ from: { table: "Sales", column: "customer_id" }, to: { table: "Customers", column: "customer_id" }, label: "filter flows to Sales" }],
+          focus: ["Customers", "Sales"],
+          caption: "The filter on `Customers` **propagates** through the relationship: `Sales` rows of other countries disappear, and every measure such as `[Total Revenue]` returns UK-only values.",
+        },
+        { type: "code", lang: "text", code: "[country] IN SELECTCOLUMNS(\n    FILTER(UserSecurity, UserSecurity[email] = USERPRINCIPALNAME()),\n    \"c\", UserSecurity[country]\n)", caption: "**Dynamic** role on `Customers`: one role for everybody (source DAX).", annotations: [
+          { line: 1, note: "Keep a customer if its country is in the list below." },
+          { line: 2, note: "`USERPRINCIPALNAME()`: the viewer's email-style sign-in name; keep that user's rows." },
+          { line: 3, note: "Return just their allowed countries as column `c`." },
+        ] },
+        {
+          type: "compare",
+          left: { title: "Static role", tone: "definition", blocks: [{ type: "bullets", items: ["fixed condition", "one role per group", "does not scale to many users"] }] },
+          right: { title: "Dynamic role", tone: "result", blocks: [{ type: "bullets", items: ["reads the viewer's identity", "a `UserSecurity` table lists email and country", "user not in the table sees **no rows**: the safe default"] }] },
+        },
+        {
+          type: "comparison", title: "Two facts that surprise people", columns: [{ title: "Belief", tone: "warning" }, { title: "Fact", tone: "result" }], rows: [
+            { label: "Several roles", cells: ["roles intersect, access narrows", "roles **add up**: the union of allowed rows"], verdict: "bad" },
+            { label: "Who is restricted", cells: ["everyone with access", "**viewers** only; workspace editors are not restricted"], verdict: "bad" },
+          ], note: "Test with **View as roles** in Desktop or **Test as role** in the Service; the audience should be viewers, not editors.",
+        },
+      ],
+    },
+    {
+      id: "sharing",
+      heading: "Sharing",
+      kicker: "5",
+      layout: "two-col",
+      covers: ["Sharing"],
+      blocks: [
+        { type: "comparison", title: "Three common ways to share", columns: [{ title: "What it gives" }, { title: "Who" }], rows: [
+          { label: "Workspace role", cells: ["everything in the workspace, per role (Admin, Member, Contributor, Viewer)", "builders and team"] },
+          { label: "Share one report", cells: ["access to that report, by link or email", "one person"] },
+          { label: "App", cells: ["packaged, **read-only** collection of the workspace's content", "a wider audience, own access list"] },
+        ] },
+        { type: "callout", tone: "warning", title: "Check the data permission last", md: "With RLS, viewers of an app or report also need permissions on the underlying model. Sharing a report must **never** be how someone gains rows the data owner has not approved." },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters",
+      kicker: "6",
+      layout: "two-col",
+      covers: ["Why it matters"],
+      blocks: [
+        { type: "prose", md: "A dashboard that is not refreshed, or shows another team's customers to the wrong person, is **worse than no dashboard**. Refresh and security decide whether the business can trust reporting; issues are usually found by **testing as a user**." },
+        {
+          type: "compare",
+          left: { title: "Misconception", tone: "warning", blocks: [{ type: "prose", md: "Hiding a column or a page secures the data." }] },
+          right: { title: "Reality", tone: "result", blocks: [{ type: "prose", md: "Only RLS role definitions do that, and they need to be tested." }] },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "7",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "text", code: "-- static role filter on Customers\n[country] = \"UK\"\n-- dynamic role filter on Customers\n[country] IN SELECTCOLUMNS(FILTER(UserSecurity, UserSecurity[email] = USERPRINCIPALNAME()), \"c\", UserSecurity[country])", caption: "Both role filters on one sheet (source DAX)." },
+        { type: "table", columns: ["Item", "Meaning"], rows: [
+          ["Publish", "Sends the semantic model and report from Desktop to a workspace."],
+          ["Scheduled refresh", "Reloads an import-mode model at set times, using stored credentials."],
+          ["On-premises data gateway", "Software that connects the Service to sources inside a private network."],
+          ["Role", "A named set of DAX table filters that restrict rows."],
+          ["`USERPRINCIPALNAME()`", "The sign-in name of the current user, for dynamic RLS."],
+          ["View as / Test as role", "Previews the report as a role or a user."],
+          ["Workspace role, app", "Ways to give access: to a workspace, or to read-only packaged content."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: a static role as a filter",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: A static role as a filter"],
+      blocks: [
+        { type: "prose", md: "Role `UK Sales` filters `Customers[country] = \"UK\"`. In pandas: filter customers first, then keep their sales, as the relationship does." },
+        { type: "code", lang: "python", code: "import numpy as np\nimport pandas as pd\n\nrng = np.random.default_rng(7)\ncountries = [\"UK\", \"Germany\", \"France\", \"Spain\"]\ncats = [\"Hardware\", \"Software\", \"Services\"]\ncustomers = pd.DataFrame({\n    \"customer_id\": range(1, 41),\n    \"customer_name\": [f\"Customer {i:02d}\" for i in range(1, 41)],\n    \"country\": [countries[i % 4] for i in range(40)],\n    \"segment\": [[\"Retail\", \"Corporate\"][(i // 4) % 2] for i in range(40)],\n})\nproducts = pd.DataFrame({\n    \"product_id\": range(1, 13),\n    \"product_name\": [f\"Product {i:02d}\" for i in range(1, 13)],\n    \"category\": [cats[i % 3] for i in range(12)],\n    \"unit_cost\": [float(10 + 5 * i) for i in range(12)],\n})\nn = 400\nsales = pd.DataFrame({\n    \"order_id\": range(1, n + 1),\n    \"order_date\": pd.to_datetime(\"2025-01-01\") + pd.to_timedelta(rng.integers(0, 365, n), unit=\"D\"),\n    \"customer_id\": rng.integers(1, 41, n),\n    \"product_id\": rng.integers(1, 13, n),\n    \"quantity\": rng.integers(1, 6, n),\n})\nsales[\"unit_price\"] = (sales[\"product_id\"].map(products.set_index(\"product_id\")[\"unit_cost\"]) * 1.5).round(2)\ncalendar = pd.DataFrame({\"date\": pd.date_range(\"2025-01-01\", \"2025-12-31\")})\ncalendar[\"year\"] = calendar[\"date\"].dt.year\ncalendar[\"quarter\"] = calendar[\"date\"].dt.quarter\ncalendar[\"month_number\"] = calendar[\"date\"].dt.month\ncalendar[\"month_name\"] = calendar[\"date\"].dt.strftime(\"%B\")\nsales[\"revenue\"] = sales[\"quantity\"] * sales[\"unit_price\"]\nfact = (sales.merge(customers, on=\"customer_id\").merge(products, on=\"product_id\")\n        .merge(calendar, left_on=\"order_date\", right_on=\"date\"))\ndef role_view(customers_filter):\n    allowed = customers[customers_filter(customers)][\"customer_id\"]\n    return sales[sales[\"customer_id\"].isin(allowed)]\n\nuk = role_view(lambda c: c[\"country\"] == \"UK\")\nprint(len(uk), round(float(uk[\"revenue\"].sum()), 2))\nprint(len(sales), round(float(sales[\"revenue\"].sum()), 2))", caption: "The generator (lines 1 to 35) builds the same 40 customers, 12 products and 400 sales in every example.", annotations: [
+          { line: 10, note: "Countries rotate: 10 customers each." },
+          { line: 36, note: "A role = a filter on the **customers** dimension." },
+          { line: 38, note: "Sales follow through `customer_id`, like the relationship." },
+          { line: 40, note: "The static UK condition." },
+        ] },
+        { type: "code", lang: "text", code: "83 14047.5\n400 67132.5", caption: "Output shown in the lesson (re-run here: identical)." },
+        { type: "comparison", title: "What the UK role sees", columns: [{ title: "Orders" }, { title: "Revenue" }], rows: [
+          { label: "UK Sales role", cells: ["83", "14,047.50"], verdict: "good" },
+          { label: "No role (all rows)", cells: ["400", "67,132.50"], verdict: "neutral" },
+        ], note: "Filter the dimension and the fact follows; a Sales-only filter would have to repeat the condition (lesson output)." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: a dynamic role with a user table",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Example 2: A dynamic role with a user table"],
+      blocks: [
+        { type: "code", lang: "python", code: "user_security = pd.DataFrame({\n    \"email\": [\"ana@example.com\", \"ben@example.com\", \"ben@example.com\", \"cho@example.com\"],\n    \"country\": [\"UK\", \"France\", \"Spain\", \"Germany\"],\n})\n\ndef view_for(email):\n    countries = user_security.loc[user_security[\"email\"] == email, \"country\"]\n    allowed = customers[customers[\"country\"].isin(countries)][\"customer_id\"]\n    return sales[sales[\"customer_id\"].isin(allowed)]\n\nfor who in [\"ana@example.com\", \"ben@example.com\", \"cho@example.com\", \"guest@example.com\"]:\n    v = view_for(who)\n    print(who, len(v), round(float(v[\"revenue\"].sum()), 2))", caption: "After the same imports and generator as Example 1.", annotations: [
+          { line: 2, note: "Ben appears twice: France **and** Spain." },
+          { line: 6, note: "Like `USERPRINCIPALNAME()` plus a lookup in the table." },
+          { line: 11, note: "The guest is not in the table." },
+        ] },
+        { type: "code", lang: "text", code: "ana@example.com 83 14047.5\nben@example.com 204 33637.5\ncho@example.com 113 19447.5\nguest@example.com 0 0.0", caption: "Output shown in the lesson (re-run here: identical)." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["email", "country"], rows: [["ana@example.com", "UK"], ["ben@example.com", "France"], ["ben@example.com", "Spain"], ["cho@example.com", "Germany"]], caption: "UserSecurity" }],
+          op: "view_for(email)",
+          opLang: "python",
+          output: { type: "table", columns: ["viewer", "orders", "revenue"], rows: [["ana", 83, 14047.5], ["ben", 204, 33637.5], ["cho", 113, 19447.5], ["guest", 0, 0.0]], highlightRows: [3] },
+          caption: "One role covers four people because the rule reads the table. The unknown guest gets **zero rows**: the safe default (lesson output).",
+        },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: several roles are a union",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 3: Several roles are a union"],
+      blocks: [
+        { type: "code", lang: "python", code: "def rows_for_roles(roles):\n    allowed = set()\n    for countries in roles:\n        allowed |= set(customers.loc[customers[\"country\"].isin(countries), \"customer_id\"])\n    return sales[sales[\"customer_id\"].isin(allowed)]\n\nuk = rows_for_roles([[\"UK\"]])\nde = rows_for_roles([[\"Germany\"]])\nboth = rows_for_roles([[\"UK\"], [\"Germany\"]])\nprint(len(uk), len(de), len(both))\nprint(round(float(both[\"revenue\"].sum()), 2), round(float(uk[\"revenue\"].sum() + de[\"revenue\"].sum()), 2))", caption: "After the same imports and generator as Example 1.", annotations: [
+          { line: 2, note: "Start with nothing allowed." },
+          { line: 4, note: "`|=`: each role **adds** its customers." },
+          { line: 9, note: "One user in both roles." },
+        ] },
+        { type: "code", lang: "text", code: "83 113 196\n33495.0 33495.0", caption: "Output shown in the lesson (re-run here: identical)." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Two roles: the rows add up",
+            desc: "The UK Sales role allows 83 orders and the Germany Sales role allows 113. A user in both sees 196 orders worth 33,495.00, the sum of the two views. Adding a second role never narrows access.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "uk", label: "UK Sales", sub: "83 orders", tone: "definition" },
+              { id: "de", label: "Germany Sales", sub: "113 orders", tone: "definition" },
+              { id: "u", label: "user in both", sub: "196 orders, 33,495.00", tone: "result", shape: "pill" },
+            ],
+            edges: [
+              { from: "uk", to: "u", label: "union" },
+              { from: "de", to: "u", label: "union" },
+            ],
+          },
+        },
+        { type: "callout", tone: "warning", title: "To give less access", md: "**Remove** the person from a role. Adding a second role never narrows access." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: is the data fresh?",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 4: Is the data fresh?"],
+      blocks: [
+        { type: "prose", md: "Rule: the last **successful** refresh must be less than 24 hours before the report is read." },
+        { type: "code", lang: "python", code: "from datetime import datetime\n\nhistory = [\n    {\"time\": \"2025-12-01 06:00\", \"status\": \"success\"},\n    {\"time\": \"2025-12-02 06:00\", \"status\": \"success\"},\n    {\"time\": \"2025-12-03 06:00\", \"status\": \"failed\"},\n    {\"time\": \"2025-12-04 06:00\", \"status\": \"failed\"},\n]\n\ndef parse(ts):\n    d, t = ts.split()\n    y, m, day = (int(x) for x in d.split(\"-\"))\n    hh, mm = (int(x) for x in t.split(\":\"))\n    return datetime(y, m, day, hh, mm)\n\ndef freshness(history, now, max_hours=24):\n    ok = [parse(h[\"time\"]) for h in history if h[\"status\"] == \"success\"]\n    last = max(ok)\n    age = (parse(now) - last).total_seconds() / 3600\n    return last.strftime(\"%Y-%m-%d %H:%M\"), age, \"fresh\" if age <= max_hours else \"STALE\"\n\nlast, age, verdict = freshness(history, \"2025-12-04 09:00\")\nprint(last, round(age, 1), verdict)\nprint(freshness(history[:2], \"2025-12-02 09:00\")[2])", annotations: [
+          { line: 17, note: "Only successful refreshes count." },
+          { line: 19, note: "Hours between the read time and the last success." },
+          { line: 20, note: "Up to 24 hours: fresh; otherwise STALE." },
+        ] },
+        { type: "code", lang: "text", code: "2025-12-02 06:00 51.0 STALE\nfresh", caption: "Output shown in the lesson (re-run here: identical)." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "timeline",
+            title: "Refresh history against the read time",
+            desc: "Successes on 1 and 2 December at 06:00, failures on 3 and 4 December. Read on 4 December at 09:00, the last success is 51 hours old, so the data is stale although the report opens normally.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "d1", label: "Dec 1 06:00", sub: "success", tone: "result" },
+              { id: "d2", label: "Dec 2 06:00", sub: "last success", tone: "result" },
+              { id: "d3", label: "Dec 3 06:00", sub: "failed", tone: "warning" },
+              { id: "d4", label: "Dec 4 06:00", sub: "failed", tone: "warning" },
+              { id: "read", label: "read Dec 4 09:00", sub: "51.0 h: STALE", tone: "warning", shape: "pill" },
+            ],
+            edges: [
+              { from: "d1", to: "d2" },
+              { from: "d2", to: "d3" },
+              { from: "d3", to: "d4" },
+              { from: "d4", to: "read" },
+            ],
+          },
+        },
+        { type: "margin", md: "The second call: three hours after a success, `fresh`. A `Last Refresh` text makes this check visible to the reader." },
+        { type: "example", example: {
+          title: "Edge case: a history with no success at all",
+          lang: "python",
+          code: "from datetime import datetime\n\ndef parse(ts):\n    d, t = ts.split()\n    y, m, day = (int(x) for x in d.split(\"-\"))\n    hh, mm = (int(x) for x in t.split(\":\"))\n    return datetime(y, m, day, hh, mm)\n\ndef freshness(history, now, max_hours=24):\n    ok = [parse(h[\"time\"]) for h in history if h[\"status\"] == \"success\"]\n    last = max(ok)\n    age = (parse(now) - last).total_seconds() / 3600\n    return last.strftime(\"%Y-%m-%d %H:%M\"), age, \"fresh\" if age <= max_hours else \"STALE\"\n\nnever = [{\"time\": \"2025-12-01 06:00\", \"status\": \"failed\"}]\ntry:\n    freshness(never, \"2025-12-01 09:00\")\nexcept ValueError as e:\n    print(\"ValueError:\", e)",
+          run: "cpython",
+          output: { kind: "text", text: "ValueError: max() iterable argument is empty" },
+          walkthrough: [
+            { lines: [1, 13], md: "The lesson's `parse` and `freshness`, unchanged." },
+            { lines: [15, 19], md: "Only a failed refresh: `max()` of an empty list raises instead of reporting STALE. A production check would treat \"no success yet\" as stale explicitly." },
+          ],
+        } },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: a simplified permission table",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 5: A simplified permission table"],
+      blocks: [
+        { type: "code", lang: "python", code: "permissions = {\n    \"Viewer\": {\"view\"},\n    \"Contributor\": {\"view\", \"edit\"},\n    \"Member\": {\"view\", \"edit\", \"share\"},\n    \"Admin\": {\"view\", \"edit\", \"share\", \"manage\"},\n}\n\ndef can(role, action):\n    return action in permissions[role]\n\nfor role in permissions:\n    print(role, sorted(permissions[role]))\nprint(can(\"Viewer\", \"share\"), can(\"Member\", \"share\"))", caption: "Course rules: a simplification of the real workspace roles." },
+        { type: "code", lang: "text", code: "Viewer ['view']\nContributor ['edit', 'view']\nMember ['edit', 'share', 'view']\nAdmin ['edit', 'manage', 'share', 'view']\nFalse True", caption: "Output shown in the lesson (re-run here: identical)." },
+        { type: "dataframe", name: "permissions (course rules)", columns: ["view", "edit", "share", "manage"], index: ["Viewer", "Contributor", "Member", "Admin"], rows: [["yes", "", "", ""], ["yes", "yes", "", ""], ["yes", "yes", "yes", ""], ["yes", "yes", "yes", "yes"]], highlight: { rows: [0], tone: "result" }, caption: "Each role adds one right. Give the **lowest role that does the job**, and RLS on top for rows. The real Service has more rules (e.g. who may publish an app): check the current documentation." },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "13",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Publishing and security on the job", columns: [{ title: "Tool" }, { title: "Job" }], rows: [
+          { label: "Regional sales reports", cells: ["one model, a dynamic role (Ex. 1, 2)", "each regional manager sees only their market"] },
+          { label: "Operational trust", cells: ["freshness check on refresh history (Ex. 4)", "readers know whether to rely on a figure"] },
+          { label: "Cross-border compliance", cells: ["RLS, not hidden pages (Ex. 1 to 3)", "customer data seen only by same-country teams"] },
+          { label: "Controlled distribution", cells: ["an app (Ex. 5)", "executives get read-only polished pages; builders keep the workspace"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "14",
+      tone: "result",
+      layout: "two-col",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "bullets", style: "cross", tone: "warning", items: [
+          "Believing a hidden page or visual-level filter protects data. Only RLS restricts rows.",
+          "Adding a person to a second role to \"tighten\" access: it **widens** it.",
+          "RLS on the fact table only, forgetting the dimension; or testing as an editor, who sees everything.",
+          "A user missing from the security table gets an empty report: decide whether blank is wanted.",
+          "Ignoring failed refreshes because the report still opens: stale numbers presented.",
+        ] },
+        { type: "glossary", items: [
+          { term: "Publish", md: "Desktop to workspace; semantic model plus report" },
+          { term: "Refresh", md: "schedule, credentials, gateway for private sources, check history" },
+          { term: "RLS", md: "Manage roles in Desktop, members in the Service, `USERPRINCIPALNAME()`, union of roles" },
+          { term: "Sharing", md: "workspace roles, report links, apps" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 136 preview",
+      kicker: "15",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "DAX", md: "write the dynamic role filter on `Customers` (later day, without the lesson)." },
+          { title: "pandas", md: "build `view_for(email)` for a `UserSecurity` table with three users." },
+          { title: "Check yourself", md: "a user listed for two countries sees the **sum** of the two single-country views; an unknown user sees **zero** rows.", tone: "result" },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 136 (performance and best practices)", md: "From the sales model description, list which columns you would remove from `Sales` if it had 50 million rows, and why." },
+      ],
+    },
+  ],
+  takeaways: [
+    "Publishing sends a semantic model and a report to a workspace; later changes need a new publish.",
+    "Import data is as old as the last successful refresh; a gateway reaches private sources; a failed refresh keeps stale data.",
+    "RLS roles are DAX table filters: static hard-codes a value, dynamic uses `USERPRINCIPALNAME()` and a user table.",
+    "Several roles add up as a union; editors are not restricted, so test as a viewer.",
+    "Hidden slicers, pages and columns are not security.",
+  ],
+  omittedCode: [
+    { index: 5, reason: "Repeats the full imports and data generator of Example 1 (block 3) unchanged; the user_security table and view_for lines after it are shown verbatim as an excerpt." },
+    { index: 7, reason: "Repeats the full imports and data generator of Example 1 (block 3) unchanged; the rows_for_roles union lines after it are shown verbatim as an excerpt." },
+  ],
+});

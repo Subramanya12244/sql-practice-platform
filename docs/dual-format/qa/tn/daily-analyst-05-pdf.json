@@ -1,0 +1,76 @@
+{
+  "day/a126": {
+    "pages": 15,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a127": {
+    "pages": 15,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a128": {
+    "pages": 17,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a129": {
+    "pages": 14,
+    "sections": 20,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p4: \"can be precomputed\" × \"property to\""
+    ],
+    "blank": []
+  },
+  "day/a130": {
+    "pages": 13,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a131": {
+    "pages": 12,
+    "sections": 19,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a132": {
+    "pages": 13,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a133": {
+    "pages": 15,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

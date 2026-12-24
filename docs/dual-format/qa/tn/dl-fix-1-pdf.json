@@ -1,0 +1,112 @@
+{
+  "day/e154": {
+    "pages": 19,
+    "sections": 19,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e155": {
+    "pages": 16,
+    "sections": 17,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/e156": {
+    "pages": 14,
+    "sections": 17,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d044": {
+    "pages": 14,
+    "sections": 17,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d045": {
+    "pages": 16,
+    "sections": 17,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d047": {
+    "pages": 13,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d036": {
+    "pages": 12,
+    "sections": 16,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d037": {
+    "pages": 13,
+    "sections": 17,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/d039": {
+    "pages": 13,
+    "sections": 16,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a128": {
+    "pages": 17,
+    "sections": 18,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  },
+  "day/a129": {
+    "pages": 14,
+    "sections": 20,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [
+      "p4: \"can be precomputed\" × \"property to\""
+    ],
+    "blank": []
+  },
+  "day/a131": {
+    "pages": 12,
+    "sections": 19,
+    "missing": [],
+    "codeMissing": [],
+    "outOfPage": [],
+    "overlaps": [],
+    "blank": []
+  }
+}

@@ -545,7 +545,16 @@
     "python-package-management"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/156"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e156",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e155",
@@ -576,7 +585,16 @@
    "progressKey": "day:e155",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/155"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e155",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e153",
@@ -610,7 +628,16 @@
     "dev-shell-commands"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/153"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e153",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e154",
@@ -643,7 +670,16 @@
     "dev-linux-fundamentals"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/154"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e154",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:python-database-connectivity",

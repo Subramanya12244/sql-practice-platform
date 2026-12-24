@@ -3040,7 +3040,16 @@
    "progressKey": "day:d056",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/56"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d056",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d046",
@@ -3074,7 +3083,16 @@
     "sql-ctes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/46"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d046",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d055",
@@ -3105,7 +3123,16 @@
    "progressKey": "day:d055",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/55"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d055",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d058",
@@ -3138,7 +3165,16 @@
     "sql-execution-plans"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/58"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d058",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d048",
@@ -3171,7 +3207,16 @@
     "sql-subqueries"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/48"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d048",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d057",
@@ -3205,7 +3250,16 @@
     "sql-indexes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/57"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d057",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d051",
@@ -3237,7 +3291,16 @@
     "sql-window-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/51"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d051",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d053",
@@ -3270,7 +3333,16 @@
     "sql-window-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/53"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d053",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d050",
@@ -3303,7 +3375,16 @@
     "sql-window-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/50"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d050",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d054",
@@ -3336,7 +3417,16 @@
     "sql-recursive-ctes"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/54"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d054",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d052",
@@ -3369,7 +3459,16 @@
     "sql-window-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/52"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d052",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d047",
@@ -3402,7 +3501,16 @@
     "sql-set-operations"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/47"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d047",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d059",
@@ -3436,7 +3544,16 @@
     "sql-query-optimization"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/59"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d059",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d060",
@@ -3469,7 +3586,16 @@
     "sql-transactions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/60"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d060",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d049",
@@ -3502,7 +3628,16 @@
     "sql-window-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/49"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d049",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a167",
@@ -3534,7 +3669,16 @@
    "progressKey": "day:a167",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/167"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a167",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e169",
@@ -3566,7 +3710,16 @@
    "progressKey": "day:e169",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/169"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e169",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d036",
@@ -3598,7 +3751,16 @@
     "sql-aggregate-functions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/36"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d036",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d038",
@@ -3631,7 +3793,16 @@
     "sql-case-expressions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/38"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d038",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d039",
@@ -3663,7 +3834,16 @@
    "progressKey": "day:d039",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/39"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d039",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d045",
@@ -3697,7 +3877,16 @@
     "sql-constraints"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/45"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d045",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d037",
@@ -3730,7 +3919,16 @@
     "sql-group-by-and-having"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/37"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d037",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d040",
@@ -3763,7 +3961,16 @@
     "sql-joins"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/40"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d040",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d044",
@@ -3795,7 +4002,16 @@
    "progressKey": "day:d044",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/44"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d044",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d041",
@@ -3828,7 +4044,16 @@
     "sql-joins"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/41"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d041",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d035",
@@ -3862,7 +4087,16 @@
     "sql-null-handling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/35"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d035",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d034",
@@ -3896,7 +4130,16 @@
     "sql-sorting-and-pagination"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/34"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d034",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d031",
@@ -4014,7 +4257,16 @@
     "sql-joins"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/42"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d042",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d043",
@@ -4047,7 +4299,16 @@
     "sql-subqueries"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/day/43"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/d043",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:d033",

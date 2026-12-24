@@ -2343,7 +2343,16 @@
    "progressKey": "day:e157",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/157"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e157",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e158",
@@ -2374,7 +2383,16 @@
    "progressKey": "day:e158",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/158"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e158",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e160",
@@ -2405,7 +2423,16 @@
    "progressKey": "day:e160",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/160"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e160",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e161",
@@ -2436,7 +2463,16 @@
    "progressKey": "day:e161",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/161"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e161",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e159",
@@ -2467,7 +2503,16 @@
    "progressKey": "day:e159",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/159"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e159",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e132",
@@ -2501,7 +2546,16 @@
     "de-data-quality"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/132"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e132",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e140",
@@ -2534,7 +2588,16 @@
     "dev-git-and-github"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/140"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e140",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e139",
@@ -2565,7 +2628,16 @@
    "progressKey": "day:e139",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/139"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e139",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e137",
@@ -2595,7 +2667,16 @@
    "progressKey": "day:e137",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/137"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e137",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e134",
@@ -2628,7 +2709,16 @@
     "de-data-validation"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/134"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e134",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e136",
@@ -2661,7 +2751,16 @@
     "de-data-validation"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/136"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e136",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e135",
@@ -2693,7 +2792,16 @@
     "de-data-validation"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/135"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e135",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e138",
@@ -2723,7 +2831,16 @@
    "progressKey": "day:e138",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/138"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e138",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e133",
@@ -2755,7 +2872,16 @@
     "de-data-validation"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/133"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e133",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e151",
@@ -2785,7 +2911,16 @@
    "progressKey": "day:e151",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/151"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e151",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e147",
@@ -2816,7 +2951,16 @@
    "progressKey": "day:e147",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/147"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e147",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e144",
@@ -2849,7 +2993,16 @@
     "de-dimensional-modelling"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/144"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e144",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e148",
@@ -2880,7 +3033,16 @@
    "progressKey": "day:e148",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/148"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e148",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e150",
@@ -2912,7 +3074,16 @@
     "sql-views-and-materialized-views"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/150"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e150",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e143",
@@ -2944,7 +3115,16 @@
     "sql-normalization"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/143"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e143",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e142",
@@ -2975,7 +3155,16 @@
    "progressKey": "day:e142",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/142"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e142",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e149",
@@ -3007,7 +3196,16 @@
     "de-partitioning"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/149"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e149",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e146",
@@ -3039,7 +3237,16 @@
     "de-slowly-changing-dimensions"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/146"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e146",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e145",
@@ -3071,7 +3278,16 @@
     "de-star-and-snowflake-schemas"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/145"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e145",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e123",
@@ -3104,7 +3320,16 @@
     "de-batch-processing"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/123"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e123",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e127",
@@ -3136,7 +3361,16 @@
     "de-cdc"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/127"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e127",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e122",
@@ -3169,7 +3403,16 @@
     "dev-environment-variables"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/122"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e122",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e129",
@@ -3199,7 +3442,16 @@
    "progressKey": "day:e129",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/129"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e129",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e120",
@@ -3232,7 +3484,16 @@
     "de-etl-versus-elt"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/120"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e120",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e124",
@@ -3262,7 +3523,16 @@
    "progressKey": "day:e124",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/124"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e124",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e125",
@@ -3294,7 +3564,16 @@
     "de-incremental-loading"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/125"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e125",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e128",
@@ -3324,7 +3603,16 @@
    "progressKey": "day:e128",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/128"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e128",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e121",
@@ -3356,7 +3644,16 @@
     "de-data-transformation"
    ],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/121"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e121",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e130",
@@ -3386,7 +3683,16 @@
    "progressKey": "day:e130",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/130"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e130",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e126",
@@ -3416,7 +3722,16 @@
    "progressKey": "day:e126",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/126"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e126",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e171",
@@ -3447,7 +3762,16 @@
    "progressKey": "day:e171",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/171"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e171",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e092",
@@ -3795,7 +4119,16 @@
    "progressKey": "day:e164",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/164"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e164",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e166",
@@ -3826,7 +4159,16 @@
    "progressKey": "day:e166",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/166"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e166",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e167",
@@ -3857,7 +4199,16 @@
    "progressKey": "day:e167",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/167"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e167",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e163",
@@ -3888,7 +4239,16 @@
    "progressKey": "day:e163",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/163"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e163",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e165",
@@ -3918,7 +4278,16 @@
    "progressKey": "day:e165",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/165"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e165",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e118",
@@ -3948,7 +4317,16 @@
    "progressKey": "day:e118",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/engineer/day/118"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/e118",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:e116",
@@ -4132,7 +4510,16 @@
    "progressKey": "day:a159",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/159"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a159",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a160",
@@ -4162,7 +4549,16 @@
    "progressKey": "day:a160",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/160"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a160",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a161",
@@ -4193,7 +4589,16 @@
    "progressKey": "day:a161",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/161"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a161",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a165",
@@ -4223,7 +4628,16 @@
    "progressKey": "day:a165",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/165"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a165",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a162",
@@ -4254,7 +4668,16 @@
    "progressKey": "day:a162",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/162"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a162",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a157",
@@ -4285,7 +4708,16 @@
    "progressKey": "day:a157",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/157"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a157",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "day:a158",
@@ -4315,7 +4747,16 @@
    "progressKey": "day:a158",
    "topics": [],
    "related": [],
-   "status": "published"
+   "status": "published",
+   "formats": {
+    "printed": {
+     "href": "/daily/analyst/day/158"
+    },
+    "handwritten": {
+     "href": "/handwritten/day/a158",
+     "status": "published"
+    }
+   }
   },
   {
    "id": "note:dwh-architecture",

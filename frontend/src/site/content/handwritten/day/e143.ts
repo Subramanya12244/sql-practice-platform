@@ -1,0 +1,403 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Source fenced code blocks of content/daily/days/e143.md, verbatim and in file order (index = position in the lesson). */
+const SRC: string[] = [
+  /* 0 text */ " cust 1 ----< sale_order 1 ----< sale_line >---- 1 prod\n (customer_name PK)  (order_id PK)   (order_id, product PK)   (product PK)\n \"one\" ----< \"many\": the many side holds the foreign key",
+  /* 1 sql-syntax */ "CREATE TABLE parent (id int PRIMARY KEY, attr text NOT NULL);\nCREATE TABLE child  (id int PRIMARY KEY, parent_id int NOT NULL REFERENCES parent(id));\nCREATE TABLE junction (a_id int REFERENCES a(id), b_id int REFERENCES b(id), PRIMARY KEY (a_id, b_id));\n\nINSERT INTO parent SELECT DISTINCT col_a, col_b FROM flat;\n\n-- test a dependency A -> B: any rows returned break it\nSELECT a FROM flat GROUP BY a HAVING COUNT(DISTINCT b) > 1;\n\n-- lossless check: both queries return no rows\nSELECT * FROM flat EXCEPT SELECT ... FROM <joined pieces>;",
+  /* 2 sql run */ "CREATE TABLE flat_sale (order_id int, product text, customer_name text, customer_city text, product_price numeric(8,2), qty int, order_date date);\nINSERT INTO flat_sale VALUES\n  (1, 'Pen', 'Ana', 'Berlin', 2.00, 10, '2026-01-05'),\n  (1, 'Lamp', 'Ana', 'Berlin', 40.00, 1, '2026-01-05'),\n  (2, 'Desk', 'Ben', 'Paris', 150.00, 1, '2026-01-12'),\n  (3, 'Pen', 'Ana', 'Munich', 2.50, 5, '2026-02-03'),\n  (4, 'Desk', 'Cy', 'Berlin', 150.00, 2, '2026-02-10');\n\nSELECT 'customer -> city' AS dependency, customer_name AS value, COUNT(DISTINCT customer_city) AS distinct_values\nFROM flat_sale GROUP BY customer_name HAVING COUNT(DISTINCT customer_city) > 1\nUNION ALL\nSELECT 'product -> price', product, COUNT(DISTINCT product_price)\nFROM flat_sale GROUP BY product HAVING COUNT(DISTINCT product_price) > 1\nORDER BY dependency, value\nLIMIT 10;",
+  /* 3 output */ "dependency | value | distinct_values\ncustomer -> city | Ana | 2\nproduct -> price | Pen | 2",
+  /* 4 sql run */ "CREATE TABLE order_list (order_id int, products text);\nINSERT INTO order_list VALUES (1, 'Pen,Lamp'), (2, 'Desk'), (3, 'Pen,Pen,Desk');\n\nSELECT order_id, regexp_split_to_table(products, ',') AS product\nFROM order_list\nORDER BY order_id, product\nLIMIT 10;",
+  /* 5 output */ "order_id | product\n1 | Lamp\n1 | Pen\n2 | Desk\n3 | Desk\n3 | Pen\n3 | Pen",
+  /* 6 python run */ "rows = [\n    {\"order_id\": 1, \"product\": \"Pen\", \"customer_name\": \"Ana\", \"customer_city\": \"Berlin\", \"product_price\": 2.0, \"order_date\": \"2026-01-05\"},\n    {\"order_id\": 1, \"product\": \"Lamp\", \"customer_name\": \"Ana\", \"customer_city\": \"Berlin\", \"product_price\": 40.0, \"order_date\": \"2026-01-05\"},\n    {\"order_id\": 2, \"product\": \"Desk\", \"customer_name\": \"Ben\", \"customer_city\": \"Paris\", \"product_price\": 150.0, \"order_date\": \"2026-01-12\"},\n    {\"order_id\": 3, \"product\": \"Pen\", \"customer_name\": \"Ana\", \"customer_city\": \"Berlin\", \"product_price\": 2.0, \"order_date\": \"2026-02-03\"},\n]\n\ndef determines(rows, a, b):\n    seen = {}\n    for r in rows:\n        key = tuple(r[c] for c in a)\n        if seen.setdefault(key, r[b]) != r[b]:\n            return False\n    return True\n\nfor a, b in [((\"customer_name\",), \"customer_city\"), ((\"product\",), \"product_price\"), ((\"order_id\",), \"customer_name\"),\n             ((\"order_id\",), \"product\"), ((\"order_id\",), \"customer_city\"), ((\"order_id\", \"product\"), \"order_date\")]:\n    print(f\"{', '.join(a)} -> {b}: {determines(rows, a, b)}\")",
+  /* 7 output */ "customer_name -> customer_city: True\nproduct -> product_price: True\norder_id -> customer_name: True\norder_id -> product: False\norder_id -> customer_city: True\norder_id, product -> order_date: True",
+  /* 8 sql run */ "CREATE TABLE flat_sale (order_id int, product text, customer_name text, customer_city text, product_price numeric(8,2), qty int, order_date date);\nINSERT INTO flat_sale VALUES\n  (1, 'Pen', 'Ana', 'Berlin', 2.00, 10, '2026-01-05'),\n  (1, 'Lamp', 'Ana', 'Berlin', 40.00, 1, '2026-01-05'),\n  (2, 'Desk', 'Ben', 'Paris', 150.00, 1, '2026-01-12'),\n  (3, 'Pen', 'Ana', 'Berlin', 2.00, 5, '2026-02-03'),\n  (4, 'Desk', 'Cy', 'Berlin', 150.00, 2, '2026-02-10');\nCREATE TABLE cust (customer_name text PRIMARY KEY, customer_city text NOT NULL);\nCREATE TABLE prod (product text PRIMARY KEY, product_price numeric(8,2) NOT NULL);\nCREATE TABLE sale_order (order_id int PRIMARY KEY, customer_name text NOT NULL REFERENCES cust, order_date date NOT NULL);\nCREATE TABLE sale_line (order_id int REFERENCES sale_order, product text REFERENCES prod, qty int NOT NULL, PRIMARY KEY (order_id, product));\nINSERT INTO cust SELECT DISTINCT customer_name, customer_city FROM flat_sale;\nINSERT INTO prod SELECT DISTINCT product, product_price FROM flat_sale;\nINSERT INTO sale_order SELECT DISTINCT order_id, customer_name, order_date FROM flat_sale;\nINSERT INTO sale_line SELECT order_id, product, qty FROM flat_sale;\nSELECT (SELECT COUNT(*) FROM (\n          SELECT order_id, product, customer_name, customer_city, product_price, qty, order_date FROM flat_sale\n          EXCEPT\n          SELECT l.order_id, l.product, o.customer_name, c.customer_city, p.product_price, l.qty, o.order_date\n          FROM sale_line l JOIN sale_order o ON o.order_id = l.order_id\n          JOIN cust c ON c.customer_name = o.customer_name JOIN prod p ON p.product = l.product) a) AS lost_rows,\n       (SELECT COUNT(*) FROM (\n          SELECT l.order_id, l.product, o.customer_name, c.customer_city, p.product_price, l.qty, o.order_date\n          FROM sale_line l JOIN sale_order o ON o.order_id = l.order_id\n          JOIN cust c ON c.customer_name = o.customer_name JOIN prod p ON p.product = l.product\n          EXCEPT\n          SELECT order_id, product, customer_name, customer_city, product_price, qty, order_date FROM flat_sale) b) AS invented_rows,\n       (SELECT COUNT(*) FROM flat_sale) AS flat_rows,\n       (SELECT COUNT(*) FROM cust) AS customers,\n       (SELECT COUNT(*) FROM prod) AS products;",
+  /* 9 output */ "lost_rows | invented_rows | flat_rows | customers | products\n0 | 0 | 5 | 3 | 3",
+  /* 10 sql run */ "CREATE TABLE flat_sale (order_id int, product text, customer_name text, customer_city text, product_price numeric(8,2), qty int, order_date date);\nINSERT INTO flat_sale VALUES\n  (1, 'Pen', 'Ana', 'Berlin', 2.00, 10, '2026-01-05'),\n  (1, 'Lamp', 'Ana', 'Berlin', 40.00, 1, '2026-01-05'),\n  (2, 'Desk', 'Ben', 'Paris', 150.00, 1, '2026-01-12'),\n  (3, 'Pen', 'Ana', 'Berlin', 2.00, 5, '2026-02-03'),\n  (4, 'Desk', 'Cy', 'Berlin', 150.00, 2, '2026-02-10');\nCREATE TABLE cust (customer_name text PRIMARY KEY, customer_city text NOT NULL);\nCREATE TABLE prod (product text PRIMARY KEY, product_price numeric(8,2) NOT NULL);\nCREATE TABLE sale_order (order_id int PRIMARY KEY, customer_name text NOT NULL REFERENCES cust, order_date date NOT NULL);\nCREATE TABLE sale_line (order_id int REFERENCES sale_order, product text REFERENCES prod, qty int NOT NULL, PRIMARY KEY (order_id, product));\nINSERT INTO cust SELECT DISTINCT customer_name, customer_city FROM flat_sale;\nINSERT INTO prod SELECT DISTINCT product, product_price FROM flat_sale;\nINSERT INTO sale_order SELECT DISTINCT order_id, customer_name, order_date FROM flat_sale;\nINSERT INTO sale_line SELECT order_id, product, qty FROM flat_sale;\nSELECT kcu.table_name AS child_table, kcu.column_name AS child_column, ccu.table_name AS parent_table\nFROM information_schema.table_constraints tc\nJOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name AND kcu.table_schema = tc.table_schema\nJOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema\nWHERE tc.constraint_type = 'FOREIGN KEY' AND kcu.table_name IN ('sale_order', 'sale_line')\nORDER BY child_table, child_column\nLIMIT 10;",
+  /* 11 output */ "child_table | child_column | parent_table\nsale_line | order_id | sale_order\nsale_line | product | prod\nsale_order | customer_name | cust",
+  /* 12 sql run */ "CREATE TABLE student (student_id int PRIMARY KEY, student_name text NOT NULL);\nCREATE TABLE course (course_id int PRIMARY KEY, title text NOT NULL);\nCREATE TABLE enrolment (student_id int REFERENCES student, course_id int REFERENCES course, PRIMARY KEY (student_id, course_id));\nINSERT INTO student VALUES (1, 'Ana'), (2, 'Ben'), (3, 'Cy');\nINSERT INTO course VALUES (10, 'SQL'), (11, 'Python'), (12, 'Statistics');\nINSERT INTO enrolment VALUES (1, 10), (1, 11), (2, 10), (3, 10), (3, 11), (3, 12);\n\nSELECT s.student_name, COUNT(*) AS courses, string_agg(c.title, ', ' ORDER BY c.title) AS titles\nFROM student s\nJOIN enrolment e ON e.student_id = s.student_id\nJOIN course c ON c.course_id = e.course_id\nGROUP BY s.student_name\nORDER BY s.student_name\nLIMIT 10;",
+  /* 13 output */ "student_name | courses | titles\nAna | 2 | Python, SQL\nBen | 1 | SQL\nCy | 3 | Python, SQL, Statistics",
+];
+
+const EX_SETUP = "CREATE TABLE flat_sale (order_id int, product text, customer_name text, customer_city text, product_price numeric(8,2), qty int, order_date date);\nINSERT INTO flat_sale VALUES\n  (1, 'Pen', 'Ana', 'Berlin', 2.00, 10, '2026-01-05'),\n  (1, 'Lamp', 'Ana', 'Berlin', 40.00, 1, '2026-01-05'),\n  (2, 'Desk', 'Ben', 'Paris', 150.00, 1, '2026-01-12'),\n  (3, 'Pen', 'Ana', 'Berlin', 2.00, 5, '2026-02-03'),\n  (4, 'Desk', 'Cy', 'Berlin', 150.00, 2, '2026-02-10');\nCREATE TABLE cust (customer_name text PRIMARY KEY, customer_city text NOT NULL);\nCREATE TABLE prod (product text PRIMARY KEY, product_price numeric(8,2) NOT NULL);\nCREATE TABLE sale_order (order_id int PRIMARY KEY, customer_name text NOT NULL REFERENCES cust, order_date date NOT NULL);\nCREATE TABLE sale_line (order_id int REFERENCES sale_order, product text REFERENCES prod, qty int NOT NULL, PRIMARY KEY (order_id, product));\nINSERT INTO cust SELECT DISTINCT customer_name, customer_city FROM flat_sale;\nINSERT INTO prod SELECT DISTINCT product, product_price FROM flat_sale;\nINSERT INTO sale_order SELECT DISTINCT order_id, customer_name, order_date FROM flat_sale;\nINSERT INTO sale_line SELECT order_id, product, qty FROM flat_sale;";
+const EX_MOVE = "UPDATE cust SET customer_city = 'Munich' WHERE customer_name = 'Ana';\n\nSELECT o.order_id, l.product, o.customer_name, c.customer_city\nFROM sale_line l\nJOIN sale_order o ON o.order_id = l.order_id\nJOIN cust c ON c.customer_name = o.customer_name\nORDER BY o.order_id, l.product;";
+
+/** Handwritten counterpart of content/daily/days/e143.md (Daily engineer path, day 143). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:e143",
+  sourceHash: "96f6e53e6b64",
+  title: "Day 143: Normalisation and data modelling",
+  summary: "Storing one fact in many rows causes update, insert and delete anomalies; functional dependencies drive the split to 1NF, 2NF and 3NF, one-to-many relationships put a foreign key on the many side and many-to-many needs a junction table, a correct decomposition is lossless, and reporting systems denormalise on purpose.",
+  author: "TE06",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HTE06", notes: ["Content: passed. SRC verbatim vs source fences; all source python/sql/pytest/git outputs re-run (match); new examples re-run (match); annotations and walkthrough ranges checked; static 0 broken/long/crowded; PDF 0 missing/out-of-page/blank. ASCII ER (fence 0) in omittedCode; the er block matches the crow's feet and the Example 4 DDL (keys, FKs, composite PK). The 2NF customer_city source issue is labelled in a callout. Dependency diagram edges and tones match the text.", "Visual: passed from text evidence (static check 0 broken/long/crowded; PDF 0 missing headings or code lines, 0 out-of-page, 0 overlaps, 0 blank pages; diagram specs read for edge direction, labels, tones and node count). Limitation: the lead's DOM JSON (daily-engineer-06-visual-{desktop,mobile}.json) was not available when this review ended, so overflow, contrast and console errors at 390/1280 px are unchecked."] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "The **update, insert and delete anomalies** caused by storing one fact in many rows.",
+          "Apply **1NF, 2NF and 3NF** by finding functional dependencies and splitting a table.",
+          "Read and draw an entity-relationship structure: one-to-many, many-to-many and a **junction table**.",
+          "Prove a decomposition is **lossless**: rebuild the original with joins and compare.",
+          "Weigh normalised (transactions) against denormalised (analysis).",
+        ] },
+      ],
+    },
+    {
+      id: "anomalies",
+      heading: "The problem: one fact stored many times",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "The problem: one fact stored many times"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Normalisation", md: "Organising tables so that **each fact is stored exactly once**." },
+        { type: "dataframe", name: "flat_sale (Example 1)", columns: ["order_id", "product", "customer_name", "customer_city", "product_price", "qty", "order_date"], rows: [[1, "Pen", "Ana", "Berlin", "2.00", 10, "2026-01-05"], [1, "Lamp", "Ana", "Berlin", "40.00", 1, "2026-01-05"], [2, "Desk", "Ben", "Paris", "150.00", 1, "2026-01-12"], [3, "Pen", "Ana", "Munich", "2.50", 5, "2026-02-03"], [4, "Desk", "Cy", "Berlin", "150.00", 2, "2026-02-10"]], highlight: { cells: [[0, 3], [1, 3], [3, 3], [0, 4], [3, 4]], tone: "warning" }, caption: "Ana's city on every line of every order, the pen's price on every pen line. Highlighted: Ana in two cities, the pen at two prices." },
+        { type: "comparison", title: "Three anomalies, one cause", rowHeader: "Anomaly", columns: [{ title: "What goes wrong" }], rows: [
+          { label: "Update", cells: ["Ana moves from Berlin to Munich: change every one of her rows. Miss one and she lives in two places; a report by city is wrong **without any error**."], verdict: "bad" },
+          { label: "Insert", cells: ["A new stapler at 5.00 that nobody bought yet: no order line to put it in, or a fake order."], verdict: "bad" },
+          { label: "Delete", cells: ["Cy's only order is deleted: Cy, his city and the desk price on his row vanish, though still true."], verdict: "bad" },
+        ], note: "Facts about **different things** (customer, product, order) are mixed in one row. Normalisation separates them." },
+      ],
+    },
+    {
+      id: "dependencies",
+      heading: "Functional dependencies",
+      kicker: "3",
+      layout: "wide",
+      covers: ["Functional dependencies: the tool behind the normal forms"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Functional dependency A -> B", md: "Knowing A leaves **exactly one** possible B. A **key** determines every other column: in `flat_sale` the key is `(order_id, product)`." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Dependencies in flat_sale",
+            desc: "The full key (order_id, product) determines qty. product alone determines product_price. order_id alone determines customer_name and order_date. customer_name, a non-key column, determines customer_city. order_id does not determine product, because an order holds many products.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "key", label: "(order_id, product)", sub: "the key", tone: "definition" },
+              { id: "qty", label: "qty", tone: "result" },
+              { id: "prod", label: "product" },
+              { id: "price", label: "product_price", tone: "warning" },
+              { id: "oid", label: "order_id" },
+              { id: "cn", label: "customer_name", tone: "warning" },
+              { id: "od", label: "order_date", tone: "warning" },
+              { id: "city", label: "customer_city", tone: "advanced" },
+            ],
+            edges: [
+              { from: "key", to: "qty", label: "whole key" },
+              { from: "prod", to: "price", label: "part of key" },
+              { from: "oid", to: "cn", label: "part of key" },
+              { from: "oid", to: "od", label: "part of key" },
+              { from: "cn", to: "city", label: "non-key to non-key" },
+            ],
+            caption: "Orange: **partial** dependencies (2NF removes them). Purple: **transitive** (3NF removes it). `order_id -> product` does **not** hold.",
+          },
+        },
+        { type: "margin", md: "Test a dependency in data by grouping: any A with more than one B makes `A -> B` false." },
+      ],
+    },
+    {
+      id: "normal-forms",
+      heading: "The normal forms",
+      kicker: "4",
+      layout: "wide",
+      covers: ["The normal forms"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "1NF: atomic values, unique rows", md: "`'Pen, Lamp'` in one cell, or `product1, product2, product3` columns, break it. Fix: one row per value.", tone: "definition" },
+          { title: "2NF: no partial dependency on a composite key", md: "`product_price` depends on `product` only; `customer_name`, `order_date` on `order_id` only. Fix: `prod(product, product_price)`, `sale_order(order_id, customer_name, order_date)`, `sale_line(order_id, product, qty)`. A single-column key in 1NF is automatically 2NF.", tone: "warning" },
+          { title: "3NF: no transitive dependency", md: "`customer_city` depends on `customer_name`, which depends on `order_id`: a fact about the customer. Fix: `cust(customer_name, customer_city)`; `sale_order` keeps only the customer reference.", tone: "advanced" },
+        ] },
+        { type: "callout", tone: "warning", title: "Where the city sits after 2NF", md: "The lesson's 2NF `sale_order` lists `(order_id, customer_name, order_date)`, yet its 3NF step finds `customer_city` in `sale_order`. Read the 2NF table as also carrying `customer_city` (it depends on `order_id` through the customer); 3NF then moves it to `cust`." },
+        { type: "callout", tone: "result", title: "The key, the whole key and nothing but the key", md: "Each form includes the one before. Stricter forms (Boyce-Codd and beyond) matter in design theory; most operational schemas stop at **3NF**." },
+      ],
+    },
+    {
+      id: "relationships",
+      heading: "Entities and relationships",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Entities and relationships"],
+      blocks: [
+        { type: "glossary", items: [
+          { term: "Entity", md: "a thing the business tracks (customer, product, order): becomes a table." },
+          { term: "One-to-many", md: "one customer, many orders: the **many** side stores the foreign key (`sale_order.customer_name`)." },
+          { term: "Many-to-many", md: "an order has many products, a product is in many orders: a **junction table** (`sale_line`), one row per pair, composite primary key of both foreign keys, plus the pair's attributes (`qty`)." },
+        ] },
+        { type: "er", tables: [
+          { name: "cust", columns: [{ name: "customer_name", type: "text", pk: true }, { name: "customer_city", type: "text", notNull: true }] },
+          { name: "sale_order", columns: [{ name: "order_id", type: "int", pk: true }, { name: "customer_name", type: "text", notNull: true, fk: { table: "cust", column: "customer_name" } }, { name: "order_date", type: "date", notNull: true }] },
+          { name: "sale_line", columns: [{ name: "order_id", type: "int", pk: true, fk: { table: "sale_order", column: "order_id" } }, { name: "product", type: "text", pk: true, fk: { table: "prod", column: "product" } }, { name: "qty", type: "int", notNull: true }], note: "junction: PRIMARY KEY (order_id, product)" },
+          { name: "prod", columns: [{ name: "product", type: "text", pk: true }, { name: "product_price", type: "numeric(8,2)", notNull: true }] },
+        ], relations: [
+          { from: { table: "sale_order", column: "customer_name" }, to: { table: "cust", column: "customer_name" }, label: "N orders : 1 customer" },
+          { from: { table: "sale_line", column: "order_id" }, to: { table: "sale_order", column: "order_id" }, label: "N lines : 1 order" },
+          { from: { table: "sale_line", column: "product" }, to: { table: "prod", column: "product" }, label: "N lines : 1 product" },
+        ], caption: "The lesson's text ER sketch redrawn (Example 4's 3NF schema). A foreign key refuses an order whose customer does not exist, and refuses deleting a customer who still has orders, unless you chose a cascade rule." },
+      ],
+    },
+    {
+      id: "trade-offs",
+      heading: "Trade-offs: when to stop, when to reverse",
+      kicker: "6",
+      covers: ["Trade-offs: when to stop normalising, when to reverse it"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Normalised: system that records", tone: "definition", blocks: [{ type: "bullets", style: "check", items: ["each fact changes in one place", "simple constraints, small fast writes", "price: joins (an invoice joins four tables), small for short keyed OLTP queries"] }] },
+          right: { title: "Denormalised: system that reports", tone: "advanced", blocks: [{ type: "bullets", style: "check", items: ["descriptive attributes copied into wide tables to avoid joins", "duplication accepted: nobody edits a warehouse by hand, the pipeline rebuilds it", "pays off when millions of rows are joined and aggregated (Day 142)"] }] },
+          verdict: "Never denormalise before you know which query is slow.",
+        },
+      ],
+    },
+    {
+      id: "misconception",
+      heading: "Common misconceptions",
+      kicker: "7",
+      tone: "warning",
+      covers: ["Common misconception"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Belief", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: ["More tables = better design.", "Normal form needs a surrogate id.", "Normalisation changes the data."] }] },
+          right: { title: "Reality", tone: "result", blocks: [{ type: "bullets", style: "check", items: ["Splitting without a dependency problem only adds joins.", "Keys are about dependencies, not ids (names here for readability; real designs usually prefer ids).", "A correct decomposition is **lossless**: joining the pieces gives back exactly the original rows. Check it."] }] },
+        },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters",
+      kicker: "8",
+      covers: ["Why it matters"],
+      blocks: [
+        { type: "prose", md: "Most bad numbers in source systems come from a missing or violated dependency: **two spellings of one customer, two prices for one product**. Knowing the normal forms lets you diagnose the cause, decide whether the source or the pipeline fixes it, and design a clean landing." },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[1], caption: "Splitting a table and enforcing the relationships (templates: `flat`, `a`, `b`, `col_a`, `col_b` are placeholders).", annotations: [
+          { line: 2, note: "Many side holds the foreign key." },
+          { line: 3, note: "Junction: two foreign keys, composite key." },
+          { line: 5, note: "Fill a parent from the flat table." },
+          { line: 8, note: "Rows returned break A -> B." },
+          { line: 11, note: "Run it both ways (Example 4)." },
+        ] },
+        { type: "table", columns: ["Item", "What it does or returns"], rows: [
+          ["`PRIMARY KEY (a, b)`", "Composite key: the pair is unique."],
+          ["`REFERENCES t` / `FOREIGN KEY`", "Rejects values that have no parent row."],
+          ["`SELECT DISTINCT`", "The unique combinations; the usual way to fill a parent table from a flat one."],
+          ["`COUNT(DISTINCT b) ... HAVING > 1`", "Finds values of A that map to more than one B, so `A -> B` fails."],
+          ["`EXCEPT`", "Rows in the first result and not in the second; two empty results prove equality."],
+          ["`regexp_split_to_table(text, pattern)`", "Turns a delimited string into one row per piece (the 1NF fix)."],
+          ["`information_schema.key_column_usage`", "Lists columns that belong to keys, with their constraint names."],
+          ["`string_agg(x, ', ' ORDER BY x)`", "Joins values of a group into one text, in order."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: the anomalies in a flat table",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: The anomalies in a flat table"],
+      blocks: [
+        { type: "prose", md: "Small tables with names as keys for readability, and their own table names so they do not collide." },
+        { type: "code", lang: "sql", code: SRC[2], caption: "Example 1: two dependency tests; any row returned is a violation.", annotations: [
+          { line: 6, note: "Ana in Munich, pen at 2.50." },
+          { line: 10, note: "Tests customer -> city." },
+          { line: 13, note: "Tests product -> price." },
+        ] },
+        { type: "code", lang: "text", code: SRC[3], caption: "Output shown in the lesson (re-run in PGlite: matches). The update anomaly in action: some rows changed, others not." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: first normal form, one value per cell",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 2: First normal form, one value per cell"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[4], caption: "Example 2: a comma list in `products` breaks 1NF.", annotations: [
+          { line: 2, note: "Lists in cells." },
+          { line: 4, note: "One row per piece." },
+        ] },
+        { type: "code", lang: "text", code: SRC[5], caption: "Output shown in the lesson (re-run in PGlite: matches)." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["order_id", "products"], rows: [[1, "Pen,Lamp"], [2, "Desk"], [3, "Pen,Pen,Desk"]] }],
+          op: "regexp_split_to_table(products, ',')",
+          opLang: "sql",
+          output: { type: "table", columns: ["order_id", "product"], rows: [[1, "Lamp"], [1, "Pen"], [2, "Desk"], [3, "Desk"], [3, "Pen"], [3, "Pen"]], highlightRows: [4, 5], tone: "warning" },
+          caption: "Order 3 lists Pen twice: the model needs a `qty` column, one row per product per order.",
+        },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: testing a functional dependency in Python",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 3: Testing a functional dependency in Python"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[6], caption: "Example 3: the GROUP BY test in Python, on the clean version of the flat table.", annotations: [
+          { line: 11, note: "Value(s) of A, as a tuple." },
+          { line: 12, note: "First B seen for this A; a different B = not a dependency." },
+          { line: 18, note: "One line per candidate." },
+        ] },
+        { type: "code", lang: "text", code: SRC[7], caption: "Output shown in the lesson (re-run with `.venv-daily`: matches)." },
+        { type: "callout", tone: "warning", title: "Data can disprove, never prove", md: "`order_id -> customer_city` is True only **through the customer**: the transitive dependency 3NF removes. More rows might break any True line, so the **business rule decides**." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: decompose to 3NF, check nothing was lost",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 4: Decompose to third normal form and check that nothing was lost"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[8], caption: "Example 4: four tables filled with `SELECT DISTINCT`, then `EXCEPT` in both directions.", annotations: [
+          { line: 11, note: "Junction with composite key." },
+          { line: 12, note: "One row per customer." },
+          { line: 15, note: "Lines keep only keys and qty." },
+          { line: 21, note: "Flat minus rebuilt: lost rows." },
+          { line: 27, note: "Rebuilt minus flat: invented rows." },
+        ] },
+        { type: "code", lang: "text", code: SRC[9], caption: "Output shown in the lesson (re-run in PGlite: matches). Zero and zero: lossless." },
+        {
+          type: "example",
+          example: {
+            title: "Moving Ana is now one UPDATE",
+            lang: "sql",
+            setup: EX_SETUP,
+            code: EX_MOVE,
+            run: "pglite",
+            output: { kind: "table", columns: ["order_id", "product", "customer_name", "customer_city"], rows: [[1, "Lamp", "Ana", "Munich"], [1, "Pen", "Ana", "Munich"], [2, "Desk", "Ben", "Paris"], [3, "Pen", "Ana", "Munich"], [4, "Desk", "Cy", "Berlin"]] },
+            walkthrough: [
+              { lines: [1, 1], md: "Setup = Example 4's tables. Ana's city is stored **once**, in `cust`: one row changes." },
+              { lines: [3, 7], md: "Rebuilt through the joins, all three of Ana's lines say Munich: the update anomaly cannot happen." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: reading the relationships from the catalogue",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 5: Reading the relationships from the catalogue"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[10], caption: "Example 5: every foreign key, child to parent, from `information_schema`.", annotations: [
+          { line: 18, note: "Columns of each constraint." },
+          { line: 19, note: "The referenced table." },
+          { line: 20, note: "Foreign keys only." },
+        ] },
+        { type: "code", lang: "text", code: SRC[11], caption: "Output shown in the lesson (re-run in PGlite: matches). The textual form of the ER diagram in section 5." },
+        { type: "callout", tone: "definition", title: "Signature of a junction table", md: "`sale_line`: two foreign keys **and** a composite primary key: many-to-many between orders and products." },
+      ],
+    },
+    {
+      id: "example-6",
+      heading: "Example 6: a many-to-many relationship and a read model",
+      kicker: "15",
+      layout: "two-col",
+      covers: ["Example 6: A many-to-many relationship and a read model"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[12], caption: "Example 6: students and courses through `enrolment`, then a read-friendly shape.", annotations: [
+          { line: 3, note: "Junction: one row per pair." },
+          { line: 8, note: "A computed list, not stored data." },
+          { line: 10, note: "Read through the junction." },
+        ] },
+        { type: "code", lang: "text", code: SRC[13], caption: "Output shown in the lesson (re-run in PGlite: matches)." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["student_id", "course_id"], rows: [[1, 10], [1, 11], [2, 10], [3, 10], [3, 11], [3, 12]] }],
+          op: "JOIN student, course; GROUP BY; string_agg",
+          opLang: "sql",
+          output: { type: "table", columns: ["student_name", "courses", "titles"], rows: [["Ana", 2, "Python, SQL"], ["Ben", 1, "SQL"], ["Cy", 3, "Python, SQL, Statistics"]], tone: "result" },
+          caption: "`enrolment` in, the printed read model out. Fine as a **result**; storing that list would break 1NF and bring the update anomaly back.",
+        },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "16",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Modelling at work", columns: [{ title: "How" }], rows: [
+          { label: "Diagnosing source data", cells: ["Two cities for one customer: a dependency check names the broken rule (`customer -> city`); fix the source or add a pipeline rule."] },
+          { label: "Designing a landing area", cells: ["Flat raw feeds are decomposed into keyed entities; lossless checks (Day 136's comparison) prove no row was lost."] },
+          { label: "Documenting a database", cells: ["Primary and foreign keys from `information_schema` give the ER picture without a diagram."] },
+          { label: "Preparing a warehouse model", cells: ["Normalised tables are the source; analysts get a wide joined shape (Example 6), the topic of the next lessons."] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "17",
+      tone: "result",
+      layout: "wide",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: [
+            "Lists stored in a cell.",
+            "Descriptive attributes on every row.",
+            "Splitting without keys and constraints.",
+            "Assuming a dependency from sample data.",
+            "Denormalising before measuring.",
+          ] }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "bullets", style: "check", items: [
+            "One row per value; a junction table.",
+            "Move them to their own table.",
+            "Primary and foreign keys: no orphans.",
+            "Confirm with the business rule.",
+            "Normalise first; denormalise for a known slow query.",
+          ] }] },
+        },
+        { type: "glossary", items: [
+          { term: "Anomalies", md: "update, insert, delete" },
+          { term: "Forms", md: "1NF atomic; 2NF whole key; 3NF nothing but the key" },
+          { term: "Relationships", md: "foreign key on the \"many\" side; junction table for many-to-many" },
+          { term: "Checks", md: "`GROUP BY a HAVING COUNT(DISTINCT b) > 1`; `EXCEPT` both ways for lossless" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 144 preview",
+      kicker: "18",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Flat table", md: "`(invoice_no, item, customer, customer_email, item_price, qty)`, five rows, key `(invoice_no, item)`." },
+          { title: "Model", md: "List its functional dependencies; decompose to 3NF in PostgreSQL with primary and foreign keys." },
+          { title: "Prove", md: "Lossless with `EXCEPT` both ways." },
+          { title: "Check yourself", md: "Both `EXCEPT` counts 0, each customer email once, the `information_schema` foreign-key listing shows the intended relationships.", tone: "result" },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 144 (dimensional modelling)", md: "In `sale_line`, which column is a **measure** (a number you add up), and which columns would describe it (who, what, when)?" },
+      ],
+    },
+  ],
+  takeaways: [
+    "Normalisation stores each fact once, removing update, insert and delete anomalies.",
+    "Functional dependency `A -> B`: knowing A fixes B; test it by grouping. Data can disprove it, not prove it.",
+    "1NF atomic values; 2NF no partial dependency; 3NF no transitive dependency: the key, the whole key, nothing but the key.",
+    "One-to-many: foreign key on the many side; many-to-many: a junction table.",
+    "A good decomposition is lossless. Normalise for OLTP, denormalise deliberately for reporting.",
+  ],
+  omittedCode: [
+    { index: 0, reason: "Text sketch of cust, sale_order, sale_line and prod with crow's-foot marks; redrawn natively as the ER diagram in section 5." },
+  ],
+});

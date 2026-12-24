@@ -24,8 +24,11 @@ const rec = (id: string) => inventory.records.find((r) => r.sourceId === id)!;
 const PUB_GUIDE = dual.published.find((id) => id.startsWith("guide:"))!;
 // Since round R (2026-12-18) no note file is in review, so fall back to a theory note with no note file yet (pending).
 const UNPUB_REVIEW = Object.keys(dual.preview).find((id) => id.startsWith("guide:") && dual.preview[id] === "review") ?? Object.keys(dual.preview)[0]
-  ?? inventory.records.find((r) => r.status === "pending" && r.type === "note")!.sourceId;
-const NOT_STARTED = inventory.records.find((r) => r.status === "pending" && r.type === "pattern")!;
+  ?? inventory.records.find((r) => r.status === "pending" && r.type === "note")?.sourceId;
+// Round DL (2026-12-24) can leave every printed source published: then there is no unpublished topic to check, and the
+// Coming-soon test skips instead of crashing the whole file at load (it did on main once the last pattern was published).
+const NOT_STARTED = inventory.records.find((r) => r.status === "pending" && r.type === "pattern") ?? inventory.records.find((r) => r.status === "pending");
+const UNPUBLISHED = [...(UNPUB_REVIEW ? [rec(UNPUB_REVIEW)] : []), ...(NOT_STARTED ? [NOT_STARTED] : [])];
 
 test.use({ serviceWorkers: "block", reducedMotion: "reduce" });
 
@@ -146,8 +149,9 @@ for (const width of [390, 1280]) {
     });
 
     test("unpublished topics say Coming soon and keep the printed theory", async ({ page }) => {
+      test.skip(UNPUBLISHED.length === 0, "every printed source has a published note");
       const errors = watch(page);
-      for (const r of [rec(UNPUB_REVIEW), NOT_STARTED]) {
+      for (const r of UNPUBLISHED) {
         const res = await page.goto(r.route);
         expect(res?.status(), r.route).toBe(200);
         await expect(page.locator("main h1").first()).toBeVisible();
@@ -157,8 +161,10 @@ for (const width of [390, 1280]) {
         await expect(page.locator(`a[href^="${hw(r.sourceId)}"]`)).toHaveCount(0);
         await contrast(page, '[data-testid="dual-coming-soon"]');
       }
-      const res = await page.goto(hw(UNPUB_REVIEW));
-      expect(res?.status()).toBe(404);
+      if (UNPUB_REVIEW) {
+        const res = await page.goto(hw(UNPUB_REVIEW));
+        expect(res?.status()).toBe(404);
+      }
       expect(errors.filter((e) => !/404|Failed to load resource/.test(e))).toEqual([]);
     });
 
@@ -199,7 +205,7 @@ for (const width of [390, 1280]) {
 raw.describe("links", () => {
   raw.use({ serviceWorkers: "block" });
   raw("no broken internal links on the library and status surfaces; unpublished handwritten URLs are 404", async ({ request }) => {
-    const pages = ["/knowledge-library", "/knowledge-library/sql", "/knowledge-library/python", rec(UNPUB_REVIEW).route, NOT_STARTED.route, rec(PUB_GUIDE).route, hw(PUB_GUIDE)];
+    const pages = ["/knowledge-library", "/knowledge-library/sql", "/knowledge-library/python", ...UNPUBLISHED.map((r) => r.route), rec(PUB_GUIDE).route, hw(PUB_GUIDE)];
     const links = new Set<string>();
     for (const p of pages) {
       const res = await request.get(p);

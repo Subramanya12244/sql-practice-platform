@@ -1,0 +1,440 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Source fenced code blocks of content/daily/days/e170.md, verbatim and in file order (index = position in the lesson). */
+const SRC: string[] = [
+  /* 0 python */ "from collections import Counter, defaultdict, deque\nimport csv, heapq, io\n\ncounts = Counter(items)                    # item -> count\ngroups = defaultdict(list)                 # key -> list\nseen = {}                                  # value -> index (two-sum)\n\ndef batches(iterable, n):                  # generator\n    batch = []\n    for x in iterable:\n        batch.append(x)\n        if len(batch) == n:\n            yield batch\n            batch = []\n    if batch:\n        yield batch",
+  /* 1 python run */ "from collections import Counter, defaultdict\n\norders = [\"ana\", \"ben\", \"ana\", \"cy\", \"ana\", \"ben\"]\nprint([c for c, n in sorted(Counter(orders).items()) if n > 1])\n\ndef two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return seen[target - x], i\n        seen[x] = i\n    return None\n\nprint(two_sum([2, 7, 11, 15], 9), two_sum([1, 2, 3], 10))\n\ngroups = defaultdict(list)\nfor w in [\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"cat\"]:\n    groups[\"\".join(sorted(w))].append(w)\nprint(sorted(sorted(g) for g in groups.values()))",
+  /* 2 output */ "['ana', 'ben']\n(0, 1) None\n[['cat'], ['enlist', 'listen', 'silent'], ['gogole', 'google']]",
+  /* 3 python run */ "def source():\n    for i in range(1, 11):\n        print(\"produce\", i)\n        yield i\n\ndef evens(it):\n    return (x for x in it if x % 2 == 0)\n\ndef batches(it, n):\n    batch = []\n    for x in it:\n        batch.append(x)\n        if len(batch) == n:\n            yield batch\n            batch = []\n    if batch:\n        yield batch\n\ngen = batches(evens(source()), 2)\nprint(\"first batch:\", next(gen))\nprint(\"then:\", list(gen))",
+  /* 4 output */ "produce 1\nproduce 2\nproduce 3\nproduce 4\nfirst batch: [2, 4]\nproduce 5\nproduce 6\nproduce 7\nproduce 8\nproduce 9\nproduce 10\nthen: [[6, 8], [10]]",
+  /* 5 python run */ "import csv\nimport io\n\ntext = \"\"\"order_id,customer,amount\n1,ana,19.99\n2,ben,abc\n3,,12.50\n4,cy,30.00\n5,ana,\n\"\"\"\n\ndef parse(row):\n    if not row[\"customer\"]:\n        return None, \"missing customer\"\n    try:\n        return {\"order_id\": int(row[\"order_id\"]), \"customer\": row[\"customer\"], \"amount\": float(row[\"amount\"])}, None\n    except ValueError:\n        return None, \"bad number\"\n\ngood, quarantine = [], []\nfor line_no, row in enumerate(csv.DictReader(io.StringIO(text)), start=2):\n    rec, reason = parse(row)\n    if rec:\n        good.append(rec)\n    else:\n        quarantine.append((line_no, reason))\ntotals = {}\nfor r in good:\n    totals[r[\"customer\"]] = round(totals.get(r[\"customer\"], 0) + r[\"amount\"], 2)\nprint(\"good:\", len(good), \"| quarantined:\", quarantine)\nprint(\"totals:\", totals)\nprint(\"accounted for:\", len(good) + len(quarantine) == 5)",
+  /* 6 output */ "good: 2 | quarantined: [(3, 'bad number'), (4, 'missing customer'), (6, 'bad number')]\ntotals: {'ana': 19.99, 'cy': 30.0}\naccounted for: True",
+  /* 7 python run */ "def latest_per_key(events):\n    best = {}\n    for key, ts, value in events:\n        if key not in best or ts > best[key][0]:\n            best[key] = (ts, value)\n    return {k: v[1] for k, v in sorted(best.items())}\n\nevents = [(1, 10, \"paid\"), (2, 10, \"paid\"), (1, 20, \"refunded\"), (3, 5, \"paid\")]\nonce = latest_per_key(events)\nprint(once)\nas_events = [(k, 99, v) for k, v in once.items()]\nprint(\"idempotent:\", latest_per_key(as_events) == once)\nprint(\"order independent:\", latest_per_key(list(reversed(events))) == once)",
+  /* 8 output */ "{1: 'refunded', 2: 'paid', 3: 'paid'}\nidempotent: True\norder independent: True",
+  /* 9 python run */ "def retry(fn, attempts, sleep, base=1.0):\n    last = None\n    for i in range(attempts):\n        try:\n            return fn()\n        except ConnectionError as e:\n            last = e\n            if i < attempts - 1:\n                sleep(base * 2 ** i)\n    raise last\n\ncalls = {\"n\": 0}\ndef flaky():\n    calls[\"n\"] += 1\n    if calls[\"n\"] < 3:\n        raise ConnectionError(\"temporary\")\n    return \"ok\"\n\ndelays = []\nprint(retry(flaky, 5, delays.append), \"after\", calls[\"n\"], \"calls; delays:\", delays)\n\ndef always_fails():\n    raise ConnectionError(\"down\")\ndelays2 = []\ntry:\n    retry(always_fails, 3, delays2.append)\nexcept ConnectionError as e:\n    print(\"gave up:\", e, \"| delays:\", delays2)",
+  /* 10 output */ "ok after 3 calls; delays: [1.0, 2.0]\ngave up: down | delays: [1.0, 2.0]",
+];
+
+const PITFALL_CODE = "def add(x, seen=[]):\n    seen.append(x)\n    return seen\n\nprint(add(1), add(2))\n\nnums = [1, 2, 2, 3]\nfor n in nums:\n    if n == 2:\n        nums.remove(n)\nprint(nums)\n\nprint(0.1 + 0.2 == 0.3, abs((0.1 + 0.2) - 0.3) < 1e-9)\na = [1, 2]\nb = a\nb.append(3)\nprint(a, b is a, a.copy() is a)\nprint(7 / 2, 7 // 2, 4 / 2)";
+const PITFALL_OUT = "[1, 2] [1, 2]\n[1, 2, 3]\nFalse True\n[1, 2, 3] True False\n3.5 3 2.0";
+
+/** Handwritten counterpart of content/daily/days/e170.md (Daily engineer path, day 170). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:e170",
+  sourceHash: "51445a28306a",
+  title: "Day 170: Python interview practice",
+  summary: "A five-step method for Python interview questions in data engineering, the built-in structures and their lookup costs, lazy generator pipelines and batching, CSV processing that quarantines bad rows and reconciles counts, and small pure functions (latest record per key, retry with backoff and an injected sleep) that are easy to test, plus the pitfalls interviewers probe.",
+  author: "TE09",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HX4", notes: [
+    "lead: fixed Example 3 diagram desc (orders 1 and 4 on lines 2 and 5) per HTE09 [minor].",
+    "Content: changes-requested [minor] x1 (HTE09, 2026-12-24). sourceHash matches (gate); read side by side with daily/days/e170.md in full; all 11 source fences verbatim (gate); 5 python run blocks re-run with .venv-daily -I (all match); added cpython example 'Five pitfalls, run' re-run (match) and its walkthrough ranges checked (no overlap, no blank ends, last line covered); Example 1 transform keys (eilnst, eggloo, act), Example 2 trace values, Example 4 kept column and Example 5 diagram (sleep 1.0, 2.0; no third sleep) match the printed outputs; annotations checked line by line by script.",
+    "example-3 / diagram '5 rows: 2 good, 3 quarantined', desc | \"Rows 1 (ana, 19.99) and 4 (cy, 30.00) are good and are totalled per customer.\" | \"Orders 1 (ana, 19.99) and 4 (cy, 30.00), on lines 2 and 5, are good and are totalled per customer.\" [minor] (the same desc then says 'line 4 has no customer', so '4' names both a good row (order 4, line 5) and a quarantined row (line 4, order 3); the desc is the diagram's screen-reader text)",
+    "Visual: passed. Static JSON 0 broken, 0 long label lines, 0 crowded (6 drawn); PDF JSON 16 pages, no missing heading or code line, nothing out of page, no overlaps, no blank page; DOM JSON qa/tn/daily-engineer-09-visual-{desktop,mobile}.json at 1280 and 390 px, light and dark: 200, overflow 0, switcher 1, 7 SVGs none empty/clipped/overlapping, one h1, no heading skips, no contrast flags, 0 console errors. Limitation: no screenshots; label placement inside SVGs is not checked.",
+    "HX4 re-check: passed. Diff vs pre-fix copy: only the Example 3 diagram desc and review. Re-read the source CSV: orders 1 (ana, 19.99) and 4 (cy, 30.00) are on lines 2 and 5 (header is line 1, enumerate start=2); line 3 abc, line 4 no customer, line 6 empty amount; 2 + 3 = 5 holds. Gates: handwrittenNotes day:e170 pass; dl-fix-8 static and PDF clean (0 broken/long/crowded; 0 missing/out-of-page/overlap/blank); DOM dl-fix-8 desktop 1280 and mobile 390 overflow 0, no clipped or overlapping SVG, light and dark."
+  ] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "A method: restate with examples, choose a data structure, **state the complexity**, write, test with edge cases.",
+          "Pick the right built-in (dict, set, `Counter`, `deque`, list) and say why in terms of **lookup cost**.",
+          "Write generators that process data **lazily and in batches**, and say what they save.",
+          "Process CSV and line-based files safely: parse, **quarantine bad rows**, aggregate, never load more than needed.",
+          "Write small pipeline functions (latest record per key, retry with a limit) that are deterministic and easy to test.",
+        ] },
+      ],
+    },
+    {
+      id: "what-it-asks",
+      heading: "What a Python interview for data engineers asks",
+      kicker: "2",
+      covers: ["Understand", "What a Python interview for data engineers asks"],
+      blocks: [
+        { type: "comparison", title: "Three kinds of question", columns: [{ title: "Examples" }, { title: "Checks that you…" }], rows: [
+          { label: "Data structures", cells: ["count, group, find a pair, remove duplicates", "know the standard library and each operation's cost"] },
+          { label: "Streaming and files", cells: ["a file too big for memory, a CSV with bad rows", "think about memory and failure"] },
+          { label: "Pipeline code", cells: ["deduplicate events, retry a call, validate records", "write small, deterministic, testable functions"] },
+        ], note: "The evaluator watches **how** you work: do you ask what the input looks like, name the complexity, test a small example before saying you are done?" },
+      ],
+    },
+    {
+      id: "method",
+      heading: "A method for coding questions",
+      kicker: "3",
+      layout: "wide",
+      covers: ["A method for coding questions"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Five steps, every question",
+            desc: "Restate the question with an example and ask about edge cases. Choose the structure and say its cost. Write the simple version with clear names. Test aloud with the example, an empty input and an extreme case. State time and memory complexity and what changes if the input does not fit in memory.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "r", label: "1 restate", sub: "[a, b, a, a] gives [a]", tone: "definition" },
+              { id: "c", label: "2 structure + cost", sub: "dict: linear" },
+              { id: "w", label: "3 write simply", sub: "clear names" },
+              { id: "t", label: "4 test aloud", sub: "empty, extreme", tone: "warning" },
+              { id: "o", label: "5 complexity", sub: "O(n), memory", tone: "result" },
+            ],
+            edges: [
+              { from: "r", to: "c" },
+              { from: "c", to: "w" },
+              { from: "w", to: "t" },
+              { from: "t", to: "o" },
+            ],
+            caption: "Step 1 example: \"customers with more than two orders\". Ask: empty input, duplicates, output order, input size.",
+          },
+        },
+      ],
+    },
+    {
+      id: "structures",
+      heading: "Data structures and their costs",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Data structures and their costs"],
+      blocks: [
+        { type: "comparison", title: "Pick by cost", columns: [{ title: "Good at" }, { title: "Cost" }], rows: [
+          { label: "list", cells: ["order, index by position", "find a value: `O(n)`; removing from the front is slow"] },
+          { label: "dict, set", cells: ["\"have I seen this?\", counting, grouping, joining two collections", "find a key: about `O(1)` on average"], verdict: "good" },
+          { label: "`Counter`", cells: ["counting hashable items", "`O(n)`"] },
+          { label: "`defaultdict(list)`", cells: ["grouping items by a key", "`O(n)`"] },
+          { label: "`deque`", cells: ["fast append and pop at **both** ends", "`O(1)` per end"] },
+          { label: "`heapq`", cells: ["top-k smallest or largest", "`O(n log k)`"] },
+          { label: "`sorted`", cells: ["stable: equal keys keep their order (tie-breaks)", "`O(n log n)`"] },
+        ] },
+        { type: "compare",
+          left: { title: "Two-sum, nested loop", tone: "warning", blocks: [{ type: "prose", md: "Try every pair: `O(n^2)`." }] },
+          right: { title: "Two-sum, one pass", tone: "result", blocks: [{ type: "prose", md: "Remember each value's index in a dict; for each `x` look up `target - x`: `O(n)`." }] },
+          verdict: "Grouping anagrams: the **sorted letters** are the dict key.",
+        },
+      ],
+    },
+    {
+      id: "generators",
+      heading: "Generators and lazy processing",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Generators and lazy processing"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Generator", md: "A function that uses `yield` to produce values **one at a time** and remembers where it stopped. A pipeline of generators handles a million lines while holding one line (or one batch)." },
+        { type: "comparison", title: "Eager vs lazy", columns: [{ title: "Builds" }], rows: [
+          { label: "`[x for x in it]`", cells: ["the whole list first"] },
+          { label: "`(x for x in it)`", cells: ["nothing until asked; consumed **once**, then exhausted"] },
+          { label: "batch generator", cells: ["lists of `n` items: suits loading a database in groups"] },
+          { label: "`for line in f:`", cells: ["already lazy: answer to \"larger than memory?\" (keep only counters or a bounded structure)"], verdict: "good" },
+        ] },
+      ],
+    },
+    {
+      id: "files",
+      heading: "File and CSV processing",
+      kicker: "6",
+      layout: "wide",
+      covers: ["File and CSV processing"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Open safely", md: "`with open(path, newline=\"\", encoding=\"utf-8\") as f:` closes even on error." },
+          { title: "Parse with `csv`", md: "Handles quoting; `csv.DictReader` gives a dict per row keyed by the header." },
+          { title: "Decide the bad-row policy first", md: "Skip with a count, **quarantine with the reason**, or fail fast. Never crash a nightly job without a trace; never drop rows silently (Day 168).", tone: "warning" },
+          { title: "Convert types at the boundary", md: "In one place; parsing separate from aggregation, each testable with a few lines of text." },
+          { title: "Test with `io.StringIO`", md: "It stands in for a file.", tone: "result" },
+        ] },
+      ],
+    },
+    {
+      id: "testable",
+      heading: "Pipeline code that is easy to test",
+      kicker: "7",
+      covers: ["Pipeline code that is easy to test"],
+      blocks: [
+        { type: "glossary", items: [
+          { term: "Pure function", md: "Output depends only on input; nothing printed or written inside." },
+          { term: "Injected dependency", md: "Pass a `sleep` function into a retry helper: a test does not wait." },
+          { term: "Idempotent step", md: "The same input twice gives the same result (latest-record rule, upsert)." },
+          { term: "Real jobs", md: "`logging`, not `print`; raise specific exceptions." },
+          { term: "Retry", md: "Catch only retryable errors, wait longer each time (exponential backoff), give up after a limit by re-raising the last error." },
+        ] },
+      ],
+    },
+    {
+      id: "pitfalls",
+      heading: "Common pitfalls interviewers look for",
+      kicker: "8",
+      layout: "wide",
+      covers: ["Common pitfalls interviewers look for"],
+      blocks: [
+        {
+          type: "example",
+          example: {
+            title: "Five pitfalls, run",
+            lang: "python",
+            code: PITFALL_CODE,
+            run: "cpython",
+            output: { kind: "text", text: PITFALL_OUT },
+            walkthrough: [
+              { lines: [1, 5], md: "**Mutable default**: one list shared across calls; the second call returns `[1, 2]`." },
+              { lines: [7, 11], md: "**Modifying while iterating**: removing the first 2 skips the second; one 2 survives." },
+              { lines: [13, 13], md: "**Float equality** is `False`; compare with a tolerance (or `Decimal` for money)." },
+              { lines: [14, 17], md: "**Copying**: `b = a` is a second name for the same list (`is` tests identity); `a.copy()` is a new list." },
+              { lines: [18, 18], md: "**Division**: `/` always gives a float, `//` is integer division." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "why-it-matters",
+      heading: "Why it matters, and the misconception",
+      kicker: "9",
+      covers: ["Why it matters, and the misconception"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Misconception", tone: "warning", blocks: [{ type: "prose", md: "The interview is about clever tricks." }] },
+          right: { title: "What wins", tone: "result", blocks: [{ type: "prose", md: "A simple dict-based solution with a stated complexity and two tests beats a clever one-liner you cannot explain." }] },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[0], caption: "The toolbox (fragments: `items` is any iterable).", annotations: [
+          { line: 4, note: "Counting." },
+          { line: 5, note: "Grouping." },
+          { line: 6, note: "\"Seen\" lookup for two-sum." },
+          { line: 13, note: "Yield a full batch, start a new one." },
+          { line: 16, note: "Do not lose the last, short batch." },
+        ] },
+        { type: "table", columns: ["Tool", "Use and cost"], rows: [
+          ["`dict`, `set`", "Membership and lookup in about `O(1)` on average."],
+          ["`Counter(items).most_common(k)`", "Count and rank items."],
+          ["`defaultdict(list)`", "Group items by key."],
+          ["`deque`", "Fast append and pop at both ends."],
+          ["`heapq.nlargest(k, items)`", "Top-k without a full sort."],
+          ["`sorted(items, key=...)`", "Stable sort, `O(n log n)`."],
+          ["`csv.DictReader(f)`", "Rows as dicts keyed by header."],
+          ["`yield`", "Produces values lazily, one at a time."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: counting, two-sum, anagram groups",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: Data structures: counting, two-sum, anagram groups"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[1], caption: "Three classic questions, each with a dictionary (runs in the lesson).", annotations: [
+          { line: 4, note: "Customers with more than one order." },
+          { line: 9, note: "Seen the complement? Done." },
+          { line: 11, note: "Remember this value's index." },
+          { line: 18, note: "Sorted letters as the key." },
+        ] },
+        { type: "code", lang: "text", code: SRC[2], caption: "Output shown in the lesson." },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["word", "key"], rows: [["listen", "eilnst"], ["silent", "eilnst"], ["enlist", "eilnst"], ["google", "eggloo"], ["gogole", "eggloo"], ["cat", "act"]] }],
+          op: "groups[\"\".join(sorted(w))].append(w)",
+          opLang: "python",
+          output: { type: "table", columns: ["group (sorted)"], rows: [["['cat']"], ["['enlist', 'listen', 'silent']"], ["['gogole', 'google']"]] },
+          caption: "Output as printed. Linear in the input apart from sorting the letters of each word: say so, and name the structures (value → index, sorted letters → words).",
+        },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: generators are lazy",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 2: Generators are lazy"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[3], caption: "A generator pipeline over ten items; the print shows when each is produced.", annotations: [
+          { line: 3, note: "Announces each produced item." },
+          { line: 7, note: "Generator expression: lazy." },
+          { line: 19, note: "Builds the pipeline; nothing produced yet." },
+          { line: 20, note: "Pulls only what the first batch needs." },
+          { line: 21, note: "Pulls the rest." },
+        ] },
+        { type: "code", lang: "text", code: SRC[4], caption: "Output shown in the lesson." },
+        {
+          type: "trace",
+          code: "gen = batches(evens(source()), 2)\nprint(\"first batch:\", next(gen))\nprint(\"then:\", list(gen))",
+          steps: [
+            { line: 1, vars: { produced: "nothing", gen: "generator" }, note: "Three generators chained; no item exists yet." },
+            { line: 2, vars: { produced: "1, 2, 3, 4", batch: "[2, 4]" }, note: "Two evens needed: the source stops after 4." },
+            { line: 3, vars: { produced: "5 … 10", rest: "[[6, 8], [10]]" }, note: "`list` drains the rest; the last batch is short." },
+          ],
+          caption: "Lines 19-21 of the example, with values from the printed output. With a list, all ten would be produced first.",
+        },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: CSV with bad rows",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 3: CSV with bad rows"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[5], caption: "Parse at the boundary, quarantine with a reason, reconcile.", annotations: [
+          { line: 12, note: "Returns a record or a reason." },
+          { line: 16, note: "Types converted in one place." },
+          { line: 18, note: "`int`/`float` failures: bad number." },
+          { line: 21, note: "Line 1 is the header: data starts at line 2." },
+          { line: 26, note: "Keep line number and reason." },
+          { line: 32, note: "Every line good or quarantined." },
+        ] },
+        { type: "code", lang: "text", code: SRC[6], caption: "Output shown in the lesson." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "5 rows: 2 good, 3 quarantined",
+            desc: "Five data rows go through parse. Orders 1 (ana, 19.99) and 4 (cy, 30.00), on lines 2 and 5, are good and are totalled per customer. Line 3 (amount abc) and line 6 (empty amount, float of an empty string fails) are bad numbers; line 4 has no customer. 2 + 3 = 5: every row is accounted for.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "in", label: "5 data rows", shape: "doc" },
+              { id: "p", label: "parse(row)", shape: "diamond" },
+              { id: "g", label: "good: 2", sub: "ana 19.99, cy 30.0", tone: "result" },
+              { id: "q", label: "quarantine: 3", sub: "lines 3, 4, 6 + reason", tone: "warning" },
+              { id: "chk", label: "2 + 3 = 5", sub: "accounted for: True", shape: "note" },
+            ],
+            edges: [
+              { from: "in", to: "p" },
+              { from: "p", to: "g", label: "record" },
+              { from: "p", to: "q", label: "reason" },
+              { from: "g", to: "chk" },
+              { from: "q", to: "chk" },
+            ],
+            caption: "The empty amount in the last row fails `float(\"\")`: a bad number.",
+          },
+        },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: latest record per key",
+      kicker: "14",
+      layout: "two-col",
+      covers: ["Example 4: Latest record per key"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[7], caption: "A pure function: keep the latest event per order.", annotations: [
+          { line: 4, note: "New key, or a strictly later timestamp." },
+          { line: 6, note: "Sorted output: deterministic." },
+          { line: 12, note: "Applied to its own output: the same." },
+          { line: 13, note: "Input order does not matter (distinct timestamps)." },
+        ] },
+        { type: "code", lang: "text", code: SRC[8], caption: "Output shown in the lesson." },
+        { type: "dataframe", name: "events", columns: ["key", "ts", "value", "kept"], rows: [[1, 10, "paid", "no"], [2, 10, "paid", "yes"], [1, 20, "refunded", "yes: later"], [3, 5, "paid", "yes"]], highlight: { rows: [2], tone: "result" }, caption: "The four input events; the kept ones match the printed result. One pass: `O(n)` time, `O(k)` memory for `k` keys. Equal timestamps? Decide and say a tie-break (e.g. the later position wins)." },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: a retry helper that tests quickly",
+      kicker: "15",
+      layout: "two-col",
+      covers: ["Example 5: A retry helper that tests quickly"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[9], caption: "Retry with a limit, backoff and an injected `sleep`.", annotations: [
+          { line: 6, note: "Only `ConnectionError` is retried." },
+          { line: 9, note: "Exponential backoff: 1, 2, 4…" },
+          { line: 10, note: "Give up: re-raise the last error." },
+          { line: 20, note: "`delays.append` records instead of waiting." },
+        ] },
+        { type: "code", lang: "text", code: SRC[10], caption: "Output shown in the lesson." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "flaky(): fails twice, then ok",
+            desc: "Call 1 raises ConnectionError, so the helper sleeps 1.0. Call 2 raises again and it sleeps 2.0. Call 3 returns ok. The delays list records [1.0, 2.0]. With always_fails and 3 attempts, the third failure is re-raised with no third sleep.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "c1", label: "call 1", sub: "ConnectionError", tone: "warning" },
+              { id: "c2", label: "call 2", sub: "ConnectionError", tone: "warning" },
+              { id: "c3", label: "call 3", sub: "\"ok\"", tone: "result" },
+            ],
+            edges: [
+              { from: "c1", to: "c2", label: "sleep 1.0" },
+              { from: "c2", to: "c3", label: "sleep 2.0" },
+            ],
+            caption: "Delays as printed. A `KeyError` (a programming error) would surface immediately: that choice and the limit are what the interviewer wants to hear.",
+          },
+        },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "16",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Interview code at work", columns: [{ title: "How" }], rows: [
+          { label: "Ingestion jobs", cells: ["The CSV parser with quarantine (Example 3) is the first stage of most file pipelines."] },
+          { label: "Large files", cells: ["Generator batches (Example 2) feed a database loader without holding the file."] },
+          { label: "Deduplication", cells: ["The latest-record function (Example 4) is the Python form of the SQL window rule."] },
+          { label: "Resilient API calls", cells: ["The retry helper (Example 5) wraps calls to rate-limited services."] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "17",
+      tone: "result",
+      layout: "wide",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Common mistakes", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: [
+            "`x in some_list` inside a loop: `O(n)` each time, `O(n^2)` in all. Use a set or dict.",
+            "`f.read()` or `readlines()` when a line loop would do: memory grows with the file.",
+            "Reusing an exhausted generator: the second loop sees nothing.",
+            "A mutable default argument: use `None` and create the object inside.",
+            "Catching `Exception` in a retry: programming errors retried and hidden.",
+          ] }] },
+          right: { title: "Revision notes", tone: "result", blocks: [{ type: "bullets", style: "check", items: [
+            "Costs: dict/set `O(1)`, list search `O(n)`, sort `O(n log n)`.",
+            "`yield` for lazy sequences; batches with a list and a size check.",
+            "`csv.DictReader` plus a parse function returning a record or a reason.",
+            "Retry: limit, backoff, specific exception, injected sleep.",
+          ] }] },
+        },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 171 preview",
+      kicker: "18",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "20-minute timer", md: "Without the lesson: a function that reads CSV text, quarantines bad rows with line numbers and returns totals per customer; then a generator yielding batches of 3 records." },
+          { title: "Check", md: "Good + quarantined = data rows; for 8 records the batches hold 3, 3 and 2.", tone: "result" },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 171 (pipeline design interviews)", md: "Designing pipelines, trade-offs, failure handling, modelling. Prepare: pick a pipeline you built in this course; write its stages and failure points in five lines." },
+      ],
+    },
+  ],
+  takeaways: [
+    "Restate with an example, choose a structure, say the cost, write, test, state the complexity.",
+    "dict and set give constant-time membership on average; `Counter` and `defaultdict` cover counting and grouping.",
+    "Generators produce values on demand and can be consumed only once.",
+    "Parse at the boundary, quarantine bad rows with a reason, and reconcile the counts.",
+    "Prefer pure, idempotent functions with injected dependencies.",
+  ],
+});

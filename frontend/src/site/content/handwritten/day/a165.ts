@@ -1,0 +1,463 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Source fenced code blocks of content/daily/days/a165.md, verbatim and in file order (index = position in the lesson). */
+const SRC: string[] = [
+  /* 0 */ "import argparse\n\ndef parse_args(argv):\n    p = argparse.ArgumentParser(prog=\"run_report\")\n    p.add_argument(\"--month\", required=True)\n    p.add_argument(\"--min-amount\", type=float, default=0.0)\n    return p.parse_args(argv)           # argv is a list, e.g. [\"--month\", \"2025-03\"]",
+  /* 1 */ "# minute hour day-of-month month day-of-week   command\n0 6 * * 1   cd /opt/reports && /opt/reports/.venv/bin/python run_report.py --month last >> /opt/reports/report.log 2>&1",
+  /* 2 */ "CREATE FUNCTION <name>(<param> <type>) RETURNS TABLE (<columns>)\nLANGUAGE sql AS $$ SELECT ... WHERE col >= <param> $$;\nSELECT * FROM <name>('<value>');",
+  /* 3 */ "import sqlite3\nimport pandas as pd\n\ndef make_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name TEXT, country TEXT)\")\n    conn.execute(\"CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER, order_date TEXT, amount REAL, status TEXT)\")\n    countries = [\"DE\", \"FR\", \"UK\"]\n    conn.executemany(\"INSERT INTO customers VALUES (?, ?, ?)\", [(i, f\"cust{i:02d}\", countries[i % 3]) for i in range(1, 10)])\n    rows, x = [], 7\n    for k in range(1, 55):\n        x = (x * 75 + 74) % 65537\n        status = \"refunded\" if k % 11 == 0 else (\"failed\" if k % 13 == 0 else \"paid\")\n        rows.append((k, x % 9 + 1, f\"2025-{(x // 9) % 6 + 1:02d}-{(x // 54) % 28 + 1:02d}\", float(20 + (x // 1512) % 180), status))\n    conn.executemany(\"INSERT INTO orders VALUES (?, ?, ?, ?, ?)\", rows)\n    conn.commit()\n    return conn\nimport re\n\nALLOWED_STATUS = {\"paid\", \"refunded\", \"failed\"}\n\ndef build_report(conn, month, status=\"paid\", min_amount=0.0):\n    if not re.fullmatch(r\"\\d{4}-\\d{2}\", month):\n        raise ValueError(\"month must look like 2025-03\")\n    if status not in ALLOWED_STATUS:\n        raise ValueError(\"status must be one of \" + \", \".join(sorted(ALLOWED_STATUS)))\n    sql = \"\"\"SELECT c.country, COUNT(*) AS orders, ROUND(SUM(o.amount), 2) AS revenue\n             FROM orders o JOIN customers c ON c.customer_id = o.customer_id\n             WHERE substr(o.order_date, 1, 7) = ? AND o.status = ? AND o.amount >= ?\n             GROUP BY c.country ORDER BY revenue DESC, c.country\"\"\"\n    return pd.read_sql_query(sql, conn, params=(month, status, min_amount))\n\nconn = make_db()\nprint(build_report(conn, \"2025-03\").to_string(index=False))\nprint(build_report(conn, \"2025-03\", min_amount=100).to_string(index=False))\nfor bad in [(\"2025-3\", \"paid\"), (\"2025-03\", \"shipped\")]:\n    try:\n        build_report(conn, *bad)\n    except ValueError as e:\n        print(\"rejected:\", e)\nconn.close()",
+  /* 4 */ "country  orders  revenue\n     UK       5    239.0\n     FR       3    145.0\n     DE       1     39.0\nEmpty DataFrame\nColumns: [country, orders, revenue]\nIndex: []\nrejected: month must look like 2025-03\nrejected: status must be one of failed, paid, refunded",
+  /* 5 */ "import io\nimport os\nimport tempfile\nimport pandas as pd\n\ndf = pd.DataFrame({\"customer\": [\"Ana Silva\", \"Ortega, Luis\", 'Dee \"DJ\" Park'], \"revenue\": [1200.5, 310.0, 89.9]})\ntext = df.to_csv(index=False, float_format=\"%.2f\", lineterminator=\"\\n\")\nprint(text, end=\"\")\nback = pd.read_csv(io.StringIO(text))\nprint(\"round trip equal:\", back.equals(df))\n\ndef write_csv_atomic(frame, folder, name):\n    final = os.path.join(folder, name)\n    tmp = final + \".tmp\"\n    frame.to_csv(tmp, index=False, float_format=\"%.2f\", lineterminator=\"\\n\")\n    os.replace(tmp, final)\n    return name\n\nwith tempfile.TemporaryDirectory() as folder:\n    write_csv_atomic(df, folder, \"revenue_2025-03.csv\")\n    write_csv_atomic(df, folder, \"revenue_2025-03.csv\")\n    print(sorted(os.listdir(folder)))",
+  /* 6 */ "customer,revenue\nAna Silva,1200.50\n\"Ortega, Luis\",310.00\n\"Dee \"\"DJ\"\" Park\",89.90\nround trip equal: True\n['revenue_2025-03.csv']",
+  /* 7 */ "import sqlite3\nimport pandas as pd\n\ndef make_db():\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name TEXT, country TEXT)\")\n    conn.execute(\"CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER, order_date TEXT, amount REAL, status TEXT)\")\n    countries = [\"DE\", \"FR\", \"UK\"]\n    conn.executemany(\"INSERT INTO customers VALUES (?, ?, ?)\", [(i, f\"cust{i:02d}\", countries[i % 3]) for i in range(1, 10)])\n    rows, x = [], 7\n    for k in range(1, 55):\n        x = (x * 75 + 74) % 65537\n        status = \"refunded\" if k % 11 == 0 else (\"failed\" if k % 13 == 0 else \"paid\")\n        rows.append((k, x % 9 + 1, f\"2025-{(x // 9) % 6 + 1:02d}-{(x // 54) % 28 + 1:02d}\", float(20 + (x // 1512) % 180), status))\n    conn.executemany(\"INSERT INTO orders VALUES (?, ?, ?, ?, ?)\", rows)\n    conn.commit()\n    return conn\nimport argparse\nimport os\nimport re\nimport tempfile\n\ndef build_report(conn, month, status=\"paid\", min_amount=0.0):\n    if not re.fullmatch(r\"\\d{4}-\\d{2}\", month):\n        raise ValueError(\"month must look like 2025-03\")\n    sql = \"\"\"SELECT c.country, COUNT(*) AS orders, ROUND(SUM(o.amount), 2) AS revenue\n             FROM orders o JOIN customers c ON c.customer_id = o.customer_id\n             WHERE substr(o.order_date, 1, 7) = ? AND o.status = ? AND o.amount >= ?\n             GROUP BY c.country ORDER BY c.country\"\"\"\n    return pd.read_sql_query(sql, conn, params=(month, status, min_amount))\n\ndef parse_args(argv):\n    p = argparse.ArgumentParser(prog=\"run_report\")\n    p.add_argument(\"--month\", required=True)\n    p.add_argument(\"--status\", default=\"paid\")\n    p.add_argument(\"--min-amount\", type=float, default=0.0)\n    p.add_argument(\"--out-dir\", required=True)\n    return p.parse_args(argv)\n\ndef main(argv, conn):\n    args = parse_args(argv)\n    df = build_report(conn, args.month, args.status, args.min_amount)\n    name = f\"revenue_{args.month}.csv\"\n    final = os.path.join(args.out_dir, name)\n    df.to_csv(final + \".tmp\", index=False, float_format=\"%.2f\", lineterminator=\"\\n\")\n    os.replace(final + \".tmp\", final)\n    return {\"month\": args.month, \"status\": args.status, \"rows\": len(df), \"total\": round(float(df[\"revenue\"].sum()), 2), \"file\": name}\n\nconn = make_db()\nwith tempfile.TemporaryDirectory() as folder:\n    for month in [\"2025-03\", \"2025-03\", \"2025-04\"]:\n        print(main([\"--month\", month, \"--out-dir\", folder], conn))\n    print(sorted(os.listdir(folder)))\nconn.close()",
+  /* 8 */ "{'month': '2025-03', 'status': 'paid', 'rows': 3, 'total': 423.0, 'file': 'revenue_2025-03.csv'}\n{'month': '2025-03', 'status': 'paid', 'rows': 3, 'total': 423.0, 'file': 'revenue_2025-03.csv'}\n{'month': '2025-04', 'status': 'paid', 'rows': 3, 'total': 326.0, 'file': 'revenue_2025-04.csv'}\n['revenue_2025-03.csv', 'revenue_2025-04.csv']",
+  /* 9 */ "from datetime import datetime\n\ndef field_matches(spec, value, low):\n    for part in spec.split(\",\"):\n        step = 1\n        if \"/\" in part:\n            part, s = part.split(\"/\")\n            step = int(s)\n        if part == \"*\":\n            start, end = low, None\n        elif \"-\" in part:\n            a, b = part.split(\"-\")\n            start, end = int(a), int(b)\n        else:\n            start, end = int(part), (int(part) if step == 1 else None)\n        if value >= start and (end is None or value <= end) and (value - start) % step == 0:\n            return True\n    return False\n\ndef cron_matches(expr, when):\n    minute, hour, dom, month, dow = expr.split()\n    weekday = (when.weekday() + 1) % 7            # Python: Monday is 0; cron: Sunday is 0\n    return (field_matches(minute, when.minute, 0) and field_matches(hour, when.hour, 0)\n            and field_matches(dom, when.day, 1) and field_matches(month, when.month, 1)\n            and field_matches(dow, weekday, 0))\n\nmonday_morning = datetime(2025, 3, 3, 6, 0)       # a Monday\nfor expr in [\"0 6 * * 1\", \"*/15 * * * *\", \"30 7 1 * *\", \"0 6 * * 1-5\"]:\n    hits = [t for t in [monday_morning, datetime(2025, 3, 3, 6, 15), datetime(2025, 3, 1, 7, 30), datetime(2025, 3, 8, 6, 0)] if cron_matches(expr, t)]\n    print(f\"{expr:14}\", [t.strftime(\"%a %d %H:%M\") for t in hits])",
+  /* 10 */ "0 6 * * 1      ['Mon 03 06:00']\n*/15 * * * *   ['Mon 03 06:00', 'Mon 03 06:15', 'Sat 01 07:30', 'Sat 08 06:00']\n30 7 1 * *     ['Sat 01 07:30']\n0 6 * * 1-5    ['Mon 03 06:00']",
+  /* 11 */ "import os\nimport tempfile\nimport pandas as pd\nfrom openpyxl import Workbook, load_workbook\nfrom openpyxl.styles import Font\n\ndf = pd.DataFrame({\"country\": [\"DE\", \"FR\", \"UK\"], \"orders\": [9, 9, 8], \"revenue\": [342.0, 356.0, 364.0]})\n\nwb = Workbook()\nws = wb.active\nws.title = \"Summary\"\nws.append(list(df.columns))\nfor row in df.itertuples(index=False, name=None):\n    ws.append(row)\nws.append([\"Total\", \"=SUM(B2:B4)\", \"=SUM(C2:C4)\"])\nfor cell in ws[1]:\n    cell.font = Font(bold=True)\nfor r in range(2, 6):\n    ws.cell(r, 3).number_format = \"#,##0.00\"\nws.column_dimensions[\"A\"].width = 14\nws.freeze_panes = \"A2\"\n\nwith tempfile.TemporaryDirectory() as folder:\n    path = os.path.join(folder, \"revenue_2025-03.xlsx\")\n    wb.save(path)\n    sheet = load_workbook(path)[\"Summary\"]\n    print(sheet.title, sheet.freeze_panes, sheet[\"C2\"].number_format, sheet[\"A1\"].font.b)\n    print(\"formula cell:\", sheet[\"B5\"].value)\n    print(\"cached value:\", load_workbook(path, data_only=True)[\"Summary\"][\"B5\"].value)\n    print(\"pandas sees:\", pd.read_excel(path, sheet_name=\"Summary\")[\"revenue\"].tolist())",
+  /* 12 */ "Summary A2 #,##0.00 True\nformula cell: =SUM(B2:B4)\ncached value: None\npandas sees: [342.0, 356.0, 364.0, nan]",
+  /* 13 */ "DROP TABLE IF EXISTS ra_orders;\nCREATE TABLE ra_orders (order_id integer PRIMARY KEY, country text, order_date date, amount numeric(10,2), status text);\nINSERT INTO ra_orders VALUES\n  (1, 'DE', DATE '2025-03-02', 120.00, 'paid'), (2, 'FR', DATE '2025-03-09', 80.50, 'paid'),\n  (3, 'DE', DATE '2025-03-15', 45.00, 'refunded'), (4, 'DE', DATE '2025-03-28', 60.00, 'paid'),\n  (5, 'FR', DATE '2025-04-01', 99.00, 'paid');\nCREATE OR REPLACE FUNCTION report_revenue(p_month date)\nRETURNS TABLE (country text, orders bigint, revenue numeric)\nLANGUAGE sql AS $$\n  SELECT o.country, COUNT(*), SUM(o.amount)\n  FROM ra_orders o\n  WHERE o.status = 'paid'\n    AND o.order_date >= p_month\n    AND o.order_date < p_month + INTERVAL '1 month'\n  GROUP BY o.country\n  ORDER BY o.country\n$$;\nSELECT * FROM report_revenue(DATE '2025-03-01');",
+  /* 14 */ "country | orders | revenue\nDE | 2 | 180.00\nFR | 1 | 80.50",
+];
+
+/** Example 3 repeats lines 1 to 17 of Example 1 (imports and make_db) unchanged; its own code starts at line 18. */
+const EX3_TAIL = SRC[7].split("\n").slice(17).join("\n");
+
+const EX_A = "import io\nimport pandas as pd\n\nrows = [(\"Ana Silva\", 1200.5), (\"Ortega, Luis\", 310.0)]\njoined = \"customer,revenue\\n\" + \"\\n\".join(f\"{c},{r}\" for c, r in rows) + \"\\n\"\nprint(joined, end=\"\")\ntry:\n    pd.read_csv(io.StringIO(joined))\nexcept pd.errors.ParserError as e:\n    print(\"read back:\", str(e).strip())\nsafe = pd.DataFrame(rows, columns=[\"customer\", \"revenue\"]).to_csv(index=False, lineterminator=\"\\n\")\nprint(safe, end=\"\")\nprint(pd.read_csv(io.StringIO(safe))[\"customer\"].tolist())";
+const EX_A_OUT = "customer,revenue\nAna Silva,1200.5\nOrtega, Luis,310.0\nread back: Error tokenizing data. C error: Expected 2 fields in line 3, saw 3\ncustomer,revenue\nAna Silva,1200.5\n\"Ortega, Luis\",310.0\n['Ana Silva', 'Ortega, Luis']";
+
+/** Handwritten counterpart of content/daily/days/a165.md (Daily analyst day 165). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:a165",
+  sourceHash: "5abec697000a",
+  title: "Day 165: Reporting automation: parameters, run logs, safe exports and scheduling",
+  summary: "A report becomes a job when it is a function with validated parameters and parameterised SQL, started by an argparse entry point that returns a run log, writes period-named CSV atomically (temporary name, then os.replace) so reruns overwrite, exports Excel with openpyxl knowing formulas are stored but not calculated, and is scheduled with a five-field cron line using absolute paths, a log file and a non-zero exit on failure.",
+  author: "TA09",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HTA09", notes: [
+    "Content: a165.md read side by side. Source blocks verbatim or as a labelled excerpt (make_db lines 1-17 repeated in Example 3; excerpt L18-54 checked); printed `python run` blocks and the openpyxl `python local` block re-run with .venv-daily -I (match); Example 6 SQL re-run in PGlite (match); cron text labelled not run. TA09 source issue (`*/15` said to match only 06:00 and 06:15) corrected to all four moments, matching the printed output. Added string-joining CSV example verified by the gate.",
+    "Visual (text evidence only, no screenshots): static check drawn 6, broken/longLines/crowded all empty; PDF 21 pages, no missing headings or code lines, no out-of-page text, overlaps or blank pages; diagram specs read against the code (edge direction, node labels, tones).",
+    "DOM: lead scan qa/tn/daily-analyst-09-visual-{desktop,mobile}.json (2026-12-24, 1280 and 390 px, light and dark): status 200, overflow 0, switcher 1, 18 sections, 10 SVGs with none empty, clipped or overlapping, one h1 with no heading skips, no contrast failures, no console errors."
+  ] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Turn a report into a **function with parameters** (month, status, minimum amount), validate them, run any period without editing code.",
+          "Export **CSV** text with stable formatting; write the file **safely** (temporary name, then rename) with a period in its name.",
+          "Wrap the report in an `argparse` **entry point** that returns a **run log** (parameters, rows, total, file).",
+          "Read a **cron** schedule (five fields), check an expression against dates, and list what a scheduled job needs.",
+          "Export an **Excel** workbook with `openpyxl` (header style, number format, frozen header, formula total) and say what the file does and does not contain.",
+        ] },
+      ],
+    },
+    {
+      id: "report-function",
+      heading: "A report is a function",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "A report is a function"],
+      blocks: [
+        {
+          type: "compare",
+          left: { title: "Notebook edited each month", tone: "warning", blocks: [{ type: "prose", md: "Change the date, run all cells, copy the result. Works once; fails the third time, when the date is changed in one cell and forgotten in another, or a colleague has to run it." }] },
+          right: { title: "Function with parameters", tone: "result", blocks: [{ type: "prose", md: "`build_report(conn, month, status, min_amount)`: everything that **changes** between runs is an argument; everything that does not is inside." }] },
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Inside build_report",
+            desc: "The arguments are validated first: the month must look like 2025-03, the status must be in an allowed list, and any column name from outside is checked against a whitelist. Bad input raises ValueError with a clear message. Valid input goes through the Day 159 three steps: a parameterised query (Day 157), a transform and a summary, returning a DataFrame.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "args", label: "month, status, min", shape: "pill" },
+              { id: "val", label: "validate first", shape: "diamond" },
+              { id: "err", label: "ValueError", sub: "clear message", tone: "warning" },
+              { id: "q", label: "parameterised query", sub: "values bound (Day 157)" },
+              { id: "t", label: "transform, summarise", sub: "Day 159 shape" },
+              { id: "df", label: "DataFrame", tone: "result" },
+            ],
+            edges: [
+              { from: "args", to: "val" },
+              { from: "val", to: "err", label: "bad" },
+              { from: "val", to: "q", label: "ok" },
+              { from: "q", to: "t" },
+              { from: "t", to: "df" },
+            ],
+            caption: "Rejecting bad input beats returning an empty table that someone reads as \"no sales\".",
+          },
+        },
+      ],
+    },
+    {
+      id: "repeatable",
+      heading: "Making the run repeatable",
+      kicker: "3",
+      layout: "wide",
+      covers: ["Making the run repeatable: entry point, log and idempotent output"],
+      blocks: [
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "A function becomes a job",
+            desc: "A command line such as python run_report.py --month 2025-03 is parsed by argparse inside main(argv). main calls build_report, writes revenue_2025-03.csv to a temporary name and renames it with os.replace, and returns a run log of parameters, rows, total and file, appended to a log file.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "cli", label: "--month 2025-03", sub: "command line", shape: "pill" },
+              { id: "main", label: "main(argv)", sub: "argparse" },
+              { id: "rep", label: "build_report" },
+              { id: "tmp", label: "write .tmp", sub: "same folder" },
+              { id: "file", label: "os.replace", sub: "revenue_2025-03.csv", tone: "result" },
+              { id: "log", label: "run log", sub: "params, rows, total", shape: "doc", tone: "result" },
+            ],
+            edges: [
+              { from: "cli", to: "main" },
+              { from: "main", to: "rep" },
+              { from: "rep", to: "tmp" },
+              { from: "tmp", to: "file", label: "one step" },
+              { from: "main", to: "log", label: "returns" },
+            ],
+          },
+        },
+        { type: "bullets", style: "arrow", items: [
+          "**Entry point**: `argparse` defines options, converts types (`type=float`), gives defaults. Logic in `main(argv)` with the list passed explicitly, so it is testable without a terminal.",
+          "**Run log**: answers \"did the March report run, and with what?\" without opening the report (as on Day 159).",
+          "**Idempotent output** (Day 161, for files): the name holds the period, so a rerun **overwrites** `revenue_2025-03.csv` instead of creating `revenue_2025-03 (2).csv`.",
+          "**Atomic write**: a reader never sees a half-written file; `os.replace` swaps the target in one step on the same file system.",
+        ] },
+      ],
+    },
+    {
+      id: "exports",
+      heading: "Exports: CSV and Excel",
+      kicker: "4",
+      layout: "wide",
+      covers: ["Exports: CSV and Excel"],
+      blocks: [
+        { type: "comparison", title: "Two export formats", columns: [{ title: "CSV" }, { title: "Excel (.xlsx)" }], rows: [
+          { label: "What it is", cells: ["plain text: one record per line, commas between fields", "a workbook business readers filter, chart and extend"] },
+          { label: "Best for", cells: ["loading into other tools: every system reads it", "people"] },
+          { label: "Fix for reproducibility", cells: ["column order, decimals (`float_format=\"%.2f\"`), line ending, UTF-8, `index=False`", "`to_excel` + `openpyxl`: bold header, `#,##0.00`, widths, frozen header"] },
+          { label: "Watch out", cells: ["never join strings yourself: the writer quotes commas and quotes", "**formulas are stored, not calculated**"], verdict: "bad" },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Who sees the total of =SUM(C2:C4)?",
+            desc: "openpyxl writes the formula text into the cell with no cached result. When Excel or another spreadsheet program opens the file it recalculates and shows the total. A program reading with data_only=True gets None, and pandas reads the cell as missing.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "w", label: "openpyxl writes", sub: "formula text only" },
+              { id: "f", label: "cell: =SUM(...)", sub: "no cached value", shape: "doc" },
+              { id: "x", label: "Excel opens it", sub: "recalculates: total", tone: "result" },
+              { id: "p", label: "data_only=True", sub: "None; pandas: nan", tone: "warning" },
+            ],
+            edges: [
+              { from: "w", to: "f" },
+              { from: "f", to: "x", label: "person" },
+              { from: "f", to: "p", label: "program" },
+            ],
+            caption: "Write numbers that code needs as **values**; a formula is for the human reader. The browser Python has no `openpyxl`, so the Excel example runs locally; the graded exercises use CSV.",
+          },
+        },
+      ],
+    },
+    {
+      id: "scheduling",
+      heading: "Scheduling",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Scheduling"],
+      blocks: [
+        { type: "table", columns: ["minute", "hour", "day of month", "month", "day of week"], rows: [["0", "6", "*", "*", "1"], ["30", "7", "1", "*", "*"]], caption: "Five cron fields. Row 1: **06:00 on Mondays** (day of week 0 to 6 from Sunday; 7 is also Sunday on most systems). Row 2: **07:30 on the 1st of each month**." },
+        { type: "glossary", items: [
+          { term: "*", md: "every value" },
+          { term: "*/15", md: "every 15" },
+          { term: "1-5", md: "a range" },
+          { term: "1,15", md: "a list" },
+        ] },
+        { type: "steps", items: [
+          { title: "Minimal environment", md: "absolute paths for the interpreter and the script; secrets (database URL) from variables the schedule sets, never a file only you can see." },
+          { title: "Machine time zone", md: "unless configured otherwise: decide what \"06:00\" means." },
+          { title: "Log file", md: "`>> report.log 2>&1`: nobody watches a terminal." },
+          { title: "Fail loudly", md: "non-zero exit code on any failed check, so a scheduler or wrapper can alert.", tone: "warning" },
+        ] },
+        { type: "margin", md: "Orchestrators such as Apache Airflow add retries, task dependencies and monitoring on top; the job you write today is what they would run." },
+      ],
+    },
+    {
+      id: "misconception",
+      heading: "Why it matters, and the misconception",
+      kicker: "6",
+      layout: "two-col",
+      covers: ["Why it matters, and the misconception"],
+      blocks: [
+        { type: "prose", md: "Reports that rely on a person stop the month that person is on leave; reports run by hand **drift**: this month's file is made differently from last month's." },
+        {
+          type: "compare",
+          left: { title: "Misconception", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: ["Automation means \"set the schedule\"."] }] },
+          right: { title: "Reality", tone: "result", blocks: [{ type: "bullets", style: "check", items: ["The schedule is the **last and smallest** step.", "The work: parameters, validation, safe output, run log.", "Without them a schedule produces wrong files on time."] }] },
+        },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "7",
+      layout: "wide",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[0], caption: "An `argparse` entry point.", annotations: [
+          { line: 5, note: "A required option." },
+          { line: 6, note: "Typed, with a default; `--min-amount` becomes `args.min_amount`." },
+          { line: 7, note: "`argv` is a plain list: testable." },
+        ] },
+        { type: "code", lang: "text", code: SRC[1], caption: "A crontab line: absolute paths, output appended to a log.", annotations: [
+          { line: 2, note: "`0 6 * * 1`: 06:00 on Mondays." },
+        ] },
+        { type: "code", lang: "sql", code: SRC[2], caption: "PostgreSQL side (marked `sql-syntax`: angle brackets are placeholders): a function that takes the parameter and returns a table." },
+        { type: "table", columns: ["Function", "Returns or does"], rows: [
+          ["`argparse.ArgumentParser`, `add_argument`, `parse_args(argv)`", "Command-line options, typed and with defaults."],
+          ["`df.to_csv(index=False, float_format=\"%.2f\", lineterminator=\"\\n\")`", "CSV text (or file) with fixed formatting."],
+          ["`os.replace(tmp, final)`", "Renames a file, replacing the target in one step."],
+          ["`df.to_excel(writer, sheet_name=..., index=False)`", "Writes a sheet (needs `openpyxl`)."],
+          ["`ws.append(row)`, `ws.freeze_panes`, `ws.column_dimensions[\"A\"].width`, `cell.number_format`, `cell.font`", "Build and format an `openpyxl` worksheet."],
+          ["`load_workbook(path, data_only=True)`", "Reads cached cell values (empty for formulas never calculated by a program)."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: a report function with validated parameters",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: A report function with validated parameters"],
+      blocks: [
+        { type: "margin", md: "SQLite examples use Day 159's generated database: 9 customers in 3 countries, 54 orders, January to June 2025. `sqlite3` stands in for PostgreSQL: `?` not `%s`, dates as text, `substr(order_date, 1, 7)` instead of `to_char` or `date_trunc`." },
+        { type: "code", lang: "python", code: SRC[3], caption: "Lines 1 to 17 (imports and `make_db`) are repeated unchanged in Example 3.", annotations: [
+          { line: 4, note: "`make_db`: the seeded Day 159 database." },
+          { line: 23, note: "Validate the month format ..." },
+          { line: 25, note: "... and the status, before touching the database." },
+          { line: 29, note: "Three `?` placeholders: month, status, minimum." },
+          { line: 31, note: "Values passed as `params`, never pasted into the SQL." },
+          { line: 34, note: "March, defaults." },
+          { line: 35, note: "Same function, one argument changed." },
+          { line: 36, note: "Two bad inputs: rejected with a message." },
+        ] },
+        { type: "code", lang: "text", code: SRC[4], caption: "Output shown in the lesson (re-run with `.venv-daily`: matches)." },
+        { type: "dataframe", name: "build_report(conn, \"2025-03\")", columns: ["country", "orders", "revenue"], rows: [["UK", 5, 239.0], ["FR", 3, 145.0], ["DE", 1, 39.0]], caption: "With `min_amount=100` the valid query returns an empty table (no March paid order reaches 100). The invalid inputs never reach the database." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: CSV with stable formatting, written safely",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Example 2: CSV text with stable formatting, written safely"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[5], annotations: [
+          { line: 6, note: "A comma and quotes inside values." },
+          { line: 7, note: "Fixed decimals, no index, `\\n` line endings." },
+          { line: 9, note: "Round trip through `read_csv`." },
+          { line: 14, note: "Temporary name in the **same** folder ..." },
+          { line: 16, note: "... then one-step rename." },
+          { line: 20, note: "Same period written twice." },
+          { line: 22, note: "One file, no `.tmp` left." },
+        ] },
+        { type: "code", lang: "text", code: SRC[6], caption: "Output shown in the lesson (re-run: matches)." },
+        { type: "table", columns: ["value", "written as"], rows: [["Ana Silva", "Ana Silva"], ["Ortega, Luis", "\"Ortega, Luis\""], ["Dee \"DJ\" Park", "\"Dee \"\"DJ\"\" Park\""]], highlightRows: [1, 2], caption: "The writer quotes a field with a comma, and doubles quotes inside a quoted field: the file reads back equal." },
+        { type: "example", example: {
+          title: "What string joining does to the same comma",
+          lang: "python",
+          code: EX_A,
+          run: "cpython",
+          output: { kind: "text", text: EX_A_OUT },
+          walkthrough: [
+            { lines: [4, 6], md: "CSV built by joining strings: `Ortega, Luis` becomes two fields." },
+            { lines: [7, 10], md: "Reading it back fails: line 3 has 3 fields for 2 columns (common mistake 2)." },
+            { lines: [11, 13], md: "`to_csv` quotes the value and the name reads back whole." },
+          ],
+        } },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: an entry point with a run log",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 3: An entry point with a run log"],
+      blocks: [
+        { type: "code", lang: "python", code: EX3_TAIL, caption: "Lines 18 to 54 of the lesson's block, after the imports and `make_db` of Example 1.", annotations: [
+          { line: 6, note: "`build_report` as in Example 1 (month check, ordered by country)." },
+          { line: 15, note: "The options, with types and defaults." },
+          { line: 20, note: "Where the file goes." },
+          { line: 23, note: "`main(argv, conn)`: the job's logic, no terminal needed." },
+          { line: 26, note: "The period is in the file name." },
+          { line: 28, note: "Temporary name, then `os.replace`." },
+          { line: 30, note: "The run log: parameters, rows, total, file." },
+          { line: 34, note: "March twice, then April." },
+        ] },
+        { type: "code", lang: "text", code: SRC[8], caption: "Output shown in the lesson (re-run: matches)." },
+        { type: "table", columns: ["run", "month", "rows", "total", "files in folder"], rows: [[1, "2025-03", 3, 423.0, 1], [2, "2025-03", 3, 423.0, 1], [3, "2025-04", 3, 326.0, 2]], highlightRows: [1], caption: "Run 2 repeats run 1: identical log, same file overwritten. From a terminal, `main(sys.argv[1:], conn)` would be called at the bottom of `run_report.py`." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: reading a cron schedule",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 4: Reading a cron schedule"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[9], caption: "A teaching matcher: numbers, `*`, lists, ranges and `*/n`; Sunday is 0.", annotations: [
+          { line: 4, note: "A list: any part may match." },
+          { line: 6, note: "`*/15`: split off the step." },
+          { line: 11, note: "A range `1-5`." },
+          { line: 16, note: "In range and on the step." },
+          { line: 22, note: "Python's Monday 0 converted to cron's Sunday 0." },
+          { line: 27, note: "Monday 3 March 2025, 06:00." },
+          { line: 29, note: "Which of four moments each expression matches." },
+        ] },
+        { type: "code", lang: "text", code: SRC[10], caption: "Output shown in the lesson (re-run: matches)." },
+        { type: "comparison", title: "Four moments against four expressions", columns: [{ title: "Mon 03 06:00" }, { title: "Mon 03 06:15" }, { title: "Sat 01 07:30" }, { title: "Sat 08 06:00" }], rows: [
+          { label: "`0 6 * * 1`", cells: ["yes", "", "", ""] },
+          { label: "`*/15 * * * *`", cells: ["yes", "yes", "yes", "yes"] },
+          { label: "`30 7 1 * *`", cells: ["", "", "yes", ""] },
+          { label: "`0 6 * * 1-5`", cells: ["yes", "", "", ""] },
+        ], note: "`*/15` matches all four (minutes 0, 15, 30, 0). `1-5` adds nothing on Saturday 8 March. Real cron also has names and `@daily`; the machine's time zone decides what 06:00 means." },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: an Excel workbook (local)",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 5: An Excel workbook with formatting and a formula (local)"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[11], caption: "Marked **local** in the lesson: needs `pip install openpyxl pandas`; the browser shows it read-only. Re-run here with `.venv-daily`: matches.", annotations: [
+          { line: 12, note: "Header row, then one row per tuple." },
+          { line: 15, note: "A total row with two formulas." },
+          { line: 16, note: "Bold header." },
+          { line: 19, note: "Number format on the revenue column." },
+          { line: 21, note: "Freeze the header row." },
+          { line: 26, note: "Read back: what was stored?" },
+          { line: 29, note: "Cached values: nothing for the formula." },
+          { line: 30, note: "pandas reads the total cell as missing." },
+        ] },
+        { type: "code", lang: "text", code: SRC[12], caption: "Output shown in the lesson (re-run: matches)." },
+        { type: "dataframe", name: "Summary sheet as stored", columns: ["country", "orders", "revenue"], index: [2, 3, 4, 5], rows: [["DE", 9, "342.00"], ["FR", 9, "356.00"], ["UK", 8, "364.00"], ["Total", "=SUM(B2:B4)", "=SUM(C2:C4)"]], highlight: { rows: [3], tone: "warning" }, caption: "Index = sheet row. Row 5 holds formula **text**; Excel shows totals on opening, a program sees `None` / `nan`. `df.to_excel(path, sheet_name=\"Summary\", index=False)` writes values only when no formatting is needed." },
+      ],
+    },
+    {
+      id: "example-6",
+      heading: "Example 6: a parameterised report inside PostgreSQL",
+      kicker: "13",
+      layout: "two-col",
+      covers: ["Example 6: A parameterised report inside PostgreSQL"],
+      blocks: [
+        { type: "code", lang: "sql", code: SRC[13], caption: "Runs on the PostgreSQL-compatible browser database (re-run in PGlite: matches).", annotations: [
+          { line: 6, note: "An April order: must not appear in March." },
+          { line: 7, note: "The month is the function's parameter." },
+          { line: 8, note: "Returns a table." },
+          { line: 13, note: "Half-open range (Day 159): from the start of the month ..." },
+          { line: 14, note: "... up to, not including, the next month." },
+          { line: 18, note: "A job would send this with a `%s` placeholder and `read_sql_query`." },
+        ] },
+        { type: "code", lang: "text", code: SRC[14], caption: "Output shown in the lesson." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "report_revenue(DATE '2025-03-01')",
+            desc: "Five orders enter the function. Order 3 is refunded and order 5 is dated 1 April, outside the half-open March range, so both are filtered out. The paid March orders 1, 2 and 4 are grouped: DE 2 orders 180.00, FR 1 order 80.50.",
+            provenance: "real",
+            direction: "right",
+            nodes: [
+              { id: "all", label: "ra_orders", sub: "5 rows", shape: "db" },
+              { id: "f", label: "paid, in March", sub: "orders 1, 2, 4" },
+              { id: "out", label: "DE 2, 180.00", sub: "FR 1, 80.50", tone: "result" },
+              { id: "x", label: "filtered out", sub: "3 refunded, 5 April", tone: "warning" },
+            ],
+            edges: [
+              { from: "all", to: "f", label: "WHERE" },
+              { from: "f", to: "out", label: "GROUP BY" },
+              { from: "all", to: "x", style: "dashed" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "14",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Automated reports on the job", columns: [{ title: "Technique" }, { title: "Job" }], rows: [
+          { label: "Monthly management pack", cells: ["`main([\"--month\", \"2025-03\", ...])` (Ex. 1 to 3, 5)", "CSV and workbook for finance; the run log shows rows and totals"] },
+          { label: "Weekly KPI file for a BI tool", cells: ["Monday 06:00 schedule (Ex. 4)", "`kpi_<week>.csv` in a fixed format a dashboard picks up"] },
+          { label: "Self-service reporting", cells: ["SQL function (Ex. 6) or Python function", "a colleague asks for another month, no code change; bad input rejected (Ex. 1)"] },
+          { label: "Month-end re-runs", cells: ["same command after a reload (Day 161)", "period-named output overwritten, not duplicated (Ex. 2)"] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "15",
+      tone: "result",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "bullets", style: "cross", items: [
+          "Editing the date in the notebook each month: one forgotten cell gives a mixed-period report. Pass the period as a parameter.",
+          "Building CSV lines by string joining: a comma in a name shifts every column after it (section 9). Use `to_csv`.",
+          "Forgetting `index=False`: an unnamed first column confuses the next reader.",
+          "Reading a formula cell with `data_only=True` and getting `None`: the file was never calculated. Write values for downstream code.",
+          "Relative paths and the wrong interpreter in cron: works in your terminal, fails in cron with \"command not found\". Use absolute paths.",
+          "No log, no alert: the job fails on Tuesday and nobody knows. Log to a file; exit non-zero on failure.",
+        ] },
+        { type: "glossary", items: [
+          { term: "report function", md: "`build_report(conn, month, ...)`: validate, parameterised SQL, return a DataFrame" },
+          { term: "entry point", md: "`main(argv)` with `argparse`; run log: parameters, rows, total, file" },
+          { term: "safe CSV", md: "`to_csv(index=False, float_format=\"%.2f\", lineterminator=\"\\n\")`; `os.replace(tmp, final)`" },
+          { term: "cron", md: "`minute hour dom month dow`; `0 6 * * 1` is 06:00 on Mondays" },
+          { term: "openpyxl", md: "`Font(bold=True)`, `number_format`, `freeze_panes`; formulas are not calculated" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 166 preview",
+      kicker: "16",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Build", md: "On a later day, without the lesson: `build_report(conn, month)` on an in-memory `sqlite3` orders table, and `main(argv)` that writes `sales_<month>.csv` to a temporary folder and returns a run log." },
+          { title: "Run", md: "two months, then one of them again." },
+          { title: "Check yourself", md: "exactly two files; the repeated month's log equals the first; `2025-3` raises `ValueError`; the file reads back with `pd.read_csv` to the log's totals.", tone: "result" },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 166 (analytics mini-project)", md: "Write down the five steps for a new monthly data file (read, clean, load, validate, report) and which function from Days 159 to 165 does each." },
+      ],
+    },
+  ],
+  takeaways: [
+    "Everything that changes is a parameter: validate it, keep the query parameterised.",
+    "An `argparse` entry point plus a returned run log makes the report a job; test `main(argv)` with a list.",
+    "Name outputs by period and write atomically (temporary name, then `os.replace`): reruns are idempotent.",
+    "CSV: fix decimals, order, line ending, `index=False`; let the writer quote.",
+    "`openpyxl` stores formulas, not results: values for programs, formulas for people.",
+    "Cron: five fields, minimal environment, machine time zone, log file, non-zero exit on failure.",
+  ],
+  omittedCode: [
+    { index: 7, reason: "Lines 1 to 17 repeat Example 1's imports and make_db generator (block 3) unchanged; lines 18 to 54 are shown verbatim as an excerpt." },
+  ],
+});

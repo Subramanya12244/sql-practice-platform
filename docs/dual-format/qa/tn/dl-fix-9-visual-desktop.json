@@ -1,0 +1,47 @@
+{
+  "checked": "2026-12-24T05:05:09.846Z",
+  "bad": [
+    "light /handwritten/day/d052: horizontal overflow 121px",
+    "dark /handwritten/day/d052: horizontal overflow 121px"
+  ],
+  "report": {
+    "light /handwritten/day/d052": {
+      "status": 200,
+      "dark": false,
+      "overflow": 121,
+      "switcher": 1,
+      "sections": 15,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    },
+    "dark /handwritten/day/d052": {
+      "status": 200,
+      "dark": true,
+      "overflow": 121,
+      "switcher": 1,
+      "sections": 15,
+      "svg": {
+        "svgs": 4,
+        "empty": 0,
+        "clipped": [],
+        "overlaps": []
+      },
+      "heads": {
+        "h1": 1,
+        "skips": []
+      },
+      "contrast": [],
+      "errors": []
+    }
+  }
+}

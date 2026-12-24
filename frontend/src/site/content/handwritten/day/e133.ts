@@ -1,0 +1,408 @@
+import { defineHandwrittenNote } from "../../../lib/dual/types";
+
+/** Source fenced code blocks of content/daily/days/e133.md, verbatim and in file order (index = position in the lesson). */
+const SRC: string[] = [
+  /* 0 */ "RULE = {\"name\": \"status allowed\", \"severity\": \"critical\", \"ok\": lambda d: d[\"status\"].isin(ALLOWED)}\npassed = RULE[\"ok\"](df)                      # boolean Series, True where the row passes\nfailing_ids = df.loc[~passed, \"order_id\"].tolist()",
+  /* 1 */ "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A2\", \"A3\", \"A3\", \"A5\", \"A6\", \"A7\", \"A8\", \"A9\", \"A10\"],\n    \"customer_id\": [10, 11, None, 12, 13, 14, None, 15, 16, 17],\n    \"amount\": [19.9, 25.0, 12.5, 12.5, -5.0, 40.0, None, 7.5, 3.0, 8.0],\n    \"status\": [\"paid\", \"paid\", \"refunded\", \"refunded\", \"shipped\", \"paid\", \"failed\", \"paid\", \"PAID\", \"paid\"],\n    \"currency\": [\"EUR\", \"EUR\", \"USD\", \"USD\", \"EUR\", \"EUR\", \"EUR\", \"USD\", \"EUR\", \"EUR\"],\n    \"country\": [\"DE\", \"FR\", \"US\", \"US\", \"DE\", \"DE\", \"FR\", \"US\", \"DE\", \"US\"],\n    \"updated_at\": [\"2025-03-06 08:00\", \"2025-03-06 07:30\", \"2025-03-05 22:00\", \"2025-03-05 22:00\", \"2025-03-04 09:00\",\n                   \"2025-03-06 10:15\", \"2025-03-01 12:00\", \"2025-03-06 06:45\", \"2025-03-06 09:30\", \"2025-03-02 08:00\"],\n})\n\nALLOWED = {\"paid\", \"refunded\", \"failed\"}\nNOW = pd.Timestamp(\"2025-03-06 12:00\")\n\nROW_RULES = [\n    {\"name\": \"customer_id present\", \"severity\": \"critical\", \"ok\": lambda d: d[\"customer_id\"].notna()},\n    {\"name\": \"amount present\", \"severity\": \"warning\", \"ok\": lambda d: d[\"amount\"].notna()},\n    {\"name\": \"status allowed\", \"severity\": \"critical\", \"ok\": lambda d: d[\"status\"].isin(ALLOWED)},\n    {\"name\": \"amount >= 0\", \"severity\": \"critical\", \"ok\": lambda d: d[\"amount\"].isna() | (d[\"amount\"] >= 0)},\n    {\"name\": \"currency matches country\", \"severity\": \"warning\",\n     \"ok\": lambda d: d[\"country\"].map({\"DE\": \"EUR\", \"FR\": \"EUR\", \"US\": \"USD\"}) == d[\"currency\"]},\n]\n\nverdicts = pd.DataFrame({rule[\"name\"]: rule[\"ok\"](orders) for rule in ROW_RULES})\nverdicts.insert(0, \"order_id\", orders[\"order_id\"])\nprint(verdicts.to_string(index=False))",
+  /* 2 */ "order_id  customer_id present  amount present  status allowed  amount >= 0  currency matches country\n      A1                 True            True            True         True                      True\n      A2                 True            True            True         True                      True\n      A3                False            True            True         True                      True\n      A3                 True            True            True         True                      True\n      A5                 True            True           False        False                      True\n      A6                 True            True            True         True                      True\n      A7                False           False            True         True                      True\n      A8                 True            True            True         True                      True\n      A9                 True            True           False         True                      True\n     A10                 True            True            True         True                     False",
+  /* 3 */ "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A2\", \"A3\", \"A3\", \"A5\", \"A6\", \"A7\", \"A8\", \"A9\", \"A10\"],\n    \"customer_id\": [10, 11, None, 12, 13, 14, None, 15, 16, 17],\n    \"amount\": [19.9, 25.0, 12.5, 12.5, -5.0, 40.0, None, 7.5, 3.0, 8.0],\n    \"status\": [\"paid\", \"paid\", \"refunded\", \"refunded\", \"shipped\", \"paid\", \"failed\", \"paid\", \"PAID\", \"paid\"],\n    \"currency\": [\"EUR\", \"EUR\", \"USD\", \"USD\", \"EUR\", \"EUR\", \"EUR\", \"USD\", \"EUR\", \"EUR\"],\n    \"country\": [\"DE\", \"FR\", \"US\", \"US\", \"DE\", \"DE\", \"FR\", \"US\", \"DE\", \"US\"],\n    \"updated_at\": [\"2025-03-06 08:00\", \"2025-03-06 07:30\", \"2025-03-05 22:00\", \"2025-03-05 22:00\", \"2025-03-04 09:00\",\n                   \"2025-03-06 10:15\", \"2025-03-01 12:00\", \"2025-03-06 06:45\", \"2025-03-06 09:30\", \"2025-03-02 08:00\"],\n})\n\nALLOWED = {\"paid\", \"refunded\", \"failed\"}\nNOW = pd.Timestamp(\"2025-03-06 12:00\")\n\nROW_RULES = [\n    {\"name\": \"customer_id present\", \"severity\": \"critical\", \"ok\": lambda d: d[\"customer_id\"].notna()},\n    {\"name\": \"amount present\", \"severity\": \"warning\", \"ok\": lambda d: d[\"amount\"].notna()},\n    {\"name\": \"status allowed\", \"severity\": \"critical\", \"ok\": lambda d: d[\"status\"].isin(ALLOWED)},\n    {\"name\": \"amount >= 0\", \"severity\": \"critical\", \"ok\": lambda d: d[\"amount\"].isna() | (d[\"amount\"] >= 0)},\n    {\"name\": \"currency matches country\", \"severity\": \"warning\",\n     \"ok\": lambda d: d[\"country\"].map({\"DE\": \"EUR\", \"FR\": \"EUR\", \"US\": \"USD\"}) == d[\"currency\"]},\n]\n\ndef run_row_rules(df, rules, max_fail_rate=0.0):\n    records = []\n    for rule in rules:\n        ok = rule[\"ok\"](df)\n        failing = df.loc[~ok, \"order_id\"].tolist()\n        rate = len(failing) / len(df)\n        records.append({\"rule\": rule[\"name\"], \"severity\": rule[\"severity\"], \"checked\": len(df), \"failing\": len(failing),\n                        \"rate\": round(rate, 2), \"sample\": \",\".join(failing[:3]), \"result\": \"PASS\" if rate <= max_fail_rate else \"FAIL\"})\n    return pd.DataFrame(records)\n\nprint(run_row_rules(orders, ROW_RULES).to_string(index=False))",
+  /* 4 */ "                    rule severity  checked  failing  rate sample result\n     customer_id present critical       10        2   0.2  A3,A7   FAIL\n          amount present  warning       10        1   0.1     A7   FAIL\n          status allowed critical       10        2   0.2  A5,A9   FAIL\n             amount >= 0 critical       10        1   0.1     A5   FAIL\ncurrency matches country  warning       10        1   0.1    A10   FAIL",
+  /* 5 */ "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A2\", \"A3\", \"A3\", \"A5\", \"A6\", \"A7\", \"A8\", \"A9\", \"A10\"],\n    \"customer_id\": [10, 11, None, 12, 13, 14, None, 15, 16, 17],\n    \"amount\": [19.9, 25.0, 12.5, 12.5, -5.0, 40.0, None, 7.5, 3.0, 8.0],\n    \"status\": [\"paid\", \"paid\", \"refunded\", \"refunded\", \"shipped\", \"paid\", \"failed\", \"paid\", \"PAID\", \"paid\"],\n    \"currency\": [\"EUR\", \"EUR\", \"USD\", \"USD\", \"EUR\", \"EUR\", \"EUR\", \"USD\", \"EUR\", \"EUR\"],\n    \"country\": [\"DE\", \"FR\", \"US\", \"US\", \"DE\", \"DE\", \"FR\", \"US\", \"DE\", \"US\"],\n    \"updated_at\": [\"2025-03-06 08:00\", \"2025-03-06 07:30\", \"2025-03-05 22:00\", \"2025-03-05 22:00\", \"2025-03-04 09:00\",\n                   \"2025-03-06 10:15\", \"2025-03-01 12:00\", \"2025-03-06 06:45\", \"2025-03-06 09:30\", \"2025-03-02 08:00\"],\n})\n\nALLOWED = {\"paid\", \"refunded\", \"failed\"}\nNOW = pd.Timestamp(\"2025-03-06 12:00\")\n\nROW_RULES = [\n    {\"name\": \"customer_id present\", \"severity\": \"critical\", \"ok\": lambda d: d[\"customer_id\"].notna()},\n    {\"name\": \"amount present\", \"severity\": \"warning\", \"ok\": lambda d: d[\"amount\"].notna()},\n    {\"name\": \"status allowed\", \"severity\": \"critical\", \"ok\": lambda d: d[\"status\"].isin(ALLOWED)},\n    {\"name\": \"amount >= 0\", \"severity\": \"critical\", \"ok\": lambda d: d[\"amount\"].isna() | (d[\"amount\"] >= 0)},\n    {\"name\": \"currency matches country\", \"severity\": \"warning\",\n     \"ok\": lambda d: d[\"country\"].map({\"DE\": \"EUR\", \"FR\": \"EUR\", \"US\": \"USD\"}) == d[\"currency\"]},\n]\n\ndef dataset_rules(df, control_total):\n    total = float(df[\"amount\"].sum())\n    newest_age = (NOW - pd.to_datetime(df[\"updated_at\"]).max()).total_seconds() / 3600\n    return [\n        (\"row count >= 8\", len(df) >= 8, len(df)),\n        (\"order_id unique\", not df[\"order_id\"].duplicated().any(), int(df[\"order_id\"].duplicated().sum())),\n        (\"total within 1% of control\", abs(total - control_total) <= 0.01 * control_total, round(total, 1)),\n        (\"newest row < 26 h old\", newest_age < 26, round(newest_age, 1)),\n    ]\n\nfor name, passed, detail in dataset_rules(orders, control_total=125.0):\n    print(f\"{name:30} {'PASS' if passed else 'FAIL'}  measured {detail}\")",
+  /* 6 */ "row count >= 8                 PASS  measured 10\norder_id unique                FAIL  measured 1\ntotal within 1% of control     FAIL  measured 123.4\nnewest row < 26 h old          PASS  measured 1.8",
+  /* 7 */ "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A2\", \"A3\", \"A3\", \"A5\", \"A6\", \"A7\", \"A8\", \"A9\", \"A10\"],\n    \"customer_id\": [10, 11, None, 12, 13, 14, None, 15, 16, 17],\n    \"amount\": [19.9, 25.0, 12.5, 12.5, -5.0, 40.0, None, 7.5, 3.0, 8.0],\n    \"status\": [\"paid\", \"paid\", \"refunded\", \"refunded\", \"shipped\", \"paid\", \"failed\", \"paid\", \"PAID\", \"paid\"],\n    \"currency\": [\"EUR\", \"EUR\", \"USD\", \"USD\", \"EUR\", \"EUR\", \"EUR\", \"USD\", \"EUR\", \"EUR\"],\n    \"country\": [\"DE\", \"FR\", \"US\", \"US\", \"DE\", \"DE\", \"FR\", \"US\", \"DE\", \"US\"],\n    \"updated_at\": [\"2025-03-06 08:00\", \"2025-03-06 07:30\", \"2025-03-05 22:00\", \"2025-03-05 22:00\", \"2025-03-04 09:00\",\n                   \"2025-03-06 10:15\", \"2025-03-01 12:00\", \"2025-03-06 06:45\", \"2025-03-06 09:30\", \"2025-03-02 08:00\"],\n})\n\nALLOWED = {\"paid\", \"refunded\", \"failed\"}\nNOW = pd.Timestamp(\"2025-03-06 12:00\")\n\nROW_RULES = [\n    {\"name\": \"customer_id present\", \"severity\": \"critical\", \"ok\": lambda d: d[\"customer_id\"].notna()},\n    {\"name\": \"amount present\", \"severity\": \"warning\", \"ok\": lambda d: d[\"amount\"].notna()},\n    {\"name\": \"status allowed\", \"severity\": \"critical\", \"ok\": lambda d: d[\"status\"].isin(ALLOWED)},\n    {\"name\": \"amount >= 0\", \"severity\": \"critical\", \"ok\": lambda d: d[\"amount\"].isna() | (d[\"amount\"] >= 0)},\n    {\"name\": \"currency matches country\", \"severity\": \"warning\",\n     \"ok\": lambda d: d[\"country\"].map({\"DE\": \"EUR\", \"FR\": \"EUR\", \"US\": \"USD\"}) == d[\"currency\"]},\n]\n\nfailures = []\nfor rule in ROW_RULES:\n    ok = rule[\"ok\"](orders)\n    for row_no in orders.index[~ok]:\n        failures.append({\"row\": row_no, \"order_id\": orders.loc[row_no, \"order_id\"], \"rule\": rule[\"name\"], \"severity\": rule[\"severity\"]})\nfail_df = pd.DataFrame(failures)\nprint(fail_df.groupby(\"rule\")[\"order_id\"].count().sort_values(ascending=False, kind=\"stable\").to_string())\nprint(\"rows with more than one failure:\", orders.loc[fail_df.groupby(\"row\")[\"rule\"].count().loc[lambda s: s > 1].index, \"order_id\"].tolist())\ncritical_rows = sorted(set(fail_df.loc[fail_df[\"severity\"] == \"critical\", \"row\"]))\nclean = orders.drop(index=critical_rows)\nprint(\"read\", len(orders), \"= clean\", len(clean), \"+ quarantined\", len(orders) - len(clean))",
+  /* 8 */ "rule\ncustomer_id present         2\nstatus allowed              2\namount >= 0                 1\namount present              1\ncurrency matches country    1\nrows with more than one failure: ['A5', 'A7']\nread 10 = clean 6 + quarantined 4",
+  /* 9 */ "import pandas as pd\n\norders = pd.DataFrame({\n    \"order_id\": [\"A1\", \"A2\", \"A3\", \"A3\", \"A5\", \"A6\", \"A7\", \"A8\", \"A9\", \"A10\"],\n    \"customer_id\": [10, 11, None, 12, 13, 14, None, 15, 16, 17],\n    \"amount\": [19.9, 25.0, 12.5, 12.5, -5.0, 40.0, None, 7.5, 3.0, 8.0],\n    \"status\": [\"paid\", \"paid\", \"refunded\", \"refunded\", \"shipped\", \"paid\", \"failed\", \"paid\", \"PAID\", \"paid\"],\n    \"currency\": [\"EUR\", \"EUR\", \"USD\", \"USD\", \"EUR\", \"EUR\", \"EUR\", \"USD\", \"EUR\", \"EUR\"],\n    \"country\": [\"DE\", \"FR\", \"US\", \"US\", \"DE\", \"DE\", \"FR\", \"US\", \"DE\", \"US\"],\n    \"updated_at\": [\"2025-03-06 08:00\", \"2025-03-06 07:30\", \"2025-03-05 22:00\", \"2025-03-05 22:00\", \"2025-03-04 09:00\",\n                   \"2025-03-06 10:15\", \"2025-03-01 12:00\", \"2025-03-06 06:45\", \"2025-03-06 09:30\", \"2025-03-02 08:00\"],\n})\n\nALLOWED = {\"paid\", \"refunded\", \"failed\"}\nNOW = pd.Timestamp(\"2025-03-06 12:00\")\n\nROW_RULES = [\n    {\"name\": \"customer_id present\", \"severity\": \"critical\", \"ok\": lambda d: d[\"customer_id\"].notna()},\n    {\"name\": \"amount present\", \"severity\": \"warning\", \"ok\": lambda d: d[\"amount\"].notna()},\n    {\"name\": \"status allowed\", \"severity\": \"critical\", \"ok\": lambda d: d[\"status\"].isin(ALLOWED)},\n    {\"name\": \"amount >= 0\", \"severity\": \"critical\", \"ok\": lambda d: d[\"amount\"].isna() | (d[\"amount\"] >= 0)},\n    {\"name\": \"currency matches country\", \"severity\": \"warning\",\n     \"ok\": lambda d: d[\"country\"].map({\"DE\": \"EUR\", \"FR\": \"EUR\", \"US\": \"USD\"}) == d[\"currency\"]},\n]\n\nclass ValidationError(Exception):\n    pass\n\ndef failed_rules(df, rules):\n    return [(r[\"name\"], r[\"severity\"], int((~r[\"ok\"](df)).sum())) for r in rules if (~r[\"ok\"](df)).any()]\n\ndef enforce(df, rules):\n    failed = failed_rules(df, rules)\n    critical = [name for name, severity, n in failed if severity == \"critical\"]\n    for name, severity, n in failed:\n        if severity == \"warning\":\n            print(f\"warning: {name} failed on {n} rows\")\n    if critical:\n        raise ValidationError(\"critical rules failed: \" + \", \".join(critical))\n    return len(df)\n\ntry:\n    enforce(orders, ROW_RULES)\nexcept ValidationError as exc:\n    print(\"stopped:\", exc)\n\nkeep = pd.Series(True, index=orders.index)\nfor rule in ROW_RULES:\n    if rule[\"severity\"] == \"critical\":\n        keep &= rule[\"ok\"](orders)\ncleaned = orders[keep]\nprint(\"loadable rows:\", enforce(cleaned, ROW_RULES))",
+  /* 10 */ "warning: amount present failed on 1 rows\nwarning: currency matches country failed on 1 rows\nstopped: critical rules failed: customer_id present, status allowed, amount >= 0\nwarning: currency matches country failed on 1 rows\nloadable rows: 6",
+];
+
+const LESSON_OUT = "Output shown in the lesson (re-run here: same output).";
+const SHARED = "Lines 1 to 24 repeat Example 1's `orders`, `ALLOWED`, `NOW` and `ROW_RULES`.";
+
+/** Handwritten counterpart of content/daily/days/e133.md (Daily engineer path, day 133). */
+export default defineHandwrittenNote({
+  version: 1,
+  sourceId: "day:e133",
+  sourceHash: "a16fd7c40629",
+  title: "Day 133: Validation rules in pandas",
+  summary: "Write data quality checks as executable rules: named row-level rules that return a boolean mask, dataset-level rules that return a verdict and a measured value, a runner that builds a report and a failing-rows table, and an enforce step that stops on critical failures, logs warnings and quarantines the failing rows.",
+  author: "TE05",
+  status: "published",
+  review: { content: "passed", visual: "passed", reviewer: "HX4", notes: [
+    "lead: fixed Example 3 comparison note (no single row shows these) per HTE05 [minor].",
+    "Content: changes-requested, 1 [minor] (HTE05, 2026-12-24). Read side by side with daily/days/e133.md in full; all 11 source fences verbatim (script: SRC vs md fences); every ##/### heading in covers and taught; every source python block re-run with ./.venv-daily/bin/python -I and every source sql block on PGlite: all match the printed output; the added example(s) re-run: output matches; every code annotation and walkthrough checked against the line it names (no overlap, no blank-line ends, last statement covered); diagrams checked for edge direction, labels and tones.",
+    "Takeaway \"let missing values pass range and set rules\" copied from the source; the status rule does not apply it, no effect on this data (no missing status). Not a defect.",
+    "example-3 / comparison \"Measured values, as printed\" note (e133.ts:281) | \"Every row looks valid on its own; the duplicate `A3` and the short total only show at table level.\" | \"No single row shows these: the duplicate `A3` and the short total only show at table level.\" [minor]. In this data five rows fail row rules (Example 1); the source says dataset rules catch problems \"no single row shows\".",
+    "Visual: passed (HTE05, text evidence only, no screenshots). Static JSON qa/tn/daily-engineer-05-static.json: 0 broken, 0 long label lines, 0 crowded; PDF JSON qa/tn/daily-engineer-05-pdf.json: no missing heading or code line, nothing out of page, no overlaps, no blank page; diagram specs read for edge direction, labels and tones; no long code token as a compare side title; comparison column titles stack as cards at 390 px (sheet.css:202). DOM JSON qa/tn/daily-engineer-05-visual-{desktop,mobile}.json (lead scan, 1280 and 390 px, light and dark, 16 pages each): status 200, overflow 0, switcher 1, one h1, no heading skips, no SVG empty, clipped or overlapping, no contrast flags, 0 console errors.",
+    "HX4 re-check: passed. Diff vs pre-fix copy: only the Example 3 comparison note and review. New wording 'No single row shows these' equals the reviewer's right text and the source phrase for dataset rules. Gates: handwrittenNotes day:e133 pass; dl-fix-7 static and PDF clean (0 broken/long/crowded; 0 missing/out-of-page/overlap/blank); DOM dl-fix-7 desktop and mobile bad=[] (overflow 0, light and dark)."
+  ] },
+  sections: [
+    {
+      id: "what-you-will-learn",
+      heading: "What you will learn",
+      kicker: "1",
+      covers: ["Objectives"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Write validation rules as code: a **name**, a **severity** and a function returning pass or fail for every row.",
+          "Separate **row-level** rules (one verdict per row) from **dataset-level** rules (one verdict for the table).",
+          "Run a rule list into a **report** DataFrame and a table of **failing rows**, with sample ids and rates.",
+          "**Enforce** the report: warn on low severity, stop on critical, quarantine the failing rows.",
+        ] },
+      ],
+    },
+    {
+      id: "executable-rules",
+      heading: "From dimensions to executable rules",
+      kicker: "2",
+      layout: "wide",
+      covers: ["Understand", "From dimensions to executable rules"],
+      blocks: [
+        { type: "callout", tone: "definition", title: "Validation rule", md: "A small, named, testable piece of code stating **one expectation**: \"every order has a customer id\", \"status is one of paid, refunded, failed\", \"the table has at least 50 rows\"." },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "Rules as data, one fixed runner",
+            desc: "Day 132's one-off checks become a list of rule records, each with a name, a severity and a function. One runner applies every rule on every load and returns a report and a failing-rows table; enforce acts on them. A new rule is one more entry in the list; the runner never changes.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "dim", label: "Day 132 checks", sub: "one-off" },
+              { id: "list", label: "rule list", sub: "name, severity, ok", shape: "doc", tone: "definition" },
+              { id: "run", label: "runner", sub: "every load", shape: "service" },
+              { id: "rep", label: "report + failing rows", shape: "doc", tone: "result" },
+              { id: "enf", label: "enforce", sub: "stop, warn, quarantine", shape: "diamond" },
+            ],
+            edges: [
+              { from: "dim", to: "list", label: "written once" },
+              { from: "list", to: "run" },
+              { from: "run", to: "rep" },
+              { from: "rep", to: "enf" },
+            ],
+          },
+        },
+        { type: "margin", md: "Code, not notes in a document: the expectation runs every night and cannot drift from what people believe." },
+      ],
+    },
+    {
+      id: "row-dataset",
+      heading: "Row-level and dataset-level rules",
+      kicker: "3",
+      layout: "wide",
+      covers: ["Row-level rules", "Dataset-level rules"],
+      blocks: [
+        { type: "comparison", title: "Two kinds of rule", columns: [{ title: "Row-level", tone: "definition" }, { title: "Dataset-level", tone: "definition" }], rows: [
+          { label: "Returns", cells: ["boolean Series, same length, `True` where the row passes", "`(passed, detail)`: one verdict and the measured value"] },
+          { label: "Example", cells: ["`lambda d: d[\"status\"].isin(ALLOWED)`", "at least 50 rows; key unique; total within 1% of control; newest < 26 h"] },
+          { label: "Gives you", cells: ["which rows failed (quarantine, Day 129); rate = share of `False`", "problems no single row shows"] },
+          { label: "Catches", cells: ["bad values in a row", "empty file (every row rule passes trivially), truncated load, duplicate keys"] },
+        ] },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "The NaN trap in a range rule",
+            desc: "For a missing amount, NaN >= 0 is False without any error, so the range rule fails the row and the presence rule fails it too: one defect reported twice. Writing the range rule as isna() or >= 0 lets the missing value pass the range rule, and only the presence rule reports it.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "nan", label: "amount = NaN", shape: "pill" },
+              { id: "naive", label: "d[\"amount\"] >= 0", sub: "False, no error", tone: "warning" },
+              { id: "twice", label: "reported twice", sub: "range + presence", tone: "warning", shape: "note" },
+              { id: "fixed", label: "isna() | (>= 0)", sub: "True", tone: "result" },
+              { id: "once", label: "reported once", sub: "presence rule only", tone: "result", shape: "note" },
+            ],
+            edges: [
+              { from: "nan", to: "naive" },
+              { from: "naive", to: "twice" },
+              { from: "nan", to: "fixed" },
+              { from: "fixed", to: "once" },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "severity",
+      heading: "Severity and thresholds",
+      kicker: "4",
+      layout: "two-col",
+      covers: ["Severity and thresholds"],
+      blocks: [
+        { type: "comparison", title: "Severity decides the response", columns: [{ title: "Response" }, { title: "Example" }], rows: [
+          { label: "critical", cells: ["stops the pipeline or blocks publication", "missing customer id breaks joins"] },
+          { label: "warning", cells: ["reported and tracked", "currency does not match the country"] },
+        ] },
+        { type: "glossary", items: [
+          { term: "max_fail_rate", md: "`0.02`: the rule passes if at most 2% of rows fail.", tone: "definition" },
+          { term: "Honest (Day 132)", md: "0% for keys; a small tolerance for noisy optional fields; set from a month of data." },
+        ] },
+        { type: "margin", md: "Always fails: ignored. Never fails: tests nothing." },
+      ],
+    },
+    {
+      id: "reporting-enforcing",
+      heading: "Reporting and enforcing",
+      kicker: "5",
+      layout: "wide",
+      covers: ["Reporting failures", "Enforcing"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Report: one row per rule", tone: "definition", blocks: [{ type: "prose", md: "name, kind, severity, checked, failing, rate, a few sample ids, verdict. Goes to a log, an `etl_runs`-style table (Day 130) or a message." }] },
+          right: { title: "Failing rows: one per row and rule", tone: "definition", blocks: [{ type: "prose", md: "key and rule name: which rows to quarantine, which rule hits most." }] },
+          verdict: "A bare pass/fail flag hides how many, which, and how bad.",
+        },
+        {
+          type: "diagram",
+          spec: {
+            kind: "flow",
+            title: "The order matters",
+            desc: "Validate first. If any critical rule failed, enforce raises an error naming those rules, the scheduler marks the run failed and the dashboard is not refreshed; warnings are logged and do not stop the run. The failing rows are removed and written to the quarantine, the remaining rows are loaded, and the counts are reconciled: read = loaded + quarantined.",
+            provenance: "conceptual",
+            direction: "right",
+            nodes: [
+              { id: "v", label: "validate", sub: "report", tone: "definition" },
+              { id: "q", label: "quarantine", sub: "failing rows out", tone: "warning" },
+              { id: "l", label: "load", sub: "only passing rows", shape: "db" },
+              { id: "r", label: "reconcile", sub: "read = loaded + quar.", tone: "result", shape: "note" },
+            ],
+            edges: [
+              { from: "v", to: "q" },
+              { from: "q", to: "l" },
+              { from: "l", to: "r" },
+            ],
+            caption: "`enforce(report)`: critical failure raises (run failed, dashboard not refreshed); warnings are only logged.",
+          },
+        },
+      ],
+    },
+    {
+      id: "testing-rules",
+      heading: "Testing the rules themselves",
+      kicker: "6",
+      layout: "two-col",
+      covers: ["Testing the rules themselves", "Why it matters in data work"],
+      blocks: [
+        { type: "bullets", style: "check", items: [
+          "Test each rule on a tiny DataFrame: one passing row, one failing row; assert the verdicts.",
+          "Bug found in production data? Add its row to the test **first**.",
+        ] },
+        { type: "callout", tone: "warning", title: "Misconception: too simple to test", md: "A wrong comparison or a `NaN` mistake silently hides defects. Worse than no rule, because everyone **trusts** it." },
+        {
+          type: "example",
+          example: {
+            title: "A rule test that catches the NaN trap",
+            lang: "python",
+            code: "import pandas as pd\n\nnaive = lambda d: d[\"amount\"] >= 0\nfixed = lambda d: d[\"amount\"].isna() | (d[\"amount\"] >= 0)\n\ntest = pd.DataFrame({\"amount\": [5.0, -1.0, None]})\nprint(\"naive:\", naive(test).tolist())\nprint(\"fixed:\", fixed(test).tolist())\nassert fixed(test).tolist() == [True, False, True]\nprint(\"rule test passed\")",
+            run: "cpython",
+            output: { kind: "text", text: "naive: [True, False, False]\nfixed: [True, False, True]\nrule test passed" },
+            walkthrough: [
+              { lines: [3, 4], md: "The same range rule, without and with `isna() |`." },
+              { lines: [6, 6], md: "Three rows: passing, failing, missing." },
+              { lines: [7, 8], md: "The naive rule fails the missing row too; the fixed one passes it." },
+              { lines: [9, 10], md: "Assert the exact verdicts; a regression would raise here." },
+            ],
+          },
+        },
+        { type: "margin", md: "Rules as code turn quality from a meeting topic into a **gate**: a bad load stops before it reaches a dashboard." },
+      ],
+    },
+    {
+      id: "syntax",
+      heading: "Syntax and key functions",
+      kicker: "7",
+      layout: "two-col",
+      covers: ["Syntax and key functions"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[0], caption: "A rule record and its failing keys.", annotations: [
+          { line: 1, note: "Name, severity, function." },
+          { line: 2, note: "Boolean Series, True where the row passes." },
+          { line: 3, note: "`~` inverts: the failing ids." },
+        ] },
+        { type: "table", columns: ["Item", "What it does or returns"], rows: [
+          ["row rule", "`df -> boolean Series`, True where the row passes."],
+          ["dataset rule", "`df -> (passed, detail)`."],
+          ["`~mask`", "Inverts a boolean Series: the failing rows."],
+          ["`s.isna() | (s >= 0)`", "Missing values pass the range rule; presence is reported elsewhere."],
+          ["`pd.DataFrame(records)`", "Builds the report from a list of dicts."],
+          ["`df.loc[mask, col]`", "Column values where the mask is True."],
+          ["severity", "`critical` stops the run, `warning` is reported."],
+          ["`max_fail_rate`", "Share of failing rows a rule tolerates."],
+        ] },
+      ],
+    },
+    {
+      id: "example-1",
+      heading: "Example 1: row-level rules return masks",
+      kicker: "8",
+      layout: "two-col",
+      covers: ["Learn by example", "Example 1: Row-level rules return masks"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[1], caption: "Example 1: Day 132's ten orders, five row rules.", annotations: [
+          { line: 17, note: "Rules as data." },
+          { line: 21, note: "Missing amounts pass the range rule." },
+          { line: 23, note: "Cross-field rule." },
+          { line: 26, note: "One column of verdicts per rule." },
+        ] },
+        { type: "code", lang: "text", code: SRC[2], caption: LESSON_OUT },
+        { type: "dataframe", name: "read from verdicts", columns: ["order_id", "columns that are False"], rows: [["A3 (row 2)", "customer_id present"], ["A5", "status allowed, amount >= 0"], ["A7", "customer_id present, amount present"], ["A9", "status allowed"], ["A10", "currency matches country"]], highlight: { rows: [1, 2], tone: "warning" }, caption: "The `False` cells of the printed table. `A5` and `A7` break two rules; the other five rows pass every rule." },
+      ],
+    },
+    {
+      id: "example-2",
+      heading: "Example 2: a runner that builds the report",
+      kicker: "9",
+      layout: "two-col",
+      covers: ["Example 2: A runner that builds the report"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[3], caption: `Example 2. ${SHARED}`, annotations: [
+          { line: 26, note: "Default limit: no failures tolerated." },
+          { line: 30, note: "Failing ids for this rule." },
+          { line: 32, note: "One record per rule: counts, rate." },
+          { line: 33, note: "Up to three samples; verdict under the limit." },
+          { line: 34, note: "Report built from records." },
+        ] },
+        { type: "code", lang: "text", code: SRC[4], caption: LESSON_OUT },
+      ],
+    },
+    {
+      id: "example-3",
+      heading: "Example 3: dataset-level rules",
+      kicker: "10",
+      layout: "two-col",
+      covers: ["Example 3: Dataset-level rules"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[5], caption: `Example 3: verdict and measured value. ${SHARED}`, annotations: [
+          { line: 28, note: "Age of the newest row against `NOW`." },
+          { line: 30, note: "Minimum row count." },
+          { line: 31, note: "Unique key; detail = duplicate rows." },
+          { line: 32, note: "Total vs control, 1% tolerance." },
+          { line: 36, note: "Control total from the source: 125.0." },
+        ] },
+        { type: "code", lang: "text", code: SRC[6], caption: LESSON_OUT },
+        { type: "comparison", title: "Measured values, as printed", columns: [{ title: "Measured" }, { title: "Limit" }, { title: "Result" }], rows: [
+          { label: "row count >= 8", cells: ["10", ">= 8", "PASS"], verdict: "good" },
+          { label: "order_id unique", cells: ["1 duplicate", "0", "FAIL"], verdict: "bad" },
+          { label: "total within 1% of control", cells: ["123.4", "125.0 ± 1.25", "FAIL"], verdict: "bad" },
+          { label: "newest row < 26 h old", cells: ["1.8 h", "< 26", "PASS"], verdict: "good" },
+        ], note: "No single row shows these: the duplicate `A3` and the short total only show at table level." },
+      ],
+    },
+    {
+      id: "example-4",
+      heading: "Example 4: the failing rows",
+      kicker: "11",
+      layout: "two-col",
+      covers: ["Example 4: The failing rows"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[7], caption: `Example 4: one record per row and rule. ${SHARED}`, annotations: [
+          { line: 29, note: "Row position, not only `order_id`: `A3` appears twice." },
+          { line: 32, note: "Which rule fails most." },
+          { line: 33, note: "Rows breaking more than one rule." },
+          { line: 34, note: "Rows failing any critical rule." },
+          { line: 36, note: "Counts reconcile." },
+        ] },
+        { type: "code", lang: "text", code: SRC[8], caption: LESSON_OUT },
+        {
+          type: "transform",
+          inputs: [{ type: "table", columns: ["row", "order_id", "critical failure"], rows: [[2, "A3", "customer_id"], [4, "A5", "status, amount"], [6, "A7", "customer_id"], [8, "A9", "status"]], tone: "warning" }],
+          op: "orders.drop(index=critical_rows)",
+          opLang: "python",
+          output: { type: "table", columns: ["read", "clean", "quarantined"], rows: [[10, 6, 4]], tone: "result" },
+          caption: "The critical rows follow from Example 1's verdicts; the counts are printed. The second `A3` (row 3) is clean and stays.",
+        },
+      ],
+    },
+    {
+      id: "example-5",
+      heading: "Example 5: enforce the report",
+      kicker: "12",
+      layout: "two-col",
+      covers: ["Example 5: Enforce the report"],
+      blocks: [
+        { type: "code", lang: "python", code: SRC[9], caption: `Example 5: raw data stops, cleaned data passes with a warning. ${SHARED}`, annotations: [
+          { line: 30, note: "(name, severity, failing count) of each failed rule." },
+          { line: 37, note: "Warnings are only printed." },
+          { line: 39, note: "Any critical failure raises." },
+          { line: 43, note: "Call 1: raw data." },
+          { line: 50, note: "Keep rows passing every critical rule." },
+          { line: 52, note: "Call 2: cleaned data." },
+        ] },
+        { type: "code", lang: "text", code: SRC[10], caption: LESSON_OUT },
+        { type: "compare",
+          left: { title: "Call 1: raw orders", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: ["2 warnings logged", "raises: customer_id present, status allowed, amount >= 0"] }] },
+          right: { title: "Call 2: cleaned", tone: "result", blocks: [{ type: "bullets", style: "check", items: ["1 warning (`A10` currency) logged", "returns 6 loadable rows"] }] },
+        },
+      ],
+    },
+    {
+      id: "real-world",
+      heading: "Real-world applications",
+      kicker: "13",
+      covers: ["Real-world applications"],
+      blocks: [
+        { type: "comparison", title: "Rules at work", columns: [{ title: "How" }], rows: [
+          { label: "A gate before the load", cells: ["Runner and `enforce` between transform and load; the report rides on the alert."] },
+          { label: "Quarantine feeds", cells: ["The failing-rows table, with the rule that rejected each row, tells the owner what to fix."] },
+          { label: "Checks against controls", cells: ["Total and row-count rules catch a truncated file where every row looks fine."] },
+          { label: "A shared rule list", cells: ["Analysts and engineers review the same named rules: one meaning of \"valid\"."] },
+        ] },
+      ],
+    },
+    {
+      id: "daily-review",
+      heading: "Daily review",
+      kicker: "14",
+      tone: "result",
+      layout: "wide",
+      covers: ["Daily review", "Key takeaways", "Common mistakes", "Revision notes"],
+      blocks: [
+        { type: "compare",
+          left: { title: "Wrong", tone: "warning", blocks: [{ type: "bullets", style: "cross", items: [
+            "`d[\"amount\"] >= 0`: missing amounts fail twice.",
+            "Reporting only PASS or FAIL.",
+            "Only row rules: an empty table passes.",
+            "0% threshold on a noisy optional field.",
+            "Untested rules.",
+            "Concatenating empty DataFrames when nothing failed (pandas warns).",
+          ] }] },
+          right: { title: "Right", tone: "result", blocks: [{ type: "bullets", style: "check", items: [
+            "Add `d[\"amount\"].isna() |`.",
+            "Counts, rates and samples.",
+            "Dataset rules for counts and totals.",
+            "Thresholds from history.",
+            "A passing and a failing row per rule.",
+            "Build the report from a list of records.",
+          ] }] },
+        },
+        { type: "glossary", items: [
+          { term: "Rules", md: "row rule `df -> mask`; dataset rule `df -> (passed, detail)`" },
+          { term: "Failing keys", md: "`df.loc[~mask, \"id\"]`; `rate = failing / checked`" },
+          { term: "Report", md: "rule, severity, checked, failing, rate, sample, result" },
+          { term: "Enforce", md: "raise on critical, log warnings, quarantine, reconcile" },
+        ] },
+      ],
+    },
+    {
+      id: "practice-next",
+      heading: "Revision task and Day 134 preview",
+      kicker: "15",
+      covers: ["Revision task", "Next-day preparation"],
+      blocks: [
+        { type: "steps", items: [
+          { title: "Rules", md: "For `customers`: a presence rule, an `email` format rule with `str.contains`, an `age` range rule that lets missing pass, a severity each." },
+          { title: "Dataset rules, runner, enforce", md: "Row count and unique id; a runner returning the report DataFrame; `enforce` raising on critical failures. Test each rule on a two-row frame." },
+          { title: "Check", md: "Exact failing ids; a missing age reported only by presence; an empty frame fails the row count; cleaned data passes `enforce`." },
+        ] },
+        { type: "callout", tone: "tip", title: "Before Day 134 (schema checks and contracts)", md: "Write down the columns and types you expect for `orders`, and mark which may be empty." },
+      ],
+    },
+  ],
+  takeaways: [
+    "A rule is a name, a severity and a function; rules as data keep the runner fixed.",
+    "Row rules: one verdict per row. Dataset rules: one verdict and a measured value.",
+    "Let missing values pass range and set rules; report them once with a presence rule.",
+    "Report per rule (checked, failing, rate, samples, verdict) and keep a failing-rows table.",
+    "Critical stops the run, warnings are logged; quarantine the failing rows, then reconcile.",
+  ],
+});
