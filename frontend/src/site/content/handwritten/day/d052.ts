@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d052",
-  sourceHash: "0f936f028c17",
+  sourceHash: "622e9f1d7db2",
   title: "Day 52: Running totals and window frames",
   summary: "An ORDER BY inside OVER turns an aggregate into a running calculation over a window frame, by default RANGE from the partition start to the current row with ties as peers; PARTITION BY restarts it per group, explicit ROWS BETWEEN frames build moving and centred averages, and ROWS with a tie-breaker gives every row its own repeatable total.",
   author: "TC07",
@@ -204,11 +204,11 @@ export default defineHandwrittenNote({
           { line: 9, note: "running total" },
           { line: 10, note: "OVER (): grand total" },
         ] },
-        { type: "code", lang: "text", code: "month | revenue | running_revenue | pct_of_total\n1996-01-01 | 5217.41 | 5217.41 | 3.8\n1996-04-01 | 18574.06 | 23791.47 | 17.2\n1996-07-01 | 19336.35 | 43127.82 | 31.2\n1996-10-01 | 9197.44 | 52325.26 | 37.8\n1997-02-01 | 7450.80 | 59776.06 | 43.2\n1997-05-01 | 3460.08 | 63236.14 | 45.7", caption: "Output shown in the lesson (re-run on PGlite with the course's Northwind: identical). Last column: share of the final total reached so far." },
+        { type: "code", lang: "text", code: "month | revenue | running_revenue | pct_of_total\n1996-01-01 | 5217.41 | 5217.41 | 3.8\n1996-04-01 | 18574.06 | 23791.47 | 17.2\n1996-07-01 | 19336.35 | 43127.82 | 31.2\n1996-10-01 | 9197.44 | 52325.26 | 37.8\n1997-02-01 | 7450.81 | 59776.07 | 43.2\n1997-05-01 | 3460.08 | 63236.15 | 45.7", caption: "Output shown in the lesson (re-run on PGlite with the course's Northwind: identical). Last column: share of the final total reached so far." },
         { type: "code", lang: "sql", code: "WITH monthly AS (\n  SELECT date_trunc('month', o.order_date)::date AS month,\n         ROUND(SUM(od.unit_price * od.quantity * (1 - od.discount))::numeric, 2) AS revenue\n  FROM orders AS o\n  JOIN order_details AS od ON od.order_id = o.order_id\n  GROUP BY 1\n)\nSELECT month, revenue,\n       SUM(revenue) OVER (PARTITION BY EXTRACT(YEAR FROM month) ORDER BY month) AS year_to_date\nFROM monthly\nORDER BY month\nLIMIT 8;", caption: "Example 2: `EXTRACT` returns the year as a number.", annotations: [
           { line: 9, note: "restart when the year changes" },
         ] },
-        { type: "code", lang: "text", code: "month | revenue | year_to_date\n1996-01-01 | 5217.41 | 5217.41\n1996-04-01 | 18574.06 | 23791.47\n1996-07-01 | 19336.35 | 43127.82\n1996-10-01 | 9197.44 | 52325.26\n1997-02-01 | 7450.80 | 7450.80\n1997-05-01 | 3460.08 | 10910.88\n1997-08-01 | 17801.84 | 28712.72\n1997-11-01 | 11346.05 | 40058.77", caption: "Output shown in the lesson (re-run: identical)." },
+        { type: "code", lang: "text", code: "month | revenue | year_to_date\n1996-01-01 | 5217.41 | 5217.41\n1996-04-01 | 18574.06 | 23791.47\n1996-07-01 | 19336.35 | 43127.82\n1996-10-01 | 9197.44 | 52325.26\n1997-02-01 | 7450.81 | 7450.81\n1997-05-01 | 3460.08 | 10910.89\n1997-08-01 | 17801.84 | 28712.73\n1997-11-01 | 11346.05 | 40058.78", caption: "Output shown in the lesson (re-run: identical)." },
       ],
     },
     {
@@ -227,7 +227,7 @@ export default defineHandwrittenNote({
           { line: 10, note: "rows really in the frame" },
           { line: 12, note: "the named window" },
         ] },
-        { type: "code", lang: "text", code: "month | revenue | moving_avg_3 | frame_rows\n1996-01-01 | 5217.41 | 5217.41 | 1\n1996-04-01 | 18574.06 | 11895.74 | 2\n1996-07-01 | 19336.35 | 14375.94 | 3\n1996-10-01 | 9197.44 | 15702.62 | 3\n1997-02-01 | 7450.80 | 11994.86 | 3", caption: "Output shown in the lesson (re-run: identical). The first two months average less data." },
+        { type: "code", lang: "text", code: "month | revenue | moving_avg_3 | frame_rows\n1996-01-01 | 5217.41 | 5217.41 | 1\n1996-04-01 | 18574.06 | 11895.74 | 2\n1996-07-01 | 19336.35 | 14375.94 | 3\n1996-10-01 | 9197.44 | 15702.62 | 3\n1997-02-01 | 7450.81 | 11994.87 | 3", caption: "Output shown in the lesson (re-run: identical). The first two months average less data." },
       ],
     },
     {
@@ -241,7 +241,7 @@ export default defineHandwrittenNote({
           { line: 9, note: "needs a row after too" },
           { line: 10, note: "whole partition" },
         ] },
-        { type: "code", lang: "text", code: "month | revenue | centred_avg | best_month_revenue\n1996-01-01 | 5217.41 | 11895.74 | 19336.35\n1996-04-01 | 18574.06 | 14375.94 | 19336.35\n1996-07-01 | 19336.35 | 15702.62 | 19336.35\n1996-10-01 | 9197.44 | 11994.86 | 19336.35", caption: "Output shown in the lesson (re-run: identical). The largest month sits next to every row." },
+        { type: "code", lang: "text", code: "month | revenue | centred_avg | best_month_revenue\n1996-01-01 | 5217.41 | 11895.74 | 19336.35\n1996-04-01 | 18574.06 | 14375.94 | 19336.35\n1996-07-01 | 19336.35 | 15702.62 | 19336.35\n1996-10-01 | 9197.44 | 11994.87 | 19336.35", caption: "Output shown in the lesson (re-run: identical). The largest month sits next to every row." },
         { type: "code", lang: "sql", code: "WITH order_totals AS (\n  SELECT o.customer_id, o.order_id, o.order_date,\n         ROUND(SUM(od.unit_price * od.quantity * (1 - od.discount))::numeric, 2) AS order_value\n  FROM orders AS o\n  JOIN order_details AS od ON od.order_id = o.order_id\n  GROUP BY o.customer_id, o.order_id, o.order_date\n)\nSELECT customer_id, order_id, order_date, order_value,\n       SUM(order_value) OVER (PARTITION BY customer_id ORDER BY order_date, order_id\n                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_spend\nFROM order_totals\nWHERE customer_id IN ('ALFKI', 'BONAP', 'BERGS')\nORDER BY customer_id, order_date, order_id;", caption: "Example 6: the CTE totals each order; the window sums them per customer.", annotations: [
           { line: 9, note: "restart per customer" },
           { line: 10, note: "one distinct figure per order" },

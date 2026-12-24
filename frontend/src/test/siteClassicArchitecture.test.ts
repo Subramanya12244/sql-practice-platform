@@ -266,11 +266,12 @@ describe("the SQL Practice integration point", () => {
     for (const field of ["index", "count", "stage", "range", "frame", "teach", "progress", "playing"]) expect(contract, `ClassicStep.${field}`).toMatch(new RegExp(`\\b${field}\\??:`));
   });
 
-  it("the Cinema keeps its places: /query-visualizer, the business scenarios and the exercise workspace import VizView, not the classic layer", () => {
-    for (const f of ["pages/QueryVisualizerPage.tsx", "pages/ScenarioPages.tsx", "workspace/visualizers/sql/ClassicSqlVisualizer.tsx"]) {
+  it("one visualizer: /query-visualizer, the business scenarios, the labs and the exercise workspace import the SqlVisualizer wrapper, never VizView or the classic layer directly", () => {
+    for (const f of ["pages/QueryVisualizerPage.tsx", "pages/ScenarioPages.tsx", "workspace/visualizers/sql/ClassicSqlVisualizer.tsx", "components/lab6/shared/LabUi.tsx"]) {
       const file = join(SITE, f);
       const targets = importsResolved(file).map((i) => i.target).filter((t): t is string => Boolean(t));
-      expect(targets, f).toContain("components/VizView");
+      expect(targets, f).toContain("components/SqlVisualizer");
+      expect(targets, f).not.toContain("components/VizView");
       expect(targets.filter(isClassicTarget), f).toEqual([]);
       expect(code(read(f)), f).not.toMatch(/VizViewClassic/);
     }
@@ -284,13 +285,13 @@ describe("the SQL Practice integration point", () => {
 });
 
 describe("nothing outside SQL Practice reaches into the classic layer", () => {
-  it("only the classic layer itself and pages/QuestionPage.tsx import classic modules (so the Cinema pages, the workspace and every other page stay clear)", () => {
+  it("only the classic layer itself, pages/QuestionPage.tsx and the SqlVisualizer wrapper import classic modules (every other page goes through the wrapper)", () => {
     const classic = new Set(classicFiles());
     const offenders: string[] = [];
     for (const file of siteCode()) {
       if (classic.has(file)) continue;
       for (const { spec, target } of importsResolved(file)) {
-        if (target && isClassicTarget(target) && rel(file) !== "pages/QuestionPage") offenders.push(`${rel(file)} imports ${spec}`);
+        if (target && isClassicTarget(target) && rel(file) !== "pages/QuestionPage" && rel(file) !== "components/SqlVisualizer") offenders.push(`${rel(file)} imports ${spec}`);
       }
     }
     expect(offenders).toEqual([]);

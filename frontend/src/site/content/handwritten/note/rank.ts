@@ -205,7 +205,7 @@ ORDER BY category_id;`,
         {
           type: "table",
           columns: ["category_id", "product_name", "revenue"],
-          rows: [["1", "Côte de Blaye", "17509.57"], ["2", "Northwoods Cranberry Sauce", "3148.00"], ["3", "Sir Rodney's Marmalade", "5576.85"], ["4", "Mascarpone Fabioli", "4185.60"], ["…", "…", "…"]],
+          rows: [["1", "Côte de Blaye", "17509.58"], ["2", "Northwoods Cranberry Sauce", "3148.00"], ["3", "Sir Rodney's Marmalade", "5576.85"], ["4", "Mascarpone Fabioli", "4185.60"], ["…", "…", "…"]],
           totalRows: 8,
           tone: "result",
           caption: `${NW} First 4 of 8 rows.`,

@@ -22,7 +22,7 @@ export interface CustomDataset extends DatasetInfo {
 export const NORTHWIND_INFO: DatasetInfo = {
   id: "northwind",
   title: "Northwind",
-  description: "Classic trading company: customers, orders, products, employees, suppliers and shippers.",
+  description: "Trading-company schema (classic Northwind layout, invented sample rows): customers, orders, products, employees, suppliers and shippers.",
   tables: ["categories", "customers", "employees", "order_details", "orders", "products", "shippers", "suppliers"],
   kind: "builtin",
 };

@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d051",
-  sourceHash: "29335ec61bb7",
+  sourceHash: "75da485396a7",
   title: "Day 51: LAG and LEAD",
   summary: "LAG and LEAD place a value from the previous or next row of an ordered window next to the current row, with an optional offset and default; PARTITION BY keeps each entity's comparison inside that entity, and the neighbour value turns period-over-period change, percentage change with NULLIF and gaps between events into simple arithmetic, remembering that the previous row is not always the previous calendar period.",
   author: "TC07",
@@ -271,7 +271,7 @@ export default defineHandwrittenNote({
           { line: 8, note: "previous row's revenue" },
           { line: 13, note: "NULLIF guards zero" },
         ] },
-        { type: "code", lang: "text", code: "month | revenue | prev_revenue | change | pct_change\n1996-01-01 | 5217.41 | NULL | NULL | NULL\n1996-04-01 | 18574.06 | 5217.41 | 13356.65 | 256.0\n1996-07-01 | 19336.35 | 18574.06 | 762.29 | 4.1\n1996-10-01 | 9197.44 | 19336.35 | -10138.91 | -52.4\n1997-02-01 | 7450.80 | 9197.44 | -1746.64 | -19.0\n1997-05-01 | 3460.08 | 7450.80 | -3990.72 | -53.6", caption: "Output shown in the lesson (re-run: identical). The row before 1996-04-01 is 1996-01-01: no orders in February or March." },
+        { type: "code", lang: "text", code: "month | revenue | prev_revenue | change | pct_change\n1996-01-01 | 5217.41 | NULL | NULL | NULL\n1996-04-01 | 18574.06 | 5217.41 | 13356.65 | 256.0\n1996-07-01 | 19336.35 | 18574.06 | 762.29 | 4.1\n1996-10-01 | 9197.44 | 19336.35 | -10138.91 | -52.4\n1997-02-01 | 7450.81 | 9197.44 | -1746.63 | -19.0\n1997-05-01 | 3460.08 | 7450.81 | -3990.73 | -53.6", caption: "Output shown in the lesson (re-run: identical). The row before 1996-04-01 is 1996-01-01: no orders in February or March." },
         { type: "code", lang: "sql", code: "WITH gaps AS (\n  SELECT customer_id, order_id, order_date,\n         LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS prev_order_date\n  FROM orders\n)\nSELECT customer_id, prev_order_date, order_date, order_date - prev_order_date AS gap_days\nFROM gaps\nWHERE order_date - prev_order_date > 500\nORDER BY gap_days DESC, customer_id\nLIMIT 5;", caption: "Example 6: the filter needs the CTE, because a window function cannot be in `WHERE`.", annotations: [
           { line: 3, note: "neighbour first" },
           { line: 8, note: "filter after" },

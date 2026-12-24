@@ -260,7 +260,7 @@ export default defineHandwrittenNote({
             lang: "python",
             code: "from datetime import datetime\n\ndef check_date(text):\n    try:\n        return datetime.strptime(text, \"%Y-%m-%d\").date().isoformat()\n    except ValueError as err:\n        return f\"reject: {err}\"\n\nfor raw in [\"2026-01-05\", \"2026-02-30\", \"05/01/2026\"]:\n    print(raw, \"->\", check_date(raw))",
             run: "cpython",
-            output: { kind: "text", text: "2026-01-05 -> 2026-01-05\n2026-02-30 -> reject: day 30 must be in range 1..28 for month 2 in year 2026\n05/01/2026 -> reject: time data '05/01/2026' does not match format '%Y-%m-%d'" },
+            output: { kind: "text", text: "2026-01-05 -> 2026-01-05\n2026-02-30 -> reject: day is out of range for month\n05/01/2026 -> reject: time data '05/01/2026' does not match format '%Y-%m-%d'" },
             walkthrough: [
               { lines: [3, 7], md: "`strptime` parses one value; a failure is caught and turned into a reject reason instead of stopping the run." },
               { lines: [9, 10], md: "`2026-02-30` has the right shape but no such day; `05/01/2026` has the wrong shape." },

@@ -1,13 +1,13 @@
 /**
- * Learning | Database plan (S8). A radio group: Learning is the logical, step-by-step view; Database plan is PostgreSQL's physical
+ * How SQL defines it | How PostgreSQL ran it (S8, formerly Learning | Database plan). A radio group: Learning is the logical, step-by-step view; Database plan is PostgreSQL's physical
  * plan (the former "Execution plan" tab, which stays as a tab with its test ids). Arrow keys move between the two, as in any radio group.
  */
 import { useRef, type KeyboardEvent } from "react";
 
 export type VizMode = "learning" | "plan";
 const MODES: { id: VizMode; label: string; title: string }[] = [
-  { id: "learning", label: "Learning", title: "The query in SQL's logical order, step by step, with real rows from this browser's database." },
-  { id: "plan", label: "Database plan", title: "How PostgreSQL chose to run it (EXPLAIN): the physical plan, estimates unless you run EXPLAIN ANALYZE." },
+  { id: "learning", label: "How SQL defines it", title: "The query in SQL's logical order, step by step, with real rows from this browser's database." },
+  { id: "plan", label: "How PostgreSQL ran it", title: "How PostgreSQL chose to run it (EXPLAIN): the physical plan, estimates unless you run EXPLAIN ANALYZE. The planner may reorder joins, push filters down and skip unused CTEs." },
 ];
 
 export function ClassicModeSwitch({ mode, onChange }: { mode: VizMode; onChange: (m: VizMode) => void }) {

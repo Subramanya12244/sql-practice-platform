@@ -63,7 +63,7 @@ describe("expected-output samples come from the real result (SQL-001)", () => {
 
   it("known cases from the audit now show the real values", () => {
     const sample = (n: number) => sampleTables(questions.find((q) => q.number === n)!.expectedOutput)[0].rows;
-    expect(sample(1)[0]).toEqual(["38", "Côte de Blaye", "17509.57"]); // was 149984.20 (full Northwind)
+    expect(sample(1)[0]).toEqual(["38", "Côte de Blaye", "17509.58"]); // was 149984.20 (full Northwind); 17509.57 while discount was REAL (audit R03)
     expect(sample(3)[0][0]).toBe("FOLKO"); // was QUICK
     expect(sample(5).map((r) => r[0])).toEqual(["BONAP", "ALFKI", "ANATR"]); // the stated tie-break (customer_id) decides place 2 and 3
   });

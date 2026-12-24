@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ChamferBox, HeatBar, HeatGlyph, Null, RowCount, RowGutter, Rule, SchemaEyebrow, Tally, chamferClass, heatLevel, percent, rowCountLabel, tallyGroups } from "../site/components/ledger";
+import { ChamferBox, HeatBar, HeatGlyph, Null, RowCount, RowGutter, Rule, SchemaEyebrow, SchemaLabels, Tally, chamferClass, heatLevel, percent, rowCountLabel, tallyGroups } from "../site/components/ledger";
 import { Badge, Button, Card, ProgressBar, buttonClass } from "../site/components/ui";
 
 describe("heatLevel and percent", () => {
@@ -63,8 +63,12 @@ describe("tallyGroups and Tally", () => {
 });
 
 describe("SchemaEyebrow", () => {
-  it("column form: orders.total  numeric", () => {
-    render(<SchemaEyebrow table="orders" column="total" type="numeric" />);
+  it("column form renders nothing outside <SchemaLabels> (audit: code-style labels over real headings)", () => {
+    render(<SchemaEyebrow table="learner" column="streak" type="days" />);
+    expect(document.body.textContent).toBe("");
+  });
+  it("column form inside <SchemaLabels> (the home page): orders.total  numeric", () => {
+    render(<SchemaLabels><SchemaEyebrow table="orders" column="total" type="numeric" /></SchemaLabels>);
     expect(document.body.textContent).toBe("orders.totalnumeric");
     expect(document.querySelector('[data-part="name"]')!.textContent).toBe("orders.total");
     expect(document.querySelector('[data-part="type"]')!.textContent).toBe("numeric");

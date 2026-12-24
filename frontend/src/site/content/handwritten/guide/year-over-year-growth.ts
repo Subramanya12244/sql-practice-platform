@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:year-over-year-growth",
-  sourceHash: "3bb3b8376233",
+  sourceHash: "f4af038c9d74",
   title: "Year-over-year growth with LAG",
   summary: "Year-over-year growth is (this_year - last_year) / last_year: aggregate to one row per year, bring the previous year onto the row with LAG, and divide safely with NULLIF; for two fixed years, conditional aggregation with FILTER is a compact alternative.",
   author: "C3r",
@@ -126,13 +126,13 @@ export default defineHandwrittenNote({
         },
         {
           type: "transform",
-          inputs: [{ type: "table", columns: ["category_name", "yr", "revenue"], rows: [["Beverages", "1997", "4772.42"], ["Beverages", "1998", "12857.70"], ["Confections", "1997", "5119.97"], ["Confections", "1998", "7592.03"]], caption: "y (sample rows)" }],
+          inputs: [{ type: "table", columns: ["category_name", "yr", "revenue"], rows: [["Beverages", "1997", "4772.43"], ["Beverages", "1998", "12857.70"], ["Confections", "1997", "5119.97"], ["Confections", "1998", "7592.03"]], caption: "y (sample rows)" }],
           op: "GROUP BY category_name · SUM(revenue) FILTER (WHERE yr = …)",
           opLang: "sql",
-          output: { type: "table", columns: ["category_name", "rev_1997", "rev_1998", "growth_pct"], rows: [["Beverages", "4772.42", "12857.70", "169.4"], ["Confections", "5119.97", "7592.03", "48.3"]], tone: "result" },
+          output: { type: "table", columns: ["category_name", "rev_1997", "rev_1998", "growth_pct"], rows: [["Beverages", "4772.43", "12857.70", "169.4"], ["Confections", "5119.97", "7592.03", "48.3"]], tone: "result" },
           caption: "Rows to columns: two year-rows per category become one row. Values from the guide's printed result and the converter's PGlite run on Northwind.",
         },
-        { type: "table", columns: ["category_name", "rev_1997", "rev_1998", "growth_pct"], rows: [["Beverages", "4772.42", "12857.70", "169.4"], ["Confections", "5119.97", "7592.03", "48.3"], ["Meat/Poultry", "6017.39", "7711.72", "28.2"], ["Dairy Products", "6741.73", "4164.32", "-38.2"], ["Condiments", "5794.68", "3351.39", "-42.2"]], caption: "As printed in the guide, middle rows omitted (the full re-run on Northwind in PGlite has 8 categories; the omitted three are Grains/Cereals 23.3, Produce -13.6, Seafood -22.2).", tone: "result" },
+        { type: "table", columns: ["category_name", "rev_1997", "rev_1998", "growth_pct"], rows: [["Beverages", "4772.43", "12857.70", "169.4"], ["Confections", "5119.97", "7592.03", "48.3"], ["Meat/Poultry", "6017.39", "7711.72", "28.2"], ["Dairy Products", "6741.73", "4164.33", "-38.2"], ["Condiments", "5794.68", "3351.39", "-42.2"]], caption: "As printed in the guide, middle rows omitted (the full re-run on Northwind in PGlite has 8 categories; the omitted three are Grains/Cereals 23.3, Produce -13.6, Seafood -22.2).", tone: "result" },
       ],
     },
     {

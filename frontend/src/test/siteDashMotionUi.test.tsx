@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DashCount, DashFill } from "../site/components/dash/DashMotion";
 import { DashStatDeck } from "../site/components/dash/DashStatDeck";

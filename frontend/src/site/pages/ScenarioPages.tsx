@@ -11,7 +11,7 @@ import { registerDataset } from "../lib/browserDb";
 import { AFTER_SOLVE } from "../lib/scenarios";
 import { LinkedExerciseList } from "../components/learn/WorkspacePractice";
 import { exercisesForScenario } from "../lib/workspaceLinks";
-import { VizView } from "../components/VizView";
+import { SqlVisualizer } from "../components/SqlVisualizer";
 import { addSession } from "../lib/vizHistory";
 import type { Question } from "../types";
 import type { SubmitResult } from "../../types";
@@ -159,7 +159,7 @@ export function ScenarioPage() {
           {lastSql && (
             <div className="mt-3 rounded-card border border-surface-border bg-surface-raised p-3">
               <button type="button" onClick={() => setVizSql(lastSql)} className="rounded border border-surface-border px-3 py-1.5 text-sm text-ink-muted hover:text-ink">Visualize my query</button>
-              {vizSql && <div className="mt-3"><VizView key={vizSql} sql={vizSql} dataset={s.dataset} onDone={(sum) => addSession(`s:${s.slug}`, { sql: vizSql, attempt: 0, dataset: s.dataset, ...sum })} /></div>}
+              {vizSql && <div className="mt-3"><SqlVisualizer key={vizSql} sql={vizSql} dataset={s.dataset} defaultView="logical" onDone={(sum) => addSession(`s:${s.slug}`, { sql: vizSql, attempt: 0, dataset: s.dataset, ...sum })} /></div>}
             </div>
           )}
           <p className="mt-2 text-xs text-ink-faint">Graded by comparing your result with the requirement, not by matching SQL text{s.orderBy ? "; row order is checked" : "; row order doesn't matter"}.</p>

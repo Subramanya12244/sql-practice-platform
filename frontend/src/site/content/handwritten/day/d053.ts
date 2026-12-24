@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d053",
-  sourceHash: "8826d3508e60",
+  sourceHash: "89dc24b77d9e",
   title: "Day 53: NTILE, FIRST_VALUE and percentiles",
   summary: "Distribution analysis goes beyond the average: NTILE deals ordered rows into buckets of equal row counts, FIRST_VALUE and LAST_VALUE read the edges of a window frame (LAST_VALUE needs an explicit full frame), and the ordered-set aggregates percentile_cont and percentile_disc give the median and other exact cut points.",
   author: "TC07",
@@ -235,7 +235,7 @@ export default defineHandwrittenNote({
           { line: 9, note: "label every customer" },
           { line: 14, note: "share of all revenue" },
         ] },
-        { type: "code", lang: "text", code: "tier | customers | tier_revenue | pct_of_revenue\n1 | 23 | 83493.11 | 60.4\n2 | 22 | 32087.65 | 23.2\n3 | 22 | 17803.28 | 12.9\n4 | 22 | 4935.75 | 3.6", caption: "Output shown in the lesson (re-run: identical). A quarter of the customers bring 60.4 percent of revenue." },
+        { type: "code", lang: "text", code: "tier | customers | tier_revenue | pct_of_revenue\n1 | 23 | 83493.11 | 60.4\n2 | 22 | 32087.65 | 23.2\n3 | 22 | 17803.29 | 12.9\n4 | 22 | 4935.75 | 3.6", caption: "Output shown in the lesson (re-run: identical). A quarter of the customers bring 60.4 percent of revenue." },
       ],
     },
     {

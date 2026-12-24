@@ -343,15 +343,16 @@ describe("the rest of the site is unchanged and has no Cinema (main removed it)"
     for (const id of ["classic-viz", "classic-step-rail", "classic-explain", "classic-tables", "classic-sql", "classic-progress"]) expect(screen.queryByTestId(id), id).toBeNull();
   });
 
-  it("source: QuestionPage uses the classic view; the query-visualizer page, the scenarios and the workspace keep the Cinema's VizView", async () => {
+  it("source: QuestionPage uses the classic view; the query-visualizer page, the scenarios, the labs and the workspace use the SQL Visualizer (same engine)", async () => {
     const read = (f: string) => readFile(path.resolve(process.cwd(), f), "utf8");
     const q = await read("src/site/pages/QuestionPage.tsx");
     expect(q).toContain("VizViewClassic");
     expect(q).not.toMatch(/import \{ VizView[,\s}]/);
     expect(q).not.toContain("QueryCinema");
-    for (const f of ["src/site/pages/QueryVisualizerPage.tsx", "src/site/pages/ScenarioPages.tsx", "src/site/workspace/visualizers/sql/ClassicSqlVisualizer.tsx"]) {
+    for (const f of ["src/site/pages/QueryVisualizerPage.tsx", "src/site/pages/ScenarioPages.tsx", "src/site/workspace/visualizers/sql/ClassicSqlVisualizer.tsx", "src/site/components/lab6/shared/LabUi.tsx"]) {
       const t = await read(f);
-      expect(t, f).toMatch(/import \{ VizView[,\s}]/);
+      expect(t, f).toMatch(/SqlVisualizer["'][;)]/);
+      expect(t, f).not.toMatch(/import \{ VizView[,\s}]|import\("[./]*VizView"\)/);
       expect(t, f).not.toContain("VizViewClassic");
     }
   });

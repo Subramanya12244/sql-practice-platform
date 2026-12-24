@@ -143,10 +143,10 @@ export default defineHandwrittenNote({
           example: {
             title: "A local random.py hides the real module",
             lang: "python",
-            code: "import importlib\nimport os\nimport sys\n\nwith open(\"random.py\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"# my own file, unluckily named\\n\")\nsys.path.insert(0, os.getcwd())\nimportlib.invalidate_caches()\nimport random\ntry:\n    random.choice([1, 2])\nexcept AttributeError as e:\n    print(\"AttributeError:\", e)",
+            code: "import os\nimport sys\n\nwith open(\"random.py\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"# my own file, unluckily named\\n\")\nsys.path.insert(0, os.getcwd())\nimport random\ntry:\n    random.choice([1, 2])\nexcept AttributeError as e:\n    print(\"AttributeError:\", e)",
             run: "cpython",
             output: { kind: "text", text: "AttributeError: module 'random' has no attribute 'choice'" },
-            walkthrough: [{ lines: [7, 13], md: "The working folder is searched first, so `import random` finds the empty file: the lesson's confusing error." }],
+            walkthrough: [{ lines: [6, 11], md: "The working folder is searched first, so `import random` finds the empty file: the lesson's confusing error. (No `importlib.invalidate_caches()` here: on Python 3.13 it imports `tempfile`, which itself imports the shadowed `random` and crashes.)" }],
           },
         },
         {

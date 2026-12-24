@@ -48,7 +48,7 @@ Illustrative result (top 5):
 | employee_id | first_name | revenue | pct_of_total | rnk |
 |---|---|---|---|---|
 | 6 | Michael | 32276.55 | 23.9 | 1 |
-| 4 | Margaret | 22617.81 | 16.8 | 2 |
+| 4 | Margaret | 22617.82 | 16.8 | 2 |
 | 2 | Andrew | 16311.83 | 12.1 | 3 |
 | 9 | Anne | 14310.56 | 10.6 | 4 |
 | 1 | Nancy | 13542.17 | 10.0 | 5 |

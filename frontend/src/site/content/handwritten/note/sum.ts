@@ -1,6 +1,6 @@
 import { defineHandwrittenNote } from "../../../lib/dual/types";
 
-/** Northwind column types (unit_price numeric, discount real); three orders with 3, 1 and 2 lines; product 9 never ordered. */
+/** Northwind column types, except `discount`, which stays `real` here to show float results (the site's is numeric(4,2)); three orders with 3, 1 and 2 lines; product 9 never ordered. */
 const SETUP = `CREATE TABLE products (product_id int, product_name text, units_in_stock int);
 CREATE TABLE orders (order_id int, freight numeric(10, 2));
 CREATE TABLE order_details (order_id int, product_id int, unit_price numeric(10, 2), quantity int, discount real);
@@ -17,7 +17,7 @@ const SAMPLE_NOTE = "Run in PGlite on the small sample above (Northwind column t
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "note:sum",
-  sourceHash: "0a772295b69b",
+  sourceHash: "dbc67fa86c2a",
   title: "SUM: totals that skip NULLs",
   summary: "SUM adds the non-NULL values of a group and returns NULL for empty or all-NULL input, so reports need COALESCE; in Northwind it computes revenue from order_details, where one-to-many joins and double-precision ROUND are the classic traps.",
   author: "TS2",
@@ -123,7 +123,7 @@ LIMIT 5;`,
             run: "pglite",
             output: { kind: "table", columns: ["product_name", "revenue"], rows: [["Chai", "572.40"], ["Queso Cabrales", "487.20"], ["Alice Mutton", "397.80"], ["Chang", "76.00"]] },
             walkthrough: [
-              { lines: [2, 2], md: "`od.unit_price` is the **sale-time** price. The expression is `double precision` (because `discount` is `real`), so cast to `numeric` before `ROUND(x, 2)`." },
+              { lines: [2, 2], md: "`od.unit_price` is the **sale-time** price. The expression is `double precision` (because `discount` is `real` in this note's sample table; Northwind's own is `numeric(4,2)`), so cast to `numeric` before `ROUND(x, 2)`." },
               { lines: [3, 4], md: "Revenue lives in `order_details`; `products` only adds the name." },
             ],
             outputNote: SAMPLE_NOTE,
@@ -236,7 +236,7 @@ FROM order_details od;`,
             output: { kind: "table", columns: ["sum_int", "sum_numeric", "sum_real", "revenue_type"], rows: [["bigint", "numeric", "real", "double precision"]] },
             walkthrough: [
               { lines: [1, 3], md: "`integer` gives `bigint`, `numeric` gives `numeric`, `real` gives `real`." },
-              { lines: [4, 4], md: "`discount` is `real`, so the revenue expression becomes `double precision`." },
+              { lines: [4, 4], md: "In this sample table `discount` is `real`, so the revenue expression becomes `double precision`. (Northwind's own `discount` is `numeric(4,2)`, which keeps the expression `numeric`.)" },
             ],
             outputNote: SAMPLE_NOTE,
           },

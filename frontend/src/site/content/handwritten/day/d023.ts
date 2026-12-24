@@ -243,7 +243,7 @@ export default defineHandwrittenNote({
             lang: "python",
             code: "from datetime import date, datetime, timedelta\n\njan31 = date(2026, 1, 31)\nprint(jan31 + timedelta(days=30))\ntry:\n    print(jan31.replace(month=2))\nexcept ValueError as error:\n    print(\"ValueError:\", error)\nprint(datetime.strptime(\"03/04/2026\", \"%d/%m/%Y\").date(), datetime.strptime(\"03/04/2026\", \"%m/%d/%Y\").date())",
             run: "cpython",
-            output: { kind: "text", text: "2026-03-02\nValueError: day 31 must be in range 1..28 for month 2 in year 2026\n2026-04-03 2026-03-04" },
+            output: { kind: "text", text: "2026-03-02\nValueError: day is out of range for month\n2026-04-03 2026-03-04" },
             walkthrough: [
               { lines: [4, 4], md: "30 days is not \"one month\"." },
               { lines: [5, 8], md: "\"Same day next month\" does not exist for 31 January: you must decide (for example, clamp to 28)." },

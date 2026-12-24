@@ -341,14 +341,14 @@ export default defineHandwrittenNote({
         {
           type: "example",
           example: {
-            title: "Why revenue needs ::numeric before ROUND",
+            title: "Why a real discount needs ::numeric before ROUND",
             lang: "sql",
             setup: "CREATE TABLE order_details (unit_price numeric(10, 2), quantity int, discount real);\nINSERT INTO order_details VALUES (14.00, 12, 0.05);",
             code: "SELECT pg_typeof(unit_price * quantity * (1 - discount))::text AS revenue_type,\n       unit_price * quantity * (1 - discount) AS raw_revenue,\n       ROUND((unit_price * quantity * (1 - discount))::numeric, 2) AS revenue\nFROM order_details;",
             run: "pglite",
             output: { kind: "table", columns: ["revenue_type", "raw_revenue", "revenue"], rows: [["double precision", "159.59999987483025", "159.60"]] },
             walkthrough: [
-              { lines: [1, 1], md: "`discount` is `real`, so revenue comes out as `double precision`." },
+              { lines: [1, 1], md: "In this demo table `discount` is stored as `real` (Northwind's own is `numeric(4,2)`), so revenue comes out as `double precision`." },
               { lines: [2, 2], md: "The float result is not exactly 159.6." },
               { lines: [3, 3], md: "Cast to numeric, then `ROUND(..., 2)`. `ROUND(double precision, 2)` does not exist in PostgreSQL." },
             ],

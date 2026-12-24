@@ -14,7 +14,7 @@
  * the per-database lock (shared with sqlRunner.runRaw, so it never interleaves with a run or a submit). A statement already running
  * cannot be interrupted inside wasm; browserDb's budget kills the worker for that.
  */
-import { RunCancelled, cursorable, decodeDbError, uniqueName, withTxLock, type SqlDb } from "../../sqlRunner";
+import { RunCancelled, decodeDbError, uniqueName, withTxLock, type SqlDb } from "../../sqlRunner";
 
 export interface BatchItem {
   /** Caller's id for the item (the stage id). */
@@ -27,7 +27,15 @@ export interface BatchItem {
   maxRows: number;
   /** Also return the exact row count when there are more than `maxRows` rows. */
   count?: boolean;
+  /** Count at most this many rows (default COUNT_CAP); above it the count is unknown (`rowCount` null, `countCapped`). */
+  countCap?: number;
 }
+
+/**
+ * Counting stops after this many rows (R13): a stage that reads a recursive CTE with no stop condition (the learner's query
+ * ends with LIMIT) would otherwise count forever. The rows themselves come through the cursor, which is lazy.
+ */
+export const COUNT_CAP = 100_000;
 
 export interface BatchColumn {
   name: string;
@@ -36,7 +44,7 @@ export interface BatchColumn {
 }
 
 export type BatchOutcome =
-  | { ok: true; key: string; columns: BatchColumn[]; rows: unknown[][]; truncated: boolean; rowCount: number | null; elapsedMs: number }
+  | { ok: true; key: string; columns: BatchColumn[]; rows: unknown[][]; truncated: boolean; rowCount: number | null; elapsedMs: number; countCapped?: boolean }
   | { ok: false; key: string; error: { message: string; position?: number }; elapsedMs: number; cancelled?: boolean; refused?: boolean };
 
 export interface BatchOptions {
@@ -48,6 +56,29 @@ export interface BatchOptions {
    * correlated-subquery evaluation per sampled outer row. Their outcomes follow the first round's, in order.
    */
   followUp?: (first: BatchOutcome[]) => BatchItem[];
+}
+
+/**
+ * True when `sql` is one plain query (SELECT, WITH, VALUES or TABLE) with no data-changing statement inside it.
+ * Keywords are checked where a STATEMENT can start (the beginning, or a CTE body), not as words anywhere: an output column
+ * named `copy` or `update` is an identifier, not a statement (VZ-L). COPY, CALL and DO cannot occur inside a query at all.
+ * `INTO` is a reserved word, so a bare INTO can only be SELECT … INTO. Strings, quoted identifiers, dollar quotes and comments
+ * are blanked first. READ ONLY and the cursor refuse writes anyway; this check only avoids sending them.
+ */
+export function plainStageQuery(sql: string): boolean {
+  const s = sql
+    .replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, "''")
+    .replace(/--.*$/gm, " ")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/'(?:[^']|'')*'/g, "''")
+    .replace(/"(?:[^"]|"")*"/g, '""')
+    .trim()
+    .replace(/;\s*$/, "");
+  if (!s || s.includes(";")) return false;
+  if (!/^\(*\s*(select|with|values|table)\b/i.test(s)) return false;
+  // A data-changing statement can only sit in a CTE body: `name AS [NOT] [MATERIALIZED] (INSERT|UPDATE|DELETE|MERGE …)`.
+  if (/\bas\s*(?:not\s+)?(?:materialized\s*)?\(\s*(insert\s+into|update\b|delete\s+from|merge\s+into)/i.test(s)) return false;
+  return !/\binto\b/i.test(s);
 }
 
 const NO_POSITION = Number.MAX_SAFE_INTEGER;
@@ -116,7 +147,7 @@ async function runLocked(db: SqlDb, items: BatchItem[], opts: BatchOptions, out:
         const it = all[i];
         if (opts.signal?.aborted) { done(i, cancelled(it.key)); continue; }
         const t0 = now();
-        if (!cursorable(it.sql)) {
+        if (!plainStageQuery(it.sql)) {
           done(i, { ok: false, key: it.key, error: { message: "Not run: a stage must be one plain query (SELECT, WITH, VALUES or TABLE)." }, elapsedMs: 0, refused: true });
           continue;
         }
@@ -130,9 +161,13 @@ async function runLocked(db: SqlDb, items: BatchItem[], opts: BatchOptions, out:
           const rows = res.rows as unknown[][];
           const truncated = rows.length > it.maxRows;
           let rowCount: number | null = truncated ? null : rows.length;
+          let countCapped = false;
           if (truncated && it.count) {
-            const c = await q(db, `SELECT count(*) FROM (\n${body}\n) AS __df_n`, it.params, NO_POSITION);
-            rowCount = Number((c.rows as unknown[][])[0]?.[0]);
+            const cap = it.countCap ?? COUNT_CAP;
+            const c = await q(db, `SELECT count(*) FROM (SELECT 1 FROM (\n${body}\n) AS __df_n LIMIT ${cap + 1}) AS __df_c`, it.params, NO_POSITION);
+            const n = Number((c.rows as unknown[][])[0]?.[0]);
+            if (n > cap) countCapped = true;
+            else rowCount = n;
           }
           await db.exec(`RELEASE SAVEPOINT ${SP}`);
           done(i, {
@@ -142,6 +177,7 @@ async function runLocked(db: SqlDb, items: BatchItem[], opts: BatchOptions, out:
             rows: truncated ? rows.slice(0, it.maxRows) : rows,
             truncated,
             rowCount,
+            ...(countCapped ? { countCapped } : {}),
             elapsedMs: Math.round((now() - t0) * 10) / 10,
           });
         } catch (err) {

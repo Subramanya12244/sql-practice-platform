@@ -11,9 +11,9 @@
  * - Cache: results of identical stage SQL on the same dataset are reused (cache.ts); clock-reading queries are never cached.
  */
 import type { ExecutionStage, QueryAnalysis, SchemaCatalog, StageId, StageLabel, StageResult } from "../../sqlviz/types";
-import type { BatchItem, BatchOutcome } from "./batch";
+import { COUNT_CAP, type BatchItem, type BatchOutcome } from "./batch";
 import { cacheKey, cacheable, getCached, putCached } from "./cache";
-import { derivePlan, EQUIVALENCE, type CorrelatedPlan, type DeriveOptions, type DerivedPlan, type ProbeKind, type RuleId } from "./derive";
+import { derivePlan, EQUIVALENCE, ITERATION_ROW_CAP, type CorrelatedPlan, type DeriveOptions, type DerivedPlan, type ProbeKind, type RuleId } from "./derive";
 import { applyExactness } from "./exactness";
 import { checkVizSql, type VizSafety } from "./safety";
 
@@ -89,6 +89,8 @@ export interface RunStagesOptions extends DeriveOptions {
 }
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+/** Rows counted per stage when the query has a recursive CTE (R13). */
+export const RECURSIVE_COUNT_CAP = 2_000;
 const ok = (o: BatchOutcome | undefined): o is Extract<BatchOutcome, { ok: true }> => Boolean(o && o.ok);
 const rel = (o: Extract<BatchOutcome, { ok: true }>): Relation => ({ columns: o.columns, rows: o.rows, rowCount: o.rowCount, truncated: o.truncated });
 const n = (v: unknown) => Number(v);
@@ -147,10 +149,14 @@ export async function runStages(sql: string, opts: RunStagesOptions): Promise<St
   type Slot = { stageId: StageId; kind: "stage" | ProbeKind; rule?: RuleId };
   const items: BatchItem[] = [];
   const slots: Slot[] = [];
-  for (const s of plan.stages) {
+  // The learner's own query runs first, so its result is kept even if a later stage query is stopped (R13). A query with a
+  // recursive CTE counts at most RECURSIVE_COUNT_CAP rows per stage: the CTE may only stop because the learner's query has LIMIT.
+  const recursive = Object.values(analysis.blocks).some((b) => b.kind === "cte" && b.cte?.recursive);
+  const ordered = [...plan.stages.filter((s) => s.step === "final"), ...plan.stages.filter((s) => s.step !== "final")];
+  for (const s of ordered) {
     if (s.exec.mode !== "sql") continue;
     const corr = plan.correlated.find((c) => c.stageId === s.id);
-    items.push({ key: s.id, sql: s.exec.sql, maxRows: corr ? corr.sample : s.caps.rows, count: true });
+    items.push({ key: s.id, sql: s.exec.sql, maxRows: corr ? corr.sample : s.caps.rows, count: true, ...(recursive && s.step !== "final" ? { countCap: RECURSIVE_COUNT_CAP } : {}) });
     slots.push({ stageId: s.id, kind: "stage" });
   }
   for (const p of plan.probes) {
@@ -231,6 +237,7 @@ export async function runStages(sql: string, opts: RunStagesOptions): Promise<St
       r.columns = o.columns;
       r.rows = o.rows;
       r.rowCount = o.rowCount === null ? null : { value: o.rowCount, exact: true };
+      if (o.countCapped) r.notes.push(`More than ${(recursive ? RECURSIVE_COUNT_CAP : COUNT_CAP).toLocaleString("en-US")} rows: counting stopped there, so the row count is not shown.`);
       r.truncated = o.truncated;
       r.status = o.truncated ? "capped" : "ok";
       r.elapsedMs = o.elapsedMs;
@@ -252,7 +259,16 @@ export async function runStages(sql: string, opts: RunStagesOptions): Promise<St
         break;
       }
       case "partitions": r.partitions = rel(o); break;
-      case "iterations": r.iterationRows = rel(o); break;
+      case "iterations": {
+        r.iterationRows = rel(o);
+        // The iterations are counted over the CTE's first ITERATION_ROW_CAP + 1 rows only (R13). Past the cap the recursion had
+        // not finished (it may have no stop of its own: the learner's LIMIT stops it), and the last listed iteration is partial.
+        if (o.rowCount !== null && o.rowCount > ITERATION_ROW_CAP) {
+          if (r.iterations?.length && !r.truncated) r.iterations = r.iterations.slice(0, -1);
+          r.notes.push(`The recursion was still adding rows after ${ITERATION_ROW_CAP.toLocaleString("en-US")} rows, so counting stopped there: it may have no stop condition of its own (a LIMIT in your query stops it). The iterations listed are complete.`);
+        }
+        break;
+      }
       default: break;
     }
   });

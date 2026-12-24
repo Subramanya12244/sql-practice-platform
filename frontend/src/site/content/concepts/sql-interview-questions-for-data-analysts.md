@@ -46,7 +46,7 @@ Expect at least one question where an `INNER JOIN` gives the wrong answer. Guide
 
 Multi-step questions such as "above average" or "best X per Y" need either a subquery or a CTE. Guides: [CTE](/concepts/cte), [correlated subquery](/concepts/correlated-subquery), [EXISTS vs IN](/concepts/exists-vs-in).
 
-- [Customers Above Average Orders (Correlated Subquery)](/questions/q15-customers-above-average-orders-correlated-subquery): a subquery evaluated per outer row.
+- [Customers Above Average Orders (Subquery in HAVING)](/questions/q15-customers-above-average-orders-correlated-subquery): a subquery in HAVING that PostgreSQL computes once and compares with every group.
 - [Customers Above Average Revenue Using CTE](/questions/q19-customers-above-average-revenue-using-cte): aggregate in one step, compare in the next.
 - [Top Employee by Revenue Using 3 CTEs](/questions/q22-top-employee-by-revenue-using-3-ctes): chaining readable steps.
 - [Customer Revenue Above Employee Average](/questions/q18-customer-revenue-above-employee-average): correlating at two levels of grouping.
@@ -128,7 +128,7 @@ Illustrative result (first rows):
 
 | category_name | product_name | revenue | rn |
 |---|---|---|---|
-| Beverages | Côte de Blaye | 17509.57 | 1 |
+| Beverages | Côte de Blaye | 17509.58 | 1 |
 | Beverages | Ipoh Coffee | 2371.30 | 2 |
 | Condiments | Northwoods Cranberry Sauce | 3148.00 | 1 |
 | Condiments | Gula Malacca | 2396.24 | 2 |

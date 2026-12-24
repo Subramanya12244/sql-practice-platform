@@ -1,6 +1,8 @@
 // Offline support. Hashed build assets (JS, CSS, PGlite WASM) never change, so
 // they are cache-first; pages and data are network-first with a cached fallback.
-const VERSION = "v1";
+// scripts/build-site.mjs replaces the placeholder below with the build id (commit SHA or build time) in dist-site/sw.js, so every
+// deploy gets new cache names and the activate handler deletes the caches of older builds.
+const VERSION = "__BUILD_ID__";
 const ASSETS = `assets-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 

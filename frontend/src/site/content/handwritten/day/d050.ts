@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d050",
-  sourceHash: "d06f2581dc7a",
+  sourceHash: "ab0d8d69a475",
   title: "Day 50: Ranking and top N per group",
   summary: "ORDER BY inside OVER gives a window an order, so ROW_NUMBER, RANK and DENSE_RANK can number rows inside each partition; they differ only on ties, a unique tie-breaker makes ROW_NUMBER repeatable, and top N per group is written by ranking in a subquery or CTE and filtering on the rank outside.",
   author: "TC07",
@@ -297,7 +297,7 @@ export default defineHandwrittenNote({
           { line: 8, note: "rank the aggregated rows" },
           { line: 13, note: "top 2 per category" },
         ] },
-        { type: "code", lang: "text", code: "category_id | product_name | revenue | revenue_rank\n1 | Côte de Blaye | 17509.57 | 1\n1 | Ipoh Coffee | 2371.30 | 2\n2 | Northwoods Cranberry Sauce | 3148.00 | 1\n2 | Gula Malacca | 2396.24 | 2\n3 | Sir Rodney's Marmalade | 5576.85 | 1\n3 | Schoggi Schokolade | 3700.77 | 2", caption: "Output shown in the lesson (re-run: identical)." },
+        { type: "code", lang: "text", code: "category_id | product_name | revenue | revenue_rank\n1 | Côte de Blaye | 17509.58 | 1\n1 | Ipoh Coffee | 2371.30 | 2\n2 | Northwoods Cranberry Sauce | 3148.00 | 1\n2 | Gula Malacca | 2396.24 | 2\n3 | Sir Rodney's Marmalade | 5576.85 | 1\n3 | Schoggi Schokolade | 3700.77 | 2", caption: "Output shown in the lesson (re-run: identical)." },
       ],
     },
     {

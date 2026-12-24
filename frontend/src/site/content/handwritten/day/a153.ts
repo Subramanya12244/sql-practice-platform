@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:a153",
-  sourceHash: "5b28c27e3966",
+  sourceHash: "49d45b872a18",
   title: "Day 153: Scenario 1: diagnose a revenue drop with a hypothesis tree",
   summary: "A vague worry becomes a precise question (metric, comparison, size), a MECE hypothesis tree lists the causes, each leaf is tested with a query and a decision rule fixed in advance, revenue is decomposed into orders, lines per order and revenue per line, and the result is a five-part recommendation that claims no more than the evidence shows.",
   author: "TA08",
@@ -296,7 +296,7 @@ ORDER BY change, c.category_name;`, caption: "From the lesson.", annotations: [
           { line: 4, note: "Change = 1998 minus 1997." },
           { line: 11, note: "Largest loss first." },
         ] },
-        { type: "code", lang: "text", code: "category_name | q3_1997 | q3_1998 | change\nMeat/Poultry | 5098 | 0 | -5098\nCondiments | 2589 | 0 | -2589\nBeverages | 2618 | 666 | -1952\nDairy Products | 2050 | 170 | -1880\nConfections | 1886 | 297 | -1589\nSeafood | 1400 | 18 | -1382\nProduce | 1446 | 1190 | -256\nGrains/Cereals | 714 | 982 | 268", caption: "Output shown in the lesson (re-run here on the Northwind data in PGlite: identical)." },
+        { type: "code", lang: "text", code: "category_name | q3_1997 | q3_1998 | change\nMeat/Poultry | 5098 | 0 | -5098\nCondiments | 2589 | 0 | -2589\nBeverages | 2619 | 666 | -1953\nDairy Products | 2050 | 170 | -1880\nConfections | 1886 | 297 | -1589\nSeafood | 1400 | 18 | -1382\nProduce | 1446 | 1190 | -256\nGrains/Cereals | 714 | 982 | 268", caption: "Output shown in the lesson (re-run here on the Northwind data in PGlite: identical)." },
         { type: "dataframe", name: "change by category", columns: ["q3_1997", "q3_1998", "change"], index: ["Meat/Poultry", "Condiments", "Beverages", "Dairy Products", "Confections", "Seafood", "Produce", "Grains/Cereals"], rows: [[5098, 0, -5098], [2589, 0, -2589], [2618, 666, -1952], [2050, 170, -1880], [1886, 297, -1589], [1400, 18, -1382], [1446, 1190, -256], [714, 982, 268]], highlight: { rows: [0], tone: "warning" }, caption: "Seven of eight categories fell: a **broad** decline. Meat/Poultry alone (5,098 to 0) is about a third of the loss; with eight orders a quarter that could be one large customer who did not return, the next hypothesis (lesson output)." },
       ],
     },

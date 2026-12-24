@@ -4,11 +4,11 @@ import { DashCount, DashFill } from "./DashMotion";
 import { programmeLength } from "../../lib/dashboardModel";
 import "./dash.css";
 
-function Readout({ keyText, label, figure, note, children }: { keyText: string; label: string; figure: ReactNode; note?: ReactNode; children?: ReactNode }) {
+// The code-style key over each label (`learner.streak  days`) is gone (audit): the plain label is the heading.
+function Readout({ label, figure, note, children }: { label: string; figure: ReactNode; note?: ReactNode; children?: ReactNode }) {
   return (
     <div className="df-readout">
       <div className="min-w-0">
-        <p className="df-readout__key">{keyText}</p>
         <p className="df-readout__label">{label}</p>
       </div>
       <p className="df-readout__fig">{figure}</p>
@@ -42,24 +42,24 @@ export function DashStatDeck({ mounted, dueReady = mounted, streakDays, longest,
 }) {
   return (
     <div data-help="learn-stats" role="group" aria-label="Your readings">
-      <Readout keyText="learner.streak  days" label="Streak" figure={mounted ? <><DashCount value={streakDays} /> {streakDays === 1 ? "day" : "days"}</> : "—"}
+      <Readout label="Streak" figure={mounted ? <><DashCount value={streakDays} /> {streakDays === 1 ? "day" : "days"}</> : "—"}
         note={mounted ? `Longest ${longest} · one missed day is forgiven` : "Days in a row with activity"} />
 
       <Link to="/achievements" className="df-readout-link focus-visible:outline-offset-4">
-        <Readout keyText="learner.xp  int" label={level.name} figure={mounted ? <><DashCount value={xp} /> XP</> : "—"}
+        <Readout label={level.name} figure={mounted ? <><DashCount value={xp} /> XP</> : "—"}
           note={<>{level.next ? `${mounted ? level.toNext : "—"} XP to ${level.next.name}` : "Top level"}</>}>
           <div className="col-span-2 mt-2"><DashFill value={mounted ? Math.round(level.share * 100) : 0} max={100} label="Progress to next level" enabled={mounted} /></div>
         </Readout>
       </Link>
 
-      <Readout keyText="review.due  count" label="Due for review" figure={dueReady ? <DashCount value={due.value} /> : "—"}
+      <Readout label="Due for review" figure={dueReady ? <DashCount value={due.value} /> : "—"}
         note={dueReady ? due.hint : "Revision items across SQL, Python and Daily"} />
 
-      <Readout keyText="questions.solved  int" label="SQL solved" figure={mounted ? <><DashCount value={sqlSolved} />/{sqlTotal}</> : "—"}
+      <Readout label="SQL solved" figure={mounted ? <><DashCount value={sqlSolved} />/{sqlTotal}</> : "—"}
         note="Includes solves imported from your repo" />
 
       {programme && programme.total > 0 && (
-        <Readout keyText="daily.completed  int" label="Daily Learning" figure={mounted ? <>{programme.done}/{programme.total}</> : "—"}
+        <Readout label="Daily Learning" figure={mounted ? <>{programme.done}/{programme.total}</> : "—"}
           note={mounted ? `${Math.round((100 * programme.done) / programme.total)}% of the programme days completed` : (PROGRAMME_DAYS ? `Days completed in the ${PROGRAMME_DAYS}-day programme` : "Days completed in the programme")} />
       )}
     </div>

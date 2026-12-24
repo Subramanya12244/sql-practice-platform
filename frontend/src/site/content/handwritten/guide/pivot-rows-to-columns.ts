@@ -7,7 +7,7 @@ const SALES_SETUP =
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:pivot-rows-to-columns",
-  sourceHash: "b31630c1b088",
+  sourceHash: "60061fe4e506",
   title: "Pivot rows to columns",
   summary: "Pivoting turns values stored in rows into separate columns; PostgreSQL has no PIVOT keyword, so you group by the row key and write one conditional aggregate per output column with FILTER (WHERE ...) or CASE WHEN.",
   author: "C2b",
@@ -81,7 +81,7 @@ export default defineHandwrittenNote({
           ],
         },
         { type: "prose", md: "**Result as printed in the guide** (same rows when re-run on the site's Northwind data):" },
-        { type: "table", columns: ["category_name", "y1996", "y1997", "y1998"], rows: [["Beverages", "11705.40", "4772.42", "12857.70"], ["Condiments", "6030.69", "5794.68", "3351.39"], ["Confections", "7799.85", "5119.97", "7592.03"], ["Dairy Products", "7423.72", "6741.73", "4164.32"], ["Grains/Cereals", "3416.74", "1981.17", "2442.51"], ["Meat/Poultry", "4976.17", "6017.39", "7711.72"], ["Produce", "4840.34", "3755.46", "3245.22"], ["Seafood", "6132.35", "5875.95", "4570.86"]] },
+        { type: "table", columns: ["category_name", "y1996", "y1997", "y1998"], rows: [["Beverages", "11705.40", "4772.43", "12857.70"], ["Condiments", "6030.69", "5794.68", "3351.39"], ["Confections", "7799.85", "5119.97", "7592.03"], ["Dairy Products", "7423.73", "6741.73", "4164.33"], ["Grains/Cereals", "3416.74", "1981.18", "2442.51"], ["Meat/Poultry", "4976.17", "6017.39", "7711.72"], ["Produce", "4840.34", "3755.46", "3245.22"], ["Seafood", "6132.35", "5875.95", "4570.87"]] },
       ],
     },
     {

@@ -7,7 +7,7 @@ const MONTHLY_SETUP =
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:running-total",
-  sourceHash: "e988c8810d62",
+  sourceHash: "ad5a822aab02",
   title: "Running totals with SUM() OVER",
   summary: "A running total adds each row's value to the sum of all rows before it in a chosen order: SUM(value) OVER (ORDER BY sort_col), restarted per group with PARTITION BY, with ROWS vs RANGE deciding how ties are added.",
   author: "C2b",
@@ -109,7 +109,7 @@ export default defineHandwrittenNote({
         {
           type: "dataframe",
           columns: ["month", "revenue", "running_total", "ytd"],
-          rows: [["1996-01-01", "5217.41", "5217.41", "5217.41"], ["1996-04-01", "18574.06", "23791.47", "23791.47"], ["1996-07-01", "19336.35", "43127.82", "43127.82"], ["1996-10-01", "9197.44", "52325.26", "52325.26"], ["1997-02-01", "7450.80", "59776.06", "7450.80"], ["1997-05-01", "3460.08", "63236.14", "10910.88"]],
+          rows: [["1996-01-01", "5217.41", "5217.41", "5217.41"], ["1996-04-01", "18574.06", "23791.47", "23791.47"], ["1996-07-01", "19336.35", "43127.82", "43127.82"], ["1996-10-01", "9197.44", "52325.26", "52325.26"], ["1997-02-01", "7450.81", "59776.06", "7450.81"], ["1997-05-01", "3460.08", "63236.14", "10910.89"]],
           highlight: { cells: [[4, 3]], tone: "result" },
           caption: "`ytd` restarts at 1997-02 while `running_total` keeps growing. Months with no orders do not appear: the dataset is sparse.",
         },

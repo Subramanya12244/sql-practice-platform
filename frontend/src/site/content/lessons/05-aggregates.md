@@ -50,7 +50,7 @@ FROM orders;
 
 - Mixing aggregates and plain columns without `GROUP BY` is an error.
 - `AVG` of an integer column returns numeric in PostgreSQL, but integer division `SUM(a)/COUNT(*)` truncates.
-- `discount` is `real`; cast to `numeric` before `ROUND(x, 2)`.
+- `discount` is `numeric(4,2)`, so `ROUND(SUM(...), 2)` works directly; cast a `real` or `double precision` expression to `numeric` before `ROUND(x, 2)`.
 - Aggregates ignore NULLs (except `COUNT(*)`); `SUM` of zero rows is `NULL`, not `0`.
 
 ## Exercises

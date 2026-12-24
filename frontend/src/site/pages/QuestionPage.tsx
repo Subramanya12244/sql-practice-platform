@@ -99,6 +99,11 @@ export function QuestionPage() {
     setVizStarted(false);
     setVizPin(null);
     setVizFresh(false);
+    // A new question starts clean: no verdict, opened solution or tab carried over from the previous one.
+    setJustSolved(false);
+    setApproachOpen(false);
+    setSolutionOpen(false);
+    setTab("description");
     track("sql_opened", histKey);
   }, [histKey]);
   const latest = execs[0]?.sql ?? progress.questions[q.number]?.lastSql ?? "";
@@ -477,7 +482,7 @@ export function QuestionPage() {
             <p role="status" className="border border-warn/40 bg-warn-dim p-4 text-sm text-ink">This question is temporarily unavailable while it is being reviewed. <Link to="/questions" className="pq-link">Choose another question</Link>.</p>
           ) : mounted ? (
             <Suspense fallback={<EditorSkeleton />}>
-              <PracticePanel question={q} fill onRan={onRan} shareContext={`q:${q.slug}`} onSolved={(r) => {
+              <PracticePanel key={q.slug} question={q} fill onRan={onRan} shareContext={`q:${q.slug}`} onSolved={(r) => {
                 if (r.correct) setJustSolved(true);
                 setExecs(getExecs(histKey));
               }} />

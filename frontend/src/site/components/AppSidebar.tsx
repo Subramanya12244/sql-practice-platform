@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import { APPEARANCE_LINKS, NAV_GROUPS, activeGroup, activeItem, isNavItemCurrent, splitItems, type NavItem } from "../lib/navigation";
 import { nextRovingIndex } from "../lib/navFocus";
 import { Icon } from "./Icon";
@@ -69,7 +69,7 @@ export function AppSidebar({ pathname }: { pathname: string }) {
   const asideRef = useRef<HTMLElement>(null);
   const rows = (): HTMLElement[] => Array.from(asideRef.current?.querySelectorAll<HTMLElement>("[data-nav-row]") ?? []).filter((el) => !el.closest("[hidden]"));
   const hereTo = here?.item.to;
-  useEffect(() => { setRove(hereTo ? `l:${hereTo}` : current ? `g:${current}` : "g:home"); }, [hereTo, current]);
+  useEffect(() => { setRove(hereTo ? `l:${hereTo}` : current ? `g:${current}` : `g:${NAV_GROUPS[0].id}`); }, [hereTo, current]);
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const list = rows();
@@ -85,7 +85,7 @@ export function AppSidebar({ pathname }: { pathname: string }) {
   // The roving stop must always be a row that is on screen: a collapsed group hides its links.
   const stopValid = (key: string | null) => key !== null && (key.startsWith("g:") || key === "c:toggle"
     || NAV_GROUPS.some((g) => !collapsed && openGroups.has(g.id) && (key === `m:${g.id}` || g.items!.some((n) => `l:${n.to}` === key && (!n.more || openMore.has(g.id))))));
-  const stop = stopValid(rove) ? rove : `g:${current ?? "home"}`;
+  const stop = stopValid(rove) ? rove : `g:${current ?? NAV_GROUPS[0].id}`;
   const tab = (key: string): { tabIndex?: number; "data-nav-key": string; onFocus: () => void } => ({
     "data-nav-key": key,
     tabIndex: rove === null ? undefined : key === stop ? 0 : -1,
@@ -170,6 +170,18 @@ export function AppSidebar({ pathname }: { pathname: string }) {
         </ul>
       </nav>
       <div className="border-t border-surface-border p-2">
+        {/* Settings for everyone, signed in or not (the user menu only exists for signed-in visitors). */}
+        <NavLink
+          to="/settings"
+          end
+          data-sidebar-settings=""
+          aria-label={collapsed ? "Settings" : undefined}
+          title={collapsed ? "Settings" : undefined}
+          className={({ isActive: here }) => `flex min-h-[36px] items-center gap-2.5 px-2.5 py-2 font-mono text-xs transition-colors duration-fast hover:bg-hover/5 hover:text-ink ${collapsed ? "justify-center" : ""} ${here ? "font-bold text-ink" : "text-ink-faint"}`}
+        >
+          <Icon icon={Settings} size="nav" />
+          {!collapsed && <span>Settings</span>}
+        </NavLink>
         {!collapsed && (
           <ul aria-label="Appearance" className="mb-1">
             {APPEARANCE_LINKS.map((a) => (

@@ -88,7 +88,7 @@ const ENTRIES: Record<SyntaxFeatureId, Entry> = {
   "fetch-with-ties": structure("FETCH … WITH TIES", "Rows tied with the last kept row are kept; shown, not traced row by row.", { backends: LPQ }),
   "locking": structure("FOR UPDATE / FOR SHARE", "Row locks are not visualised; the statement is not read-only."),
   "set-returning-function": structure("Function in FROM (generate_series …)", "The function's rows are shown as a source; no per-row trace."),
-  "volatile-function": structure("Volatile function (random(), now() …)", "Each run returns different values, so intermediate steps cannot be re-run faithfully."),
+  "volatile-function": structure("Volatile function (random(), clock_timestamp() …)", "Each run returns different values, so intermediate steps cannot be re-run faithfully."),
   "dml": unsupported("INSERT / UPDATE / DELETE / MERGE", "The visualizer never runs SQL that changes data."),
   "ddl": unsupported("CREATE / ALTER / DROP", "The visualizer never runs SQL that changes the schema."),
   "utility": unsupported("Utility statement (SET, COPY …)", "Only queries can be visualized."),

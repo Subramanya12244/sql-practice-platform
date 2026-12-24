@@ -5,7 +5,7 @@
  * occurrence counter). It never changes what the learner's query runs or returns: the final result still comes from
  * running exactly their query once, in `visualize()`.
  *
- * Guards: with volatile functions (random(), now(), nextval() …) nothing is run, as in `visualize()`. Sources with no
+ * Guards: with volatile functions (random(), clock_timestamp(), nextval() …) nothing is run, as in `visualize()`. Sources with no
  * ctid (subqueries, CTEs, views, functions) fall back to trace identity. Whatever cannot be fetched keeps the frame that
  * `baseFrame()` draws from the stage's own sample, or none.
  */
@@ -224,6 +224,7 @@ export async function traceRows(sql: string, realRun: Run, viz: Visualization): 
   const iSel = stageOf("select");
   const distinctOn = /^distinct\s+on\b/i.test(c.select ?? "");
   let distinctRows: TraceRow[] | undefined;
+  let distinctKeys: unknown[][] | undefined;
   let distinctCols: string[] = [];
   let distinctIdentity: IdKind = "trace";
   if (iSel >= 0 && c.select && !distinctOn && stages[iSel].sample?.columns.length && !(grouped && c["group by"] && !gUsable)) await guard("SELECT", async () => {
@@ -241,22 +242,27 @@ export async function traceRows(sql: string, realRun: Run, viz: Visualization): 
       r.rows.forEach((row, i) => { counts[outputs[i].key!] = Number(row[k + e]); });
       const total = stages[iGroup]?.rowsIn;
       out.frames[iSel] = aggregateFrame(ctxFor(iSel, false), { outputs, counts, columns: st.sample!.columns, keyNames: gexprs, groupCount: st.rowsOut, totalIn: total });
-      distinctRows = outputs; distinctCols = st.sample!.columns;
+      // Grouped DISTINCT ON: the ON key of each output row is not drawn, so no DISTINCT board (the stage counts remain).
+      if (!p.distinctOn) { distinctRows = outputs; distinctCols = st.sample!.columns; }
       return;
     }
     if (p.windows.length) return;
-    const r = await attempt(universe([c.select!], c.where, SAMPLE));
+    // DISTINCT ON: one more column, the ON key as one value, so the DISTINCT board compares keys and not whole rows.
+    const onCol = p.distinctOn ? [`ROW${p.distinctOn}::text AS _df_on`] : [];
+    const r = await attempt(universe([c.select!, ...onCol], c.where, SAMPLE));
     if (!r) return;
-    const d = decode(r.res, k, spec, allIdx.length, r.ctid);
-    const rows = rowsFrom(d, r.res, k, spec, r.ctid, cols, allIdx);
-    rows.rows.forEach((row, i) => { row.after = d[i].extras; });
+    const kk = k + onCol.length;
+    const d = decode(r.res, kk, spec, allIdx.length, r.ctid);
+    const rows = rowsFrom(d, r.res, kk, spec, r.ctid, cols, allIdx);
+    rows.rows.forEach((row, i) => { row.after = d[i].extras.slice(0, k); });
+    if (onCol.length) distinctKeys = d.map((x) => [x.extras[k]]);
     out.frames[iSel] = projectFrame(ctxFor(iSel, r.ctid), { rows: rows.rows, columns: rows.columns, outColumns: st.sample!.columns, total: st.rowsOut });
     distinctRows = rows.rows; distinctCols = st.sample!.columns; distinctIdentity = ident(r.ctid);
   });
   const iDistinct = stageOf("distinct");
   if (iDistinct >= 0 && distinctRows?.length) {
     const st = stages[iDistinct];
-    out.frames[iDistinct] = distinctFrame(ctxFor(iDistinct, (distinctIdentity as IdKind) === "ctid"), { rows: distinctRows, columns: distinctCols, totalIn: st.rowsIn, totalOut: st.rowsOut });
+    out.frames[iDistinct] = distinctFrame(ctxFor(iDistinct, (distinctIdentity as IdKind) === "ctid"), { rows: distinctRows, columns: distinctCols, totalIn: st.rowsIn, totalOut: st.rowsOut, ...(distinctKeys ? { onKeys: distinctKeys } : {}) });
   }
 
   /* ORDER BY and LIMIT share one query: the first SAMPLE rows in sorted order, each with its position before the sort. */

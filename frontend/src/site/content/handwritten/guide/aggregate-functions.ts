@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:aggregate-functions",
-  sourceHash: "c10143eb2e8d",
+  sourceHash: "79d7bcd18844",
   title: "Aggregate functions: many rows in, one value out",
   summary: "SUM, COUNT, AVG, MIN and MAX collapse many rows into one value per table or per group; NULL handling and the grain of the input rows decide what that value means.",
   author: "C1",
@@ -88,7 +88,7 @@ export default defineHandwrittenNote({
           tables: [
             { name: "categories", columns: [{ name: "category_id", type: "integer", pk: true }, { name: "category_name", type: "varchar(50)" }] },
             { name: "products", columns: [{ name: "product_id", type: "integer", pk: true }, { name: "category_id", type: "integer", fk: { table: "categories", column: "category_id" } }, { name: "unit_price", type: "numeric(10,2)" }], note: "current catalog price" },
-            { name: "order_details", columns: [{ name: "order_id", type: "integer", pk: true }, { name: "product_id", type: "integer", pk: true, fk: { table: "products", column: "product_id" } }, { name: "unit_price", type: "numeric(10,2)" }, { name: "quantity", type: "integer" }, { name: "discount", type: "real" }], note: "price at the time of sale" },
+            { name: "order_details", columns: [{ name: "order_id", type: "integer", pk: true }, { name: "product_id", type: "integer", pk: true, fk: { table: "products", column: "product_id" } }, { name: "unit_price", type: "numeric(10,2)" }, { name: "quantity", type: "integer" }, { name: "discount", type: "numeric" }], note: "price at the time of sale" },
           ],
           relations: [
             { from: { table: "products", column: "category_id" }, to: { table: "categories", column: "category_id" } },
@@ -133,7 +133,7 @@ export default defineHandwrittenNote({
           ],
         },
         { type: "prose", md: "**Illustrative result** (as printed in the guide, not re-run here):", tone: "warning" },
-        { type: "table", columns: ["category_name", "revenue", "orders", "biggest_line"], rows: [["Beverages", "29335.52", 31, "9248.85"], ["Confections", "20511.84", 42, "1701.00"], ["Meat/Poultry", "18705.28", 18, "3342.33"]] },
+        { type: "table", columns: ["category_name", "revenue", "orders", "biggest_line"], rows: [["Beverages", "29335.53", 31, "9248.85"], ["Confections", "20511.84", 42, "1701.00"], ["Meat/Poultry", "18705.28", 18, "3342.33"]] },
         { type: "margin", tone: "warning", md: "`products.unit_price` is today's catalog price, which may have changed since the order." },
       ],
     },
@@ -258,7 +258,7 @@ export default defineHandwrittenNote({
           type: "bullets", style: "cross",
           items: [
             "**Catalog price for history**: `products.unit_price` may have changed since the order. Use `order_details.unit_price`.",
-            "**Rounding a `real` value**: `discount` is `REAL`, so the revenue expression is double precision. `ROUND(x, 2)` needs `numeric`: cast with `::numeric` first.",
+            "**Rounding a `real` value**: `discount` is `numeric(4,2)`, so the revenue expression is already `numeric`. A `real` or `double precision` expression is different: `ROUND(x, 2)` needs `numeric`, so cast with `::numeric` first.",
           ],
         },
       ],

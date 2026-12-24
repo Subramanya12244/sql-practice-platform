@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   FileJson,
+  RotateCcw,
   X,
   XCircle,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { applyResultView, nextSort, type ResultView } from "../utils/resultView"
 import { Null, RowCount, SchemaEyebrow } from "../site/components/ledger";
 import { columnGlyph, verdictText } from "../site/components/practice-motion/logic";
 import { explainError, type ErrorContext } from "../site/lib/errorHelp";
+import { onTabListKeyDown } from "../site/lib/rovingTabs";
 
 interface Props {
   tabs: ResultTab[];
@@ -27,6 +29,37 @@ interface Props {
   onToggleCollapse?: () => void;
   /** Tables and columns that exist: lets the hint under an SQL error name the likely fix ("Did you mean `product_id`?"). */
   hintCatalog?: ErrorContext["catalog"];
+  /** The active result came from other SQL than the editor now holds (Redesign 1): show a one-line note with "Run again". */
+  stale?: boolean;
+  onRerun?: () => void;
+}
+
+/** Heading of a failed run's message box, by `error_type`. */
+function errorLabel(type: string | null | undefined): string {
+  switch (type) {
+    case "TIMEOUT": return "Timeout";
+    case "FORBIDDEN": return "Not permitted";
+    case "STOPPED": return "Stopped";
+    case "STARTUP": return "Database not started";
+    case "CRASHED": return "Database stopped";
+    case "CLIENT": return "Could not finish";
+    default: return "SQL Error";
+  }
+}
+
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+
+/** What the polite live region says about a finished run or submit (AC-A): "N rows, M columns, T ms", the error, or the verdict. */
+export function resultAnnouncement(result: ExecuteResult | null, submitResult: SubmitResult | null | undefined): string {
+  const parts: string[] = [];
+  if (submitResult) parts.push(`${verdictText(submitResult).text}. ${submitResult.message}`.trim());
+  if (result?.success) {
+    const n = result.row_count ?? result.rows.length;
+    parts.push(`${plural(n, "row", "rows")}, ${plural(result.columns.length, "column", "columns")}${result.execution_time_ms != null ? `, ${result.execution_time_ms} ms` : ""}${result.truncated ? ", truncated" : ""}`);
+  } else if (result) {
+    parts.push(`${errorLabel(result.error_type)}: ${result.message ?? "the query failed"}`);
+  }
+  return parts.join(" ");
 }
 
 function cellDisplay(value: unknown): string {
@@ -168,9 +201,18 @@ function ResultBody({
         </div>
       )}
 
+      {submitResult && !result && (
+        <p className="mb-2 text-xs text-ink-muted">Run the query to see its rows.</p>
+      )}
+
       {submitResult && (() => {
         const v = verdictText(submitResult);
         const ok = submitResult.correct;
+        // The grader's result-derived reasons (optional `diagnosis`): shown as their own list. Their messages also lead `feedback`
+        // (on hidden data with a prefix), so those lines are not repeated below.
+        const diagnosis = !ok ? submitResult.diagnosis ?? [] : [];
+        const said = new Set(diagnosis.flatMap((d) => [d.message, `On the hidden test data: ${d.message}`]));
+        const rest = (submitResult.feedback ?? []).filter((f) => !said.has(f));
         return (
           <div className={`mb-3 border-l-2 py-1 pl-3 text-sm ${ok ? "border-success" : "border-danger"}`} data-testid="verdict">
             <p className="pm-verdict" data-kind={v.kind}>
@@ -183,14 +225,24 @@ function ResultBody({
                 <span className="font-mono text-xs text-ink-muted tabular-nums">
                   {submitResult.execution_time_ms != null && `${submitResult.execution_time_ms} ms`}
                   {submitResult.execution_time_ms != null && submitResult.your_row_count != null && " · "}
-                  {submitResult.your_row_count != null && `${submitResult.your_row_count} rows`}
+                  {submitResult.your_row_count != null && `${submitResult.your_row_count}${submitResult.rows_truncated ? "+" : ""} rows`}
                   {submitResult.expected_row_count != null && ` (exp ${submitResult.expected_row_count})`}
                 </span>
               )}
             </div>
-            {submitResult.feedback?.length > 0 && (
+            {diagnosis.length > 0 && (
+              <div className="mt-2" data-testid="verdict-diagnosis">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{submitResult.hidden_failed ? "Why the rows differ on the hidden data" : "Why the rows differ"}</p>
+                <ul className="mt-0.5 list-disc space-y-0.5 pl-5 text-ink">
+                  {diagnosis.map((d, i) => (
+                    <li key={`${d.kind}-${i}`} data-kind={d.kind}>{d.message}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {rest.length > 0 && (
               <ul className="mt-2 space-y-0.5 text-ink">
-                {submitResult.feedback.map((f) => (
+                {rest.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
@@ -206,20 +258,16 @@ function ResultBody({
 
       {!loading && !result && !submitResult && (
         <div className="flex h-full flex-col items-center justify-center gap-1 text-sm text-ink-faint">
+          {/* No "(0 rows)" here: nothing has run yet. */}
           <p>Run a query to see results here.</p>
-          <RowCount count={0} />
         </div>
       )}
 
       {result && !result.success && (
         <div className="animate-fade-in border-l-2 border-danger bg-danger-dim px-3 py-3 text-sm text-danger">
           <div className="mb-1 flex items-center gap-2 font-medium">
-            <XCircle className="h-4 w-4" />
-            {result.error_type === "TIMEOUT"
-              ? "Timeout"
-              : result.error_type === "FORBIDDEN"
-                ? "Not permitted"
-                : "SQL Error"}
+            <XCircle className="h-4 w-4" aria-hidden />
+            {errorLabel(result.error_type)}
           </div>
           <pre className="whitespace-pre-wrap font-mono text-xs text-ink">
             {result.message}
@@ -324,10 +372,23 @@ export function ResultsPanel({
   collapsed = false,
   onToggleCollapse,
   hintCatalog,
+  stale = false,
+  onRerun,
 }: Props) {
   const active = tabs.find((t) => t.id === activeTabId) ?? tabs[0] ?? null;
   const activeResult = active?.result ?? null;
   const activeSubmit = active?.submitResult ?? submitResult;
+
+  // AC-A: one always-present polite live region. It speaks when a result arrives (not for what was already on screen at mount);
+  // a repeat of the same words gets a trailing no-break space so it is still announced.
+  const [said, setSaid] = useState("");
+  const mounted = useRef(false);
+  const words = loading ? "" : resultAnnouncement(activeResult, activeSubmit);
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    if (!words) return;
+    setSaid((prev) => (prev === words ? `${words}\u00a0` : words));
+  }, [words, activeResult, activeSubmit]);
 
   const summary =
     activeResult?.success
@@ -344,13 +405,26 @@ export function ResultsPanel({
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <SchemaEyebrow as="h3" className="shrink-0">Results</SchemaEyebrow>
           {tabs.length > 0 && (
-            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+            // AC-B: tablist with a roving tabindex. Left/Right/Home/End move between results; Delete closes one (the x is for the mouse).
+            <div
+              role="tablist"
+              aria-label="Result tabs"
+              className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
+              onKeyDown={(e) => onTabListKeyDown(e, tabs.map((t) => t.id), active?.id ?? null, onSelectTab, tabs.length > 1 ? onCloseTab : undefined)}
+            >
               {tabs.map((tab) => {
                 const isActive = tab.id === (active?.id ?? "");
                 return (
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    id={`result-tab-${tab.id}`}
+                    data-tab-id={tab.id}
+                    aria-selected={isActive}
+                    aria-controls="result-tabpanel"
+                    aria-keyshortcuts={tabs.length > 1 ? "Delete" : undefined}
+                    tabIndex={isActive ? 0 : -1}
                     onClick={() => onSelectTab(tab.id)}
                     className={`group flex max-w-[160px] items-center gap-1 px-2 py-1 text-xs transition ${
                       isActive
@@ -362,20 +436,12 @@ export function ResultsPanel({
                     <span className="truncate">{tab.title}</span>
                     {tabs.length > 1 && (
                       <span
-                        role="button"
-                        tabIndex={0}
+                        aria-hidden
                         className="rounded p-0.5 text-ink-faint hover:bg-surface-border hover:text-ink"
-                        title="Close tab"
+                        title="Close tab (Delete)"
                         onClick={(e) => {
                           e.stopPropagation();
                           onCloseTab(tab.id);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onCloseTab(tab.id);
-                          }
                         }}
                       >
                         <X className="h-3 w-3" />
@@ -418,8 +484,24 @@ export function ResultsPanel({
         </div>
       </div>
 
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-testid="results-live">{said}</div>
+
       {!collapsed && (
-        <div className="min-h-0 flex-1 overflow-auto p-3">
+        <div
+          className="min-h-0 flex-1 overflow-auto p-3"
+          id="result-tabpanel"
+          {...(active && tabs.length > 0 ? { role: "tabpanel", "aria-labelledby": `result-tab-${active.id}` } : {})}
+        >
+          {stale && !loading && active && (
+            <div className="mb-2 flex flex-wrap items-center gap-2 border-l-2 border-warn bg-surface-overlay px-2 py-1 text-xs text-ink" data-testid="stale-result">
+              <span>From an earlier version of your query.</span>
+              {onRerun && (
+                <button type="button" className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline" onClick={onRerun}>
+                  <RotateCcw className="h-3 w-3" aria-hidden /> Run again
+                </button>
+              )}
+            </div>
+          )}
           {active && (active.sql || active.scope === "selection") && !loading && (
             <p className="mb-2 truncate font-mono text-[11px] text-ink-faint" title={active.sql}>
               {active.scope === "selection" ? "Selection · " : "Full · "}

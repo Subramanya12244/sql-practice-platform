@@ -138,7 +138,7 @@ export default defineHandwrittenNote({
             lang: "python",
             code: "class Money:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __eq__(self, other):\n        return isinstance(other, Money) and self.amount == other.amount\n\nprint(Money(5) == Money(5), Money(5).__hash__)\ntry:\n    {Money(5): \"five\"}\nexcept TypeError as e:\n    print(\"TypeError:\", e)\n\nclass Plain:\n    pass\nprint(Plain() == Plain())",
             run: "cpython",
-            output: { kind: "text", text: "True None\nTypeError: cannot use 'Money' as a dict key (unhashable type: 'Money')\nFalse" },
+            output: { kind: "text", text: "True None\nTypeError: unhashable type: 'Money'\nFalse" },
             walkthrough: [
               { lines: [8, 12], md: "Defining `__eq__` sets `__hash__` to `None`: not usable as a key (use a frozen dataclass)." },
               { lines: [14, 16], md: "No `__eq__`: two separate objects are never equal." },

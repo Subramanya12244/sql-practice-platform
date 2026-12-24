@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "note:select",
-  sourceHash: "24bb893ba05e",
+  sourceHash: "3e0cdf075f35",
   title: "SELECT: shaping the output columns",
   summary: "How SELECT projects stored columns, literals and expressions over the surviving rows, where aliases become visible, and the PostgreSQL details of casts, ROUND on numeric, || versus CONCAT and SELECT without FROM.",
   author: "TS3",
@@ -126,14 +126,14 @@ export default defineHandwrittenNote({
         },
         {
           type: "table",
-          caption: "Re-run in PGlite on the site's Northwind data. `discount` is `REAL`, so some values carry float noise (323.9999994635582): the reason section 4 casts to `numeric` before rounding.",
+          caption: "Re-run in PGlite on the site's Northwind data. `discount` is `numeric(4,2)`, so the products are exact `numeric` values (trailing zeros show the scale). A `real` or `double precision` value would carry float noise (323.9999994635582 for the first line when the discount is stored as `real`): the reason section 4 casts to `numeric` before rounding.",
           columns: ["order_id", "product_id", "line_revenue"],
           rows: [
-            ["10248", "8", "323.9999994635582"],
-            ["10249", "16", "191.95"],
-            ["10250", "10", "341"],
-            ["10250", "24", "55.5749999564141"],
-            ["10251", "11", "252"],
+            ["10248", "8", "324.0000"],
+            ["10249", "16", "191.9500"],
+            ["10250", "10", "341.0000"],
+            ["10250", "24", "55.5750"],
+            ["10251", "11", "252.0000"],
           ],
         },
         {
@@ -173,8 +173,8 @@ export default defineHandwrittenNote({
             title: "Fails",
             tone: "warning",
             blocks: [
-              { type: "code", lang: "sql", code: "ROUND(unit_price * quantity * (1 - discount), 2)" },
-              { type: "prose", md: "`discount` is `REAL`, so the product is a float: `function round(double precision, integer) does not exist`." },
+              { type: "code", lang: "sql", code: "ROUND(unit_price * quantity * (1 - discount::real), 2)" },
+              { type: "prose", md: "With a `real` discount the product is a float: `function round(double precision, integer) does not exist`. Northwind's own `discount` is `numeric(4,2)`, so only the `::real` makes this fail." },
             ],
           },
           right: {
@@ -198,7 +198,7 @@ export default defineHandwrittenNote({
           type: "table",
           caption: "Output of the printed query, re-run here in PGlite on the site's Northwind data (public/data/northwind.sql).",
           columns: ["order_id", "line_revenue"],
-          rows: [["10278", "9248.85"], ["10271", "8260.72"], ["10346", "3342.33"], ["10269", "3156.64"], ["10262", "2673.86"]],
+          rows: [["10278", "9248.85"], ["10271", "8260.73"], ["10346", "3342.33"], ["10269", "3156.65"], ["10262", "2673.86"]],
         },
         {
           type: "code",

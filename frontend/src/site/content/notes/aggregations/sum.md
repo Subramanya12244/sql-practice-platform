@@ -110,7 +110,7 @@ SELECT
 ## PostgreSQL specifics
 
 - In PostgreSQL, `SUM` of `integer` returns `bigint`, of `numeric` returns `numeric`, and of `real` returns `real`.
-- `discount` is `real`, so revenue expressions become `double precision`. Cast to `numeric` before `ROUND(x, 2)`; PostgreSQL has no two-argument `ROUND` for `double precision`.
+- `discount` is `numeric(4,2)`, so revenue expressions stay `numeric` and `ROUND(x, 2)` works directly. A `real` or `double precision` expression needs a cast to `numeric` first; PostgreSQL has no two-argument `ROUND` for `double precision`.
 - `SUM(DISTINCT x)` is allowed but rarely what you want.
 
 ## Visual explanation

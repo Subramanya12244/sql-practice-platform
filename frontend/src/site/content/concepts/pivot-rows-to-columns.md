@@ -48,14 +48,14 @@ ORDER BY c.category_name;
 
 | category_name | y1996 | y1997 | y1998 |
 |---|---|---|---|
-| Beverages | 11705.40 | 4772.42 | 12857.70 |
+| Beverages | 11705.40 | 4772.43 | 12857.70 |
 | Condiments | 6030.69 | 5794.68 | 3351.39 |
 | Confections | 7799.85 | 5119.97 | 7592.03 |
-| Dairy Products | 7423.72 | 6741.73 | 4164.32 |
-| Grains/Cereals | 3416.74 | 1981.17 | 2442.51 |
+| Dairy Products | 7423.73 | 6741.73 | 4164.33 |
+| Grains/Cereals | 3416.74 | 1981.18 | 2442.51 |
 | Meat/Poultry | 4976.17 | 6017.39 | 7711.72 |
 | Produce | 4840.34 | 3755.46 | 3245.22 |
-| Seafood | 6132.35 | 5875.95 | 4570.86 |
+| Seafood | 6132.35 | 5875.95 | 4570.87 |
 
 ## How it works
 

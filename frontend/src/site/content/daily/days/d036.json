@@ -56,13 +56,13 @@
       "title": "Revenue of one product",
       "kind": "sql",
       "ordered": true,
-      "prompt": "From `order_details`, summarise product 38 in one row: `lines` (number of order lines), `units` (sum of `quantity`) and `revenue` (sum of `unit_price * quantity * (1 - discount)` rounded to 2 decimals), in that order. The `discount` column is `real`, so cast it to `numeric` before rounding.",
+      "prompt": "From `order_details`, summarise product 38 in one row: `lines` (number of order lines), `units` (sum of `quantity`) and `revenue` (sum of `unit_price * quantity * (1 - discount)` rounded to 2 decimals), in that order. `discount` is `numeric(4,2)`, so `ROUND` works directly.",
       "starter": "-- Lines, units and revenue of product 38\nSELECT COUNT(*) AS lines\nFROM order_details\nWHERE product_id = 38;\n",
-      "solution": "SELECT COUNT(*) AS lines,\n       SUM(quantity) AS units,\n       ROUND(SUM(unit_price * quantity * (1 - discount::numeric)), 2) AS revenue\nFROM order_details\nWHERE product_id = 38;\n",
+      "solution": "SELECT COUNT(*) AS lines,\n       SUM(quantity) AS units,\n       ROUND(SUM(unit_price * quantity * (1 - discount)), 2) AS revenue\nFROM order_details\nWHERE product_id = 38;\n",
       "hints": [
         "Keep the WHERE clause and add two more columns after COUNT(*).",
         "Units is a SUM of quantity. Revenue is a SUM of the line value, where the line value is price times quantity times one minus the discount.",
-        "ROUND(SUM(unit_price * quantity * (1 - discount::numeric)), 2) AS revenue"
+        "ROUND(SUM(unit_price * quantity * (1 - discount)), 2) AS revenue"
       ]
     },
     {
@@ -107,7 +107,7 @@
       "ordered": true,
       "prompt": "Stretch task. Looking only at order lines with a discount above 0, return one row with `discounted_lines`, `orders` (distinct `order_id`), `products` (distinct `product_id`), `avg_discount_pct` (average discount times 100, rounded to 1 decimal) and `discount_value` (the sum of `unit_price * quantity * discount`, rounded to 2 decimals). Cast `discount` to `numeric` before any rounding.",
       "starter": "-- Summary of discounted order lines\nSELECT COUNT(*) AS discounted_lines\nFROM order_details;\n",
-      "solution": "SELECT COUNT(*) AS discounted_lines,\n       COUNT(DISTINCT order_id) AS orders,\n       COUNT(DISTINCT product_id) AS products,\n       ROUND(AVG(discount::numeric) * 100, 1) AS avg_discount_pct,\n       ROUND(SUM(unit_price * quantity * discount::numeric), 2) AS discount_value\nFROM order_details\nWHERE discount > 0;\n"
+      "solution": "SELECT COUNT(*) AS discounted_lines,\n       COUNT(DISTINCT order_id) AS orders,\n       COUNT(DISTINCT product_id) AS products,\n       ROUND(AVG(discount) * 100, 1) AS avg_discount_pct,\n       ROUND(SUM(unit_price * quantity * discount), 2) AS discount_value\nFROM order_details\nWHERE discount > 0;\n"
     }
   ],
   "checks": [

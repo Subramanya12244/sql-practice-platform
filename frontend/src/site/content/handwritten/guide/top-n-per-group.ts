@@ -7,7 +7,7 @@ const PROD_SETUP =
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:top-n-per-group",
-  sourceHash: "b0a162cc30dd",
+  sourceHash: "21250bd62113",
   title: "Top N per group",
   summary: "Top N per group returns the best few rows inside each group; LIMIT cannot do it because it applies to the whole result, so you rank with a window function partitioned by the group and filter in an outer query (or use LATERAL or DISTINCT ON in PostgreSQL).",
   author: "C3r",
@@ -81,7 +81,7 @@ export default defineHandwrittenNote({
             { line: 17, note: "**3** Filter in the outer query ([order of execution](/concepts/sql-order-of-execution))." },
           ],
         },
-        { type: "table", columns: ["category_name", "product_name", "revenue", "rn"], rows: [["Beverages", "Côte de Blaye", "17509.57", 1], ["Beverages", "Ipoh Coffee", "2371.30", 2], ["Condiments", "Northwoods Cranberry Sauce", "3148.00", 1], ["Condiments", "Gula Malacca", "2396.24", 2], ["Confections", "Sir Rodney's Marmalade", "5576.85", 1], ["Confections", "Schoggi Schokolade", "3700.77", 2]], caption: "**Illustrative result (first rows)** as the guide labels it. Re-running the query on the site's Northwind data in PGlite gave these same first six rows." },
+        { type: "table", columns: ["category_name", "product_name", "revenue", "rn"], rows: [["Beverages", "Côte de Blaye", "17509.58", 1], ["Beverages", "Ipoh Coffee", "2371.30", 2], ["Condiments", "Northwoods Cranberry Sauce", "3148.00", 1], ["Condiments", "Gula Malacca", "2396.24", 2], ["Confections", "Sir Rodney's Marmalade", "5576.85", 1], ["Confections", "Schoggi Schokolade", "3700.77", 2]], caption: "**Illustrative result (first rows)** as the guide labels it. Re-running the query on the site's Northwind data in PGlite gave these same first six rows." },
         {
           type: "transform",
           inputs: [{ type: "table", columns: ["category_name", "product_name", "revenue"], rows: [["Condiments", "Northwoods Cranberry Sauce", "3148.00"], ["Condiments", "Gula Malacca", "2396.24"], ["Condiments", "Chef Anton's Cajun Seasoning", "1397.00"], ["Confections", "Sir Rodney's Marmalade", "5576.85"], ["Confections", "Schoggi Schokolade", "3700.77"]], caption: "product_revenue (sample, sorted)" }],

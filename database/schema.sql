@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS order_details (
     product_id INTEGER NOT NULL REFERENCES products(product_id),
     unit_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
     quantity   INTEGER NOT NULL DEFAULT 1,
-    discount   REAL NOT NULL DEFAULT 0,
+    discount   NUMERIC(4, 2) NOT NULL DEFAULT 0,
     PRIMARY KEY (order_id, product_id)
 );
 

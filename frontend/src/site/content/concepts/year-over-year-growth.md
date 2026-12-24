@@ -89,10 +89,10 @@ ORDER BY growth_pct DESC NULLS LAST;
 
 | category_name | rev_1997 | rev_1998 | growth_pct |
 |---|---|---|---|
-| Beverages | 4772.42 | 12857.70 | 169.4 |
+| Beverages | 4772.43 | 12857.70 | 169.4 |
 | Confections | 5119.97 | 7592.03 | 48.3 |
 | Meat/Poultry | 6017.39 | 7711.72 | 28.2 |
-| Dairy Products | 6741.73 | 4164.32 | -38.2 |
+| Dairy Products | 6741.73 | 4164.33 | -38.2 |
 | Condiments | 5794.68 | 3351.39 | -42.2 |
 
 (Middle rows omitted.) This is the [conditional aggregation](/concepts/conditional-aggregation-pivot) pattern.

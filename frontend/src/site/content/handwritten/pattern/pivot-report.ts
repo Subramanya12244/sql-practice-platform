@@ -93,7 +93,7 @@ ORDER BY l.category_name;`,
         {
           type: "table",
           columns: ["category_name", "previous_year", "latest_year", "all_years"],
-          rows: [["Beverages", "4772.42", "12857.70", "29335.52"], ["Condiments", "5794.68", "3351.39", "15176.76"], ["Confections", "5119.97", "7592.03", "20511.84"], ["Dairy Products", "6741.73", "4164.32", "18329.78"], ["Grains/Cereals", "1981.17", "2442.51", "7840.42"], ["Meat/Poultry", "6017.39", "7711.72", "18705.28"], ["Produce", "3755.46", "3245.22", "11841.02"], ["Seafood", "5875.95", "4570.86", "16579.17"]],
+          rows: [["Beverages", "4772.43", "12857.70", "29335.53"], ["Condiments", "5794.68", "3351.39", "15176.76"], ["Confections", "5119.97", "7592.03", "20511.84"], ["Dairy Products", "6741.73", "4164.33", "18329.78"], ["Grains/Cereals", "1981.18", "2442.51", "7840.43"], ["Meat/Poultry", "6017.39", "7711.72", "18705.28"], ["Produce", "3755.46", "3245.22", "11841.02"], ["Seafood", "5875.95", "4570.87", "16579.17"]],
           tone: "result",
           caption: `${NW} Orders cover 1996 to 1998, so previous_year = 1997 and latest_year = 1998.`,
         },

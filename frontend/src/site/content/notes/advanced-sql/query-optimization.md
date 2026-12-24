@@ -161,7 +161,7 @@ Ask at each node: estimated rows ~ actual rows?  where is the time?
 - Running `EXPLAIN ANALYZE` on a `DELETE` outside a transaction: it really deletes.
 - `SELECT *` pulling wide rows and preventing index-only scans.
 - Functions or casts on indexed columns in `WHERE`.
-- `OR` across different columns where `UNION ALL` of two indexed queries would be faster.
+- `OR` across different columns where a `UNION` of two indexed queries would be faster. `UNION ALL` is faster still, but it returns a row twice when that row matches both conditions. Use it only when the two branches cannot overlap, or exclude the overlap from the second branch.
 - Treating a plan from a 100-row table as representative of production.
 
 ## Performance

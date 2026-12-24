@@ -20,6 +20,8 @@ export interface Structure {
   tables: { name: string; alias?: string }[];
   joins: { type: string; table: string; on?: string }[];
   ctes: CteInfo[];
+  /** CTE names the main query itself reads (its FROM, joins and subqueries); a CTE no one reads is in neither list. */
+  mainReads?: string[];
   branches: BranchInfo[];
   subqueries: number;
   windows: number;
@@ -28,7 +30,9 @@ export interface Structure {
   parseError?: string;
 }
 
-const VOLATILE = /\b(random|now|clock_timestamp|statement_timestamp|timeofday|nextval|setval|setseed|gen_random_uuid|uuid_generate_v4|txid_current|pg_sleep)\s*\(/gi;
+// now(), current_timestamp and current_date are STABLE (one value per transaction/statement): re-running a stage reads the
+// same rows to within the clock's resolution, so they no longer stop every step (VZ-G). Truly volatile calls still do.
+const VOLATILE = /\b(random|clock_timestamp|statement_timestamp|timeofday|nextval|setval|setseed|gen_random_uuid|uuid_generate_v4|txid_current|pg_sleep)\s*\(/gi;
 
 export function volatileFunctions(sql: string): string[] {
   const s = sql.replace(/--.*$/gm, "").replace(/'(?:[^']|'')*'/g, "''");
@@ -67,6 +71,7 @@ export async function analyze(sql: string): Promise<Structure> {
     const root = stmts[0];
     let body: Ast = root;
     const ctes: CteInfo[] = [];
+    let mainReads: string[] | undefined;
     if (root.type === "with" || root.type === "with recursive") {
       const binds = (root.bind as Ast[]) ?? [];
       const names = binds.map((b) => ((b.alias as Ast).name as string).toLowerCase());
@@ -76,6 +81,8 @@ export async function analyze(sql: string): Promise<Structure> {
         ctes.push({ name, dependsOn: names.filter((x) => x !== name && refs.has(x)), recursive: refs.has(name) });
       }
       body = root.in as Ast;
+      const read = new Set(tableRefs(body));
+      mainReads = names.filter((n) => read.has(n));
     }
     // Branches come from the set-operation reader (sqlClauses.parseSetOperation), not from the syntax tree: the tree
     // package only knows UNION, rejects INTERSECT/EXCEPT, and attaches a trailing ORDER BY / LIMIT to the last branch
@@ -105,7 +112,7 @@ export async function analyze(sql: string): Promise<Structure> {
     return {
       source: "ast",
       statement: ctes.length ? `WITH (${ctes.length} CTE${ctes.length > 1 ? "s" : ""}) + ${branches.length > 1 ? "set operation" : "SELECT"}` : branches.length > 1 ? "set operation" : String(body.type ?? "statement").toUpperCase(),
-      tables, joins, ctes, branches, subqueries, windows, volatile,
+      tables, joins, ctes, ...(mainReads ? { mainReads } : {}), branches, subqueries, windows, volatile,
     };
   } catch (e) {
     // Fallback: the clause splitter still gives a useful outline.
@@ -148,7 +155,10 @@ export function cteFlow(s: Structure): string {
     for (const d of c.dependsOn) lines.push(`  ${id(d)} --> ${id(c.name)}`);
   }
   lines.push(`  main["main query"]`);
+  // Link exactly the CTEs the main query reads (VZ-J). A CTE read by another CTE can feed the main query too, and an unused
+  // CTE feeds nothing. Without the main query's reads (older callers), fall back to "not read by another CTE".
   const used = new Set(s.ctes.flatMap((c) => c.dependsOn));
-  for (const c of s.ctes) if (!used.has(c.name)) lines.push(`  ${id(c.name)} --> main`);
+  const feedsMain = s.mainReads ? new Set(s.mainReads) : null;
+  for (const c of s.ctes) if (feedsMain ? feedsMain.has(c.name) : !used.has(c.name)) lines.push(`  ${id(c.name)} --> main`);
   return lines.join("\n");
 }

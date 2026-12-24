@@ -107,7 +107,7 @@ export default defineHandwrittenNote({
           tables: [
             { name: "shippers", columns: [{ name: "shipper_id", type: "serial", pk: true }, { name: "company_name", type: "varchar(100)", notNull: true }] },
             { name: "orders", columns: [{ name: "order_id", type: "serial", pk: true }, { name: "ship_via", type: "integer", fk: { table: "shippers", column: "shipper_id" } }] },
-            { name: "order_details", columns: [{ name: "order_id", type: "integer", pk: true, fk: { table: "orders", column: "order_id" } }, { name: "product_id", type: "integer", pk: true }, { name: "unit_price", type: "numeric(10,2)" }, { name: "quantity", type: "integer" }, { name: "discount", type: "real" }] },
+            { name: "order_details", columns: [{ name: "order_id", type: "integer", pk: true, fk: { table: "orders", column: "order_id" } }, { name: "product_id", type: "integer", pk: true }, { name: "unit_price", type: "numeric(10,2)" }, { name: "quantity", type: "integer" }, { name: "discount", type: "numeric" }] },
           ],
           relations: [
             { from: { table: "orders", column: "ship_via" }, to: { table: "shippers", column: "shipper_id" }, label: "names differ" },

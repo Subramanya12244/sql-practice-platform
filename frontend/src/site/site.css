@@ -310,21 +310,30 @@ body,
 .prose-site .code-block pre {
   margin: 0;
 }
+/* R11: the actions sit on their own row above the code (a toolbar joined to the block), never over it, so the end of a long line
+ * stays visible and the buttons never cover text at any width. */
 .prose-site .code-actions {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
   display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.3rem;
-  opacity: 0.85;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: rgb(var(--color-surface-soft) / 0.6);
+}
+.prose-site .code-actions + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 .prose-site .code-actions button {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   background: rgb(var(--color-surface-raised));
   color: rgb(var(--color-ink-muted));
   border-radius: var(--radius);
   padding: 0.1rem 0.5rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-family: inherit;
 }
 .prose-site .code-actions button:hover,

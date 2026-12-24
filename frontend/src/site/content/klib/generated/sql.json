@@ -8770,11 +8770,11 @@
   {
    "id": "vn:sql:q15-customers-above-average-orders-correlated-subquery",
    "kind": "problem",
-   "title": "Customers Above Average Orders (Correlated Subquery)",
+   "title": "Customers Above Average Orders (Subquery in HAVING)",
    "subject": "sql",
    "category": "SQL problems: Correlated Subqueries",
    "difficulty": "Intermediate",
-   "summary": "Return customers whose order count exceeds the average order count across all customers, computed via a subquery referenced directly inside HAVING.",
+   "summary": "Return customers whose order count exceeds the average order count across customers who placed orders, computed via a subquery referenced directly inside HAVING.",
    "keywords": [
     "northwind"
    ],
@@ -8802,11 +8802,11 @@
   {
    "id": "vn:sql:q16-customers-above-average-revenue-correlated-subquery",
    "kind": "problem",
-   "title": "Customers Above Average Revenue (Correlated Subquery)",
+   "title": "Customers Above Average Revenue (Subquery in HAVING)",
    "subject": "sql",
    "category": "SQL problems: Correlated Subqueries",
    "difficulty": "Intermediate",
-   "summary": "Return customers whose total revenue exceeds the average revenue across all customers, using a HAVING clause referencing a subquery.",
+   "summary": "Return customers whose total revenue exceeds the average revenue across customers who placed orders, using a HAVING clause referencing a subquery.",
    "keywords": [
     "northwind"
    ],
@@ -8865,7 +8865,7 @@
   {
    "id": "vn:sql:q17-employees-above-average-revenue-correlated-subquery",
    "kind": "problem",
-   "title": "Employees Above Average Revenue (Correlated Subquery)",
+   "title": "Employees Above Average Revenue (Subquery in HAVING)",
    "subject": "sql",
    "category": "SQL problems: Correlated Subqueries",
    "difficulty": "Intermediate",
@@ -10237,7 +10237,7 @@
    "subject": "sql",
    "category": "SQL problems: GROUP BY & HAVING",
    "difficulty": "Intermediate",
-   "summary": "Return all customers whose order count exceeds the average order count computed across all customers.",
+   "summary": "Return all customers whose order count exceeds the average order count computed across customers who placed orders.",
    "keywords": [
     "northwind"
    ],
@@ -10269,7 +10269,7 @@
    "subject": "sql",
    "category": "SQL problems: GROUP BY & HAVING",
    "difficulty": "Intermediate",
-   "summary": "Return all customers whose total revenue is strictly greater than the average total revenue computed across all customers.",
+   "summary": "Return all customers whose total revenue is strictly greater than the average total revenue computed across customers who placed orders.",
    "keywords": [
     "northwind"
    ],
@@ -11764,7 +11764,7 @@
    "subject": "sql",
    "category": "SQL problems: Set Operators",
    "difficulty": "Advanced",
-   "summary": "Return the country or countries that satisfy both conditions:",
+   "summary": "Return the country (or countries, if tied) with the highest customer count among the countries whose customer count is above the overall average, together with that customer count (total_customers)…",
    "keywords": [
     "northwind"
    ],
@@ -12333,7 +12333,7 @@
    "subject": "sql",
    "category": "SQL problems: Window Functions",
    "difficulty": "Intermediate",
-   "summary": "For each order month, return revenue, previous month revenue (via LAG), absolute change, and percent change rounded to 2 dp.",
+   "summary": "For each month that has orders, return revenue, the revenue of the previous month that has orders (via LAG), absolute change, and percent change rounded to 2 dp. Months with no orders are not in the…",
    "keywords": [
     "northwind"
    ],

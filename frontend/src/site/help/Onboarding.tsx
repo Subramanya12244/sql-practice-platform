@@ -120,7 +120,12 @@ export default function Onboarding({ onSkip, onDone }: { onSkip: () => void; onD
     return slot ? createPortal(strip, slot) : strip;
   }
 
-  return (
+  // R11: on a page with an in-flow slot (the question page's IDE) the opened card goes there too, above the panes, so at laptop
+  // widths it never sits over the Visualize tab, the editor's buttons or the results. Elsewhere it is the corner card.
+  const placement = slot
+    ? "relative mb-2 w-full max-w-xl"
+    : "fixed inset-x-3 bottom-3 z-[55] max-h-[80vh] overflow-y-auto shadow-soft sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[380px]";
+  const full = (
     <div
       ref={card}
       role="dialog"
@@ -128,7 +133,8 @@ export default function Onboarding({ onSkip, onDone }: { onSkip: () => void; onD
       aria-labelledby="onboarding-title"
       tabIndex={-1}
       data-onboarding=""
-      className="fixed inset-x-3 bottom-3 z-[55] max-h-[80vh] animate-scale-in overflow-y-auto border border-surface-border bg-surface-raised p-4 text-sm leading-relaxed text-ink shadow-soft outline-none sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[380px]"
+      data-onboarding-inflow={slot ? "" : undefined}
+      className={`${placement} animate-scale-in border border-surface-border bg-surface-raised p-4 text-sm leading-relaxed text-ink outline-none`}
     >
       <div className="flex items-center gap-2">
         <p className="text-xs font-semibold font-mono uppercase tracking-wider text-ink-muted">Welcome · {i + 1} of {screens.length}</p>
@@ -152,4 +158,5 @@ export default function Onboarding({ onSkip, onDone }: { onSkip: () => void; onD
       </div>
     </div>
   );
+  return slot ? createPortal(full, slot) : full;
 }

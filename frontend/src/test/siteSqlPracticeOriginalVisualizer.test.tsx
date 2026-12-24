@@ -116,11 +116,12 @@ describe("the question page uses the original visualizer", () => {
     expect(text).not.toMatch(/import \{ VizView \}/);
     expect(text).not.toContain("QueryCinema");
   });
-  it("the other places keep the Cinema (query visualizer page, business scenarios, exercise workspace)", async () => {
+  it("the other places use the one SQL Visualizer, not the public VizView (query visualizer page, business scenarios, labs, exercise workspace)", async () => {
     const { readFile } = await import("node:fs/promises");
-    for (const f of ["src/site/pages/QueryVisualizerPage.tsx", "src/site/pages/ScenarioPages.tsx", "src/site/workspace/visualizers/sql/ClassicSqlVisualizer.tsx"]) {
+    for (const f of ["src/site/pages/QueryVisualizerPage.tsx", "src/site/pages/ScenarioPages.tsx", "src/site/workspace/visualizers/sql/ClassicSqlVisualizer.tsx", "src/site/components/lab6/shared/LabUi.tsx"]) {
       const text = await readFile(path.resolve(process.cwd(), f), "utf8");
-      expect(text, f).toMatch(/import \{ VizView[,\s}]/);
+      expect(text, f).toContain("SqlVisualizer");
+      expect(text, f).not.toMatch(/import \{ VizView[,\s}]/);
       expect(text, f).not.toContain("VizViewClassic");
     }
   });

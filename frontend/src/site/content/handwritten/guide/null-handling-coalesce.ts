@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:null-handling-coalesce",
-  sourceHash: "8df154c7d1a5",
+  sourceHash: "2129b1b94b40",
   title: "NULL handling and COALESCE",
   summary: "NULL means unknown, so comparisons with it are neither true nor false and rows silently drop out of filters and joins; IS NULL, IS DISTINCT FROM, NULLIF and COALESCE are the tools that handle it on purpose.",
   author: "C2b",
@@ -99,7 +99,7 @@ export default defineHandwrittenNote({
           ],
         },
         { type: "prose", md: "**Result as printed in the guide** (first two and last rows; same rows when re-run on the site's Northwind data). Steven Buchanan has no orders:" },
-        { type: "table", columns: ["employee_id", "employee", "revenue"], rows: [[6, "Michael Suyama", "32276.55"], [4, "Margaret Peacock", "22617.81"], [5, "Steven Buchanan", 0]], highlightRows: [2], tone: "result" },
+        { type: "table", columns: ["employee_id", "employee", "revenue"], rows: [[6, "Michael Suyama", "32276.55"], [4, "Margaret Peacock", "22617.82"], [5, "Steven Buchanan", 0]], highlightRows: [2], tone: "result" },
         { type: "margin", tone: "warning", md: "Without `COALESCE` the last row would show NULL." },
       ],
     },

@@ -65,9 +65,10 @@ describe("ResultsPanel in the ledger register", () => {
     expect(screen.getByRole("columnheader", { name: /price/ })).toHaveClass("text-right");
     expect(screen.getByRole("columnheader", { name: /mix/ })).not.toHaveClass("text-right");
   });
-  it("an empty result says (0 rows)", () => {
+  it("before anything ran there is no (0 rows) count (audit fix Dec 23: it showed on clicking into the editor)", () => {
     wrap(<ResultsPanel tabs={[]} activeTabId={null} onSelectTab={() => {}} onCloseTab={() => {}} />);
-    expect(screen.getByTestId("row-count")).toHaveTextContent("(0 rows)");
+    expect(screen.queryByTestId("row-count")).toBeNull();
+    expect(screen.getByText("Run a query to see results here.")).toBeInTheDocument();
   });
   it("a correct submit shows ROWS MATCH with the old message; a miss shows ROWS DIFFER 3/5 and the feedback", () => {
     const { unmount } = wrap(<ResultsPanel tabs={[]} activeTabId={null} onSelectTab={() => {}} onCloseTab={() => {}} submitResult={{ correct: true, message: "Correct! Your query produces the expected result.", feedback: [], level_changed: false, expected_row_count: 5, your_row_count: 5, execution_time_ms: 2 }} />);

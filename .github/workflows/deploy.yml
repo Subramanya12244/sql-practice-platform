@@ -1,12 +1,19 @@
 # Test, prerender and deploy the public site on every push to main.
 # Repo secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit), CLOUDFLARE_ACCOUNT_ID.
 # Optional repo variables: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_GSC_TOKEN, VITE_CF_BEACON.
+# The Cloudflare secrets are exposed to the "Deploy to Cloudflare" step only. After a real deploy the live-check job runs a short
+# Playwright check against the deployed site (frontend/e2e/live-check.spec.ts).
+# TODO: pin every `uses:` below to a full commit SHA (with the tag in a comment). The SHAs could not be resolved offline and are not guessed.
 name: Deploy site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+# Least privilege: the jobs only read the repository.
+permissions:
+  contents: read
 
 concurrency:
   group: deploy
@@ -15,6 +22,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    outputs:
+      deployed: ${{ steps.cloudflare.outputs.deployed }}
     defaults:
       run:
         working-directory: frontend
@@ -24,8 +33,6 @@ jobs:
       VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       VITE_GSC_TOKEN: ${{ vars.VITE_GSC_TOKEN }}
       VITE_CF_BEACON: ${{ vars.VITE_CF_BEACON }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,10 +47,10 @@ jobs:
         run: npm run lint
       # The Daily Learning lesson tests run each lesson's Python and shell examples with the packages in
       # frontend/src/site/content/daily/requirements.txt (the interpreter is found at .venv-daily).
-      # 3.14: the handwritten-note examples print 3.14 error messages, checked against the same version.
+      # 3.13: the same version as the browser Python (Pyodide 0.29.5) and as the pull request checks (ci.yml).
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: "3.13"
       - name: Python environment for the Daily Learning lesson tests
         working-directory: .
         run: python -m venv .venv-daily && .venv-daily/bin/pip install --quiet -r frontend/src/site/content/daily/requirements.txt
@@ -68,6 +75,57 @@ jobs:
         run: npm run check:prerender
       - name: Check the entry bundle size budget
         run: npm run check:bundle
+      # The token and account id are set on this step only. Without a token the step skips the deploy and the live check does not run.
       - name: Deploy to Cloudflare
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
-        run: npx --yes wrangler@4.157.0 deploy -c wrangler.jsonc
+        id: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is not set: skipping the deploy"
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          npx --yes wrangler@4.157.0 deploy -c wrangler.jsonc
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+
+  # Runs only after a real deploy. It cannot undo the deploy; a red run tells the owner the live site needs a look.
+  live-check:
+    name: Live check
+    needs: deploy
+    if: ${{ needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      E2E_BASE_URL: https://dataforge.dataforge-learn.workers.dev
+      E2E_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Install Chromium
+        if: ${{ env.E2E_BASE_URL != '' }}
+        run: npx playwright install --with-deps chromium
+      - name: Wait for the new version to be served
+        if: ${{ env.E2E_BASE_URL != '' }}
+        run: sleep 30
+      # Home loads, the first SQL question accepts its reference solution, and a Python page runs Python in the browser.
+      # The spec also skips itself when E2E_BASE_URL is empty.
+      - name: Live check (Chromium)
+        if: ${{ env.E2E_BASE_URL != '' }}
+        run: npx playwright test e2e/live-check.spec.ts --project=desktop
+      - name: Upload Playwright traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-check-traces
+          path: frontend/test-results
+          if-no-files-found: ignore

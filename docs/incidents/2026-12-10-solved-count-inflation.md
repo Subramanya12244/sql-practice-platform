@@ -2,7 +2,7 @@
 
 ## Summary
 
-The account `abhivip_929` showed **91/150** SQL questions solved, in the app and in Admin. The learner had solved **14**.
+A learner's account showed **91/150** SQL questions solved, in the app and in Admin. The learner had solved **14**.
 Of the 91, 88 had been written into the account by a seeding script from the GitHub practice repo. After 77 of them were
 deleted on the server, they came back on the next sign-in, several times. Both causes are fixed. Three guards make the problem
 unable to recur: the seeding script refuses by default, the server refuses re-uploads, and the client drops stale copies.
@@ -11,7 +11,7 @@ unable to recur: the seeding script refuses by default, the server refuses re-up
 
 | When | What |
 |---|---|
-| 2026-11-04 18:20:11 | `frontend/scripts/seed-accounts.mjs` run with `SEED_USER_NAME=abhivip_929`. It upserted 88 rows into `progress` (every non-🆕 question in `northwind-sql-practice`), all with the same `solved_at`. `audit_log` records `progress_import {"solved":88,"source":"northwind-sql-practice"}` for this account. |
+| 2026-11-04 18:20:11 | `frontend/scripts/seed-accounts.mjs` run with `SEED_USER_NAME=<learner username>`. It upserted 88 rows into `progress` (every non-🆕 question in `northwind-sql-practice`), all with the same `solved_at`. `audit_log` records `progress_import {"solved":88,"source":"northwind-sql-practice"}` for this account. |
 | 2026-11-26 → 12-05 | The learner solves 14 questions on the site. 11 of them were among the 88: the merge keeps the earliest `solved_at`, so they keep the seed date. 3 are new rows. Total 91. |
 | 2026-12-10 | The owner reports the 91. The 77 seeded rows with no solve evidence are deleted (evidence: `audit_log` `solve` and passed `learning_events`). |
 | 2026-12-10 10:20:43 | All 91 rows are rewritten in one request: a signed-in browser's sign-in sync re-uploaded its copy. A manual trigger to block it failed at first, because its `profiles` lookup ran under the learner's RLS. A `security definer` version held. |
@@ -61,5 +61,5 @@ Use a single statement in the Supabase SQL editor: a `begin;` without a `commit;
 ## Rollout order
 
 1. Apply `supabase/migrations/015_progress_reset_guard.sql`. It also drops the temporary trigger.
-2. Set `resetAt` for `abhivip_929` (runbook above; the 77 rows are already deleted).
+2. Set `resetAt` for that learner (runbook above; the 77 rows are already deleted).
 3. Deploy the client. Browsers holding the old copy drop it at their next sync and show 14.

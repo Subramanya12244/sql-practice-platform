@@ -110,11 +110,11 @@ export default defineHandwrittenNote({
           code: "WITH customer_revenue AS (\n    SELECT o.customer_id, SUM(od.unit_price * od.quantity * (1 - od.discount)) AS revenue\n    FROM orders o\n    JOIN order_details od ON od.order_id = o.order_id\n    GROUP BY o.customer_id\n)\nSELECT customer_id, ROUND(revenue::numeric, 2) AS revenue\nFROM customer_revenue\nWHERE revenue > (SELECT AVG(revenue) FROM customer_revenue);",
           annotations: [
             { line: 5, note: "One row per customer who ordered: 89 rows." },
-            { line: 7, note: "`discount` is `real`, so `revenue` is double precision: cast before `ROUND(x, 2)`." },
+            { line: 7, note: "`discount` is `numeric(4,2)`, so `revenue` is already numeric; the cast is harmless here and is what a `real` or `double precision` sum needs before `ROUND(x, 2)`." },
             { line: 9, note: "The CTE is read a second time for the average (1554.16 on this site's data)." },
           ],
         },
-        { type: "table", columns: ["customer_id", "revenue"], rows: [["FOLKO", "12905.32"], ["GOURL", "9578.85"], ["BOLID", "8095.04"], ["…", "…"], ["VAFFE", "1580.16"]], tone: "result", caption: "Re-run on this site's Northwind data in PGlite: 30 of 89 customers are above the average. The lesson's query has no `ORDER BY`; shown here by revenue, highest first." },
+        { type: "table", columns: ["customer_id", "revenue"], rows: [["FOLKO", "12905.32"], ["GOURL", "9578.85"], ["BOLID", "8095.04"], ["…", "…"], ["VAFFE", "1580.17"]], tone: "result", caption: "Re-run on this site's Northwind data in PGlite: 30 of 89 customers are above the average. The lesson's query has no `ORDER BY`; shown here by revenue, highest first." },
         { type: "prose", md: "**Recursive: the reporting chain with depth:**" },
         {
           type: "example",

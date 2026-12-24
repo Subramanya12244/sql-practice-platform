@@ -6,7 +6,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TOPICS } from "../site/lib/learning/topics";
 import { EXERCISES, INDEX, advancedLearner, due, midLearner, newLearner, rec } from "./siteDashLearnerFixtures";
@@ -123,12 +123,12 @@ describe("a mid learner", () => {
     expect(s.textContent).toContain("2 due (1 SQL · 1 Python), 1 overdue.");
   });
 
-  it("next: the first recommendation is the wide line with its rule id, the others are rows, each with its why and link", () => {
+  it("next: the first recommendation is the wide line (no code-style rule id), the others are rows, each with its why and link", () => {
     render(wrap(sheets(m())));
     const n = screen.getByRole("region", { name: "What to do next" });
     const first = within(n).getByRole("link", { name: /Revise LEFT JOIN/ });
     expect(first).toHaveAttribute("href", "/topics/left-join");
-    expect(first.textContent).toContain("next.revise  weak.recent-failure");
+    expect(first.textContent).not.toContain("next.revise");
     expect(first.textContent).toContain("6 of your 10 LEFT JOIN attempts failed; 2 reviews are due.");
     expect(within(n).getByRole("link", { name: /Try a harder Aggregations question/ })).toHaveAttribute("href", "/topics/aggregations");
     expect(within(n).getByText("(2 actions)")).toBeInTheDocument();

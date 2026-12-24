@@ -154,7 +154,7 @@ SELECT * FROM chain ORDER BY depth, employee_id;
 
 ## PostgreSQL specifics
 
-- Types: `numeric` for money (not `float`/`real`; Northwind's `discount REAL` is a legacy choice), `timestamptz` for events, `text` instead of arbitrary `varchar(n)` limits (same performance in PostgreSQL), `uuid` for distributed keys, `jsonb` for flexible attributes, enums or lookup tables for statuses.
+- Types: `numeric` for money (not `float`/`real`; Northwind follows this with `unit_price numeric(10,2)` and `discount numeric(4,2)`), `timestamptz` for events, `text` instead of arbitrary `varchar(n)` limits (same performance in PostgreSQL), `uuid` for distributed keys, `jsonb` for flexible attributes, enums or lookup tables for statuses.
 - `GENERATED ALWAYS AS IDENTITY` is the standard replacement for `SERIAL`.
 - Avoid reserved words as names (`order`, `user`) or you must quote them forever.
 - Schemas (`CREATE SCHEMA`) namespace tables; declarative partitioning splits very large tables by range/list/hash.

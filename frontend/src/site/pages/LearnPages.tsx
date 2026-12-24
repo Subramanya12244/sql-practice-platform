@@ -154,7 +154,7 @@ export function LessonPage() {
         <h1 className="mt-2 font-display text-h1 text-ink">{l.title}</h1>
         <FormatSwitcher sourceId={`lesson:${l.slug}`} current="printed" />
         {l.segments.map((s, i) =>
-          s.kind === "md" ? <Markdown key={i} source={s.text} className="mt-6" /> : <Exercise key={i} lesson={l} ex={s.exercise} />,
+          s.kind === "md" ? <Markdown key={`${l.slug}:${i}`} source={s.text} className="mt-6" /> : <Exercise key={`${l.slug}:${i}`} lesson={l} ex={s.exercise} />,
         )}
         {related.length > 0 && (
           <>

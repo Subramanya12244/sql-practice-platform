@@ -1,6 +1,6 @@
 /**
  * Small ledger pieces shared by the lab pages: inline code text, a result grid, a validation report, a verdict line, the lazy
- * editor and the lazy original visualizer. Ember is not used here: a pass is green plus a word and a glyph, a failure red plus a
+ * editor and the lazy SQL Visualizer. Ember is not used here: a pass is green plus a word and a glyph, a failure red plus a
  * word and a glyph (PHASE4B_DESIGN_SYSTEM.md rule 6).
  */
 import { Fragment, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
@@ -11,9 +11,8 @@ import { Null, RowCount, SchemaEyebrow } from "../../ledger";
 import { LedgerTable } from "../datasets/LedgerTable";
 
 const CodeEditor = lazy(() => import("../../CodeEditor"));
-// The shared original visualizer (components/VizView), as the other non-SQL-Practice pages use; the classic layer stays
-// private to pages/QuestionPage (siteClassicArchitecture.test.ts).
-const VizView = lazy(() => import("../../VizView").then((m) => ({ default: m.VizView })));
+// The one SQL Visualizer (components/SqlVisualizer, the question engine), as every page outside SQL Practice uses.
+const SqlVisualizer = lazy(() => import("../../SqlVisualizer").then((m) => ({ default: m.SqlVisualizer })));
 
 /** Text with `code` spans (the content uses backticks for column and table names). */
 export function InlineText({ text }: { text: string }) {
@@ -117,11 +116,11 @@ export function LabEditor(props: { value: string; onChange: (v: string) => void;
   );
 }
 
-/** The original SQL visualizer for one query, on the same PGlite dataset. Opened on request only. */
+/** The SQL Visualizer for one query, on the same PGlite dataset. Opened on request only. */
 export function LabVisualizer({ sql, pgId }: { sql: string; pgId: string }) {
   return (
-    <Suspense fallback={<p className="text-sm text-ink-muted">Loading the visualizer...</p>}>
-      <VizView sql={sql} dataset={pgId} />
+    <Suspense fallback={<p className="text-sm text-ink-muted">Loading the SQL Visualizer...</p>}>
+      <SqlVisualizer key={`${pgId}:${sql}`} sql={sql} dataset={pgId} defaultView="logical" />
     </Suspense>
   );
 }

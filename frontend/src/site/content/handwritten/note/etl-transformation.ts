@@ -216,7 +216,7 @@ export default defineHandwrittenNote({
                   3,
                   3
                 ],
-                "md": "**Derive** revenue from the order lines, after discount; `::numeric` lets `ROUND(…, 2)` work on a `real` sum."
+                "md": "**Derive** revenue from the order lines, after discount; `::numeric` lets `ROUND(…, 2)` work on a `real` or `double precision` sum."
               },
               {
                 "lines": [

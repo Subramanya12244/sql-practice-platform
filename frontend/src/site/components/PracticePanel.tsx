@@ -10,7 +10,7 @@ import { addExec } from "../lib/vizHistory";
 import { Link } from "react-router-dom";
 import { SqlEditor, type RunRequest } from "../../components/SqlEditor";
 import { ResultsPanel } from "../../components/ResultsPanel";
-import type { ResultTab, ResultTarget, SubmitResult, TableSchema } from "../../types";
+import type { ExecuteResult, ResultTab, ResultTarget, SubmitResult, TableSchema } from "../../types";
 import type { Question } from "../types";
 import type { PolicyOption } from "../workspace/adapters/sql/policy";
 import { getDb, getSchemas, runQuery, submitQuery } from "../lib/browserDb";
@@ -26,6 +26,8 @@ import { track } from "../lib/activity";
 import { IconButton, Toolbar, ToolbarDivider } from "./ui";
 import { HelpTooltip } from "../help/HelpTooltip";
 import { markHeavyWork, useHeavyWorkBusy } from "../lib/anim/heavyWork";
+import { runtimeFailureOf, stopQueries, useDbStatus, type DbStatus } from "../lib/dbStatus";
+import { onTabListKeyDown } from "../lib/rovingTabs";
 import { ResultArrival, VerdictBurst, VerdictFlash } from "./practice-motion/SqlRunFx";
 import { staggerDelay, verdictOf, withHeavyWork, type Verdict } from "./practice-motion/logic";
 import { Null, SchemaEyebrow } from "./ledger";
@@ -212,32 +214,71 @@ export default function PracticePanel({
     return p;
   }, [playground, lessonKey, question.number, question.referenceQuery]);
 
+  // Where each result came from (Redesign 1): the editor text and query tab at the moment it was run, so a result can say it is stale.
+  const [tabSources, setTabSources] = useState<Record<string, { editor: string; q: string }>>({});
+  const tabsRef = useRef(tabs);
+  tabsRef.current = tabs;
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  const currentRef = useRef(current);
+  currentRef.current = current;
+  const activeQRef = useRef(activeQ);
+  activeQRef.current = activeQ;
+
+  /** Put a result in the active results tab ("Same tab") or a new one, and remember the editor text it came from. */
+  const placeResult = useCallback((entry: Omit<ResultTab, "id" | "title">, source: { editor: string; q: string }, reuse?: string) => {
+    const cur = tabsRef.current;
+    const reuseId = reuse ?? (targetRef.current === "same" ? (cur.find((t) => t.id === activeTabRef.current) ?? cur[cur.length - 1])?.id : undefined);
+    let id: string;
+    let next: ResultTab[];
+    if (reuseId) {
+      id = reuseId;
+      next = cur.map((t) => (t.id === reuseId ? { ...t, ...entry } : t));
+    } else {
+      id = crypto.randomUUID();
+      next = [...cur, { id, title: `Result ${cur.length + 1}`, ...entry }];
+    }
+    tabsRef.current = next;
+    activeTabRef.current = id;
+    setTabs(next);
+    setActiveTab(id);
+    setTabSources((s) => ({ ...s, [id]: source }));
+  }, []);
+
+  /** A run or submit that threw (it should not): show a plain error instead of leaving the buttons disabled (AR-C). */
+  const clientError = (): ExecuteResult => ({ success: false, columns: [], rows: [], error_type: "CLIENT", message: "Something went wrong before the query could finish. Your query is kept; try again." });
+
   const onRun = useCallback(
     async ({ sql: text, scope }: RunRequest) => {
+      const source = { editor: currentRef.current, q: activeQRef.current };
       setRunning(true);
       setSubmitResult(null);
-      const result = await withHeavyWork("sql-run", async () => runQuery(text, dataset, await policyOpts()));
-      logRun("run", text, result.success, result.success ? result.row_count ?? result.rows.length : undefined);
-      onRan?.(text, result);
-      if (!lessonKey && !playground) {
-        noteExecution(`sql:${question.number}`);
-        if (!result.success) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(explainError(result.message)?.title, question.topic), graded: false });
+      try {
+        let result: ExecuteResult;
+        try {
+          result = await withHeavyWork("sql-run", async () => runQuery(text, dataset, await policyOpts()));
+        } catch {
+          result = clientError();
+        }
+        // A timeout, Stop or a database that did not start says nothing about the learner's SQL: no mistake, no red verdict (AR-A).
+        const interrupted = Boolean(runtimeFailureOf(result)) || result.error_type === "CLIENT";
+        logRun("run", text, result.success, result.success ? result.row_count ?? result.rows.length : undefined);
+        onRan?.(text, result);
+        if (!lessonKey && !playground) {
+          noteExecution(`sql:${question.number}`);
+          if (!result.success && !interrupted) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(explainError(result.message)?.title, question.topic), graded: false });
+        }
+        track("sql_executed", lessonKey ? `lesson:${lessonKey}` : playground ? `playground:${dataset}` : `q${question.number}`, { ok: result.success });
+        placeResult({ sql: text, scope, result, submitResult: null }, source);
+        setArrival((a) => ({ n: a.n + 1, kind: result.success ? "ok" : "err" }));
+        if (!result.success && !interrupted) setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
+      } finally {
+        setRunning(false);
       }
-      track("sql_executed", lessonKey ? `lesson:${lessonKey}` : playground ? `playground:${dataset}` : `q${question.number}`, { ok: result.success });
-      const reuseId = target === "same" ? (tabs.find((t) => t.id === activeTab) ?? tabs[tabs.length - 1])?.id : undefined;
-      if (reuseId) {
-        setTabs(tabs.map((t) => (t.id === reuseId ? { ...t, sql: text, scope, result } : t)));
-        setActiveTab(reuseId);
-      } else {
-        const tab: ResultTab = { id: crypto.randomUUID(), title: `Result ${tabs.length + 1}`, sql: text, scope, result };
-        setTabs([...tabs, tab]);
-        setActiveTab(tab.id);
-      }
-      setArrival((a) => ({ n: a.n + 1, kind: result.success ? "ok" : "err" }));
-      if (!result.success) setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
-      setRunning(false);
     },
-    [tabs, target, activeTab, dataset, onRan, lessonKey, playground, question.number],
+    [dataset, onRan, lessonKey, playground, question.number, question.topic, placeResult, policyOpts],
   );
 
   const onExplain = useCallback(async () => {
@@ -246,45 +287,82 @@ export default function PracticePanel({
     if (!body) return setPlan({ node: null, error: "Write a query first, then explain it." });
     if (body.includes(";")) return setPlan({ node: null, error: "EXPLAIN works on a single statement." });
     setPlan({ node: null, busy: true });
-    const res = await withHeavyWork("sql-explain", async () => runQuery(`EXPLAIN (FORMAT JSON) ${body}`, dataset, await policyOpts()));
-    setPlan(res.success ? { node: parsePlan(res.rows[0]?.[0]) } : { node: null, error: res.message ?? "Could not explain this query." });
-  }, [current, dataset]);
+    try {
+      const res = await withHeavyWork("sql-explain", async () => runQuery(`EXPLAIN (FORMAT JSON) ${body}`, dataset, await policyOpts()));
+      setPlan(res.success ? { node: parsePlan(res.rows[0]?.[0]) } : { node: null, error: res.message ?? "Could not explain this query." });
+    } catch {
+      setPlan({ node: null, error: "Could not explain this query. Try again." });
+    }
+  }, [current, dataset, policyOpts]);
 
   // The plan renders under the editor panel, usually below the fold: bring it into view.
   useEffect(() => { if (plan) planRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [plan]);
 
   const onSubmit = useCallback(async () => {
-    setSubmitting(true);
     const sql = current;
-    setSubmittedSql(sql);
-    const result = await withHeavyWork("sql-submit", async () => submitQuery(sql, question.referenceQuery, question.sortRequired, question.orderBy ?? null, dataset, await policyOpts()));
-    if (lessonKey) {
-      if (result.correct) completeExercise(lessonKey);
-    } else {
-      // Classify the failure deterministically for the mistake log.
-      const kind = sqlFailureKind(result);
-      // false = a duplicate submit inside the dedupe window (double click): nothing below counts it again.
-      const counted = recordAttempt(question.number, sql, result.correct, kind);
-      if (counted && !result.correct) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(kind, question.topic), graded: true });
-      // Same grader verdict feeds the solve session: only a validated pass can end it as solved.
-      if (counted && !playground) noteAttempt(`sql:${question.number}`, result.correct, Date.now(), recordSession);
+    const source = { editor: sql, q: activeQ };
+    setSubmitting(true);
+    try {
+      let result: SubmitResult;
+      try {
+        result = await withHeavyWork("sql-submit", async () => submitQuery(sql, question.referenceQuery, question.sortRequired, question.orderBy ?? null, dataset, await policyOpts()));
+      } catch {
+        const e = clientError();
+        result = { correct: false, message: e.message ?? "", feedback: [], level_changed: false, error_type: "CLIENT" } as SubmitResult;
+      }
+      const failure = runtimeFailureOf(result) ?? ((result as { error_type?: string }).error_type === "CLIENT" ? "CLIENT" : null);
+      if (failure) {
+        // No verdict was reached (timeout, Stop, database did not start): never an attempt, never a mistake, no solve-session event,
+        // and onSolved is not told (assessments and mock interviews would count it as wrong). Shown as an error, not as a verdict.
+        setSubmitResult(null);
+        placeResult({ sql, scope: "all", result: { success: false, columns: [], rows: [], error_type: failure, message: result.message }, submitResult: null }, source);
+        setArrival((a) => ({ n: a.n + 1, kind: "err" }));
+        logRun("submit", sql, false);
+        return;
+      }
+      setSubmittedSql(sql);
+      if (lessonKey) {
+        if (result.correct) completeExercise(lessonKey);
+      } else {
+        // Classify the failure deterministically for the mistake log.
+        const kind = sqlFailureKind(result);
+        // false = a duplicate submit inside the dedupe window (double click): nothing below counts it again.
+        const counted = recordAttempt(question.number, sql, result.correct, kind);
+        if (counted && !result.correct) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(kind, question.topic), graded: true });
+        // Same grader verdict feeds the solve session: only a validated pass can end it as solved.
+        if (counted && !playground) noteAttempt(`sql:${question.number}`, result.correct, Date.now(), recordSession);
+      }
+      setSubmitResult(result);
+      // Verdict and rows come from the same SQL: keep the rows on screen only if they were produced by exactly this text (Redesign 1).
+      const act = tabsRef.current.find((t) => t.id === activeTabRef.current) ?? tabsRef.current[tabsRef.current.length - 1];
+      const sameRows = act && act.result?.success && act.scope === "all" && act.sql === sql;
+      if (sameRows) placeResult({ sql, scope: "all", result: act.result, submitResult: result }, source, act.id);
+      else placeResult({ sql, scope: "all", result: null, submitResult: result }, source);
+      setVerdict((v) => ({ n: v.n + 1, kind: verdictOf(result) }));
+      // The strike: a correct submit presses the result set into the ledger (160 ms, see practiceMotion.css). A miss only flashes red.
+      if (result.correct) setArrival((a) => ({ n: a.n + 1, kind: "strike" }));
+      logRun("submit", sql, true, result.your_row_count ?? undefined, result.correct);
+      track("sql_submitted", lessonKey ? `lesson:${lessonKey}` : `q${question.number}`, { passed: result.correct, hidden_failed: Boolean(result.hidden_failed) });
+      if (lessonKey && result.correct) track("lesson_completed", `lesson:${lessonKey}`);
+      onSolved?.(result, sql);
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitResult(result);
-    setVerdict((v) => ({ n: v.n + 1, kind: verdictOf(result) }));
-    // The strike: a correct submit presses the result set into the ledger (160 ms, see practiceMotion.css). A miss only flashes red.
-    if (result.correct) setArrival((a) => ({ n: a.n + 1, kind: "strike" }));
-    setSubmitting(false);
-    logRun("submit", sql, true, result.your_row_count ?? undefined, result.correct);
-    track("sql_submitted", lessonKey ? `lesson:${lessonKey}` : `q${question.number}`, { passed: result.correct, hidden_failed: Boolean(result.hidden_failed) });
-    if (lessonKey && result.correct) track("lesson_completed", `lesson:${lessonKey}`);
-    onSolved?.(result, sql);
-  }, [current, question, onSolved, lessonKey, dataset, playground]);
+  }, [current, activeQ, question, onSolved, lessonKey, dataset, playground, placeResult, policyOpts]);
 
   const onEditorChange = (next: string) => {
     if (activeQ === "main") onChange(next);
     else saveTabs(qtabs.map((t) => (t.id === activeQ ? { ...t, sql: next } : t)));
   };
   const activeResult = (tabs.find((t) => t.id === activeTab) ?? tabs[tabs.length - 1]);
+  // Redesign 1: the result on screen came from other text than the editor now holds (or from another query tab).
+  const activeSource = activeResult ? tabSources[activeResult.id] : undefined;
+  const stale = Boolean(activeSource && !running && !submitting && (activeSource.q !== activeQ || activeSource.editor !== current));
+  // Start-up progress of the real engine (with browserDb mocked it stays idle and `ready` alone decides).
+  const live = useDbStatus(dataset);
+  const shownReady: typeof ready = live.phase === "loading" && ready !== "idle" ? "loading" : ready === "error" && live.phase === "ready" ? "ready" : ready;
+  const qIds = ["main", ...qtabs.map((t) => t.id)];
+  const closeQ = (id: string) => { if (id === "main") return; saveTabs(qtabs.filter((x) => x.id !== id)); if (activeQ === id) setActiveQ("main"); };
   const errorMarker = activeResult?.result && !activeResult.result.success && activeResult.result.error_position
     ? { sql: activeResult.sql, position: activeResult.result.error_position, message: activeResult.result.message ?? "SQL error" }
     : null;
@@ -321,14 +399,14 @@ export default function PracticePanel({
       onFocusCapture={() => setWantDb(true)}
     >
       <Toolbar label="Query workspace" className="gap-2 px-3 text-xs text-ink-muted">
-        <StatusPill ready={ready} datasetLabel={datasetLabel} onRetry={() => setDbRound((n) => n + 1)} />
-        <LastRun result={running ? null : activeResult?.result ?? null} running={running} />
+        <StatusPill ready={shownReady} live={live} datasetLabel={datasetLabel} onRetry={() => setDbRound((n) => n + 1)} />
+        <LastRun result={running ? null : activeResult?.result ?? null} running={running || submitting} waiting={shownReady === "loading"} />
         {(saved?.solvedAt || exerciseDone) && (
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-accent-muted"><SolvedStamp decorative className="h-3.5 w-3.5" /> Solved</span>
         )}
         <span className="ml-auto flex items-center gap-0.5">
-          {ready !== "error" && <HelpTooltip id="execution-plan" label="What is an execution plan?" />}
-          {ready !== "error" && (
+          {shownReady !== "error" && <HelpTooltip id="execution-plan" label="What is an execution plan?" />}
+          {shownReady !== "error" && (
             <button type="button" onClick={() => void onExplain()} className={toolBtn(false)} title="Show how PostgreSQL will run this query">
               <GitBranch className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Explain plan</span><span className="sr-only md:hidden">Explain plan</span>
             </button>
@@ -357,13 +435,16 @@ export default function PracticePanel({
         <PanelGroup direction="horizontal" autoSaveId="df-practice-tools" className="min-h-0 flex-1">
         <Panel id="pp-main" order={1} minSize={35} className="flex min-w-0 flex-col">
           <div role="group" aria-label="Query tabs" className="scroll-fade-x flex shrink-0 items-center gap-1 overflow-x-auto border-b border-surface-border bg-surface-overlay px-2 py-1">
-            <button type="button" aria-pressed={activeQ === "main"} onClick={() => setActiveQ("main")} className={tabBtn(activeQ === "main")}>Query 1</button>
-            {qtabs.map((t) => (
-              <span key={t.id} className={tabBtn(activeQ === t.id)}>
-                <button type="button" aria-pressed={activeQ === t.id} onClick={() => setActiveQ(t.id)}>{t.name}</button>
-                <button type="button" aria-label={`Close ${t.name}`} className="rounded text-ink-faint hover:text-danger" onClick={() => { saveTabs(qtabs.filter((x) => x.id !== t.id)); if (activeQ === t.id) setActiveQ("main"); }}><X className="h-3 w-3" /></button>
-              </span>
-            ))}
+            {/* AC-B: a real tablist with a roving tabindex: Left/Right/Home/End move between queries, Delete closes a scratch query. */}
+            <div role="tablist" aria-label="Queries" className="flex items-center gap-1" onKeyDown={(e) => onTabListKeyDown(e, qIds, activeQ, setActiveQ, closeQ)}>
+              <button type="button" role="tab" data-tab-id="main" aria-selected={activeQ === "main"} tabIndex={activeQ === "main" ? 0 : -1} onClick={() => setActiveQ("main")} className={tabBtn(activeQ === "main")}>Query 1</button>
+              {qtabs.map((t) => (
+                <span key={t.id} role="presentation" className={tabBtn(activeQ === t.id)}>
+                  <button type="button" role="tab" data-tab-id={t.id} aria-selected={activeQ === t.id} aria-keyshortcuts="Delete" tabIndex={activeQ === t.id ? 0 : -1} onClick={() => setActiveQ(t.id)}>{t.name}</button>
+                  <button type="button" tabIndex={-1} aria-label={`Close ${t.name}`} className="rounded text-ink-faint hover:text-danger" onClick={() => closeQ(t.id)}><X className="h-3 w-3" aria-hidden /></button>
+                </span>
+              ))}
+            </div>
             {qtabs.length < 4 && (
               <button type="button" aria-label="New query tab" title="New query tab" className="rounded p-1 text-ink-muted hover:bg-hover/5 hover:text-ink"
                 onClick={() => { const t = { id: crypto.randomUUID(), name: `Query ${qtabs.length + 2}`, sql: "-- Scratch query\n" }; saveTabs([...qtabs, t]); setActiveQ(t.id); }}>
@@ -389,8 +470,9 @@ export default function PracticePanel({
                 onChange={onEditorChange}
                 onRun={onRun}
                 onSubmit={playground ? undefined : onSubmit}
-                running={running || ready === "loading"}
-                submitting={submitting || ready === "loading"}
+                running={running}
+                submitting={submitting}
+                onStop={() => { stopQueries(dataset); }}
                 starterSql={activeQ === "main" ? starter(question) : ""}
                 schemas={schemas}
                 catalog={catalog}
@@ -413,9 +495,10 @@ export default function PracticePanel({
                   activeTabId={activeTab}
                   onSelectTab={setActiveTab}
                   onCloseTab={(id) => setTabs((prev) => prev.filter((t) => t.id !== id))}
-                  submitResult={submitResult}
                   loading={running || submitting}
                   hintCatalog={catalog}
+                  stale={stale}
+                  onRerun={current.trim() ? () => void onRun({ sql: current, scope: "all" }) : undefined}
                 />
               </ResultArrival>
             </Panel>
@@ -456,20 +539,43 @@ export default function PracticePanel({
 const toolBtn = (on: boolean) =>
   `inline-flex min-h-[40px] items-center gap-1.5 rounded-control px-2.5 text-xs font-medium transition-colors duration-fast ${on ? "bg-hover/10 text-ink" : "text-ink-muted hover:bg-hover/5 hover:text-ink"}`;
 
-/** Database state as a compact pill; live region so screen readers hear "ready". */
-function StatusPill({ ready, datasetLabel, onRetry }: { ready: "idle" | "loading" | "ready" | "error"; datasetLabel: string; onRetry: () => void }) {
+/** Bytes downloaded as "42%" (when the announced size fits) or "2.3 MB"; empty before anything arrived. */
+function loadProgress(live: DbStatus): { label: string; pct: number | null } {
+  const loaded = live.loaded ?? 0;
+  const total = live.total ?? 0;
+  if (total > 0 && loaded <= total) { const pct = Math.round((loaded / total) * 100); return { label: `${pct}%`, pct }; }
+  return { label: loaded > 0 ? `${(loaded / 1_048_576).toFixed(1)} MB` : "", pct: null };
+}
+
+/**
+ * Database state as a compact pill; live region so screen readers hear "ready". While the dataset downloads (first visit, ~5.8 MB) it
+ * shows how far it got; the changing number is hidden from screen readers so the region is not re-read on every chunk.
+ */
+function StatusPill({ ready, live, datasetLabel, onRetry }: { ready: "idle" | "loading" | "ready" | "error"; live: DbStatus; datasetLabel: string; onRetry: () => void }) {
+  const p = loadProgress(live);
+  const loadingText = live.stage === "download" ? "Loading database…" : live.stage === "load" ? "Preparing tables…" : "Starting PostgreSQL…";
+  const slow = live.phase === "error" && /longer than/.test(live.message ?? "");
   const body = {
     idle: <><span className="h-2 w-2 rounded-full bg-ink-faint" aria-hidden /> PostgreSQL idle<span className="hidden 2xl:inline">: starts when you click into the editor</span></>,
-    loading: <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Starting PostgreSQL…</>,
+    loading: (
+      <>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> {loadingText}
+        {live.stage === "download" && p.label && <span aria-hidden className="tabular-nums" data-testid="db-progress">{p.label}</span>}
+        {live.stage === "download" && p.pct !== null && (
+          <span aria-hidden className="relative inline-block h-1 w-12 overflow-hidden bg-surface-border"><span className="absolute inset-y-0 left-0 bg-ink-muted" style={{ width: `${p.pct}%` }} /></span>
+        )}
+      </>
+    ),
     ready: <><span className="relative flex h-2 w-2" aria-hidden><span className="absolute inset-0 animate-status-ping rounded-full bg-success" /><span className="relative h-2 w-2 rounded-full bg-success" /></span> Ready · {datasetLabel}</>,
-    error: <><span className="text-danger">The practice database could not start. Your query is kept.</span> <button type="button" onClick={onRetry} className="pq-link font-semibold">Retry</button></>,
+    error: <><span className="text-danger">{slow ? "The practice database took too long to load (over 60 s). Your query is kept." : "The practice database could not start. Your query is kept."}</span> <button type="button" onClick={onRetry} className="pq-link font-semibold">Retry</button></>,
   }[ready];
   return <span role="status" className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-[11px] text-ink-muted">{body}</span>;
 }
 
 /** Execution time and row count of the result on screen (or its error). */
-function LastRun({ result, running }: { result: import("../../types").ExecuteResult | null; running: boolean }) {
-  if (running) return <span className="inline-flex items-center gap-1.5 text-ink-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> Running…</span>;
+function LastRun({ result, running, waiting }: { result: import("../../types").ExecuteResult | null; running: boolean; waiting?: boolean }) {
+  // Only after Run or Submit was pressed: a query waiting for the database to finish loading says so (its 8 s limit has not started).
+  if (running) return <span className="inline-flex items-center gap-1.5 text-ink-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> {waiting ? "Waiting for the database…" : "Running…"}</span>;
   if (!result) return null;
   if (!result.success) return <span className="inline-flex animate-fade-in items-center gap-1 font-medium text-danger"><AlertCircle className="h-3.5 w-3.5" aria-hidden /> Error</span>;
   return (

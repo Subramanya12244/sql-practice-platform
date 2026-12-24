@@ -10,7 +10,7 @@ const MONTHLY_SETUP =
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:window-functions",
-  sourceHash: "89f38a42a772",
+  sourceHash: "010ac41bfd64",
   title: "Window functions",
   summary: "A window function computes a value for each row from a set of related rows (its window) without collapsing them like GROUP BY, so detail rows and aggregates, ranks or neighbouring values sit side by side; OVER (...) with PARTITION BY, ORDER BY and a frame defines the window.",
   author: "C3r",
@@ -79,7 +79,7 @@ export default defineHandwrittenNote({
             { line: 10, note: "Windows run after this, on the grouped rows." },
           ],
         },
-        { type: "table", columns: ["employee_id", "first_name", "revenue", "pct_of_total", "rnk"], rows: [[6, "Michael", "32276.55", "23.9", 1], [4, "Margaret", "22617.81", "16.8", 2], [2, "Andrew", "16311.83", "12.1", 3], [9, "Anne", "14310.56", "10.6", 4], [1, "Nancy", "13542.17", "10.0", 5]], caption: "**Illustrative result (top 5)** as the guide labels it. Re-running the query on the site's Northwind data in PGlite gave these same five rows (8 employees in all)." },
+        { type: "table", columns: ["employee_id", "first_name", "revenue", "pct_of_total", "rnk"], rows: [[6, "Michael", "32276.55", "23.9", 1], [4, "Margaret", "22617.82", "16.8", 2], [2, "Andrew", "16311.83", "12.1", 3], [9, "Anne", "14310.56", "10.6", 4], [1, "Nancy", "13542.17", "10.0", 5]], caption: "**Illustrative result (top 5)** as the guide labels it. Re-running the query on the site's Northwind data in PGlite gave these same five rows (8 employees in all)." },
         {
           type: "diagram",
           spec: {

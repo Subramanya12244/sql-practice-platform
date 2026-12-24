@@ -63,7 +63,7 @@ Illustrative result (first rows):
 
 | category_name | product_name | revenue | rn |
 |---|---|---|---|
-| Beverages | Côte de Blaye | 17509.57 | 1 |
+| Beverages | Côte de Blaye | 17509.58 | 1 |
 | Beverages | Ipoh Coffee | 2371.30 | 2 |
 | Condiments | Northwoods Cranberry Sauce | 3148.00 | 1 |
 | Condiments | Gula Malacca | 2396.24 | 2 |

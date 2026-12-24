@@ -388,10 +388,10 @@ print(fixed.loc[["Jun", "Jan"], "north"].tolist())`, caption: "Example 5: sales 
             lang: "python",
             code: "import warnings\nimport pandas as pd\n\ndf = pd.DataFrame({\"qty\": [10, 4, 7], \"price\": [2.5, 8.0, 3.2]}, index=[\"p1\", \"p2\", \"p3\"])\nfor label, pick in [(\"loc[1:3]\", lambda: df.loc[1:3]), (\"iloc['p2']\", lambda: df.iloc[\"p2\"]), (\"loc[0]\", lambda: df.loc[0])]:\n    try:\n        pick()\n    except (TypeError, ValueError, KeyError) as e:\n        print(label, type(e).__name__)\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter(\"always\")\n    df[\"price\"][\"p2\"] = 5.0\n    df.loc[[\"p3\"]][\"price\"] = 0.0\nprint(df[\"price\"].tolist(), [w.category.__name__ for w in caught])\ndf.loc[\"p3\", \"price\"] = 0.0\nprint(df[\"price\"].tolist())",
             run: "cpython",
-            output: { kind: "text", text: "loc[1:3] TypeError\niloc['p2'] TypeError\nloc[0] KeyError\n[2.5, 5.0, 3.2] ['SettingWithCopyWarning']\n[2.5, 5.0, 0.0]" },
+            output: { kind: "text", text: "loc[1:3] TypeError\niloc['p2'] TypeError\nloc[0] KeyError\n[2.5, 5.0, 3.2] ['FutureWarning', 'SettingWithCopyWarning']\n[2.5, 5.0, 0.0]" },
             walkthrough: [
               { lines: [5, 9], md: "Text index: `loc[1:3]` and `iloc[\"p2\"]` raise `TypeError`, `loc[0]` raises `KeyError`." },
-              { lines: [10, 14], md: "Two chained assignments (pandas 2.3.3): the first changed `p2` but warned; the second, on a row copy, changed **nothing** and said nothing. That is why \"may\"." },
+              { lines: [10, 14], md: "Two chained assignments (pandas 2.3.3): the first changed `p2` but warned twice (a `FutureWarning` that it stops working in pandas 3.0, and `SettingWithCopyWarning`; Python 3.14 shows only the second); the second, on a row copy, changed **nothing** and said nothing. That is why \"may\"." },
               { lines: [15, 16], md: "One `loc` with row and column: `p3` really becomes 0.0." },
             ],
           },

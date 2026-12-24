@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "guide:sql-interview-questions-for-data-analysts",
-  sourceHash: "acf229ea1f8c",
+  sourceHash: "45cd15af9020",
   title: "SQL interview questions for data analysts",
   summary: "Analyst SQL interviews reuse a small set of patterns (aggregate and filter, join without losing or duplicating rows, rank within groups, compare periods, handle NULLs); this sheet maps the eight skill groups, a combined example and how to prepare.",
   author: "C3r",
@@ -118,7 +118,7 @@ export default defineHandwrittenNote({
         {
           type: "bullets", style: "arrow",
           items: [
-            "[Customers Above Average Orders (Correlated Subquery)](/questions/q15-customers-above-average-orders-correlated-subquery): a subquery evaluated per outer row.",
+            "[Customers Above Average Orders (Subquery in HAVING)](/questions/q15-customers-above-average-orders-correlated-subquery): a subquery in HAVING that PostgreSQL computes once and compares with every group.",
             "[Customers Above Average Revenue Using CTE](/questions/q19-customers-above-average-revenue-using-cte): aggregate in one step, compare in the next.",
             "[Top Employee by Revenue Using 3 CTEs](/questions/q22-top-employee-by-revenue-using-3-ctes): chaining readable steps.",
             "[Customer Revenue Above Employee Average](/questions/q18-customer-revenue-above-employee-average): correlating at two levels of grouping.",
@@ -247,7 +247,7 @@ export default defineHandwrittenNote({
             { line: 17, note: "Window results are filtered in the **outer** query." },
           ],
         },
-        { type: "table", columns: ["category_name", "product_name", "revenue", "rn"], rows: [["Beverages", "Côte de Blaye", "17509.57", 1], ["Beverages", "Ipoh Coffee", "2371.30", 2], ["Condiments", "Northwoods Cranberry Sauce", "3148.00", 1], ["Condiments", "Gula Malacca", "2396.24", 2]], caption: "**Illustrative result (first rows)** as the guide labels it. Re-running the query on the site's Northwind data in PGlite gave these same first four rows (16 rows in all: 8 categories × 2)." },
+        { type: "table", columns: ["category_name", "product_name", "revenue", "rn"], rows: [["Beverages", "Côte de Blaye", "17509.58", 1], ["Beverages", "Ipoh Coffee", "2371.30", 2], ["Condiments", "Northwoods Cranberry Sauce", "3148.00", 1], ["Condiments", "Gula Malacca", "2396.24", 2]], caption: "**Illustrative result (first rows)** as the guide labels it. Re-running the query on the site's Northwind data in PGlite gave these same first four rows (16 rows in all: 8 categories × 2)." },
         {
           type: "transform",
           inputs: [{ type: "table", columns: ["product_name", "revenue", "rn"], rows: [["Northwoods Cranberry Sauce", "3148.00", "1"], ["Gula Malacca", "2396.24", "2"], ["Chef Anton's Cajun Seasoning", "1397.00", "3"], ["Sirop d'érable", "1325.25", "4"]], caption: "Condiments partition (first 4 of 12)", highlightRows: [0, 1] }],
@@ -285,7 +285,7 @@ export default defineHandwrittenNote({
           tables: [
             { name: "customers", columns: [{ name: "customer_id", type: "varchar(10)", pk: true }] },
             { name: "orders", columns: [{ name: "order_id", type: "int", pk: true }, { name: "customer_id", type: "varchar(10)", fk: { table: "customers", column: "customer_id" } }] },
-            { name: "order_details", columns: [{ name: "order_id", type: "int", fk: { table: "orders", column: "order_id" } }, { name: "product_id", type: "int", fk: { table: "products", column: "product_id" } }, { name: "unit_price", type: "numeric(10,2)" }, { name: "quantity", type: "int" }, { name: "discount", type: "real" }], note: "revenue lives here" },
+            { name: "order_details", columns: [{ name: "order_id", type: "int", fk: { table: "orders", column: "order_id" } }, { name: "product_id", type: "int", fk: { table: "products", column: "product_id" } }, { name: "unit_price", type: "numeric(10,2)" }, { name: "quantity", type: "int" }, { name: "discount", type: "numeric" }], note: "revenue lives here" },
             { name: "products", columns: [{ name: "product_id", type: "int", pk: true }, { name: "category_id", type: "int", fk: { table: "categories", column: "category_id" } }] },
             { name: "categories", columns: [{ name: "category_id", type: "int", pk: true }] },
           ],

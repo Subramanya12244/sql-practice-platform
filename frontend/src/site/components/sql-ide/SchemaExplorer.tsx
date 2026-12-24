@@ -41,7 +41,7 @@ export function SchemaExplorer({ catalog, datasetLabel, sampleRows, onInsertFall
   if (!catalog) return <p className="p-3 text-xs text-ink-muted">The schema appears once PostgreSQL has started (click into the editor).</p>;
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="schema-explorer">
-      <p className="px-3 pt-2 font-mono text-[10px] uppercase tracking-wider text-ink-faint">
+      <p className="px-3 pt-2 font-mono text-xs uppercase tracking-wider text-ink-faint">
         {catalog.source === "live" ? "From the running database" : "From the schema file · the database starts on first click"}
       </p>
       <label className="relative mx-3 my-2 block">
@@ -62,9 +62,9 @@ export function SchemaExplorer({ catalog, datasetLabel, sampleRows, onInsertFall
                 <button type="button" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : t.name); if (!isOpen) void loadSample(t.name); }} className="flex min-w-0 flex-1 items-center gap-1 text-left">
                   {isOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-faint" aria-hidden /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-faint" aria-hidden />}
                   <span className="truncate font-mono text-sm font-semibold text-ink">{t.name}</span>
-                  <span className="shrink-0 text-[10px] text-ink-faint">{t.columns.length} cols</span>
+                  <span className="shrink-0 text-xs text-ink-faint">{t.columns.length} cols</span>
                 </button>
-                <button type="button" className="rounded px-1 text-[11px] text-ink underline underline-offset-2" onClick={() => insert(quoteIdent(t.name))} aria-label={`Insert ${t.name}`}>Insert</button>
+                <button type="button" className="rounded px-1 text-xs text-ink underline underline-offset-2" onClick={() => insert(quoteIdent(t.name))} aria-label={`Insert ${t.name}`}>Insert</button>
               </div>
               {isOpen && (
                 <div className="border-t border-surface-border px-2 py-1.5">
@@ -75,21 +75,21 @@ export function SchemaExplorer({ catalog, datasetLabel, sampleRows, onInsertFall
                         <li key={c.name} className="flex items-center gap-1.5 text-xs">
                           <button type="button" className="truncate font-mono text-ink hover:underline" onClick={() => insert(quoteIdent(c.name))} title="Insert column name at the cursor">{c.name}</button>
                           {pks.includes(c.name) && <KeyRound className="h-3 w-3 shrink-0 text-secondary" aria-label="Primary key" />}
-                          {fk && <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] text-ink-muted" title={`References ${fk.refTable}.${fk.refColumns[0]}`}><Link2 className="h-3 w-3" aria-hidden />{fk.refTable}</span>}
-                          <span className="ml-auto shrink-0 font-mono text-[10px] text-ink-faint">{c.type}</span>
+                          {fk && <span className="inline-flex shrink-0 items-center gap-0.5 text-xs text-ink-muted" title={`References ${fk.refTable}.${fk.refColumns[0]}`}><Link2 className="h-3 w-3" aria-hidden />{fk.refTable}</span>}
+                          <span className="ml-auto shrink-0 font-mono text-xs text-ink-faint">{c.type}</span>
                         </li>
                       );
                     })}
                   </ul>
-                  {refsTo(t.name).length > 0 && <p className="mt-1.5 text-[10px] text-ink-faint">Referenced by {refsTo(t.name).map((f) => `${f.table}.${f.columns[0]}`).join(", ")}</p>}
+                  {refsTo(t.name).length > 0 && <p className="mt-1.5 text-xs text-ink-faint">Referenced by {refsTo(t.name).map((f) => `${f.table}.${f.columns[0]}`).join(", ")}</p>}
                   {sampleRows && (
                     <>
-                      <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-ink-faint">Sample rows</p>
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">Sample rows</p>
                       {!s ? <Loader2 className="mt-1 h-3.5 w-3.5 animate-spin text-ink-faint" aria-label="Loading rows" />
-                        : typeof s === "string" ? <p className="text-[11px] text-danger">{s}</p>
+                        : typeof s === "string" ? <p className="text-xs text-danger">{s}</p>
                           : (
                             <div className="mt-1 max-w-full overflow-x-auto">
-                              <table className="text-[10px]">
+                              <table className="text-xs">
                                 <thead><tr>{s.columns.map((c) => <th key={c} className="px-1.5 py-0.5 text-left font-medium text-ink-faint">{c}</th>)}</tr></thead>
                                 <tbody>{s.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className="whitespace-nowrap px-1.5 py-0.5 font-mono text-ink">{cell(v).slice(0, 40)}</td>)}</tr>)}</tbody>
                               </table>

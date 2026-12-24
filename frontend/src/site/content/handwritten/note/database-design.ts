@@ -10,7 +10,7 @@ CREATE TABLE employees (employee_id integer PRIMARY KEY, first_name text NOT NUL
 CREATE TABLE orders (order_id integer PRIMARY KEY, customer_id varchar(10) REFERENCES customers,
   employee_id integer REFERENCES employees, order_date date, shipped_date date);
 CREATE TABLE order_details (order_id integer REFERENCES orders, product_id integer REFERENCES products,
-  unit_price numeric(10,2) NOT NULL, quantity integer NOT NULL, discount real NOT NULL DEFAULT 0,
+  unit_price numeric(10,2) NOT NULL, quantity integer NOT NULL, discount numeric(4,2) NOT NULL DEFAULT 0,
   PRIMARY KEY (order_id, product_id));
 INSERT INTO categories VALUES (1, 'Beverages'), (2, 'Condiments');
 INSERT INTO products VALUES (1, 'Chai', 1, 18), (2, 'Chang', 1, 19), (3, 'Aniseed Syrup', 2, 10),
@@ -40,7 +40,7 @@ CREATE INDEX ON "order" (customer_id, ordered_at DESC);`;
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "note:database-design",
-  sourceHash: "e550baeba5e2",
+  sourceHash: "69329412981d",
   title: "Database design: from requirements to tables",
   summary: "Turning requirements into entities, cardinalities, keys, types, constraints and indexes: 1:N and M:N relationships, a junction table, a self-referencing hierarchy walked with a recursive CTE, a small star schema for analytics, PostgreSQL type choices and the mistakes that cause wrong totals.",
   author: "TS1",
@@ -389,12 +389,12 @@ ORDER BY d.year, d.quarter;`,
         {
           type: "er",
           tables: [
-            { name: "fact_sales", columns: [{ name: "date_key", type: "date", fk: { table: "dim_date", column: "date_key" } }, { name: "customer_id", type: "varchar" }, { name: "product_id", type: "integer" }, { name: "category_id", type: "integer" }, { name: "quantity", type: "integer" }, { name: "revenue", type: "double precision" }], note: "grain: one row per order line" },
+            { name: "fact_sales", columns: [{ name: "date_key", type: "date", fk: { table: "dim_date", column: "date_key" } }, { name: "customer_id", type: "varchar" }, { name: "product_id", type: "integer" }, { name: "category_id", type: "integer" }, { name: "quantity", type: "integer" }, { name: "revenue", type: "numeric" }], note: "grain: one row per order line" },
             { name: "dim_date", columns: [{ name: "date_key", type: "date", pk: true }, { name: "year", type: "integer" }, { name: "quarter", type: "integer" }, { name: "month", type: "integer" }] },
           ],
           relations: [{ from: { table: "fact_sales", column: "date_key" }, to: { table: "dim_date", column: "date_key" }, label: "N : 1" }],
           focus: ["fact_sales"],
-          caption: "The two tables the example builds, with the types PostgreSQL gave them. `date_key` is a logical key here: `CREATE TABLE AS` declares no PK or FK. `revenue` is `double precision` because `discount` is `real`.",
+          caption: "The two tables the example builds, with the types PostgreSQL gave them. `date_key` is a logical key here: `CREATE TABLE AS` declares no PK or FK. `revenue` is `numeric` because `unit_price` and `discount` are `numeric`.",
         },
       ],
     },
@@ -470,7 +470,7 @@ SELECT * FROM chain ORDER BY depth, employee_id;`,
         {
           type: "bullets", style: "dot",
           items: [
-            "Types: `numeric` for money (not `float`/`real`; Northwind's `discount REAL` is a legacy choice), `timestamptz` for events, `text` instead of arbitrary `varchar(n)` limits (same performance in PostgreSQL), `uuid` for distributed keys, `jsonb` for flexible attributes, enums or lookup tables for statuses.",
+            "Types: `numeric` for money (not `float`/`real`; Northwind follows this with `unit_price numeric(10,2)` and `discount numeric(4,2)`), `timestamptz` for events, `text` instead of arbitrary `varchar(n)` limits (same performance in PostgreSQL), `uuid` for distributed keys, `jsonb` for flexible attributes, enums or lookup tables for statuses.",
             "`GENERATED ALWAYS AS IDENTITY` is the standard replacement for `SERIAL`.",
             "Avoid reserved words as names (`order`, `user`) or you must quote them forever.",
             "Schemas (`CREATE SCHEMA`) namespace tables; declarative partitioning splits very large tables by range/list/hash.",
@@ -547,21 +547,21 @@ SELECT * FROM chain ORDER BY depth, employee_id;`,
         {
           type: "example",
           example: {
-            title: "A REAL discount leaks float error into money",
+            title: "A real discount leaks float error into money",
             lang: "sql",
             setup: NW,
-            code: `SELECT product_id, unit_price * quantity * (1 - discount) AS revenue
+            code: `SELECT product_id, unit_price * quantity * (1 - CAST(discount AS real)) AS revenue
 FROM order_details
 WHERE order_id = 10250
 ORDER BY product_id;`,
             run: "pglite",
             output: { kind: "table", columns: ["product_id", "revenue"], rows: [["1", "68.39999994635582"], ["3", "179.99999970197678"]] },
             walkthrough: [
-              { lines: [1, 1], md: "`discount` is `real`, so the whole product becomes `double precision`: 18 × 4 × 0.95 should be 68.4 and 10 × 20 × 0.9 should be 180." },
+              { lines: [1, 1], md: "The discount is cast to `real` here (Northwind stores it as `numeric(4,2)`), so the whole product becomes `double precision`: 18 × 4 × 0.95 should be 68.4 and 10 × 20 × 0.9 should be 180." },
             ],
           },
         },
-        { type: "margin", tone: "warning", md: "The star-schema query above hides this with `ROUND(...::numeric, 2)`. Storing the discount as `numeric` avoids it at the source." },
+        { type: "margin", tone: "warning", md: "The star-schema query above casts to `numeric` before rounding; with a `numeric` discount that cast changes nothing. Storing the discount as `numeric`, as Northwind does, avoids the float error at the source." },
       ],
     },
     {

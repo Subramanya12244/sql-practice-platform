@@ -39,7 +39,7 @@ Result (first two and last rows; Steven Buchanan has no orders):
 | employee_id | employee | revenue |
 |---|---|---|
 | 6 | Michael Suyama | 32276.55 |
-| 4 | Margaret Peacock | 22617.81 |
+| 4 | Margaret Peacock | 22617.82 |
 | 5 | Steven Buchanan | 0 |
 
 Without `COALESCE`, the last row would show NULL, because `SUM` over no non-NULL values is NULL.

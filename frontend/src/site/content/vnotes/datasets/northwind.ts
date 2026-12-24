@@ -11,7 +11,7 @@ export const NORTHWIND_CONTENT: DatasetContent = {
   summary: "The trading company behind all 150 SQL practice questions: who ordered what, from whom, sold by which employee and shipped by which carrier.",
   intro: [
     "Northwind Traders is a small food importer. A customer places an **order**, an **employee** takes it, a **shipper** delivers it, and each order holds one or more **order lines** for **products** that belong to a **category** and come from a **supplier**.",
-    "DataForge ships a compact copy (100 orders, 250 order lines) so every query answers instantly in your browser, yet it keeps every relationship of the classic schema. All 150 graded SQL questions run on it.",
+    "DataForge ships a compact copy (100 orders, 250 order lines) so every query answers instantly in your browser, yet it keeps every relationship of the classic Northwind schema. The rows themselves are invented sample data, not the original Northwind records: the order dates fall in only 12 of the 36 months between 1996 and 1998, and the shipper depends on the year (all of 1996 shipped with shipper 1, 1997 with shipper 2, 1998 with shipper 3), so do not read real business trends into them. All 150 graded SQL questions run on it.",
   ],
   context: {
     business: [
@@ -20,7 +20,7 @@ export const NORTHWIND_CONTENT: DatasetContent = {
     technical: [
       "A normalised OLTP schema: 8 tables, every one with a single-column primary key except `order_details` (composite key `order_id, product_id`).",
       "`orders` and `order_details` are the transaction tables; the other six are reference data.",
-      "Money: `order_details.unit_price` is `numeric(10,2)`, `discount` is `real` (0 to 0.15 in this copy), so revenue mixes numeric and floating point: round at the end.",
+      "Money: `order_details.unit_price` is `numeric(10,2)`, `discount` is `numeric(4,2)` (0 to 0.15 in this copy), so revenue is exact decimal arithmetic: round only for display.",
       "Dates are `date` columns (`order_date`, `required_date`, `shipped_date`) spanning 1996 to 1998.",
     ],
   },
@@ -246,7 +246,7 @@ ORDER BY e.employee_id;`,
   ],
   observations: [
     { md: "The practice copy holds 100 orders with 250 order lines, placed between 1996-01-01 and 1998-12-28.", sql: "SELECT (SELECT COUNT(*) FROM orders), (SELECT COUNT(*) FROM order_details), (SELECT MIN(order_date) FROM orders), (SELECT MAX(order_date) FROM orders)", expect: [[100, 250, "1996-01-01", "1998-12-28"]] },
-    { md: "Beverages is the top category (29,335.52), and one wine, Côte de Blaye, earns 17,509.57 of it.", sql: `SELECT ROUND(SUM(${REVENUE})::numeric, 2), ROUND(SUM(${REVENUE}) FILTER (WHERE p.product_name = 'Côte de Blaye')::numeric, 2) FROM order_details od JOIN products p ON p.product_id = od.product_id WHERE p.category_id = 1`, expect: [["29335.52", "17509.57"]] },
+    { md: "Beverages is the top category (29,335.53), and one wine, Côte de Blaye, earns 17,509.58 of it.", sql: `SELECT ROUND(SUM(${REVENUE})::numeric, 2), ROUND(SUM(${REVENUE}) FILTER (WHERE p.product_name = 'Côte de Blaye')::numeric, 2) FROM order_details od JOIN products p ON p.product_id = od.product_id WHERE p.category_id = 1`, expect: [["29335.53", "17509.58"]] },
     { md: "30 of the 89 ordering customers spend more than the average customer (1,554.16).", sql: `WITH r AS (SELECT o.customer_id, SUM(${REVENUE}) AS revenue FROM orders o JOIN order_details od ON od.order_id = o.order_id GROUP BY o.customer_id) SELECT COUNT(*) FILTER (WHERE revenue > (SELECT AVG(revenue) FROM r)), COUNT(*), ROUND((SELECT AVG(revenue) FROM r)::numeric, 2) FROM r`, expect: [[30, 89, "1554.16"]] },
     { md: "150 of the 250 order lines carry a discount.", sql: "SELECT COUNT(*) FILTER (WHERE discount > 0), COUNT(*) FROM order_details", expect: [[150, 250]] },
     { md: "Orders are spread almost evenly over the three shippers (34, 33, 33).", sql: "SELECT COUNT(*) FROM orders GROUP BY ship_via ORDER BY ship_via", expect: [[34], [33], [33]] },
@@ -257,7 +257,7 @@ ORDER BY e.employee_id;`,
     { md: "order without employee", sql: "SELECT order_id FROM orders WHERE employee_id IS NULL", expect: [[10347]] },
     { md: "unshipped orders", sql: "SELECT COUNT(*) FROM orders WHERE shipped_date IS NULL", expect: [[15]] },
     { md: "discontinued products", sql: "SELECT COUNT(*) FILTER (WHERE discontinued), COUNT(*) FROM products", expect: [[8, 77]] },
-    { md: "discount range and first order id", sql: "SELECT MIN(discount), MAX(discount), MIN(order_id) FROM order_details", expect: [[0, 0.15, 10248]] },
+    { md: "discount range and first order id", sql: "SELECT MIN(discount), MAX(discount), MIN(order_id) FROM order_details", expect: [["0.00", "0.15", 10248]] },
     { md: "lines whose sale price differs from the list price", sql: "SELECT COUNT(*) FILTER (WHERE od.unit_price <> p.unit_price), COUNT(*) FROM order_details od JOIN products p ON p.product_id = od.product_id", expect: [[7, 250]] },
     { md: "customers with NULL region", sql: "SELECT COUNT(*) FILTER (WHERE region IS NULL), COUNT(*) FROM customers", expect: [[91, 91]] },
     { md: "customers and products never ordered", sql: "SELECT (SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)), (SELECT COUNT(*) FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_details od WHERE od.product_id = p.product_id))", expect: [[2, 2]] },

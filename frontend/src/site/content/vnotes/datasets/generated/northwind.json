@@ -115,35 +115,35 @@
      8,
      "40.00",
      9,
-     0.1
+     "0.10"
     ],
     [
      10249,
      16,
      "17.45",
      11,
-     0
+     "0.00"
     ],
     [
      10249,
      29,
      "97.00",
      10,
-     0.15
+     "0.15"
     ],
     [
      10250,
      10,
      "31.00",
      11,
-     0
+     "0.00"
     ],
     [
      10250,
      24,
      "4.50",
      13,
-     0.05
+     "0.05"
     ]
    ],
    "total": 250
@@ -335,7 +335,7 @@
     [
      "Beverages",
      31,
-     "29335.52"
+     "29335.53"
     ],
     [
      "Confections",
@@ -370,7 +370,7 @@
     [
      "Grains/Cereals",
      20,
-     "7840.42"
+     "7840.43"
     ]
    ],
    "total": 8
@@ -461,7 +461,7 @@
     [
      "Beverages",
      "Côte de Blaye",
-     "17509.57"
+     "17509.58"
     ],
     [
      "Meat/Poultry",
@@ -703,12 +703,12 @@
    },
    {
     "slug": "q15-customers-above-average-orders-correlated-subquery",
-    "title": "Customers Above Average Orders (Correlated Subquery)",
+    "title": "Customers Above Average Orders (Subquery in HAVING)",
     "number": 15
    },
    {
     "slug": "q16-customers-above-average-revenue-correlated-subquery",
-    "title": "Customers Above Average Revenue (Correlated Subquery)",
+    "title": "Customers Above Average Revenue (Subquery in HAVING)",
     "number": 16
    },
    {
@@ -975,7 +975,7 @@
    },
    {
     "slug": "q17-employees-above-average-revenue-correlated-subquery",
-    "title": "Employees Above Average Revenue (Correlated Subquery)",
+    "title": "Employees Above Average Revenue (Subquery in HAVING)",
     "number": 17
    },
    {
@@ -1192,12 +1192,12 @@
    },
    {
     "slug": "q16-customers-above-average-revenue-correlated-subquery",
-    "title": "Customers Above Average Revenue (Correlated Subquery)",
+    "title": "Customers Above Average Revenue (Subquery in HAVING)",
     "number": 16
    },
    {
     "slug": "q17-employees-above-average-revenue-correlated-subquery",
-    "title": "Employees Above Average Revenue (Correlated Subquery)",
+    "title": "Employees Above Average Revenue (Subquery in HAVING)",
     "number": 17
    },
    {
@@ -1499,17 +1499,17 @@
    },
    {
     "slug": "q15-customers-above-average-orders-correlated-subquery",
-    "title": "Customers Above Average Orders (Correlated Subquery)",
+    "title": "Customers Above Average Orders (Subquery in HAVING)",
     "number": 15
    },
    {
     "slug": "q16-customers-above-average-revenue-correlated-subquery",
-    "title": "Customers Above Average Revenue (Correlated Subquery)",
+    "title": "Customers Above Average Revenue (Subquery in HAVING)",
     "number": 16
    },
    {
     "slug": "q17-employees-above-average-revenue-correlated-subquery",
-    "title": "Employees Above Average Revenue (Correlated Subquery)",
+    "title": "Employees Above Average Revenue (Subquery in HAVING)",
     "number": 17
    },
    {

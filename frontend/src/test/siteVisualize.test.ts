@@ -101,7 +101,7 @@ describe("AST structure", () => {
     const s = await analyze("SELECT product_name, RANK() OVER (ORDER BY unit_price) FROM products WHERE unit_price > (SELECT AVG(unit_price) FROM products)");
     expect(s.subqueries).toBe(1);
     expect(s.windows).toBe(1);
-    expect(volatileFunctions("SELECT random(), now(), 'random()' FROM t")).toEqual(["random()", "now()"]);
+    expect(volatileFunctions("SELECT random(), now(), 'random()' FROM t")).toEqual(["random()"]); // now() is STABLE (VZ-G)
   });
   it("falls back gracefully on syntax it can't parse", async () => {
     const s = await analyze("SELECT $$x$$ AS a FROM customers");

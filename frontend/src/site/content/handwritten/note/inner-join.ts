@@ -168,14 +168,14 @@ export default defineHandwrittenNote({
           lang: "sql",
           code: "SELECT p.product_name,\n       ROUND(SUM(od.unit_price * od.quantity * (1 - od.discount))::numeric, 2) AS revenue\nFROM order_details od\nJOIN products p ON p.product_id = od.product_id\nGROUP BY p.product_name\nORDER BY revenue DESC\nLIMIT 5;",
           caption: "Revenue per product (join, then aggregate). As printed.",
-          annotations: [{ line: 2, note: "Cast to `numeric` before `ROUND(x, 2)`: `discount` is `REAL`." }],
+          annotations: [{ line: 2, note: "The cast is harmless here (`discount` is `numeric(4,2)`) and is what a `real` or `double precision` value needs before `ROUND(x, 2)`." }],
         },
         {
           type: "table",
           caption: "Output of the printed query, re-run here in PGlite on the site's Northwind data (public/data/northwind.sql).",
           columns: ["product_name", "revenue"],
           rows: [
-            ["Côte de Blaye", "17509.57"],
+            ["Côte de Blaye", "17509.58"],
             ["Thüringer Rostbratwurst", "17437.79"],
             ["Sir Rodney's Marmalade", "5576.85"],
             ["Rössle Sauerkraut", "5497.08"],

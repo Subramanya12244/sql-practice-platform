@@ -76,6 +76,32 @@ export interface SubmitResult {
   diff?: { columns: string[]; missing: unknown[][]; extra: unknown[][]; missingCount: number; extraCount: number } | null;
   /** Passed the visible data but failed the hidden test data. */
   hidden_failed?: boolean;
+  /**
+   * Why the rows differ, derived from the two result sets (public site, optional). Each message is also the first entry of
+   * `feedback`, so a UI that shows only `feedback` already shows it; `kind` lets a UI style or group it.
+   */
+  diagnosis?: ResultDiagnosis[];
+  /** The learner's query returned more rows than the grader reads (expected count + 1); `your_row_count` is then a lower bound. */
+  rows_truncated?: boolean;
+}
+
+/** One result-derived reason a submission is wrong (lib/resultCompare.ts diagnoseResults). */
+export interface ResultDiagnosis {
+  kind:
+    | "columns"
+    | "spaces"
+    | "type"
+    | "duplicates"
+    | "rounding"
+    | "null_vs_zero"
+    | "unmatched_rows"
+    | "ties"
+    | "missing_rows"
+    | "extra_rows"
+    | "order"
+    | "row_limit"
+    | "mismatch";
+  message: string;
 }
 
 export interface ResultTab {

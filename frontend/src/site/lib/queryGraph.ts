@@ -50,9 +50,20 @@ export async function buildGraphs(sql: string): Promise<GraphResult> {
     const { parse } = await import("pgsql-ast-parser");
     stmts = parse(text, { locationTracking: true }) as unknown as Ast[];
   } catch (e) {
+    // The older parser cannot read INTERSECT, EXCEPT, window frames, named windows or HAVING without GROUP BY (VZ-F):
+    // PostgreSQL's own grammar (the structure analyzer) draws those.
+    const viaPg = await graphsFromAnalysis(text);
+    if (viaPg) return viaPg;
     return { ok: false, reason: `The SQL parser couldn't read this statement, so no diagram is drawn (${(e as Error).message.split("\n")[0].slice(0, 120)}).` };
   }
   if (stmts.length !== 1) return { ok: false, reason: "Diagrams work on one statement at a time." };
+  // Set operations: the older parser hangs a trailing ORDER BY / LIMIT on the last branch although it applies to the whole
+  // result, and nests mixed operators wrongly. The analyzer reads them as PostgreSQL does.
+  const top = stmts[0].type === "with" || stmts[0].type === "with recursive" ? (stmts[0].in as Ast) : stmts[0];
+  if (SETOP.test(String(top?.type))) {
+    const viaPg = await graphsFromAnalysis(text);
+    if (viaPg) return viaPg;
+  }
   const src = (n: unknown) => {
     const loc = (n as Ast | undefined)?._location;
     return loc ? text.slice(loc.start, loc.end).replace(/\s+/g, " ").trim() : "";
@@ -259,5 +270,228 @@ export async function buildGraphs(sql: string): Promise<GraphResult> {
   link(end, r);
   if (cteNodes.size) statement = `WITH ${cteNodes.size} CTE${cteNodes.size > 1 ? "s" : ""} + ${statement}`;
   notes.push("Logical order: how SQL is defined to evaluate the clauses. PostgreSQL may run it differently; see the Plan view for the physical plan.");
+  return { ok: true, flow: { nodes, edges }, rel: { tables: [...tables.values()], joins }, statement, notes };
+}
+
+/* ───────────── PostgreSQL-grammar diagram (structure analyzer, libpg-query) ───────────── */
+
+type Analysis = import("./sqlviz/types").QueryAnalysis;
+type Block = import("./sqlviz/types").QueryBlock;
+type Range = import("./sqlviz/types").SourceRange;
+
+/**
+ * The same diagrams built from the structure analyzer (PostgreSQL's own parser), for statements the older parser cannot read
+ * and for set operations. null when the analyzer cannot read it either: the caller then refuses as before.
+ */
+export async function graphsFromAnalysis(text: string): Promise<GraphResult | null> {
+  let a: Analysis;
+  try {
+    const { analyzeSql } = await import("./sqlviz/analyze");
+    a = await analyzeSql(text);
+  } catch {
+    return null;
+  }
+  if (a.status === "error" || a.status === "unsupported" || !a.rootId || a.statements.length !== 1) return null;
+  const blocks = a.blocks;
+  const root = blocks[a.rootId];
+  if (!root) return null;
+  const at = (r: Range | undefined | null) => (r ? text.slice(r.start, r.end).replace(/\s+/g, " ").trim() : "");
+  const rg = (r: Range | undefined | null): [number, number] | undefined => (r ? [r.start, r.end] : undefined);
+  const clauseOf = (b: Block, kind: string) => b.clauses.find((c) => c.kind === kind);
+
+  const nodes: FlowNode[] = [];
+  const edges: FlowEdge[] = [];
+  const tables = new Map<string, RelTable>();
+  const joins: RelJoin[] = [];
+  let seq = 0;
+  const add = (kind: FlowKind, title: string, detail: string[] = [], range?: [number, number]) => {
+    const id = `${kind}-${seq++}`;
+    nodes.push({ id, kind, title, detail: detail.filter(Boolean), ...(range ? { range } : {}) });
+    return id;
+  };
+  const link = (from: string, to: string, label?: string) => edges.push({ from, to, label });
+  const noteTable = (name: string, alias: string | undefined, cte: boolean) => {
+    const t = tables.get(name) ?? { name, aliases: [], cte };
+    if (alias && alias !== name && !t.aliases.includes(alias)) t.aliases.push(alias);
+    tables.set(name, t);
+  };
+  const subtree = (id: string): Block[] => {
+    const out: Block[] = [];
+    const walkB = (x: string) => { const b = blocks[x]; if (!b) return; out.push(b); b.childIds.forEach(walkB); };
+    walkB(id);
+    return out;
+  };
+
+  // CTEs of the main query, in WITH-list order.
+  const w = clauseOf(root, "with");
+  const ctes = w && w.detail.kind === "with" ? w.detail.cteIds.map((id) => blocks[id]).filter(Boolean).sort((x, y) => (x.cte?.index ?? 0) - (y.cte?.index ?? 0)) : [];
+  const cteNode = new Map<string, string>();
+  for (const c of ctes) {
+    const inside = subtree(c.id);
+    const readsCte = [...new Set(inside.flatMap((b) => b.ctesRead))].map((id) => blocks[id]).filter(Boolean);
+    const names = [...new Set([...readsCte.map((x) => x.name ?? ""), ...inside.flatMap((b) => b.tablesRead)])].filter(Boolean);
+    const id = add("cte", `CTE ${c.name ?? ""}`, [c.cte?.recursive ? "recursive" : "", `reads: ${names.join(", ") || "—"}`, clip(at(c.range), 120)], rg(c.range));
+    cteNode.set(c.id, id);
+    noteTable((c.name ?? "").toLowerCase(), undefined, true);
+    for (const r of readsCte) if (r.id !== c.id && cteNode.has(r.id)) link(cteNode.get(r.id)!, id, "feeds");
+    for (const b of inside) collect(b);
+  }
+
+  /** Relationship view for one block: tables, aliases and joins with their column pairs. */
+  function collect(b: Block) {
+    const alias = new Map<string, string>();
+    const nameOf = (i: number) => {
+      const f = b.fromItems[i];
+      return f.source.kind === "table" ? f.source.name.toLowerCase() : `(subquery ${f.alias})`;
+    };
+    b.fromItems.forEach((f, i) => {
+      alias.set(f.alias.toLowerCase(), nameOf(i));
+      if (f.source.kind === "table") { alias.set(f.source.name.toLowerCase(), nameOf(i)); noteTable(f.source.name.toLowerCase(), f.alias.toLowerCase(), Boolean(f.source.cteId)); }
+    });
+    let prev = b.fromItems[0] ? nameOf(0) : "";
+    b.fromItems.slice(1).forEach((f, k) => {
+      const right = nameOf(k + 1);
+      const j = f.join;
+      const cond = j?.condition;
+      const on = cond?.kind === "on" ? at(cond.expr.range) : cond?.kind === "using" ? `USING (${cond.columns.join(", ")})` : "";
+      const pairs: { left: string; right: string }[] = [];
+      for (const m of (cond?.kind === "on" ? on : "").matchAll(/([A-Za-z_][\w$]*)\.([A-Za-z_][\w$]*)\s*=\s*([A-Za-z_][\w$]*)\.([A-Za-z_][\w$]*)/g)) {
+        pairs.push({ left: `${alias.get(m[1].toLowerCase()) ?? m[1]}.${m[2]}`, right: `${alias.get(m[3].toLowerCase()) ?? m[3]}.${m[4]}` });
+      }
+      const other = pairs.flatMap((p) => [p.left, p.right]).map((c) => c.split(".")[0]).find((t) => t !== right) ?? prev;
+      joins.push({ left: other, right, type: j ? `${j.natural ? "NATURAL " : ""}${j.type.toUpperCase()} JOIN` : "CROSS JOIN (comma)", on, pairs });
+      prev = right;
+    });
+  }
+
+  let branchNo = 0;
+  /** Flow for one SELECT block; returns its last node. */
+  function selectFlow(b: Block, label = ""): string {
+    collect(b);
+    let last = "";
+    b.fromItems.forEach((f, i) => {
+      let sid: string;
+      if (f.source.kind === "table") {
+        sid = add("source", f.source.name, [f.alias !== f.source.name ? `alias ${f.alias}` : "", f.source.cteId ? "from CTE" : "table"], rg(f.range));
+        const c = f.source.cteId ? cteNode.get(f.source.cteId) : undefined;
+        if (c) link(c, sid, "reads");
+      } else if (f.source.kind === "function") {
+        sid = add("source", clip(at(f.source.call.range), 60), [`alias ${f.alias}`, "set-returning function"], rg(f.range));
+      } else {
+        const inner = blocks[f.source.blockId];
+        sid = add("subquery", `Subquery ${f.alias ?? ""}`.trim(), [clip(at(inner?.range ?? f.range), 120)], rg(inner?.range ?? f.range));
+      }
+      if (i === 0) { last = sid; return; }
+      const j = f.join;
+      const cond = j?.condition;
+      const title = j ? `${j.natural ? "NATURAL " : ""}${j.type.toUpperCase()} JOIN` : "CROSS JOIN";
+      const detail = cond?.kind === "on" ? `ON ${clip(at(cond.expr.range), 110)}` : cond?.kind === "using" ? `USING (${cond.columns.join(", ")})` : cond?.kind === "natural" ? "columns with the same name" : j ? "no condition (Cartesian product)" : "comma: no condition (Cartesian product)";
+      const jid = add("join", title, [detail], rg(j?.range ?? f.range));
+      link(last, jid);
+      link(sid, jid);
+      last = jid;
+    });
+    if (!b.fromItems.length) last = add("source", "No FROM", ["constant expressions only"]);
+    const subIn = (clause: string) => b.childIds.filter((id) => blocks[id]?.context.clause === clause).length;
+    const where = clauseOf(b, "where");
+    if (where && where.detail.kind === "where") {
+      const sq = subIn("where");
+      const id = add("where", "WHERE", [clip(at(where.detail.predicate.range), 120), sq ? `${sq} subquer${sq > 1 ? "ies" : "y"} inside` : ""], rg(where.bodyRange));
+      link(last, id, "rows");
+      last = id;
+    }
+    const g = clauseOf(b, "group-by");
+    if (g && g.detail.kind === "group-by") {
+      const aggs = [...new Set(g.detail.aggregates.map((x) => clip(at(x.call.range), 60)))];
+      const id = add("group", g.implicit ? "Aggregate (one group)" : "GROUP BY", [g.implicit ? "" : `by ${at(g.bodyRange)}`, aggs.length ? `aggregates: ${aggs.join(", ")}` : ""], rg(g.bodyRange));
+      link(last, id, "rows");
+      last = id;
+    }
+    const h = clauseOf(b, "having");
+    if (h && h.detail.kind === "having") {
+      const id = add("having", "HAVING", [clip(at(h.detail.predicate.range), 120)], rg(h.bodyRange));
+      link(last, id, "groups");
+      last = id;
+    }
+    const win = clauseOf(b, "window");
+    if (win && win.detail.kind === "window") {
+      const calls = [...new Set(win.detail.calls.map((x) => clip(at(x.call.range), 90)))];
+      const named = win.detail.named.map((n) => clip(at(n.range), 90));
+      const frames = [...new Set(win.detail.calls.filter((x) => x.spec.frame.source === "explicit" && x.spec.frame.range).map((x) => `frame: ${clip(at(x.spec.frame.range), 60)}`))];
+      const id = add("window", "Window functions", [...calls, ...(named.length ? [`WINDOW ${named.join(", ")}`] : []), ...frames], rg(win.bodyRange));
+      link(last, id);
+      last = id;
+    }
+    const sel = clauseOf(b, "select");
+    const sq = subIn("select");
+    const sid = add("select", label ? `SELECT ${label}` : "SELECT", [clip(at(sel?.bodyRange), 140), sq ? `${sq} scalar subquer${sq > 1 ? "ies" : "y"}` : ""], rg(sel && sel.detail.kind === "select" && sel.detail.items.length ? { start: sel.detail.items[0].range.start, end: sel.detail.items[sel.detail.items.length - 1].range.end } : sel?.bodyRange));
+    link(last, sid);
+    last = sid;
+    const d = clauseOf(b, "distinct") ?? clauseOf(b, "distinct-on");
+    if (d) {
+      const id = add("distinct", d.kind === "distinct" ? "DISTINCT" : "DISTINCT ON", [d.detail.kind === "distinct-on" ? d.detail.keys.map((k) => at(k.range)).join(", ") : "remove duplicate rows"]);
+      link(last, id);
+      last = id;
+    }
+    return tail(b, last);
+  }
+
+  function tail(b: Block, last: string): string {
+    const o = clauseOf(b, "order-by");
+    if (o && o.detail.kind === "order-by") {
+      const id = add("order", "ORDER BY", [at(o.bodyRange)], rg(o.bodyRange));
+      link(last, id);
+      last = id;
+    }
+    const lim = clauseOf(b, "limit") ?? clauseOf(b, "fetch");
+    const off = clauseOf(b, "offset");
+    if (lim || off) {
+      const parts = [lim ? `${lim.kind === "fetch" ? "fetch" : "limit"} ${at(lim.bodyRange)}` : "", off ? `offset ${at(off.bodyRange)}` : ""];
+      const rs = [lim?.bodyRange, off?.bodyRange].filter((r): r is Range => Boolean(r));
+      const id = add("limit", "LIMIT / OFFSET", parts, rs.length ? [Math.min(...rs.map((r) => r.start)), Math.max(...rs.map((r) => r.end))] : undefined);
+      link(last, id);
+      last = id;
+    }
+    return last;
+  }
+
+  /** A set-operation node: both inputs first (inner operations before outer ones), then the operation. */
+  function setFlow(b: Block): string {
+    const so = b.setOp!;
+    const side = (id: string) => {
+      const x = blocks[id];
+      if (!x) return add("branch", "Branch", []);
+      if (x.setOp) return setFlow(x);
+      if (x.shape === "setop") { const inner = x.childIds.map((c) => blocks[c]).find((c) => c?.kind === "setop" && c.setOp); return inner ? tail(x, setFlow(inner)) : add("branch", "Branch", [clip(at(x.range), 100)], rg(x.range)); }
+      if (x.shape === "select") return selectFlow(x, `branch ${++branchNo}`);
+      return add("branch", `Branch ${++branchNo}`, [clip(at(x.range), 100)], rg(x.range));
+    };
+    const l = side(so.leftId);
+    const r = side(so.rightId);
+    const name = `${so.op.toUpperCase()}${so.all ? " ALL" : ""}`;
+    const rule = so.op === "union" ? (so.all ? "duplicates kept" : "duplicates removed") : so.op === "intersect" ? `rows found in both inputs${so.all ? " (copies kept)" : ""}` : `rows of the left input not in the right${so.all ? " (copies counted)" : ""}`;
+    const id = add("setop", name, ["2 inputs combined", rule], rg(so.keywordRange));
+    link(l, id);
+    link(r, id);
+    return id;
+  }
+
+  let end: string;
+  let statement: string;
+  if (root.shape === "select") {
+    end = selectFlow(root);
+    statement = "SELECT";
+  } else if (root.shape === "setop") {
+    const node = root.setOp ? root : root.childIds.map((c) => blocks[c]).find((c) => c?.kind === "setop" && c.setOp);
+    if (!node) return null;
+    // ORDER BY / LIMIT written after the last input apply to the whole result: drawn after the set operation.
+    end = tail(root, setFlow(node));
+    statement = "Set operation";
+  } else {
+    return null;
+  }
+  link(end, add("result", "Result", []));
+  if (ctes.length) statement = `WITH ${ctes.length} CTE${ctes.length > 1 ? "s" : ""} + ${statement}`;
+  const notes = ["Logical order: how SQL is defined to evaluate the clauses. PostgreSQL may run it differently; see the Plan view for the physical plan."];
   return { ok: true, flow: { nodes, edges }, rel: { tables: [...tables.values()], joins }, statement, notes };
 }

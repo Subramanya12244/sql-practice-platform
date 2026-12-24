@@ -1,4 +1,11 @@
-const cell = (v: unknown) => (v === null || v === undefined ? "NULL" : typeof v === "object" ? JSON.stringify(v) : String(v));
+// PostgreSQL DATE values reach the browser as midnight-UTC instants; show them as the date the learner typed.
+const MIDNIGHT_ISO = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.000)?Z$/;
+export const cell = (v: unknown): string => {
+  if (v === null || v === undefined) return "NULL";
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? String(v) : v.toISOString().replace(MIDNIGHT_ISO, "$1");
+  if (typeof v === "string") return v.replace(MIDNIGHT_ISO, "$1");
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+};
 
 /** Compact read-only result table for derived/sample rows. */
 export function SampleTable({ columns, rows, caption, max = 20 }: { columns: string[]; rows: unknown[][]; caption?: string; max?: number }) {

@@ -222,7 +222,7 @@ ORDER BY l.category_id;`,
         {
           type: "table",
           columns: ["category_id", "this_year", "previous_year"],
-          rows: [["1", "12857.70", "4772.42"], ["2", "3351.39", "5794.68"], ["3", "7592.03", "5119.97"], ["…", "…", "…"], ["8", "4570.86", "5875.95"]],
+          rows: [["1", "12857.70", "4772.43"], ["2", "3351.39", "5794.68"], ["3", "7592.03", "5119.97"], ["…", "…", "…"], ["8", "4570.87", "5875.95"]],
           totalRows: 8,
           tone: "result",
           caption: `${NW} First 3 and last of 8 rows: this_year = 1998, previous_year = 1997.`,

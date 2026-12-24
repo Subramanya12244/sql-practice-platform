@@ -227,7 +227,7 @@ ORDER BY category_id, dr;`,
         {
           type: "table",
           columns: ["category_id", "dr", "product_name", "revenue"],
-          rows: [["1", "1", "Côte de Blaye", "17509.57"], ["1", "2", "Ipoh Coffee", "2371.30"], ["1", "3", "Lakkalikööri", "1914.30"], ["2", "1", "Northwoods Cranberry Sauce", "3148.00"], ["2", "2", "Gula Malacca", "2396.24"], ["2", "3", "Chef Anton's Cajun Seasoning", "1397.00"], ["…", "…", "…", "…"]],
+          rows: [["1", "1", "Côte de Blaye", "17509.58"], ["1", "2", "Ipoh Coffee", "2371.30"], ["1", "3", "Lakkalikööri", "1914.30"], ["2", "1", "Northwoods Cranberry Sauce", "3148.00"], ["2", "2", "Gula Malacca", "2396.24"], ["2", "3", "Chef Anton's Cajun Seasoning", "1397.00"], ["…", "…", "…", "…"]],
           tone: "result",
           totalRows: 24,
           caption: `${NW} First 6 of 24 rows: 8 categories × 3, no revenue ties on this data.`,

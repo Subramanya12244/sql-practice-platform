@@ -69,7 +69,7 @@ export interface VizSummary {
  * The full visualization for one query: logical stages, parsed structure, and the real plan.
  * Every block is labelled with where its information comes from.
  */
-export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, schema }: {
+export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, schema, initialView = "logical", initialStep, onStep }: {
   sql: string;
   dataset?: string;
   /** The editor's live catalog (A's EditorCatalog), when the page has one; otherwise the visualizer reads the dataset's own. */
@@ -77,6 +77,12 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
   onDone?: (s: VizSummary) => void;
   /** Called with the character range of the clause being viewed (to highlight it in an editor). */
   onClause?: (range: [number, number] | null) => void;
+  /** The view to open on: "logical" (How SQL defines it) or "plan" (How PostgreSQL ran it). */
+  initialView?: "logical" | "plan";
+  /** 0-based step to open on once the steps are built (a share link); clamped to the last step. */
+  initialStep?: number;
+  /** Called with the 0-based step on screen whenever it changes (for share links). */
+  onStep?: (index: number) => void;
 }) {
   // The key (query + dataset) the visualization in `v` was built for: while it differs from the current one the stages on screen are stale, so the host says it is visualizing.
   const [vKey, setVKey] = useState<string | null>(null);
@@ -110,7 +116,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
   const traceT = trace && trace.viz === v ? trace.t : undefined;
   // The one execution state: the SQL highlight, the row board, the tables, the explanation and the progress all render from it.
   const cur = useClassicStep(v, traceT, pb);
-  const [tab, setTab] = useState<"logical" | "flow" | "rel" | "structure" | "plan">("logical");
+  const [tab, setTab] = useState<"logical" | "flow" | "rel" | "structure" | "plan">(initialView);
   // Learning | Database plan (S8): "plan" is the Execution plan tab; Learning returns to the learning tab last open.
   const lastLearning = useRef<"logical" | "flow" | "rel" | "structure">("logical");
   if (tab !== "plan") lastLearning.current = tab;
@@ -288,6 +294,17 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
     seekedErr.current = v;
     setStep(errStage);
   }, [v, errStage, stages.length, pb.count, setStep]);
+  // A share link's step: applied once, after this query's steps are built and the playback holds their count.
+  const pendingStep = useRef(initialStep);
+  const stepCount = pipeRun ? pipeRun.stages.length : v?.stages.length ?? 0;
+  useEffect(() => {
+    const want = pendingStep.current;
+    if (want === undefined || !v || vKey !== `${dataset}\n${body}` || !stepCount || pb.count !== stepCount) return;
+    pendingStep.current = undefined;
+    if (want > 0) setStep(Math.min(want, stepCount - 1));
+  }, [v, vKey, dataset, body, stepCount, pb.count, setStep]);
+  const shownStep = pb.count ? Math.min(Math.max(pb.index, 0), pb.count - 1) : 0;
+  useEffect(() => { onStep?.(shownStep); }, [shownStep, onStep]);
   // A step change (playback or rail) always wins over a stale diagram selection.
   useEffect(() => { setPicked(null); }, [cur?.index]);
   const pipeStage = pipeRun?.stages[Math.min(pb.index, pipeRun.stages.length - 1)];
@@ -316,7 +333,8 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
   };
   const planView = (
     <div className="space-y-3 text-sm">
-      <p className="text-ink-muted">How PostgreSQL chose to run this statement on this data: the physical plan, which can differ from the logical order of the Learning view. <Link to="/notes/query-optimization" className="text-ink underline">Reading plans</Link></p>
+      <p className="text-ink-muted">How PostgreSQL chose to run this statement on this data: the physical plan, which can differ from the logical order in How SQL defines it. <Link to="/notes/query-optimization" className="text-ink underline">Reading plans</Link></p>
+      <p data-testid="classic-plan-note" className="rounded border border-surface-border bg-surface-overlay px-3 py-2 text-xs text-ink-muted">The planner may reorder joins, push filters down to the tables they read and skip CTEs the query does not use, so the plan's order is not the order SQL defines. The result is the same.</p>
       {planStats && <p className="text-xs text-ink-faint">Estimates use planner statistics gathered when this dataset loaded (ANALYZE).</p>}
       {plan?.node ? <ClassicPlanLedger plan={plan.node as PlanNodeLike} /> : <p className="text-danger">{plan?.error}</p>}
       {analyzeAllowed
@@ -343,7 +361,7 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
         <div role="status" data-testid="classic-refusal" className="rounded border border-surface-border bg-surface-overlay px-3 py-2 text-sm text-ink">
           <p className="font-semibold">{refusal.title}</p>
           <p className="mt-0.5 text-ink-muted">{refusal.message}</p>
-          <p className="mt-1 text-xs text-ink-faint">Nothing was run for the Learning view.{refusal.planAllowed ? " Switch to Database plan to see PostgreSQL's plan." : ""}</p>
+          <p className="mt-1 text-xs text-ink-faint">Nothing was run for How SQL defines it.{refusal.planAllowed ? " Switch to How PostgreSQL ran it to see PostgreSQL's plan." : ""}</p>
         </div>
       )}
       {v?.volatile && (
@@ -388,8 +406,8 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
         ) : pipeRun ? (
           <>
             <div className="vizc-head flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="min-w-0 flex-1 basis-24 text-xs text-ink-faint" title="SQL's logical processing order, block by block (CTEs and subqueries first, then the query that uses them). PostgreSQL may physically execute it differently (see Database plan); the result is the same.">
-                <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: each block's clauses in the order SQL defines them. PostgreSQL may run it differently (see Database plan).</span>
+              <p className="min-w-0 flex-1 basis-24 text-xs text-ink-faint" title="SQL's logical processing order, block by block (CTEs and subqueries first, then the query that uses them). PostgreSQL may physically execute it differently (see How PostgreSQL ran it); the result is the same.">
+                <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: each block's clauses in the order SQL defines them. PostgreSQL may run it differently (see How PostgreSQL ran it).</span>
               </p>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <button type="button" data-testid="classic-reset" onClick={() => dispatch({ type: "restart" })} title="Go back to the first step" className="rounded border border-surface-border px-2 py-0.5 text-xs font-medium text-ink-muted hover:text-ink">Reset</button>
@@ -418,8 +436,8 @@ export function VizViewClassic({ sql, dataset = "northwind", onDone, onClause, s
         ) : (
           <>
             <div className="vizc-head flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="min-w-0 flex-1 basis-24 text-xs text-ink-faint" title="SQL's logical processing order: the order a query's clauses are defined to apply. PostgreSQL may physically execute it differently (see Execution plan); the result is the same.">
-                <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: the order SQL defines each clause to apply. PostgreSQL may run it differently (see Execution plan).</span>
+              <p className="min-w-0 flex-1 basis-24 text-xs text-ink-faint" title="SQL's logical processing order: the order a query's clauses are defined to apply. PostgreSQL may physically execute it differently (see How PostgreSQL ran it); the result is the same.">
+                <strong className="font-semibold text-ink-muted">Logical order</strong><span className="vizc-head-note">: the order SQL defines each clause to apply. PostgreSQL may run it differently (see How PostgreSQL ran it).</span>
               </p>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {s && (s.title === ERROR_TITLE ? <span className="rounded bg-danger-dim px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-danger">Error</span> : <SourceBadge s={card?.provenance ?? s.source ?? "parsed"} />)}

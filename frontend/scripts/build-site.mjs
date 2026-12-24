@@ -169,6 +169,12 @@ const headersFile = join(out, "_headers");
 const headers = await readFile(headersFile, "utf8");
 if (!headers.includes("\n/*\n")) throw new Error("_headers has no /* block for the CSP");
 await writeFile(headersFile, headers.replace("\n/*\n", `\n/*\n  Content-Security-Policy: ${csp}\n`));
+// Offline cache: stamp the build id into the service worker's cache names (public/sw.js keeps the placeholder).
+const buildId = (process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 12) : `t${Date.now().toString(36)}`).replace(/[^A-Za-z0-9]/g, "");
+const swFile = join(out, "sw.js");
+const sw = await readFile(swFile, "utf8");
+if (!sw.includes('"__BUILD_ID__"')) throw new Error("sw.js has no __BUILD_ID__ placeholder to stamp");
+await writeFile(swFile, sw.replace('"__BUILD_ID__"', `"${buildId}"`));
 await rm(join(out, "site.html"));
 await rm(ssrOut, { recursive: true, force: true });
 

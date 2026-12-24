@@ -3,8 +3,16 @@ import { arithmetic, collapsedSql, countSql, distinctCountSql, markedSampleSql, 
 import type { SchemaCatalog } from "./sqlviz/types";
 import { buildQuery, parseSelect, parseSetOperation, type JoinPart, type ParsedQuery, type SetOpNode, type SetOpQuery, type SetTail, type SetTree } from "./sqlClauses";
 
-/** Rows shown per stage; counts are always exact. */
+/** Rows shown per stage; counts are exact up to COUNT_CAP. */
 export const SAMPLE = 20;
+/**
+ * Intermediate counts stop after this many rows (R13): a stage of `WITH RECURSIVE n AS (… no stop …) SELECT … LIMIT 5` reads a
+ * CTE that never ends, and counting all of it would never finish. Above the cap the count is reported as unknown.
+ */
+export const COUNT_CAP = 100_000;
+/** The cap for a query with WITH RECURSIVE: its CTE may stop only because of the learner's LIMIT (R13). */
+export const RECURSIVE_COUNT_CAP = 2_000;
+const capFor = (p: ParsedQuery) => (/^\s*with\s+recursive\b/i.test(p.with) ? RECURSIVE_COUNT_CAP : COUNT_CAP);
 
 export type Run = (sql: string) => Promise<ExecuteResult>;
 
@@ -53,6 +61,8 @@ export interface Stage {
   partitions?: Sample;
   /** Position of this stage's part of the query in the original text (set-operation stages; there can be several of one kind). */
   range?: [number, number];
+  /** WHERE: how many input rows made the condition TRUE (kept), FALSE and NULL (both removed). */
+  verdicts?: { true: number; false: number; null: number };
   error?: string;
 }
 
@@ -73,9 +83,12 @@ async function rows(run: Run, sql: string): Promise<Sample & { count?: number; e
   return { columns: r.columns, rows: r.rows.slice(0, SAMPLE), count: r.row_count ?? r.rows.length };
 }
 
+/** Exact row count of a stage query, or undefined when it fails or has more rows than the cap (R13). */
 async function count(run: Run, p: ParsedQuery, inner: string): Promise<number | undefined> {
-  const r = await run(`${p.with ? p.with + "\n" : ""}SELECT COUNT(*) FROM (\n${inner.replace(p.with, "").trim()}\n) AS _stage`);
-  return r.success ? Number(r.rows[0]?.[0]) : undefined;
+  const cap = capFor(p);
+  const r = await run(`${p.with ? p.with + "\n" : ""}SELECT COUNT(*) FROM (SELECT 1 FROM (\n${inner.replace(p.with, "").trim()}\n) AS _stage LIMIT ${cap + 1}) AS _capped`);
+  const n = r.success ? Number(r.rows[0]?.[0]) : undefined;
+  return n !== undefined && n <= cap ? n : undefined;
 }
 
 const limited = (sql: string) => `${sql}\nLIMIT ${SAMPLE}`;
@@ -91,6 +104,8 @@ const limited = (sql: string) => `${sql}\nLIMIT ${SAMPLE}`;
 interface RootShape {
   grouped: boolean;
   groupKeys: string | null;
+  /** Number of GROUP BY keys (derived grouped queries list them first and group by position, VZ-H). */
+  groupKeyCount: number;
   windows: string[];
   partition: string | null;
   /** Number of PARTITION BY expressions of the first window. */
@@ -145,11 +160,14 @@ async function rootShape(sql: string, run: Run, given?: SchemaCatalog): Promise<
       groupKeys = g.detail.keys.map((k) => at((k.resolvedExpr ?? k.expr).range)).join(", ");
     }
     const sel = b.clauses.find((c) => c.kind === "select");
-    const calls = sel && sel.detail.kind === "select" ? sel.detail.items.flatMap((i) => i.windows) : [];
+    // The window clause lists every window call of the block, including one written only in ORDER BY (VZ-M).
+    const wc = b.clauses.find((c) => c.kind === "window");
+    const calls = wc && wc.detail.kind === "window" ? wc.detail.calls : sel && sel.detail.kind === "select" ? sel.detail.items.flatMap((i) => i.windows) : [];
     const first = calls[0];
     return {
       grouped: Boolean(g) || having,
       groupKeys,
+      groupKeyCount: g && g.detail.kind === "group-by" ? g.detail.keys.length : 0,
       windows: calls.map((w) => at(w.call.range)),
       partition: first && first.spec.partitionBy.length ? first.spec.partitionBy.map((e) => at(e.range)).join(", ") : null,
       partitionKeys: first ? first.spec.partitionBy.length : 0,
@@ -166,9 +184,12 @@ async function joinSteps(run: Run, p: ParsedQuery): Promise<JoinStep[]> {
     const left = parts.slice(0, i).map((j, k) => (k === 0 ? j.source : `${j.kind} ${j.source}${j.on ? ` ON ${j.on}` : ""}`)).join("\n");
     const j = parts[i];
     const step: JoinStep = { kind: j.kind, left, right: j.source, on: j.on };
+    // `sql` is `SELECT COUNT(*) FROM <rest>`: counted up to COUNT_CAP rows, like every intermediate count (R13).
     const c = async (sql: string) => {
-      const r = await run(`${p.with ? p.with + "\n" : ""}${sql}`);
-      return r.success ? Number(r.rows[0]?.[0]) : undefined;
+      const rest = sql.replace(/^SELECT COUNT\(\*\) FROM /, "");
+      const r = await run(`${p.with ? p.with + "\n" : ""}SELECT COUNT(*) FROM (SELECT 1 FROM ${rest}\nLIMIT ${capFor(p) + 1}) AS _capped`);
+      const n = r.success ? Number(r.rows[0]?.[0]) : undefined;
+      return n !== undefined && n <= capFor(p) ? n : undefined;
     };
     step.leftRows = await c(`SELECT COUNT(*) FROM ${left}`);
     step.rightRows = await c(`SELECT COUNT(*) FROM ${j.source}`);
@@ -211,8 +232,10 @@ export async function visualize(sql: string, realRun: Run, opts: { schema?: Sche
   // Set operations (UNION / INTERSECT / EXCEPT) are read by their own parser: parseSelect handles one SELECT only.
   const so = parseSetOperation(sql);
   if (so.kind === "unsupported") return { parsed: { ...p, unsupported: so.reason }, stages: [], unsupported: so.reason };
-  if (so.kind === "setop") return visualizeSetOp(sql, so.query, run, realRun, volatile);
+  if (so.kind === "setop") return visualizeSetOp(sql, so.query, run, await realRun(sql.replace(/;\s*$/, "")), volatile);
   if (p.unsupported) return { parsed: p, stages: [], unsupported: p.unsupported };
+  // The learner's own query runs first and its result is kept, whatever the stage queries do afterwards (R13).
+  const f = await realRun(sql.replace(/;\s*$/, ""));
   const c = p.clauses;
   const stages: Stage[] = [];
   const base = { from: c.from, where: c.where, groupBy: c["group by"], having: c.having };
@@ -221,6 +244,9 @@ export async function visualize(sql: string, realRun: Run, opts: { schema?: Sche
   // GROUP BY keys as expressions: `GROUP BY 1` spliced after a new SELECT list would group by the constant 1 (C-01).
   const keys = c["group by"] ? (shape ? shape.groupKeys : /^\s*\d+\s*(,\s*\d+\s*)*$/.test(c["group by"]) ? null : c["group by"]) : undefined;
   const windows = shape ? shape.windows : p.windows;
+  // Derived grouped queries list the keys first, then group by POSITION: a key that resolves to a constant ('customer' AS
+  // source … GROUP BY 1) is "non-integer constant in GROUP BY" when written out as an expression (VZ-H).
+  const keyPositions = keys && shape && shape.groupKeyCount ? Array.from({ length: shape.groupKeyCount }, (_, i) => String(i + 1)).join(", ") : keys;
 
   // 1. FROM / JOIN
   if (c.from) {
@@ -250,15 +276,22 @@ export async function visualize(sql: string, realRun: Run, opts: { schema?: Sche
     const kept = await rows(run, limited(q));
     const removed = await rows(run, `${buildQuery(p, { select: "*", from: c.from, where: `(${c.where}) IS NOT TRUE` })}\nLIMIT 5`);
     const after = await count(run, p, q);
+    // FALSE and NULL are both removed, for different reasons (NOT IN against a list with a NULL is NULL, never TRUE).
+    const vr = await run(`${p.with ? p.with + "\n" : ""}SELECT COUNT(*) FILTER (WHERE _v IS TRUE), COUNT(*) FILTER (WHERE _v IS FALSE), COUNT(*) FILTER (WHERE _v IS NULL) FROM (\n${buildQuery({ ...p, with: "" }, { select: `(${c.where})::boolean AS _v`, from: c.from })}\nLIMIT ${capFor(p) + 1}) AS _verdicts`);
+    const verdicts = vr.success && vr.rows[0] ? { true: Number(vr.rows[0][0]), false: Number(vr.rows[0][1]), null: Number(vr.rows[0][2]) } : undefined;
+    const why = verdicts && verdicts.true + verdicts.false + verdicts.null <= capFor(p) && verdicts.false + verdicts.null > 0
+      ? ` Of the removed rows, ${verdicts.false} made the condition FALSE and ${verdicts.null} made it NULL (unknown)${verdicts.null && !verdicts.false ? ": nothing was FALSE, every removed row was NULL, which is what NOT IN does when its list contains a NULL" : ""}.`
+      : "";
     stages.push({
       clause: "where",
       title: "WHERE — filter individual rows",
       explanation: `Each row is tested against the condition before any grouping. Rows where it is false or NULL (unknown) are removed${
         before !== undefined && after !== undefined ? `: ${before} → ${after} rows (${before - after} removed)` : ""
-      }. WHERE cannot use aggregates or SELECT aliases, because neither exists yet.`,
+      }.${why} WHERE cannot use aggregates or SELECT aliases, because neither exists yet.`,
       sql: q,
       rowsIn: before,
       rowsOut: after,
+      ...(verdicts && verdicts.true + verdicts.false + verdicts.null <= capFor(p) ? { verdicts } : {}),
       sample: kept,
       removed: removed.rows.length ? removed : undefined,
       error: kept.error,
@@ -276,7 +309,7 @@ export async function visualize(sql: string, realRun: Run, opts: { schema?: Sche
         rowsIn: afterWhere,
       });
     } else if (keys) {
-      const q = buildQuery(p, { select: `${keys}, COUNT(*) AS rows_in_group`, from: c.from, where: c.where, groupBy: keys });
+      const q = buildQuery(p, { select: `${keys}, COUNT(*) AS rows_in_group`, from: c.from, where: c.where, groupBy: keyPositions ?? undefined });
       const s = await rows(run, `${q}\nORDER BY rows_in_group DESC\nLIMIT ${SAMPLE}`);
       const groups = await count(run, p, q);
       stages.push({
@@ -307,9 +340,9 @@ export async function visualize(sql: string, realRun: Run, opts: { schema?: Sche
     const groupsBefore = stages[stages.length - 1].rowsOut;
     const hSelect = keys ? `${keys}, COUNT(*) AS rows_in_group` : "COUNT(*) AS rows_in_group";
     const derivable = !c["group by"] || Boolean(keys);
-    const q = buildQuery(p, { select: hSelect, from: c.from, where: c.where, groupBy: keys ?? undefined, having: c.having });
+    const q = buildQuery(p, { select: hSelect, from: c.from, where: c.where, groupBy: keyPositions ?? undefined, having: c.having });
     const kept = derivable ? await rows(run, limited(q)) : { columns: [], rows: [] };
-    const dropped = derivable ? await rows(run, `${buildQuery(p, { select: hSelect, from: c.from, where: c.where, groupBy: keys ?? undefined, having: `(${c.having}) IS NOT TRUE` })}\nLIMIT 5`) : { columns: [], rows: [] };
+    const dropped = derivable ? await rows(run, `${buildQuery(p, { select: hSelect, from: c.from, where: c.where, groupBy: keyPositions ?? undefined, having: `(${c.having}) IS NOT TRUE` })}\nLIMIT 5`) : { columns: [], rows: [] };
     const after = derivable ? await count(run, p, q) : undefined;
     if (!derivable) {
       stages.push({ clause: "having", title: "HAVING — filter whole groups", explanation: `HAVING runs after aggregation, so it can test aggregates like ${c.having}.`, rowsIn: groupsBefore });
@@ -417,8 +450,7 @@ export async function visualize(sql: string, realRun: Run, opts: { schema?: Sche
     }
   }
 
-  // The final result always comes from running exactly the user's query, once.
-  const f = await realRun(sql.replace(/;\s*$/, ""));
+  // The final result always comes from running exactly the user's query, once (it ran first, above).
   const final = f.success ? { columns: f.columns, rows: f.rows.slice(0, SAMPLE), rowCount: f.row_count ?? f.rows.length } : undefined;
   if (!f.success) stages.push({ clause: "select", title: "Your query has an error", explanation: f.message ?? "", error: f.message ?? "error" });
   return { parsed: p, stages, final, volatile: volatile.length ? volatile : undefined };
@@ -442,7 +474,7 @@ const operand = (t: SetTree) => `(${treeText(t)})`;
  * ORDER BY / LIMIT that apply to the whole operation. A stage shows the query's logical meaning, not PostgreSQL's
  * physical plan (which may hash or sort differently).
  */
-async function visualizeSetOp(sql: string, q: SetOpQuery, run: Run, realRun: Run, volatile: string[]): Promise<Visualization> {
+async function visualizeSetOp(sql: string, q: SetOpQuery, run: Run, f: Awaited<ReturnType<Run>>, volatile: string[]): Promise<Visualization> {
   const withPrefix = q.with;
   const prefixed = (body: string) => (withPrefix ? `${withPrefix}\n${body}` : body);
   const ranges: ParsedQuery["ranges"] = {};
@@ -665,8 +697,7 @@ async function visualizeSetOp(sql: string, q: SetOpQuery, run: Run, realRun: Run
 
   for (const s of stages) s.source = executing && (s.setOp || s.rowsOut !== undefined || s.sample) ? "executed" : "parsed";
 
-  // The final result always comes from running exactly the user's query, once.
-  const f = await realRun(sql.replace(/;\s*$/, ""));
+  // The final result always comes from running exactly the user's query, once (run before any stage query).
   const final = f.success ? { columns: f.columns, rows: f.rows.slice(0, SAMPLE), rowCount: f.row_count ?? f.rows.length } : undefined;
   if (!f.success) stages.push({ clause: "select", title: "Your query has an error", explanation: f.message ?? "", error: f.message ?? "error", source: "executed" });
   else if (executing && !failed && stages.length) {

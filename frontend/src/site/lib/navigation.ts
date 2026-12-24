@@ -23,25 +23,14 @@ export interface NavGroup {
 }
 
 /**
- * Six destinations: Home, Learn, Practice, Labs, Projects, Career (owner decision D13). Every page of the site keeps one entry here.
- * A path appears in one group only, so the sidebar never highlights two groups for one page. Long groups put their secondary
- * entries under "More" (`more: true`); nothing was removed, every route stays reachable from the navigation.
+ * Six groups: Learn, Practice, Labs, Projects, Review, Progress (R23 / redesign 4, replacing D13's Home and Career groups). Each group
+ * shows at most five entries; the rest sit under its "More" sub-list and on the group's hub page. Career lives under Practice, behind
+ * its "Interview prep" entry (the /career hub). Nothing was removed: every route stays reachable from the navigation, and the home
+ * page is the brand mark's link and the last Progress entry.
+ * A path appears in one group only, so the sidebar never highlights two groups for one page.
  * Every count in a `desc` comes from the content registry (lib/contentRegistry.ts); none is typed here.
  */
 export const NAV_GROUPS: NavGroup[] = [
-  {
-    id: "home",
-    label: "Home",
-    hub: "/",
-    items: [
-      { to: "/", label: "Home", desc: "What DataForge offers and where to start" },
-      { to: "/dashboard", label: "Dashboard", desc: "Continue where you left off: goals, streak, revision and what to do next" },
-      { to: "/progress", label: "Progress", desc: "Solved questions and activity" },
-      { to: "/mistakes", label: "Mistake notebook", desc: "What went wrong, by topic, and if it is fixed" },
-      { to: "/analytics", label: "Performance analytics", desc: "Solve time, topic strength, activity", more: true },
-      { to: "/achievements", label: "Achievements & missions", desc: "XP, level, streak, daily missions", more: true },
-    ],
-  },
   {
     id: "learn",
     label: "Learn",
@@ -52,8 +41,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/knowledge-library", label: "Knowledge Library", desc: "Every note in one place: theory, visual, problem and dataset notes, mind maps and revision, by subject" },
       { to: "/notes", label: "Theory notes", desc: `${C.theoryNotes} topics: ${C.sqlNotes} SQL, ${C.trackNotes} Python and data engineering` },
       { to: "/mindmaps", label: "Mind maps", desc: `${C.mindmaps} maps of how topics connect` },
-      { to: "/flashcards", label: "Flashcards", desc: "Spaced recall of the questions you solved" },
-      { to: "/review", label: "Revision queue", desc: "Spaced review of what you solved and missed" },
       { to: "/data-engineering", label: "Learning tracks", desc: "Python, ETL, warehousing, Spark, Airflow, dbt, cloud", more: true },
       { to: "/patterns", label: "SQL patterns", more: true },
       { to: "/concepts", label: "Concept guides", more: true },
@@ -61,26 +48,29 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/cheatsheet", label: "SQL cheat sheet", more: true },
       { to: "/visual-notes", label: "Visual Notes", desc: "Animated sketchnotes for every dataset, subject and practice problem", more: true },
       { to: "/study-notes", label: "My solved-problem PDFs", desc: "Study-note PDFs of the problems you have solved", more: true },
-      { to: "/history", label: "Submission history", desc: "Submissions, saved solutions and what to revise", more: true },
     ],
   },
   {
     id: "practice",
     label: "Practice",
     items: [
-      { to: "/questions", label: "SQL practice", desc: `${C.sqlQuestions} graded questions on real PostgreSQL, each with the query visualizer` },
+      { to: "/questions", label: "SQL practice", desc: `${C.sqlQuestions} graded questions on real PostgreSQL, each with the SQL Visualizer` },
+      { to: "/playground", label: "SQL playground", desc: `${numberWord(C.practiceDatabases, true)} practice databases` },
       { to: "/practice/python", label: "Python practice", desc: `${C.pythonExercises} problems that run in your browser` },
-      { to: "/practice/python?lib=pandas", label: "Pandas", desc: `The ${C.pandasExercises} Python problems that use pandas`, noCrumb: true },
-      { to: "/practice/python?lib=numpy", label: "NumPy", desc: `The ${C.numpyExercises} Python problems that use NumPy`, noCrumb: true },
-      { to: "/assessment/practice", label: "Assessments", desc: "Topic-wise practice assessment: SQL, Python, pandas and NumPy" },
-      { to: "/query-visualizer", label: "SQL Practice Visualizer", desc: "Watch a query run on real rows (also on every SQL question)" },
-      { to: "/playground", label: "SQL playground", desc: `${numberWord(C.practiceDatabases, true)} practice databases`, more: true },
+      { to: "/query-visualizer", label: "SQL Visualizer", desc: "Watch a query run on real rows (also on every SQL question)" },
+      { to: "/career", label: "Interview prep", desc: "Career hub: interview preparation for data analyst and data engineer roles" },
+      { to: "/practice/python?lib=pandas", label: "Pandas", desc: `The ${C.pandasExercises} Python problems that use pandas`, noCrumb: true, more: true },
+      { to: "/practice/python?lib=numpy", label: "NumPy", desc: `The ${C.numpyExercises} Python problems that use NumPy`, noCrumb: true, more: true },
       { to: "/scenarios", label: "Business scenarios", more: true },
-      { to: "/practice/python/assessment", label: "Python assessment", desc: "Timed, three problems", more: true },
       { to: "/solution-comparison", label: "Solution comparison", more: true },
       { to: "/ai-tutor", label: "Query helper", desc: "Hints, explanations and result checks", more: true },
       { to: "/challenge", label: "Weekly challenge", more: true },
-      { to: "/leaderboard", label: "Leaderboard", more: true },
+      { to: "/interview", label: "Interview sets", desc: `${numberWord(C.interviewSets, true)} question sets by role`, more: true },
+      { to: "/mock-interview", label: "Mock interview", desc: "Timed, graded", more: true },
+      { to: "/career/answers", label: "Answer practice", desc: "Model answers, spaced review", more: true },
+      { to: "/readiness", label: "Interview readiness", desc: "Evidence-based estimate", more: true },
+      { to: "/career/planner", label: "Study planner", desc: "Week-by-week plan by role", more: true },
+      { to: "/career/companies", label: "Prep by company type", more: true },
     ],
   },
   {
@@ -93,9 +83,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/lab/cases", label: "SQL case studies", desc: "Business questions on the datasets, checked against a reference" },
       { to: "/lab/debug", label: "Debugging challenges", desc: "Fix broken SQL and Python; hidden data checks the fix" },
       { to: "/lab/pipeline", label: "Pipeline playground", desc: "Extract, validate, transform, load and analyse, really run" },
-      { to: "/etl-builder", label: "ETL pipeline builder", desc: "Source to load, with previews and logs" },
-      { to: "/dq-exercises", label: "Data quality exercises", desc: "Five dimensions, before and after score" },
       { to: "/lab", label: "All labs", desc: "Every lab and tool on one page" },
+      { to: "/etl-builder", label: "ETL pipeline builder", desc: "Source to load, with previews and logs", more: true },
+      { to: "/dq-exercises", label: "Data quality exercises", desc: "Five dimensions, before and after score", more: true },
       { to: "/data-quality", label: "Data quality lab", desc: "Rules, runs, reports", more: true },
       { to: "/debug-lab", label: "Pipeline debugging lab", desc: "Nine guided pipeline bugs (the older lab; see Debugging challenges)", more: true },
       { to: "/dag-simulator", label: "DAG simulator", desc: "DAGs, retries and failures, Airflow concepts", more: true },
@@ -119,18 +109,30 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "career",
-    label: "Career",
-    hub: "/career",
+    id: "review",
+    label: "Review",
+    hub: "/review",
     items: [
-      { to: "/career", label: "Career hub", desc: "Interview preparation for data analyst and data engineer roles" },
-      { to: "/interview", label: "Interview sets", desc: `${numberWord(C.interviewSets, true)} question sets by role` },
-      { to: "/mock-interview", label: "Mock interview", desc: "Timed, graded" },
-      { to: "/career/answers", label: "Answer practice", desc: "Model answers, spaced review" },
-      { to: "/assessments", label: "Skill assessments", desc: "Timed, server-graded SQL and Python (sign-in)" },
-      { to: "/readiness", label: "Interview readiness", desc: "Evidence-based estimate" },
-      { to: "/career/planner", label: "Study planner", desc: "Week-by-week plan by role", more: true },
-      { to: "/career/companies", label: "Prep by company type", more: true },
+      { to: "/review", label: "Revision queue", desc: "Spaced review of what you solved and missed" },
+      { to: "/flashcards", label: "Flashcards", desc: "Spaced recall of the questions you solved" },
+      { to: "/mistakes", label: "Mistake notebook", desc: "What went wrong, by topic, and if it is fixed" },
+      { to: "/assessment/practice", label: "Assessments", desc: "Topic-wise practice assessment: SQL, Python, pandas and NumPy" },
+      { to: "/history", label: "Submission history", desc: "Submissions, saved solutions and what to revise" },
+      { to: "/practice/python/assessment", label: "Python assessment", desc: "Timed, three problems", more: true },
+      { to: "/assessments", label: "Skill assessments", desc: "Timed, server-graded SQL and Python (sign-in)", more: true },
+    ],
+  },
+  {
+    id: "progress",
+    label: "Progress",
+    hub: "/dashboard",
+    items: [
+      { to: "/dashboard", label: "Dashboard", desc: "Continue where you left off: goals, streak, revision and what to do next" },
+      { to: "/progress", label: "Progress", desc: "Solved questions and activity" },
+      { to: "/analytics", label: "Performance analytics", desc: "Solve time, topic strength, activity" },
+      { to: "/achievements", label: "Achievements & missions", desc: "XP, level, streak, daily missions" },
+      { to: "/leaderboard", label: "Leaderboard" },
+      { to: "/", label: "Home", desc: "What DataForge offers and where to start", more: true },
     ],
   },
 ];
@@ -195,10 +197,10 @@ export function activeItem(rawPath: string): { group: string; item: NavItem; exa
   return best && { group: best.group, item: best.item, exact: best.exact };
 }
 
-/** Which group the current path belongs to (for highlighting). The home page is the Home group. */
+/** Which group the current path belongs to (for highlighting). The home page belongs to no group: it is the brand mark's page. */
 export function activeGroup(rawPath: string): string | null {
   const pathname = norm(rawPath);
-  if (pathname === "/") return "home";
+  if (pathname === "/") return null;
   for (const g of NAV_GROUPS) {
     if (g.to && (g.to === "/" ? pathname === "/" : pathname.startsWith(g.to))) return g.id;
     if (g.items?.some((i) => covers(baseOf(i.to), pathname))) return g.id;

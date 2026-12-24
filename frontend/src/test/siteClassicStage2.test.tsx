@@ -62,7 +62,7 @@ describe("refusal of data-changing SQL (S3, S4)", () => {
       expect(rail()).toHaveLength(0);
       expect(screen.getByTestId("classic-viz").getAttribute("data-step-count")).toBe("0");
       expect(calls.filter((q) => !/^\s*explain\s*\(format json\)/i.test(q))).toEqual([]);
-      fireEvent.click(screen.getByRole("radio", { name: "Database plan" }));
+      fireEvent.click(screen.getByRole("radio", { name: "How PostgreSQL ran it" }));
       await waitFor(() => expect(screen.getByTestId("plan-estimate").textContent).toMatch(/Delete on orders|ModifyTable/));
       expect((screen.getByRole("button", { name: /EXPLAIN ANALYZE/ }) as HTMLButtonElement).disabled).toBe(true);
       expect(screen.getByText(/only for read-only queries/)).toBeTruthy();
@@ -79,13 +79,13 @@ describe("Learning | Database plan switch (S8)", () => {
     await waitFor(() => expect(rail().length).toBeGreaterThan(0), { timeout: 30_000 });
     const before = rail().map((b) => b.textContent);
     const group = screen.getByRole("radiogroup", { name: /mode/i });
-    expect(within(group).getByRole("radio", { name: "Learning" }).getAttribute("aria-checked")).toBe("true");
-    fireEvent.keyDown(within(group).getByRole("radio", { name: "Learning" }), { key: "ArrowRight" });
+    expect(within(group).getByRole("radio", { name: "How SQL defines it" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.keyDown(within(group).getByRole("radio", { name: "How SQL defines it" }), { key: "ArrowRight" });
     expect(screen.getByRole("tab", { name: "Execution plan" }).getAttribute("aria-selected")).toBe("true");
     const ledger = await screen.findByTestId("plan-estimate");
     expect(ledger.textContent).toMatch(/Join|Scan/);
     expect(ledger.textContent).toMatch(/estimate/i);
-    fireEvent.click(within(group).getByRole("radio", { name: "Learning" }));
+    fireEvent.click(within(group).getByRole("radio", { name: "How SQL defines it" }));
     expect(screen.getByRole("tab", { name: "Logical steps" }).getAttribute("aria-selected")).toBe("true");
     expect(rail().map((b) => b.textContent)).toEqual(before);
   });
@@ -95,7 +95,7 @@ describe("Learning | Database plan switch (S8)", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<MemoryRouter><VizViewClassic sql="SELECT p.product_name FROM products p WHERE p.unit_price > (SELECT AVG(q.unit_price) FROM products q WHERE q.category_id = p.category_id)" /></MemoryRouter>);
     await waitFor(() => expect(rail().length).toBeGreaterThan(0), { timeout: 30_000 });
-    fireEvent.click(screen.getByRole("radio", { name: "Database plan" }));
+    fireEvent.click(screen.getByRole("radio", { name: "How PostgreSQL ran it" }));
     fireEvent.click(await screen.findByRole("button", { name: /EXPLAIN ANALYZE/ }));
     const actual = await screen.findByTestId("plan-actual", {}, { timeout: 30_000 });
     expect(actual.textContent).toMatch(/Actual rows \/ loop/);

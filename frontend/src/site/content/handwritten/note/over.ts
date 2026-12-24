@@ -239,9 +239,9 @@ LIMIT 5;`,
         {
           type: "table",
           columns: ["customer_id", "revenue", "pct_of_total"],
-          rows: [["FOLKO", "12905.31996944435", "9.33"], ["GOURL", "9578.849982421845", "6.93"], ["BOLID", "8095.038995417729", "5.85"], ["ALFKI", "4703.689996171892", "3.40"], ["BONAP", "4509.461489903778", "3.26"]],
+          rows: [["FOLKO", "12905.3200", "9.33"], ["GOURL", "9578.8500", "6.93"], ["BOLID", "8095.0390", "5.85"], ["ALFKI", "4703.6900", "3.40"], ["BONAP", "4509.4615", "3.26"]],
           tone: "result",
-          caption: `${NW} \`revenue\` is a floating-point sum, shown unrounded as the query returns it.`,
+          caption: `${NW} \`revenue\` is an exact \`numeric\` sum, shown unrounded as the query returns it (four decimals).`,
         },
         { type: "prose", md: "**Named window** reused by several functions:" },
         {

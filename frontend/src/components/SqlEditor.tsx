@@ -10,6 +10,7 @@ import {
   Play,
   RotateCcw,
   Send,
+  Square,
   TextSelect, MessageSquareCode } from "lucide-react";
 import { useToast } from "./Toast";
 import { useTheme } from "../contexts/ThemeContext";
@@ -66,6 +67,8 @@ interface Props {
   /** The engine-agnostic editor API (Monaco or CodeMirror) once mounted; null on unmount. */
   onEditorApi?: (api: EditorApi | null) => void;
   readOnly?: boolean;
+  /** Shown as a Stop button while a run or submit is in flight: ends it (the page terminates the database worker running it). */
+  onStop?: () => void;
 }
 
 export function SqlEditor({
@@ -87,6 +90,7 @@ export function SqlEditor({
   diagnostics,
   onEditorApi,
   readOnly = false,
+  onStop,
 }: Props) {
   const toast = useToast();
   const { resolved: theme } = useTheme();
@@ -101,6 +105,9 @@ export function SqlEditor({
   checkDatasetRef.current = checkDataset;
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
+  // Ctrl/Cmd+Shift+S submits (when there is a Submit and it is not already busy or the editor empty).
+  const submitRef = useRef<() => void>(() => {});
+  submitRef.current = () => { if (onSubmit && !submitting && value.trim()) onSubmit(); };
   const valueRef = useRef(value);
   valueRef.current = value;
   const [hasSelection, setHasSelection] = useState(false);
@@ -175,6 +182,7 @@ export function SqlEditor({
     );
     // Format: Shift+Alt+F is Monaco's own Format Document (our formatting provider); Ctrl/Cmd+Shift+F as well.
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyF, () => formatRef.current());
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyS, () => submitRef.current());
     if (themes) remeasureWhenFontsReady(monaco as unknown as typeof import("monaco-editor"));
     if (studioFont) remeasureWhenReady(monaco, studioFont);
     // The SQL language service (completion, hover, markers, formatting) is its own lazy chunk.
@@ -322,6 +330,17 @@ export function SqlEditor({
             {/* Phones: "Run" (the name stays "Run All"); while busy only the spinner shows and the word is for screen readers. */}
             <span className={running ? "max-sm:sr-only" : undefined}>{running ? "Running…" : <>Run<span className="max-sm:sr-only"> All</span></>}</span>
           </button>
+          {onStop && (running || submitting) && (
+            <button
+              type="button"
+              className={buttonClass("secondary", "sm", "!min-h-[32px] !px-3 text-xs")}
+              onClick={onStop}
+              title="Stop the query (restarts the practice database)"
+            >
+              <Square className="h-3.5 w-3.5" aria-hidden />
+              Stop
+            </button>
+          )}
           {onSubmit && (
             <button
               type="button"
@@ -329,6 +348,8 @@ export function SqlEditor({
               data-help="sql-submit"
               onClick={onSubmit}
               disabled={submitting || !value.trim()}
+              title="Submit for grading (Ctrl/⌘+Shift+S)"
+              aria-keyshortcuts="Control+Shift+S Meta+Shift+S"
             >
               {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Send className="h-3.5 w-3.5" />}
               <span className={submitting ? "max-sm:sr-only" : undefined}>{submitting ? "Submitting…" : submitLabel || "Submit"}</span>
@@ -347,7 +368,14 @@ export function SqlEditor({
           />
         </div>
       </div>
-      <div className="min-h-0 flex-1" data-editor-engine={hybrid.status === "ready" ? hybrid.engine : undefined}>
+      <div
+        className="min-h-0 flex-1"
+        data-editor-engine={hybrid.status === "ready" ? hybrid.engine : undefined}
+        onKeyDown={hybrid.status === "failed" || (hybrid.status === "ready" && hybrid.engine === "codemirror") ? (e) => {
+          // The plain textarea and CodeMirror: same Ctrl/Cmd+Shift+S as the Monaco command (Monaco handles it itself).
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); submitRef.current(); }
+        } : undefined}
+      >
         {hybrid.status === "loading" ? <EditorLoading /> : hybrid.status === "failed" ? (
           <EditorFallback
             ref={fallbackRef}

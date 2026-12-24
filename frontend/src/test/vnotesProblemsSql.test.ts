@@ -113,7 +113,7 @@ describe("SQL problem notes (150)", () => {
       if (notes.get(q.slug)!.validation.checks.some((c) => c.startsWith("query flow from the SQL parser"))) parsed++;
       else expect(SQL_OVERRIDES[q.slug]?.execution, q.slug).toBeDefined();
     }
-    expect(parsed).toBe(141);
+    expect(parsed).toBe(148); // VZ-F: the PostgreSQL-grammar fallback (queryGraph.graphsFromAnalysis) reads 7 the older parser could not
   });
 
   it("authored overrides name only real tables/columns or identifiers of that question's query", () => {

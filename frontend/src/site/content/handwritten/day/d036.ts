@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d036",
-  sourceHash: "3a7bc9d7e24a",
+  sourceHash: "4a68b8216efc",
   title: "Day 36: Aggregate functions",
   summary: "An aggregate reads many rows and returns one value, and without GROUP BY the whole filtered set becomes one output row; COUNT(*) counts rows, COUNT(column) non-NULL values and COUNT(DISTINCT column) different non-NULL values, every other aggregate skips NULLs (AVG divides by the values, not the rows), an empty set gives 0 for COUNT and NULL for the rest, WHERE runs before the aggregate and cannot contain one, and ROUND with a numeric cast keeps figures stable.",
   author: "TC05",
@@ -202,7 +202,7 @@ export default defineHandwrittenNote({
           { line: 3, note: "filters rows before aggregating" },
         ] },
         { type: "code", lang: "sql", code: "COUNT(*)                 -- rows\nCOUNT(column)            -- rows where column is not NULL\nCOUNT(DISTINCT column)   -- different non-NULL values", caption: "The `COUNT` forms and `DISTINCT` inside an aggregate." },
-        { type: "code", lang: "sql", code: "ROUND(SUM(unit_price * quantity * (1 - discount::numeric)), 2)", caption: "Stable numeric output. `real` columns need a cast to `numeric` before `ROUND(value, digits)` works (day 32)." },
+        { type: "code", lang: "sql", code: "ROUND(SUM(unit_price * quantity * (1 - discount)), 2)", caption: "Stable numeric output. `ROUND(value, digits)` needs a `numeric` value; cast `real` and `double precision` first (day 32). Northwind's `discount` is `numeric(4,2)`, so no cast is needed." },
         { type: "table", columns: ["Function", "Returns", "NULL handling"], rows: [
           ["`COUNT(*)`", "Number of rows", "Counts every row"],
           ["`COUNT(x)`", "Number of rows where `x` is not NULL", "Skips NULLs; 0 for no rows"],
@@ -262,8 +262,8 @@ export default defineHandwrittenNote({
           { line: 6, note: "removes every row" },
         ] },
         { type: "code", lang: "text", code: "orders | total_freight | total_or_zero | latest\n0 | NULL | 0 | NULL", caption: "Output shown in the lesson: `COUNT` still returns 0; `SUM` and `MAX` have nothing to summarise." },
-        { type: "code", lang: "sql", code: "SELECT COUNT(*) AS order_lines,\n       COUNT(DISTINCT product_id) AS products_sold,\n       COUNT(DISTINCT order_id) AS orders,\n       SUM(quantity) AS units,\n       ROUND(SUM(unit_price * quantity * (1 - discount::numeric)), 2) AS revenue\nFROM order_details;", caption: "Example 6: every order line (`order_details` has no date)", annotations: [
-          { line: 5, note: "`discount` is `real`: cast before rounding" },
+        { type: "code", lang: "sql", code: "SELECT COUNT(*) AS order_lines,\n       COUNT(DISTINCT product_id) AS products_sold,\n       COUNT(DISTINCT order_id) AS orders,\n       SUM(quantity) AS units,\n       ROUND(SUM(unit_price * quantity * (1 - discount)), 2) AS revenue\nFROM order_details;", caption: "Example 6: every order line (`order_details` has no date)", annotations: [
+          { line: 5, note: "`discount` is `numeric(4,2)`: exact, so `ROUND` works directly" },
         ] },
         { type: "code", lang: "text", code: "order_lines | products_sold | orders | units | revenue\n250 | 75 | 100 | 5080 | 138319.80", caption: "Output shown in the lesson." },
       ],
@@ -297,7 +297,7 @@ export default defineHandwrittenNote({
             "`COUNT(column)` to count rows: too small with NULLs.",
             "`COUNT(*)` to count customers: you get orders.",
             "Assuming `AVG` treats NULL as 0.",
-            "`ROUND(AVG(discount), 2)` on a `real` column: no such `round` function.",
+            "`ROUND(AVG(x), 2)` on a `real` or `double precision` column: no such `round` function.",
           ] }] },
           right: { title: "Right", tone: "result", blocks: [{ type: "bullets", style: "check", items: [
             "Add `GROUP BY` (day 37) or remove the column.",
@@ -308,13 +308,13 @@ export default defineHandwrittenNote({
             "Cast with `::numeric` first.",
           ] }] },
         },
-        { type: "margin", tone: "warning", md: "Checked in PGlite: `AVG` of a `real` column returns `double precision`, so the error names `round(double precision, integer)`, not `round(real, integer)` as the lesson prints. The fix is the same cast." },
+        { type: "margin", tone: "warning", md: "Checked in PGlite: `AVG` of a `real` column returns `double precision`, so the error names `round(double precision, integer)`. Northwind's `discount` is `numeric(4,2)`, so `ROUND(AVG(discount), 2)` works there." },
         { type: "glossary", items: [
           { term: "COUNT forms", md: "`COUNT(*)` rows, `COUNT(x)` non-NULL, `COUNT(DISTINCT x)` distinct non-NULL" },
           { term: "NULL rule", md: "every aggregate but `COUNT(*)` skips NULL; empty set: 0 for `COUNT`, NULL for the rest" },
           { term: "No GROUP BY", md: "one output row, only aggregates in `SELECT`" },
           { term: "WHERE", md: "filters before the aggregate; aggregates cannot appear in it" },
-          { term: "Rounding", md: "cast `real` to `numeric` before `ROUND`; round averages for display" },
+          { term: "Rounding", md: "cast `real` or `double precision` to `numeric` before `ROUND`; round averages for display" },
         ] },
       ],
     },
@@ -356,6 +356,6 @@ export default defineHandwrittenNote({
     "`SUM`, `AVG`, `MIN`, `MAX` ignore NULL; `AVG` divides by the number of non-NULL values.",
     "On an empty set `COUNT` is 0 and the other aggregates are NULL.",
     "`WHERE` filters before the aggregate runs; aggregates are not allowed inside `WHERE`.",
-    "Cast `real` to `numeric` before `ROUND`, and round averages for display.",
+    "Cast `real` or `double precision` to `numeric` before `ROUND`, and round averages for display.",
   ],
 });

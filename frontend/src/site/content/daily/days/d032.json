@@ -73,9 +73,9 @@
       "title": "Gross, net and discount per order line",
       "kind": "sql",
       "ordered": true,
-      "prompt": "For each row of `order_details` return, in this order: `order_id`, `product_id`, `gross_amount` (`quantity * unit_price`), `net_amount` (`quantity * unit_price * (1 - discount)` rounded to 2 decimals) and `discount_amount` (`gross_amount` minus the rounded `net_amount`). Remember that `discount` is a `real` column, so convert it before rounding. Order by `order_id` ascending, then `product_id` ascending, and keep the first 8 rows.",
+      "prompt": "For each row of `order_details` return, in this order: `order_id`, `product_id`, `gross_amount` (`quantity * unit_price`), `net_amount` (`quantity * unit_price * (1 - discount)` rounded to 2 decimals) and `discount_amount` (`gross_amount` minus the rounded `net_amount`). `discount` is `numeric(4,2)`, so the arithmetic is exact and `ROUND(..., 2)` works directly. Order by `order_id` ascending, then `product_id` ascending, and keep the first 8 rows.",
       "starter": "-- order_id, product_id, gross_amount, net_amount (2 decimals), discount_amount\nSELECT order_id, product_id, quantity * unit_price AS gross_amount,\n       ROUND(quantity * unit_price * (1 - discount), 2) AS net_amount\nFROM order_details\nORDER BY order_id, product_id\nLIMIT 8;\n",
-      "solution": "SELECT order_id,\n       product_id,\n       quantity * unit_price AS gross_amount,\n       ROUND(quantity * unit_price * (1 - CAST(discount AS numeric)), 2) AS net_amount,\n       quantity * unit_price - ROUND(quantity * unit_price * (1 - CAST(discount AS numeric)), 2) AS discount_amount\nFROM order_details\nORDER BY order_id, product_id\nLIMIT 8;\n"
+      "solution": "SELECT order_id,\n       product_id,\n       quantity * unit_price AS gross_amount,\n       ROUND(quantity * unit_price * (1 - discount), 2) AS net_amount,\n       quantity * unit_price - ROUND(quantity * unit_price * (1 - discount), 2) AS discount_amount\nFROM order_details\nORDER BY order_id, product_id\nLIMIT 8;\n"
     },
     {
       "id": "i2",
@@ -119,15 +119,15 @@
     },
     {
       "id": "c3",
-      "question": "Which of these queries fails with an error? (`order_details.unit_price` is numeric, `discount` is real, `quantity` is integer.)",
+      "question": "Which of these queries fails with an error? (`order_details.unit_price` is numeric, `discount` is numeric(4,2), `quantity` is integer.)",
       "options": [
         "SELECT ROUND(unit_price * 1.2, 2) FROM products;",
         "SELECT ROUND(quantity * unit_price, 2) FROM order_details;",
-        "SELECT ROUND(CAST(discount AS numeric), 2) FROM order_details;",
-        "SELECT ROUND(quantity * unit_price * (1 - discount), 2) FROM order_details;"
+        "SELECT ROUND(quantity * unit_price * (1 - discount), 2) FROM order_details;",
+        "SELECT ROUND(quantity * unit_price * (1 - CAST(discount AS real)), 2) FROM order_details;"
       ],
       "answer": 3,
-      "explanation": "Multiplying numeric by real is calculated in floating point (double precision), and PostgreSQL has no ROUND(double precision, integer). The other three expressions are numeric all the way through, or cast to numeric first, so ROUND works. Fix the failing query with CAST(discount AS numeric)."
+      "explanation": "Casting discount to real makes the product numeric times real, which is calculated in floating point (double precision), and PostgreSQL has no ROUND(double precision, integer). The other three expressions are numeric all the way through (discount itself is numeric(4,2)), so ROUND works. Fix the failing query by removing the real cast, or by casting the whole expression back with CAST(... AS numeric)."
     },
     {
       "id": "c4",

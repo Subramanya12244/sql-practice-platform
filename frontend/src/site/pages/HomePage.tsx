@@ -6,6 +6,7 @@ import { ConceptLens } from "../components/home/ConceptLens";
 import { Stamps } from "../components/home/Stamps";
 import { HomePaths, HomeShowcase } from "../components/home/HomeSections";
 import { HomeTopics } from "../components/home/HomeTopics";
+import { SchemaLabels } from "../components/ledger";
 import { dailyResume } from "../lib/dailyResume";
 import { dayHref, isAuthored } from "../lib/daily";
 import { CONTENT_COUNTS } from "../lib/contentRegistry";
@@ -37,6 +38,8 @@ export function HomePage() {
   const startHref = cont?.href ?? (daily.started ? dailyHref : firstStep(goal).href);
 
   return (
+    // The home page keeps the schema-notation column labels (part of its data-themed art); other pages do not show them.
+    <SchemaLabels>
     <div className="hm">
       <Seo
         title={`${SITE_NAME} | Learn SQL & Data Engineering`}
@@ -75,5 +78,6 @@ export function HomePage() {
       <Stamps projectTasks={data.projectTasks} />
       <HomeTopics topics={data.topics} />
     </div>
+    </SchemaLabels>
   );
 }

@@ -56,11 +56,11 @@ describe("the workspace SQL visualizer", () => {
     expect((Visualizer as { standalone?: boolean }).standalone).toBe(true);
     const m = await modelFor(JOIN);
     const { unmount } = render(<Visualizer model={m} step={0} onStepChange={() => undefined} reducedMotion />);
-    expect(screen.getByRole("status").textContent).toMatch(/Loading the query visualizer/); // the lazy original view (VizView) loads next
+    expect(screen.getByRole("status").textContent).toMatch(/Loading the SQL Visualizer/); // the lazy SQL Visualizer (question engine) loads next
     unmount();
   });
   it("a model that is not a SQL model gets an honest message, not a crash", async () => {
     const { findByRole } = render(<Visualizer model={{ provenance: "executed", data: { nope: 1 } }} step={0} onStepChange={() => undefined} reducedMotion />);
-    expect((await findByRole("status")).textContent).toMatch(/no SQL data|Loading the query visualizer/);
+    expect((await findByRole("status")).textContent).toMatch(/no SQL data|Loading the SQL Visualizer/);
   });
 });

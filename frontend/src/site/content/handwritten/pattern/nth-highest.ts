@@ -86,7 +86,7 @@ WHERE rnk = 3;`,
           columns: ["employee_id", "revenue"],
           rows: [["2", "16311.83"]],
           tone: "result",
-          caption: `${NW} Ranks 1 to 3 are employees 6 (32276.55), 4 (22617.81) and 2 (16311.83); no ties on this data.`,
+          caption: `${NW} Ranks 1 to 3 are employees 6 (32276.55), 4 (22617.82) and 2 (16311.83); no ties on this data.`,
         },
         {
           type: "diagram",

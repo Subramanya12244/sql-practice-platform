@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:a149",
-  sourceHash: "20945e29cc65",
+  sourceHash: "3d7d7143fe6d",
   title: "Day 149: Pricing and product mix: discount cost, break-even volume, price elasticity and blended margin",
   summary: "Separate list revenue, net revenue and discount cost in Northwind, test any discount with the break-even rule d / (m - d), estimate price elasticity with the arc and log-log methods and know when it can be trusted, and see how a shift in product mix moves average price and blended margin while no price changes.",
   author: "TA07",
@@ -208,7 +208,7 @@ export default defineHandwrittenNote({
           { line: 5, note: "Collected." },
           { line: 6, note: "Given away." },
         ] },
-        { type: "code", lang: "text", code: "discount | lines | units | list_revenue | net_revenue | discount_cost\n0 | 100 | 1920 | 48443 | 48443 | 0\n0.05 | 50 | 1000 | 35442 | 33670 | 1772\n0.1 | 50 | 1080 | 37067 | 33361 | 3707\n0.15 | 50 | 1080 | 26878 | 22846 | 4032", caption: "Output shown in the lesson (re-run here on Northwind in PGlite: identical)." },
+        { type: "code", lang: "text", code: "discount | lines | units | list_revenue | net_revenue | discount_cost\n0.00 | 100 | 1920 | 48443 | 48443 | 0\n0.05 | 50 | 1000 | 35442 | 33670 | 1772\n0.10 | 50 | 1080 | 37067 | 33361 | 3707\n0.15 | 50 | 1080 | 26878 | 22846 | 4032", caption: "Output shown in the lesson (re-run here on Northwind in PGlite: identical)." },
         { type: "dataframe", name: "by discount", columns: ["lines", "units", "units per line", "discount_cost"], index: ["0", "0.05", "0.1", "0.15"], rows: [[100, 1920, 19.2, 0], [50, 1000, 20.0, 1772], [50, 1080, 21.6, 3707], [50, 1080, 21.6, 4032]], highlight: { cols: [3], tone: "warning" }, caption: "Units per line = units ÷ lines, computed from the lesson output. The three discount tiers gave away **9,511** for only slightly larger lines." },
         { type: "callout", tone: "warning", title: "Source correction", md: "The lesson says discounted lines sold \"about 21 or 22\" units per line. From its own output the 5% tier sold **20.0** (1,000 ÷ 50); the 10% and 15% tiers sold 21.6. Full price: 19.2." },
       ],

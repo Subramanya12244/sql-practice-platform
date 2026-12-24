@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import { SiteApp, type InitialPage } from "./SiteApp";
 import { Providers } from "./Providers";
 import { loadPage, routes, notFoundRoute } from "./routes";

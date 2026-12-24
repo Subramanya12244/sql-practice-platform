@@ -41,7 +41,7 @@ export function SchemaPanel({ schema, highlight = [] }: { schema: SchemaTable[];
               >
                 <ChevronDown className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-base ease-out ${isOpen ? "" : "-rotate-90"}`} aria-hidden />
                 <code className={`font-mono ${used ? "font-bold text-ink underline decoration-ink-faint underline-offset-2" : "text-ink"}`}>{t.name}</code>
-                {used && <span className="rounded bg-accent-dim px-1.5 text-[10px] font-semibold text-accent-muted">used here</span>}
+                {used && <span className="rounded bg-accent-dim px-1.5 text-xs font-semibold text-accent-muted">used here</span>}
                 <span className="ml-auto text-xs text-ink-faint">{t.columns.length} cols</span>
               </button>
               <div className="collapse-grid" data-open={isOpen ? "true" : "false"} {...(isOpen ? {} : { inert: "" })} aria-hidden={!isOpen}>

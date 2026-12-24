@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d038",
-  sourceHash: "a00b8f2d957a",
+  sourceHash: "4c5675184b25",
   title: "Day 38: CASE, string and numeric functions",
   summary: "Expressions compute one value per row: CASE is SQL's if-then-else (first true WHEN wins, no ELSE means NULL, the simple form tests equality only), text functions cut, join and clean strings and return NULL for NULL input except CONCAT, number functions round and take remainders while integer divided by integer drops the fraction, and CASE or FILTER inside an aggregate counts several subsets side by side in one grouped query.",
   author: "TC05",
@@ -147,7 +147,7 @@ export default defineHandwrittenNote({
           { label: "`CEIL(x)`, `FLOOR(x)`", cells: ["round up, round down", "`CEIL(17.5)` is 18"] },
           { label: "`ABS(x)`", cells: ["remove the sign", ""] },
           { label: "`x % y`", cells: ["remainder", "`10 % 3` is 1"] },
-        ], note: "These work on `numeric`. A `real` column such as `discount` needs `::numeric` before `ROUND(value, n)` (day 32)." },
+        ], note: "These work on `numeric`. A `real` or `double precision` value needs `::numeric` before `ROUND(value, n)` (day 32); Northwind's `discount` is already `numeric(4,2)`." },
         {
           type: "compare",
           left: { title: "Integer / integer", tone: "warning", blocks: [{ type: "prose", md: "`7 / 2` is **3**: both sides are integers, so PostgreSQL returns an integer and drops the fraction. `count_a / count_b` gives 0 or 1." }] },

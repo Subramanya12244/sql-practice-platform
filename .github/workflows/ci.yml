@@ -1,6 +1,7 @@
 # Checks for pull requests and for branches other than main. It never deploys and uses no secrets: the steps mirror
 # deploy.yml (same Node and Python versions, same action versions, same commands) and add a short Chromium browser smoke
 # run against the built site. Make "Checks" a required status check on main (docs/roadmap/PHASE1_CI_BRANCH_PROTECTION.md).
+# TODO: pin every `uses:` below to a full commit SHA (with the tag in a comment). The SHAs could not be resolved offline and are not guessed.
 name: CI
 
 on:
@@ -42,6 +43,7 @@ jobs:
         run: npm run lint
       # The Daily Learning lesson tests run each lesson's Python and shell examples with the packages in
       # frontend/src/site/content/daily/requirements.txt (the interpreter is found at .venv-daily).
+      # 3.13: the same version as the browser Python (Pyodide 0.29.5) and as the deploy workflow.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

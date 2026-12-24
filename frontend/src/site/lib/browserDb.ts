@@ -2,12 +2,17 @@ import type { ExecuteResult, SubmitResult, TableSchema } from "../../types";
 import { HIDDEN_ROWS, decodeDbError, execute, shareConnection, submit, withTxLock, type RunOptions, type SqlDb } from "./sqlRunner";
 import type { BatchItem, BatchOutcome } from "./visual/exec/batch";
 import type { OrderKey } from "./resultCompare";
+import { STARTUP_TIMEOUT_MS, registerStopper, setDbStatus, type DbStatus, type RuntimeFailure } from "./dbStatus";
+
+export { STARTUP_TIMEOUT_MS };
 
 export const QUERY_TIMEOUT_MS = 8000;
 
 interface Handle {
   db: SqlDb;
   terminate: () => void;
+  /** Rejects if the worker crashes after start-up (its `error` event): queries in flight end at once instead of waiting 8 s. */
+  crashed?: Promise<never>;
 }
 
 /** Where a dataset's SQL comes from: a shipped file, or SQL held in this browser. */
@@ -29,35 +34,122 @@ export function registerDataset(src: DatasetSource) {
   if (prev && JSON.stringify(prev) !== JSON.stringify(src)) resetDb(src.id);
 }
 
-/** Start (once per dataset) a PGlite worker seeded with that dataset. Browser only. */
+/** The database did not start: the engine or the dataset failed to load, or start-up ran past STARTUP_TIMEOUT_MS. */
+export class DbStartError extends Error {
+  constructor(message: string, readonly code: "STARTUP_TIMEOUT" | "STARTUP_FAILED" = "STARTUP_FAILED") {
+    super(message);
+    this.name = "DbStartError";
+  }
+}
+
+/**
+ * Each tab runs its own instance (R07 / two-tab issue). PGlite's multi-tab mode would route this tab's queries to another tab's worker,
+ * and a timeout here could then only kill this tab's idle worker while the runaway query kept the shared one busy. A per-tab id (and a
+ * new generation after every restart) means the worker a timeout or Stop terminates is always the one running the query.
+ */
+const TAB_ID = Math.random().toString(36).slice(2, 10);
+let generation = 0;
+/** The generation now starting or running per dataset; an older start-up (reset meanwhile) no longer reports its status. */
+const currentGen = new Map<string, number>();
+
+/** Start (once per dataset) a PGlite worker seeded with that dataset. Browser only. Resolves only once the dataset is loaded. */
 export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
   let h = handles.get(dataset);
   if (!h) {
     const src = sources.get(dataset);
     if (!src) return Promise.reject(new Error(`Unknown dataset "${dataset}"`));
-    h = (async () => {
-      const { PGliteWorker } = await import("@electric-sql/pglite/worker");
-      const w = new Worker(new URL("./pglite.worker.ts", import.meta.url), { type: "module" });
-      const meta = "sql" in src ? { sql: src.sql } : { url: src.url };
-      // A distinct id per dataset keeps PGlite's tab-leader election per instance.
-      const db = await PGliteWorker.create(w, { id: `sqlp-${dataset}`, meta });
-      // Tabs on one dataset share this connection (PGlite's leader election), so transactions take a cross-tab lock (stage 3, S18).
-      const inner = withErrorPositions(db as unknown as SqlDb);
-      let kill!: (e: Error) => void;
-      const closed = new Promise<never>((_, reject) => { kill = reject; });
-      closed.catch(() => undefined);
-      const outer = withSharedLock(inner);
-      shareConnection(outer, { name: `sqlp-tx-${dataset}`, inner, closed });
-      const handle: Handle = { db: outer, terminate: () => { kill(new Error("The database was restarted.")); w.terminate(); } };
+    h = startDb(dataset, src).then((handle) => {
       if (handles.get(dataset) === h) loaded.set(dataset, handle);
       return handle;
-    })().catch((err) => {
-      handles.delete(dataset);
+    }).catch((err) => {
+      if (handles.get(dataset) === h) handles.delete(dataset);
       throw err;
     });
     handles.set(dataset, h);
   }
   return h;
+}
+
+/**
+ * One start-up attempt with its own time limit (STARTUP_TIMEOUT_MS). `PGliteWorker.create` resolves as soon as the worker has its
+ * options, before the dataset is downloaded and loaded; `waitReady` resolves once the worker's `init` (pglite.worker.ts) finished.
+ * The 8 s query budget therefore never covers the first download. Progress and failures are published to dbStatus.
+ */
+async function startDb(dataset: string, src: DatasetSource): Promise<Handle> {
+  const gen = ++generation;
+  currentGen.set(dataset, gen);
+  const publish = (s: DbStatus) => { if (currentGen.get(dataset) === gen) setDbStatus(dataset, s); };
+  setDbStatus(dataset, { phase: "loading", stage: "engine" });
+  let w: Worker | undefined;
+  let pg: { close: () => Promise<void> } | undefined;
+  let abandoned = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let fail!: (e: Error) => void;
+  const failed = new Promise<never>((_, reject) => { fail = reject; });
+  failed.catch(() => undefined);
+  const onMessage = (e: MessageEvent) => {
+    const d = e.data as { type?: string; stage?: "download" | "load"; loaded?: number; total?: number; message?: string } | null;
+    if (d?.type === "df-progress") publish({ phase: "loading", stage: d.stage, loaded: d.loaded, total: d.total });
+    else if (d?.type === "df-init-error") fail(new DbStartError(d.message || "The practice dataset could not be loaded."));
+  };
+  const onError = (e: ErrorEvent) => fail(new DbStartError(e.message || "The database worker could not load."));
+  try {
+    timer = setTimeout(() => fail(new DbStartError(`The practice database took longer than ${STARTUP_TIMEOUT_MS / 1000} s to start.`, "STARTUP_TIMEOUT")), STARTUP_TIMEOUT_MS);
+    const start = (async () => {
+      const { PGliteWorker } = await import("@electric-sql/pglite/worker");
+      if (abandoned) throw new DbStartError("Start-up was abandoned.");
+      w = new Worker(new URL("./pglite.worker.ts", import.meta.url), { type: "module" });
+      w.addEventListener("message", onMessage);
+      w.addEventListener("error", onError);
+      const meta = "sql" in src ? { sql: src.sql } : { url: src.url };
+      const db = await PGliteWorker.create(w, { id: `sqlp-${dataset}-${TAB_ID}-${gen}`, meta });
+      pg = db;
+      if (abandoned) throw new DbStartError("Start-up was abandoned.");
+      await db.waitReady; // the dataset is loaded (see above)
+      return db;
+    })();
+    start.catch(() => undefined);
+    const db = await Promise.race([start, failed]);
+    const worker = w!;
+    worker.removeEventListener("message", onMessage);
+    const inner = withErrorPositions(db as unknown as SqlDb);
+    let kill!: (e: Error) => void;
+    const closed = new Promise<never>((_, reject) => { kill = reject; });
+    closed.catch(() => undefined);
+    const outer = withSharedLock(inner);
+    // One instance per tab and generation: the transaction lock is per instance too, so a runaway in an old one never blocks a new one.
+    shareConnection(outer, { name: `sqlp-tx-${dataset}-${TAB_ID}-${gen}`, inner, closed });
+    // A crash after start-up: end pending queries now with a runtime error (not a timeout) and drop the instance, so the next Run restarts.
+    let crash!: (e: Error) => void;
+    const crashed = new Promise<never>((_, reject) => { crash = reject; });
+    crashed.catch(() => undefined);
+    worker.addEventListener("error", (ev: ErrorEvent) => {
+      const e = new Error(ev?.message || "The database worker stopped unexpectedly.");
+      crash(e);
+      kill(e);
+      if (currentGen.get(dataset) === gen) resetDb(dataset);
+    });
+    publish({ phase: "ready" });
+    return {
+      crashed,
+      db: outer,
+      terminate: () => {
+        kill(new Error("The database was restarted."));
+        void db.close().catch(() => undefined);
+        worker.terminate();
+      },
+    };
+  } catch (err) {
+    abandoned = true;
+    const e = err instanceof DbStartError ? err : new DbStartError(err instanceof Error ? err.message : String(err));
+    void pg?.close().catch(() => undefined);
+    w?.terminate();
+    publish({ phase: "error", message: e.message });
+    throw e;
+  } finally {
+    clearTimeout(timer);
+    w?.removeEventListener("error", onError);
+  }
 }
 
 /**
@@ -117,14 +209,27 @@ export function resetDb(dataset = NORTHWIND.id) {
   const h = handles.get(dataset);
   handles.delete(dataset);
   loaded.delete(dataset);
+  currentGen.delete(dataset);
+  setDbStatus(dataset, { phase: "idle" });
   void h?.then((x) => x.terminate()).catch(() => undefined);
 }
 
-/** A runaway query can't be cancelled inside wasm, so kill the worker and start fresh. */
-async function withTimeout<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset = NORTHWIND.id, budgetMs = QUERY_TIMEOUT_MS): Promise<T> {
+/** What a call returns when it never reached a result: start-up failed, or the learner pressed Stop. */
+interface RuntimeEnds<T> {
+  onStartFail?: (message: string) => T;
+  onStop?: () => T;
+  /** The worker crashed while this call ran. Without it the call rejects with the crash error. */
+  onCrash?: () => T;
+}
+
+/**
+ * A runaway query can't be cancelled inside wasm, so kill the worker and start fresh. The budget starts only once the database is
+ * ready (start-up has its own limit in startDb). Stop (dbStatus.stopQueries) ends the call the same way as a timeout.
+ */
+async function withTimeout<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset = NORTHWIND.id, budgetMs = QUERY_TIMEOUT_MS, ends: RuntimeEnds<T> = {}): Promise<T> {
   const done = busy(dataset);
   try {
-    return await withTimeoutNow(work, onTimeout, dataset, budgetMs);
+    return await withTimeoutNow(work, onTimeout, dataset, budgetMs, ends);
   } finally {
     done();
   }
@@ -144,32 +249,67 @@ export function idleDb(dataset = NORTHWIND.id): SqlDb | null {
   return loaded.get(dataset)?.db ?? null;
 }
 
-async function withTimeoutNow<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset: string, budgetMs: number): Promise<T> {
+async function withTimeoutNow<T>(work: (db: SqlDb) => Promise<T>, onTimeout: () => T, dataset: string, budgetMs: number, ends: RuntimeEnds<T>): Promise<T> {
   const hp = getDb(dataset);
-  const h = await hp;
+  let started = false;
+  let stop!: (v: T) => void;
+  const stopped = new Promise<T>((resolve) => { stop = resolve; });
+  const unregister = ends.onStop
+    ? registerStopper(dataset, () => {
+        // Waiting for start-up: give up the wait only (the start-up carries on for the next query). Running: kill the worker it runs on.
+        if (started && handles.get(dataset) === hp) resetDb(dataset);
+        stop(ends.onStop!());
+      })
+    : () => undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<T>((resolve) => {
-    timer = setTimeout(() => {
-      // Only kill the instance this call used: a newer one (started after another caller's timeout) is not this call's to kill.
-      if (handles.get(dataset) === hp) resetDb(dataset);
-      resolve(onTimeout());
-    }, budgetMs);
-  });
   try {
-    return await Promise.race([work(h.db), timeout]);
+    let h: Handle;
+    try {
+      h = await Promise.race([hp, stopped.then(() => null)]) as Handle;
+    } catch (err) {
+      if (!ends.onStartFail) throw err;
+      return ends.onStartFail(startFailMessage(err));
+    }
+    if (!h) return await stopped;
+    started = true;
+    const timeout = new Promise<T>((resolve) => {
+      timer = setTimeout(() => {
+        // Only kill the instance this call used: a newer one (started after another caller's timeout) is not this call's to kill.
+        if (handles.get(dataset) === hp) resetDb(dataset);
+        resolve(onTimeout());
+      }, budgetMs);
+    });
+    const crashed = h.crashed ? h.crashed.catch((err: unknown) => { if (!ends.onCrash) throw err; return ends.onCrash(); }) : new Promise<T>(() => undefined);
+    return await Promise.race([work(h.db), timeout, stopped, crashed]);
   } finally {
     clearTimeout(timer);
+    unregister();
   }
 }
 
+function startFailMessage(err: unknown): string {
+  const timedOut = (err as { code?: string })?.code === "STARTUP_TIMEOUT";
+  return timedOut
+    ? `The practice database took longer than ${STARTUP_TIMEOUT_MS / 1000} s to load (slow connection?), so your query was not run. Try again.`
+    : "The practice database could not start, so your query was not run. Try again.";
+}
+
 const TIMEOUT_MSG = `Query took longer than ${QUERY_TIMEOUT_MS / 1000}s and was stopped.`;
+const STOPPED_MSG = "Query stopped. The next run starts a fresh copy of the database.";
+const CRASHED_MSG = "The practice database stopped unexpectedly, so this query did not finish. Run it again to restart the database.";
+
+/** A run or submit result that carries a runtime failure (`error_type`), see dbStatus.runtimeFailureOf. */
+export type WithRuntime<T> = T & { error_type?: RuntimeFailure | string | null };
 
 /** `opts.policy` (additive): the capability policy of the exercise. Without it the query runs as before (Playground, lessons). */
 export function runQuery(sql: string, dataset = NORTHWIND.id, opts: Pick<RunOptions, "policy"> = {}): Promise<ExecuteResult> {
+  const fail = (error_type: RuntimeFailure, message: string): ExecuteResult => ({ success: false, columns: [], rows: [], error_type, message });
   return withTimeout<ExecuteResult>(
     (db) => execute(db, sql, opts),
-    () => ({ success: false, columns: [], rows: [], error_type: "TIMEOUT", message: TIMEOUT_MSG }),
+    () => fail("TIMEOUT", TIMEOUT_MSG),
     dataset,
+    QUERY_TIMEOUT_MS,
+    { onStartFail: (m) => fail("STARTUP", m), onStop: () => fail("STOPPED", STOPPED_MSG), onCrash: () => fail("CRASHED", CRASHED_MSG) },
   );
 }
 
@@ -225,11 +365,15 @@ export function submitQuery(
   orderBy: OrderKey[] | null,
   dataset = NORTHWIND.id,
   opts: Pick<RunOptions, "policy"> = {},
-): Promise<SubmitResult> {
-  return withTimeout<SubmitResult>(
+): Promise<WithRuntime<SubmitResult>> {
+  // `error_type` marks a submit that never reached a verdict: callers must not count it as a (wrong) attempt (dbStatus.runtimeFailureOf).
+  const fail = (error_type: RuntimeFailure, message: string): WithRuntime<SubmitResult> => ({ correct: false, message, feedback: [], level_changed: false, error_type });
+  return withTimeout<WithRuntime<SubmitResult>>(
     (db) => submit(db, sql, reference, sortRequired, orderBy, dataset === NORTHWIND.id ? HIDDEN_ROWS : null, opts),
-    () => ({ correct: false, message: TIMEOUT_MSG, feedback: [], level_changed: false }),
+    () => fail("TIMEOUT", TIMEOUT_MSG),
     dataset,
+    QUERY_TIMEOUT_MS,
+    { onStartFail: (m) => fail("STARTUP", m), onStop: () => fail("STOPPED", STOPPED_MSG), onCrash: () => fail("CRASHED", CRASHED_MSG) },
   );
 }
 

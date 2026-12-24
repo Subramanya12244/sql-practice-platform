@@ -25,7 +25,7 @@ describe("Sanity Audit: Navigation and Routing", () => {
   });
 
   it("header groups and footer links are fully in sync", () => {
-    expect(NAV_GROUPS.map((g) => g.id)).toEqual(["home", "learn", "practice", "labs", "projects", "career"]);
+    expect(NAV_GROUPS.map((g) => g.id)).toEqual(["learn", "practice", "labs", "projects", "review", "progress"]);
   });
 });
 

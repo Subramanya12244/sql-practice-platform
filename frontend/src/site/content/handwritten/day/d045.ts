@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d045",
-  sourceHash: "3a409840c9d7",
+  sourceHash: "fbb174b9a073",
   title: "Day 45: CREATE TABLE, data types and constraints (checkpoint)",
   summary: "CREATE TABLE defines columns with data types (numeric for money, date for dates, text or varchar, boolean, serial ids) and constraints the database enforces on every write: PRIMARY KEY (unique and not null), REFERENCES (value must exist in the parent), NOT NULL, UNIQUE (several NULLs allowed), CHECK (only false is rejected) and DEFAULT; a violation fails the whole statement with a message naming the constraint, CREATE TABLE AS SELECT copies data and types but no constraints, and ALTER TABLE ADD COLUMN extends a table.",
   author: "TC06",
@@ -424,7 +424,7 @@ export default defineHandwrittenNote({
           caption: "Example 4: `pg_typeof` returns the type of an expression.",
           annotations: [
             { line: 1, note: "exact: `numeric`" },
-            { line: 2, note: "approximate: `real`" },
+            { line: 2, note: "exact too: `numeric(4,2)` reports as `numeric`" },
             { line: 4, note: "0.1 + 0.2 in floating point" },
             { line: 5, note: "the same in `numeric`" },
           ],
@@ -432,7 +432,7 @@ export default defineHandwrittenNote({
         {
           type: "code",
           lang: "text",
-          code: "price_type | discount_type | date_type | float_sum | numeric_sum\nnumeric | real | date | 0.30000000000000004 | 0.3",
+          code: "price_type | discount_type | date_type | float_sum | numeric_sum\nnumeric | numeric | date | 0.30000000000000004 | 0.3",
           caption: "Output shown in the lesson (re-run: same). Money needs `numeric`.",
         },
       ],

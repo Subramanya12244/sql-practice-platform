@@ -42,7 +42,7 @@ Illustrative result:
 
 | category_name | revenue | orders | biggest_line |
 |---|---|---|---|
-| Beverages | 29335.52 | 31 | 9248.85 |
+| Beverages | 29335.53 | 31 | 9248.85 |
 | Confections | 20511.84 | 42 | 1701.00 |
 | Meat/Poultry | 18705.28 | 18 | 3342.33 |
 
@@ -80,7 +80,7 @@ ORDER BY avg_order_value DESC;
 - **Expecting `SUM` to return 0.** With a `LEFT JOIN` and no matches, `SUM` returns NULL. Wrap it: `COALESCE(SUM(...), 0)`.
 - **Using catalog price for history.** `products.unit_price` may have changed since the order. Use `order_details.unit_price`.
 - **Integer division in ratios.** `SUM(quantity) / COUNT(*)` on integers truncates. Cast: `SUM(quantity)::numeric / COUNT(*)`.
-- **Rounding a `real` value.** `discount` is `REAL`, so the revenue expression is double precision. `ROUND(x, 2)` needs `numeric`; cast with `::numeric` first.
+- **Rounding a `real` value.** `discount` is `numeric(4,2)`, so the revenue expression is already `numeric`. A `real` or `double precision` expression is different: `ROUND(x, 2)` needs `numeric`, so cast with `::numeric` first.
 
 ## When to use it vs alternatives
 

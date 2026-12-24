@@ -26,6 +26,22 @@ export interface JoinPart {
   kind: string;          // "FROM", "INNER JOIN", "LEFT JOIN", …
   source: string;        // table or subquery with alias
   on?: string;           // ON condition (absent for CROSS/USING/NATURAL)
+  /** Written as `, source` (an implicit cross join) after a JOIN; `kind` is then "CROSS JOIN", which means the same. */
+  comma?: boolean;
+}
+
+/** `text` split at commas outside parentheses, strings and comments. */
+function splitTopLevelCommas(text: string): string[] {
+  const out: string[] = [];
+  let from = 0;
+  for (const t of codeTokens(tokenizeSql(text))) {
+    if (t.d === 0 && t.v === ",") {
+      out.push(text.slice(from, t.s));
+      from = t.e;
+    }
+  }
+  out.push(text.slice(from));
+  return out;
 }
 
 const CLAUSE_RE = /^(select|from|where|group\s+by|having|window|order\s+by|limit|offset|fetch|union|intersect|except|for)\b/i;
@@ -179,10 +195,14 @@ export function parseSelect(input: string): ParsedQuery {
     const js = scanTopLevel(from, (r) => r.match(JOIN_RE));
     const pieces = [{ kind: "FROM", text: from.slice(0, js[0]?.index ?? from.length) }];
     js.forEach((j, k) => pieces.push({ kind: j.match.replace(/\s+/g, " ").toUpperCase(), text: from.slice(j.index + j.match.length, js[k + 1]?.index ?? from.length) }));
-    for (const p of pieces) {
-      const on = scanTopLevel(p.text, (r) => r.match(/^on\b/i))[0];
-      joins.push(on ? { kind: p.kind, source: p.text.slice(0, on.index).trim(), on: p.text.slice(on.index + 2).trim() } : { kind: p.kind, source: p.text.trim() });
-    }
+    pieces.forEach((p, k) => {
+      // After a JOIN, `, t` starts a new FROM item (VZ-I): `a JOIN b ON x, c` is `(a JOIN b ON x) CROSS JOIN c`, so the comma
+      // must not stay inside the ON condition (or the joined table's text).
+      const [text, ...commaItems] = k > 0 ? splitTopLevelCommas(p.text) : [p.text];
+      const on = scanTopLevel(text, (r) => r.match(/^on\b/i))[0];
+      joins.push(on ? { kind: p.kind, source: text.slice(0, on.index).trim(), on: text.slice(on.index + 2).trim() } : { kind: p.kind, source: text.trim() });
+      for (const c of commaItems) joins.push({ kind: "CROSS JOIN", source: c.trim(), comma: true });
+    });
     // "FROM a, b" is an implicit cross join; flag it rather than mis-splitting it.
     if (joins[0] && /,/.test(joins[0].source.replace(/\([^()]*\)/g, ""))) joins[0].kind = "FROM (comma join)";
   }
@@ -246,6 +266,27 @@ function windowCalls(select: string, windowClause: string | undefined): string[]
   return out;
 }
 
+/** Names defined by a WINDOW clause body (`w AS (…), w2 AS (…)`), folded as PostgreSQL folds identifiers. */
+function windowNames(windowClause: string): string[] {
+  const wt = codeTokens(tokenizeSql(windowClause));
+  const out: string[] = [];
+  for (let k = 0; k + 2 < wt.length; k++) {
+    if (wt[k].d === 0 && (wt[k].t === "word" || wt[k].t === "qident") && wt[k + 1].v === "as" && wt[k + 2].v === "(") out.push(foldIdent(windowClause.slice(wt[k].s, wt[k].e)));
+  }
+  return out;
+}
+
+/** True when `text` has `OVER name` or `OVER (name …)` for one of `names`. */
+function usesNamedWindow(text: string, names: string[]): boolean {
+  const t = codeTokens(tokenizeSql(text));
+  for (let k = 0; k + 1 < t.length; k++) {
+    if (t[k].t !== "word" || t[k].v !== "over") continue;
+    const n = t[k + 1].v === "(" ? t[k + 2] : t[k + 1];
+    if (n && (n.t === "word" || n.t === "qident") && names.includes(foldIdent(text.slice(n.s, n.e)))) return true;
+  }
+  return false;
+}
+
 /** Rebuild a query from parsed parts, overriding some clauses. Undefined drops a clause. */
 export function buildQuery(p: ParsedQuery, parts: { select: string; from?: string; where?: string; groupBy?: string; having?: string; orderBy?: string; limit?: string }): string {
   let select = parts.select;
@@ -261,6 +302,10 @@ export function buildQuery(p: ParsedQuery, parts: { select: string; from?: strin
   if (parts.where) lines.push(`WHERE ${parts.where}`);
   if (parts.groupBy) lines.push(`GROUP BY ${parts.groupBy}`);
   if (parts.having) lines.push(`HAVING ${parts.having}`);
+  // Named windows (`WINDOW w AS (…)`): kept whenever the new SELECT list or ORDER BY uses one of them (VZ-E). Left out
+  // otherwise, because a definition can name columns a differently grouped derived query no longer has.
+  const named = p.clauses.window ? windowNames(p.clauses.window) : [];
+  if (named.length && usesNamedWindow(`${select}\n${orderBy ?? ""}`, named)) lines.push(`WINDOW ${p.clauses.window}`);
   if (orderBy) lines.push(`ORDER BY ${orderBy}`);
   if (parts.limit) lines.push(`LIMIT ${parts.limit}`);
   return lines.filter(Boolean).join("\n");

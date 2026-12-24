@@ -81,6 +81,12 @@ export interface DeriveOptions {
 
 const DEFAULTS = { sampleRows: 20, outerRows: 5, timeoutMs: 8000 };
 
+/**
+ * The recursive-iteration stage counts the CTE's first ITERATION_ROW_CAP + 1 rows only (R13): a recursive CTE with no stop
+ * condition, stopped only by the learner's LIMIT, would otherwise be counted forever.
+ */
+export const ITERATION_ROW_CAP = 2_000;
+
 /* ───────────────────────────── text helpers ───────────────────────────── */
 
 export class Text {
@@ -290,6 +296,12 @@ class Builder {
     if (!a.rootId) return;
     const done = new Set<BlockId>();
     for (const id of a.graph.cteOrder) this.block(id, done);
+    // A CTE nothing reads is never evaluated by PostgreSQL: one explicit step says so instead of silently showing nothing.
+    for (const c of topCtes(a)) {
+      if (done.has(c.id) || c.cte?.usedBy.length) continue;
+      done.add(c.id);
+      this.push({ id: this.id(c.id, "block-result"), blockId: c.id, step: "block-result", exec: this.none(`CTE ${c.name ?? ""} is never read by the query, so PostgreSQL never runs it and it has no rows to show.`, c.id), label: "illustrative", title: blockTitle(c), range: c.outerRange });
+    }
     this.block(a.rootId, done);
     // The learner's exact query, run once (never derived).
     const root = a.blocks[a.rootId];
@@ -316,6 +328,7 @@ class Builder {
       return;
     }
     if (b.kind === "setop" || (b.shape === "setop" && b.setOp)) return this.setop(b);
+    if (b.shape === "setop") this.setopTail(b);
     if (b.shape !== "select") return this.result(b);
     if (!isClosed(a, id)) return this.correlatedEval(b);
     this.clauses(b);
@@ -359,6 +372,39 @@ class Builder {
     if (b.id !== this.a.rootId) this.result(b);
   }
 
+  /**
+   * ORDER BY and LIMIT / OFFSET / FETCH written after a whole set operation (VZ-D): they apply to the combined result, after
+   * every UNION / INTERSECT / EXCEPT, so they follow the last set-operation stage.
+   */
+  private setopTail(b: QueryBlock): void {
+    const a = this.a;
+    const t = this.t;
+    const tails = b.clauses.filter((c) => c.kind === "order-by" || c.kind === "limit" || c.kind === "offset" || c.kind === "fetch");
+    if (!tails.length || !isClosed(a, b.id) || underNestedWith(a, b.id)) return;
+    const prefix = withPrefix(t, a, b.id);
+    const node = b.childIds.map((x) => a.blocks[x]).find((x) => x?.kind === "setop");
+    let prev: StageId | null = node ? this.id(node.id, "setop") : null;
+    const tail = limitTail(b);
+    const own = t.at(b.range);
+    const whole: RuleId | null = b.id === a.rootId ? null : "subquery-standalone";
+    let sliced = false;
+    for (const c of tails) {
+      const step = c.kind as StageStep;
+      const sid = this.id(b.id, step);
+      const base = { id: sid, blockId: b.id, step, clause: c.kind, title: `${TITLES[step] ?? c.kind}${b.id === a.rootId ? "" : ` · ${blockTitle(b)}`}`, range: c.range, inputs: prev ? [{ kind: "stage" as const, stageId: prev }] : [] };
+      if (c.kind === "order-by") {
+        const text = tail ? t.sql.slice(b.range.start, tail.start).trimEnd() : own;
+        this.push({ ...base, exec: this.sqlExec(withOwn(prefix, text), tail ? "prefix-through-order" : whole), label: "executed" });
+      } else {
+        // One stage for the whole LIMIT/OFFSET/FETCH tail: the block's own text.
+        if (sliced) continue;
+        sliced = true;
+        this.push({ ...base, exec: this.sqlExec(withOwn(prefix, own), whole), label: "executed" });
+      }
+      prev = sid;
+    }
+  }
+
   /** The logical clauses of one closed SELECT block. */
   private clauses(b: QueryBlock): void {
     const t = this.t;
@@ -368,9 +414,19 @@ class Builder {
     const from = fromText(t, b);
     const where = bodyText(t, clauseOf(b, "where"));
     const gk = groupKeys(t, b);
+    // Derived queries that list the resolved keys first group by POSITION (1, 2 …): a key that resolves to a constant
+    // (`SELECT 'x' AS src … GROUP BY 1`) is "non-integer constant in GROUP BY" when written as an expression (VZ-H).
+    const byPosition = gk ? gk.keys.map((_, i) => String(i + 1)) : null;
+    // Queries over the learner's own SELECT list keep the learner's own GROUP BY text: its ordinals and aliases name the same items.
+    const ownGroup = gk && gk.keys.length ? [bodyText(t, clauseOf(b, "group-by")) ?? gk.keys.join(", ")] : null;
     const having = bodyText(t, clauseOf(b, "having"));
     const select = selectText(t, b);
     const win = windowDefs(t, b);
+    // Window calls written only in ORDER BY (VZ-M): the window stage shows their values as extra columns.
+    const selItems = (() => { const sc = clauseOf(b, "select"); return sc?.detail.kind === "select" ? sc.detail.items : []; })();
+    const wcl = clauseOf(b, "window");
+    const orderWins = wcl?.detail.kind === "window" ? wcl.detail.calls.filter((w) => !selItems.some((i) => w.call.range.start >= i.range.start && w.call.range.end <= i.range.end)) : [];
+    const orderWindowCols = orderWins.map((w, i) => `, ${t.at(w.call.range)} AS order_window_${i + 1}`).join("");
     const orderClause = clauseOf(b, "order-by");
     const order = orderClause && orderClause.detail.kind === "order-by" ? t.at(orderClause.bodyRange) : null;
     const illus = (msg: string) => this.none(msg, b.id);
@@ -398,6 +454,17 @@ class Builder {
           const sql = `${prefix}${assemble({ select: "*", from: upTo })}`;
           this.push({ ...base, exec: this.sqlExec(sql, "prefix-from"), label: "executed" });
           this.joinStats(sid, b, k, prefix);
+          // `a JOIN b ON …, c`: the comma item after the join is a cross join with everything before it (VZ-I). It has no clause
+          // of its own, so it gets its own FROM step here (the step rows multiply by its row count).
+          let last = sid;
+          for (let j = lastIndexOfJoinGroup(b, k) + 1; j < b.fromItems.length && !b.fromItems[j].join; j++) {
+            if (b.fromItems[j].groupId !== undefined) break;
+            const cid = this.id(b.id, "join", j);
+            this.push({ ...base, id: cid, title: `FROM , ${t.at(b.fromItems[j].range)}${b.id === a.rootId ? "" : ` · ${blockTitle(b)}`}`, range: b.fromItems[j].range, inputs: [{ kind: "stage", stageId: last }],
+              exec: this.sqlExec(`${prefix}${assemble({ select: "*", from: fromText(t, b, j) })}`, "prefix-from"), label: "executed" });
+            last = cid;
+          }
+          if (last !== sid) { prev = last; continue; }
           break;
         }
         case "where": {
@@ -411,7 +478,7 @@ class Builder {
           if (!gk) break;
           if (!gk.plain) { this.push({ ...base, exec: illus("GROUPING SETS / ROLLUP / CUBE: the groups are shown, not run as a separate step."), label: "illustrative" }); break; }
           const sql = gk.keys.length
-            ? `${prefix}${assemble({ select: `${gk.keys.map((k, i) => `${k} AS _g${i}`).join(", ")}, count(*) AS rows_in_group`, from, where, groupBy: gk.keys })}`
+            ? `${prefix}${assemble({ select: `${gk.keys.map((k, i) => `${k} AS _g${i}`).join(", ")}, count(*) AS rows_in_group`, from, where, groupBy: byPosition })}`
             : `${prefix}${assemble({ select: "count(*) AS rows_in_group", from, where })}`;
           this.push({ ...base, exec: this.sqlExec(sql, "group-keys"), label: "executed" });
           break;
@@ -419,27 +486,30 @@ class Builder {
         case "having": {
           if (!gk?.plain) { this.push({ ...base, exec: illus("HAVING over grouping sets is shown, not run as a separate step."), label: "illustrative" }); break; }
           const keys = gk.keys;
-          const sel = `${keys.length ? `${keys.map((k, i) => `${k} AS _g${i}`).join(", ")}, ` : ""}count(*) AS rows_in_group`;
-          this.push({ ...base, exec: this.sqlExec(`${prefix}${assemble({ select: sel, from, where, groupBy: keys, having })}`, "having-same-groups"), label: "executed" });
-          this.probe(sid, "removed", `${prefix}${assemble({ select: sel, from, where, groupBy: keys, having: `(${having}) IS NOT TRUE` })}`, "having-same-groups", 5);
-          this.probe(sid, "verdicts", `${prefix}SELECT count(*) FILTER (WHERE _v IS TRUE) AS kept_true, count(*) FILTER (WHERE _v IS FALSE) AS removed_false, count(*) FILTER (WHERE _v IS NULL) AS removed_null FROM (\n${assemble({ select: `(${having})::boolean AS _v`, from, where, groupBy: keys })}\n) AS _df_v`, "having-same-groups", 1, false);
+          const keyCols = keys.length ? `${keys.map((k, i) => `${k} AS _g${i}`).join(", ")}, ` : "";
+          const sel = `${keyCols}count(*) AS rows_in_group`;
+          this.push({ ...base, exec: this.sqlExec(`${prefix}${assemble({ select: sel, from, where, groupBy: byPosition, having })}`, "having-same-groups"), label: "executed" });
+          this.probe(sid, "removed", `${prefix}${assemble({ select: sel, from, where, groupBy: byPosition, having: `(${having}) IS NOT TRUE` })}`, "having-same-groups", 5);
+          this.probe(sid, "verdicts", `${prefix}SELECT count(*) FILTER (WHERE _v IS TRUE) AS kept_true, count(*) FILTER (WHERE _v IS FALSE) AS removed_false, count(*) FILTER (WHERE _v IS NULL) AS removed_null FROM (\n${assemble({ select: `${keyCols}(${having})::boolean AS _v`, from, where, groupBy: byPosition })}\n) AS _df_v`, "having-same-groups", 1, false);
           break;
         }
         case "window": {
           if (!select || c.detail.kind !== "window") break;
-          const grouped = gk ? gk.keys : null;
-          const sql = `${prefix}${assemble({ select, from, where, groupBy: grouped, having, window: win })}`;
+          const sql = `${prefix}${assemble({ select: select + orderWindowCols, from, where, groupBy: ownGroup, having, window: win })}`;
           this.push({ ...base, exec: this.sqlExec(sql, "prefix-through-select"), label: "executed" });
           const parts = c.detail.calls[0]?.spec.partitionBy ?? [];
           if (parts.length) {
-            const inner = assemble({ select: parts.map((p, i) => `${t.at(p.range)} AS _p${i}`).join(", "), from, where, groupBy: grouped, having });
+            // Grouped: the keys lead the list, so GROUP BY can name them by position (a constant key such as 'x' cannot be
+            // written as an expression in GROUP BY, VZ-H).
+            const lead = gk?.keys.length ? `${gk.keys.map((k, i) => `${k} AS _g${i}`).join(", ")}, ` : "";
+            const inner = assemble({ select: lead + parts.map((p, i) => `${t.at(p.range)} AS _p${i}`).join(", "), from, where, groupBy: gk ? byPosition : null, having });
             this.probe(sid, "partitions", `${prefix}SELECT ${parts.map((_, i) => `_p${i}`).join(", ")}, count(*) AS rows_in_partition FROM (\n${inner}\n) AS _df_w GROUP BY ${parts.map((_, i) => `_p${i}`).join(", ")} ORDER BY ${parts.map((_, i) => `_p${i}`).join(", ")}`, "window-partitions");
           }
           break;
         }
         case "select": {
           if (!select) break;
-          const sql = `${prefix}${assemble({ select, from, where, groupBy: gk?.plain ? gk.keys : null, having, window: win })}`;
+          const sql = `${prefix}${assemble({ select, from, where, groupBy: gk?.plain ? ownGroup : null, having, window: win })}`;
           if (gk && !gk.plain) { this.push({ ...base, exec: illus("Grouping sets: the output is the final result."), label: "illustrative" }); break; }
           this.push({ ...base, exec: this.sqlExec(sql, "prefix-through-select"), label: "executed" });
           break;
@@ -448,7 +518,7 @@ class Builder {
         case "distinct-on": {
           if (!select || (gk && !gk.plain)) break;
           const head = c.kind === "distinct" ? "DISTINCT " : `DISTINCT ON (${c.detail.kind === "distinct-on" ? c.detail.keys.map((k) => t.at(k.range)).join(", ") : ""}) `;
-          const sql = `${prefix}${assemble({ select: head + select, from, where, groupBy: gk?.keys ?? null, having, window: win, orderBy: c.kind === "distinct-on" ? order : null })}`;
+          const sql = `${prefix}${assemble({ select: head + select, from, where, groupBy: ownGroup, having, window: win, orderBy: c.kind === "distinct-on" ? order : null })}`;
           this.push({ ...base, exec: this.sqlExec(sql, c.kind === "distinct-on" ? "prefix-through-order" : "prefix-through-select"), label: "executed" });
           break;
         }
@@ -539,7 +609,8 @@ class Builder {
     const why = (m: string) => this.push({ id: sid, blockId: b.id, step: "recursive-iteration", exec: this.none(m, b.id), label: "illustrative", title, range: b.outerRange });
     if (!all) return void why("UNION (without ALL) removes duplicates between iterations, so the iterations cannot be counted exactly; the final rows are exact.");
     if (anchor.length !== 1 || steps.length !== 1) return void why("Several anchor or step branches: iterations are not shown.");
-    if (b.cte?.columnNames) return void why("A CTE with a column list: iterations are not shown.");
+    // A column list (`chain(employee_id, name, depth)`) names the first columns only; the added counter keeps its own name
+    // (PostgreSQL allows fewer names than columns), so the rewrite below works unchanged (VZ-K).
     const step = steps[0];
     const selfItem = step.fromItems.find((f) => f.source.kind === "table" && f.source.cteId === b.id);
     const lastItem = (blk: QueryBlock) => { const s = clauseOf(blk, "select"); return s?.detail.kind === "select" ? s.detail.items : []; };
@@ -557,9 +628,11 @@ class Builder {
       cte = cte.slice(0, off) + i.text + cte.slice(off);
     }
     const prefix = withPrefix(t, a, a.rootId!, { cteId: b.id, text: cte });
-    const sql = `${prefix}SELECT ${iter} AS iteration, count(*) AS rows_added FROM ${b.name} GROUP BY ${iter} ORDER BY ${iter}`;
+    // The CTE is read lazily up to the cap, so a recursion with no stop of its own still ends here (R13).
+    const capped = `(SELECT * FROM ${b.name} LIMIT ${ITERATION_ROW_CAP + 1}) AS _df_r`;
+    const sql = `${prefix}SELECT ${iter} AS iteration, count(*) AS rows_added FROM ${capped} GROUP BY ${iter} ORDER BY ${iter}`;
     this.push({ id: sid, blockId: b.id, step: "recursive-iteration", exec: this.sqlExec(sql, "recursive-iteration-counter"), label: "executed", title, range: b.outerRange });
-    this.probe(sid, "iterations", `${prefix}SELECT * FROM ${b.name} ORDER BY ${iter}`, "recursive-iteration-counter", 50);
+    this.probe(sid, "iterations", `${prefix}SELECT * FROM ${capped} ORDER BY ${iter}`, "recursive-iteration-counter", 50, true);
   }
 }
 

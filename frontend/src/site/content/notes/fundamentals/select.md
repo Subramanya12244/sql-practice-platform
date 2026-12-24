@@ -27,7 +27,7 @@ Every query starts here. Interviewers check that you compute derived values (rev
 
 ## How it works
 
-For each row that survives filtering, PostgreSQL evaluates every expression in the select list. Aliases are assigned at this step. They are visible in `ORDER BY` but not in `WHERE`, `GROUP BY` expressions written earlier in logical order, or other select-list expressions.
+For each row that survives filtering, PostgreSQL evaluates every expression in the select list. Aliases are assigned at this step. They are visible in `ORDER BY`, but not in `WHERE` (which runs earlier) or in other expressions of the same select list. Standard SQL also hides them from `GROUP BY`, but PostgreSQL allows output-column names there as an extension (if a name matches both an input column and an alias, the input column wins).
 
 ## Syntax
 
@@ -77,7 +77,7 @@ FROM employees;
 
 ## Advanced examples
 
-Casting and rounding. `discount` is `REAL`, so the product is a float; cast to `numeric` before `ROUND(x, 2)`:
+Casting and rounding. `discount` is `numeric(4,2)`, so the product is exact; the `::numeric` cast below is harmless here and is what a `real` or `double precision` expression needs before `ROUND(x, 2)`:
 
 ```sql
 SELECT order_id,

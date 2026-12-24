@@ -4,7 +4,7 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "day:d032",
-  sourceHash: "48bdc3049dcb",
+  sourceHash: "16c219d96c42",
   title: "Day 32: SELECT in depth: expressions, aliases, types and casts",
   summary: "The select list is a set of expressions evaluated once per row into a new table; AS names the output columns, numbers, text and dates each have their own operators, integer divided by integer stays an integer, CAST and :: convert types (numeric to integer rounds), and a numeric times real calculation must cast the real to numeric before ROUND(x, 2).",
   author: "F8r",
@@ -122,14 +122,14 @@ export default defineHandwrittenNote({
           spec: {
             kind: "flow",
             title: "numeric times real, then ROUND",
-            desc: "In order_details, unit_price is numeric and discount is real. Multiplying them is done in floating point, double precision, so the result is slightly off, and ROUND with two arguments does not exist for double precision. Casting discount to numeric keeps the whole calculation exact numeric, and ROUND(x, 2) works.",
+            desc: "In order_details, unit_price and discount are both numeric, so that arithmetic is exact. When a discount arrives stored as real (here discount_real), multiplying it with unit_price is done in floating point, double precision, so the result is slightly off, and ROUND with two arguments does not exist for double precision. Casting discount_real to numeric keeps the whole calculation exact numeric, and ROUND(x, 2) works.",
             provenance: "real",
             direction: "right",
             nodes: [
-              { id: "mix", label: "quantity * unit_price * (1 - discount)", sub: "numeric x real", shape: "pill" },
+              { id: "mix", label: "quantity * unit_price * (1 - discount_real)", sub: "numeric x real", shape: "pill" },
               { id: "dbl", label: "double precision", sub: "323.9999994635582", tone: "warning" },
               { id: "err", label: "ROUND(x, 2) fails", sub: "no such function", tone: "warning", shape: "note" },
-              { id: "cast", label: "CAST(discount AS numeric)", tone: "definition" },
+              { id: "cast", label: "CAST(discount_real AS numeric)", tone: "definition" },
               { id: "num", label: "numeric, exact", sub: "ROUND(x, 2) = 324.00", tone: "result" },
             ],
             edges: [
@@ -241,9 +241,10 @@ export default defineHandwrittenNote({
           { line: 5, note: "NULL when not shipped" },
         ] },
         { type: "code", lang: "text", code: "order_id | order_date | payment_due | days_allowed | days_to_ship\n10248 | 1996-01-01 | 1996-01-31 | 14 | NULL\n10249 | 1997-02-02 | 1997-03-04 | 28 | 3\n10250 | 1998-03-03 | 1998-04-02 | 28 | 3\n10251 | 1996-04-04 | 1996-05-04 | 28 | 3\n10252 | 1997-05-05 | 1997-06-04 | 28 | 30\n10253 | 1998-06-06 | 1998-07-06 | 28 | 3", caption: "Output shown in the lesson. Order 10248 has no `shipped_date`, so arithmetic with it gives NULL." },
-        { type: "code", lang: "sql", code: "SELECT order_id,\n       product_id,\n       quantity * unit_price * (1 - discount) AS raw_float,\n       ROUND(quantity * unit_price * (1 - CAST(discount AS numeric)), 2) AS net_amount\nFROM order_details\nORDER BY order_id, product_id\nLIMIT 6;", caption: "Example 6", annotations: [
-          { line: 3, note: "`real` discount: floating point" },
-          { line: 4, note: "cast first, then `ROUND(..., 2)` works" },
+        { type: "code", lang: "sql", code: "WITH feed AS (\n  SELECT order_id, product_id, quantity, unit_price,\n         CAST(discount AS real) AS discount_real\n  FROM order_details\n)\nSELECT order_id,\n       product_id,\n       quantity * unit_price * (1 - discount_real) AS raw_float,\n       ROUND(quantity * unit_price * (1 - CAST(discount_real AS numeric)), 2) AS net_amount\nFROM feed\nORDER BY order_id, product_id\nLIMIT 6;", caption: "Example 6", annotations: [
+          { line: 3, note: "the discount stored as `real`" },
+          { line: 8, note: "`real` discount: floating point" },
+          { line: 9, note: "cast first, then `ROUND(..., 2)` works" },
         ] },
         { type: "code", lang: "text", code: "order_id | product_id | raw_float | net_amount\n10248 | 8 | 323.9999994635582 | 324.00\n10249 | 16 | 191.95 | 191.95\n10249 | 29 | 824.4999942183495 | 824.50\n10250 | 10 | 341 | 341.00\n10250 | 24 | 55.5749999564141 | 55.58\n10250 | 29 | 468 | 468.00", caption: "Output shown in the lesson." },
         {

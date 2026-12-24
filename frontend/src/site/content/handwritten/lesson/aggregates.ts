@@ -4,9 +4,9 @@ import { defineHandwrittenNote } from "../../../lib/dual/types";
 export default defineHandwrittenNote({
   version: 1,
   sourceId: "lesson:aggregates",
-  sourceHash: "369341ec3196",
+  sourceHash: "c3664aa2ca09",
   title: "Aggregates: collapse many rows into one value",
-  summary: "COUNT, SUM, AVG, MIN and MAX collapse the rows left after WHERE into one value; FILTER makes conditional counts, and NULLs, integer division and the real discount column each need care.",
+  summary: "COUNT, SUM, AVG, MIN and MAX collapse the rows left after WHERE into one value; FILTER makes conditional counts, and NULLs, integer division and rounding each need care.",
   author: "C4",
   status: "published",
   review: { content: "passed", visual: "passed", reviewer: "HC", notes: ["Content: passed. Re-run in PGlite: 77/2.50/263.50/28.87, revenue 138319.80 over 250 lines, 100/15/89, 91 customers, freight 6.27/199.52/98.52 (numeric), 75 distinct products, both quoted error messages; all code verbatim.", "Visual: passed. e2e/dual-qa-c.spec.ts on preview dist-site-c at 390 and 1280 px, light and dark, reduced motion: 200, no overflow, switcher, SVGs non-empty, no clipped SVG or HTML text, heading order, axe contrast clean, no console errors; every diagram screenshot inspected. PDF (src/test/dualQaPdfC.test.ts): all headings present, nothing outside the page, no overlaps, no blank pages. Engine-wide only: table headers wrap (E-B)."] },
@@ -91,7 +91,7 @@ export default defineHandwrittenNote({
         {
           type: "code", lang: "sql",
           code: "SELECT ROUND(SUM(unit_price * quantity * (1 - discount))::numeric, 2) AS revenue\nFROM order_details;",
-          annotations: [{ line: 1, note: "Net line value = price × qty × (1 − discount). `discount` is `real`, so the sum is double precision: `::numeric` before `ROUND(x, 2)`." }],
+          annotations: [{ line: 1, note: "Net line value = price × qty × (1 − discount). `discount` is `numeric(4,2)`, so the sum is already numeric and the cast is harmless; a `real` or `double precision` sum needs `::numeric` before `ROUND(x, 2)`." }],
         },
         { type: "table", columns: ["revenue"], rows: [["138319.80"]], tone: "result", caption: "Re-run: 250 order lines summed to one value." },
         { type: "prose", md: "**Conditional counts with FILTER:**" },
@@ -134,9 +134,9 @@ export default defineHandwrittenNote({
         },
         {
           type: "compare",
-          left: { title: "Error", tone: "warning", blocks: [{ type: "code", lang: "sql", code: "ROUND(SUM(unit_price * quantity * (1 - discount)), 2)" }] },
+          left: { title: "Error", tone: "warning", blocks: [{ type: "code", lang: "sql", code: "ROUND(SUM(unit_price * quantity * (1 - discount::real)), 2)" }] },
           right: { title: "Works", tone: "result", blocks: [{ type: "code", lang: "sql", code: "ROUND(SUM(...)::numeric, 2)" }] },
-          verdict: "`discount` is `real`, so the expression is double precision. PGlite: `function round(double precision, integer) does not exist`.",
+          verdict: "With a `real` discount the expression is double precision. PGlite: `function round(double precision, integer) does not exist`. Northwind's own `discount` is `numeric(4,2)`, so without the `::real` the left query works.",
         },
         {
           type: "example",
@@ -177,7 +177,7 @@ export default defineHandwrittenNote({
     "`COUNT(*) FILTER (WHERE ...)` gives conditional counts in one pass.",
     "Plain column + aggregate without `GROUP BY` is an error.",
     "`AVG(int)` is numeric, but `SUM(a)/COUNT(*)` is integer division: cast to `numeric`.",
-    "`discount` is `real`: cast to `numeric` before `ROUND(x, 2)`; `SUM` of zero rows is NULL.",
+    "`discount` is `numeric(4,2)`; cast a `real` or `double precision` expression to `numeric` before `ROUND(x, 2)`; `SUM` of zero rows is NULL.",
   ],
   omittedCode: [
     { index: 4, reason: "Exercise fence (prompt + solution): the prompt is a step and the solution SQL is kept verbatim as its own code block; the fence's prompt line is not code." },

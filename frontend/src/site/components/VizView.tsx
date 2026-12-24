@@ -50,6 +50,41 @@ export function HighlightedSql({ sql, range, clause }: { sql: string; range?: [n
   );
 }
 
+/**
+ * Names the cause of a drop in row count. Only WHERE and HAVING filter rows;
+ * GROUP BY and aggregates collapse them, DISTINCT and UNION merge duplicates,
+ * INTERSECT and EXCEPT keep or remove rows by the other input, LIMIT cuts.
+ */
+export function rowDropLabel(clause: Stage["clause"], inCount: number, outCount: number): { headline: string; detail: string } {
+  const removed = inCount - outCount;
+  const pct = Math.round((removed / inCount) * 100);
+  const n = (x: number) => x.toLocaleString();
+  const rows = (x: number) => `${n(x)} row${x === 1 ? "" : "s"}`;
+  switch (clause) {
+    case "where":
+    case "having":
+      return { headline: `${pct}% filtered out`, detail: `${rows(removed)} removed by ${clause.toUpperCase()} · ${rows(outCount)} kept` };
+    case "group by":
+      return { headline: `${rows(inCount)} grouped into ${n(outCount)} group${outCount === 1 ? "" : "s"}`, detail: "no row is filtered out: each output row stands for one group" };
+    case "select":
+      return { headline: `${rows(inCount)} collapsed into ${rows(outCount)}`, detail: "an aggregate with no GROUP BY makes one row from all its input" };
+    case "distinct":
+      return { headline: `${rows(removed)} merged as duplicates`, detail: `${rows(outCount)} remain, one for each distinct value` };
+    case "union":
+      return { headline: `${rows(removed)} merged as duplicates`, detail: `UNION keeps one copy of each row · ${rows(outCount)} remain` };
+    case "intersect":
+      return { headline: `${rows(removed)} not in both inputs, or duplicates`, detail: `INTERSECT keeps rows found in both inputs · ${rows(outCount)} remain` };
+    case "except":
+      return { headline: `${rows(removed)} removed by EXCEPT`, detail: `rows found in the second input, or duplicates, are removed · ${rows(outCount)} remain` };
+    case "limit":
+      return { headline: `${rows(removed)} cut by LIMIT/OFFSET`, detail: `${rows(outCount)} returned` };
+    case "from":
+      return { headline: `${rows(removed)} without a match dropped by the join`, detail: `${rows(outCount)} after the join` };
+    default:
+      return { headline: `${rows(inCount)} became ${rows(outCount)}`, detail: `${pct}% fewer rows` };
+  }
+}
+
 /** The per-stage counts, join tables and sample rows. Also used by the exercise workspace's SQL visualizer. */
 export function StageView({ s }: { s: Stage }) {
   const hasIn = s.rowsIn !== undefined;
@@ -60,17 +95,11 @@ export function StageView({ s }: { s: Stage }) {
   let transformIndicator = null;
   if (hasIn && hasOut && inCount > 0) {
     if (outCount < inCount) {
-      const dropped = inCount - outCount;
-      const dropPct = Math.round((dropped / inCount) * 100);
-      const retainPct = 100 - dropPct;
+      const { headline, detail } = rowDropLabel(s.clause, inCount, outCount);
       transformIndicator = (
         <div className="flex flex-wrap items-center gap-2 rounded border border-warn/50 bg-warn-dim px-3 py-2 text-xs">
-          <span className="font-semibold text-warn">
-            {dropPct}% filtered out
-          </span>
-          <span className="text-ink-muted">
-            ({dropped.toLocaleString()} rows removed · {outCount.toLocaleString()} rows / {retainPct}% retained)
-          </span>
+          <span className="font-semibold text-warn">{headline}</span>
+          <span className="text-ink-muted">({detail})</span>
         </div>
       );
     } else if (outCount > inCount) {
@@ -109,8 +138,12 @@ export function StageView({ s }: { s: Stage }) {
         </div>
       )}
       {s.joins?.map((j, i) => {
-        const isLeftJoin = j.kind.toUpperCase().includes("LEFT");
-        const isRightJoin = j.kind.toUpperCase().includes("RIGHT") || j.kind.toUpperCase().includes("FULL");
+        const kind = j.kind.toUpperCase();
+        const isFull = kind.includes("FULL");
+        // A FULL JOIN keeps unmatched rows from both sides; LEFT keeps the left, RIGHT keeps the right.
+        const isLeftJoin = kind.includes("LEFT") || isFull;
+        const isRightJoin = kind.includes("RIGHT") || isFull;
+        const joinName = isFull ? "FULL JOIN" : kind.includes("RIGHT") ? "RIGHT JOIN" : kind.includes("CROSS") ? "CROSS JOIN" : isLeftJoin ? "LEFT JOIN" : "INNER JOIN";
         const hasLeftUnmatched = Boolean(j.unmatchedLeft && j.unmatchedLeft > 0);
         const hasRightUnmatched = Boolean(j.unmatchedRight && j.unmatchedRight > 0);
         const hasFanOut = Boolean(j.leftRows && j.matchedPairs && j.matchedPairs > j.leftRows);
@@ -154,13 +187,13 @@ export function StageView({ s }: { s: Stage }) {
 
             {hasLeftUnmatched && (
               <p className={`rounded border px-2.5 py-1.5 text-xs ${isLeftJoin ? "border-surface-border bg-surface-soft text-ink-muted" : "border-warn/50 bg-warn-dim text-ink"}`}>
-                <strong>Unmatched left rows:</strong> {j.unmatchedLeft?.toLocaleString()} rows had no matching key in {j.right}. {isLeftJoin ? "Preserved with NULL right columns because this is a LEFT JOIN." : "Dropped from the result set because this is an INNER JOIN."}
+                <strong>Unmatched left rows:</strong> {j.unmatchedLeft?.toLocaleString()} rows had no matching key in {j.right}. {isLeftJoin ? `Kept with NULL right columns because this is a ${joinName}.` : `Dropped from the result set because this is a${joinName === "INNER JOIN" ? "n" : ""} ${joinName}.`}
               </p>
             )}
 
             {hasRightUnmatched && (
               <p className={`rounded border px-2.5 py-1.5 text-xs ${isRightJoin ? "border-surface-border bg-surface-soft text-ink-muted" : "border-surface-border bg-surface-soft text-ink-muted"}`}>
-                <strong>Unmatched right rows:</strong> {j.unmatchedRight?.toLocaleString()} rows in {j.right} had no matching left key. {isRightJoin ? "Preserved with NULL left columns." : "Dropped from the result set."}
+                <strong>Unmatched right rows:</strong> {j.unmatchedRight?.toLocaleString()} rows in {j.right} had no matching left key. {isRightJoin ? `Kept with NULL left columns because this is a ${joinName}.` : `Dropped from the result set because this is a${joinName === "INNER JOIN" ? "n" : ""} ${joinName}.`}
               </p>
             )}
 

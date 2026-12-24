@@ -8,7 +8,7 @@ import { WEAK_RULE } from "../../lib/learning/weak";
 import { STATE_LABEL, dueHint, pathActions, type NextAction, type ProjectActivity } from "../../lib/dashboardModel";
 import {
   DOMAINS, STATE_ORDER, assessmentRows, assessmentRuns, countsLine, domainBlocks, dueView, hasNoEvidence, improvements, readPyAssessHistory,
-  recKey, repeatedMistakes, stateStep, topicInfo, weakTopics, type AssessmentRow, type DomainBlock, type TopicLine,
+  repeatedMistakes, stateStep, topicInfo, weakTopics, type AssessmentRow, type DomainBlock, type TopicLine,
 } from "../../lib/learnerView";
 import { Group, Sheet, Waiting } from "./DashLedgers";
 import { labActivity, type LabLine } from "../../lib/lab/activity";
@@ -82,7 +82,7 @@ export function ProjectsGroup({ activity }: { activity: ProjectActivity }) {
   const done = activity.completed.slice(0, 2);
   const rows = current.length + done.length + (current.length === 0 && activity.next ? 1 : 0);
   return (
-    <Group title={`projects.completed  ${activity.completed.length} of ${activity.total}`}>
+    <Group title={`Projects completed: ${activity.completed.length} of ${activity.total}`}>
       {rows === 0 ? <p className="text-sm text-ink-muted">Guided projects appear here as you start them. <Link to="/projects-lab" className={asideLink}>Browse projects</Link></p> : (
         <ul className="df-rows">
           {current.map((r) => (
@@ -130,7 +130,7 @@ export function LabGroup({ events, activity }: { events?: readonly AttemptEvent[
   }, []);
   const lines = useMemo(() => (items?.length ? labLines(events, items, activity) : []), [items, events, activity]);
   return (
-    <Group title="lab.practice  verified checks">
+    <Group title="Lab practice: verified checks">
       {items === null ? <p className="text-sm text-ink-muted" aria-busy="true">Reading your lab work.</p> : lines.length === 0 ? <p className="text-sm text-ink-muted">The lab list could not load. <Link to="/lab/cases" className={asideLink}>Open the lab</Link></p> : (
         <ul className="df-rows" data-testid="dash-lab">
           {lines.map((l) => (
@@ -151,7 +151,7 @@ export function LabGroup({ events, activity }: { events?: readonly AttemptEvent[
 
 export function AssessmentsGroup({ rows }: { rows: AssessmentRow[] }) {
   return (
-    <Group title="assessments.results  newest first">
+    <Group title="Assessment results, newest first">
       {rows.length === 0 ? (
         <p className="text-sm text-ink-muted">No assessment taken yet. A <Link to="/assessment/practice" className="text-ink underline underline-offset-4">practice assessment</Link>, <Link to="/mock-interview" className="text-ink underline underline-offset-4">mock interview</Link> or <Link to="/practice/python/assessment" className="text-ink underline underline-offset-4">Python assessment</Link> shows up here.</p>
       ) : (
@@ -175,7 +175,7 @@ export function AssessmentsGroup({ rows }: { rows: AssessmentRow[] }) {
 export function ImprovementGroup({ model }: { model: LearnerModel }) {
   const imp = improvements(model.models, model.topics);
   return (
-    <Group title="improvement.recent  topics">
+    <Group title="Recently improved topics">
       {imp.rows.length > 0 ? (
         <ul className="df-rows">
           {imp.rows.map((r) => (
@@ -249,7 +249,7 @@ export function RecommendedCards({ model }: { model: LearnerModel }) {
     <ul className="grid gap-3 md:grid-cols-2">
       {model.recommendations.map((r) => (
         <li key={r.id} className="chamfer chamfer-edge border border-surface-border p-4">
-          <p className="font-mono text-xs text-ink-faint">{DOMAINS.find((d) => d.id === topicInfo(model.topics, r.topic).domain)?.label ?? "Topic"} · {recKey(r)}</p>
+          <p className="font-mono text-xs text-ink-faint">{DOMAINS.find((d) => d.id === topicInfo(model.topics, r.topic).domain)?.label ?? "Topic"}</p>
           <Link to={r.to} className="mt-1 block font-semibold text-ink underline-offset-4 hover:underline">{r.title}</Link>
           <p className="mt-1 text-sm text-ink-muted"><span className="font-medium text-ink">Why: </span>{r.why}</p>
         </li>
@@ -286,7 +286,7 @@ export function StrugglingSheet({ model, index, exercises, dueCards }: {
         </div>
       ) : (
         <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <Group title="topics.weakest  evidence" count={weak.length} noun="topic">
+          <Group title="Weakest topics" count={weak.length} noun="topic">
             {weak.length === 0 ? <p className="text-sm text-ink-muted">No topic shows trouble yet. A topic needs {WEAK_RULE.minAttempts} graded attempts before it can be called weak.</p> : (
               <ul className="df-rows">
                 {weak.map((w) => (
@@ -302,7 +302,7 @@ export function StrugglingSheet({ model, index, exercises, dueCards }: {
             )}
           </Group>
           <div className="space-y-8">
-            <Group title="revision.due  items" count={due.rows.length + (dueCards > 0 ? 1 : 0)} noun="row">
+            <Group title="Due for revision" count={due.rows.length + (dueCards > 0 ? 1 : 0)} noun="row">
               {due.total === 0 && dueCards === 0 ? <p className="text-sm text-ink-muted">Nothing due.</p> : (
                 <>
                   {due.total > 0 && (
@@ -326,7 +326,7 @@ export function StrugglingSheet({ model, index, exercises, dueCards }: {
                 </>
               )}
             </Group>
-            <Group title="mistakes.repeated  count" count={mistakes.length} noun="pattern">
+            <Group title="Repeated mistakes" count={mistakes.length} noun="pattern">
               {mistakes.length === 0 ? <p className="text-sm text-ink-muted">No repeated mistake yet.</p> : (
                 <ul className="df-rows">
                   {mistakes.map((m) => (
@@ -380,8 +380,7 @@ export function NextSheet({ model, actions, firstLesson }: { model: LearnerModel
                 {i === 0 ? (
                   <Link to={r.to} className="df-nextline focus-visible:outline-offset-4">
                     <span className="min-w-0">
-                      <span className="df-readout__key block">{recKey(r)}</span>
-                      <span className="df-nextline__title mt-1 block">{r.title}</span>
+                      <span className="df-nextline__title block">{r.title}</span>
                       <span className="mt-1 block text-sm text-ink-muted">{r.why}</span>
                     </span>
                     <span className="df-nextline__go chamfer chamfer-sm" aria-hidden="true">Go <ArrowRight className="h-4 w-4" /></span>

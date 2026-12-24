@@ -147,10 +147,10 @@
     {
       "question_number": 6,
       "title": "Customers Above Average Revenue",
-      "description": "Return all customers whose total revenue is strictly greater than the average total revenue computed across all customers.",
-      "business_problem": "Finance wants to flag customers whose lifetime revenue exceeds the average revenue across all customers, to separate above-average accounts from the long tail for targeted upsell campaigns.",
+      "description": "Return all customers whose total revenue is strictly greater than the average total revenue computed across customers who placed orders.",
+      "business_problem": "Finance wants to flag customers whose lifetime revenue exceeds the average revenue across customers who placed orders, to separate above-average accounts from the long tail for targeted upsell campaigns.",
       "requirements": [
-        "Return all customers whose total revenue is strictly greater than the average total revenue computed across all customers."
+        "Return all customers whose total revenue is strictly greater than the average total revenue computed across customers who placed orders."
       ],
       "difficulty": "Intermediate",
       "topic": "GROUP BY",
@@ -207,10 +207,10 @@
     {
       "question_number": 8,
       "title": "Customers Above Average Order Count",
-      "description": "Return all customers whose order count exceeds the average order count computed across all customers.",
+      "description": "Return all customers whose order count exceeds the average order count computed across customers who placed orders.",
       "business_problem": "Operations wants to identify customers who order more frequently than the typical customer, to understand engagement patterns separate from revenue value.",
       "requirements": [
-        "Return all customers whose order count exceeds the average order count computed across all customers."
+        "Return all customers whose order count exceeds the average order count computed across customers who placed orders."
       ],
       "difficulty": "Intermediate",
       "topic": "GROUP BY",
@@ -407,11 +407,11 @@
     },
     {
       "question_number": 15,
-      "title": "Customers Above Average Orders (Correlated Subquery)",
-      "description": "Return customers whose order count exceeds the average order count across all customers, computed via a subquery referenced directly inside `HAVING`.",
+      "title": "Customers Above Average Orders (Subquery in HAVING)",
+      "description": "Return customers whose order count exceeds the average order count across customers who placed orders, computed via a subquery referenced directly inside `HAVING`.",
       "business_problem": "Same business need as Q8 — identify customers ordering more frequently than average — but solved using `HAVING` with a non-correlated scalar subquery, to compare against the CTE-based approach.",
       "requirements": [
-        "Return customers whose order count exceeds the average order count across all customers, computed via a subquery referenced directly inside `HAVING`."
+        "Return customers whose order count exceeds the average order count across customers who placed orders, computed via a subquery referenced directly inside `HAVING`."
       ],
       "difficulty": "Intermediate",
       "topic": "SUBQUERIES",
@@ -437,11 +437,11 @@
     },
     {
       "question_number": 16,
-      "title": "Customers Above Average Revenue (Correlated Subquery)",
-      "description": "Return customers whose total revenue exceeds the average revenue across all customers, using a `HAVING` clause referencing a subquery.",
+      "title": "Customers Above Average Revenue (Subquery in HAVING)",
+      "description": "Return customers whose total revenue exceeds the average revenue across customers who placed orders, using a `HAVING` clause referencing a subquery.",
       "business_problem": "Same business need as Q6 — flag above-average-revenue customers — solved via `HAVING` and a nested subquery rather than a CTE, for comparison.",
       "requirements": [
-        "Return customers whose total revenue exceeds the average revenue across all customers, using a `HAVING` clause referencing a subquery."
+        "Return customers whose total revenue exceeds the average revenue across customers who placed orders, using a `HAVING` clause referencing a subquery."
       ],
       "difficulty": "Intermediate",
       "topic": "SUBQUERIES",
@@ -467,7 +467,7 @@
     },
     {
       "question_number": 17,
-      "title": "Employees Above Average Revenue (Correlated Subquery)",
+      "title": "Employees Above Average Revenue (Subquery in HAVING)",
       "description": "Return employees whose total revenue exceeds the average revenue across all employees, using a `HAVING` clause referencing a subquery.",
       "business_problem": "Same business need as Q7 — flag above-average-revenue employees — solved via `HAVING` and a nested subquery rather than a CTE.",
       "requirements": [
@@ -481,7 +481,7 @@
         "orders",
         "order_details"
       ],
-      "reference_query": "SELECT\n    e.employee_id,\n    e.first_name,\n    e.last_name,\n    SUM(od.unit_price * od.quantity * (1 - od.discount)) AS total_revenue\nFROM employees e\nJOIN orders o ON o.employee_id = e.employee_id\nJOIN order_details od ON od.order_id = o.order_id\nGROUP BY e.employee_id, e.first_name, e.last_name\nHAVING SUM(od.unit_price * od.quantity * (1 - od.discount)) > (\n    SELECT AVG(rev)\n    FROM (\n        SELECT SUM(od2.unit_price * od2.quantity * (1 - od2.discount)) AS rev\n        FROM orders o2\n        JOIN order_details od2 ON od2.order_id = o2.order_id\n        GROUP BY o2.employee_id\n    ) sub\n)\nORDER BY total_revenue DESC;",
+      "reference_query": "SELECT\n    e.employee_id,\n    e.first_name,\n    e.last_name,\n    SUM(od.unit_price * od.quantity * (1 - od.discount)) AS total_revenue\nFROM employees e\nJOIN orders o ON o.employee_id = e.employee_id\nJOIN order_details od ON od.order_id = o.order_id\nGROUP BY e.employee_id, e.first_name, e.last_name\nHAVING SUM(od.unit_price * od.quantity * (1 - od.discount)) > (\n    SELECT AVG(rev)\n    FROM (\n        SELECT SUM(od2.unit_price * od2.quantity * (1 - od2.discount)) AS rev\n        FROM orders o2\n        JOIN order_details od2 ON od2.order_id = o2.order_id\n        WHERE o2.employee_id IS NOT NULL\n        GROUP BY o2.employee_id\n    ) sub\n)\nORDER BY total_revenue DESC;",
       "expected_columns": [
         "employee_id",
         "first_name",

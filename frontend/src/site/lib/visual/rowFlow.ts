@@ -136,6 +136,8 @@ export interface Ctx { stageIndex: number; clause: string; identity: IdKind; sou
 export function fmtCell(v: unknown): string {
   if (v === null || v === undefined) return "NULL";
   if (v instanceof Date) return v.toISOString().replace(/T00:00:00(\.000)?Z$/, "");
+  // A date that went through JSON (worker messages, canon keys) arrives as an ISO string: show it as YYYY-MM-DD too.
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T00:00:00(\.000)?Z$/.test(v)) return v.slice(0, 10);
   if (typeof v === "object") return JSON.stringify(v);
   return String(v);
 }
@@ -361,29 +363,41 @@ export function projectFrame(ctx: Ctx, p: { rows: TraceRow[]; columns: string[];
   });
 }
 
-export function distinctFrame(ctx: Ctx, p: { rows: TraceRow[]; columns: string[]; totalIn?: number; totalOut?: number }): FlowFrame {
+/**
+ * DISTINCT, or DISTINCT ON when `onKeys` is given: `onKeys[i]` is the ON key of row i, and only that key decides which rows
+ * are duplicates (the other columns may differ). Hashing the whole row would call a DISTINCT ON board "no duplicates" while
+ * rows go 77 → 8.
+ */
+export function distinctFrame(ctx: Ctx, p: { rows: TraceRow[]; columns: string[]; totalIn?: number; totalOut?: number; onKeys?: unknown[][] }): FlowFrame {
   const survivors = new Map<string, number>();
   const merged = new Map<string, string[]>();
   const order: TraceRow[] = [];
-  const slot = p.rows.map((r) => {
-    const h = hashContent(r.after ?? r.cells);
+  const on = p.onKeys && p.onKeys.length === p.rows.length ? p.onKeys : undefined;
+  const keyOf = (r: TraceRow, i: number) => hashContent(on ? on[i] : r.after ?? r.cells);
+  const slot = p.rows.map((r, i) => {
+    const h = keyOf(r, i);
     if (!survivors.has(h)) { survivors.set(h, survivors.size); merged.set(h, []); order.push(r); } else merged.get(h)!.push(r.id);
     return survivors.get(h)!;
   });
   const hashes = [...survivors.keys()];
   const cards = p.rows.map((r, i) => {
-    const h = hashContent(r.after ?? r.cells), isSurvivor = order[survivors.get(h)!] === r;
+    const h = keyOf(r, i), isSurvivor = order[survivors.get(h)!] === r;
     const dups = merged.get(h)!.length;
     return card(r.id, r.after ?? r.cells, p.columns, { lane: 0, row: i }, { lane: 1, row: slot[i] }, isSurvivor ? "survivor" : "dup",
-      { vanish: !isSurvivor, badge: isSurvivor ? (dups ? `×${dups + 1}, ${dups} merged in` : "unique in sample") : "duplicate, merged" });
+      { vanish: !isSurvivor, badge: on ? (isSurvivor ? (dups ? `kept for its ON key, ${dups} dropped` : "only row of its ON key in sample") : "same ON key, dropped") : isSurvivor ? (dups ? `×${dups + 1}, ${dups} merged in` : "unique in sample") : "duplicate, merged" });
   });
   const facts: FlowFacts = { ...emptyFacts(), kept: order.map((r) => r.id), removed: [...merged.values()].flat(), duplicates: hashes.filter((h) => merged.get(h)!.length).map((h) => ({ survivor: order[survivors.get(h)!].id, merged: merged.get(h)! })) };
   const dupCount = facts.removed.length;
   return frame(ctx, "distinct", {
-    board: boardOf([{ label: "Rows", count: p.totalIn !== undefined ? p.totalIn.toLocaleString() : undefined }, { label: "Distinct rows", count: p.totalOut !== undefined ? p.totalOut.toLocaleString() : undefined }], cards),
+    board: boardOf([{ label: "Rows", count: p.totalIn !== undefined ? p.totalIn.toLocaleString() : undefined }, { label: on ? "One row per ON key" : "Distinct rows", count: p.totalOut !== undefined ? p.totalOut.toLocaleString() : undefined }], cards),
     facts, limited: limitedText(p.rows.length, p.totalIn),
-    identityNote: "PostgreSQL does not say which duplicate it keeps; the first one in the sample is drawn as the survivor.",
-    summary: `DISTINCT: of the ${plural(p.rows.length, "row")} drawn, ${plural(dupCount, "duplicate")} merge into ${plural(order.length, "surviving row")}${dupCount ? "" : " (no duplicates inside this sample)"}${
+    identityNote: on
+      ? "DISTINCT ON keeps the first row of each ON key in ORDER BY order (any row without ORDER BY); the first one in the sample is drawn as the kept row."
+      : "PostgreSQL does not say which duplicate it keeps; the first one in the sample is drawn as the survivor.",
+    summary: on
+      ? `DISTINCT ON: of the ${plural(p.rows.length, "row")} drawn, ${plural(dupCount, "row")} share an ON key with an earlier row and are dropped, leaving ${plural(order.length, "row")}${dupCount ? "" : " (every ON key is different inside this sample)"}${
+      p.totalIn !== undefined && p.totalOut !== undefined ? `. Overall ${p.totalIn.toLocaleString()} → ${p.totalOut.toLocaleString()} rows` : ""}.`
+      : `DISTINCT: of the ${plural(p.rows.length, "row")} drawn, ${plural(dupCount, "duplicate")} merge into ${plural(order.length, "surviving row")}${dupCount ? "" : " (no duplicates inside this sample)"}${
       p.totalIn !== undefined && p.totalOut !== undefined ? `. Overall ${p.totalIn.toLocaleString()} → ${p.totalOut.toLocaleString()} rows` : ""}.`,
   });
 }

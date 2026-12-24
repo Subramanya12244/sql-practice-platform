@@ -6,7 +6,7 @@ import { CURRICULUM, dayHref, isAuthored } from "./daily";
 import { NAV_GROUPS } from "./navigation";
 
 export interface SearchDoc {
-  kind: "Tool" | "Lesson" | "Concept" | "Note" | "Pattern" | "Guide" | "Question" | "Exercise" | "Shortcut" | "Mind map";
+  kind: "Tool" | "Lesson" | "Concept" | "Note" | "Pattern" | "Guide" | "Question" | "Exercise" | "Shortcut" | "Mind map" | "Project" | "Case" | "Debug";
   title: string;
   path: string;
   text: string;
@@ -23,6 +23,11 @@ export function buildIndex(): Promise<SearchDoc[]> {
       // only here (this module is itself imported lazily by SearchDialog), never in the entry chunk.
       import("./klib/context").then((m) => m.loadContextIndex()).catch(() => null),
     ]);
+    // R23: guided projects, lab case studies and debugging challenges are searchable too (loaded here only, like the rest).
+    const [projects, labItems] = await Promise.all([
+      import("./projects").then((m) => m.loadProjectIndex()).catch(() => []),
+      import("./lab/items").then((m) => m.LAB_ITEMS).catch(() => [] as const),
+    ]);
     const navTools = NAV_GROUPS.flatMap((g) => (g.items ?? []).filter((i) => i.to !== "/").map((i) => ({ kind: "Tool" as const, title: i.label, path: i.to, text: `${g.label} ${i.desc ?? ""}` })));
     const plain = (s: string) => s.replace(/```[\s\S]*?```/g, " ").replace(/[#*`>|_-]/g, " ").replace(/\s+/g, " ").slice(0, 4000);
     return [
@@ -33,6 +38,8 @@ export function buildIndex(): Promise<SearchDoc[]> {
       ...(klib?.concepts ?? []).map((c) => ({ kind: "Concept" as const, title: c.title, path: c.href, text: `${c.summary} ${c.keywords.join(" ")} ${c.tags.join(" ")} ${c.category} concept note` })),
       // Daily Learning lessons that are written. A lesson is shown by its day and title.
       ...CURRICULUM.days.filter((d) => isAuthored(d.id)).map((d) => ({ kind: "Lesson" as const, title: `Day ${d.day}: ${d.title}`, path: dayHref(d), text: `${d.topics.join(" ")} ${d.phase} ${d.path === "common" ? "common core" : d.path}` })),
+      ...projects.map((p) => ({ kind: "Project" as const, title: p.title, path: `/projects-lab/${p.slug}`, text: `${p.description} ${p.level} ${p.technologies.join(" ")} project` })),
+      ...labDocs(labItems),
       ...exercises.map((e) => ({ kind: "Exercise" as const, title: `${e.code} ${e.title}`, path: `/practice/python/${e.slug}`, text: `${e.category ?? ""} ${(e.concepts ?? []).join(" ")} ${e.difficulty ?? ""}` })),
       ...notes.map((n) => ({ kind: "Note" as const, title: n.title, path: `/notes/${n.slug}`, text: `${n.description} ${plain(n.body)}` })),
       ...patterns.map((p) => ({ kind: "Pattern" as const, title: p.title, path: `/patterns/${p.slug}`, text: `${p.description} ${plain(p.body)}` })),
@@ -50,7 +57,35 @@ export function buildIndex(): Promise<SearchDoc[]> {
   return cache;
 }
 
-const KIND_WEIGHT: Record<SearchDoc["kind"], number> = { Tool: 9, Lesson: 7, Concept: 6.5, Note: 6, Pattern: 5, "Mind map": 4, Guide: 3, Shortcut: 2, Exercise: 1.5, Question: 1 };
+const KIND_WEIGHT: Record<SearchDoc["kind"], number> = { Tool: 9, Lesson: 7, Concept: 6.5, Note: 6, Project: 5.5, Pattern: 5, Case: 4.5, "Mind map": 4, Debug: 3.5, Guide: 3, Shortcut: 2, Exercise: 1.5, Question: 1 };
+
+/**
+ * One search entry per lab case study and per debugging challenge (capstones are found as projects). A case's items are titled
+ * "Case title: task title", so the case title is what its task titles share before the last ": ".
+ */
+export function labDocs(items: readonly { ref: string; title: string; topic: string; domain: string }[]): SearchDoc[] {
+  const byPath = new Map<string, { kind: "Case" | "Debug"; titles: string[]; topics: string[] }>();
+  for (const it of items) {
+    const kind = it.ref.startsWith("case:") ? "Case" : it.ref.startsWith("debug:") ? "Debug" : null;
+    if (!kind) continue;
+    const id = it.ref.slice(it.ref.indexOf(":") + 1).split("#")[0];
+    const path = kind === "Case" ? `/lab/cases/${id}` : `/lab/debug/${id}`;
+    const e = byPath.get(path) ?? { kind, titles: [], topics: [] };
+    e.titles.push(it.title);
+    e.topics.push(it.topic.replace(/[:-]/g, " "), it.domain);
+    byPath.set(path, e);
+  }
+  return [...byPath].map(([path, e]) => {
+    let title = e.titles[0];
+    if (e.kind === "Case") {
+      let common = e.titles.reduce((a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(0, i); });
+      if (e.titles.length === 1 || !common.includes(": ")) common = e.titles[0];
+      const cut = common.lastIndexOf(": ");
+      title = cut > 0 ? common.slice(0, cut) : common;
+    }
+    return { kind: e.kind, title, path, text: `${e.titles.join(" ")} ${[...new Set(e.topics)].join(" ")} ${e.kind === "Case" ? "lab case study" : "lab debugging challenge fix"}` };
+  });
+}
 
 /** Every word must appear; title hits rank first. */
 export function search(docs: SearchDoc[], query: string, limit = 20): SearchDoc[] {

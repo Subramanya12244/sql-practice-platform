@@ -7,7 +7,7 @@ import path from "node:path";
 import { renderToString } from "react-dom/server";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { StaticRouter } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import type { CaseStudyDoc, DebugChallengeDoc, StageResult } from "../site/lib/lab/contract";
@@ -24,7 +24,7 @@ vi.mock("../site/components/CodeEditor", () => ({
     <textarea aria-label={label} data-testid="code" value={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }));
-vi.mock("../site/components/VizView", () => ({ VizView: ({ sql, dataset }: { sql: string; dataset: string }) => <pre data-testid="viz-stub">{`${dataset}\n${sql}`}</pre> }));
+vi.mock("../site/components/SqlVisualizer", () => ({ SqlVisualizer: ({ sql, dataset }: { sql: string; dataset: string }) => <pre data-testid="viz-stub">{`${dataset}\n${sql}`}</pre> }));
 vi.mock("../site/lib/lab/record", async (orig) => {
   const real = await orig<typeof import("../site/lib/lab/record")>();
   return { ...real, recordItem: vi.fn(real.recordItem), recordStages: vi.fn(real.recordStages) };

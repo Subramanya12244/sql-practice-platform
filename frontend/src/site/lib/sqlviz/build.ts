@@ -19,7 +19,8 @@ import { featureLevel, worstLevel } from "./registry";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = Record<string, any>;
 
-export const VOLATILE_FUNCTIONS = new Set(["random", "now", "clock_timestamp", "statement_timestamp", "timeofday", "nextval", "setval", "setseed", "gen_random_uuid", "uuid_generate_v4", "txid_current", "pg_sleep"]);
+// now() is STABLE, not volatile: inside the visualizer's one transaction it has one value for every stage (VZ-G).
+export const VOLATILE_FUNCTIONS = new Set(["random", "clock_timestamp", "statement_timestamp", "timeofday", "nextval", "setval", "setseed", "gen_random_uuid", "uuid_generate_v4", "txid_current", "pg_sleep"]);
 export const AGGREGATES = new Set(["count", "sum", "avg", "min", "max", "string_agg", "array_agg", "json_agg", "jsonb_agg", "json_object_agg", "jsonb_object_agg", "bool_and", "bool_or", "every", "stddev", "stddev_pop", "stddev_samp", "variance", "var_pop", "var_samp", "percentile_cont", "percentile_disc", "mode", "corr", "covar_pop", "covar_samp", "regr_slope", "regr_intercept", "regr_count", "regr_r2", "regr_avgx", "regr_avgy", "regr_sxx", "regr_syy", "regr_sxy", "bit_and", "bit_or", "bit_xor", "xmlagg", "range_agg", "range_intersect_agg", "any_value"]);
 const RANKING = new Set(["rank", "dense_rank", "row_number", "ntile", "percent_rank", "cume_dist", "lag", "lead"]);
 
@@ -1362,7 +1363,8 @@ class Builder {
         while (k < kw.end && !this.isP(k, "(")) k++;
         if (k >= kw.end) continue;
         const spec = this.windowSpecIn(def, k);
-        const nameTok = at !== undefined ? this.tokAt(at) : k;
+        // The definition's location is its "(": the clause text is `name AS (…)`, so start at the name before AS.
+        const nameTok = k - 2 >= kw.body && this.isW(k - 1, "as") ? k - 2 : at !== undefined ? this.tokAt(at) : k;
         named.push({ name: def.name, spec, range: this.range(nameTok, this.toks[k].m + 1) });
         (def.partitionClause ?? []).forEach((p: unknown) => this.visitExpr(p, block, "window", undefined));
         (def.orderClause ?? []).forEach((s: unknown) => this.visitExpr(bodyOf(s).node, block, "window", undefined));
@@ -1452,9 +1454,16 @@ class Builder {
     if (stmt.sortClause?.length) {
       const kw = kws.find((k) => k.kind === "order-by");
       const keys = this.sortKeysFromNodes(stmt.sortClause, kw ? [kw.body, kw.end] : null, items);
+      const orderWindows: WindowCall[] = [];
       (stmt.sortClause as unknown[]).forEach((s, i) => {
-        if (keys[i]?.selectItemIndex === undefined || constInt(bodyOf(s).node) === null) this.visitKey(bodyOf(s).node, block, "order-by");
+        if (keys[i]?.selectItemIndex === undefined || constInt(bodyOf(s).node) === null) orderWindows.push(...this.visitKey(bodyOf(s).node, block, "order-by").windows);
       });
+      // A window function written only in ORDER BY is evaluated in the window step like one in the SELECT list (VZ-M).
+      if (items && orderWindows.length) {
+        const wc = block.clauses.find((c) => c.kind === "window");
+        if (wc && wc.detail.kind === "window") wc.detail.calls.push(...orderWindows);
+        else this.addClause(block, { kind: "window", detail: { kind: "window", calls: orderWindows, named: [] } });
+      }
       this.addFeature("order-by", block.id, kw ? this.range(kw.at, kw.end) : block.range);
       this.addClause(block, { kind: "order-by", range: kw ? this.range(kw.at, kw.end) : undefined, bodyRange: kw ? this.range(kw.body, kw.end) : undefined, detail: { kind: "order-by", keys } });
     }
@@ -1561,11 +1570,11 @@ class Builder {
     return out.map((x, i) => ({ ...x, levelsUp: i === 0 ? 0 : x.levelsUp }));
   }
 
-  private visitKey(node: unknown, block: QueryBlock, clause: "group-by" | "order-by") {
+  private visitKey(node: unknown, block: QueryBlock, clause: "group-by" | "order-by"): ReturnType<Builder["visitExpr"]> {
     const [t, n] = unwrap(node);
     const prev = this.bareKey;
     this.bareKey = t === "ColumnRef" ? n : null;
-    try { this.visitExpr(node, block, clause, undefined); } finally { this.bareKey = prev; }
+    try { return this.visitExpr(node, block, clause, undefined); } finally { this.bareKey = prev; }
   }
 
   private resolveColumn(n: Raw, block: QueryBlock, clause: ClauseKind) {
