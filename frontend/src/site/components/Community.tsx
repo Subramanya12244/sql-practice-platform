@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Heart, MessageSquare, Users } from "lucide-react";
-import { Markdown } from "./Markdown";
+import { CodeBlock } from "./CodeBlock";
 import { useAuth } from "../lib/auth";
 import { useProgress } from "../lib/progress";
 import {
   addComment, deleteComment, listComments, listSolutions, setHidden, shareSolution, toggleLike,
   type CommentRow, type SolutionRow,
 } from "../lib/community";
+
+/** Public profiles live at /profile?u=<username> (routes.tsx); there is no /u/<username> route. */
+export const profileHref = (username: string) => `/profile?u=${encodeURIComponent(username)}`;
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -71,7 +74,7 @@ export function CommunitySolutions({ number }: { number: number }) {
             {rows?.map((r) => (
               <li key={r.id} className="rounded-card border border-surface-border bg-surface-raised p-3">
                 <div className="flex items-center gap-2 text-xs text-ink-faint">
-                  <Link to={`/u/${r.username}`} className="font-semibold text-ink hover:underline">{r.username}</Link>
+                  <Link to={profileHref(r.username)} className="font-semibold text-ink hover:underline">{r.username}</Link>
                   <span>{when(r.created_at)}</span>
                   <button
                     type="button"
@@ -87,7 +90,8 @@ export function CommunitySolutions({ number }: { number: number }) {
                   )}
                 </div>
                 {r.note && <p className="mt-1 text-sm text-ink-muted">{r.note}</p>}
-                <Markdown source={"```sql\n" + r.sql + "\n```"} className="mt-2 text-sm" />
+                {/* Another learner's SQL: a literal code block, never Markdown (V-PROD-1). */}
+                <CodeBlock code={r.sql} lang="sql" className="mt-2 text-sm" />
               </li>
             ))}
           </ul>
@@ -118,7 +122,7 @@ export function Comments({ number }: { number: number }) {
         {rows.map((c) => (
           <li key={c.id} className={`rounded-card border border-surface-border p-3 ${c.hidden ? "opacity-60" : "bg-surface-raised"}`}>
             <div className="flex items-center gap-2 text-xs text-ink-faint">
-              <Link to={`/u/${c.username}`} className="font-semibold text-ink hover:underline">{c.username}</Link>
+              <Link to={profileHref(c.username)} className="font-semibold text-ink hover:underline">{c.username}</Link>
               <span>{when(c.created_at)}</span>
               {c.hidden && <span className="text-danger">hidden</span>}
               <span className="ml-auto flex gap-2">

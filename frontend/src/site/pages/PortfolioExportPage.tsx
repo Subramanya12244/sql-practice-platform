@@ -15,8 +15,11 @@ import { portfolioStatus } from "../lib/portfolioExport";
 import { PY_CATEGORIES } from "../lib/pyPractice";
 import { GITHUB_ACCESS_TEXT, buildExport, githubScope, pushToGitHub, scopeAllows, zipFiles, type ExportSelection, type GithubAccess } from "../lib/portfolioExport";
 import { downloadText } from "../lib/workspace";
+import { forgetGithubToken, unlinkOldGithub } from "../lib/githubToken";
 
 const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
+// Shown when the GitHub token could not be dropped (for example offline).
+const KEPT = "GitHub access could not be removed just now. It stays in this browser's sign-in session until the session refreshes or you sign out. On a shared computer, sign out now.";
 const cat = (slug: string) => PY_CATEGORIES.find((c) => c.slug === slug)?.short ?? slug;
 
 /** Export selected solutions and project write-ups as a ZIP or to a GitHub repository (private by default). */
@@ -51,7 +54,8 @@ export function PortfolioExportPage() {
   useEffect(() => { if (profile?.username && !author) setAuthor(profile.username); }, [profile?.username]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!accountsEnabled || !session) return setGh({ token: null, checked: true });
-    // GitHub's token exists only in this session, right after connecting; it is never stored by DataForge.
+    // GitHub's token arrives with the sign-in session right after connecting. supabase-js keeps it in that saved session
+    // (browser storage) until a refresh or sign-out; DataForge drops it after a push or on Disconnect (lib/githubToken.ts).
     void getSupabase().then((sb) => sb.auth.getSession()).then(({ data: s }) => setGh({ token: s.session?.provider_token ?? null, checked: true }));
   }, [session]);
 
@@ -94,6 +98,8 @@ export function PortfolioExportPage() {
 
   async function connect() {
     const sb = await getSupabase();
+    // A GitHub link left from an earlier export blocks linking again; remove it so GitHub issues a fresh token.
+    try { await unlinkOldGithub(sb); } catch (e) { return setMsg({ ok: false, text: `Could not reset the old GitHub link: ${(e as Error).message}` }); }
     const { error } = await sb.auth.linkIdentity({ provider: "github", options: { scopes: githubScope(access), redirectTo: `${location.origin}/portfolio/export` } });
     try { sessionStorage.setItem("sqlp.gh.access", access); } catch { /* the note below just will not know */ }
     if (error) setMsg({ ok: false, text: /manual linking|provider is not enabled|Unsupported provider/i.test(error.message) ? "GitHub isn't set up on this deployment yet (an admin must enable the GitHub provider and manual identity linking in Supabase)." : error.message });
@@ -104,9 +110,18 @@ export function PortfolioExportPage() {
     setBusy("Creating the repository…"); setMsg(null);
     try {
       const r = await pushToGitHub(gh.token, { repo, private: isPrivate, description: title, files, message: "Add DataForge portfolio" });
-      setMsg({ ok: true, text: `Created ${isPrivate ? "private" : "public"} repository.`, url: r.url });
+      // Done with GitHub: drop the token from this browser's saved session (V-PROD-2).
+      const forgotten = await getSupabase().then(forgetGithubToken).catch(() => false);
+      if (forgotten) setGh({ token: null, checked: true });
+      const created = `Created ${isPrivate ? "private" : "public"} repository.`;
+      setMsg({ ok: true, url: r.url, text: forgotten ? `${created} GitHub access was removed from this browser; connect again for another export.` : `${created} ${KEPT}` });
     } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
     setBusy(null);
+  }
+  async function disconnect() {
+    const forgotten = await getSupabase().then(forgetGithubToken).catch(() => false);
+    if (forgotten) setGh({ token: null, checked: true });
+    setMsg(forgotten ? { ok: true, text: "GitHub access was removed from this browser." } : { ok: false, text: KEPT });
   }
 
   const group = (label: string, items: { key: string; text: string; sub: string }[]) => (
@@ -158,7 +173,7 @@ export function PortfolioExportPage() {
                 : !gh.checked ? <p className="mt-1 text-sm text-ink-muted">Checking…</p>
                   : !gh.token ? (
                     <>
-                      <p className="mt-1 text-sm text-ink-muted">Connect your GitHub account to create a repository from this export. DataForge does not save your GitHub token itself. It stays in this browser's sign-in session until you sign out, and is used only when you press Create.</p>
+                      <p className="mt-1 text-sm text-ink-muted">Connect your GitHub account to create a repository from this export. DataForge does not save your GitHub token itself. It stays in this browser's sign-in session until your repository is created, you press Disconnect GitHub, or you sign out, and is used only when you press Create. On a shared computer, sign out when you are done.</p>
                       <fieldset className="mt-2 space-y-1.5">
                         <legend className="text-sm font-medium text-ink">What should DataForge be allowed to do?</legend>
                         {(["public", "private"] as GithubAccess[]).map((a) => (
@@ -175,9 +190,10 @@ export function PortfolioExportPage() {
                       <label className="mt-2 block text-sm text-ink-muted">Repository name<input value={repo} onChange={(e) => setRepo(e.target.value)} maxLength={100} className={`${INPUT} mt-1 w-full font-mono`} /></label>
                       <label className="mt-2 flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />{isPrivate ? <Lock className="h-3.5 w-3.5" aria-hidden /> : <Unlock className="h-3.5 w-3.5 text-warn" aria-hidden />} Private repository</label>
                       {!isPrivate && <p className="text-xs text-warn">A public repository is visible to everyone.</p>}
-                      {!scopeAllows(grantedAccess, isPrivate) && grantedAccess !== null && <p role="alert" className="text-xs text-danger">You connected with public-only access, which cannot create a private repository. Disconnect GitHub in your account settings and connect again with private access, or choose a public repository.</p>}
+                      {!scopeAllows(grantedAccess, isPrivate) && grantedAccess !== null && <p role="alert" className="text-xs text-danger">You connected with public-only access, which cannot create a private repository. Press Disconnect GitHub below and connect again with private access, or choose a public repository.</p>}
                       <Button className="mt-3" disabled={!count || !!busy || !scopeAllows(grantedAccess ?? "private", isPrivate)} onClick={() => void push()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FolderGit2 className="h-4 w-4" aria-hidden />} Create repository</Button>
                       {busy && <p className="mt-1 text-xs text-ink-muted">{busy}</p>}
+                      <button type="button" className="mt-2 block text-xs text-ink underline underline-offset-2" disabled={!!busy} onClick={() => void disconnect()}>Disconnect GitHub</button>
                     </>
                   )}
             </Card>

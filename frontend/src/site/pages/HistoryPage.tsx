@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, History, Save, XCircle } from "lucide-react";
 import { usePage } from "../SiteApp";
 import { Card, Container, EmptyState, PageHeader, Tabs } from "../components/ui";
-import { Markdown } from "../components/Markdown";
+import { CodeBlock } from "../components/CodeBlock";
 import { Seo } from "../lib/seo";
 import { today, useProgress } from "../lib/progress";
 import { savedSolutions, submissionHistory, type HistoryItem } from "../lib/extras";
@@ -79,7 +79,7 @@ export function HistoryPage() {
                       {h.code && <button type="button" className="shrink-0 text-xs text-ink underline underline-offset-2" aria-expanded={open === `${h.key}${h.at}`} onClick={() => setOpen(open === `${h.key}${h.at}` ? null : `${h.key}${h.at}`)}>Code</button>}
                     </div>
                     <p className="ml-7 mt-0.5 truncate text-xs text-ink-muted">{h.detail}</p>
-                    {open === `${h.key}${h.at}` && h.code && <Markdown source={"```" + (h.kind === "sql" ? "sql" : "python-syntax") + "\n" + h.code + "\n```"} className="ml-7 mt-2 text-xs" />}
+                    {open === `${h.key}${h.at}` && h.code && <CodeBlock code={h.code} lang={h.kind === "sql" ? "sql" : "python-syntax"} className="ml-7 mt-2 text-xs" />}
                   </li>
                 ))}
               </ul>
@@ -124,7 +124,7 @@ export function HistoryPage() {
                       <Link to={h.path} className="truncate font-medium text-ink hover:text-ink">{h.title}</Link>
                       <span className="shrink-0 text-xs text-ink-faint">{h.kind.toUpperCase()} · {new Date(h.at).toLocaleDateString()}</span>
                     </div>
-                    <Markdown source={"```" + (h.kind === "sql" ? "sql" : "python-syntax") + "\n" + h.code + "\n```"} className="mt-2 text-xs" />
+                    <CodeBlock code={h.code ?? ""} lang={h.kind === "sql" ? "sql" : "python-syntax"} className="mt-2 text-xs" />
                   </Card>
                 </li>
               ))}
