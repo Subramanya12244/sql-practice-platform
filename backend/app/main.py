@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.routes import router
 from app.api.import_routes import import_router, data_router
@@ -11,6 +12,7 @@ from app.api.project_routes import project_router
 from app.api.git_routes import git_router
 from app.config import get_settings
 from app.database.init_db import init_app_db
+from app.security import WriteGuardMiddleware
 
 
 @asynccontextmanager
@@ -28,6 +30,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Middleware added last runs first. Request order is therefore:
+# TrustedHost (reject unknown Host headers) -> CORS -> WriteGuard -> routes.
+app.add_middleware(
+    WriteGuardMiddleware,
+    trusted_origins=settings.trusted_write_origin_set,
+    max_multipart_bytes=settings.max_request_body_bytes,
+    max_other_bytes=settings.max_json_body_mb * 1024 * 1024,
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -35,6 +46,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list)
 
 app.include_router(router)
 app.include_router(import_router)

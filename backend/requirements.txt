@@ -1,4 +1,7 @@
-fastapi==0.115.6
+fastapi==0.168.4
+# Pinned explicitly so FastAPI and Starlette move together (security fixes
+# for Starlette land in 1.3.1+; FastAPI 0.168 requires starlette>=1.6).
+starlette==1.11.2
 uvicorn[standard]==0.34.0
 sqlalchemy[asyncio]==2.0.36
 asyncpg==0.30.0
@@ -6,15 +9,17 @@ pydantic==2.10.3
 pydantic-settings==2.6.1
 httpx==0.28.1
 sqlglot==26.0.1
-python-dotenv==1.0.1
-orjson==3.10.12
-python-multipart==0.0.20
+python-dotenv==1.2.4
+# orjson was removed: nothing imports it, and 3.13.0 (latest) still has
+# unfixed advisories (PYSEC-2026-4403..4406).
+# >=0.0.31 fixes the multipart parser advisories (PYSEC-2026-3036..3040).
+python-multipart==0.0.37
 
 # Dataset upload (CSV / XLSX / JSON ingestion)
 pandas==3.0.5
 openpyxl==3.1.5
 
 # Testing
-pytest==8.3.4
-pytest-asyncio==0.24.0
-pytest-cov==6.0.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0

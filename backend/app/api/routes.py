@@ -1,8 +1,11 @@
 """API route modules."""
 
+import logging
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.uploads import read_upload_capped
 from app.config import get_settings
 from app.database.session import get_app_db
 from app.schemas import (
@@ -37,6 +40,10 @@ from app.services.query_executor import QueryExecutor
 from app.services.question_service import QuestionService
 from app.services.schema_service import SchemaService
 from app.services.submission_service import SubmissionService
+from app.utils.safe_paths import UnsafePathError
+from app.utils.sql_validator import sanitize_error_message
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
 settings = get_settings()
@@ -187,7 +194,10 @@ async def parse_question_markdown_upload(
             status_code=400,
             detail="Upload a .md / .markdown / .txt file.",
         )
-    raw = (await file.read()).decode("utf-8", errors="replace")
+    md_limit = settings.max_markdown_upload_mb * 1024 * 1024
+    raw = (
+        await read_upload_capped(file, limit_bytes=md_limit, label="Markdown file")
+    ).decode("utf-8", errors="replace")
     if len(raw.strip()) < 10:
         raise HTTPException(status_code=400, detail="Markdown file is empty.")
 
@@ -199,7 +209,9 @@ async def parse_question_markdown_upload(
     reference = parsed.get("reference_query") or ""
 
     if sql_file is not None and sql_file.filename:
-        sql_raw = (await sql_file.read()).decode("utf-8", errors="replace")
+        sql_raw = (
+            await read_upload_capped(sql_file, limit_bytes=md_limit, label="SQL file")
+        ).decode("utf-8", errors="replace")
         cleaned = extract_sql(sql_raw)
         if cleaned:
             reference = cleaned
@@ -430,7 +442,10 @@ async def get_schema(
     try:
         return await service.get_schema(table_list)
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Schema unavailable: {e}") from e
+        raise HTTPException(
+            status_code=503,
+            detail=sanitize_error_message(f"Schema unavailable: {e}"),
+        ) from e
 
 
 # ---------------------------------------------------------------------------
@@ -466,6 +481,8 @@ async def preview_github_docs(
     try:
         data = await service.preview_docs(question_number)
         return GitHubDocsPreview(**data)
+    except UnsafePathError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -492,6 +509,13 @@ async def confirm_github_docs(
             pushed=result["pushed"],
         )
     except ValueError as e:
+        # Includes UnsafePathError (folder/path outside the repo).
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Docs write failed: {e}") from e
+        # The raw error can include absolute server paths or GitHub API
+        # details; keep those in the server log, send a generic message.
+        logger.exception("Docs confirm failed for Q%s", body.question_number)
+        raise HTTPException(
+            status_code=500,
+            detail="Docs write failed. Check the backend log for details.",
+        ) from e

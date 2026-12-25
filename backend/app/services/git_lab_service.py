@@ -29,10 +29,15 @@ from app.services.git_lab.curriculum import (
 from app.services.git_lab.evaluator import evaluate_command
 from app.services.git_lab.executor import execute_command
 from app.services.git_lab.state import state_from_dict
+from app.utils.bounded_store import BoundedStore
 
 
 # In-memory practice sessions: (user_id, question_id) -> public/raw state dict
-_sessions: Dict[Tuple[int, int], Dict[str, Any]] = {}
+# Bounded (LRU + 24 h expiry). An evicted session falls back to the question's
+# saved repository_state, i.e. the scenario restarts.
+_sessions: BoundedStore[Tuple[int, int], Dict[str, Any]] = BoundedStore(
+    max_entries=512, ttl_seconds=24 * 60 * 60
+)
 
 
 class GitLabService:

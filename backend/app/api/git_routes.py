@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.uploads import read_upload_capped
 from app.config import get_settings
 from app.database.session import get_app_db
 from app.schemas.git_schemas import (
@@ -145,7 +146,11 @@ async def import_preview(
 ):
     if not file.filename or not file.filename.lower().endswith((".md", ".markdown", ".txt")):
         raise HTTPException(status_code=400, detail="Upload a .md Markdown file")
-    raw = await file.read()
+    raw = await read_upload_capped(
+        file,
+        limit_bytes=settings.max_markdown_upload_mb * 1024 * 1024,
+        label="Markdown file",
+    )
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:

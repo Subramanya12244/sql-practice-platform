@@ -8,6 +8,8 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.utils.safe_paths import FOLDER_PATTERN
+
 
 # ---------------------------------------------------------------------------
 # Questions
@@ -90,7 +92,10 @@ class QuestionCreateRequest(BaseModel):
     requirements: List[str] = []
     objective: str = ""
     subtopic: Optional[str] = None
-    folder_category: Optional[str] = None
+    # Becomes a directory name in the docs repo, so no '/', '.', or '..'.
+    folder_category: Optional[str] = Field(
+        default=None, max_length=100, pattern=FOLDER_PATTERN
+    )
     concepts_used: List[str] = []
     starter_sql: str = ""
     hints: List[str] = []
@@ -327,8 +332,9 @@ class GitHubDocsPreview(BaseModel):
 
 class GitHubDocsConfirmRequest(BaseModel):
     question_number: int
-    # Default True: Approve writes locally and pushes when token is configured.
-    push_to_github: bool = True
+    # Default False: pushing to GitHub must be an explicit choice in the
+    # request. (The review modal always sends the checkbox value.)
+    push_to_github: bool = False
     # Optional edited content from the review modal. When omitted, regenerates.
     markdown: Optional[str] = None
     sql: Optional[str] = None

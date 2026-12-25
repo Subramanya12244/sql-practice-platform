@@ -4,7 +4,10 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: true,
+    // Loopback only by default, so the dev server (and its /api proxy to the
+    // backend) is not reachable from the LAN. Docker sets VITE_DEV_HOST=0.0.0.0
+    // inside the container, where the published port is loopback-only.
+    host: process.env.VITE_DEV_HOST || "localhost",
     port: 5173,
     proxy: {
       "/api": {

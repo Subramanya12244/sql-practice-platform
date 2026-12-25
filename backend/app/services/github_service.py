@@ -23,6 +23,13 @@ from app.config import get_settings
 from app.models import Attempt, ImportedAttempt, Mistake, Question, Solution
 from app.schemas import GitHubSyncResponse
 from app.services.question_service import QuestionService
+from app.utils.safe_paths import (
+    github_contents_url,
+    github_read_url,
+    resolve_inside,
+    safe_repo_relpath,
+    validate_folder_name,
+)
 from app.services.repo_parser import (
     folder_for_topic,
     generate_markdown_doc,
@@ -435,7 +442,8 @@ class GitHubQuestionService:
     async def _get_file_content(
         self, client: httpx.AsyncClient, repo: str, path: str
     ) -> str:
-        url = f"https://api.github.com/repos/{repo}/contents/{path}"
+        # Percent-encode each segment so a path cannot rewrite the API route.
+        url = github_read_url(repo, path)
         params = {"ref": self.settings.github_branch}
         resp = await client.get(url, headers=self._headers(), params=params)
         resp.raise_for_status()
@@ -505,6 +513,11 @@ class GitHubQuestionService:
         sql_path = (
             question.github_sql_path or f"{folder}/Q{question_number}_{slug}.sql"
         )
+        # folder_category (and paths stored by older versions) are user input:
+        # refuse anything that could leave the repo before showing or writing it.
+        validate_folder_name(folder)
+        safe_repo_relpath(md_path)
+        safe_repo_relpath(sql_path)
 
         payload = {
             "question_number": question.question_number,
@@ -559,9 +572,12 @@ class GitHubQuestionService:
 
         md_rel = preview["md_path"]
         sql_rel = preview["sql_path"]
-        md_abs = local / md_rel
-        sql_abs = local / sql_rel
+        # resolve_inside re-checks the path and proves the resolved target
+        # (symlinks included) is still under the local repository.
+        md_abs = resolve_inside(local, md_rel)
+        sql_abs = resolve_inside(local, sql_rel)
         md_abs.parent.mkdir(parents=True, exist_ok=True)
+        sql_abs.parent.mkdir(parents=True, exist_ok=True)
         md_abs.write_text(md_content, encoding="utf-8")
         sql_abs.write_text(sql_content.rstrip() + "\n", encoding="utf-8")
 
@@ -606,10 +622,12 @@ class GitHubQuestionService:
         else:
             message = f"Wrote Q{question_number} docs locally. Not pushed."
 
+        # Return repo-relative paths: absolute server paths reveal the local
+        # user name and directory layout to the browser.
         return {
             "success": True,
-            "md_path": str(md_abs),
-            "sql_path": str(sql_abs),
+            "md_path": md_rel,
+            "sql_path": sql_rel,
             "pushed": bool(push_result),
             "push_result": push_result,
             "message": message,
@@ -621,11 +639,14 @@ class GitHubQuestionService:
         repo = self.settings.github_repository
         branch = self.settings.github_branch
         results = []
+        # Validate + percent-encode every path before the first request, so a
+        # bad path cannot leave a half-pushed commit and the requests can only
+        # target the configured repository's contents.
+        urls = [github_contents_url(repo, f["path"]) for f in files]
         async with httpx.AsyncClient(timeout=60.0) as client:
-            for f in files:
+            for f, get_url in zip(files, urls):
                 path = f["path"]
                 content_b64 = base64.b64encode(f["content"].encode("utf-8")).decode()
-                get_url = f"https://api.github.com/repos/{repo}/contents/{path}"
                 existing = await client.get(
                     get_url,
                     headers=self._headers(),

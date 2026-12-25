@@ -24,6 +24,7 @@ from app.schemas import QuestionPublic, QuestionSummary
 from app.services.repo_parser import folder_for_topic
 from app.services.schema_service import normalize_table_names
 from app.utils.difficulty import map_legacy_difficulty
+from app.utils.safe_paths import validate_folder_name
 
 
 class QuestionService:
@@ -189,6 +190,9 @@ class QuestionService:
         folder = data.get("folder_category") or folder_for_topic(
             data.get("topic", "SELECT")
         )
+        # Markdown-parsed questions skip the request schema, so check here too:
+        # the folder later becomes a path in the docs repo.
+        validate_folder_name(folder)
         question = Question(
             question_number=qnum,
             project_id=data.get("project_id"),

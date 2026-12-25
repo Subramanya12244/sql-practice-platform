@@ -3,13 +3,22 @@
 Each project gets its own database (`<prefix><slug>`), created from uploaded
 files. The owner role runs DDL and imports; the shared read-only role is
 granted SELECT so the practice editor can query it safely.
+
+Security: uploaded .sql dumps are executed verbatim, so they must never run
+as a superuser (a dump containing `COPY t FROM PROGRAM 'id'` would otherwise
+run shell commands on the database host). Each project therefore gets its own
+owner role, created NOSUPERUSER NOCREATEDB NOCREATEROLE and without membership
+in pg_execute_server_program / pg_read_server_files. Only that role connects
+to load files, and it is switched to NOLOGIN once loading finishes.
 """
 
 from __future__ import annotations
 
 import decimal
+import logging
 import math
 import re
+import secrets
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -24,6 +33,7 @@ from app.models import Project, ProjectTable
 from app.services.dataset_inference import (
     SUPPORTED_DUMP,
     SUPPORTED_TABULAR,
+    DatasetLimits,
     TableSpec,
     analyze_files,
     generate_create_table,
@@ -32,8 +42,16 @@ from app.services.dataset_inference import (
     generate_schema_sql,
     sanitize_identifier,
 )
+from app.utils.sql_validator import sanitize_error_message
+from app.utils.workers import run_in_worker
+
+logger = logging.getLogger(__name__)
 
 _DB_NAME_RE = re.compile(r"^[a-z_][a-z0-9_]*$")
+# secrets.token_urlsafe output; checked before it is spliced into CREATE ROLE,
+# which cannot take bind parameters.
+_PASSWORD_RE = re.compile(r"^[A-Za-z0-9_-]{16,}$")
+_LOADER_SUFFIX = "_owner"
 
 
 def _dsn(url: str) -> str:
@@ -73,10 +91,17 @@ class ProjectService:
             raise ProjectProvisionError(f"Cannot build a safe database name from '{slug}'.")
         return name
 
-    def project_url(self, database_name: str) -> str:
+    def loader_role_for(self, database_name: str) -> str:
+        """Per-project owner role name, e.g. sqlp_sales -> sqlp_sales_owner."""
+        role = f"{database_name[: 63 - len(_LOADER_SUFFIX)]}{_LOADER_SUFFIX}"
+        if not _DB_NAME_RE.match(role):
+            raise ProjectProvisionError(f"Cannot build a safe role name from '{database_name}'.")
+        return role
+
+    def loader_url(self, database_name: str, role: str, password: str) -> str:
         s = self.settings
         return (
-            f"postgresql+asyncpg://{s.project_db_owner}:{s.project_db_owner_password}"
+            f"postgresql+asyncpg://{role}:{password}"
             f"@{s.project_db_host}:{s.project_db_port}/{database_name}"
         )
 
@@ -92,8 +117,18 @@ class ProjectService:
     # Database provisioning
     # ------------------------------------------------------------------
 
-    async def _create_database(self, database_name: str) -> None:
+    async def _create_database(self, database_name: str) -> tuple[str, str]:
+        """Create the project database and its unprivileged owner role.
+
+        Returns (role, password). The password is random, used only for the
+        loading connection, and cleared when the role is locked afterwards.
+        """
+        role = self.loader_role_for(database_name)
+        password = secrets.token_urlsafe(24)
+        if not _PASSWORD_RE.match(password):  # pragma: no cover - defensive
+            raise ProjectProvisionError("Could not generate a safe role password.")
         conn = await asyncpg.connect(_dsn(self.settings.postgres_admin_url))
+        created_role = False
         try:
             exists = await conn.fetchval(
                 "SELECT 1 FROM pg_database WHERE datname = $1", database_name
@@ -103,11 +138,54 @@ class ProjectService:
                     f"Database {database_name} already exists. "
                     "Pick a different project name or delete the old project."
                 )
-            # CREATE DATABASE cannot be parameterised; the name is validated above.
+            if await conn.fetchval("SELECT 1 FROM pg_roles WHERE rolname = $1", role):
+                # Left over from a failed or interrupted provision: its database
+                # is gone (checked above), so it owns nothing worth keeping.
+                await conn.execute(f"DROP ROLE {_quote_ident(role)}")
+            # Role/database DDL cannot be parameterised; names are validated
+            # by _DB_NAME_RE and the password by _PASSWORD_RE.
+            await conn.execute(
+                f"CREATE ROLE {_quote_ident(role)} LOGIN NOSUPERUSER NOCREATEDB "
+                f"NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT "
+                f"CONNECTION LIMIT {int(self.settings.project_role_connection_limit)} "
+                f"PASSWORD '{password}'"
+            )
+            created_role = True
+            is_super = await conn.fetchval(
+                "SELECT rolsuper FROM pg_roles WHERE rolname = current_user"
+            )
+            if not is_super:
+                # A non-superuser admin (CREATEDB + CREATEROLE) must be a member
+                # of a role to create a database owned by it (PostgreSQL 16+).
+                await conn.execute(f"GRANT {_quote_ident(role)} TO CURRENT_USER")
             await conn.execute(
                 f"CREATE DATABASE {_quote_ident(database_name)} "
-                f"OWNER {_quote_ident(self.settings.project_db_owner)}"
+                f"OWNER {_quote_ident(role)}"
             )
+            # Only the owner and the read-only role (granted in _grant_readonly)
+            # should be able to connect.
+            await conn.execute(
+                f"REVOKE CONNECT ON DATABASE {_quote_ident(database_name)} FROM PUBLIC"
+            )
+        except Exception:
+            if created_role:
+                await self._drop_role(conn, role)
+            raise
+        finally:
+            await conn.close()
+        return role, password
+
+    async def _drop_role(self, conn: asyncpg.Connection, role: str) -> None:
+        try:
+            await conn.execute(f"DROP ROLE IF EXISTS {_quote_ident(role)}")
+        except Exception as e:  # pragma: no cover - logged, not fatal
+            logger.warning("Could not drop project role %s: %s", role, e)
+
+    async def _lock_loader_role(self, role: str) -> None:
+        """After loading, the owner role never needs to log in again."""
+        conn = await asyncpg.connect(_dsn(self.settings.postgres_admin_url))
+        try:
+            await conn.execute(f"ALTER ROLE {_quote_ident(role)} NOLOGIN PASSWORD NULL")
         finally:
             await conn.close()
 
@@ -120,6 +198,9 @@ class ProjectService:
                 database_name,
             )
             await conn.execute(f"DROP DATABASE IF EXISTS {_quote_ident(database_name)}")
+            # Projects created before per-project roles existed have no such
+            # role; IF EXISTS makes this a no-op for them.
+            await self._drop_role(conn, self.loader_role_for(database_name))
         finally:
             await conn.close()
 
@@ -197,7 +278,13 @@ class ProjectService:
     ) -> Dict[str, int]:
         loaded: Dict[str, int] = {}
         for table in tables:
-            records = self._records_for(table)
+            # Row-by-row coercion is pure Python and slow for big tables; keep
+            # it off the event loop.
+            records = await run_in_worker(
+                self._records_for,
+                table,
+                timeout=self.settings.dataset_parse_timeout_seconds,
+            )
             if records:
                 await conn.copy_records_to_table(
                     table.table_name,
@@ -256,7 +343,18 @@ class ProjectService:
                 "No supported files found. Upload CSV, TSV, XLSX, JSON or .sql files."
             )
 
-        tables = analyze_files(tabular) if tabular else []
+        # Parsing runs in a worker thread with a time budget and row/column/
+        # unpacked-size caps, so one upload cannot stall every other request.
+        tables = (
+            await run_in_worker(
+                analyze_files,
+                tabular,
+                DatasetLimits.from_settings(self.settings),
+                timeout=self.settings.dataset_parse_timeout_seconds,
+            )
+            if tabular
+            else []
+        )
         if not tables and not dumps:
             raise ProjectProvisionError("Could not read any tables from the upload.")
 
@@ -284,10 +382,14 @@ class ProjectService:
         self.db.add(project)
         await self.db.flush()
 
-        await self._create_database(database_name)
+        role, password = await self._create_database(database_name)
         warnings: List[str] = []
         try:
-            conn = await asyncpg.connect(_dsn(self.project_url(database_name)))
+            # Connect as the unprivileged per-project role: everything below,
+            # including uploaded .sql dumps, runs with only that role's rights.
+            conn = await asyncpg.connect(
+                _dsn(self.loader_url(database_name, role, password))
+            )
             try:
                 # Tables first, then rows, then constraints — adding foreign keys
                 # up front would reject rows whose parent table is not loaded yet.
@@ -298,7 +400,9 @@ class ProjectService:
                     try:
                         await conn.execute(dump.read_text(encoding="utf-8"))
                     except Exception as e:
-                        warnings.append(f"{dump.name} failed to run: {e}")
+                        warnings.append(
+                            sanitize_error_message(f"{dump.name} failed to run: {e}")
+                        )
                 for table in tables:
                     for statement in generate_foreign_key_ddl(table):
                         try:
@@ -311,11 +415,15 @@ class ProjectService:
                 await self._grant_readonly(conn, database_name)
             finally:
                 await conn.close()
+            await self._lock_loader_role(role)
         except Exception as e:
             await self._drop_database(database_name)
             await self.db.delete(project)
             await self.db.flush()
-            raise ProjectProvisionError(f"Provisioning failed: {e}") from e
+            logger.exception("Provisioning %s failed", database_name)
+            raise ProjectProvisionError(
+                sanitize_error_message(f"Provisioning failed: {e}")
+            ) from e
 
         total_rows = 0
         table_reports: List[Dict[str, Any]] = []

@@ -12,9 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import GitImport, GitQuestion, GitTopic
 from app.services.git_lab.curriculum import GIT_MODULES, LEGACY_TOPIC_MAP, slugify_module
 from app.services.git_lab.markdown_parser import ParsedExercise, parse_git_markdown
+from app.utils.bounded_store import BoundedStore
 
-# preview_id -> payload
-_preview_store: Dict[str, Dict[str, Any]] = {}
+# preview_id -> payload. Bounded so repeated previews cannot grow memory
+# without limit; an evicted preview just needs to be uploaded again.
+_preview_store: BoundedStore[str, Dict[str, Any]] = BoundedStore(
+    max_entries=32, ttl_seconds=60 * 60
+)
 
 
 class GitImportService:
