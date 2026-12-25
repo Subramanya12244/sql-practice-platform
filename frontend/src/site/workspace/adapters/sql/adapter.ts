@@ -13,6 +13,7 @@ import { CATEGORY, classifyError, explainSqlFailure, lineOf } from "./failure";
 import { buildSqlVisualModel } from "./model";
 import { NORTHWIND_TABLES, checkSqlPolicy, derivePolicy, type PolicySpec } from "./policy";
 import { READ_ONLY_PREFIX } from "./safety";
+import { unknownCommandWord } from "../../../lib/sqlRunner";
 
 export const SQL_CAPABILITIES: ReadonlySet<Capability> = new Set<Capability>(["run", "submit", "reset", "stages", "stepBack", "plan", "compare"]);
 
@@ -103,7 +104,13 @@ export function createSqlAdapter(opts: SqlAdapterOptions = {}): SqlAdapter {
       const spec = await policyOf(ctx.exercise, opts.readOnly);
       if (spec) {
         const check = await checkSqlPolicy(code, spec);
-        if (!check.allowed) return err(refusalType(spec), WRITE_ERROR(check.reasons));
+        if (!check.allowed) {
+          // A first word no SQL command starts with (SELEC 1) is a typo: report PostgreSQL's syntax error, not "changes data",
+          // as lib/sqlRunner does. Nothing reaches the backend either way.
+          const typo = (await unknownCommandWord(code)) as (Error & { position?: number }) | null;
+          if (typo) return { status: "error", durationMs: 0, error: { type: "SQL_ERROR", message: typo.message, line: lineOf(code, typo.position) } };
+          return err(refusalType(spec), WRITE_ERROR(check.reasons));
+        }
       }
       const readOnly = spec?.level === "read-only";
       const sql = readOnly ? `${READ_ONLY_PREFIX}${code}` : code;
@@ -132,7 +139,8 @@ export function createSqlAdapter(opts: SqlAdapterOptions = {}): SqlAdapter {
       const runs: ValidationOutcome["tests"][number] = { name: "The query runs", passed: outcome.status === "ok", detail: outcome.error?.message };
       const spec = await policyOf(ctx.exercise, opts.readOnly);
       const refused = spec ? await checkSqlPolicy(code, spec) : null;
-      if (spec && refused && !refused.allowed) {
+      // A typo refused by the policy (SELEC 1) already failed to run with a syntax error: report that below, not a refusal.
+      if (spec && refused && !refused.allowed && !(await unknownCommandWord(code))) {
         const readOnly = spec.level === "read-only";
         return {
           passed: false,

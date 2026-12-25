@@ -5,6 +5,12 @@ import { exportProgress, importProgress, inspectImport, resetProgress, type Impo
 import { getActiveSync } from "../lib/progressSync";
 import { download } from "../lib/datasets";
 
+/**
+ * A reset is a fresh start, so the placement result goes too: otherwise /daily would still skip the days it placed past.
+ * Loaded on demand so this page does not pull in the Daily curriculum list.
+ */
+const forgetPlacement = () => { void import("../lib/placement").then((m) => m.clearPlacement()).catch(() => undefined); };
+
 const panel = "mt-3 w-full rounded border border-surface-border bg-surface p-4 text-sm text-ink";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -91,10 +97,12 @@ export function ResetProgress({ children, className }: { children: ReactNode; cl
       setBusy(false);
       if (!r.ok) return setMsg({ ok: false, text: `Your account progress was not deleted (${r.error}). This browser was left as it was.` });
       resetProgress({ keepOwner: true });
+      forgetPlacement();
       close();
       return setMsg({ ok: true, text: "Your progress was deleted from your account and from this browser." });
     }
     resetProgress(session ? { keepOwner: true } : undefined);
+    forgetPlacement();
     close();
     setMsg({ ok: true, text: session
       ? "This browser was reset. Your account still has its copy; it comes back at the next sync."

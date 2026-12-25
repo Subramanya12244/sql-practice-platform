@@ -6,7 +6,7 @@ Status: **written, not run.** Nothing in this plan has been executed against a r
 
 Do not run this against production without approval: it creates and deletes users. Use one of:
 
-1. A separate free Supabase project with the migrations in `supabase/migrations/001-012` applied (recommended).
+1. A separate free Supabase project with every migration in `supabase/migrations/` applied in the order listed in [SUPABASE.md](SUPABASE.md) (recommended).
 2. A local Supabase stack (needs the Supabase CLI and Docker).
 3. Production, with the cleanup step below, only with your explicit approval.
 

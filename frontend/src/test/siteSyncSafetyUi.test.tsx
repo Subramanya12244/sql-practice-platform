@@ -124,6 +124,18 @@ describe("DL-013: Reset on a signed-in device", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(getProgress().activeDays).toEqual(["2026-11-01"]);
   });
+
+  it("a confirmed reset also forgets the placement result, so /daily no longer skips the days it placed past", async () => {
+    replaceProgress({ ...empty(), activeDays: ["2026-11-01"] });
+    localStorage.setItem("df.placement.v1", JSON.stringify({ at: "2026-11-01T00:00:00.000Z", sid: "pl-1", blocks: {} }));
+    render(<App><ResetProgress>Reset</ResetProgress></App>);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    // The confirm button says "Reset progress" signed out and "Reset this browser" signed in; both run the same reset.
+    fireEvent.click(await screen.findByRole("button", { name: /^Reset (progress|this browser)$/ }));
+    await waitFor(() => expect(getProgress().activeDays ?? []).toEqual([]));
+    await waitFor(() => expect(localStorage.getItem("df.placement.v1")).toBeNull());
+  });
 });
 
 describe("DL-014 / ARC-010: Import asks first, merges by default, rejects bad files", () => {
