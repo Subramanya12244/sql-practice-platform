@@ -74,7 +74,8 @@ test("navigation works and analytics page renders", async ({ page, isMobile }) =
   await page.goto("/");
   if (isMobile) {
     await page.getByRole("button", { name: /menu/i }).first().click();
-    await page.getByRole("button", { name: "Home", exact: true }).first().click();
+    // Navigation regrouped (D13): no Home group any more; analytics lives under Progress.
+    await page.getByRole("button", { name: "Progress", exact: true }).first().click();
   }
   await page.goto("/analytics");
   await expect(page.getByRole("heading", { name: "Performance analytics" })).toBeVisible();
@@ -107,7 +108,7 @@ test("mistake notebook: a failed submit appears, solving it later marks it fixed
   await page.waitForURL((u) => u.pathname === "/review");
   await editor(page, ref);
   await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.getByText(/Correct!/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("verdict").getByText(/Correct!/)).toBeVisible({ timeout: 30_000 }); // the live region repeats it: scope to the verdict
   await page.goto("/mistakes");
   await expect(page.getByRole("region", { name: /SQL · Aggregations/ }).getByText("Solved since")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -119,7 +120,7 @@ test("SQL review: opt-in after a correct submit, labelled findings, no speed cla
   if (isMobile) await page.getByRole("link", { name: /Jump to the editor/ }).click();
   await editor(page, ref);
   await page.getByRole("button", { name: "Submit" }).click();
-  await expect(page.getByText(/Correct!/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("verdict").getByText(/Correct!/)).toBeVisible({ timeout: 30_000 }); // the live region repeats it: scope to the verdict
   await expect(page.getByRole("heading", { name: "Solution review" })).toHaveCount(0); // nothing until asked
   await page.getByRole("button", { name: /Review my solution/ }).click();
   const panel = page.getByRole("region", { name: "Solution review" });

@@ -50,10 +50,11 @@ test("Daily Learning: progress survives a refresh and the path choice is remembe
   await expect(page.getByText(/Following: Data Analyst/)).toBeVisible();
 });
 
-test("navigation: the six categories are there, and Daily Learning is under Learn", async ({ page, isMobile }) => {
+test("navigation: the six groups are there, and Daily Learning is under Learn", async ({ page, isMobile }) => {
   await page.goto("/");
   if (isMobile) await page.getByRole("button", { name: /menu/i }).first().click();
-  for (const label of ["Home", "Learn", "Practice", "Labs", "Projects", "Career"]) {
+  // Navigation regrouped (D13): Learn, Practice, Labs, Projects, Review, Progress. Home and Career are no longer groups.
+  for (const label of ["Learn", "Practice", "Labs", "Projects", "Review", "Progress"]) {
     await expect(page.getByRole("button", { name: label, exact: true }).first()).toBeAttached();
   }
   if (!isMobile) {

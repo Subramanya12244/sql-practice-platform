@@ -27,17 +27,21 @@ test("homepage: every link on the page opens a real page (no dead links)", async
   }
 });
 
-test("navigation: six categories, the header trail, and tooltips from the descriptions", async ({ page, isMobile }) => {
+test("navigation: six groups, the header trail, and tooltips from the descriptions", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop sidebar");
   await page.goto("/etl-builder");
   const side = page.getByRole("navigation", { name: "Main" });
-  await expect(side.locator("button[data-nav-group]")).toHaveText(["Home", "Learn", "Practice", "Labs", "Projects", "Career"]);
+  // Navigation regrouped (D13): Home and Career are no longer groups; Review and Progress are.
+  await expect(side.locator("button[data-nav-group]")).toHaveText(["Learn", "Practice", "Labs", "Projects", "Review", "Progress"]);
   await expect(side.locator('[data-nav-group="labs"]')).toHaveAttribute("data-active", "true");
   const trail = page.getByTestId("breadcrumbs");
   await expect(trail).toContainText("Labs");
   await expect(trail).toContainText("ETL pipeline builder");
-  // Older and specialist labs sit under "More" in the group (D13), one click away.
-  await side.locator("button[aria-controls$=\"-more\"]:visible").click();
+  // Older and specialist labs sit under "More" in the group (D13), one click away. The ETL builder is itself a "More" item now,
+  // so on its page the list is already open: a click would close it.
+  const more = side.locator('button[aria-controls="nav-labs-more"]');
+  if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
   await expect(side.getByRole("link", { name: "DAG simulator" })).toHaveAttribute("title", /retries and failures/);
 });
 

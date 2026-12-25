@@ -29,15 +29,16 @@ test.describe("sqlviz visualizer", () => {
     needs("mode-switch");
     await visualize(page, sqlOf("C04"));
     const modes = page.getByRole("radiogroup", { name: /mode/i });
-    await expect(modes.getByRole("radio", { name: /learning/i })).toBeChecked();
+    // The radios were renamed (S8): Learning is now "How SQL defines it", Database plan "How PostgreSQL ran it".
+    await expect(modes.getByRole("radio", { name: "How SQL defines it" })).toBeChecked();
     const before = await railLabels(page);
-    await modes.getByRole("radio", { name: /plan/i }).click();
+    await modes.getByRole("radio", { name: "How PostgreSQL ran it" }).click();
     // The existing Execution plan test ids are kept (S8). Plain EXPLAIN = estimates, never "actual".
     const plan = page.getByTestId("classic-viz");
     await expect(plan.getByText(/Hash Join|Nested Loop|Merge Join|Seq Scan/).first()).toBeVisible({ timeout: 60_000 });
     await expect(plan.getByText(/estimate/i).first()).toBeVisible();
     await expect(page.getByTestId("plan-actual")).toHaveCount(0);
-    await modes.getByRole("radio", { name: /learning/i }).click();
+    await modes.getByRole("radio", { name: "How SQL defines it" }).click();
     expect(await railLabels(page)).toEqual(before);
   });
 
@@ -140,7 +141,7 @@ test.describe("sqlviz visualizer", () => {
     await setSql(page, "UPDATE products SET unit_price = unit_price * 2 WHERE category_id = 1");
     await runAll(page).catch(() => undefined);
     await openVisualizer(page).catch(() => undefined);
-    await page.getByRole("radio", { name: /plan/i }).click();
+    await page.getByRole("radio", { name: "How PostgreSQL ran it" }).click();
     const view = page.getByTestId("classic-viz");
     await expect(view.getByText(/Update on products|ModifyTable/).first()).toBeVisible({ timeout: 60_000 });
     const analyze = view.getByRole("button", { name: /EXPLAIN ANALYZE|actual/i });
@@ -151,7 +152,7 @@ test.describe("sqlviz visualizer", () => {
     await setSql(page, sqlOf("C04"));
     await runAll(page);
     await openVisualizer(page);
-    await page.getByRole("radio", { name: /plan/i }).click();
+    await page.getByRole("radio", { name: "How PostgreSQL ran it" }).click();
     page.once("dialog", (d) => d.accept());
     await page.getByTestId("classic-viz").getByRole("button", { name: /EXPLAIN ANALYZE|actual/i }).first().click();
     await expect(page.getByTestId("plan-actual").first()).toBeVisible({ timeout: 60_000 });
