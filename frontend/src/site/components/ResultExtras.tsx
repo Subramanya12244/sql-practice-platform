@@ -1,21 +1,22 @@
 /**
  * Two learner lines for the results panel, loaded lazily (they stay out of the entry bundle):
- *  - ClauseLine: "Where it first went wrong: …" under a wrong submit (lib/clauseDiff.ts). Display only.
+ *  - ClauseLine: the qualified diagnosis under a wrong submit ("Most likely issue, check this clause: …", "Confirmed syntax error",
+ *    "Result mismatch" …; lib/clauseDiff.ts diagnoseSubmit). Display only.
  *  - ErrorFixLine: the one-line worked fix under an SQL error, with "Fix it" when the fix is mechanical (lib/errorFix.ts).
  *    "Fix it" only changes the editor text; it never runs or submits.
  */
 import { useMemo } from "react";
 import type { SubmitResult } from "../../types";
-import { whereItWentWrong } from "../lib/clauseDiff";
+import { diagnoseSubmit } from "../lib/clauseDiff";
 import { errorFix } from "../lib/errorFix";
 import type { ErrorContext } from "../lib/errorHelp";
 
 export function ClauseLine({ sql, submitResult }: { sql?: string; submitResult: SubmitResult }) {
-  const blame = useMemo(() => whereItWentWrong(sql, submitResult), [sql, submitResult]);
-  if (!blame) return null;
+  const d = useMemo(() => diagnoseSubmit(sql, submitResult), [sql, submitResult]);
+  if (!d) return null;
   return (
-    <p className="mt-2 text-ink" data-testid="verdict-clause" data-clause={blame.clause}>
-      <strong>Where it first went wrong:</strong> {blame.text}
+    <p className="mt-2 text-ink" data-testid="verdict-clause" data-status={d.status} data-clause={d.clause}>
+      <strong>{d.label}:</strong> {d.text}
     </p>
   );
 }

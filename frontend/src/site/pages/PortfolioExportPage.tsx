@@ -13,20 +13,23 @@ import { getProjectProgress, isSelfChecked, labDatasetSlug, loadAllProjects, pro
 import { projectPassAssisted, projectTaskRef } from "../lib/lab/record";
 import { portfolioStatus } from "../lib/portfolioExport";
 import { PY_CATEGORIES } from "../lib/pyPractice";
-import { GITHUB_ACCESS_TEXT, buildExport, githubScope, pushToGitHub, scopeAllows, zipFiles, type ExportSelection, type GithubAccess } from "../lib/portfolioExport";
+import { GITHUB_ACCESS_TEXT, buildExport, githubScope, scopeAllows, zipFiles, type ExportSelection, type GithubAccess } from "../lib/portfolioExport";
 import { downloadText } from "../lib/workspace";
-import { DISCONNECTED_NOTICE, RELINK_FLAG, connectGithub, forgetGithubToken } from "../lib/githubToken";
+import { DISCONNECTED_NOTICE, RELINK_FLAG, connectGithub, forgetGithubToken, oauthErrorFromUrl, describeExportFailure, dropForeignPending, readPendingRepo, runGithubExport, scrubSavedGithubToken, type ExportResult } from "../lib/githubToken";
 
 const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 // Shown when the GitHub token could not be dropped (for example offline).
 const KEPT = "GitHub access could not be removed just now. It stays in this browser's sign-in session until the session refreshes or you sign out. On a shared computer, sign out now.";
+// The selection survives the GitHub redirect (connect, or connect again after a failed push).
+const PICK_KEY = "sqlp.gh.pick";
+let mountedPages = 0;
 const cat = (slug: string) => PY_CATEGORIES.find((c) => c.slug === slug)?.short ?? slug;
 
 /** Export selected solutions and project write-ups as a ZIP or to a GitHub repository (private by default). */
 export function PortfolioExportPage() {
   const { data } = usePage();
   const progress = useProgress();
-  const { profile, session } = useAuth();
+  const { profile, session, ready } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [projects, setProjects] = useState<Project[]>([]);
   const [pick, setPick] = useState<Set<string>>(new Set());
@@ -34,10 +37,11 @@ export function PortfolioExportPage() {
   const [author, setAuthor] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const [gh, setGh] = useState<{ token: string | null; checked: boolean }>({ token: null, checked: false });
-  const [repo, setRepo] = useState("dataforge-portfolio");
+  // A repository an earlier export created but did not finish filling: retrying with its name finishes it (lib/githubToken.ts).
+  const [repo, setRepo] = useState(() => readPendingRepo()?.name ?? "dataforge-portfolio");
   // D8: repositories are private by default (the page copy says so). Private needs GitHub's wider `repo` scope; the learner can
   // choose public-only access instead, which also switches the repository to public.
-  const [isPrivate, setIsPrivate] = useState(true);
+  const [isPrivate, setIsPrivate] = useState(() => readPendingRepo()?.private ?? true);
   // What the learner agrees to share before connecting; asking for the smallest permission that works for the choice.
   const [access, setAccess] = useState<GithubAccess>("private");
   const [grantedAccess] = useState<GithubAccess | null>(() => { try { return (sessionStorage.getItem("sqlp.gh.access") as GithubAccess | null) ?? null; } catch { return null; } });
@@ -50,9 +54,36 @@ export function PortfolioExportPage() {
     // /portfolio/export?project=<slug> (the "Export this project" link on a project page) pre-selects that project.
     const want = new URLSearchParams(location.search).get("project");
     if (want && /^[a-z0-9-]+$/.test(want)) setPick((s) => new Set(s).add(`project:${want}`));
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(PICK_KEY) ?? "[]") as unknown;
+      if (Array.isArray(saved)) setPick((s) => new Set([...s, ...saved.filter((k): k is string => typeof k === "string")]));
+    } catch { /* nothing saved */ }
+  }, []);
+  useEffect(() => {
+    // The token never outlives this page: reloading or closing scrubs it from the saved session at once (pagehide), and
+    // leaving for another page drops it (deferred a tick, so React StrictMode's dev remount does not count as leaving).
+    if (!accountsEnabled) return;
+    mountedPages++;
+    const onHide = () => { scrubSavedGithubToken(); };
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      mountedPages--;
+      setTimeout(() => {
+        if (mountedPages > 0) return;
+        void getSupabase().then(async (sb) => { if (!(await forgetGithubToken(sb))) scrubSavedGithubToken(); }).catch(() => scrubSavedGithubToken());
+      }, 0);
+    };
   }, []);
   useEffect(() => { if (profile?.username && !author) setAuthor(profile.username); }, [profile?.username]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    // Export leftovers from another account in this tab (sign-out, switch) are removed, and its repository name is not offered.
+    // Only once the session is known: right after the GitHub redirect it is still loading and the record is the learner's own.
+    if (ready) {
+      const stale = readPendingRepo();
+      dropForeignPending(session?.user.id ?? null);
+      if (stale && !readPendingRepo()) { setRepo((r) => (r === stale.name ? "dataforge-portfolio" : r)); setIsPrivate(true); }
+    }
     if (!accountsEnabled || !session) return setGh({ token: null, checked: true });
     // GitHub's token arrives with the sign-in session right after connecting. supabase-js keeps it in that saved session
     // (browser storage) until a refresh or sign-out; DataForge drops it after a push or on Disconnect (lib/githubToken.ts).
@@ -61,12 +92,15 @@ export function PortfolioExportPage() {
       setGh({ token, checked: true });
       // The old GitHub link was removed to connect again: either it worked (clear the note) or the GitHub step was
       // cancelled or failed, and the learner must know GitHub is now disconnected.
+      // A GitHub step the learner cancelled or GitHub refused comes back as ?error=access_denied (Supabase).
+      const denied = token ? null : oauthErrorFromUrl(location.search, location.hash);
       try {
         if (token) sessionStorage.removeItem(RELINK_FLAG);
-        else if (sessionStorage.getItem(RELINK_FLAG)) setMsg({ ok: false, text: DISCONNECTED_NOTICE });
-      } catch { /* storage blocked: nothing to explain */ }
+        else if (sessionStorage.getItem(RELINK_FLAG)) setMsg({ ok: false, text: denied ? `${DISCONNECTED_NOTICE} (${denied})` : DISCONNECTED_NOTICE });
+        else if (denied) setMsg({ ok: false, text: denied });
+      } catch { if (denied) setMsg({ ok: false, text: denied }); }
     });
-  }, [session]);
+  }, [session, ready]);
 
   // E-10: only questions solved here (not imported), and only a query that was graded correct: a correct submit in the visualizer
   // history. `lastSql` is the latest submit of any kind, so it is used only when the newest attempt in the event log passed.
@@ -106,10 +140,16 @@ export function PortfolioExportPage() {
   const count = selection.sql.length + selection.python.length + selection.projects.length;
 
   async function connect() {
-    const sb = await getSupabase();
-    try { sessionStorage.setItem("sqlp.gh.access", access); } catch { /* the note below just will not know */ }
+    try { sessionStorage.setItem("sqlp.gh.access", access); sessionStorage.setItem(PICK_KEY, JSON.stringify([...pick])); } catch { /* the note below just will not know */ }
     // Unlinks an old GitHub link only when one blocks connecting again, and asks first (lib/githubToken.ts).
-    const r = await connectGithub(sb, { scopes: githubScope(access), redirectTo: `${location.origin}/portfolio/export`, confirm: (m) => confirm(m) });
+    let sb: Awaited<ReturnType<typeof getSupabase>>;
+    let r: Awaited<ReturnType<typeof connectGithub>>;
+    try {
+      sb = await getSupabase();
+      r = await connectGithub(sb, { scopes: githubScope(access), redirectTo: `${location.origin}/portfolio/export`, confirm: (m) => confirm(m) });
+    } catch {
+      return setMsg({ ok: false, text: "Could not start connecting GitHub. Check your connection and try again." });
+    }
     if (r.status === "connected") {
       const { data: s } = await sb.auth.getSession();
       setGh({ token: s.session?.provider_token ?? null, checked: true });
@@ -119,18 +159,25 @@ export function PortfolioExportPage() {
     }
   }
   async function push() {
-    if (!gh.token) return;
-    if (!confirm(`Create the ${isPrivate ? "PRIVATE" : "PUBLIC"} repository "${repo}" on your GitHub account with ${Object.keys(files).length} files?`)) return;
-    setBusy("Creating the repository…"); setMsg(null);
-    try {
-      const r = await pushToGitHub(gh.token, { repo, private: isPrivate, description: title, files, message: "Add DataForge portfolio" });
-      // Done with GitHub: drop the token from this browser's saved session (V-PROD-2).
-      const forgotten = await getSupabase().then(forgetGithubToken).catch(() => false);
-      if (forgotten) setGh({ token: null, checked: true });
-      const created = `Created ${isPrivate ? "private" : "public"} repository.`;
-      setMsg({ ok: true, url: r.url, text: forgotten ? `${created} GitHub access was removed from this browser; connect again for another export.` : `${created} ${KEPT}` });
-    } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+    const token = gh.token;
+    if (!token || busy) return;
+    setMsg(null);
+    // Confirms, creates (private unless public was chosen), pushes, then drops the token: after success and after a
+    // failure too, and never signs the learner out or clears the selection (lib/githubToken.ts, V-PROD-2).
+    const r = await getSupabase()
+      .then((sb) => runGithubExport(sb, token, { repo, private: isPrivate, description: title, files, message: "Add DataForge portfolio", confirm: (m) => { const ok = confirm(m); if (ok) setBusy("Creating the repository…"); return ok; } }))
+      .catch((): ExportResult => ({ status: "failed", kind: "other", message: "The export to GitHub did not finish.", tokenKept: true }));
     setBusy(null);
+    if (r.status === "cancelled") return;
+    if (r.status === "created") {
+      if (r.forgotten) { setGh({ token: null, checked: true }); try { sessionStorage.removeItem(PICK_KEY); } catch { /* nothing saved */ } }
+      const created = `Created ${r.private ? "private" : "public"} repository.`;
+      return setMsg({ ok: true, url: r.url, text: r.forgotten ? `${created} GitHub access was removed from this browser; connect again for another export.` : `${created} ${KEPT}` });
+    }
+    if (!r.tokenKept) setGh({ token: null, checked: true });
+    try { sessionStorage.setItem(PICK_KEY, JSON.stringify([...pick])); } catch { /* the selection then resets after connecting again */ }
+    const kept = r.tokenKept && r.kind !== "exists" && r.kind !== "invalid" ? ` ${KEPT}` : "";
+    setMsg({ ok: false, url: r.repoUrl, text: `${describeExportFailure(r)}${kept}` });
   }
   async function disconnect() {
     const forgotten = await getSupabase().then(forgetGithubToken).catch(() => false);
@@ -187,7 +234,7 @@ export function PortfolioExportPage() {
                 : !gh.checked ? <p className="mt-1 text-sm text-ink-muted">Checking…</p>
                   : !gh.token ? (
                     <>
-                      <p className="mt-1 text-sm text-ink-muted">Connect your GitHub account to create a repository from this export. DataForge does not save your GitHub token itself. It stays in this browser's sign-in session until your repository is created, you press Disconnect GitHub, or you sign out, and is used only when you press Create. On a shared computer, sign out when you are done.</p>
+                      <p className="mt-1 text-sm text-ink-muted">Connect your GitHub account to create a repository from this export. DataForge does not save your GitHub token itself. It stays in this browser's sign-in session until an export finishes or fails (a repository name that is already taken keeps it, so you can rename), you leave or reload this page, you press Disconnect GitHub, or you sign out, and is used only when you press Create. On a shared computer, sign out when you are done.</p>
                       <fieldset className="mt-2 space-y-1.5">
                         <legend className="text-sm font-medium text-ink">What should DataForge be allowed to do?</legend>
                         {(["public", "private"] as GithubAccess[]).map((a) => (

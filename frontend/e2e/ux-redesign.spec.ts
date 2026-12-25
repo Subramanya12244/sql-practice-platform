@@ -73,8 +73,12 @@ test("dashboard: next actions, revision, skill mastery and projects, from real (
   await expect(skills.getByRole("listitem")).toHaveCount(10);
   await expect(skills.getByRole("listitem").getByText("Not assessed")).toHaveCount(10); // a new learner has no evidence for any skill
   await expect(skills.getByText(/0 of 30 lessons completed/)).toBeVisible();
-  // Phase 5: project completion is a group inside "What you have learned" (readout key, not a heading).
-  await expect(page.getByText(/^projects\.completed/).first()).toBeVisible();
+  // Phase 5: project completion is a group inside "What you have learned" (a group label, not a heading).
+  // a200e73 (Dec 23 audit) replaced the code-style keys (`projects.completed  0 of N`) with plain labels; see DashStatDeck.tsx:7.
+  const learned = page.getByRole("region", { name: "What you have learned" });
+  await expect(learned.getByText(/^Projects completed: 0 of [1-9]\d*$/)).toBeVisible({ timeout: 15_000 });
+  // with nothing started the group suggests a project to begin (or, if none is suggested, links to the projects lab)
+  await expect(learned.locator('a[href^="/projects-lab"]').first()).toBeVisible();
   expect(await noHScroll(page)).toBeLessThanOrEqual(1);
 });
 

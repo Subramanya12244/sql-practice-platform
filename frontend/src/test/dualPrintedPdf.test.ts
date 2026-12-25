@@ -226,3 +226,81 @@ describe("export run: merged + ZIP from one plan", () => {
     await expect(runDualExport(plan, nodeDeps(), emptyRunState(), () => {}, ac.signal)).rejects.toMatchObject({ name: "AbortError" });
   }, 180_000);
 });
+
+// J3 (production closure, Dec 25): merged PDFs with more parts, order, page counts, and errors that reach the UI as failures.
+describe("merged PDF: three notes, mixed order, build errors surface", () => {
+  const hwPart = (n: VisualNote, href: string): DualDocPart => ({ kind: "handwritten", note: n, title: n.title, href, course: "SQL", module: "Concept guides" });
+  /**
+   * Last index of each needle in the flattened text (-1 when absent). The last one is in the part's own pages (the contents list
+   * comes first), and parts are contiguous, so these indexes are in the parts' order exactly when the PDF keeps that order.
+   */
+  const positions = (text: string, needles: string[]) => needles.map((t) => text.lastIndexOf(flat(t)));
+
+  it("three handwritten notes: unique ids, every note in the given order, more pages than any single note", async () => {
+    const notes = [await hw("guide:cte"), await hw("note:left-join"), await hw("guide:correlated-subquery")];
+    const parts = notes.map((n, i) => hwPart(n, `/x/${i}`));
+    const { def } = buildDualDoc(parts, { ...O, cover: true });
+    const ids: string[] = [];
+    const walk = (x: unknown) => {
+      if (Array.isArray(x)) return x.forEach(walk);
+      if (x && typeof x === "object") { const id = (x as { id?: unknown }).id; if (typeof id === "string") ids.push(id); Object.values(x).forEach(walk); }
+    };
+    walk(def.content);
+    expect(ids.length - new Set(ids).size).toBe(0);
+    const merged = await renderParts(parts, { ...O, cover: true });
+    expect(merged.report.handwritten).toBe(3);
+    const single = await renderParts([parts[0]]);
+    expect(merged.read.pages).toBeGreaterThan(single.read.pages);
+    // Each note's title, in the order given.
+    expect(new Set(notes.map((n) => n.title)).size).toBe(3);
+    const body = flat(merged.read.text.join(" "));
+    const pos = positions(body, notes.map((n) => n.title));
+    expect(pos.every((p) => p >= 0), JSON.stringify(pos)).toBe(true);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+    for (let p = 2; p <= merged.read.pages; p++) expect(flat(merged.read.text[p - 1])).toContain(`Page${p}of${merged.read.pages}`);
+  }, 180_000);
+
+  it("printed, handwritten, printed: the parts keep the order they were given", async () => {
+    const a = (await loadPrinted("guide:cte"))!;
+    const b = await hw("note:left-join");
+    const c = (await loadPrinted("guide:correlated-subquery"))!;
+    const r = await renderParts([
+      { kind: "printed", source: { ...a, course: "SQL", module: "Concept guides" } },
+      hwPart(b, "/notes/left-join"),
+      { kind: "printed", source: { ...c, course: "SQL", module: "Concept guides" } },
+    ], { ...O, cover: true });
+    expect(r.report).toMatchObject({ printed: 2, handwritten: 1 });
+    const body = flat(r.read.text.join(" "));
+    const pos = positions(body, [a.title, b.title, c.title]);
+    expect(pos.every((p) => p >= 0), JSON.stringify(pos)).toBe(true);
+    expect([...pos].sort((x, y) => x - y)).toEqual(pos);
+  }, 120_000);
+
+  it("a document pdfmake cannot build rejects promptly (no silent stall)", async () => {
+    // Two nodes with one id: the 'already exists' failure the merged export once stalled on.
+    const def = { content: [{ text: "a", id: "same" }, { text: "b", id: "same" }] } as unknown as Parameters<typeof renderToBuffer>[0];
+    const outcome = await Promise.race([
+      renderToBuffer(def, handFiles(), loadFont).then(() => "built", (e: unknown) => `rejected: ${(e as Error).message}`),
+      new Promise<string>((r) => setTimeout(() => r("stalled"), 30_000)),
+    ]);
+    // Before the fix this stalled: pdfmake threw inside its own promise callback and getBuffer never called back.
+    expect(outcome).toBe("rejected: Node id 'same' already exists");
+  }, 60_000);
+
+  it("a merged build that throws becomes a failure with its reason for every section (the list the export UI shows), never a hang", async () => {
+    const plan = planDualExport([{ id: "guide:cte", title: "SQL CTE", href: "/concepts/cte", course: "sql" as const, module: "Concept guides" }], {
+      format: "printed", order: "topic", mode: "merged", title: "Broken run", availability: () => ({ printed: true, handwritten: false }), courseLabel: (c) => subjectMeta(c).label,
+    });
+    const state = emptyRunState();
+    const deps: RunDeps = {
+      loadPrinted, loadHandwritten: async () => null,
+      renderDual: async () => { throw new Error("Node with id \"x\" already exists"); },
+      renderNote: async () => { throw new Error("unused"); },
+      generatedAt: "2026-12-11",
+    };
+    await runDualExport(plan, deps, state, () => {});
+    expect(state.parts.size).toBe(0);
+    expect(state.failures.map((f) => f.reason)).toEqual(['Merged PDF part 1: Node with id "x" already exists']);
+    expect([...failedKeys(state)]).toEqual(["guide:cte|printed"]);
+  }, 60_000);
+});

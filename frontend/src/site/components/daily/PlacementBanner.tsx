@@ -2,15 +2,23 @@ import { Link } from "react-router-dom";
 import { Button, ButtonLink } from "../ui";
 import { Rule } from "../ledger";
 import { DAY_BY_ID, PHASE_BY_ID, dayHref } from "../../lib/daily";
-import { PLACEMENT_BLOCKS, clearPlacement, pathTitle, type PlacementRecord } from "../../lib/placement";
+import { PLACEMENT_BLOCKS, clearPlacement, pathTitle, usePlacementDraftPeek, type PlacementRecord } from "../../lib/placement";
 
 /**
  * /daily: the placement check's recommendation, or an invitation to take it. The page passes `rec` from `usePlacement`, which is
  * null on the server and the first client render, so the prerendered HTML always holds the invitation and hydration matches.
+ * A check in progress (read after mount too) adds a "resume" line.
  */
 export function PlacementBanner({ rec }: { rec: PlacementRecord | null }) {
   const day = rec ? DAY_BY_ID.get(rec.day) : undefined;
+  const draft = usePlacementDraftPeek();
+  const resume = draft && (
+    <p className="mt-2 text-sm text-ink-muted" data-testid="placement-draft">
+      You have a placement check in progress (question {draft.question} of {PLACEMENT_BLOCKS.length + 1}): <Link to="/daily/placement" className="font-medium text-ink underline underline-offset-2">resume it</Link>.
+    </p>
+  );
   if (!rec || !day) {
+    if (resume) return resume;
     return (
       <p className="border-l-2 border-ink pl-3 text-sm text-ink-muted" data-testid="placement-invite">
         Already know some Python or SQL? The <Link to="/daily/placement" className="font-medium text-ink underline underline-offset-2">placement check</Link> (7 questions) suggests where to start.
@@ -34,9 +42,11 @@ export function PlacementBanner({ rec }: { rec: PlacementRecord | null }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <ButtonLink to={dayHref(day)} size="sm">Go to Day {day.day}</ButtonLink>
         <ButtonLink to="/daily/placement" size="sm" variant="secondary">Retake</ButtonLink>
-        <Button size="sm" variant="ghost" onClick={clearPlacement} aria-describedby="placement-ignore-note">Ignore result</Button>
+        {/* Ignoring the result never drops a retake in progress. */}
+        <Button size="sm" variant="ghost" onClick={() => clearPlacement({ draft: false })} aria-describedby="placement-ignore-note">Ignore result</Button>
         <span id="placement-ignore-note" className="text-xs text-ink-faint">Ignoring removes the recommendation and the placed-past marks.</span>
       </div>
+      {resume}
     </section>
   );
 }

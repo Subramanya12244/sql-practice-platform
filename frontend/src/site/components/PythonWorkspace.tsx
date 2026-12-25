@@ -146,7 +146,8 @@ export function PythonWorkspace({
         return;
       }
       const draft = localStorage.getItem(draftKey);
-      if (draft) {
+      // An emptied solution is a saved state too: only a missing draft (null) means "nothing saved".
+      if (draft !== null) {
         setFiles({
           "solution.py": draft,
           "main.py": `# Interactive script testing\nfrom solution import *\n\nprint("Workspace initialized.")\n`,
@@ -319,7 +320,8 @@ export function PythonWorkspace({
         setIsCreatingFile(false);
         return;
       }
-      if (!files[fileName]) {
+      // Existence, not truthiness: an existing file whose content is "" must not be re-created over (J2).
+      if (!Object.prototype.hasOwnProperty.call(files, fileName)) {
         // Save the new (empty) file right away, as rename and delete do; it used to vanish on reload until it was edited.
         setFiles((prev) => {
           const next = { ...prev, [fileName]: "" };
@@ -387,7 +389,8 @@ export function PythonWorkspace({
     const nextName = raw.includes(".") ? raw : `${raw}.py`;
     try {
       validateVirtualPath(nextName);
-      if (files[nextName] && nextName !== oldName) {
+      // Existence, not truthiness: renaming onto an existing empty file used to replace it silently (J2).
+      if (Object.prototype.hasOwnProperty.call(files, nextName) && nextName !== oldName) {
         alert(`A file named "${nextName}" already exists.`);
         setRenamingFile(null);
         return;
@@ -952,7 +955,7 @@ export function PythonWorkspace({
               <button
                 type="button"
                 onClick={handleClearOutput}
-                className="flex shrink-0 items-center gap-1 text-[11px] text-ink-faint hover:text-ink transition-colors"
+                className="flex min-h-6 shrink-0 items-center gap-1 text-[11px] text-ink-faint hover:text-ink transition-colors"
                 title="Clear output and test results"
               >
                 <Eraser className="h-3 w-3" /> Clear

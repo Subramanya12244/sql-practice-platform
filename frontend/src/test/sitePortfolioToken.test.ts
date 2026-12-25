@@ -147,11 +147,12 @@ describe("export page wording", () => {
   const page = readFileSync(resolve(__dirname, "../site/pages/PortfolioExportPage.tsx"), "utf8");
   it("tells the truth about where the token lives", () => {
     expect(page).not.toMatch(/never stored by DataForge/);
-    expect(page).toContain("It stays in this browser's sign-in session until your repository is created, you press Disconnect GitHub, or you sign out");
+    expect(page).toContain("It stays in this browser's sign-in session until an export finishes or fails");
+    expect(page).toContain("you leave or reload this page, you press Disconnect GitHub, or you sign out");
     expect(page).toContain("On a shared computer, sign out");
     expect(page).toMatch(/forgetGithubToken/);
     // After a cancelled or failed GitHub step, the page explains that GitHub was disconnected.
-    expect(page).toMatch(/sessionStorage\.getItem\(RELINK_FLAG\)\) setMsg\(\{ ok: false, text: DISCONNECTED_NOTICE \}\)/);
+    expect(page).toMatch(/sessionStorage\.getItem\(RELINK_FLAG\)\) setMsg\(\{ ok: false, text: denied \? `\$\{DISCONNECTED_NOTICE\} \(\$\{denied\}\)` : DISCONNECTED_NOTICE \}\)/);
     expect(page).toMatch(/r\.unlinked \? `\$\{DISCONNECTED_NOTICE\}/);
   });
 });

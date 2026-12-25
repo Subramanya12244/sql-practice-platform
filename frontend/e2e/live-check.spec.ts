@@ -8,6 +8,8 @@ import type { Page } from "@playwright/test";
 test.skip(!process.env.E2E_BASE_URL, "E2E_BASE_URL is not set: nothing to check");
 
 const editor = async (p: Page, text: string) => {
+  // Its own limit, so a slow editor download fails with this message instead of as a whole-test timeout.
+  await expect(p.locator(".monaco-editor").first(), "code editor loaded").toBeVisible({ timeout: 120_000 });
   await p.locator(".monaco-editor").first().click();
   await p.keyboard.press("ControlOrMeta+A");
   await p.keyboard.insertText(text);
@@ -33,11 +35,15 @@ test("first SQL question: the reference solution runs and is accepted", async ({
 
   await page.goto(`/questions/${slug}`);
   await editor(page, ref);
+  // PGlite starts when the workspace gets focus (the click in editor() above), not on page load, and Submit is enabled before
+  // it has started. Wait for the status pill's "Ready" first, so engine start-up (downloads ~10 MB on a cold cache) and grading
+  // have separate limits and a slow download fails here with a clear message instead of as a missing verdict.
+  await expect(page.getByRole("status").filter({ hasText: "Ready ·" }).first(), "in-browser database ready").toBeVisible({ timeout: 180_000 });
   // Submit runs the query in the browser database and compares its rows with the reference result.
-  const submit = page.getByRole("button", { name: "Submit" });
-  await expect(submit).toBeEnabled({ timeout: 120_000 }); // disabled until the in-browser database has loaded
+  const submit = page.getByRole("button", { name: "Submit", exact: true });
+  await expect(submit).toBeEnabled();
   await submit.click();
-  await expect(page.getByTestId("verdict").getByText(/Correct!/)).toBeVisible({ timeout: 90_000 }); // the live region repeats the verdict for screen readers
+  await expect(page.getByTestId("verdict").getByText(/Correct!/)).toBeVisible({ timeout: 30_000 }); // the live region repeats the verdict for screen readers
 });
 
 test("a Python practice page runs Python in the browser", async ({ page }) => {

@@ -16,6 +16,12 @@
 /*.wasm
   Content-Type: application/wasm
 
+# PGlite's file system image (assets/pglite-*.data, about 6.2 MB) is otherwise served with no Content-Type at all. Measured
+# 2026-12-25 (docs/production/PRODUCTION_PERFORMANCE.md): it was the slowest download on a poor connection. Whether the edge
+# compresses it with this type is not verified; the type itself is correct either way.
+/*.data
+  Content-Type: application/octet-stream
+
 /sw.js
   Cache-Control: no-cache
 

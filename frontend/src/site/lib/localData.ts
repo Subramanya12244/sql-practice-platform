@@ -70,6 +70,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "df.celebrated.": "learner",
   "df.daily.pos.v1": "learner",
   "df.placement.v1": "learner", // lib/placement.ts: placement check result (recommended day, phases placed past)
+  "df.placement.draft.v1": "learner", // components/placement/placementDraft.ts: placement check in progress (answers so far)
 
   // Preferences of this device
   "sqlp.theme": "preference",
@@ -96,6 +97,10 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "df.chunkReload": "session",
   "sqlp.gh.access": "session",
   "sqlp.gh.relink": "session", // lib/githubToken.ts: an old GitHub link was removed to connect again
+  // sessionStorage, this tab only. No token. Bound to the signed-in account: another account's record is ignored and removed
+  // (lib/githubToken.ts readPendingRepo / dropForeignPending), so a sign-out or account switch in the tab never reuses it.
+  "sqlp.gh.pending": "session", // lib/githubToken.ts: the repository an unfinished export created, for the retry
+  "sqlp.gh.pick": "session", // pages/PortfolioExportPage.tsx: export selection kept across the GitHub redirect
 };
 
 /** Local copies of synced data that no other module clears at sign-out. */

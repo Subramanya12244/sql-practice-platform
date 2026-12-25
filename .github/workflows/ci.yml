@@ -22,7 +22,9 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 60, not 30: vitest alone takes 16-19 min on the runner and the whole job ~32 min, so a 30 min limit cancelled every run
+    # (51616511023, 51637130142, 51764258558: "The job has exceeded the maximum execution time of 30m0s").
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: frontend
@@ -47,6 +49,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: frontend/src/site/content/daily/requirements.txt
       - name: Python environment for the Daily Learning lesson tests
         working-directory: .
         run: python -m venv .venv-daily && .venv-daily/bin/pip install --quiet -r frontend/src/site/content/daily/requirements.txt
@@ -94,6 +98,20 @@ jobs:
           node scripts/serve-dist.mjs dist-site --port 4174 &
           for i in $(seq 1 30); do curl -fs -o /dev/null "$E2E_BASE_URL/" && break; sleep 1; done
           curl -fs -o /dev/null "$E2E_BASE_URL/" || { echo "static server did not start"; exit 1; }
-          npx playwright test e2e/regression-p0-grading.spec.ts e2e/regression-p0-flow.spec.ts e2e/regression-p0-runtime.spec.ts --project=desktop --project=mobile
-          npx playwright test e2e/smoke.spec.ts e2e/prod-smoke.spec.ts e2e/a11y-basics.spec.ts e2e/projects-lab.spec.ts e2e/brand.spec.ts \
-            --project=desktop --grep-invert "login shows the sign-in form|Daily Learning lesson runs"
+          PLAYWRIGHT_JSON_OUTPUT_NAME=pw-p0.json npx playwright test e2e/regression-p0-grading.spec.ts e2e/regression-p0-flow.spec.ts e2e/regression-p0-runtime.spec.ts --project=desktop --project=mobile --reporter=list,json
+          PLAYWRIGHT_JSON_OUTPUT_NAME=pw-smoke.json npx playwright test e2e/smoke.spec.ts e2e/prod-smoke.spec.ts e2e/a11y-basics.spec.ts e2e/projects-lab.spec.ts e2e/brand.spec.ts \
+            --project=desktop --grep-invert "login shows the sign-in form|Daily Learning lesson runs" --reporter=list,json
+      # Job summary: totals, durations and every test that passed only on its retry (also a ::warning:: on the run page).
+      - name: Browser test summary
+        if: ${{ !cancelled() }}
+        run: node scripts/playwright-summary.mjs "Browser smoke tests" pw-p0.json pw-smoke.json
+      - name: Upload browser test report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-browser-report
+          path: |
+            frontend/pw-*.json
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 14

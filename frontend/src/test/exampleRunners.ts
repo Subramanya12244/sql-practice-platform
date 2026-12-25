@@ -24,6 +24,9 @@ export function runPy(code: string): Promise<{ stdout: string; stderr: string; s
     child.stdout.on("data", (d) => (stdout += d));
     child.stderr.on("data", (d) => (stderr += d));
     child.on("close", (status) => { clearTimeout(timer); rmSync(cwd, { recursive: true, force: true }); done({ stdout, stderr, status }); });
+    // A child that exits before its (empty) stdin is closed makes this write fail with EPIPE. Without a listener that error
+    // was unhandled and failed the whole vitest run under load; the run's outcome is still read from "close" above.
+    child.stdin.on("error", () => {});
     child.stdin.end("");
   });
 }

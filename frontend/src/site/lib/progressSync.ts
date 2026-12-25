@@ -12,6 +12,9 @@
  *     browser comes back online, and shows as "not syncing" in the account menu. The initial sync is a barrier task:
  *     if it fails, later writes wait behind it instead of being lost, and the progress sink is installed anyway.
  *  4. Sign-out calls finalFlush(): it pushes once and reports whether everything reached the account.
+ *  5. After stop() (sign-out, or another account signing in) a read that comes back late is ignored: it neither changes
+ *     this browser nor writes to the account. Without this, a focus re-pull in flight at sign-out put the account back
+ *     into the cleared browser, and after an account switch into the next account's copy (audit B2, 2026-12-25).
  *
  * Removals: the merge is a union, so an item the learner removed here (a bookmark, a revision mark, a "read" tick)
  * would come back from the account's older copy. The engine remembers the removable sets as of the last successful
@@ -163,6 +166,8 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
   /** First sync (and any later "everything changed" sync, such as an import): pull, merge, push the union. */
   async function fullSync() {
     const remote = await pull();
+    // Signed out, or switched to another account, while the read was in flight: this browser is no longer this sync's.
+    if (stopped) return;
     const merged = mergeIntoLocal(remote);
     const remoteMockDates = new Set(remote.mocks.map((m) => m.created_at.slice(0, 16)));
     const newMocks = (merged.mocks ?? []).filter((m) => !remoteMockDates.has(m.date.slice(0, 16)));
@@ -182,6 +187,7 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
   /** Read the account state, merge, update this browser, write the merged state. */
   async function pushState() {
     const remote = await pullState();
+    if (stopped) return; // see fullSync
     // A stale copy needs the question rows too: take the whole account instead of merging the state alone.
     if (staleReason(local.get(), remote, userId)) return fullSync();
     const merged = mergeIntoLocal({ rows: [], state: remote, mocks: [] });
@@ -233,7 +239,9 @@ export function createProgressSync(deps: ProgressSyncDeps): ProgressSync {
     if (now() - Math.max(lastFocus, lastPull) < focusThrottle) return;
     lastFocus = now();
     try {
-      mergeIntoLocal(await pull());
+      const remote = await pull();
+      if (stopped) return; // see fullSync
+      mergeIntoLocal(remote);
       queue.markSynced();
     } catch {
       // A failed read is not a failed sync: nothing local is waiting to be sent. The next trigger tries again.

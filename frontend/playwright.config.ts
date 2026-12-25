@@ -28,11 +28,21 @@ const channel = process.env.E2E_CHANNEL ?? "chrome";
 export default defineConfig({
   testDir: "e2e",
   timeout: 90_000,
+  // One retry everywhere. A test that passes only on its retry is reported as "flaky": the CI workflows write a JSON report and
+  // scripts/playwright-summary.mjs lists every such test in the job summary with a warning (docs/production/CI_AND_REGRESSION.md).
   retries: 1,
   workers: 1,
   reporter: [["list"]],
   // `channel` is Chromium-only, so it lives on the Chromium projects below and not here.
-  use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:5174", trace: "retain-on-failure" },
+  // No automatic failure screenshots or videos: the failure evidence is the trace, and the trace keeps DOM snapshots, network and
+  // sources but no screenshots (a default trace records a screencast). Specs that take screenshots on purpose
+  // (page.screenshot / toHaveScreenshot) are not affected by this option.
+  use: {
+    baseURL: process.env.E2E_BASE_URL ?? "http://localhost:5174",
+    trace: { mode: "retain-on-failure", screenshots: false, snapshots: true, sources: true },
+    screenshot: "off",
+    video: "off",
+  },
   webServer: process.env.E2E_BASE_URL ? undefined : { command: "npm run dev:site", url: "http://localhost:5174", reuseExistingServer: true, timeout: 60_000 },
   projects: [
     { name: "desktop", use: { channel, viewport: { width: 1440, height: 900 } } },

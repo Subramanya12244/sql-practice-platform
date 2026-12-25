@@ -72,6 +72,9 @@ export interface RemoteState {
 
 const earliest = (a?: string, b?: string) => (!a ? b : !b ? a : a < b ? a : b);
 
+/** Account data is untrusted: a list field that is not a list of strings counts as empty (a string would spread into characters). */
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
 function mergeQuestion(local: QuestionProgress | undefined, row: ProgressRow): QuestionProgress {
   return {
     // Rows only on the server (e.g. imported from the repo) are not practice evidence.
@@ -134,10 +137,10 @@ export function mergeProgress(local: Progress, rows: ProgressRow[], state: Remot
     ...local,
     questions,
     cards,
-    activeDays: [...new Set([...local.activeDays, ...(state.activeDays ?? [])])].sort().slice(-400),
+    activeDays: [...new Set([...local.activeDays, ...strings(state.activeDays)])].sort().slice(-400),
     mocks: allMocks,
     lessons: { ...(state.lessons ?? {}), ...(local.lessons ?? {}) },
-    bookmarks: [...new Set([...(local.bookmarks ?? []), ...(state.bookmarks ?? [])])],
+    bookmarks: [...new Set([...(local.bookmarks ?? []), ...strings(state.bookmarks)])],
     read: { ...(state.read ?? {}), ...(local.read ?? {}) },
     dailyGoal: local.dailyGoal ?? state.dailyGoal,
     dayCounts: mergeCounts(local.dayCounts, state.dayCounts),
@@ -146,7 +149,7 @@ export function mergeProgress(local: Progress, rows: ProgressRow[], state: Remot
     portfolio: local.portfolio ?? state.portfolio,
     reviews: mergeReviews(local.reviews, state.reviews),
     revision: mergeRevision(local.revision, state.revision),
-    revisionMarks: [...new Set([...(local.revisionMarks ?? []), ...(state.revisionMarks ?? [])])],
+    revisionMarks: [...new Set([...(local.revisionMarks ?? []), ...strings(state.revisionMarks)])],
     sessions: mergeSessions(local.sessions, state.sessions),
     mistakes: mergeMistakes(local.mistakes, state.mistakes),
     daily: mergeDaily(local.daily, state.daily),

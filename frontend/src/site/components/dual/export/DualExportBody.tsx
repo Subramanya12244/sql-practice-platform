@@ -76,12 +76,18 @@ export function DualExportBody({ items, title, onClose }: { items: SelItem[]; ti
   async function savePart(i: number) {
     const p = run?.parts.get(i);
     if (!p) return;
-    await saveFile(p.blob, p.filename);
-    setSaved((s) => [...new Set([...s, p.filename])]);
+    try {
+      setError(null);
+      await saveFile(p.blob, p.filename);
+      setSaved((s) => [...new Set([...s, p.filename])]);
+    } catch (e) {
+      setError((e as Error)?.message || "The file could not be saved.");
+    }
   }
   async function saveZip() {
     if (!run) return;
     setZipBusy(true);
+    setError(null);
     try {
       const { buildZipBlob } = await import("./runDual");
       const z = await buildZipBlob(plan, run);
@@ -173,7 +179,8 @@ export function DualExportBody({ items, title, onClose }: { items: SelItem[]; ti
           </div>
         )}
         {phase === "cancelled" && <p className="mt-3 text-sm text-ink-muted" role="status" data-testid="dx-cancelled">Cancelled. Nothing was saved.</p>}
-        {phase === "error" && <p className="mt-3 text-sm text-danger" role="alert" data-testid="dx-error">{error}</p>}
+        {/* Also after a finished export: a ZIP that cannot be built or a part that cannot be saved reports here (it used to fail silently). */}
+        {error && (phase === "error" || phase === "done") && <p className="mt-3 text-sm text-danger" role="alert" data-testid="dx-error">{error}</p>}
 
         {phase === "done" && run && (
           <div className="mt-4" data-testid="dx-result">

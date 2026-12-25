@@ -31,7 +31,7 @@ describe("portfolio export", () => {
       const body = init.body ? JSON.parse(String(init.body)) : undefined;
       calls.push([init.method!, url.replace("https://api.github.com", ""), body]);
       const res = (o: object) => ({ ok: true, status: 200, json: async () => o }) as Response;
-      if (url.endsWith("/user/repos")) return res({ full_name: "ana/dataforge-portfolio", default_branch: "main", html_url: "https://github.com/ana/dataforge-portfolio" });
+      if (url.endsWith("/user/repos")) return res({ full_name: "ana/dataforge-portfolio", default_branch: "main", html_url: "https://github.com/ana/dataforge-portfolio", private: true });
       if (url.includes("/git/ref/")) return res({ object: { sha: "base" } });
       if (url.endsWith("/git/trees")) return res({ sha: "tree1" });
       if (url.endsWith("/git/commits")) return res({ sha: "c1" });

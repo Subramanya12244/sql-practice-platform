@@ -135,6 +135,7 @@ async def create_project_from_upload(
     tmp_dir = Path(tempfile.mkdtemp(prefix="sqlp-upload-"))
     try:
         total = 0
+        seen_names: set[str] = set()
         for upload in files:
             suffix = Path(upload.filename or "").suffix.lower()
             if suffix not in ALLOWED_SUFFIXES:
@@ -146,6 +147,15 @@ async def create_project_from_upload(
                     ),
                 )
             dest = tmp_dir / Path(upload.filename or "upload").name
+            # Two files with the same name (e.g. from different folders) would
+            # land on the same staged path: the second silently replaced the
+            # first and was then loaded twice. Refuse instead.
+            if dest.name.lower() in seen_names:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Two files are named '{dest.name}'. Rename one and upload again.",
+                )
+            seen_names.add(dest.name.lower())
             # Streamed copy with a running cap shared by all files in the
             # request, instead of reading each file fully before checking.
             total = await save_upload_capped(

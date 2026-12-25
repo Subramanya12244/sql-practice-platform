@@ -148,27 +148,76 @@ export async function zipFiles(files: Record<string, string>, root: string): Pro
   return new Blob([zipSync(data, { level: 6 }) as Uint8Array<ArrayBuffer>], { type: "application/zip" });
 }
 
+/** What went wrong talking to GitHub, in words a learner can act on. The token is never part of a message. */
+export type GithubErrorKind = "auth" | "scope" | "exists" | "rate" | "network" | "visibility" | "invalid" | "other";
+export interface CreatedRepo { fullName: string; name: string; url: string; branch: string; private: boolean }
+export class GithubError extends Error {
+  constructor(public kind: GithubErrorKind, message: string, public status = 0, public repo?: CreatedRepo) {
+    super(message);
+    this.name = "GithubError";
+  }
+}
+/** GitHub token shapes (gho_, ghp_, ghu_, ghs_, ghr_, github_pat_): removed from any text shown or recorded. */
+export const redactGithubToken = (text: string, token?: string) => {
+  let t = text.replace(/\b(?:gh[opusr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})\b/g, "[redacted]");
+  if (token && token.length >= 8) t = t.split(token).join("[redacted]");
+  return t;
+};
+
 /**
  * Create a repository (private unless asked otherwise) and add all files in one commit, using the
  * learner's GitHub token from their own session. Never called without an explicit confirmation.
+ * - The create call sends `private: true` unless public was chosen, and when a private repository was asked for but
+ *   GitHub reports it as public, nothing is pushed into it.
+ * - `existing` resumes into a repository this export created earlier whose push failed, so a retry never creates a
+ *   second repository (and never pushes into a repository whose visibility differs from the choice).
+ * - Errors are GithubError: 401 expired/revoked, 403/404 missing permission, 403 rate limit, 422 name taken.
+ *   An error after the repository was created carries it in `repo`.
  */
-export async function pushToGitHub(token: string, opts: { repo: string; private: boolean; description: string; files: Record<string, string>; message: string }, api = "https://api.github.com"): Promise<{ url: string }> {
+export async function pushToGitHub(token: string, opts: { repo: string; private: boolean; description: string; files: Record<string, string>; message: string; existing?: CreatedRepo }, api = "https://api.github.com"): Promise<{ url: string; repo: CreatedRepo }> {
+  let created: CreatedRepo | undefined;
   const call = async (method: string, path: string, body?: unknown) => {
-    const r = await fetch(`${api}${path}`, { method, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-    const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`GitHub ${method} ${path}: ${r.status} ${(j as { message?: string }).message ?? ""}`.trim());
-    return j as Record<string, unknown>;
+    let r: Response;
+    try {
+      r = await fetch(`${api}${path}`, { method, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28" }, body: body ? JSON.stringify(body) : undefined });
+    } catch {
+      throw new GithubError("network", "Could not reach GitHub. Check your connection and try again.", 0, created);
+    }
+    const j = (r.status === 204 ? {} : await r.json().catch(() => ({}))) as { message?: string; errors?: { message?: string; code?: string }[] };
+    if (r.ok) return j as Record<string, unknown>;
+    const said = redactGithubToken(`${j.message ?? ""}${j.errors?.length ? ` (${j.errors.map((e) => e.message ?? e.code ?? "").join("; ")})` : ""}`, token).trim();
+    const where = `GitHub ${method} ${path.replace(/\?.*$/, "")}: ${r.status}${said ? ` ${said}` : ""}`;
+    const header = (h: string) => { try { return r.headers?.get(h) ?? null; } catch { return null; } };
+    if (r.status === 401) throw new GithubError("auth", `GitHub access has expired or was revoked. Connect GitHub again. (${where})`, 401, created);
+    if (r.status === 403 && (header("x-ratelimit-remaining") === "0" || /rate limit/i.test(said))) throw new GithubError("rate", `GitHub's rate limit was reached. Wait a few minutes and try again. (${where})`, 403, created);
+    if (r.status === 403 || (r.status === 404 && !created && method === "POST")) {
+      const accepted = header("x-accepted-oauth-scopes");
+      throw new GithubError("scope", `GitHub refused: this connection does not have the permission needed${accepted ? ` (needs: ${accepted})` : ""}. Disconnect GitHub, then connect again with the access this repository needs. (${where})`, r.status, created);
+    }
+    if (r.status === 422 && path === "/user/repos") throw new GithubError("exists", `A repository named "${opts.repo}" already exists on your GitHub account, or GitHub does not allow that name. Choose another name. Nothing was created. (${where})`, 422, created);
+    throw new GithubError("other", where, r.status, created);
   };
-  if (!/^[A-Za-z0-9._-]{1,100}$/.test(opts.repo)) throw new Error("Repository names may use letters, digits, '.', '-' and '_'.");
-  const repo = await call("POST", "/user/repos", { name: opts.repo, private: opts.private, description: opts.description, auto_init: true });
-  const full = String(repo.full_name);
-  const branch = String(repo.default_branch ?? "main");
+  if (!/^[A-Za-z0-9._-]{1,100}$/.test(opts.repo)) throw new GithubError("invalid", "Repository names may use letters, digits, '.', '-' and '_'.");
+  // Resume: the repository must still be there (a deleted one is created again) and must have the chosen visibility.
+  const prior = opts.existing && opts.existing.name === opts.repo
+    ? await call("GET", `/repos/${opts.existing.fullName}`).catch((e: unknown) => { if (e instanceof GithubError && e.status === 404) return null; throw e; })
+    : null;
+  if (opts.existing && prior) {
+    created = { ...opts.existing, private: prior.private === true };
+    if (created.private !== opts.private) throw new GithubError("visibility", `The repository ${created.fullName} is ${created.private ? "private" : "public"}, but you chose ${opts.private ? "private" : "public"}. Nothing was pushed. Change the choice or the name.`, 0, created);
+  } else {
+    const repo = await call("POST", "/user/repos", { name: opts.repo, private: opts.private, description: opts.description, auto_init: true });
+    created = { fullName: String(repo.full_name), name: opts.repo, url: String(repo.html_url), branch: String(repo.default_branch ?? "main"), private: repo.private === true };
+    // Never push the learner's work into a repository that came out public when private was chosen.
+    if (opts.private && !created.private) throw new GithubError("visibility", `GitHub created ${created.fullName} as a public repository although private was chosen, so nothing was pushed into it. Check it on GitHub and make it private or delete it.`, 0, created);
+  }
+  const { fullName: full, branch } = created;
   const ref = await call("GET", `/repos/${full}/git/ref/heads/${branch}`);
   const parent = String((ref.object as { sha: string }).sha);
   const tree = await call("POST", `/repos/${full}/git/trees`, { base_tree: parent, tree: Object.entries(opts.files).map(([path, content]) => ({ path, mode: "100644", type: "blob", content })) });
   const commit = await call("POST", `/repos/${full}/git/commits`, { message: opts.message, tree: tree.sha, parents: [parent] });
   await call("PATCH", `/repos/${full}/git/refs/heads/${branch}`, { sha: commit.sha });
-  return { url: String(repo.html_url) };
+  return { url: created.url, repo: created };
 }
 
 /**
@@ -180,7 +229,7 @@ export type GithubAccess = "public" | "private";
 export const githubScope = (access: GithubAccess): "public_repo" | "repo" => (access === "private" ? "repo" : "public_repo");
 export const GITHUB_ACCESS_TEXT: Record<GithubAccess, { title: string; detail: string }> = {
   public: { title: "Public repositories only", detail: "DataForge asks GitHub for the public_repo permission: it can create and write public repositories, and cannot see your private ones." },
-  private: { title: "Private repository too", detail: "A private repository needs GitHub's wider repo permission. It includes access to all your private repositories. DataForge only uses it when you press Create and does not save it itself; it stays in this browser's sign-in session until you sign out." },
+  private: { title: "Private repository too", detail: "GitHub has no narrower permission for creating one private repository: the only one that can is repo, and it includes access to all your private repositories (their code, settings and collaborators). DataForge only uses it when you press Create and does not save it itself; it stays in this browser's sign-in session until you sign out, or until DataForge removes it after the export." },
 };
 /** Whether a token obtained with `granted` can create a repository with the chosen visibility. */
 export const scopeAllows = (granted: GithubAccess | null, wantPrivate: boolean) => granted === "private" || (granted === "public" && !wantPrivate);

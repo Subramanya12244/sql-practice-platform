@@ -64,6 +64,12 @@ select to_regprocedure('public.login_address_for_username(text)') is not null as
 
 Expect `true` in all three columns. A `false` means that migration (and any later one) still has to be run.
 
+This quick query only shows that one object of each migration exists. To check installation fully, run `supabase/verify/migrations_013_015_status.sql` (read-only, one SELECT, no learner data). It covers signatures, function bodies, grants, triggers, the XP catalogue and the 001/006 prerequisites. It returns `verified`, `missing`, `partial`, `incompatible` or `permission_unknown` for each migration.
+
+Migration history (`supabase_migrations.schema_migrations`) proves nothing for this project: migrations are applied in the SQL editor, which records no history.
+
+Do not re-run production migrations automatically. How to read the result, what to do when a row is not `verified`, and the production evidence of 2026-12-25 are in `docs/production/SUPABASE_MIGRATION_VERIFICATION.md`.
+
 Migration 004 was needed because 003 had no column for reviewer comments, no review history, and
 no "Rejected" status. It:
 - adds `Rejected` to the allowed submission statuses (existing values stay valid)

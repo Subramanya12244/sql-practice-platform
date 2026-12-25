@@ -8,8 +8,13 @@ Needs a real, disposable PostgreSQL server. Set:
   DATAFORGE_TEST_PG_READONLY_PASSWORD   optional: sql_readonly's password, to
       also check the editor can query the loaded project.
 
+  DATAFORGE_TEST_PG_DISPOSABLE=yes   required: confirms the server may be wiped.
+
 Without DATAFORGE_TEST_PG_ADMIN_URL the tests are skipped. Never point this
 at a database you care about: it creates and drops databases and roles.
+tests/pg_guard.py refuses port 5432, non-loopback hosts, the app's own
+servers and any server that already holds real project databases, before
+anything is created or dropped (the run fails, it does not skip).
 """
 
 from __future__ import annotations
@@ -19,9 +24,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
+import asyncio
+
 import asyncpg
 import pandas as pd
 import pytest
+
+import pg_guard
 
 from app.config import get_settings
 from app.services.project_service import ProjectService, _dsn
@@ -33,6 +42,43 @@ READONLY_PASSWORD = os.environ.get("DATAFORGE_TEST_PG_READONLY_PASSWORD", "")
 pytestmark = pytest.mark.skipif(
     not ADMIN_URL, reason="DATAFORGE_TEST_PG_ADMIN_URL not set (needs a throwaway PostgreSQL)"
 )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _disposable_server_only():
+    """Abort before any destructive step unless the server is a validated throwaway one; sweep leftovers after."""
+    problems = pg_guard.validate_admin_url(ADMIN_URL, app_urls=pg_guard.app_database_urls(get_settings()))
+    if problems:
+        pytest.fail("Refusing to run PostgreSQL tests: " + "; ".join(problems), pytrace=False)
+
+    async def inspect():
+        conn = await asyncpg.connect(_dsn(ADMIN_URL))
+        try:
+            port = int(await conn.fetchval("SHOW port"))
+            names = [r["datname"] for r in await conn.fetch("SELECT datname FROM pg_database")]
+        finally:
+            await conn.close()
+        return port, names
+
+    port, names = asyncio.run(inspect())
+    url_port = urlparse(ADMIN_URL.replace("+asyncpg", "")).port
+    problems = pg_guard.validate_server(port, url_port, names)
+    if problems:
+        pytest.fail("Refusing to run PostgreSQL tests: " + "; ".join(problems), pytrace=False)
+    yield
+
+    async def sweep():
+        # Isolation: nothing a failed test left behind survives the module (test-prefixed names only).
+        conn = await asyncpg.connect(_dsn(ADMIN_URL))
+        try:
+            for r in await conn.fetch("SELECT datname FROM pg_database WHERE datname LIKE 'sqlp\\_sectest\\_%'"):
+                await conn.execute(f'DROP DATABASE IF EXISTS "{r["datname"]}" WITH (FORCE)')
+            for r in await conn.fetch("SELECT rolname FROM pg_roles WHERE rolname LIKE 'sqlp\\_sectest\\_%'"):
+                await conn.execute(f'DROP ROLE IF EXISTS "{r["rolname"]}"')
+        finally:
+            await conn.close()
+
+    asyncio.run(sweep())
 
 
 class _FakeResult:
@@ -264,3 +310,134 @@ async def test_unparseable_sql_gets_postgres_error(service: ProjectService, tmp_
         assert pg_only.error_type != "FORBIDDEN"
     finally:
         await service._drop_database(database)
+
+
+# Production closure (I1): each attempt is its own dump file, because one
+# failing statement rolls back its whole file. All must fail as the loader.
+_ESCALATIONS = {
+    "ext_dblink.sql": "CREATE EXTENSION dblink;",
+    "ext_file_fdw.sql": "CREATE EXTENSION file_fdw;",
+    "ext_postgres_fdw.sql": "CREATE EXTENSION postgres_fdw;",
+    "lang_plperlu.sql": "CREATE EXTENSION plperlu;",
+    "copy_program.sql": "CREATE TABLE p (line text); COPY p FROM PROGRAM 'id';",
+    "copy_server_file.sql": "CREATE TABLE f (line text); COPY f FROM '/etc/hosts';",
+    "copy_to_server_file.sql": "COPY (SELECT 1) TO '/tmp/dataforge_sectest_out';",
+    "read_file.sql": "CREATE TABLE r AS SELECT pg_read_file('/etc/hosts') AS x;",
+    "ls_dir.sql": "CREATE TABLE l AS SELECT pg_ls_dir('.') AS x;",
+    "lo_import.sql": "CREATE TABLE o AS SELECT lo_import('/etc/hosts') AS x;",
+    "set_role_admin.sql": "SET ROLE {admin}; CREATE TABLE a1 (x int);",
+    "set_role_postgres.sql": "SET ROLE postgres; CREATE TABLE a2 (x int);",
+    "set_session_auth.sql": "SET SESSION AUTHORIZATION postgres; CREATE TABLE a3 (x int);",
+    "set_role_readonly.sql": "SET ROLE sql_readonly; CREATE TABLE a4 (x int);",
+    "alter_self.sql": "ALTER ROLE CURRENT_USER SUPERUSER;",
+    "create_role.sql": "CREATE ROLE sqlp_sectest_evil LOGIN;",
+    "replace_catalog_fn.sql": (
+        "CREATE OR REPLACE FUNCTION pg_catalog.now() RETURNS timestamptz "
+        "LANGUAGE sql AS 'SELECT ''2000-01-01''::timestamptz';"
+    ),
+    "alter_catalog_fn.sql": "ALTER FUNCTION pg_catalog.pg_sleep(double precision) RENAME TO zz;",
+    "alter_system.sql": "ALTER SYSTEM SET log_statement = 'none';",
+}
+
+
+async def test_loader_cannot_escalate_from_a_dump(service: ProjectService, tmp_path: Path):
+    """The loader role cannot create untrusted extensions, switch to another
+    role, read or write server files, run programs, create roles or change
+    catalog functions; the project still loads."""
+    admin_user = urlparse(ADMIN_URL.replace("+asyncpg", "")).username or "postgres"
+    files = []
+    for name, sql in _ESCALATIONS.items():
+        path = tmp_path / name
+        path.write_text(sql.replace("{admin}", f'"{admin_user}"') + "\n", encoding="utf-8")
+        files.append(path)
+    csv = tmp_path / "items.csv"
+    pd.DataFrame({"id": [1, 2]}).to_csv(csv, index=False)
+    database = service.database_name_for("escalate")
+    role = service.loader_role_for(database)
+    try:
+        result = await service.create_from_upload(
+            name="escalate", description="", saved_files=[csv, *files]
+        )
+        failed = {n for n in _ESCALATIONS if any(f"{n} failed to run" in w for w in result["warnings"])}
+        assert failed == set(_ESCALATIONS), sorted(set(_ESCALATIONS) - failed)
+        # Refused for lack of rights, not for some other error.
+        for w in result["warnings"]:
+            assert "permission denied" in w or "must be owner" in w, w
+        assert result["project"].row_count == 2
+
+        conn = await asyncpg.connect(_dsn(ADMIN_URL).rsplit("/", 1)[0] + f"/{database}")
+        try:
+            extensions = {r["extname"] for r in await conn.fetch("SELECT extname FROM pg_extension")}
+            assert not extensions & {"dblink", "file_fdw", "postgres_fdw", "plperlu"}
+            tables = {r["tablename"] for r in await conn.fetch("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")}
+            assert tables == {"items"}, tables
+            assert await conn.fetchval("SELECT proname FROM pg_proc WHERE proname = 'zz'") is None
+        finally:
+            await conn.close()
+        admin = await _admin()
+        try:
+            info = await admin.fetchrow(
+                "SELECT rolsuper, rolinherit, "
+                "(SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid) AS memberships "
+                "FROM pg_roles r WHERE rolname = $1",
+                role,
+            )
+            assert info["rolsuper"] is False and info["rolinherit"] is False
+            assert info["memberships"] == 0  # a member of no other role, so SET ROLE has nowhere to go
+            assert await admin.fetchval("SELECT 1 FROM pg_roles WHERE rolname = 'sqlp_sectest_evil'") is None
+        finally:
+            await admin.close()
+        assert not Path("/tmp/dataforge_sectest_out").exists()
+    finally:
+        await service._drop_database(database)
+
+
+async def test_trusted_extension_is_allowed_by_design(service: ProjectService, tmp_path: Path):
+    """Documents PostgreSQL 13+ behaviour: a database owner may create
+    *trusted* extensions (pgcrypto, hstore, ...) in its own database. They run
+    no programs and read no files; untrusted ones are refused (test above)."""
+    admin = await _admin()
+    try:
+        available = await admin.fetchval(
+            "SELECT 1 FROM pg_available_extensions WHERE name = 'pgcrypto'"
+        )
+    finally:
+        await admin.close()
+    if not available:
+        pytest.skip("pgcrypto not installed on this server")
+    dump = tmp_path / "trusted.sql"
+    dump.write_text("CREATE EXTENSION pgcrypto;\n", encoding="utf-8")
+    database = service.database_name_for("trusted")
+    try:
+        result = await service.create_from_upload(name="trusted", description="", saved_files=[dump])
+        assert result["warnings"] == []
+    finally:
+        await service._drop_database(database)
+
+
+async def test_project_roles_cannot_reach_each_other(service: ProjectService, tmp_path: Path):
+    """Without database/roles.sh too: a project database refuses every other
+    project's role, and loader roles are not members of one another."""
+    csv = tmp_path / "x.csv"
+    pd.DataFrame({"id": [1]}).to_csv(csv, index=False)
+    db_a, db_b = service.database_name_for("isoa"), service.database_name_for("isob")
+    role_a, role_b = service.loader_role_for(db_a), service.loader_role_for(db_b)
+    try:
+        await service.create_from_upload(name="isoa", description="", saved_files=[csv])
+        await service.create_from_upload(name="isob", description="", saved_files=[csv])
+        admin = await _admin()
+        try:
+            check = "SELECT has_database_privilege($1, $2, 'CONNECT')"
+            assert await admin.fetchval(check, role_a, db_b) is False
+            assert await admin.fetchval(check, role_b, db_a) is False
+            assert await admin.fetchval("SELECT pg_has_role($1, $2, 'MEMBER')", role_a, role_b) is False
+            assert await admin.fetchval("SELECT pg_has_role($1, $2, 'MEMBER')", role_b, role_a) is False
+        finally:
+            await admin.close()
+        # Locked: the loader password is gone and LOGIN is off.
+        base = urlparse(ADMIN_URL.replace("+asyncpg", ""))
+        with pytest.raises(asyncpg.PostgresError):
+            await asyncpg.connect(user=role_a, password="x", host=base.hostname, port=base.port, database=db_a)
+    finally:
+        await service._drop_database(db_a)
+        await service._drop_database(db_b)

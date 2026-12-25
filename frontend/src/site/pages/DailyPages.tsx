@@ -77,9 +77,10 @@ export function Resources({ links }: { links: ResolvedLink[] }) {
     <Card>
       <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink"><BookOpen className="h-4 w-4 text-ink-muted" aria-hidden /> Related lessons and practice in DataForge</h3>
       <p className="mt-1 text-sm text-ink-muted">These existing pages teach and practise today's topic. Your progress there counts too.</p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      {/* grid-cols-1 (minmax(0, 1fr)) and min-w-0: a long title truncates inside its card instead of widening the page on a phone. */}
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {links.map((l) => (
-          <li key={l.path}>
+          <li key={l.path} className="min-w-0">
             <Link to={l.path} className="group flex items-center justify-between gap-2 border border-surface-border bg-surface-soft/50 px-3 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform,filter,opacity] duration-fast ease-out hover:-translate-y-px hover:border-ink/30">
               <span className="min-w-0"><span className="block text-[11px] uppercase tracking-wide text-ink-faint">{l.kind}</span><span className="block truncate font-medium text-ink group-hover:text-ink">{l.title}</span></span>
               <ExternalLink className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />

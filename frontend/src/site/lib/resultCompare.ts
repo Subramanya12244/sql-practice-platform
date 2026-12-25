@@ -420,11 +420,14 @@ export function diagnoseResults(
   // Missing rows that pair with an extra row differing in one column only, and which column that was.
   let paired = 0;
   const pairCols = new Set<number>();
+  // Extra rows some missing row paired with: what is left over on either side is a separate difference (H2, below).
+  const pairedExtra = new Set<number>();
   for (const m of d.missing) {
-    for (const x of d.extra) {
+    for (const [xi, x] of d.extra.entries()) {
       const diffAt = [...Array(cols).keys()].filter((i) => JSON.stringify(normalizeCell(m[i], types.expected?.[i])) !== JSON.stringify(normalizeCell(x[i], types.user?.[i])));
       if (diffAt.length !== 1) continue;
       paired++;
+      pairedExtra.add(xi);
       pairCols.add(diffAt[0]);
       const a = normalizeCell(m[diffAt[0]], types.expected?.[diffAt[0]]);
       const b = normalizeCell(x[diffAt[0]], types.user?.[diffAt[0]]);
@@ -437,6 +440,15 @@ export function diagnoseResults(
   const oneCol = paired === d.missingCount && paired === d.extraCount && pairCols.size === 1 ? expectedColumns[[...pairCols][0]] : undefined;
   if (rounding) say("rounding", `${rounding} row(s) differ only by rounding — check ROUND(…::numeric, 2) and where you round (before or after aggregating).`, oneCol);
   if (nullVsZero) say("null_vs_zero", `${nullVsZero} row(s) differ only by NULL vs 0 — COALESCE(…, 0) turns a missing aggregate into 0 (or the other way round).`, oneCol);
+  // Rows that differ only by rounding or NULL vs 0 can sit next to rows that are missing or extra outright (a filter as well as a
+  // rounding difference). Say so, so the lines above are never read as the whole story; then no single clause is blamed
+  // (lib/clauseDiff.ts). Only when the full lists were compared (rowDiff above samples up to 1000 rows).
+  if ((rounding || nullVsZero) && d.missing.length === d.missingCount && d.extra.length === d.extraCount) {
+    const missingLeft = d.missingCount - paired;
+    const extraLeft = d.extraCount - pairedExtra.size;
+    if (missingLeft > 0) say("missing_rows", `${missingLeft} other expected row(s) are missing from your result as well.`);
+    if (extraLeft > 0) say("extra_rows", `${extraLeft} other row(s) in your result are not in the expected result.`);
+  }
   if (!rounding && !nullVsZero) say("mismatch", `${d.missingCount} expected row(s) are missing and ${d.extraCount} unexpected row(s) appear — compare the samples below.`, oneCol);
   return out;
 }

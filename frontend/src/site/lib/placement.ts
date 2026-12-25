@@ -17,6 +17,12 @@ import { COMMON_DAYS, PATHS, type BranchId, type DayMeta } from "./daily";
 import type { Difficulty, Domain, TopicId } from "./learning/contract";
 
 export const PLACEMENT_KEY = "df.placement.v1";
+/**
+ * A check in progress (components/placement/placementDraft.ts writes and validates it; learner data in lib/localData.ts). Kept here
+ * only so /daily can say "resume" without loading the placement chunk.
+ */
+export const PLACEMENT_DRAFT_KEY = "df.placement.draft.v1";
+export const PLACEMENT_DRAFT_VERSION = 1;
 
 export interface PlacementBlock {
   id: string;
@@ -108,9 +114,16 @@ export function savePlacement(rec: PlacementRecord) {
   emit();
 }
 
-/** Forget the result: the banner goes back to the invitation and no day is shown as placed past. */
-export function clearPlacement() {
-  try { localStorage.removeItem(PLACEMENT_KEY); } catch { /* blocked */ }
+/**
+ * Forget the result: the banner goes back to the invitation and no day is shown as placed past. By default a check in progress is
+ * dropped too (Reset progress wipes the attempts it rests on); "Ignore result" on /daily passes `{ draft: false }` so a retake in
+ * progress is never removed as a side effect.
+ */
+export function clearPlacement(opts: { draft?: boolean } = {}) {
+  try {
+    localStorage.removeItem(PLACEMENT_KEY);
+    if (opts.draft !== false) localStorage.removeItem(PLACEMENT_DRAFT_KEY);
+  } catch { /* blocked */ }
   emit();
 }
 
@@ -129,4 +142,33 @@ export function usePlacement(): PlacementRecord | null {
     return () => { listeners.delete(load); window.removeEventListener("storage", onStorage); };
   }, []);
   return rec;
+}
+
+/** Question number (1-based) of a check in progress, or null. A light look for /daily; the placement page validates the draft fully. */
+export function peekPlacementDraft(storage: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined" ? null : localStorage): { question: number } | null {
+  try {
+    const raw = storage?.getItem(PLACEMENT_DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as { v?: unknown; status?: unknown; index?: unknown; attemptId?: unknown };
+    if (d?.v !== PLACEMENT_DRAFT_VERSION || d.status !== "in-progress" || typeof d.index !== "number" || !Number.isInteger(d.index) || d.index < 0) return null;
+    // A draft whose run was already saved as the result is finished (a reload landed between the two writes).
+    if (typeof d.attemptId === "string" && readPlacement(storage)?.sid === d.attemptId) return null;
+    return { question: Math.min(d.index, PLACEMENT_BLOCKS.length) + 1 };
+  } catch {
+    return null;
+  }
+}
+
+/** `peekPlacementDraft` for components: null on the server and the first client render, read after mount. */
+export function usePlacementDraftPeek(): { question: number } | null {
+  const [peek, setPeek] = useState<{ question: number } | null>(null);
+  useEffect(() => {
+    const load = () => setPeek(peekPlacementDraft());
+    load();
+    listeners.add(load);
+    const onStorage = (e: StorageEvent) => { if (e.key === PLACEMENT_DRAFT_KEY || e.key === PLACEMENT_KEY || e.key === null) load(); };
+    window.addEventListener("storage", onStorage);
+    return () => { listeners.delete(load); window.removeEventListener("storage", onStorage); };
+  }, []);
+  return peek;
 }

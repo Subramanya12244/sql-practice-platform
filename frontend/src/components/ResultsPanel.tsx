@@ -18,7 +18,7 @@ import { columnGlyph, verdictText } from "../site/components/practice-motion/log
 import { explainError, type ErrorContext } from "../site/lib/errorHelp";
 import { onTabListKeyDown } from "../site/lib/rovingTabs";
 
-// "Where it first went wrong" and "Fix it" (audit F1, F4) load on first use, in their own chunk.
+// The qualified clause diagnosis and "Fix it" (audit F1, F4) load on first use, in their own chunk.
 const ClauseLine = lazy(() => import("../site/components/ResultExtras").then((m) => ({ default: m.ClauseLine })));
 const ErrorFixLine = lazy(() => import("../site/components/ResultExtras").then((m) => ({ default: m.ErrorFixLine })));
 
@@ -248,7 +248,7 @@ function ResultBody({
                 </ul>
               </div>
             )}
-            {diagnosis.length > 0 && (
+            {!ok && (
               <Suspense fallback={null}>
                 <ClauseLine sql={sql} submitResult={submitResult} />
               </Suspense>

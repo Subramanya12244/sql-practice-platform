@@ -10,7 +10,7 @@
  */
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./fixtures";
-import { setEditorText, waitForEditor } from "./editor-helpers";
+import { focusEditorAt, setEditorText, waitForEditor } from "./editor-helpers";
 
 /** 250^4 rows to count: always runs past the 8 s query limit. */
 export const RUNAWAY = "SELECT count(*) FROM order_details a CROSS JOIN order_details b CROSS JOIN order_details c CROSS JOIN order_details d;";
@@ -35,12 +35,19 @@ export const verdict = (page: Page): Locator => page.getByTestId("verdict");
 /** The verdict's label line ("ROWS MATCH 75/75"; shown upper case by CSS). */
 export const verdictLabel = (page: Page): Locator => verdict(page).locator("p.pm-verdict");
 
-/** Open a question page, accept any confirm/alert, wait for the editor. `waitDb` also waits for Submit to be enabled. */
+/**
+ * Open a question page, accept any confirm/alert, wait for the editor. `waitDb` also starts PostgreSQL and waits until it is
+ * ready. Submit is enabled before the database has started (PracticePanel starts it on the first focus inside the panel), so
+ * waiting for Submit alone let the first submit pay the whole database start inside its own, shorter step limit.
+ */
 export async function openQuestion(page: Page, slug: string, { waitDb = true } = {}) {
   page.on("dialog", (d) => void d.accept());
   await page.goto(`/questions/${slug}`);
   await showEditor(page);
-  if (waitDb) await expect(submitButton(page)).toBeEnabled({ timeout: 120_000 });
+  if (!waitDb) return;
+  await focusEditorAt(page);
+  await expect(page.getByText(/Ready · /).first()).toBeVisible({ timeout: 180_000 });
+  await expect(submitButton(page)).toBeEnabled();
 }
 
 /**

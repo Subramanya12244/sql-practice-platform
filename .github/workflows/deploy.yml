@@ -15,15 +15,21 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time, never cancelled half-way: a newer push waits for the running deploy (and its live check) to finish
+# instead of cancelling it, so `wrangler deploy` is never interrupted mid-upload. GitHub keeps at most one run waiting in the
+# group; an older waiting run is replaced by the newest one, which builds the newest commit anyway.
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # A normal run takes 25-30 min (vitest alone ~16-19 min); without a limit a hung step would hold the deploy group for 6 h.
+    timeout-minutes: 60
     outputs:
       deployed: ${{ steps.cloudflare.outputs.deployed }}
+      entry: ${{ steps.entry.outputs.entry }}
     defaults:
       run:
         working-directory: frontend
@@ -51,6 +57,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: frontend/src/site/content/daily/requirements.txt
       - name: Python environment for the Daily Learning lesson tests
         working-directory: .
         run: python -m venv .venv-daily && .venv-daily/bin/pip install --quiet -r frontend/src/site/content/daily/requirements.txt
@@ -72,6 +80,13 @@ jobs:
         run: npm run check:content-registry
       - name: Prerender production site
         run: npm run build:site
+      # The live check waits until the deployed home page references this build's entry bundle (not a fixed sleep).
+      - name: Record the entry bundle of this build
+        id: entry
+        run: |
+          entry=$(grep -oE '/assets/site-[A-Za-z0-9_-]+\.js' dist-site/index.html | head -n 1)
+          [ -n "$entry" ] || { echo "::error::no /assets/site-*.js entry in dist-site/index.html"; exit 1; }
+          echo "entry=$entry" >> "$GITHUB_OUTPUT"
       - name: Check prerendered pages for failed Suspense boundaries
         run: npm run check:prerender
       - name: Check the entry bundle size budget
@@ -96,17 +111,25 @@ jobs:
           node scripts/serve-dist.mjs dist-site --port 4174 &
           for i in $(seq 1 30); do curl -fs -o /dev/null "$E2E_BASE_URL/" && break; sleep 1; done
           curl -fs -o /dev/null "$E2E_BASE_URL/" || { echo "static server did not start"; exit 1; }
-          npx playwright test e2e/regression-p0-grading.spec.ts e2e/regression-p0-flow.spec.ts e2e/regression-p0-runtime.spec.ts --project=desktop --project=mobile
-          npx playwright test e2e/a11y-axe.spec.ts --project=desktop
-          npx playwright test e2e/daily-workspace.spec.ts --project=desktop --grep "embedded exercise workspace (sql|python) \("
-      - name: Upload browser gate traces
-        if: ${{ failure() }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME=pw-gate-p0.json npx playwright test e2e/regression-p0-grading.spec.ts e2e/regression-p0-flow.spec.ts e2e/regression-p0-runtime.spec.ts --project=desktop --project=mobile --reporter=list,json
+          PLAYWRIGHT_JSON_OUTPUT_NAME=pw-gate-axe.json npx playwright test e2e/a11y-axe.spec.ts --project=desktop --reporter=list,json
+          PLAYWRIGHT_JSON_OUTPUT_NAME=pw-gate-daily.json npx playwright test e2e/daily-workspace.spec.ts --project=desktop --grep "embedded exercise workspace (sql|python) \(" --reporter=list,json
+      # Job summary: totals, durations and every test that passed only on its retry (also a ::warning:: on the run page).
+      - name: Browser gate summary
+        if: ${{ !cancelled() }}
+        run: node scripts/playwright-summary.mjs "Browser gate before deploy" pw-gate-p0.json pw-gate-axe.json pw-gate-daily.json
+      - name: Upload browser gate report and traces
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: browser-gate-traces
-          path: frontend/test-results
+          name: browser-gate-report
+          path: |
+            frontend/pw-gate-*.json
+            frontend/test-results
           if-no-files-found: ignore
-      # The token and account id are set on this step only. Without a token the step skips the deploy and the live check does not run.
+          retention-days: 14
+      # The token and account id are set on this step only. In this repository a missing token fails the run (a green run must
+      # mean "deployed"); in a fork without the secret the step skips the deploy and the live check does not run.
       - name: Deploy to Cloudflare
         id: cloudflare
         env:
@@ -114,8 +137,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "CLOUDFLARE_API_TOKEN is not set: skipping the deploy"
             echo "deployed=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_REPOSITORY" = "Subramanya12244/sql-practice-platform" ]; then
+              echo "::error::CLOUDFLARE_API_TOKEN is not set: nothing was deployed"
+              exit 1
+            fi
+            echo "::warning::CLOUDFLARE_API_TOKEN is not set: skipping the deploy (fork)"
             exit 0
           fi
           npx --yes wrangler@4.157.0 deploy -c wrangler.jsonc
@@ -145,18 +172,37 @@ jobs:
       - name: Install Chromium
         if: ${{ env.E2E_BASE_URL != '' }}
         run: npx playwright install --with-deps chromium
+      # Wait until the live home page references the entry bundle this run built and deployed, so the check below tests the new
+      # version and never the previous one (a fixed sleep could do either). Fails after 5 minutes.
       - name: Wait for the new version to be served
         if: ${{ env.E2E_BASE_URL != '' }}
-        run: sleep 30
+        env:
+          ENTRY: ${{ needs.deploy.outputs.entry }}
+        run: |
+          [ -n "$ENTRY" ] || { echo "::error::the deploy job did not record its entry bundle"; exit 1; }
+          for i in $(seq 1 60); do
+            html=$(curl -fsS --max-time 15 "$E2E_BASE_URL/?live-check=$GITHUB_RUN_ID-$i" || true)
+            if grep -qF "$ENTRY" <<< "$html"; then echo "new version served after ~$((i * 5 - 5)) s"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::$E2E_BASE_URL/ still does not reference $ENTRY after 5 minutes"; exit 1
       # Home loads, the first SQL question accepts its reference solution, and a Python page runs Python in the browser.
       # The spec also skips itself when E2E_BASE_URL is empty.
       - name: Live check (Chromium)
         if: ${{ env.E2E_BASE_URL != '' }}
-        run: npx playwright test e2e/live-check.spec.ts --project=desktop
-      - name: Upload Playwright traces
-        if: ${{ failure() }}
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: pw-live.json
+        run: npx playwright test e2e/live-check.spec.ts --project=desktop --reporter=list,json
+      - name: Live check summary
+        if: ${{ !cancelled() }}
+        run: node scripts/playwright-summary.mjs "Live check" pw-live.json
+      - name: Upload live check report and traces
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: live-check-traces
-          path: frontend/test-results
+          name: live-check-report
+          path: |
+            frontend/pw-live.json
+            frontend/test-results
           if-no-files-found: ignore
+          retention-days: 14
