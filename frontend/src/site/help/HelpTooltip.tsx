@@ -43,7 +43,16 @@ export function HelpTooltip({ id, label, className = "" }: { id: string; label: 
   useEffect(() => {
     if (!open) return;
     place();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); setPinned(false); btn.current?.focus(); } };
+    const onKey = (e: KeyboardEvent) => {
+      // An Escape another component already handled (e.g. closing the Debug Studio) is not for this tooltip.
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      setOpen(false);
+      setPinned(false);
+      // Give focus back to the "?" button only when focus was on it, inside its popover, or lost; a tooltip opened by hover must
+      // not take focus from wherever the keyboard user is.
+      const active = document.activeElement;
+      if (!active || active === document.body || btn.current?.contains(active) || pop.current?.contains(active)) btn.current?.focus();
+    };
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
       if (!btn.current?.contains(t) && !pop.current?.contains(t)) { setOpen(false); setPinned(false); }

@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import { FORGE_EDITOR_OPTIONS, remeasureWhenFontsReady } from "../lib/monacoTheme";
 import { remeasureWhenReady, useEditorAppearance } from "../lib/theme/useTheme";
-import { PY_BUILTINS, PY_KEYWORDS, PY_MODULES, pyLocalNames } from "../lib/workspace";
 import { EditorFallback, EditorLoading } from "./EditorFallback";
 import type { EditorCatalog } from "../lib/sqlEditor/catalog";
 import type { SqlEditorSession } from "../lib/sqlEditor/attach";
@@ -21,33 +20,68 @@ const PY_SYNTAX_OWNER = "py-syntax";
 export type EditorErrorRange = PyMarkRange;
 
 type Monaco = Parameters<NonNullable<Parameters<typeof Editor>[0]["beforeMount"]>>[0];
-let pyCompletions = false;
-/** Python suggestions: keywords, builtins, members after `module.`, and names defined in the file. Registered once. */
+type MonacoNs = typeof import("monaco-editor");
+let pyProviders = false;
+/** Model of each mounted Python editor to its current `docKey`, so completion reads that document's runtime columns. */
+const pyDocKeys = new WeakMap<object, () => string | undefined>();
+/** Python intelligence (lib/pyIntel) loads on the first suggestion, signature or hover, not with the editor. */
+const loadPyIntel = () => import("../lib/pyIntel");
+/** Markdown for a hover line: `code` spans kept, everything else escaped so a learner's docstring cannot inject markup. */
+const hoverMarkdown = (line: string) => line.split(/(`[^`]*`)/).map((part) => (part.startsWith("`") && part.endsWith("`") && part.length >= 2 ? part : part.replace(/[\\`*_{}[\]()#+\-.!|<>]/g, "\\$&"))).join("");
+
+/**
+ * Python intelligence for Monaco, registered once (workstream E3): completion (names in scope at the caret, keywords,
+ * built-ins, stdlib modules, pandas / NumPy members after a known alias or DataFrame, DataFrame columns from the last run),
+ * signature help inside a call, and hover facts. CodeMirror gets the same facts from lib/editor/cm/python.ts.
+ */
 function registerPython(monaco: Monaco) {
-  if (pyCompletions) return;
-  pyCompletions = true;
-  const K = monaco.languages.CompletionItemKind;
-  monaco.languages.registerCompletionItemProvider("python", {
-    triggerCharacters: ["."],
-    provideCompletionItems(model: import("monaco-editor").editor.ITextModel, pos: import("monaco-editor").Position) {
-      const word = model.getWordUntilPosition(pos);
-      const range = { startLineNumber: pos.lineNumber, endLineNumber: pos.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
-      const before = model.getLineContent(pos.lineNumber).slice(0, word.startColumn - 1);
-      const mod = before.match(/([A-Za-z_]\w*)\.$/)?.[1];
-      if (mod) {
-        const members = PY_MODULES[mod];
-        return { suggestions: (members ?? []).map((m) => ({ label: m, kind: K.Function, insertText: m, range, detail: `${mod}.${m}` })) };
-      }
-      const src = model.getValue();
-      const locals = pyLocalNames(src);
+  if (pyProviders) return;
+  pyProviders = true;
+  const m = monaco as unknown as MonacoNs;
+  const K = m.languages.CompletionItemKind;
+  const KIND = { keyword: K.Keyword, function: K.Function, method: K.Method, property: K.Property, module: K.Module, variable: K.Variable, class: K.Class, parameter: K.Variable, column: K.Field } as const;
+  const rangeOf = (model: import("monaco-editor").editor.ITextModel, from: number, to: number) => {
+    const s = model.getPositionAt(from);
+    const e = model.getPositionAt(to);
+    return { startLineNumber: s.lineNumber, startColumn: s.column, endLineNumber: e.lineNumber, endColumn: e.column };
+  };
+  const optionsFor = (intel: Awaited<ReturnType<typeof loadPyIntel>>, model: import("monaco-editor").editor.ITextModel) => ({ runtime: intel.getRuntimeColumns(pyDocKeys.get(model)?.()) });
+  m.languages.registerCompletionItemProvider("python", {
+    triggerCharacters: [".", "[", "\"", "'"],
+    async provideCompletionItems(model, pos, context) {
+      const intel = await loadPyIntel();
+      const r = intel.pyCompletionsAt(model.getValue(), model.getOffsetAt(pos), optionsFor(intel, model));
+      // Plain names open on a typed word; `.`, `[` and quotes open only members, columns and imports.
+      if (!r || (r.context === "general" && context.triggerKind === m.languages.CompletionTriggerKind.TriggerCharacter)) return { suggestions: [] };
+      const range = rangeOf(model, r.from, r.to);
       return {
-        suggestions: [
-          ...PY_KEYWORDS.map((k) => ({ label: k, kind: K.Keyword, insertText: k, range })),
-          ...PY_BUILTINS.map((b) => ({ label: b, kind: K.Function, insertText: b, range, detail: "built-in" })),
-          ...Object.keys(PY_MODULES).map((m) => ({ label: m, kind: K.Module, insertText: m, range, detail: "module" })),
-          ...locals.map((n) => ({ label: n, kind: K.Variable, insertText: n, range, detail: "in this file" })),
-        ],
+        suggestions: r.items.map((it) => ({ label: it.label, kind: KIND[it.kind], insertText: it.insert ?? it.label, range, detail: it.detail, documentation: it.doc, sortText: `${it.rank}${it.label}` })),
       };
+    },
+  });
+  m.languages.registerSignatureHelpProvider("python", {
+    signatureHelpTriggerCharacters: ["(", ","],
+    signatureHelpRetriggerCharacters: [","],
+    async provideSignatureHelp(model, pos) {
+      const intel = await loadPyIntel();
+      const sig = intel.pySignatureAt(model.getValue(), model.getOffsetAt(pos), optionsFor(intel, model));
+      if (!sig) return null;
+      return {
+        value: {
+          signatures: [{ label: sig.label, documentation: sig.doc ? `${sig.doc} (${sig.source})` : sig.source, parameters: sig.params.map((p) => ({ label: [p.start, p.end] as [number, number] })) }],
+          activeSignature: 0,
+          activeParameter: sig.active < 0 ? sig.params.length : sig.active,
+        },
+        dispose() { /* nothing held */ },
+      };
+    },
+  });
+  m.languages.registerHoverProvider("python", {
+    async provideHover(model, pos) {
+      const intel = await loadPyIntel();
+      const h = intel.pyHoverAt(model.getValue(), model.getOffsetAt(pos), optionsFor(intel, model));
+      if (!h) return null;
+      return { range: rangeOf(model, h.from, h.to), contents: h.lines.map((l) => ({ value: hoverMarkdown(l) })) };
     },
   });
 }
@@ -90,8 +124,13 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
   // Monaco keeps the command from mount time; read the latest handler through a ref.
   const runRef = useRef(onRun);
   runRef.current = onRun;
+  const docKeyRef = useRef(docKey);
+  docKeyRef.current = docKey;
   const ed = useRef<{ editor: Parameters<NonNullable<Parameters<typeof Editor>[0]["onMount"]>>[0]; monaco: Parameters<NonNullable<Parameters<typeof Editor>[0]["onMount"]>>[1] } | null>(null);
   const sqlSession = useRef<SqlEditorSession | null>(null);
+  // Python on Monaco: go to definition / references / outline (lib/sqlEditor/navMonaco.ts), loaded after mount.
+  const pyNav = useRef<(() => void) | null>(null);
+  useEffect(() => () => { pyNav.current?.(); pyNav.current = null; }, []);
   const catalogRef = useRef(catalog);
   catalogRef.current = catalog;
   useEffect(() => { sqlSession.current?.setCatalog(catalog); }, [catalog]);
@@ -185,6 +224,15 @@ export default function CodeEditor({ value, onChange, onRun, height = 220, label
           unexpose.current();
           unexpose.current = exposeEditor(editorApi);
           onApi(editorApi);
+          const model = editor.getModel();
+          if (language === "python" && model) pyDocKeys.set(model, () => docKeyRef.current);
+          if (language === "python") {
+            void import("../lib/sqlEditor/navMonaco").then(({ attachPythonNavigation }) => {
+              if (ed.current?.editor !== editor) return;
+              pyNav.current?.();
+              pyNav.current = attachPythonNavigation(editor, monaco as unknown as typeof import("monaco-editor"));
+            }).catch(() => { /* navigation is optional */ });
+          }
           if (language === "sql") {
             void import("../lib/sqlEditor/attach").then(({ attachSqlEditor }) => {
               if (ed.current?.editor !== editor) return;

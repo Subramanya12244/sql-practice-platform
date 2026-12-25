@@ -39,8 +39,30 @@ export default defineConfig({
     // (home.css, learn.css, ...) would arrive only with its JavaScript, so the prerendered HTML would paint unstyled first.
     cssCodeSplit: false,
   },
-  // PGlite ships its own wasm/data files; pre-bundling breaks their URLs.
-  optimizeDeps: { exclude: ["@electric-sql/pglite"] },
+  optimizeDeps: {
+    // PGlite ships its own wasm/data files; pre-bundling breaks their URLs.
+    exclude: ["@electric-sql/pglite"],
+    // `npm run dev:site` pre-bundles libpg-query with esbuild, where the transform above never runs: the eager instantiate()
+    // then fetched `/questions/libpg-query.wasm`, got the HTML fallback, and the SQL parser (visualizer, Debug Studio) failed in
+    // dev only. Strip the same line inside the dep optimizer too. (Excluding the package instead breaks its CommonJS glue.)
+    esbuildOptions: {
+      // Pre-bundled CommonJS deps with a UMD wrapper (moo inside pgsql-ast-parser, emscripten glue) test the global `define`.
+      // Monaco's CDN AMD loader leaves `window.define` set, so after Monaco loaded they registered with AMD and exported nothing
+      // ("moo_1.keywords is not a function", dev only). Production is unaffected: Rollup's CommonJS plugin already neutralises
+      // the check (no built chunk contains `define.amd`).
+      define: { define: "undefined" },
+      plugins: [{
+        name: "libpg-query-no-eager-wasm-dev",
+        setup(build) {
+          build.onLoad({ filter: /libpg-query[\\/]wasm[\\/]index\.js$/ }, async (args) => {
+            const { readFile } = await import("node:fs/promises");
+            const code = await readFile(args.path, "utf8");
+            return { contents: code.replace(/^instantiate\(\);[ \t]*$/m, "/* eager instantiate() removed by vite.site.config.ts (dev) */"), loader: "js" };
+          });
+        },
+      }],
+    },
+  },
   worker: { format: "es" },
   server: { port: 5174 },
   preview: { port: 4174 },

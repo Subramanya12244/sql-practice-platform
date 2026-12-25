@@ -6,6 +6,7 @@
 import type { CursorScope, Diagnostic, SchemaCatalog } from "../sqlviz/types";
 import type { EditorCatalog } from "./catalog";
 import type { ScopeInput } from "./completion";
+import { endsJoinTarget } from "./joinSuggest";
 import { liteScopeAt } from "./scopeLite";
 
 export type ScopeProvider = (sql: string, offset: number, schema?: SchemaCatalog) => CursorScope;
@@ -35,9 +36,18 @@ export function scopeFor(sql: string, offset: number, catalog: EditorCatalog | n
 /** Positions where a typed space should open the suggestion list (FROM items, after ON, after clause keywords). */
 export const SPACE_TRIGGERS = new Set(["from", "join", "on", "select", "where", "by", "and", "or", "having", ","]);
 
-/** True when a space typed just before `offset` should open the suggestion list (both engines use this rule). */
+/**
+ * True when a space typed just before `offset` should open the suggestion list (both engines use this rule): after a clause
+ * keyword, and after a finished `JOIN t [alias]` (where the foreign-key `ON ...` suggestions apply).
+ */
 export function spaceTriggers(text: string, offset: number): boolean {
   const before = text.slice(Math.max(0, offset - 40), offset - 1).trimEnd();
   const last = (/([A-Za-z_]+|,)$/.exec(before)?.[1] ?? "").toLowerCase();
-  return SPACE_TRIGGERS.has(last);
+  if (SPACE_TRIGGERS.has(last)) return true;
+  return /\bjoin\s/i.test(text.slice(Math.max(0, offset - 120), offset)) && endsJoinTarget(text, offset - 1);
+}
+
+/** True when the caret sits right after `::` (both engines open the type list there). */
+export function castTriggers(text: string, offset: number): boolean {
+  return text.slice(Math.max(0, offset - 2), offset) === "::" && text[offset - 3] !== ":";
 }

@@ -67,6 +67,62 @@ export interface TraceOptions {
   iterTail: number;
   /** Frames of the call stack kept per step (innermost). */
   maxFrames: number;
+  /**
+   * Debugger breakpoints (lib/debug/pyAdapter.ts). Not numeric limits: validated by `cleanBreakpoints`, never clamped. A step on
+   * a breakpoint line is always recorded, even inside a sampled loop or past the step budget (up to `BREAKPOINT_STEP_CAP`).
+   */
+  breakpoints?: TraceBreakpoint[];
+  /** Workspace `.py` files written next to the program (multi-file runs): their frames are traced and tagged with the name. */
+  workspaceFiles?: string[];
+}
+
+/** One recorder breakpoint. `file` omitted = the main program; otherwise a workspace file name as given in `workspaceFiles`. */
+export interface TraceBreakpoint {
+  line: number;
+  file?: string;
+  /** Python expression, evaluated in the frame; the step is tagged only when it is truthy. */
+  condition?: string;
+  /** Tag from the N-th hit on (hits counted only when the condition is truthy). */
+  hitCount?: number;
+  /** Logpoint: an f-string body evaluated in the frame and written to `Trace.logs` instead of stopping. */
+  logMessage?: string;
+}
+
+/** Breakpoint-tagged steps recorded beyond the normal sampling; after this many a note says later hits were not all kept. */
+export const BREAKPOINT_STEP_CAP = 2000;
+/** Logpoint lines kept per run. */
+export const LOG_CAP = 1000;
+const BP_TEXT_MAX = 500;
+const BP_MAX = 200;
+
+/**
+ * Validate breakpoints from the UI: a line is an integer of at least 1, a string field is at most 500 characters. A breakpoint
+ * with an invalid line or an over-long string is dropped whole (cutting a condition short would change what it means).
+ */
+export function cleanBreakpoints(list: unknown): TraceBreakpoint[] {
+  if (!Array.isArray(list)) return [];
+  const out: TraceBreakpoint[] = [];
+  const str = (v: unknown): string | undefined | null => (v === undefined || v === null || v === "" ? undefined : typeof v === "string" && v.length <= BP_TEXT_MAX ? v : null);
+  for (const b of list) {
+    if (out.length >= BP_MAX) break;
+    if (!b || typeof b !== "object") continue;
+    const r = b as Record<string, unknown>;
+    if (typeof r.line !== "number" || !Number.isInteger(r.line) || r.line < 1 || r.line > 1_000_000) continue;
+    const file = str(r.file), condition = str(r.condition), logMessage = str(r.logMessage);
+    if (file === null || condition === null || logMessage === null) continue;
+    const bp: TraceBreakpoint = { line: r.line };
+    if (file) bp.file = file;
+    if (condition && condition.trim()) bp.condition = condition;
+    if (typeof r.hitCount === "number" && Number.isInteger(r.hitCount) && r.hitCount > 1) bp.hitCount = Math.min(r.hitCount, 1_000_000_000);
+    if (logMessage) bp.logMessage = logMessage;
+    out.push(bp);
+  }
+  return out;
+}
+
+function cleanFiles(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.filter((n): n is string => typeof n === "string" && n.endsWith(".py") && n.length <= 260 && !n.startsWith("/") && !n.split("/").includes("..")).slice(0, 100);
 }
 
 export const DEFAULT_TRACE_OPTIONS: Readonly<TraceOptions> = {
@@ -88,7 +144,14 @@ export function resolveTraceOptions(o?: number | Partial<TraceOptions>): TraceOp
   // A small budget shrinks the head and the tail with it so the parts always fit inside `maxSteps`.
   const headSteps = Math.min(int(x.headSteps, d.headSteps, 1, 5000), Math.max(1, Math.floor(maxSteps * 0.35)));
   const tailSteps = Math.min(int(x.tailSteps, d.tailSteps, 1, 2000), Math.max(1, Math.floor(maxSteps * 0.15)));
+  // Non-numeric options are added only when present, so a plain trace's options (and its program text) stay exactly as before.
+  const breakpoints = cleanBreakpoints(x.breakpoints);
+  const workspaceFiles = cleanFiles(x.workspaceFiles);
+  const extra: Pick<TraceOptions, "breakpoints" | "workspaceFiles"> = {};
+  if (breakpoints.length) extra.breakpoints = breakpoints;
+  if (workspaceFiles.length) extra.workspaceFiles = workspaceFiles;
   return {
+    ...extra,
     maxSteps, headSteps, tailSteps,
     loopHead: int(x.loopHead, d.loopHead, 1, 500), loopTail: int(x.loopTail, d.loopTail, 1, 500),
     checkpointEvery: int(x.checkpointEvery, d.checkpointEvery, 1, 10_000_000), maxCheckpoints: int(x.maxCheckpoints, d.maxCheckpoints, 1, 500),
@@ -135,7 +198,7 @@ export interface PyVal {
 /** `end` is a synthetic last step added when tracing was detached: the program's final variables, not a traced event. */
 export type TraceEvent = "line" | "call" | "return" | "yield" | "exception" | "end";
 
-export interface TraceFrame { fn: string; line: number; vars: Record<string, number> }
+export interface TraceFrame { fn: string; line: number; vars: Record<string, number>; /** Workspace file of this frame; absent for the main program. */ file?: string }
 
 export interface TraceStep {
   ev: TraceEvent;
@@ -153,6 +216,12 @@ export interface TraceStep {
   cp?: boolean;
   /** Inside a loop that repeats: [line of the loop, iteration number]. */
   loop?: [number, number];
+  /** A debugger breakpoint stopped here: its index in `TraceOptions.breakpoints`. */
+  bp?: number;
+  /** A logpoint wrote a line here (see `Trace.logs`). */
+  log?: boolean;
+  /** Workspace file of the current frame; absent for the main program. */
+  f?: string;
 }
 
 /** What one summarised stretch of a loop did, without recording its steps. */
@@ -218,12 +287,19 @@ export interface Trace {
   detached?: TraceDetach;
   stdoutChars?: number;
   stdoutTruncated?: boolean;
+  // Added for the debugger (present only when breakpoints were given).
+  /** Logpoint output, in run order. `step` is the recorded step it belongs to (the nearest earlier one if that step was not kept). */
+  logs?: { step: number; line: number; text: string; file?: string }[];
+  /** Plain-language notes from the recorder (a condition that raised, caps reached). */
+  notes?: string[];
+  /** Learner frames of the traceback of the exception that ended the program, outermost first: [file or null for main, line, function]. Any failed run. */
+  tb?: [string | null, number, string][];
 }
 
 // The tracer. Runs inside Pyodide; also valid CPython 3.13 (the unit tests run it there). No CPython-only features are used.
 // Reading guide: _FS is the per-frame tracer; _Reg is one running loop; _Buf is one iteration; _Root is the run outside loops.
 const TRACER = String.raw`
-import sys as _sys, json as _json, ast as _ast, inspect as _inspect, dis as _dis, collections as _coll, io as _io, weakref as _weakref, builtins as _builtins, importlib as _importlib
+import sys as _sys, json as _json, ast as _ast, inspect as _inspect, dis as _dis, collections as _coll, io as _io, weakref as _weakref, builtins as _builtins, importlib as _importlib, os as _os
 from itertools import islice as _islice
 from time import perf_counter as _clock
 _SRC = __DF_SRC__
@@ -240,6 +316,7 @@ _LC = [0] * (len(_SRC.split("\n")) + 6)
 _CALLS = {}; _LST = {}; _LIVE = []; _HDR = {}
 _nev = 0; _depth = 0; _maxdepth = 0; _nexc = 0
 _inside = False
+_ineval = False
 _det = None; _terr = None
 _first = None; _last = None; _deep = None; _exco = None; _lastexc = 0; _excs = []
 _real_out = _sys.stdout
@@ -449,8 +526,93 @@ def _isyield(frame):
         return b[i] == _YIELD or (b[i] == _RESUME and i >= 2 and b[i - 2] == _YIELD)
     except Exception: return False
 
+# ── Debugger: workspace files and breakpoints (both empty unless the debugger asked for them) ──
+# Workspace files sit in the run directory (the worker writes them there and puts it on sys.path). Their frames are traced like
+# the main program's and tagged with the file name; anything else (stdlib, site-packages, this tracer) stays untraced.
+_WSP = {}
+try:
+    for _n in _O.get("workspaceFiles") or []: _WSP[_os.path.realpath(_os.path.join(_os.getcwd(), _n))] = _n
+except Exception: _WSP = {}
+_WSC = {}
+def _wsname(cf):
+    # Workspace file name for a code object's filename, or None. Cached per filename, so the path is resolved once.
+    n = _WSC.get(cf, 0)
+    if n == 0:
+        n = None
+        try:
+            if cf and cf[0] != "<": n = _WSP.get(_os.path.realpath(cf))
+        except Exception: n = None
+        _WSC[cf] = n
+    return n
+# One entry per breakpoint: [index, compiled condition (None = none, False = invalid), hit count, compiled log f-string (None/False)].
+# A breakpoint without a file belongs to the main program (file key None).
+_BPL = {}; _BPH = []; _BPN = []; _BPW = set(); _LOGS = []; _BPIT = []; _NBPS = 0
+_BPCAP = 2000; _LOGCAP = 1000
+def _bpsetup():
+    for i, b in enumerate(_O.get("breakpoints") or []):
+        _BPH.append(0)
+        ln = int(b.get("line") or 0)
+        cc = lc = None
+        cond = b.get("condition"); lm = b.get("logMessage")
+        if cond:
+            try: cc = compile(cond, "<condition>", "eval")
+            except Exception as e:
+                cc = False; _BPN.append("Condition on line " + str(ln) + " is not valid Python (" + type(e).__name__ + ": " + _clip(str(getattr(e, "msg", e)), 120) + "), so it never stops.")
+        if lm:
+            try: lc = compile("f" + repr(lm), "<logpoint>", "eval")
+            except Exception as e:
+                lc = False; _BPN.append("Log message on line " + str(ln) + " is not a valid f-string body (" + type(e).__name__ + ": " + _clip(str(getattr(e, "msg", e)), 120) + "), so it logs nothing.")
+        _BPL.setdefault((b.get("file") or None, ln), []).append([i, cc, int(b.get("hitCount") or 0), lc])
+def _bpeval(code, frame, i, ln, what):
+    # Evaluate a condition or a log message in the learner's frame. The interpreter does not trace code run inside a trace
+    # function, and _ineval also tells our own tracer to ignore it. An error is noted once and never reaches the program.
+    global _ineval
+    _ineval = True
+    try: return eval(code, frame.f_globals, frame.f_locals), True
+    except Exception as e:
+        if (i, what) not in _BPW:
+            _BPW.add((i, what))
+            _BPN.append(what + " on line " + str(ln) + " raised " + type(e).__name__ + ": " + _clip(str(e), 160) + (" (treated as false)." if what == "Condition" else " (nothing logged)."))
+        return None, False
+    finally: _ineval = False
+def _bpline(bl, frame, it, ln):
+    # A line with breakpoints is about to run. Tag the step (stop and/or log) and keep it whatever the loop sampling decides.
+    global _NBPS
+    stop = None; logged = False
+    for b in bl:
+        i = b[0]
+        if b[1] is False: continue
+        if b[1] is not None:
+            v, ok = _bpeval(b[1], frame, i, ln, "Condition")
+            if not ok: continue
+            try:
+                if not v: continue
+            except Exception as e:
+                if (i, "truth") not in _BPW:
+                    _BPW.add((i, "truth")); _BPN.append("Condition on line " + str(ln) + " has no true/false value (" + type(e).__name__ + "), treated as false.")
+                continue
+        _BPH[i] += 1
+        if b[2] and _BPH[i] < b[2]: continue
+        if b[3] is not None:
+            if b[3] is False: continue
+            v, ok = _bpeval(b[3], frame, i, ln, "Log message")
+            if not ok: continue
+            if len(_LOGS) < _LOGCAP:
+                _LOGS.append([it[0], ln, _clip(str(v), 500), it[11]]); logged = True
+            elif (-1, "logcap") not in _BPW:
+                _BPW.add((-1, "logcap")); _BPN.append("Only the first " + format(_LOGCAP, ",") + " logpoint lines were kept.")
+        elif stop is None: stop = i
+    if stop is None and not logged: return
+    it[9] = stop; it[10] = 1 if logged else 0
+    if _NBPS < _BPCAP:
+        _NBPS += 1; _BPIT.append(it)
+    elif (-1, "bpcap") not in _BPW:
+        _BPW.add((-1, "bpcap")); _BPN.append("Breakpoint and logpoint hits after the first " + format(_BPCAP, ",") + " were not all recorded (only those the normal sampling kept).")
+_bpsetup()
+
 # ── Where recorded steps live ───────────────────────────────────────────
-# A step is a list: [seq, event, line, frames, out_chars, ret, exc, loop_tag, flags]. A gap summary is a dict with "g".
+# A step is a list: [seq, event, line, frames, out_chars, ret, exc, loop_tag, flags, bp_index, logged, file]. A frame is
+# (fn, line, vars, file). A gap summary is a dict with "g".
 class _Buf:
     # One loop iteration: its first _IH events and a ring of its last _IT events (a very long iteration cannot flood memory).
     __slots__ = ("head", "ring", "n", "s0", "lc")
@@ -503,8 +665,8 @@ def _sig(x):
 
 class _FS:
     # Tracer state of one call frame. It lives as long as the frame (a generator keeps it between yields).
-    __slots__ = ("regs", "inh", "t", "fn", "cache", "cellfree")
-    def __init__(self, inh, fn, cellfree): self.regs = []; self.inh = inh; self.fn = fn; self.t = self.ev; self.cache = None; self.cellfree = cellfree
+    __slots__ = ("regs", "inh", "t", "fn", "cache", "cellfree", "file")
+    def __init__(self, inh, fn, cellfree, file=None): self.regs = []; self.inh = inh; self.fn = fn; self.t = self.ev; self.cache = None; self.cellfree = cellfree; self.file = file
     def tgt(self):
         if self.regs: return self.regs[-1].cur
         r = self.inh
@@ -616,6 +778,7 @@ class _FS:
             r.k = 1; self.begin(r, seq)
     def ev(self, frame, event, arg):
         global _nev, _depth, _maxdepth, _inside, _last, _first, _deep, _exco, _lastexc, _nexc
+        if _ineval: return self.t
         try:
             _nev += 1
             if _nev > _MAXEV or ((_nev & 1023) == 0 and _clock() > _DEAD):
@@ -624,13 +787,15 @@ class _FS:
             regs = self.regs
             l = frame.f_lineno
             if event == "line":
-                _LC[l] += 1
-                while regs:
-                    li = regs[-1].li
-                    if li.lo <= l <= li.hi: break
-                    self.close(len(regs) - 1)
-                li = _HDR.get(l)
-                if li is not None: self.hdr(li, seq)
+                # Line counts and loop sampling follow the main program's lines; a workspace file's lines are recorded as they come.
+                if self.file is None:
+                    _LC[l] += 1
+                    while regs:
+                        li = regs[-1].li
+                        if li.lo <= l <= li.hi: break
+                        self.close(len(regs) - 1)
+                    li = _HDR.get(l)
+                    if li is not None: self.hdr(li, seq)
             elif event == "call":
                 _depth += 1
                 if _depth > _maxdepth: _maxdepth = _depth
@@ -644,14 +809,15 @@ class _FS:
             _inside = True
             vs, pure = _cv(frame)
             self.cache = (l, vs) if pure and self.cellfree else None
-            fr = [(self.fn, l, vs)]; n = 1; f = frame.f_back
+            fr = [(self.fn, l, vs, self.file)]; n = 1; f = frame.f_back
             while f is not None and n < _MAXF:
-                if f.f_code.co_filename == _FN:
+                cf = f.f_code.co_filename
+                if cf == _FN or (_WSP and _wsname(cf) is not None):
                     ln = f.f_lineno
                     fs = getattr(f.f_trace, "__self__", None)
                     c = fs.cache if fs.__class__ is _FS else None
                     # An outer frame cannot change while a callee runs, unless it holds mutable values or cells: reuse its last snapshot then.
-                    fr.append((f.f_code.co_name, ln, c[1] if c is not None and c[0] == ln else _cv(f)[0])); n += 1
+                    fr.append((f.f_code.co_name, ln, c[1] if c is not None and c[0] == ln else _cv(f)[0], None if cf == _FN else _wsname(cf))); n += 1
                 f = f.f_back
             fr.reverse()
             ret = exc = None
@@ -665,7 +831,10 @@ class _FS:
                 r = self.inh
                 if r is not None and not r.closed and r.cur is not None: tg = r.cur; tag = r.tag
                 else: tg = _ROOT; tag = None
-            it = [seq, event, l, fr, _TEE.n, ret, exc, tag, 0]
+            it = [seq, event, l, fr, _TEE.n, ret, exc, tag, 0, None, 0, self.file]
+            if _BPL and event == "line":
+                bl = _BPL.get((self.file, l))
+                if bl is not None: _bpline(bl, frame, it, l)
             _inside = False
             tg.add(it)
             _last = it
@@ -690,8 +859,13 @@ def _inh_of(frame):
     return None
 def _glob(frame, event, arg):
     global _depth, _maxdepth
+    if _ineval: return None
     co = frame.f_code
-    if co.co_filename != _FN: return None
+    wf = None
+    if co.co_filename != _FN:
+        if not _WSP: return None
+        wf = _wsname(co.co_filename)
+        if wf is None: return None
     ft = frame.f_trace
     st = getattr(ft, "__self__", None)
     try:
@@ -699,7 +873,7 @@ def _glob(frame, event, arg):
             st.inh = _inh_of(frame); st.t = st.ev
         else:
             # Module globals can be changed by any callee (global x), so a module frame's snapshot is never reused.
-            st = _FS(_inh_of(frame), co.co_name, not co.co_cellvars and co.co_name != "<module>")
+            st = _FS(_inh_of(frame), co.co_name, not co.co_cellvars and co.co_name != "<module>", wf)
         if co.co_name == "<module>":
             _depth += 1
             if _depth > _maxdepth: _maxdepth = _depth
@@ -788,12 +962,12 @@ def _finish(err, endvars, stat):
     for x in _ROOT.pring: take(x)
     for x in _ROOT.ring: take(x)
     for x in _ROOT.mid: take(x)
-    pins = [x for x in (_first, _last, _exco) if x is not None] + list(_excs)
+    pins = [x for x in (_first, _last, _exco) if x is not None] + list(_excs) + _BPIT
     if _deep is not None: pins.append(_deep)
     endstep = None
     if _det is not None:
         ln = (err or {}).get("line") or (_last[2] if _last else 1)
-        endstep = [_nev + 1, "end", ln, [("<module>", ln, endvars)], _TEE.n, None, (err["type"], err["msg"]) if err else None, None, 0]
+        endstep = [_nev + 1, "end", ln, [("<module>", ln, endvars, None)], _TEE.n, None, (err["type"], err["msg"]) if err else None, None, 0, None, 0, None]
         pins.append(endstep)
     for x in pins: its[x[0]] = x
     steps = sorted(its.values(), key=lambda s: s[0])
@@ -809,6 +983,8 @@ def _finish(err, endvars, stat):
             loops = [{"fn": d["fn"], "line": d["line"], "from": d["from"], "to": d["to"], "lines": d["lines"],
                 "vars": [[n, _iv(f), _iv(l2), c] for n, f, l2, c in d["vars"]]} for d in descs if lo <= d["s0"] <= hi]
             kind = "loop" if loops else "limit"
+            # A breakpoint step kept inside a summarised loop splits its stretch: the part after it is still a loop, not the step budget.
+            if not loops and _BPL and any(d["s0"] <= hi and d["s1"] >= lo for d in descs): kind = "loop"
             gaps.append({"a": i, "b": i + 1, "q0": lo, "q1": hi, "n": hi - lo + 1, "k": kind, "L": loops})
     if endstep is not None:
         # Between the last traced step and the final-state step the program ran untraced: how many events is unknown, so none is claimed.
@@ -817,7 +993,8 @@ def _finish(err, endvars, stat):
     out = []; prev = None
     for s in steps:
         fr = []; cur = []
-        for i, (fn, ln, vs) in enumerate(s[3]):
+        for i, fe in enumerate(s[3]):
+            fn, ln, vs = fe[0], fe[1], fe[2]
             vi = {name: _iv(val) for name, val in vs.items()}
             p = prev[i] if prev is not None and i < len(prev) and prev[i][0] == fn else None
             if p is None: fr.append([fn, ln, vi])
@@ -832,6 +1009,9 @@ def _finish(err, endvars, stat):
         if s[6] is not None: o["x"] = [s[6][0], s[6][1]]
         if s[7] is not None: o["i"] = [s[7][0], s[7][1]]
         if s[8]: o["c"] = 1
+        if s[9] is not None: o["b"] = s[9]
+        if s[10]: o["g"] = 1
+        if s[11] is not None or any(fe[3] is not None for fe in s[3]): o["w"] = [fe[3] for fe in s[3]]
         out.append(o)
     kept = len(steps) - (1 if endstep is not None else 0)
     exc_i = -1
@@ -840,14 +1020,19 @@ def _finish(err, endvars, stat):
     loops = [{"line": ln, "entries": v[0], "iterations": v[1], "longest": v[2], "approx": bool(v[3])} for ln, v in sorted(_LST.items())]
     full = "".join(_TEE.buf)
     skipped_steps = _nev - kept
-    _real_out.write(chr(30) + "DFTRACE" + chr(30) + _json.dumps({"v": 2, "ok": err is None, "steps": out, "vals": _VALS, "gaps": gaps, "stdout": full,
+    res = {"v": 2, "ok": err is None, "steps": out, "vals": _VALS, "gaps": gaps, "stdout": full,
         "stdoutChars": _TEE.n, "error": err, "truncated": skipped_steps > 0 or _det is not None, "stat": stat, "counts": counts, "loops": loops,
-        "exc": exc_i, "det": _det, "opt": _O, "skipped": {"events": skipped_steps, "steps": skipped_steps}}, default=str) + "\n")
+        "exc": exc_i, "det": _det, "opt": _O, "skipped": {"events": skipped_steps, "steps": skipped_steps}}
+    # Debugger extras, only when asked for, so a plain trace is what it was (plus the traceback frames of a failed run).
+    if _BPL or _WSP: res["logs"] = _LOGS; res["bpn"] = _BPN
+    if _TB: res["tb"] = _TB
+    _real_out.write(chr(30) + "DFTRACE" + chr(30) + _json.dumps(res, default=str) + "\n")
 class _FakeFrame:
     def __init__(self, g): self.f_locals = g
 
 _err = None
 _endv = {}
+_TB = []
 # Same namespace a plain run gets in the worker (pyodide.worker.ts): no __name__ key, so name lookups fall through to
 # builtins ("builtins"), and the worker's own guard setup leaves sys and importlib imported. Matching it keeps a program
 # from behaving differently when traced. (Side effect, same as a plain run: a main-guard block does not run.)
@@ -872,7 +1057,9 @@ if _code is not None:
     except BaseException as _e:
         _ln = None; _tb = _e.__traceback__
         while _tb is not None:
-            if _tb.tb_frame.f_code.co_filename == _FN: _ln = _tb.tb_lineno
+            _cf = _tb.tb_frame.f_code.co_filename
+            if _cf == _FN: _ln = _tb.tb_lineno
+            if (_cf == _FN or (_WSP and _wsname(_cf) is not None)) and len(_TB) < 40: _TB.append([None if _cf == _FN else _wsname(_cf), _tb.tb_lineno, _tb.tb_frame.f_code.co_name])
             _tb = _tb.tb_next
         _err = {"type": type(_e).__name__, "msg": _clip(str(_e), 300), "line": _ln}
     finally:
@@ -906,6 +1093,36 @@ interface RawGap { a: number; b: number; q0: number; q1: number; n: number; k: T
 interface RawTrace {
   v?: number; ok: boolean; steps: RawStep[]; vals: PyVal[]; stdout: string; error?: Trace["error"] | null; truncated: boolean; stat: Trace["stat"];
   gaps?: RawGap[]; counts?: TraceCounts; loops?: LoopStat[]; exc?: number; det?: TraceDetach | null; opt?: TraceOptions; skipped?: { events: number; steps: number }; stdoutChars?: number;
+  /** Debugger extras: logpoint lines [event number, line, text, file], recorder notes, traceback frames. */
+  logs?: [number, number, string, string | null][]; bpn?: string[]; tb?: [string | null, number, string][];
+}
+/** Step fields the debugger adds on the wire (traceStore's decoder ignores them; parseTrace copies them over). */
+type RawStepX = RawStep & { b?: number; g?: 1; w?: (string | null)[] };
+
+/** Copy breakpoint tags, logpoint flags and workspace file names from the wire steps onto the decoded steps. */
+function attachDebugFields(raw: RawStepX[], steps: TraceStep[]): void {
+  raw.forEach((r, i) => {
+    const s = steps[i];
+    if (!s) return;
+    if (r.b !== undefined) s.bp = r.b;
+    if (r.g) s.log = true;
+    if (r.w) {
+      r.w.forEach((file, k) => { if (file && s.frames[k]) s.frames[k] = { ...s.frames[k], file }; });
+      const f = r.w[r.w.length - 1];
+      if (f) s.f = f;
+    }
+  });
+}
+
+/** Index of the recorded step with event number `seq`, or of the nearest earlier recorded step (0 when none). */
+function stepForSeq(steps: TraceStep[], seq: number): number {
+  let lo = 0, hi = steps.length - 1, best = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const q = steps[mid].seq ?? mid + 1;
+    if (q <= seq) { best = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return best;
 }
 
 /** Read the tracer's JSON out of the worker's stdout. Returns null when the marker is missing (the run died before the end). */
@@ -934,6 +1151,12 @@ export function parseTrace(stdout: string): Trace | null {
       t.stdoutChars = raw.stdoutChars;
       t.stdoutTruncated = raw.stdoutChars !== undefined && raw.stdoutChars > raw.stdout.length;
     }
+    if (raw.logs || raw.bpn) {
+      attachDebugFields(raw.steps as RawStepX[], steps);
+      t.logs = (raw.logs ?? []).map(([seq, line, text, file]) => ({ step: stepForSeq(steps, seq), line, text, ...(file ? { file } : {}) }));
+      t.notes = raw.bpn ?? [];
+    }
+    if (raw.tb?.length) t.tb = raw.tb;
     return t;
   } catch {
     return null;
@@ -942,9 +1165,18 @@ export function parseTrace(stdout: string): Trace | null {
 
 export type TraceRun = { trace: Trace; result: PyResult } | { trace: null; result: PyResult };
 
-/** Trace `code` in the browser. Uses the same worker and sandbox as a normal run, with a longer time limit once Python is loaded. */
-export async function traceRun(code: string, stdin = "", run: typeof runPython = runPython, options?: number | Partial<TraceOptions>): Promise<TraceRun> {
-  const result = await run(buildTraceProgram(code, options), undefined, isPythonWarmed() ? TRACE_TIMEOUT_MS : FIRST_RUN_TIMEOUT_MS, stdin);
+/**
+ * Trace `code` in the browser. Uses the same worker and sandbox as a normal run, with a longer time limit once Python is loaded.
+ * `files` (multi-file workspace, name to text) are written next to the program by the worker, exactly as in a plain run; their
+ * Python files are traced too, each step naming its file.
+ */
+export async function traceRun(code: string, stdin = "", run: typeof runPython = runPython, options?: number | Partial<TraceOptions>, files?: Record<string, string>): Promise<TraceRun> {
+  const names = files ? Object.keys(files).filter((n) => n.endsWith(".py")) : [];
+  const opts = names.length ? { ...(typeof options === "number" ? { maxSteps: options } : options ?? {}), workspaceFiles: names } : options;
+  const program = buildTraceProgram(code, opts);
+  const timeout = isPythonWarmed() ? TRACE_TIMEOUT_MS : FIRST_RUN_TIMEOUT_MS;
+  // Without files the call is exactly the old one (callers and tests compare the arguments).
+  const result = files && Object.keys(files).length ? await run(program, undefined, timeout, stdin, files) : await run(program, undefined, timeout, stdin);
   return { trace: parseTrace(result.stdout ?? ""), result };
 }
 

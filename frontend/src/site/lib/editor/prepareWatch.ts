@@ -6,10 +6,17 @@
  * - a skipped check (database not loaded, run in flight, lock busy) is retried a few times and on the next focus or `poke`;
  * - results for text that changed since are dropped; nothing is marked where the last run's engine error already is;
  * - when the parser reports, diagnostics it already explains are dropped (`dedupeAgainstParser`);
- * - dispose clears this owner's diagnostics.
+ * - dispose clears this owner's diagnostics;
+ * - when a diagnostic has a code quickFixes.ts can fix (`PREPARE_FIX_CODES`) and the host reports a document `version`, the fixes
+ *   module is loaded and the same list is published again with versioned, opt-in fixes (never for text that has changed since).
  */
 import { checkSql, dedupeAgainstParser, type CheckDiagnostic, type KnownRange, type PrepareExecutor } from "../sqlEditor/sqlCheck";
+import { PREPARE_FIX_CODES } from "../sqlEditor/sqlLint";
 import type { ErrorContext } from "../errorHelp";
+import type { QuickFix } from "./api";
+
+/** A published pre-run diagnostic: fixes and the version they were computed for are attached when quickFixes.ts has some. */
+export type PublishedPrepareDiagnostic = CheckDiagnostic & { fixes?: QuickFix[]; version?: number };
 
 export interface PrepareWatchHost {
   getText(): string;
@@ -20,7 +27,9 @@ export interface PrepareWatchHost {
   /** Where the last run's engine error is marked (no pre-run diagnostic goes there). */
   engine(): KnownRange[];
   hint(): ErrorContext;
-  publish(list: CheckDiagnostic[]): void;
+  publish(list: PublishedPrepareDiagnostic[]): void;
+  /** The editor's document version (EditorApi.getVersion). Without it no quick fixes are attached: a fix needs a version check. */
+  version?(): number;
 }
 
 export interface PrepareWatcher {
@@ -51,6 +60,19 @@ export function createPrepareWatch(host: PrepareWatchHost, delay = 800): Prepare
     const engine = host.engine();
     current = engine.length ? list.filter((d) => engine.every((e) => !overlaps(d, e))) : list;
     host.publish(current);
+    attachFixes(current);
+  };
+  // Opt-in fixes (quickFixes.ts), loaded with the first fixable diagnostic; dropped when the list or the text has moved on.
+  const attachFixes = (list: CheckDiagnostic[]) => {
+    const version = host.version?.();
+    if (version === undefined || !list.some((d) => d.code && PREPARE_FIX_CODES.has(d.code))) return;
+    const text = host.getText();
+    const catalog = host.hint().catalog ?? null;
+    void import("../sqlEditor/quickFixes").then((m) => {
+      if (disposed || current !== list || host.getText() !== text || host.version?.() !== version) return;
+      const withFixes = m.withPrepareFixes(list, text, catalog);
+      if (withFixes.some((d) => d.fixes)) host.publish(withFixes.map((d) => (d.fixes ? { ...d, version } : d)));
+    }).catch(() => undefined);
   };
   const schedule = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => void run(), ms); };
   const currentExecutor = (): PrepareExecutor | null => {

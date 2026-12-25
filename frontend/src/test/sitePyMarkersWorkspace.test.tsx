@@ -40,13 +40,13 @@ describe("PythonWorkspace: exact error markers per file", () => {
     render(<MemoryRouter><PythonWorkspace slug="pymark-a" title="A" defaultFiles={FILES} /></MemoryRouter>);
     await screen.findByLabelText("solution.py editor");
     openFile("main.py");
-    await vi.waitFor(() => expect(editor().dataset.doc).toBe("main.py"));
+    await vi.waitFor(() => expect(editor().dataset.doc).toBe("py:pymark-a:main.py"));
     fireEvent.click(await screen.findByRole("button", { name: /Run Script/ }));
     await vi.waitFor(() => expect(document.body.textContent).toMatch(/IndexError: list index out of range/));
     expect(editor().dataset.errorLine).toBe("");
     expect(editor().dataset.errorRange).toBe("");
     openFile("helpers.py");
-    await vi.waitFor(() => expect(editor().dataset.doc).toBe("helpers.py"));
+    await vi.waitFor(() => expect(editor().dataset.doc).toBe("py:pymark-a:helpers.py"));
     expect(editor().dataset.errorRange).toBe("2:12-2:17:runtime");
     expect(editor().dataset.errorLine).toBe("2");
     expect(editor().dataset.errorMessage).toBe("IndexError: list index out of range\nHint: the index is past the end of the list. Remember the last valid index is len(items) - 1.");

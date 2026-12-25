@@ -5,9 +5,9 @@
  * Theme Studio colours and fonts, the visualizer bridge. The caller owns the text (`value` / `onChange`), so drafts persist as before.
  */
 import { useEffect, useMemo, useRef } from "react";
-import { Annotation, Compartment, EditorState, Prec, type Extension } from "@codemirror/state";
+import { Annotation, Compartment, EditorSelection, EditorState, Prec, type Extension, type StateEffect } from "@codemirror/state";
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab, toggleComment } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory, toggleComment } from "@codemirror/commands";
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionStatus, currentCompletions, startCompletion } from "@codemirror/autocomplete";
 import { bracketMatching, indentOnInput, indentUnit } from "@codemirror/language";
 import { PostgreSQL } from "@codemirror/lang-sql";
@@ -18,10 +18,14 @@ import { connectSqlviz } from "../../sqlEditor/sqlvizLink";
 import { useEditorAppearance, useThemeStudio } from "../../theme/useTheme";
 import { exposeEditor, type EditorApi } from "../api";
 import { bridgeField, connectBridge } from "./bridge";
-import { ENGINE_OWNER, diagnosticsExtension, readDiagnostics, setOwnerDiagnostics } from "./diagnostics";
+import { ENGINE_OWNER, applyFixFacet, diagnosticsExtension, readDiagnostics, setOwnerDiagnostics } from "./diagnostics";
+import { debugExtension, setExecLineEffect, setGutterMarksEffect, setInspectRangeEffect } from "./debugGutter";
+import { ensureDebugStyles } from "./debugStyles";
 import { dfKeyBindings, formatKeyHandler } from "./keymap";
-import { pythonCompletionSource } from "./python";
-import { engineDiagnostics, parserWatcher, sqlCompletionSource, sqlHover, sqlHoverText } from "./sql";
+import { pythonCompletionSource, pythonExtras } from "./python";
+import { engineDiagnostics, lintWatcher, parserWatcher, sqlCompletionSource, sqlHover, sqlHoverText, sqlExtras } from "./sql";
+import { navigationExtras } from "./navigation";
+import { SQL_LINT_OWNER } from "../../sqlEditor/sqlLint";
 import { createPrepareWatch, type PrepareWatcher } from "../prepareWatch";
 import { PG_FUNCTIONS } from "../../sqlEditor/keywords";
 import type { ErrorContext } from "../../errorHelp";
@@ -91,6 +95,8 @@ export function CmEditor(props: CmEditorProps) {
   const engineRanges = useRef<{ from: number; to: number }[]>([]);
   const parsed = useRef<{ ranges: { from: number; to: number }[]; text: string | null }>({ ranges: [], text: null });
   const readOnlyConf = useRef(new Compartment()).current;
+  // Debug Studio glue (debugGutter.ts): empty until a debug method is first called.
+  const debugConf = useRef(new Compartment()).current;
 
   // Theme Studio: colours as CSS variables on the wrapper, font family / weight / size likewise.
   const { theme } = useThemeStudio();
@@ -110,6 +116,10 @@ export function CmEditor(props: CmEditorProps) {
     if (!parent) return;
     const sql = language === "sql";
     let parser: ReturnType<typeof parserWatcher> | null = null;
+    let lint: ReturnType<typeof lintWatcher> | null = null;
+    // Document version for the Debug Studio API: +1 on every change, whoever made it.
+    let version = 0;
+    let api: EditorApi | null = null;
     let bridge: ReturnType<typeof connectBridge> | null = null;
     let woke = false;
     const wake = () => { if (!woke && sql) { woke = true; connectSqlviz(); } };
@@ -138,13 +148,17 @@ export function CmEditor(props: CmEditorProps) {
       cmHighlight,
       diagnosticsExtension,
       readOnlyConf.of(EditorState.readOnly.of(readOnly)),
+      debugConf.of([]),
+      applyFixFacet.of((edits, v) => api?.applyEdits?.(edits, v) ?? false),
       // tabindex="0": the content is already the focus target; saying so lets axe's scrollable-region-focusable rule see that a
       // long query's scroll area (.cm-scroller) can be reached with the keyboard.
       EditorView.contentAttributes.of({ "aria-label": label, autocapitalize: "off", autocorrect: "off", spellcheck: "false", tabindex: "0" }),
       EditorView.updateListener.of((u) => {
         if (u.docChanged) {
+          version++;
           wake();
           parser?.schedule();
+          lint?.schedule();
           prepareRef.current?.changed();
           if (!u.transactions.some((tr) => tr.annotation(External))) latest.current.onChange(u.state.doc.toString());
         }
@@ -155,7 +169,9 @@ export function CmEditor(props: CmEditorProps) {
         if (u.focusChanged && u.view.hasFocus) { wake(); bridge?.onFocus(); prepareRef.current?.focused(); }
       }),
     ];
-    if (sql) extensions.push(sqlHover(() => catalogRef.current));
+    if (sql) extensions.push(sqlHover(() => catalogRef.current), ...sqlExtras(() => catalogRef.current));
+    else extensions.push(...pythonExtras());
+    extensions.push(...navigationExtras({ language, getCatalog: () => catalogRef.current }));
     if (sql && latest.current.bridge !== false) extensions.push(bridgeField);
 
     const view = new EditorView({ parent, state: EditorState.create({ doc: latest.current.value, extensions }) });
@@ -175,11 +191,27 @@ export function CmEditor(props: CmEditorProps) {
         engine: () => engineRanges.current,
         hint,
         publish: publish(PREPARE_OWNER),
+        // PREPARE quick fixes (lib/sqlEditor/quickFixes.ts) are stamped with the version they were computed for.
+        version: () => version,
       });
+      lint = lintWatcher(() => view.state.doc.toString(), () => version, publish(SQL_LINT_OWNER), 500, () => catalogRef.current);
       if (latest.current.bridge !== false) bridge = connectBridge(view);
     }
 
-    const api: EditorApi = {
+    // Debug glue, installed on first use: 1 = highlight fields, 2 = fields + breakpoint gutter.
+    const toggles = new Set<(line: number) => void>();
+    let debugLevel = 0;
+    const ensureDebug = (withGutter: boolean) => {
+      const want = withGutter ? 2 : 1;
+      if (debugLevel >= want) return;
+      debugLevel = want;
+      ensureDebugStyles();
+      const ext = debugExtension({ gutter: want === 2, coarse: coarse(), onToggle: (line) => { for (const fn of [...toggles]) fn(line); } });
+      view.dispatch({ effects: debugConf.reconfigure(ext) });
+    };
+    const clamp = (n: number) => Math.max(0, Math.min(n, view.state.doc.length));
+
+    api = {
       engine: "codemirror",
       language,
       getValue: () => view.state.doc.toString(),
@@ -199,6 +231,45 @@ export function CmEditor(props: CmEditorProps) {
       getDiagnostics: () => readDiagnostics(view.state),
       completionLabels: () => (completionStatus(view.state) === "active" ? currentCompletions(view.state).map((c) => c.label) : []),
       hoverText: (offset) => (sql ? sqlHoverText(view.state.doc.toString(), offset, catalogRef.current) : null),
+      getVersion: () => version,
+      setGutterMarks(marks) {
+        ensureDebug(true);
+        view.dispatch({ effects: setGutterMarksEffect.of(marks) });
+      },
+      onGutterToggle(fn) {
+        ensureDebug(true);
+        toggles.add(fn);
+        return () => { toggles.delete(fn); };
+      },
+      caretLine: () => view.state.doc.lineAt(view.state.selection.main.head).number,
+      setExecutionLine(line, kind = "current") {
+        ensureDebug(false);
+        const doc = view.state.doc;
+        if (line === null || !Number.isInteger(line) || line < 1 || line > doc.lines) view.dispatch({ effects: setExecLineEffect.of(null) });
+        else view.dispatch({ effects: [setExecLineEffect.of({ line, kind }), EditorView.scrollIntoView(doc.line(line).from, { y: "nearest" })] });
+      },
+      setInspectRange(range) {
+        ensureDebug(false);
+        const effects: StateEffect<unknown>[] = [setInspectRangeEffect.of(range)];
+        if (range) effects.push(EditorView.scrollIntoView(EditorSelection.range(clamp(range.from), clamp(range.to)), { y: "nearest" }));
+        view.dispatch({ effects });
+      },
+      revealRange(from, to) {
+        const a = clamp(from);
+        const b = clamp(Math.max(from, to));
+        view.dispatch({ selection: { anchor: a, head: b }, effects: EditorView.scrollIntoView(EditorSelection.range(a, b), { y: "center" }) });
+      },
+      applyEdits(edits, v) {
+        if (v !== undefined && v !== version) return false;
+        if (view.state.readOnly) return false;
+        const changes = edits.map((e) => { const from = clamp(e.from); return { from, to: clamp(Math.max(e.to, from)), insert: e.text }; })
+          .sort((x, y) => x.from - y.from);
+        for (let i = 1; i < changes.length; i++) if (changes[i].from < changes[i - 1].to) return false; // overlapping edits
+        if (!changes.length) return true;
+        // isolateHistory: never merged with the typing around it, so one Ctrl/Cmd+Z undoes exactly this fix.
+        view.dispatch({ changes, userEvent: "input.quickfix", annotations: isolateHistory.of("full"), scrollIntoView: true });
+        return true;
+      },
     };
     const unexpose = exposeEditor(api);
     latest.current.onApi?.(api);
@@ -206,6 +277,8 @@ export function CmEditor(props: CmEditorProps) {
       latest.current.onApi?.(null);
       unexpose();
       parser?.dispose();
+      lint?.dispose();
+      toggles.clear();
       prepareRef.current?.dispose();
       prepareRef.current = null;
       bridge?.dispose();

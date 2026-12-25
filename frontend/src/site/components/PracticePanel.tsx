@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, X } from "lucide-react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { AlertCircle, Bug, CheckCircle2, ChevronDown, ChevronUp, Clock, Download, GitBranch, Loader2, Rows3, Maximize2, Minimize2, PanelRight, Plus, X } from "lucide-react";
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels";
 import { useLiveCatalog, useStaticCatalog } from "../lib/sqlEditor/useCatalog";
 import { catalogFromTableSchemas } from "../lib/sqlEditor/catalog";
@@ -34,6 +34,14 @@ import { staggerDelay, verdictOf, withHeavyWork, type Verdict } from "./practice
 import { Null, SchemaEyebrow } from "./ledger";
 import { SolvedStamp } from "./practice-motion/Glyphs";
 import { ShareButton, SharedCodeBanner, SharedCodeNotice, useShareIntake } from "./ShareCode";
+import EditorWorkbench, { WorkbenchAccessory, WorkbenchInline } from "./editorTools/EditorWorkbench";
+import type { InlineResultsProps } from "./editorTools/InlineResults";
+import type { ToolContext } from "../lib/editorTools/types";
+import { publishTestResults } from "../lib/testExplorer/store";
+import { sqlChecksFromSubmit } from "../lib/testExplorer/sqlChecks";
+
+/** Debug Studio: its chunk (and the SQL adapter it loads) downloads only when the learner presses Debug. */
+const DebugStudio = lazy(() => import("./debug/DebugStudio"));
 
 /** Editor + results for one question. Browser only — loaded lazily. */
 export default function PracticePanel({
@@ -95,6 +103,11 @@ export default function PracticePanel({
   const planRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [side, setSide] = useState<SideTab | null>(null);
+  const [debugOpen, setDebugOpen] = useState(false);
+  const [editorApi, setEditorApi] = useState<EditorApi | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Bumped by the workbench's "Reload editor now" so a new engine preference applies (the text lives here, so nothing is lost).
+  const [editorEpoch, setEditorEpoch] = useState(0);
   // History of this problem's runs and submits (kept in this browser).
   const historyKey = lessonKey ? `lesson:${lessonKey}` : playground ? `pg:${dataset}` : `q${question.number}`;
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -336,6 +349,8 @@ export default function PracticePanel({
         if (counted && !playground) noteAttempt(`sql:${question.number}`, result.correct, Date.now(), recordSession);
       }
       setSubmitResult(result);
+      // The Tests tool (editorTools/TestsTool) shows this submit's checks; hidden test rows exist only for Northwind (lib/browserDb submitQuery).
+      publishTestResults(`${historyKey}:${source.q}`, sqlChecksFromSubmit(result, { sortRequired: question.sortRequired, hasHidden: dataset === "northwind" }));
       // Verdict and rows come from the same SQL: keep the rows on screen only if they were produced by exactly this text (Redesign 1).
       const act = tabsRef.current.find((t) => t.id === activeTabRef.current) ?? tabsRef.current[tabsRef.current.length - 1];
       const sameRows = act && act.result?.success && act.scope === "all" && act.sql === sql;
@@ -351,7 +366,7 @@ export default function PracticePanel({
     } finally {
       setSubmitting(false);
     }
-  }, [current, activeQ, question, onSolved, lessonKey, dataset, playground, placeResult, policyOpts]);
+  }, [current, activeQ, question, onSolved, lessonKey, dataset, playground, placeResult, policyOpts, historyKey]);
 
   const onEditorChange = (next: string) => {
     if (activeQ === "main") onChange(next);
@@ -359,7 +374,7 @@ export default function PracticePanel({
   };
   // "Fix it" under an SQL error (ResultsPanel, lib/errorFix.ts): one undoable edit in the editor. It never runs or submits.
   const editorApiRef = useRef<EditorApi | null>(null);
-  const onEditorApi = useCallback((api: EditorApi | null) => { editorApiRef.current = api; }, []);
+  const onEditorApi = useCallback((api: EditorApi | null) => { editorApiRef.current = api; setEditorApi(api); }, []);
   const applyFix = (next: string) => {
     const api = editorApiRef.current;
     if (api) { api.setValue(next); api.focus(); }
@@ -390,6 +405,56 @@ export default function PracticePanel({
   useEffect(() => { if (side && !wide) narrowToolsRef.current?.scrollIntoView({ block: "nearest" }); }, [side, wide]);
   const resultsRef = useRef<ImperativePanelHandle>(null);
   const [resultsHidden, setResultsHidden] = useState(false);
+  // Editor workbench (components/editorTools): the palette's host actions reuse this panel's own handlers.
+  const editorChangeRef = useRef(onEditorChange);
+  editorChangeRef.current = onEditorChange;
+  const toolCtx: ToolContext = {
+    host: "practice",
+    language: "sql",
+    editorApi,
+    source: current,
+    docKey: `${historyKey}:${activeQ}`,
+    dataset,
+    // SchemaTool: undefined = still loading (the database starts on the first click inside this panel), null = no catalog.
+    catalog: catalog ?? (ready === "error" ? null : undefined),
+    actions: {
+      run: () => { if (currentRef.current.trim()) void onRun({ sql: currentRef.current, scope: "all" }); },
+      runSelection: () => {
+        const sel = editorApi?.getSelectedText() ?? "";
+        if (sel.trim()) void onRun({ sql: sel, scope: "selection" });
+        else if (currentRef.current.trim()) void onRun({ sql: currentRef.current, scope: "all" });
+      },
+      ...(playground ? {} : { submit: () => { if (currentRef.current.trim()) void onSubmit(); } }),
+      format: async () => {
+        const source = currentRef.current;
+        const { formatStandardSql } = await import("../../utils/formatSql");
+        const formatted = formatStandardSql(source);
+        if (currentRef.current !== source) return; // the learner kept typing: do not overwrite
+        if (editorApi && editorApi.getValue() === source) editorApi.setValue(formatted); // one undoable edit
+        else editorChangeRef.current(formatted);
+      },
+      debug: () => setDebugOpen((v) => !v),
+      // Same file name as the toolbar's Download button.
+      export: () => downloadText(`${playground ? `playground-${dataset}` : safeName(question.slug || `q${question.number}`)}.sql`, currentRef.current, "application/sql"),
+      reset: () => { if (window.confirm("Reset to starter SQL?")) editorChangeRef.current(activeQRef.current === "main" ? starter(question) : ""); },
+      toggleResults: () => { const r = resultsRef.current; if (!r) return; if (r.isCollapsed()) r.expand(); else r.collapse(); },
+    },
+  };
+  const reloadEditor = () => {
+    if (!lessonKey && activeQ === "main") saveDraft(question.number, sql); // flush the debounced draft first
+    setEditorEpoch((n) => n + 1);
+  };
+  const lastResult = running ? null : activeResult?.result ?? null;
+  const inlineResult: InlineResultsProps | null = lastResult
+    ? {
+        columns: lastResult.columns.map((name) => ({ name })),
+        rows: lastResult.rows,
+        rowCount: lastResult.row_count ?? (lastResult.truncated ? null : lastResult.rows.length),
+        elapsedMs: lastResult.execution_time_ms ?? undefined,
+        error: lastResult.success ? null : lastResult.message ?? "The query failed.",
+        onExpand: () => resultsRef.current?.expand(),
+      }
+    : null;
   const tabBtn = (on: boolean) => `inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs font-medium transition-colors duration-fast ease-out ${on ? "font-semibold text-ink shadow-[inset_0_-2px_0_rgb(var(--color-ink))]" : "text-ink-muted hover:text-ink"}`;
 
   const sideNode = side && (
@@ -401,6 +466,7 @@ export default function PracticePanel({
 
   return (
     <div
+      ref={rootRef}
       data-help="practice-panel"
       className={full
         ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface-raised"
@@ -422,6 +488,12 @@ export default function PracticePanel({
               <GitBranch className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Explain plan</span><span className="sr-only md:hidden">Explain plan</span>
             </button>
           )}
+          {shownReady !== "error" && (
+            <button type="button" onClick={() => setDebugOpen((v) => !v)} aria-pressed={debugOpen} className={toolBtn(debugOpen)} title="Inspect the query stage by stage on real intermediate results">
+              <Bug className="h-4 w-4" aria-hidden /> <span className="hidden md:inline">Debug</span><span className="sr-only md:hidden">Debug</span>
+            </button>
+          )}
+          <EditorWorkbench ctx={toolCtx} hostRef={rootRef} onReloadEditor={reloadEditor} inlineResultsAvailable />
           <button type="button" onClick={() => setSide((v) => (v ? null : "schema"))} aria-pressed={!!side} className={toolBtn(!!side)} title="Schema, history, snippets and reference">
             <PanelRight className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Schema &amp; tools</span><span className="sr-only sm:hidden">Tools</span>
           </button>
@@ -474,9 +546,10 @@ export default function PracticePanel({
             </span>
           </div>
           <PanelGroup direction="vertical" autoSaveId="df-practice-split" className="min-h-0 flex-1">
-            <Panel defaultSize={58} minSize={25}>
+            <Panel defaultSize={58} minSize={25} className="flex flex-col">
+              <div className="min-h-0 flex-1">
               <SqlEditor
-                key={activeQ}
+                key={`${activeQ}:${editorEpoch}`}
                 value={current}
                 onChange={onEditorChange}
                 onRun={onRun}
@@ -495,6 +568,9 @@ export default function PracticePanel({
                 errorMarker={errorMarker}
                 onEditorApi={onEditorApi}
               />
+              </div>
+              <WorkbenchInline result={inlineResult} />
+              <WorkbenchAccessory editorApi={editorApi} language="sql" hostRef={rootRef} />
             </Panel>
             <PanelResizeHandle className="group relative h-2 shrink-0 border-y border-surface-border bg-surface-overlay hover:bg-surface-soft focus-visible:outline-2" aria-label="Resize editor and results">
               <span className="absolute left-1/2 top-1/2 h-0.5 w-10 -translate-x-1/2 -translate-y-1/2 bg-ink-faint group-hover:bg-ink" aria-hidden />
@@ -529,6 +605,12 @@ export default function PracticePanel({
       </div>
       {/* Phones (A-27): the tools open below the editor and results, in the page flow, instead of covering the editor. */}
       {side && !wide && <div ref={narrowToolsRef} data-testid="pp-tools-narrow" className={`shrink-0 scroll-mt-28 border-t border-surface-border animate-slide-in ${full ? "h-[45%]" : "h-[70vh] max-h-[560px] min-h-[320px]"}`}>{sideNode}</div>}
+      {debugOpen && (
+        <Suspense fallback={<div role="status" className="h-24 shrink-0 border-t border-surface-border bg-surface-overlay motion-safe:animate-pulse"><span className="sr-only">Loading the Debug Studio</span></div>}>
+          <DebugStudio language="sql" source={current} editorApi={editorApi} docKey={`${historyKey}:${activeQ}`} dataset={dataset} schema={catalog}
+            submitResult={submitResult} orderRequired={question.sortRequired} hostRef={rootRef} onClose={() => setDebugOpen(false)} />
+        </Suspense>
+      )}
       {/* A failed run's hint shows under its error in the results panel (ResultsPanel ErrorHint); the Coach explains submits. */}
       <Coach
         submit={submitResult}

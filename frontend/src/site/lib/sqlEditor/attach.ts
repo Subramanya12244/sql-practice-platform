@@ -9,6 +9,9 @@ import { SQL_LANGUAGE_ID, installSqlLanguage, setEngineError, setModelContext, w
 import type { EngineError } from "./markers";
 import type { PrepareExecutor } from "./sqlCheck";
 import { connectSqlviz } from "./sqlvizLink";
+import { attachSqlNavigation } from "./navMonaco";
+import { hoverInfo } from "./hover";
+import { setMonacoHoverText } from "../editor/monacoApi";
 
 export interface SqlEditorSession {
   setCatalog(catalog: EditorCatalog | null): void;
@@ -30,7 +33,11 @@ export function attachSqlEditor(editor: Monaco.editor.IStandaloneCodeEditor, mon
   if (model && model.getLanguageId() !== SQL_LANGUAGE_ID) monaco.editor.setModelLanguage(model, SQL_LANGUAGE_ID);
   let catalog = opts.catalog;
   if (model) setModelContext(model, { catalog });
-  const disposers: (() => void)[] = [watchDiagnostics(monaco, editor), () => intent.forEach((d) => d.dispose())];
+  // `api.hoverText` (tests, parity with CodeMirror): the same hover facts the hover provider shows.
+  if (model) {
+    setMonacoHoverText(model, (offset) => { const h = hoverInfo(model.getValue(), offset, catalog); return h ? h.lines.join("\n") : null; });
+  }
+  const disposers: (() => void)[] = [watchDiagnostics(monaco, editor), () => intent.forEach((d) => d.dispose()), attachSqlNavigation(editor, monaco), () => { if (model) setMonacoHoverText(model, null); }];
 
   // Pre-run check (sqlCheck.ts): only for editors bound to a page database. The executor module loads with the first check.
   let checkDataset = opts.checkDataset ?? null;

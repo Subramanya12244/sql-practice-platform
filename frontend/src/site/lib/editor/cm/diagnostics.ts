@@ -1,11 +1,12 @@
 /**
  * Owner-keyed diagnostics for CodeMirror (the `EditorApi.setDiagnostics` contract, lib/editor/api.ts). One state field holds
  * owner → list; positions follow edits, and the engine owner (`df-engine`) is dropped on the first edit after a run because its
- * position no longer refers to the text (same rule as Monaco). Drawn as wavy underlines with the message on hover.
+ * position no longer refers to the text (same rule as Monaco). Drawn as wavy underlines with the message on hover; the hover also
+ * shows the rule code, the plain-language explanation, related places and one button per quick fix (applied only when clicked).
  */
-import { StateEffect, StateField, type EditorState, type Extension } from "@codemirror/state";
+import { Facet, StateEffect, StateField, type EditorState, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, hoverTooltip, type DecorationSet } from "@codemirror/view";
-import { clampDiagnostic, type EditorDiagnostic, type OwnedDiagnostic } from "../api";
+import { clampDiagnostic, type EditorApi, type EditorDiagnostic, type OwnedDiagnostic, type QuickFix } from "../api";
 
 export const ENGINE_OWNER = "df-engine";
 
@@ -55,6 +56,67 @@ export function readDiagnostics(state: EditorState): OwnedDiagnostic[] {
   return out;
 }
 
+/**
+ * How a quick-fix button applies its edits: CmEditor provides its `EditorApi.applyEdits`, so a fix goes through the same
+ * version check (refused when the text changed since the diagnostic was computed) and lands as one undo step.
+ */
+export const applyFixFacet = Facet.define<NonNullable<EditorApi["applyEdits"]>, NonNullable<EditorApi["applyEdits"]> | null>({
+  combine: (values) => values[0] ?? null,
+});
+
+/** One diagnostic's rows in the hover: message (+ code), explanation, related places, quick-fix buttons. Exported for tests. */
+export function diagnosticRow(view: EditorView, d: OwnedDiagnostic): HTMLElement {
+  const row = document.createElement("div");
+  row.className = `cm-df-diag-msg cm-df-diag-msg-${d.severity}`;
+  const head = document.createElement("div");
+  const label = [d.source, d.code].filter(Boolean).join(" ");
+  head.textContent = label ? `${d.message} (${label})` : d.message;
+  row.appendChild(head);
+  if (d.explanation) {
+    const ex = document.createElement("div");
+    ex.className = "cm-df-diag-explain";
+    ex.textContent = d.explanation;
+    row.appendChild(ex);
+  }
+  for (const r of d.related ?? []) {
+    const rel = document.createElement("div");
+    rel.className = "cm-df-diag-related";
+    const line = view.state.doc.lineAt(Math.max(0, Math.min(r.from, view.state.doc.length))).number;
+    rel.textContent = `Line ${line}: ${r.message}`;
+    row.appendChild(rel);
+  }
+  const apply = view.state.facet(applyFixFacet);
+  if (apply && d.fixes?.length) {
+    const bar = document.createElement("div");
+    bar.className = "cm-df-diag-fixes";
+    for (const fix of d.fixes) bar.appendChild(fixButton(view, fix, d.version, apply, row));
+    row.appendChild(bar);
+  }
+  return row;
+}
+
+function fixButton(view: EditorView, fix: QuickFix, version: number | undefined, apply: NonNullable<EditorApi["applyEdits"]>, row: HTMLElement): HTMLButtonElement {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "cm-df-fix";
+  btn.textContent = fix.title;
+  // Keep the caret in the text: the click must not move focus out of the editor before the edit lands.
+  btn.addEventListener("mousedown", (e) => e.preventDefault());
+  btn.addEventListener("click", () => {
+    if (fix.confirm && typeof window !== "undefined" && !window.confirm(`${fix.title}?`)) return;
+    if (apply(fix.edits, version)) { view.focus(); return; }
+    let note = row.querySelector<HTMLElement>(".cm-df-diag-stale");
+    if (!note) {
+      note = document.createElement("div");
+      note.className = "cm-df-diag-stale";
+      note.setAttribute("role", "status");
+      row.appendChild(note);
+    }
+    note.textContent = "The text changed since this check ran. Wait a moment for it to update, then try again.";
+  });
+  return btn;
+}
+
 const diagnosticHover = hoverTooltip((view, pos) => {
   const hits = readDiagnostics(view.state).filter((d) => d.from <= pos && pos <= d.to);
   if (!hits.length) return null;
@@ -64,12 +126,7 @@ const diagnosticHover = hoverTooltip((view, pos) => {
     above: true,
     create() {
       const dom = document.createElement("div");
-      for (const d of hits) {
-        const row = document.createElement("div");
-        row.className = `cm-df-diag-msg cm-df-diag-msg-${d.severity}`;
-        row.textContent = d.source ? `${d.message} (${d.source})` : d.message;
-        dom.appendChild(row);
-      }
+      for (const d of hits) dom.appendChild(diagnosticRow(view, d));
       return { dom };
     },
   };

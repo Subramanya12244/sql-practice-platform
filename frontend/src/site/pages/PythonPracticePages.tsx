@@ -327,6 +327,9 @@ export function PythonExercisePage() {
   const [showSolution, setShowSolution] = useState(false);
   const [lastCode, setLastCode] = useState("");
   const [restoreCode, setRestoreCode] = useState<{ name: string; content: string; ts: number } | null>(null);
+  // With the Debug Studio open the workspace grows past the viewport, so the column stops being sticky (otherwise the bottom of the
+  // studio stays out of reach on large screens until the page ends). Closed: the sticky layout is unchanged.
+  const [debugOpen, setDebugOpen] = useState(false);
 
   const all = data.exercises ?? [];
   // Prev/Next follow the 14-stage order (PY-019), not the difficulty-first order of the index list.
@@ -439,13 +442,14 @@ export function PythonExercisePage() {
           )}
         </article>
 
-        <div id="workspace" className="min-w-0 scroll-mt-20 space-y-4 lg:sticky lg:top-20 lg:self-start">
+        <div id="workspace" data-debug-open={debugOpen ? "true" : undefined} className={`min-w-0 scroll-mt-20 space-y-4 lg:self-start ${debugOpen ? "" : "lg:sticky lg:top-20"}`}>
           {checksFailed && <p role="status" className="border border-warn/40 bg-warn-dim px-3 py-2 text-sm text-ink">The checks for this problem could not be loaded, so Check Tests is off. Reload the page to try again.</p>}
           <PythonWorkspace
             slug={ex.slug}
             title={ex.title}
             task={task}
             shareContext={`py:${ex.slug}`}
+            onDebugOpenChange={setDebugOpen}
             defaultFiles={[
               { name: "solution.py", content: task?.starter ?? "# Write your Python solution here\n" },
               { name: "main.py", content: `# Interactive testing for ${ex.title}\nfrom solution import *\n\nprint("Testing ${ex.title}...")\n` },

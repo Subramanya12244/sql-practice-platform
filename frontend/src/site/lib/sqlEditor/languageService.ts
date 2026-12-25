@@ -5,7 +5,8 @@
  * Provides, for the `dfsql` language only (decision S13: DataForge SQL editors, `SqlEditor` and `CodeEditor` in SQL mode):
  * - PostgreSQL highlighting (one keyword list shared with completion, lib/sqlEditor/keywords.ts);
  * - schema-, alias-, CTE- and scope-aware completion (completion.ts over B's `scopeAt` or the lexical fallback);
- * - hover with column types and keys (hover.ts);
+ * - hover with column types, nullability and keys, CTE previews, function docs and keyword explanations (hover.ts);
+ * - signature help for built-in PostgreSQL functions, active argument highlighted (signature.ts);
  * - document and selection formatting with sql-formatter's PostgreSQL dialect, itself loaded on first use (S16);
  * - markers: engine errors (exact PostgreSQL position) and parser diagnostics, debounced (no parse per keystroke);
  * - the semantic pre-run check (sqlCheck.ts: PREPARE against the page's database, never executed), debounced, owner "df-prepare".
@@ -20,7 +21,10 @@ import { inCommentOrString } from "./lexer";
 import { engineMarker, parserMarkers, type EditorMarker, type EngineError } from "./markers";
 import { checkSql, dedupeAgainstParser, type CheckDiagnostic, type KnownRange, type PrepareExecutor } from "./sqlCheck";
 import { explainError, withHint, type ErrorContext } from "../errorHelp";
-import { getAnalyzer, scopeFor, spaceTriggers } from "./service";
+import { castTriggers, getAnalyzer, scopeFor, spaceTriggers } from "./service";
+import { signatureAt } from "./signature";
+import { PREPARE_FIX_CODES, SQL_LINT_OWNER, lintSql } from "./sqlLint";
+import { publishMonacoDiagnostics } from "../editor/monacoApi";
 
 type MonacoNs = typeof Monaco;
 export const SQL_LANGUAGE_ID = "dfsql";
@@ -109,6 +113,7 @@ const installed = new WeakSet<object>();
 
 const KIND: Record<CompletionEntry["kind"], keyof typeof Monaco.languages.CompletionItemKind> = {
   column: "Field", table: "Class", cte: "Struct", alias: "Variable", keyword: "Keyword", function: "Function", join: "Snippet",
+  ambiguous: "Field", type: "TypeParameter",
 };
 
 export function installSqlLanguage(monaco: MonacoNs) {
@@ -121,7 +126,7 @@ export function installSqlLanguage(monaco: MonacoNs) {
   monaco.languages.setMonarchTokensProvider(SQL_LANGUAGE_ID, monarch());
 
   monaco.languages.registerCompletionItemProvider(SQL_LANGUAGE_ID, {
-    triggerCharacters: [".", " "],
+    triggerCharacters: [".", " ", ":"],
     provideCompletionItems(model, position, context) {
       const text = model.getValue();
       if (text.length > 100_000) return { suggestions: [] };
@@ -129,6 +134,7 @@ export function installSqlLanguage(monaco: MonacoNs) {
       if (context.triggerCharacter === " ") {
         if (!spaceTriggers(text, offset) || inCommentOrString(text, offset)) return { suggestions: [] };
       }
+      if (context.triggerCharacter === ":" && (!castTriggers(text, offset) || inCommentOrString(text, offset))) return { suggestions: [] };
       const catalog = catalogOf(model);
       const scope = scopeFor(text, offset, catalog);
       const entries = complete(text, offset, scope, catalog);
@@ -158,6 +164,27 @@ export function installSqlLanguage(monaco: MonacoNs) {
       const a = model.getPositionAt(h.range.start);
       const b = model.getPositionAt(h.range.end);
       return { range: new monaco.Range(a.lineNumber, a.column, b.lineNumber, b.column), contents: h.lines.map((value) => ({ value })) };
+    },
+  });
+
+  // Signature help: the same facts the CodeMirror tooltip shows (signature.ts). Opens on `(` and `,`; Monaco keeps it in step
+  // with the caret while it is open and closes it on Escape.
+  monaco.languages.registerSignatureHelpProvider(SQL_LANGUAGE_ID, {
+    signatureHelpTriggerCharacters: ["(", ","],
+    signatureHelpRetriggerCharacters: [","],
+    provideSignatureHelp(model, position) {
+      const text = model.getValue();
+      if (text.length > 100_000) return null;
+      const sig = signatureAt(text, model.getOffsetAt(position));
+      if (!sig) return null;
+      return {
+        value: {
+          signatures: [{ label: sig.label, documentation: sig.doc, parameters: sig.params.map((p) => ({ label: [p.start, p.end] as [number, number] })) }],
+          activeSignature: 0,
+          activeParameter: sig.activeParameter < 0 ? sig.params.length : sig.activeParameter,
+        },
+        dispose() { /* nothing held */ },
+      };
     },
   });
 
@@ -270,6 +297,16 @@ export function watchPrepareChecks(monaco: MonacoNs, editor: Monaco.editor.IStan
     }
     pending = false;
     publishPrepare(monaco, model, out);
+    // Opt-in fixes for what PostgreSQL reported (quickFixes.ts, loaded with the first fixable diagnostic), versioned for the code actions.
+    const shown = prepared.get(model) ?? [];
+    if (shown.some((d) => d.code && PREPARE_FIX_CODES.has(d.code))) {
+      const version = model.getVersionId();
+      void import("./quickFixes").then((m) => {
+        if (model.isDisposed() || model.getVersionId() !== version || prepared.get(model) !== shown) return;
+        const list = m.withPrepareFixes(shown, text, catalogOf(model));
+        if (list.some((d) => d.fixes)) publishMonacoDiagnostics(monaco, model, PREPARE_OWNER, list.map((d) => ({ ...d, source: "PostgreSQL (before running)", version })));
+      }, () => undefined);
+    }
   };
   const subs = [
     editor.onDidChangeModelContent(() => { retries = 0; pending = true; schedule(delay); }),
@@ -298,13 +335,18 @@ export function watchPrepareChecks(monaco: MonacoNs, editor: Monaco.editor.IStan
 
 /**
  * Parser diagnostics, debounced: re-analysed `delay` ms after the last edit, never per keystroke. The engine marker is cleared on
- * the first edit after a run, because its position no longer refers to the text. Returns a disposer.
+ * the first edit after a run, because its position no longer refers to the text. The deterministic lint (sqlLint.ts, owner
+ * `sql-lint`, with its quick fixes) runs on the same timer. Returns a disposer.
  */
 export function watchDiagnostics(monaco: MonacoNs, editor: Monaco.editor.IStandaloneCodeEditor, delay = 500): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let ctrl: AbortController | null = null;
   const run = () => {
     const model = editor.getModel();
+    if (model && !model.isDisposed()) {
+      const version = model.getVersionId();
+      publishMonacoDiagnostics(monaco, model, SQL_LINT_OWNER, lintSql(model.getValue(), catalogOf(model)).map((d) => ({ ...d, version })));
+    }
     const analyzer = getAnalyzer();
     if (!model || !analyzer) return;
     ctrl?.abort();

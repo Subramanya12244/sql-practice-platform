@@ -26,7 +26,31 @@ export interface EditorDiagnostic {
   message: string;
   /** Optional label shown with the message (e.g. "PostgreSQL", "parser"). */
   source?: string;
+  /** Stable rule / error code (e.g. SQLSTATE "42703", "sql-null-compare"). */
+  code?: string;
+  /** Plain-language explanation shown under the message. */
+  explanation?: string;
+  /** Other places that matter (e.g. where an alias is defined). */
+  related?: { from: number; to: number; message: string }[];
+  /**
+   * Deterministic, opt-in fixes (docs/editor-debug/ARCHITECTURE.md §Quick fixes). Never applied automatically: the learner picks one,
+   * it is applied as one undoable edit.
+   */
+  fixes?: QuickFix[];
+  /** The document version this diagnostic was computed for (lib/editor/versioned.ts drops it when the text has moved on). */
+  version?: number;
 }
+
+/** One quick fix: offset edits against the text the diagnostic was computed for, applied together as one undo step. */
+export interface QuickFix {
+  title: string;
+  edits: { from: number; to: number; text: string }[];
+  /** Ask before applying (e.g. a schema typo correction that changes which column is read). */
+  confirm?: boolean;
+}
+
+/** Breakpoint glyph kinds drawn in the gutter. */
+export type GutterMarkKind = "breakpoint" | "conditional" | "logpoint" | "disabled";
 
 export interface OwnedDiagnostic extends EditorDiagnostic { owner: string }
 
@@ -53,6 +77,25 @@ export interface EditorApi {
   completionLabels(): string[];
   /** Hover text at an offset, when the language service has some (tests; CodeMirror only answers in SQL mode). */
   hoverText?(offset: number): string | null;
+
+  /* ── Debug Studio extension (docs/editor-debug/ARCHITECTURE.md §Editor API). Optional so older adapters and test doubles still type-check. ── */
+
+  /** Monotonic document version: changes on every edit (Monaco: model version id; CodeMirror: a counter). */
+  getVersion?(): number;
+  /** Draw breakpoint glyphs in the gutter (replaces the previous set). Turns the breakpoint gutter on. Empty list = none drawn. */
+  setGutterMarks?(marks: { line: number; kind: GutterMarkKind }[]): void;
+  /** Listen for gutter clicks / taps and Enter on a focused gutter line (keyboard: also `toggleBreakpointAtCaret`). Returns unsubscribe. */
+  onGutterToggle?(fn: (line: number) => void): () => void;
+  /** The 1-based line of the caret (keyboard breakpoint toggling, F9). */
+  caretLine?(): number;
+  /** Highlight the line being inspected ("current") or where an exception was raised ("exception"); null clears. Scrolls it into view. */
+  setExecutionLine?(line: number | null, kind?: "current" | "exception"): void;
+  /** Highlight a source fragment (a SQL stage's clause); null clears. Scrolls it into view. */
+  setInspectRange?(range: { from: number; to: number } | null): void;
+  /** Reveal and select an offset range (go-to-definition, diagnostics list). */
+  revealRange?(from: number, to: number): void;
+  /** Apply offset edits as one undoable change (quick fixes). Returns false when the text has changed since `version`. */
+  applyEdits?(edits: { from: number; to: number; text: string }[], version?: number): boolean;
 }
 
 /** Diagnostics as callers declare them on `SqlEditor` / `CodeEditor` (`diagnostics` prop): owner → list. */

@@ -22,6 +22,7 @@ import {
   Edit3,
   Eraser,
   Square,
+  Bug,
 } from "lucide-react";
 import { runPython, stopPython, resetPython, isPythonWarmed, PY_TIMEOUT_MS, type PyResult } from "../lib/pyRunner";
 import { Icon } from "./Icon";
@@ -41,8 +42,15 @@ import { PY_START_MESSAGE, notAnAttemptPhase } from "../lib/pyStart";
 import type { HelpExample } from "../help/types";
 import { errorMarkOf, type PyErrorMark } from "../lib/pyMarkers";
 import { ShareButton, SharedCodeBanner, SharedCodeNotice, useShareIntake } from "./ShareCode";
+import type { EditorApi } from "../lib/editor/api";
+import EditorWorkbench, { WorkbenchAccessory } from "./editorTools/EditorWorkbench";
+import type { ToolContext } from "../lib/editorTools/types";
+import { publishTestResults, publishTestSpec } from "../lib/testExplorer/store";
+import { fromTaskCounts } from "../lib/testExplorer/pyTests";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
+/** Debug Studio: its chunk (and the Python recorder adapter) downloads only when the learner presses Debug. */
+const DebugStudio = lazy(() => import("./debug/DebugStudio"));
 
 export interface WorkspaceFile {
   name: string;
@@ -64,6 +72,8 @@ export interface PythonWorkspaceProps {
   mode?: "exercise" | "project";
   /** Turns on share links (Share button, and opening a `#share=` link here). Names the page in the link, e.g. `py:two-sum`. */
   shareContext?: string;
+  /** Told when the Debug Studio opens or closes (the page may relax a sticky layout so the studio stays reachable). */
+  onDebugOpenChange?: (open: boolean) => void;
 }
 
 function getFileIcon(name: string) {
@@ -99,6 +109,7 @@ export function PythonWorkspace({
   className = "",
   mode: _mode = "exercise",
   shareContext,
+  onDebugOpenChange,
 }: PythonWorkspaceProps) {
   const storageKey = `sqlp.py.workspace.${slug}`;
   const draftKey = `sqlp.py.draft.${slug}`;
@@ -171,6 +182,18 @@ export function PythonWorkspace({
   // "Why it failed": the Python adapter's diagnoser (lib/visual/pyDiagnose) on this run's real error. Display only; grading is unchanged.
   const [failureHelp, setFailureHelp] = useState<FeedbackItem[]>([]);
   const [fullScreen, setFullScreen] = useState(false);
+  const [debugOpen, setDebugOpen] = useState(false);
+  // The page may change its layout while the studio is open (PythonPracticePages drops its sticky column so the studio stays reachable).
+  const debugChangeRef = useRef(onDebugOpenChange);
+  debugChangeRef.current = onDebugOpenChange;
+  useEffect(() => { debugChangeRef.current?.(debugOpen); }, [debugOpen]);
+  const [editorApi, setEditorApi] = useState<EditorApi | null>(null);
+  const editorHostRef = useRef<HTMLDivElement>(null);
+  // The whole workspace hosts the editor workbench (its palette shortcuts act while focus is anywhere inside it).
+  const testsKey = `py:${slug}`;
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Bumped by the workbench's "Reload editor now" so a new engine preference applies (files live in state, so nothing is lost).
+  const [editorEpoch, setEditorEpoch] = useState(0);
   const [copied, setCopied] = useState(false);
   // Phase 4 motion (practice-motion): `fxOn` turns arrivals on after the learner first runs or switches a tab (the first render
   // never animates), `seq` counts finished runs, `fileSeq` file switches, `verdict` the last check verdict.
@@ -477,6 +500,7 @@ export function PythonWorkspace({
         output: "NotImplementedError: function has not been implemented yet.",
         ms: 0,
       });
+      publishTestResults(testsKey, fromTaskCounts({ ok: false, message: "Starter function raises NotImplementedError. Implement your logic before checking tests.", ms: 0 }));
       setFxOn(true);
       setVerdict((v) => ({ n: v.n + 1, kind: "bad" }));
       setBusy(null);
@@ -502,6 +526,8 @@ export function PythonWorkspace({
 
     // A start failure has no verdict: the banner explains it, and "Tests Incomplete" would blame the learner's code.
     setTestResult(notAnAttemptPhase(res.phase) ? null : res);
+    // The Tests tool (editorTools/TestsTool) shows the graded run as a summary (failures by name, passes and hidden results counted).
+    if (!notAnAttemptPhase(res.phase)) publishTestResults(testsKey, fromTaskCounts(res));
     setLastMs(res.ms ?? null);
     // The graded code runs as solution.py; a location in another workspace file marks that file.
     const last = failed as PyResult | undefined; // assigned in the runner callback above
@@ -541,15 +567,46 @@ export function PythonWorkspace({
   };
 
   const currentContent = files[activeFile] ?? "";
+  // Share the task's tests with the Tests tool so it can rerun them one by one (ungraded). Keyed per workspace, not per file: the
+  // tests always grade solution.py, whichever file is open.
+  useEffect(() => {
+    if (!task?.tests) { publishTestSpec(testsKey, null); return; }
+    publishTestSpec(testsKey, {
+      tests: task.tests,
+      hidden: task.hidden,
+      mainFile: "solution.py",
+      stdin,
+      program: () => ({ code: filesNow.current["solution.py"] ?? "", files: { ...filesNow.current } }),
+    });
+    return () => publishTestSpec(testsKey, null);
+  }, [testsKey, task, stdin]);
+  const editorLanguage: "python" | "sql" = activeFile.endsWith(".sql") ? "sql" : "python";
+  // Editor workbench (components/editorTools): the palette's host actions reuse this workspace's own handlers.
+  const toolCtx: ToolContext = {
+    host: "python",
+    language: editorLanguage,
+    editorApi,
+    source: currentContent,
+    docKey: `py:${slug}:${activeFile}`,
+    files,
+    activeFile,
+    actions: {
+      run: () => { if (!busy) void runScript(); },
+      ...(task && !task.redacted ? { submit: () => { if (!busy) void checkTests(); } } : {}),
+      ...(activeFile.endsWith(".py") ? { debug: () => setDebugOpen((v) => !v) } : {}),
+      reset: handleResetWorkspace,
+    },
+  };
 
   return (
     <div
+      ref={rootRef}
       aria-label={`Python workspace: ${title}`}
       data-help="py-workspace"
       className={`relative flex flex-col overflow-hidden border border-surface-border bg-surface-raised ${
         fullScreen ? "fixed inset-0 z-50" : ""
       } ${className}`}
-      style={{ height: fullScreen ? "100vh" : height }}
+      style={{ height: fullScreen ? "100vh" : debugOpen ? undefined : height }}
     >
       {/* Top Workspace Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-3 py-2 text-xs">
@@ -626,6 +683,19 @@ export function PythonWorkspace({
             {busy === "run" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             <span>Run Script</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setDebugOpen((v) => !v)}
+            disabled={!activeFile.endsWith(".py")}
+            aria-pressed={debugOpen}
+            title="Replay a recorded run of the active file step by step"
+            className={buttonClass("ghost", "sm", "shrink-0 whitespace-nowrap !min-h-[32px] text-xs")}
+          >
+            <Bug className="h-3.5 w-3.5" aria-hidden />
+            <span>Debug</span>
+          </button>
+          <EditorWorkbench ctx={toolCtx} hostRef={rootRef} testsDocKey={testsKey} onReloadEditor={() => setEditorEpoch((n) => n + 1)} />
 
           {/* Function Challenge Mode Test Button (when task is present) */}
           {task && (
@@ -810,12 +880,13 @@ export function PythonWorkspace({
           </div>
 
           {/* Monaco Code Editor */}
-          <div className="min-h-0 flex-1 overflow-hidden" data-help="py-editor">
+          <div ref={editorHostRef} className="min-h-0 flex-1 overflow-hidden" data-help="py-editor">
             {/* The editor is lazy-loaded: React's server renderer cannot suspend, so prerender and the first client render show the same skeleton and the editor mounts after. */}
             {!clientReady ? <Skeleton className="h-full rounded-none" /> : (
             <ResultArrival nonce={fileSeq} kind="fade">
             <Suspense fallback={<Skeleton className="h-full rounded-none" />}>
               <CodeEditor
+                key={editorEpoch}
                 value={currentContent}
                 onChange={(v) => updateFileContent(activeFile, v)}
                 onRun={task ? checkTests : runScript}
@@ -825,12 +896,14 @@ export function PythonWorkspace({
                 errorLine={errorMark?.file === activeFile ? errorMark.line : null}
                 errorRange={errorMark?.file === activeFile ? errorMark.range ?? null : null}
                 errorMessage={errorMark?.message || testResult?.message || "Execution error"}
-                docKey={activeFile}
+                docKey={`py:${slug}:${activeFile ?? "main"}`}
+                onEditorApi={setEditorApi}
               />
             </Suspense>
             </ResultArrival>
             )}
           </div>
+          <WorkbenchAccessory editorApi={editorApi} language={editorLanguage} hostRef={rootRef} />
 
           {/* Bottom Resizable Output Panel */}
           <div className="flex h-52 shrink-0 flex-col border-t border-[color:var(--color-border-strong)]">
@@ -936,6 +1009,12 @@ export function PythonWorkspace({
           </div>
         </div>
       </div>
+      {debugOpen && (
+        <Suspense fallback={<div role="status" className="h-24 shrink-0 border-t border-surface-border bg-surface-overlay motion-safe:animate-pulse"><span className="sr-only">Loading the Debug Studio</span></div>}>
+          <DebugStudio language="python" source={currentContent} editorApi={editorApi} docKey={`py:${slug}`} files={files} activeFile={activeFile} stdin={stdin}
+            hostRef={editorHostRef} onClose={() => setDebugOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

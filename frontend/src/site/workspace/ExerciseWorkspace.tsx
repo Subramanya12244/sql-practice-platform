@@ -96,7 +96,7 @@ export function ExerciseWorkspace(props: ExerciseWorkspaceProps) {
     problem: <ProblemPanel exercise={exercise} compact={compact} />,
     editor: missing ? <NotAvailable reason={missing} domain={DOMAIN_LABEL[exercise.domain]} /> : ad.status === "loading" ? <p role="status" className="text-sm text-ink-muted">Loading the {DOMAIN_LABEL[exercise.domain]} engine...</p> : (
       <EditorPanel value={s.code} onChange={s.setCode} onRun={s.canRun ? () => void doRun() : undefined} language={language} label={`${DOMAIN_LABEL[exercise.domain]} code for ${exercise.title}`} editor={editor} height={compact ? 200 : 300}
-        errorLine={s.outcome?.error?.line ?? null} errorMessage={s.outcome?.error?.message} errorRange={s.outcome?.error?.range ?? null} dataset={exercise.domain === "sql" ? exercise.dataset?.id ?? "northwind" : undefined} />
+        errorLine={s.outcome?.error?.line ?? null} errorMessage={s.outcome?.error?.message} errorRange={s.outcome?.error?.range ?? null} dataset={exercise.domain === "sql" ? exercise.dataset?.id ?? "northwind" : undefined} docKey={`ws:${exercise.id}`} />
     ),
     results: <ResultsPanel session={s} />,
     visualization: <PanelBoundary label="The visualization panel"><VisualizationPanel exercise={exercise} adapter={adapter} Visualizer={Visualizer} session={s} /></PanelBoundary>,

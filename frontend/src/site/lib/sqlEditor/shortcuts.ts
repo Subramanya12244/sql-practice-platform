@@ -10,10 +10,10 @@ export const SQL_SHORTCUTS: ShortcutInfo[] = [
   { keys: "Shift+Alt+F", action: "Format" },
   { keys: "Ctrl/⌘+/", action: "Comment or uncomment lines" },
   { keys: "Ctrl+Space", action: "Suggestions" },
-  { keys: "Ctrl+M", action: "Tab moves focus out of the editor (toggle)" },
+  { keys: "Ctrl+M (macOS: Ctrl+Shift+M)", action: "Tab moves focus out of the editor (toggle)" },
 ];
 
-export const RUN_SHORTCUT_HINT = "⌘/Ctrl+Enter run all · ⌘/Ctrl+Shift+Enter selection · Shift+Alt+F format · Ctrl+M tab leaves editor";
+export const RUN_SHORTCUT_HINT = "⌘/Ctrl+Enter run all · ⌘/Ctrl+Shift+Enter selection · Shift+Alt+F format · Ctrl+M (Mac: Ctrl+Shift+M) tab leaves editor";
 
 /** What a key press in the editor (or its fallback textarea) asks for. Only ever called from the editor's own key handling. */
 export function shortcutFor(e: { key: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }): "run-all" | "run-selection" | "format" | null {

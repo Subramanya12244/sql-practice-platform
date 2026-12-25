@@ -70,6 +70,11 @@ export const cmTheme = EditorView.theme({
   ".cm-df-diag-msg": { padding: "4px 8px", borderLeft: "3px solid #e5484d", maxWidth: "28em", whiteSpace: "pre-wrap" },
   ".cm-df-diag-msg-warning": { borderLeftColor: "#d5a021" },
   ".cm-df-diag-msg-info": { borderLeftColor: v("keyword") },
+  ".cm-df-diag-msg + .cm-df-diag-msg": { marginTop: "2px" },
+  ".cm-df-diag-explain, .cm-df-diag-related, .cm-df-diag-stale": { marginTop: "4px", color: v("gutter-active") },
+  ".cm-df-diag-fixes": { display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px" },
+  ".cm-df-fix": { font: "inherit", fontSize: "12px", minHeight: "28px", padding: "2px 10px", borderRadius: "4px", border: `1px solid ${v("border")}`, backgroundColor: v("widget-selected"), color: v("fg"), cursor: "pointer" },
+  ".cm-df-fix:focus-visible": { outline: `2px solid ${v("keyword")}`, outlineOffset: "1px" },
 });
 
 /** Syntax colours: keywords steel and bold, strings amber, numbers green, comments italic (the Monaco rules, same variables). */

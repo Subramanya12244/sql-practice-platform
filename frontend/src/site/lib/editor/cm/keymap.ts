@@ -27,8 +27,10 @@ export function dfKeyBindings(get: () => ShortcutHandlers): KeyBinding[] {
     { key: "Shift-Alt-f", run: (v) => call(get().format)(v), preventDefault: true },
     { key: "Shift-Mod-f", run: (v) => call(get().format)(v), preventDefault: true },
     { key: "Mod-/", run: toggleComment, preventDefault: true },
-    // Monaco binds Ctrl+M on every platform (Tab then moves focus out of the editor); keep the same key here.
+    // Tab-focus mode (Tab then moves focus out of the editor). Monaco binds Ctrl+M on Windows/Linux and Ctrl+Shift+M on macOS
+    // (toggleTabFocusMode: mac primary WinCtrl+Shift+M); bind both here so either engine answers to the same keys.
     { key: "Ctrl-m", run: toggleTabFocusMode, preventDefault: true },
+    { mac: "Ctrl-Shift-m", run: toggleTabFocusMode, preventDefault: true },
     { key: "Ctrl-Space", run: startCompletion },
   ];
 }

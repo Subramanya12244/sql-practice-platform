@@ -8,10 +8,18 @@
  */
 import type { CursorScope, ScopeRelation } from "../sqlviz/types";
 import type { EditorCatalog } from "./catalog";
-import { FRAME_WORDS, PG_FUNCTIONS, keywordsFor } from "./keywords";
+import { fkPredicates, endsJoinTarget } from "./joinSuggest";
+import { CAST_TYPES, FRAME_BOUNDS, FRAME_WORDS, PG_FUNCTIONS, PG_KEYWORDS, PG_OPERATORS, keywordsFor } from "./keywords";
 import { inCommentOrString, lex, quoteIdent, wordBefore } from "./lexer";
+import { callAt } from "./signature";
 
-export type EntryKind = "column" | "table" | "cte" | "alias" | "keyword" | "function" | "join";
+export { fkPredicates } from "./joinSuggest";
+
+/**
+ * `ambiguous`: a bare column name that more than one in-scope relation has. It is offered (so the learner sees why it is not
+ * enough) next to the qualified `o.col` / `c.col` entries, with a detail that names the relations; `type`: a PostgreSQL type name.
+ */
+export type EntryKind = "column" | "table" | "cte" | "alias" | "keyword" | "function" | "join" | "ambiguous" | "type";
 
 export interface CompletionEntry {
   label: string;
@@ -61,6 +69,13 @@ export function complete(sql: string, offset: number, scope: ScopeInput, catalog
   const add = (e: CompletionEntry) => { const key = `${e.kind}:${e.label}`; if (!seen.has(key)) { seen.add(key); out.push(e); } };
   const keywords = (list: string[], sort = "5") => list.forEach((k) => add({ label: kw(k), insertText: kw(k), kind: "keyword", detail: "keyword", sortText: `${sort}${k}` }));
 
+  // 0. Type positions: `expr::|` and `CAST(expr AS |`. Lower case after `::` unless the learner types upper case.
+  if (ctx.prev === "::" || (ctx.prev === "as" && callAt(sql, ctx.word.start)?.fn.name === "CAST")) {
+    const upper = ctx.word.text.length > 0 ? !lowerCase : ctx.prev !== "::";
+    for (const t of CAST_TYPES) add({ label: upper ? t : t.toLowerCase(), insertText: upper ? t : t.toLowerCase(), kind: "type", detail: "PostgreSQL type", sortText: `0${t}` });
+    return out;
+  }
+
   // 1. After a qualifier: only that relation's columns. Unbound qualifier: nothing (never a look-alike table).
   if (scope.qualifier) {
     const r = scope.qualifier.resolved;
@@ -89,7 +104,17 @@ export function complete(sql: string, offset: number, scope: ScopeInput, catalog
     return out;
   }
   if (scope.clause === "from") {
-    // After a FROM item: its alias position or the next keyword. Only keywords.
+    // After a FROM item: its alias position or the next keyword. Right after `JOIN t [alias]`, also `ON` + real foreign-key predicates.
+    const w = ctx.word.text.toLowerCase();
+    if (catalog?.foreignKeys?.length && "on".startsWith(w) && endsJoinTarget(sql, ctx.word.start)) {
+      const join = scope.join ?? deriveJoin(level0, offset);
+      if (join) {
+        for (const p of fkPredicates(join.target, join.before, catalog)) {
+          const text = `${kw("ON")} ${p}`;
+          add({ label: text, insertText: text, kind: "join", detail: "foreign key join", documentation: `Joins on the declared foreign key ${p}.`, sortText: `0${p}` });
+        }
+      }
+    }
     keywords(keywordsFor("after-relation"));
     return out;
   }
@@ -105,7 +130,12 @@ export function complete(sql: string, offset: number, scope: ScopeInput, catalog
   if (EXPR_CLAUSES.has(scope.clause) || scope.clause === "with") {
     // 4. Columns in scope, with the qualifier PostgreSQL accepts.
     const counts = new Map<string, number>();
-    for (const r of level0) for (const c of offerable(r.columns)) counts.set(c.name, (counts.get(c.name) ?? 0) + 1);
+    const owners = new Map<string, string[]>();
+    for (const r of level0) for (const c of offerable(r.columns)) {
+      counts.set(c.name, (counts.get(c.name) ?? 0) + 1);
+      const q = qualOf(r);
+      if (q) owners.set(c.name, [...(owners.get(c.name) ?? []), q]);
+    }
     const single = level0.length === 1;
     for (const r of level0) {
       const q = qualOf(r);
@@ -113,6 +143,11 @@ export function complete(sql: string, offset: number, scope: ScopeInput, catalog
         const type = c.type ? ` : ${c.type}` : "";
         if (single || counts.get(c.name) === 1 || !q) {
           add({ label: c.name, insertText: quoteIdent(c.name), kind: "column", detail: `${q ? `${q}.` : ""}${c.name}${type}`, documentation: relLabel(r), sortText: `1${c.name}` });
+        }
+        else if (q && !seen.has(`ambiguous:${c.name}`)) {
+          // In more than one relation: PostgreSQL would reject the bare name ("column reference is ambiguous").
+          const where = [...new Set(owners.get(c.name) ?? [])].join(", ");
+          add({ label: c.name, insertText: quoteIdent(c.name), kind: "ambiguous", detail: `ambiguous: in ${where}`, documentation: `Several relations have ${c.name}: pick a qualified entry (${(owners.get(c.name) ?? []).map((o) => `${o}.${c.name}`).join(", ")}).`, sortText: `8${c.name}` });
         }
         if (!single && q) add({ label: `${q}.${c.name}`, insertText: `${quoteIdent(q)}.${quoteIdent(c.name)}`, kind: "column", detail: `${c.name}${type}`, documentation: relLabel(r), sortText: `2${q}.${c.name}` });
       }
@@ -133,42 +168,36 @@ export function complete(sql: string, offset: number, scope: ScopeInput, catalog
     }
     // Output names of this SELECT (ORDER BY / GROUP BY only).
     for (const a of scope.outputAliases) add({ label: a.name, insertText: quoteIdent(a.name), kind: "alias", detail: "output column of this SELECT", sortText: `1${a.name}` });
+    // Inside `OVER (` (a window specification): frame words first, no aggregates or window functions, no clause keywords.
+    const before = sql.slice(Math.max(0, offset - 400), ctx.word.start);
+    const inOver = /\bover\s*\([^()]*$/i.test(before);
     // 5. Functions, by clause (no aggregates in WHERE / JOIN ON / GROUP BY; window functions only in SELECT and ORDER BY).
     for (const f of PG_FUNCTIONS) {
-      if (f.kind === "aggregate" && !AGG_OK.has(scope.clause)) continue;
-      if (f.kind === "window" && scope.clause !== "select" && scope.clause !== "order-by") continue;
-      add({ label: kw(f.name), insertText: kw(f.name), kind: "function", detail: f.kind === "scalar" ? "function" : `${f.kind} function`, documentation: f.signature, sortText: `7${f.name}` });
+      if (f.kind === "aggregate" && (!AGG_OK.has(scope.clause) || inOver)) continue;
+      if (f.kind === "window" && ((scope.clause !== "select" && scope.clause !== "order-by") || inOver)) continue;
+      add({ label: kw(f.name), insertText: kw(f.name), kind: "function", detail: f.kind === "scalar" ? "function" : `${f.kind} function`, documentation: `${f.signature}\n${f.doc}`, sortText: `7${f.name}` });
     }
     // 6. Keywords for this clause.
-    const before = sql.slice(Math.max(0, offset - 400), ctx.word.start);
-    if (/\bover\s*\([^()]*$/i.test(before)) keywords(FRAME_WORDS, "0");
+    if (inOver || scope.clause === "window") {
+      if (/\b(rows|range|groups)\s+between\s+(\w+\s+)*$/i.test(before) && !/\band\s+\w+\s+\w+\s*$/i.test(before)) keywords(FRAME_BOUNDS, "0");
+      keywords(FRAME_WORDS, "0");
+      if (inOver) return out;
+    }
+    // Operators after an operand (a column, a literal, a closing parenthesis), only when nothing is typed yet.
+    if (!ctx.word.text && OPERAND_KINDS.has(ctx.prevKind ?? "") && !(ctx.prevKind === "ident" && KEYWORD_SET.has(ctx.prev ?? ""))) {
+      for (const o of PG_OPERATORS) add({ label: o.op, insertText: o.op, kind: "keyword", detail: `operator · ${o.doc}`, sortText: `8${o.op}` });
+    }
     keywords(keywordsFor(scope.clause));
   }
   return out;
 }
+
+const OPERAND_KINDS = new Set(["ident", "qident", "number", "string", "rparen"]);
+const KEYWORD_SET = new Set<string>(PG_KEYWORDS.map((k) => k.toLowerCase()));
 
 /** In JOIN ... ON: the relation whose ON holds the cursor is the last FROM item starting before the cursor. */
 function deriveJoin(level0: ScopeRelation[], offset: number): { target: ScopeRelation; before: ScopeRelation[] } | null {
   const started = level0.filter((r) => r.range.start < offset).sort((a, b) => a.fromItemIndex - b.fromItemIndex);
   const target = started[started.length - 1];
   return target ? { target, before: started.slice(0, -1) } : null;
-}
-
-/** `a.col = b.ref` for every declared foreign key between the joined table and an earlier table (both directions). */
-export function fkPredicates(target: ScopeRelation, before: ScopeRelation[], catalog: EditorCatalog): string[] {
-  const out: string[] = [];
-  const qt = qualOf(target);
-  if (target.kind !== "table" || !qt) return out;
-  for (const b of before) {
-    const qb = qualOf(b);
-    if (b.kind !== "table" || !qb || qb === qt) continue;
-    for (const fk of catalog.foreignKeys ?? []) {
-      if (fk.columns.length !== 1) continue;
-      const [col] = fk.columns;
-      const [ref] = fk.refColumns;
-      if (fk.table === target.name && fk.refTable === b.name) out.push(`${quoteIdent(qt)}.${quoteIdent(col)} = ${quoteIdent(qb)}.${quoteIdent(ref)}`);
-      if (fk.table === b.name && fk.refTable === target.name) out.push(`${quoteIdent(qt)}.${quoteIdent(ref)} = ${quoteIdent(qb)}.${quoteIdent(col)}`);
-    }
-  }
-  return [...new Set(out)];
 }

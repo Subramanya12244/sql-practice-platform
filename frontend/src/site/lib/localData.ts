@@ -65,6 +65,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "sqlp.klib.pack.v1": "learner", // lib/klib/export.ts: study pack selection
   "sqlp.dual.selection.v1": "learner", // lib/dual/selection.ts: topics chosen for a printed / handwritten PDF export
   "sqlp.diag.log": "learner", // diagnostics log (error messages can name what the learner did)
+  "sqlp.snapshots.": "learner", // lib/snapshots/store.ts: editor history (automatic snapshots, named checkpoints), never synced
   "df.p4.seenSolved": "learner",
   "df.celebrated.": "learner",
   "df.daily.pos.v1": "learner",
@@ -83,6 +84,10 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "sqlp.klib.sheet.v1": "preference", // components/klib/sheet: paper / slate sheet choice
   "sqlp.solve.targetPref": "preference",
   "sqlp.editor.engine": "preference", // lib/editor/engine.ts: monaco | codemirror | auto, chosen for this device
+  "sqlp.editor.accessory.keys": "preference", // lib/editorTools/accessoryKeys.ts: the touch accessory bar's key order (E9)
+  "sqlp.editor.shortcuts": "preference", // lib/editorTools/shortcuts.ts: the learner's rebound palette shortcuts (E4)
+  "sqlp.editor.accessory": "preference", // lib/editorTools/shortcuts.ts: touch accessory bar on/off (E4, shared with E9)
+  "sqlp.editor.inlineResults": "preference", // lib/editorTools/shortcuts.ts: inline results strip under the editor on/off (E4)
   "df.sidebar.collapsed": "preference",
   "df.goal.v1": "preference", // lib/learnerGoal.ts: the goal chosen at onboarding
   "df.help.v1": "preference", // help/progress.ts: tours seen, help panel state
