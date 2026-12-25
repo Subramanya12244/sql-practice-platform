@@ -6,11 +6,12 @@
  * under its biggest categories (schema, syntax, group-by, types):
  *   42703 undefined column, 42P01 undefined table or alias, 42601 syntax error, 42803 grouping error, 42883 undefined function
  *   or operator.
+ * "Fix it" is offered only for fixes that cannot change what the query means: a misspelt name with one close match, a misspelt
+ * keyword, a stray comma, ROUND on a float. A grouping error stays text only (see groupByFix).
  * "Fix it" only ever puts text in the editor: nothing here runs or submits a query. Loaded lazily with the results panel.
  */
 import { matchErrorRule } from "./errorRules";
 import { distance, nearestName, tablesInScope, type ErrorContext } from "./errorHelp";
-import { parseSelect } from "./sqlClauses";
 import { maskSql } from "./sqlMask";
 
 export const FIX_CODES = ["42703", "42P01", "42601", "42803", "42883"] as const;
@@ -137,24 +138,21 @@ function syntaxEndFix(sql: string): ErrorFix {
   return { code: "42601", text: "Fix: the query stops too early. Finish the last clause." };
 }
 
-/** Add `column` to GROUP BY (or add GROUP BY when there is none): only for one plain SELECT the clause splitter reads. */
-function groupByFix(sql: string, column: string): ErrorFix {
-  const text = `Fix: add ${column} to GROUP BY.`;
-  const p = parseSelect(sql);
-  if (p.unsupported || !p.clauses.select || !p.clauses.from) return { code: "42803", text: `${text} Or wrap it in an aggregate such as MAX(${column}).` };
-  const g = p.ranges["group by"];
-  if (g) {
-    const end = g[0] + maskSql(sql.slice(g[0], g[1])).replace(/[\s;]+$/, "").length;
-    return { code: "42803", text, sql: splice(sql, end, end, `, ${column}`) };
-  }
-  // No GROUP BY yet: it goes right after FROM / WHERE, before HAVING, WINDOW, ORDER BY and LIMIT.
-  const before = p.ranges.where ?? p.ranges.from;
-  if (!before) return { code: "42803", text };
-  const end = before[0] + maskSql(sql.slice(before[0], before[1])).replace(/[\s;]+$/, "").length;
-  return { code: "42803", text: `Fix: add GROUP BY ${column}.`, sql: splice(sql, end, end, `\nGROUP BY ${column}`) };
+/**
+ * A column that is neither grouped nor aggregated: text only. Adding it to GROUP BY makes the query run but changes how many rows
+ * it returns (one per value of that column), so it can answer a different question; wrapping it in an aggregate keeps the grouping.
+ * Only the learner knows which one they meant.
+ */
+function groupByFix(column: string): ErrorFix {
+  const bare = column.split(".").pop();
+  return { code: "42803", text: `Fix: add ${column} to GROUP BY if you want one row per ${bare}, or wrap it in an aggregate such as MAX(${column}) to keep your grouping.` };
 }
 
-/** ROUND(x, 2) on a float: cast its first argument to numeric, when the query has exactly one ROUND. */
+/**
+ * ROUND(x, 2) on a float: cast its first argument to numeric, when the query has exactly one ROUND. This cannot change which rows
+ * the query returns or how they are grouped: it only changes the type of the one value PostgreSQL could not round, to the type
+ * ROUND(x, n) takes, so the value is the same number rounded as written.
+ */
 function roundFix(sql: string): ErrorFix {
   const text = "Fix: cast the value to numeric first: ROUND(value::numeric, 2).";
   const code = maskSql(sql);
@@ -240,7 +238,7 @@ export function errorFix(message: string | null | undefined, sql: string | null 
     case "setColumnCount":
       return { code: "42601", text: `Fix: give every SELECT in the ${m[1].toUpperCase()} the same number of columns.` };
     case "notGrouped":
-      return groupByFix(src, m[1]);
+      return groupByFix(m[1]);
     case "aggInWhere":
       return { code: "42803", text: "Fix: move the condition with SUM, COUNT or AVG from WHERE to HAVING, after GROUP BY." };
     case "nestedAgg":

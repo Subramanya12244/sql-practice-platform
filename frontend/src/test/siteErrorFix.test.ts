@@ -112,14 +112,15 @@ describe("42601 syntax error", () => {
 
 describe("42803 grouping error", () => {
   const msg = 'column "p.product_name" must appear in the GROUP BY clause or be used in an aggregate function';
-  it("adds the column to an existing GROUP BY", () => {
-    const sql = "SELECT p.product_id, p.product_name, COUNT(*)\nFROM products p\nGROUP BY p.product_id\nORDER BY 3 DESC;";
-    expect(fix(msg, sql)).toEqual({ code: "42803", text: "Fix: add p.product_name to GROUP BY.", sql: "SELECT p.product_id, p.product_name, COUNT(*)\nFROM products p\nGROUP BY p.product_id, p.product_name\nORDER BY 3 DESC;" });
-  });
-
-  it("adds GROUP BY after WHERE when there is none", () => {
-    const sql = "SELECT p.product_name, COUNT(*) FROM products p WHERE p.discontinued = false ORDER BY 2";
-    expect(fix(msg, sql)).toEqual({ code: "42803", text: "Fix: add GROUP BY p.product_name.", sql: "SELECT p.product_name, COUNT(*) FROM products p WHERE p.discontinued = false\nGROUP BY p.product_name ORDER BY 2" });
+  it("text only: adding the column to GROUP BY changes the row grain, so it is never applied for the learner", () => {
+    const withGroup = "SELECT p.product_id, p.product_name, COUNT(*)\nFROM products p\nGROUP BY p.product_id\nORDER BY 3 DESC;";
+    const without = "SELECT p.product_name, COUNT(*) FROM products p WHERE p.discontinued = false ORDER BY 2";
+    for (const sql of [withGroup, without]) {
+      expect(fix(msg, sql)).toEqual({
+        code: "42803",
+        text: "Fix: add p.product_name to GROUP BY if you want one row per product_name, or wrap it in an aggregate such as MAX(p.product_name) to keep your grouping.",
+      });
+    }
   });
 
   it("an aggregate in WHERE: text only", () => {
