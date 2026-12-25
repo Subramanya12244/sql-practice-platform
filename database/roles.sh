@@ -47,6 +47,26 @@ psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER:-postgres}" --dbname postgre
     -- end stray sessions on a project database before dropping it.
     ALTER ROLE sql_provisioner NOSUPERUSER CREATEDB CREATEROLE NOREPLICATION;
     GRANT pg_signal_backend TO sql_provisioner;
+
+    -- Database access. PostgreSQL lets every role (PUBLIC) connect to every
+    -- database by default, so a per-project loader role could open the app
+    -- database. Remove PUBLIC's CONNECT and grant it back only where needed.
+    -- Databases that do not exist yet are skipped; init.sh runs this script
+    -- again after creating them. Superusers are not affected.
+    SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', datname)
+    FROM pg_database
+    WHERE datname IN ('northwind', 'sql_practice', 'postgres')
+       OR datname LIKE 'sqlp\_%'\gexec
+    SELECT 'GRANT CONNECT ON DATABASE northwind TO sql_readonly'
+    WHERE EXISTS (SELECT FROM pg_database WHERE datname = 'northwind')\gexec
+    SELECT 'GRANT CONNECT ON DATABASE sql_practice TO sql_app'
+    WHERE EXISTS (SELECT FROM pg_database WHERE datname = 'sql_practice')\gexec
+    -- The provisioner connects to "postgres" to create/drop project databases.
+    GRANT CONNECT ON DATABASE postgres TO sql_provisioner;
+    -- Project databases (default PROJECT_DB_PREFIX sqlp_): the editor reads
+    -- them as sql_readonly; their owner role keeps its owner rights.
+    SELECT format('GRANT CONNECT ON DATABASE %I TO sql_readonly', datname)
+    FROM pg_database WHERE datname LIKE 'sqlp\_%'\gexec
 EOSQL
 
 echo "Application roles are up to date."

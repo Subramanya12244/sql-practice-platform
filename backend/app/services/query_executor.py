@@ -60,8 +60,21 @@ def _approx_size(value: Any) -> int:
     return 16
 
 
-# Rows fetched per round trip from the server-side cursor.
+# Upper bound on rows fetched per round trip from the server-side cursor.
 _FETCH_BATCH = 500
+
+
+def _next_batch_size(rows_left: int, bytes_left: int, avg_row_bytes: float) -> int:
+    """Rows to ask for next so one batch cannot blow far past the byte budget.
+
+    The first fetch is a single row (we know nothing about row size yet).
+    After that the batch is sized from the average row seen so far, so with
+    1 MB rows and 16 MB left we ask for ~16 rows, not 500.
+    """
+    if avg_row_bytes <= 0:
+        return 1
+    by_bytes = int(bytes_left // avg_row_bytes)
+    return max(1, min(_FETCH_BATCH, rows_left, by_bytes))
 
 
 async def fetch_bounded(
@@ -71,15 +84,21 @@ async def fetch_bounded(
 
     Uses a server-side cursor, so generate_series(1, 1e9) streams only the
     rows we ask for instead of the whole result landing in memory and being
-    trimmed afterwards. Must run inside a transaction.
+    trimmed afterwards. Batches are sized from the observed row size and the
+    budget is checked per row. Must run inside a transaction.
     Returns (records, truncated).
+
+    Limit: a single row is always received whole, so one enormous value is
+    bounded only by statement_timeout and PostgreSQL's 1 GB field limit
+    (the validator refuses the obvious repeat()/lpad() forms).
     """
     statement = await conn.prepare(sql, timeout=timeout)
     cursor = await statement.cursor(timeout=timeout)
     records: list = []
     used = 0
     while len(records) <= max_rows:
-        want = min(_FETCH_BATCH, max_rows + 1 - len(records))
+        avg = used / len(records) if records else 0.0
+        want = _next_batch_size(max_rows + 1 - len(records), max_bytes - used, avg)
         batch = await cursor.fetch(want, timeout=timeout)
         if not batch:
             return records, False

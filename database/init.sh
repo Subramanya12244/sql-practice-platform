@@ -32,4 +32,8 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname=sql_practice <<-EOS
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO sql_app;
 EOSQL
 
+# Second pass now that northwind and sql_practice exist: removes PUBLIC's
+# CONNECT on them and grants it only to the roles that use them.
+bash /docker-init-assets/roles.sh
+
 echo "Northwind + sql_practice initialized."
