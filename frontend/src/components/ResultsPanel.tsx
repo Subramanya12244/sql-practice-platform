@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -18,6 +18,10 @@ import { columnGlyph, verdictText } from "../site/components/practice-motion/log
 import { explainError, type ErrorContext } from "../site/lib/errorHelp";
 import { onTabListKeyDown } from "../site/lib/rovingTabs";
 
+// "Where it first went wrong" and "Fix it" (audit F1, F4) load on first use, in their own chunk.
+const ClauseLine = lazy(() => import("../site/components/ResultExtras").then((m) => ({ default: m.ClauseLine })));
+const ErrorFixLine = lazy(() => import("../site/components/ResultExtras").then((m) => ({ default: m.ErrorFixLine })));
+
 interface Props {
   tabs: ResultTab[];
   activeTabId: string | null;
@@ -32,6 +36,8 @@ interface Props {
   /** The active result came from other SQL than the editor now holds (Redesign 1): show a one-line note with "Run again". */
   stale?: boolean;
   onRerun?: () => void;
+  /** Put a corrected query in the editor ("Fix it" under an SQL error). Never runs or submits it. */
+  onApplyFix?: (sql: string) => void;
 }
 
 /** Heading of a failed run's message box, by `error_type`. */
@@ -91,12 +97,14 @@ function ResultBody({
   loading,
   sql,
   hintCatalog,
+  onApplyFix,
 }: {
   result: ExecuteResult | null;
   submitResult?: SubmitResult | null;
   loading?: boolean;
   sql?: string;
   hintCatalog?: ErrorContext["catalog"];
+  onApplyFix?: (sql: string) => void;
 }) {
   const toast = useToast();
   const [copiedCell, setCopiedCell] = useState<string | null>(null);
@@ -240,6 +248,11 @@ function ResultBody({
                 </ul>
               </div>
             )}
+            {diagnosis.length > 0 && (
+              <Suspense fallback={null}>
+                <ClauseLine sql={sql} submitResult={submitResult} />
+              </Suspense>
+            )}
             {rest.length > 0 && (
               <ul className="mt-2 space-y-0.5 text-ink">
                 {rest.map((f) => (
@@ -273,6 +286,11 @@ function ResultBody({
             {result.message}
           </pre>
           <ErrorHint message={result.error_type === "SQL_ERROR" ? result.message : null} sql={sql} catalog={hintCatalog} />
+          {result.error_type === "SQL_ERROR" && (
+            <Suspense fallback={null}>
+              <ErrorFixLine message={result.message} sql={sql} catalog={hintCatalog} position={result.error_position} onApply={onApplyFix} />
+            </Suspense>
+          )}
         </div>
       )}
 
@@ -374,6 +392,7 @@ export function ResultsPanel({
   hintCatalog,
   stale = false,
   onRerun,
+  onApplyFix,
 }: Props) {
   const active = tabs.find((t) => t.id === activeTabId) ?? tabs[0] ?? null;
   const activeResult = active?.result ?? null;
@@ -514,6 +533,8 @@ export function ResultsPanel({
             loading={loading}
             sql={active?.sql}
             hintCatalog={hintCatalog}
+            // A fix rewrites the whole editor text, so only for a full run of exactly the text the editor holds.
+            onApplyFix={onApplyFix && !stale && active?.scope === "all" ? onApplyFix : undefined}
           />
         </div>
       )}

@@ -28,7 +28,8 @@ export interface ErrorContext {
 
 /* ───────────── "did you mean": nearest name by edit distance ───────────── */
 
-function distance(a: string, b: string): number {
+/** Edit distance (insert, delete, replace). Exported for lib/errorFix.ts, which checks that a "did you mean" is the only close name. */
+export function distance(a: string, b: string): number {
   if (a === b) return 0;
   const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -63,7 +64,7 @@ export function nearestName(wanted: string, names: Iterable<string>): string | n
 const unquote = (name: string) => name.replace(/^"|"$/g, "");
 
 /** Tables of the catalog the SQL names (all of them when it names none), with their aliases resolved: `products p` → p = products. */
-function tablesInScope(ctx: ErrorContext | undefined): { tables: { name: string; columns: { name: string }[] }[]; aliases: Map<string, string> } {
+export function tablesInScope(ctx: ErrorContext | undefined): { tables: { name: string; columns: { name: string }[] }[]; aliases: Map<string, string> } {
   const all = ctx?.catalog?.tables ?? [];
   const aliases = new Map<string, string>();
   if (!ctx?.sql) return { tables: all, aliases };
