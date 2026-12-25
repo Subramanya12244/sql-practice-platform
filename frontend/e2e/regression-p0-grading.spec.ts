@@ -61,14 +61,11 @@ test("Run with an unknown column: SQL Error, PostgreSQL's message and a hint", a
   await expect(verdict(page)).toHaveCount(0); // a Run never grades
 });
 
-// Quirk from §2.3, checked on c5dc596: a typo in the first keyword is refused by the read-only policy as if it changed data.
-// BUG: src/site/workspace/adapters/sql/policy.ts:463 (`default: refuse(f)`) sends every unknown verb to the refusal at :385,
-// so "SELEC 1;" reads "SELEC statements change data, the schema or the session." instead of PostgreSQL's syntax error.
-// Observed: Run shows heading "SQL Error" with that refusal; Submit shows "ROWS DIFFER / This statement is not allowed in
-// this exercise." and counts an attempt (kind "SQL error"). The refused Run is also counted in the mistake log (runErrors).
+// Regression guard for the §2.3 quirk (found on c5dc596, fixed in lib/sqlRunner.ts unknownCommandWord): a typo in the first
+// keyword used to be refused by the read-only policy as if it changed data ("SELEC statements change data…"). Run and Submit
+// now show PostgreSQL's own syntax error.
 test.describe("SELEC 1 (typo in the first keyword)", () => {
   test("Run reports a syntax error, not a read-only refusal", async ({ page }) => {
-    test.fail(true, "BUG policy.ts:463 — an unknown first keyword is refused as a data-changing statement");
     await openQuestion(page, SLUG);
     await setEditorText(page, "SELEC 1;");
     await runButton(page).click();
@@ -79,7 +76,6 @@ test.describe("SELEC 1 (typo in the first keyword)", () => {
   });
 
   test("Submit reports a syntax error, not \"This statement is not allowed\"", async ({ page }) => {
-    test.fail(true, "BUG policy.ts:463 — an unknown first keyword is refused as a data-changing statement");
     await openQuestion(page, SLUG);
     await submitCounted(page, 1, "SELEC 1;");
     await expect(verdict(page)).not.toContainText("not allowed", { timeout: 2_000 });

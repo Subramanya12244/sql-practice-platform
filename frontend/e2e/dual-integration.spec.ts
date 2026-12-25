@@ -261,12 +261,9 @@ test.describe("export selection", () => {
 
   test("end to end: merged PDF and ZIP of printed + handwritten, contents verified", async ({ page }) => {
     test.skip(isMobile(), "the export runs once (desktop); the dialog layout on a phone is covered by klib-export");
-    // BUG (found 2026-12-25 on c5dc596): with two handwritten notes in one merged PDF the build never finishes. Each note is laid
-    // out alone (src/site/lib/dual/printedPdf.ts:385, buildDocDefinition([p.note])), so both title blocks get the id `vn-note-0`
-    // (src/site/lib/vnotes/pdf/doc.ts:485); pdfmake throws "Node id 'vn-note-0' already exists" (page error) and the dialog stays
-    // at "8 of 9 · Drawing the merged PDF (4 sections)" with no result and no failure shown. This passed before only because
-    // LEFT JOIN had no handwritten note in the preview build.
-    test.fail(true, "BUG printedPdf.ts:385 / doc.ts:485 — duplicate pdfmake node id vn-note-0 stalls the merged PDF");
+    // Regression guard (bug found 2026-12-25 on c5dc596): with two handwritten notes in one merged PDF, both title blocks got the
+    // id `vn-note-0`, pdfmake threw "Node id 'vn-note-0' already exists" and the dialog stalled at "Drawing the merged PDF". The
+    // merged build now shares one node-id counter (PdfOptions.uid; unit test in dualPrintedPdf.test.ts).
     const errors = watchErrors(page);
     await page.goto("/knowledge-library");
     const panel = page.getByTestId("dual-select");

@@ -59,6 +59,11 @@ export interface PdfOptions {
   notice?: string;
   /** Python notes built without the client-side task: the title block says the solution is not included. */
   redacted?: NoteId[];
+  /**
+   * Shared node-id counter for a caller that merges several builds into one document (lib/dual/printedPdf.ts). pdfmake needs
+   * every node id to be unique; each build used to count from 0, so two notes both had "vn-note-0" and the export stalled.
+   */
+  uid?: { n: number };
   /** Absolute origin for in-app links (e.g. https://dataforge…); relative links stay plain text without it. */
   siteUrl?: string;
 }
@@ -482,7 +487,7 @@ const SUBJECT: Record<VisualNote["subject"], string> = { sql: "SQL", python: "Py
 function titleBlock(n: VisualNote, idx: number, collection: boolean, c: Ctx, generated: string): Content {
   const titleNode = {
     text: handRuns(n.title), font: HAND, bold: true, fontSize: 24, lineHeight: 1.05, color: C.ink, margin: [0, 2, 0, 0],
-    id: `vn-note-${idx}`,
+    id: c.o.uid ? `vn-note-u${++c.uid.n}` : `vn-note-${idx}`,
     ...(collection ? { tocItem: true, tocStyle: { font: TEXT, bold: false, fontSize: 10 }, tocMargin: [0, 3, 0, 0], tocNumberStyle: { fontSize: 9, color: C.muted } } : {}),
   };
   c.marks.push({ node: titleNode, note: n.title });
@@ -615,7 +620,7 @@ export function buildDocDefinition(notes: VisualNote[], o: PdfOptions, deps: { r
   // Knowledge Library concept notes only: brand the running header / footer as the library.
   const brand = notes.every((n) => n.kind === "concept") ? "Knowledge Library" : "Visual Notes";
   const report: BuildReport = { diagrams: 0, scaled: [], split: [], landscape: [], nativeTables: 0 };
-  const c: Ctx = { o, render: deps.renderDiagram ?? defaultRenderDiagram, renderSpec: deps.renderSpec ?? renderDiagramSpec, rough: o.roughness ?? 1, report, marks: [], noteId: "", noteTitle: "", uid: { n: 0 } };
+  const c: Ctx = { o, render: deps.renderDiagram ?? defaultRenderDiagram, renderSpec: deps.renderSpec ?? renderDiagramSpec, rough: o.roughness ?? 1, report, marks: [], noteId: "", noteTitle: "", uid: o.uid ?? { n: 0 } };
   const content: Content[] = [];
   if (collection) {
     const tw = Math.min(CONTENT_W, Math.max(120, handWidth(title, 30)));

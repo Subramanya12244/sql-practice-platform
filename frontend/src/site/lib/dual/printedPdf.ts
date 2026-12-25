@@ -382,7 +382,7 @@ export function buildDualDoc(parts: DualDocPart[], o: DualDocOptions, deps: { re
       report.handwritten++;
       content.push(...band("handwritten", p.title, p.course, p.module, p.href, c, collection, breakBefore));
       // The note's own content (title block, sections, sketch diagrams), laid out by the Visual Notes builder.
-      const { def } = buildDocDefinition([p.note], { title: p.note.title, includeSpoilers: true, generatedAt: generated, siteUrl: o.siteUrl }, deps);
+      const { def } = buildDocDefinition([p.note], { title: p.note.title, includeSpoilers: true, generatedAt: generated, siteUrl: o.siteUrl, uid: c.uid }, deps);
       content.push(...(def.content as Content[]));
     }
   }

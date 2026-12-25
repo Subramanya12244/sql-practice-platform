@@ -104,6 +104,30 @@ describe("printed PDF builder", () => {
     expect(all).toContain("Contents"); // two parts: cover + contents
   });
 
+  it("two handwritten notes in one merged PDF: every node id is unique and the PDF renders (no 'already exists' stall)", async () => {
+    const a = await hw("guide:cte");
+    const b = await hw("note:left-join");
+    const parts: DualDocPart[] = [
+      { kind: "handwritten", note: a, title: a.title, href: "/concepts/cte", course: "SQL", module: "Concept guides" },
+      { kind: "handwritten", note: b, title: b.title, href: "/notes/left-join", course: "SQL", module: "Notes" },
+    ];
+    const { def } = buildDualDoc(parts, O);
+    const ids: string[] = [];
+    const walk = (x: unknown) => {
+      if (Array.isArray(x)) return x.forEach(walk);
+      if (x && typeof x === "object") {
+        const id = (x as { id?: unknown }).id;
+        if (typeof id === "string") ids.push(id);
+        Object.values(x).forEach(walk);
+      }
+    };
+    walk(def.content);
+    expect(ids.length).toBeGreaterThan(2);
+    expect(ids.length - new Set(ids).size).toBe(0);
+    const r = await renderParts(parts);
+    expect(r.read.pages).toBeGreaterThan(1);
+  }, 120_000);
+
   it("merged printed + handwritten: cover, course, contents, both formats, notebook part in the hand font", async () => {
     const printed = (await loadPrinted("guide:cte"))!;
     const note = await hw("guide:cte");
