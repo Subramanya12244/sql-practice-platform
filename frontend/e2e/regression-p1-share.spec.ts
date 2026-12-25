@@ -25,7 +25,7 @@ const ranAnything = (page: Page) => page.evaluate(() => {
 });
 
 async function open(page: Page, url: string, _isMobile: boolean, _python = false) {
-  // No "Jump to the editor" click on phones: that link rewrites the hash (see the test.fail below). On a question page the editor
+  // Scroll instead of clicking "Jump to the editor" (that path has its own test below). On a question page the editor
   // mounts only when its slot nears the viewport (QuestionPage.tsx IntersectionObserver), so scroll to it the way a reader would.
   await page.goto(url, { waitUntil: "domcontentloaded" });
   const slot = page.locator("#editor");
@@ -103,11 +103,9 @@ test.describe("share links: fixed tokens and refusals", () => {
 
   test("phones: a share link survives the Jump to the editor button", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the Jump button is shown below the lg breakpoint only");
-    // BUG (found 2026-12-25): QuestionPage.tsx:225 "Jump to the editor" is <a href="#editor">. On a phone the editor mounts only
-    // when scrolled near (QuestionPage.tsx:130-148), and useShareIntake (ShareCode.tsx:86-110) reads the hash only after that
-    // mount, so tapping Jump first replaces "#share=…" with "#editor" and the shared query is silently dropped (the editor shows
-    // the starter, no message). Expected: the shared query opens, as it does when the learner scrolls instead.
-    test.fail();
+    // Regression guard (bug found 2026-12-25, fixed in QuestionPage): "Jump to the editor" is <a href="#editor">, and on a phone
+    // the editor (with the share-link reader) mounts only when scrolled near. Following the link used to replace "#share=…"
+    // before that, so the shared query was silently dropped. The link now scrolls without touching a share hash.
     await page.goto(`${Q01}#share=${SQL_TOKEN}`, { waitUntil: "domcontentloaded" });
     await page.getByRole("link", { name: /Jump to the editor/ }).click();
     await waitForEditor(page);

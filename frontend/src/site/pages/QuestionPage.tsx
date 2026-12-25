@@ -222,7 +222,19 @@ export function QuestionPage() {
           </span>
         )}
         {!override?.disabled && <TimerSlot><SolveTimer meta={{ kind: "sql", ref: `sql:${q.number}`, difficulty: q.difficulty, topic: q.topic }} /></TimerSlot>}
-        <a href="#editor" className={`${buttonClass("primary", "sm")} lg:hidden`}>Jump to the editor</a>
+        <a
+          href="#editor"
+          className={`${buttonClass("primary", "sm")} lg:hidden`}
+          onClick={(e) => {
+            // On phones the editor (and the share-link reader with it) mounts only once it scrolls near. Following the link
+            // would replace a `#share=…` hash before that, and the shared query would be lost: scroll there and keep the hash.
+            if (!window.location.hash.startsWith("#share=")) return;
+            e.preventDefault();
+            document.getElementById("editor")?.scrollIntoView({ block: "start" });
+          }}
+        >
+          Jump to the editor
+        </a>
         <nav className="ml-auto flex items-center gap-1" aria-label="Question navigation">
           <PrevNext q={prev} dir="prev" />
           <PrevNext q={next} dir="next" />

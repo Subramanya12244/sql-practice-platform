@@ -22,7 +22,7 @@ export function CustomQuestionPage() {
       <Seo title={c ? `${c.title} — SQL question` : "SQL question"} description={c?.objective ?? "A DataForge SQL practice question."} path="/questions/custom" noindex />
       <nav aria-label="Breadcrumb" className="text-sm text-ink-faint"><Link to="/questions" className="hover:text-ink">Questions</Link></nav>
       {c === undefined ? <Skeleton className="mt-4 h-96" /> : c === null ? (
-        <div className="mt-6"><EmptyState title="Question not found">It may have been unpublished. <Link to="/questions" className="text-ink hover:underline">See all questions</Link>.</EmptyState></div>
+        <div className="mt-6"><h1 className="sr-only">Question not found</h1><EmptyState title="Question not found">It may have been unpublished. <Link to="/questions" className="text-ink hover:underline">See all questions</Link>.</EmptyState></div>
       ) : (
         <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <article className="min-w-0 space-y-4">

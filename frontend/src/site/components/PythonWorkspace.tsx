@@ -297,7 +297,16 @@ export function PythonWorkspace({
         return;
       }
       if (!files[fileName]) {
-        setFiles((prev) => ({ ...prev, [fileName]: "" }));
+        // Save the new (empty) file right away, as rename and delete do; it used to vanish on reload until it was edited.
+        setFiles((prev) => {
+          const next = { ...prev, [fileName]: "" };
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(persistableFiles(next)));
+          } catch {
+            /* storage blocked: the file stays for this visit */
+          }
+          return next;
+        });
         setOpenTabs((prev) => (prev.includes(fileName) ? prev : [...prev, fileName]));
         setActiveFile(fileName);
       }
