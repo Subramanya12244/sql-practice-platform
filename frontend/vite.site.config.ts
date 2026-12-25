@@ -1,8 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync, statSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
+import { pgliteFiles } from "./vite.pglite-files.mjs";
 
 /** Dev server: serve site.html for every page route (the prerender handles prod). */
 function siteHtmlFallback(): Plugin {
@@ -15,41 +13,6 @@ function siteHtmlFallback(): Plugin {
         if (isPage) req.url = "/site.html";
         next();
       });
-    },
-  };
-}
-
-/**
- * `virtual:pglite-files`: URL and size of PGlite's files, for lib/pgliteEngine.ts. The host sends PGlite's file system image
- * (pglite.data, 6.2 MB) uncompressed, so the build also ships it gzipped (1.9 MB) and the worker unpacks it.
- */
-function pgliteFiles(): Plugin {
-  const ID = "virtual:pglite-files";
-  const file = (name: string) => fileURLToPath(new URL(`./node_modules/@electric-sql/pglite/dist/${name}`, import.meta.url));
-  let building = false;
-  return {
-    name: "pglite-files",
-    configResolved(c) { building = c.command === "build"; },
-    resolveId: (id) => (id === ID ? `\0${ID}` : null),
-    load(id) {
-      if (id !== `\0${ID}`) return null;
-      const url = (name: string) => JSON.stringify(`${file(name)}?url`);
-      const size = (name: string) => statSync(file(name)).size;
-      let data = { imports: `import data from ${url("pglite.data")};`, url: "data", size: size("pglite.data") };
-      if (building) {
-        const source = gzipSync(readFileSync(file("pglite.data")), { level: 9 });
-        // Named .data, not .gz: some servers answer *.gz with Content-Encoding: gzip.
-        const ref = this.emitFile({ type: "asset", name: "pglite.gz.data", source });
-        data = { imports: "", url: `import.meta.ROLLUP_FILE_URL_${ref}`, size: source.length };
-      }
-      return `import wasm from ${url("pglite.wasm")};
-import initdb from ${url("initdb.wasm")};
-${data.imports}
-export const engineFiles = {
-  wasm: { url: wasm, size: ${size("pglite.wasm")} },
-  initdb: { url: initdb, size: ${size("initdb.wasm")} },
-  data: { url: ${data.url}, size: ${data.size} },
-};`;
     },
   };
 }

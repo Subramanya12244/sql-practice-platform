@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { gzipSync } from "node:zlib";
+import { pgliteFiles } from "../vite.pglite-files.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -35,10 +36,10 @@ await build({
   root,
   configFile: false,
   logLevel: "warn",
-  plugins: [react(), probePlugin],
+  plugins: [react(), pgliteFiles(), probePlugin],
   build: { outDir: out, emptyOutDir: true, rollupOptions: { input: join(root, "site.html") } },
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },
-  worker: { format: "es" },
+  worker: { format: "es", plugins: () => [pgliteFiles()] },
 });
 
 const assets = join(out, "assets");
