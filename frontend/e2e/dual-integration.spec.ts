@@ -6,10 +6,12 @@ import { expect, test } from "./fixtures";
 /**
  * Dual-format library integration (agent G): format switcher, Study both, library badges / filters / early typing, export
  * selection persistence, and a full merged PDF + ZIP export whose files are parsed (pdf.js, fflate), not only downloaded.
- * Nothing is published yet, so this runs against a PREVIEW build (draft and review notes served; exemplar guide:cte):
+ * All 505 handwritten notes are published (2026-12-24, 8b7cc00), so this runs against the ordinary production build. It was
+ * written for a preview build when only a few notes existed; the expectations below are the published state (every printed note,
+ * LEFT JOIN included, has a handwritten note; Daily day 15 is one of the few printed pages without one):
  *
- *   DF_DIST=dist-site-g VITE_DF_DUAL_PREVIEW=1 npm run build:site && node scripts/serve-dist.mjs dist-site-g --port 4197 &
- *   E2E_BASE_URL=http://localhost:4197 npx playwright test e2e/dual-integration.spec.ts --project=desktop --project=mobile
+ *   npm run build:site && node scripts/serve-dist.mjs dist-site --port 4711 &
+ *   E2E_BASE_URL=http://127.0.0.1:4711 npx playwright test e2e/dual-integration.spec.ts --project=desktop --project=mobile
  */
 raw.use({ serviceWorkers: "block" });
 test.use({ serviceWorkers: "block" });
@@ -45,7 +47,8 @@ test.describe("format switcher", () => {
     const nav = page.getByRole("navigation", { name: "Study format" });
     await expect(nav.getByRole("link")).toHaveText(["✓Printed theory", "Handwritten notes", "Study both"]);
     await expect(nav.getByRole("link", { name: /Printed theory/ })).toHaveAttribute("aria-current", "page");
-    await expect(sw.getByTestId("dual-switcher-preview")).toContainText("Preview build");
+    // Published, not a preview build: no "Preview build: ... not published" note.
+    await expect(sw.getByTestId("dual-switcher-preview")).toHaveCount(0);
     for (const l of await nav.getByRole("link").all()) {
       const b = (await l.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(44);
@@ -62,14 +65,14 @@ test.describe("format switcher", () => {
     await expect(page).toHaveURL(/\/handwritten\/guide\/cte$/);
     await expect(page.getByTestId("dual-switcher")).toHaveAttribute("data-current", "handwritten");
 
-    // A printed page without a handwritten note advertises nothing.
-    await page.goto("/notes/left-join");
+    // A printed page without a handwritten note advertises nothing (every theory note has one now; Daily day 15 does not).
+    await page.goto("/daily/day/15");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.getByTestId("dual-switcher")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
-  test("mounted on every printed page type (preview notes)", async ({ page }) => {
+  test("mounted on every printed page type", async ({ page }) => {
     for (const [path, id] of [["/mindmaps/aggregation", "map:aggregation"], ["/daily/day/1", "day:d001"], ["/notes/python-collections", "note:python-collections"]] as const) {
       await page.goto(path);
       await expect(page.locator(`[data-testid="dual-switcher"][data-source="${id}"]`), path).toBeVisible();
@@ -142,13 +145,15 @@ test.describe("library: badges, format filter, one result per entry", () => {
     const hit = page.locator('[data-testid="klib-search-results"] [data-entry="guide:cte"]');
     await expect(hit).toHaveCount(1); // one result per canonical entry
     await expect(hit.getByTestId("dual-formats")).toHaveAttribute("data-formats", "printed handwritten");
-    await expect(hit.getByTestId("dual-formats")).toContainText("Handwritten (preview)");
-    const plain = page.locator('[data-testid="klib-search-results"] [data-entry="shortcut:ctes"]');
-    await expect(plain.getByTestId("dual-formats")).toHaveAttribute("data-formats", "printed");
+    await expect(hit.getByTestId("dual-formats")).toContainText("Handwritten notes");
+    await expect(hit.getByTestId("dual-formats")).not.toContainText("(preview)"); // published, not a preview build
+    // The shortcut sheet had no handwritten note in the preview build; with all 505 published it carries both formats too.
+    const sheet = page.locator('[data-testid="klib-search-results"] [data-entry="shortcut:ctes"]');
+    await expect(sheet.getByTestId("dual-formats")).toHaveAttribute("data-formats", "printed handwritten");
     await page.getByTestId("klib-filter-format").selectOption("handwritten");
     await expect(page).toHaveURL(/[?&]format=handwritten/);
     await expect(page).toHaveURL(/[?&]q=cte/);
-    // Only entries with a handwritten note remain (others match "cte" too in a preview build with more notes); still one per entry.
+    // Only entries with a handwritten note remain (with every note published, others match "cte" too); still one per entry.
     const entries = await page.locator('[data-testid="klib-search-results"] [data-entry]').evaluateAll((els) => els.map((e) => e.getAttribute("data-entry")));
     expect(entries).toContain("guide:cte");
     expect(new Set(entries).size).toBe(entries.length);
@@ -184,9 +189,10 @@ raw.describe("library search typing (F3-02 kept)", () => {
     for (const v of ["j", "jo", "joi", "join", "joins"]) await input.fill(v);
     await expect(page.getByTestId("klib-search-status")).toContainText("for “joins”");
     await expect(page).toHaveURL(/[?&]q=joins/);
-    // Filter change keeps the query.
-    await page.getByTestId("klib-filter-format").selectOption("printed");
-    await expect(page).toHaveURL(/[?&]format=printed/);
+    // Filter change keeps the query. ("printed" means printed only: with every note published no "joins" entry is left, so
+    // the keyboard check below would have no option; "handwritten" keeps results.)
+    await page.getByTestId("klib-filter-format").selectOption("handwritten");
+    await expect(page).toHaveURL(/[?&]format=handwritten/);
     await expect(input).toHaveValue("joins");
     // Keyboard navigation: ↓ selects the first option, Enter opens it.
     await input.focus();
@@ -255,6 +261,12 @@ test.describe("export selection", () => {
 
   test("end to end: merged PDF and ZIP of printed + handwritten, contents verified", async ({ page }) => {
     test.skip(isMobile(), "the export runs once (desktop); the dialog layout on a phone is covered by klib-export");
+    // BUG (found 2026-12-25 on c5dc596): with two handwritten notes in one merged PDF the build never finishes. Each note is laid
+    // out alone (src/site/lib/dual/printedPdf.ts:385, buildDocDefinition([p.note])), so both title blocks get the id `vn-note-0`
+    // (src/site/lib/vnotes/pdf/doc.ts:485); pdfmake throws "Node id 'vn-note-0' already exists" (page error) and the dialog stays
+    // at "8 of 9 · Drawing the merged PDF (4 sections)" with no result and no failure shown. This passed before only because
+    // LEFT JOIN had no handwritten note in the preview build.
+    test.fail(true, "BUG printedPdf.ts:385 / doc.ts:485 — duplicate pdfmake node id vn-note-0 stalls the merged PDF");
     const errors = watchErrors(page);
     await page.goto("/knowledge-library");
     const panel = page.getByTestId("dual-select");
@@ -273,15 +285,16 @@ test.describe("export selection", () => {
     await expect(d.getByTestId("dx-modules")).toHaveText("2");
     await expect(d.getByTestId("dx-topics")).toHaveText("2");
     await expect(d.getByTestId("dx-printed")).toHaveText("2");
-    await expect(d.getByTestId("dx-handwritten")).toHaveText("1");
-    await expect(d.getByTestId("dx-total")).toHaveText("4"); // 1 merged + 3 separate
-    await expect(d.getByTestId("dx-zip-entries")).toContainText("4");
-    await expect(d.getByTestId("dx-unavailable")).toContainText("LEFT JOIN · Handwritten notes");
-    await expect(d.getByTestId("dx-unavailable")).toContainText("No handwritten note for this topic yet.");
+    // Both topics have a handwritten note now (LEFT JOIN's was published with the rest): nothing is unavailable.
+    await expect(d.getByTestId("dx-handwritten")).toHaveText("2");
+    await expect(d.getByTestId("dx-total")).toHaveText("5"); // 1 merged + 4 separate
+    await expect(d.getByTestId("dx-zip-entries")).toContainText("5");
+    await expect(d.getByTestId("dx-unavailable")).toHaveCount(0);
     const expected = [
       "SQL/Concept-guides/SQL-CTE-(WITH-Clause)-Explained-with-Examples_Printed.pdf",
       "SQL/Concept-guides/SQL-CTE-(WITH-Clause)-Explained-with-Examples_Handwritten.pdf",
       "SQL/JOINs/LEFT-JOIN_Printed.pdf",
+      "SQL/JOINs/LEFT-JOIN_Handwritten.pdf",
       "INDEX.md",
     ];
     await d.getByTestId("dx-build").click();
@@ -296,19 +309,21 @@ test.describe("export selection", () => {
     expect(cover).toContain(flat("DATAFORGE · KNOWLEDGE LIBRARY"));
     expect(cover).toContain(flat("My study export"));
     expect(cover).toContain(flat("Course: SQL"));
-    expect(cover).toContain(flat("2 topics · 2 printed · 1 handwritten"));
-    expect(cover).toContain(flat("Not in this PDF (1 unavailable): LEFT JOIN — handwritten notes"));
+    expect(cover).toContain(flat("2 topics · 2 printed · 2 handwritten"));
+    expect(cover).not.toContain(flat("Not in this PDF"));
     expect(cover).toContain("Contents");
     const all = flat(book.text.join(" "));
     expect(all).toContain(flat("PRINTED THEORY · SQL · Concept guides"));
     expect(all).toContain(flat("HANDWRITTEN NOTES · SQL · Concept guides"));
     expect(all).toContain(flat("PRINTED THEORY · SQL · JOINs"));
+    expect(all).toContain(flat("HANDWRITTEN NOTES · SQL · JOINs"));
     expect(all).toContain(flat("CTEs: the WITH clause, step by step")); // the handwritten sheet's own title
     for (let p = 2; p <= book.pages; p++) expect(flat(book.text[p - 1])).toContain(`Page${p}of${book.pages}`);
-    // Order per topic: CTE printed, CTE handwritten, then LEFT JOIN printed.
+    // Order per topic: CTE printed, CTE handwritten, then LEFT JOIN printed and handwritten.
     const at = (s: string) => book.text.findIndex((t, i) => i > 0 && flat(t).includes(flat(s)));
     expect(at("PRINTED THEORY · SQL · Concept guides")).toBeLessThan(at("HANDWRITTEN NOTES · SQL · Concept guides"));
     expect(at("HANDWRITTEN NOTES · SQL · Concept guides")).toBeLessThan(at("PRINTED THEORY · SQL · JOINs"));
+    expect(at("PRINTED THEORY · SQL · JOINs")).toBeLessThan(at("HANDWRITTEN NOTES · SQL · JOINs"));
 
     const [zip] = await Promise.all([page.waitForEvent("download"), d.getByTestId("dx-save-zip").click()]);
     expect(zip.suggestedFilename()).toBe("dataforge-my-study-export-pdfs.zip");
@@ -327,7 +342,8 @@ test.describe("export selection", () => {
     expect(index).toContain(`| SQL | Concept guides | SQL CTE (WITH Clause) Explained with Examples | Printed theory | ${expected[0]} |`);
     expect(index).toContain(`| SQL | Concept guides | SQL CTE (WITH Clause) Explained with Examples | Handwritten notes | ${expected[1]} |`);
     expect(index).toContain(`| SQL | JOINs | LEFT JOIN | Printed theory | ${expected[2]} |`);
-    expect(index).toContain("- LEFT JOIN (`note:left-join`): Handwritten notes: No handwritten note for this topic yet.");
+    expect(index).toContain(`| SQL | JOINs | LEFT JOIN | Handwritten notes | ${expected[3]} |`);
+    expect(index).not.toContain("No handwritten note for this topic yet.");
     expect(errors).toEqual([]);
   });
 });

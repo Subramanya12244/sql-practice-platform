@@ -30,7 +30,7 @@ test.describe("sqlviz a11y", () => {
     await expect(page.getByTestId("classic-step-rail").locator("button").first()).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Next step" }).click();
     await scan(page, "Learning mode, step 2 of C12");
-    await page.getByRole("radiogroup", { name: /mode/i }).getByRole("radio", { name: /plan/i }).click();
+    await page.getByRole("radiogroup", { name: /mode/i }).getByRole("radio", { name: "How PostgreSQL ran it" }).click();
     await expect(page.getByTestId("classic-viz").getByText(/Seq Scan|Hash|Aggregate|Sort/).first()).toBeVisible({ timeout: 60_000 });
     await scan(page, "Database plan mode, C12");
   });
