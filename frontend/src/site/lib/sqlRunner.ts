@@ -299,9 +299,43 @@ async function policyCheck(sql: string, opts: RunOptions): Promise<boolean> {
     const { checkSqlPolicy, levelOf } = await import("../workspace/adapters/sql/policy");
     const verdict = await checkSqlPolicy(sql, opts.policy);
     readOnly ||= levelOf(opts.policy) === "read-only";
-    if (!verdict.allowed) throw new PolicyRefusal(verdict.reasons, levelOf(opts.policy) === "read-only");
+    if (!verdict.allowed) {
+      // A statement that starts with a word no SQL command starts with (SELEC 1) is a typo: PostgreSQL rejects it as a syntax
+      // error, so say that rather than "changes data". It is still refused here; nothing is sent to the database.
+      const typo = await unknownCommandWord(sql);
+      if (typo) throw typo;
+      throw new PolicyRefusal(verdict.reasons, levelOf(opts.policy) === "read-only");
+    }
   }
   return readOnly;
+}
+
+/** Words a PostgreSQL statement can start with (its grammar's top-level commands). Anything else is a syntax error at that word. */
+const COMMAND_WORDS = new Set([
+  "abort", "alter", "analyse", "analyze", "begin", "call", "checkpoint", "close", "cluster", "comment", "commit", "copy", "create",
+  "deallocate", "declare", "delete", "discard", "do", "drop", "end", "execute", "explain", "fetch", "grant", "import", "insert", "listen",
+  "load", "lock", "merge", "move", "notify", "prepare", "reassign", "refresh", "reindex", "release", "reset", "revoke", "rollback",
+  "savepoint", "security", "select", "set", "show", "start", "table", "truncate", "unlisten", "update", "vacuum", "values", "with",
+]);
+
+/**
+ * PostgreSQL's own syntax error for the first statement that starts with a word no command starts with (e.g. `SELEC 1`), with
+ * SQLSTATE 42601 and the word's 1-based position; null when every statement starts like a command (or the text cannot be read).
+ */
+export async function unknownCommandWord(sql: string): Promise<Error | null> {
+  const { lex, splitStatements } = await import("../workspace/adapters/sql/lexer");
+  const lx = lex(sql);
+  if (lx.error) return null;
+  for (const statement of splitStatements(lx.tokens)) {
+    const first = statement[0];
+    if (!first || (first.kind === "punct" && first.text === "(")) continue;
+    if (first.kind === "word" && COMMAND_WORDS.has(first.text)) continue;
+    const err = new Error(`syntax error at or near "${sql.slice(first.start, first.end)}"`) as Error & { code: string; position: number };
+    err.code = "42601";
+    err.position = first.start + 1;
+    return err;
+  }
+  return null;
 }
 
 async function runRawNow(db: SqlDb, sql: string, opts: RunOptions): Promise<RawResult> {
@@ -588,6 +622,8 @@ export async function submit(
     await policyCheck(userSql, opts);
   } catch (err) {
     if (err instanceof PolicyRefusal) return fail("This statement is not allowed in this exercise.", err.reasons);
+    // A typo in the first word (SELEC 1) is reported as PostgreSQL's syntax error, the same verdict as any query that errors.
+    if (!isRuntimeFailure(err)) return fail("Your query has an error.", [err instanceof Error ? err.message : String(err)]);
     throw err;
   }
 

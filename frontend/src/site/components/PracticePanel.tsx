@@ -9,6 +9,7 @@ import { downloadText, safeName } from "../lib/workspace";
 import { addExec } from "../lib/vizHistory";
 import { Link } from "react-router-dom";
 import { SqlEditor, type RunRequest } from "../../components/SqlEditor";
+import type { EditorApi } from "../lib/editor/api";
 import { ResultsPanel } from "../../components/ResultsPanel";
 import type { ExecuteResult, ResultTab, ResultTarget, SubmitResult, TableSchema } from "../../types";
 import type { Question } from "../types";
@@ -268,7 +269,9 @@ export default function PracticePanel({
         onRan?.(text, result);
         if (!lessonKey && !playground) {
           noteExecution(`sql:${question.number}`);
-          if (!result.success && !interrupted) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(explainError(result.message)?.title, question.topic), graded: false });
+          // A statement the exercise refuses (READ_ONLY / SQL_POLICY) never reached the database: it is not a run error either.
+          const refused = result.error_type === "READ_ONLY" || result.error_type === "SQL_POLICY";
+          if (!result.success && !interrupted && !refused) recordMistake({ ref: `sql:${question.number}`, kind: "sql", topic: question.topic, category: classifySqlMistake(explainError(result.message)?.title, question.topic), graded: false });
         }
         track("sql_executed", lessonKey ? `lesson:${lessonKey}` : playground ? `playground:${dataset}` : `q${question.number}`, { ok: result.success });
         placeResult({ sql: text, scope, result, submitResult: null }, source);
@@ -353,6 +356,14 @@ export default function PracticePanel({
   const onEditorChange = (next: string) => {
     if (activeQ === "main") onChange(next);
     else saveTabs(qtabs.map((t) => (t.id === activeQ ? { ...t, sql: next } : t)));
+  };
+  // "Fix it" under an SQL error (ResultsPanel, lib/errorFix.ts): one undoable edit in the editor. It never runs or submits.
+  const editorApiRef = useRef<EditorApi | null>(null);
+  const onEditorApi = useCallback((api: EditorApi | null) => { editorApiRef.current = api; }, []);
+  const applyFix = (next: string) => {
+    const api = editorApiRef.current;
+    if (api) { api.setValue(next); api.focus(); }
+    else onEditorChange(next);
   };
   const activeResult = (tabs.find((t) => t.id === activeTab) ?? tabs[tabs.length - 1]);
   // Redesign 1: the result on screen came from other text than the editor now holds (or from another query tab).
@@ -482,6 +493,7 @@ export default function PracticePanel({
                 submitLabel="Submit"
                 themes={{ ...FORGE_THEMES, define: defineForgeThemes }}
                 errorMarker={errorMarker}
+                onEditorApi={onEditorApi}
               />
             </Panel>
             <PanelResizeHandle className="group relative h-2 shrink-0 border-y border-surface-border bg-surface-overlay hover:bg-surface-soft focus-visible:outline-2" aria-label="Resize editor and results">
@@ -498,6 +510,7 @@ export default function PracticePanel({
                   loading={running || submitting}
                   hintCatalog={catalog}
                   stale={stale}
+                  onApplyFix={applyFix}
                   onRerun={current.trim() ? () => void onRun({ sql: current, scope: "all" }) : undefined}
                 />
               </ResultArrival>

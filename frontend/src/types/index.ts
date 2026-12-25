@@ -102,6 +102,11 @@ export interface ResultDiagnosis {
     | "row_limit"
     | "mismatch";
   message: string;
+  /**
+   * The one output column the difference is in, when the rows tell (rounding, NULL vs 0, or every differing row differs in
+   * this column only). Display only: lib/clauseDiff.ts uses it to name the clause that likely went wrong.
+   */
+  column?: string;
 }
 
 export interface ResultTab {

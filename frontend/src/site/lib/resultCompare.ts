@@ -282,7 +282,7 @@ export function diagnoseResults(
   types: ColumnTypes = {},
 ): ResultDiagnosis[] {
   const out: ResultDiagnosis[] = [];
-  const say = (kind: ResultDiagnosis["kind"], message: string) => out.push({ kind, message });
+  const say = (kind: ResultDiagnosis["kind"], message: string, column?: string) => out.push(column ? { kind, message, column } : { kind, message });
   const u = normalizeColumns(userColumns);
   const e = normalizeColumns(expectedColumns);
   if (u.join() !== e.join()) {
@@ -355,16 +355,22 @@ export function diagnoseResults(
     const gu = groups(un);
     const ge = groups(en);
     let maxDiff = 0;
+    // Which numeric columns differ at all: when only one does, the diagnosis names it (`column`, display only).
+    const diffCols = new Set<number>();
     let ok = gu.size === ge.size;
     for (const [k, list] of ge) {
       const mine = gu.get(k);
       if (!ok || !mine || mine.length !== list.length) { ok = false; break; }
       list.forEach((r, j) => r.forEach((v, i) => {
-        if (numericCol[i] && isNum(v) && isNum(mine[j][i])) maxDiff = Math.max(maxDiff, Math.abs(v - (mine[j][i] as number)));
+        if (numericCol[i] && isNum(v) && isNum(mine[j][i])) {
+          const diff = Math.abs(v - (mine[j][i] as number));
+          maxDiff = Math.max(maxDiff, diff);
+          if (diff > 0) diffCols.add(i);
+        }
       }));
     }
     if (ok && maxDiff > 0 && maxDiff <= 0.011) {
-      say("rounding", `Right rows, but the numbers differ only by rounding (by at most ${fmt(maxDiff)}) — check rounding and casting (ROUND(…::numeric, 2), integer division, and whether you round before or after aggregating).`);
+      say("rounding", `Right rows, but the numbers differ only by rounding (by at most ${fmt(maxDiff)}) — check rounding and casting (ROUND(…::numeric, 2), integer division, and whether you round before or after aggregating).`, diffCols.size === 1 ? expectedColumns[[...diffCols][0]] : undefined);
       return out;
     }
   }
@@ -411,10 +417,15 @@ export function diagnoseResults(
   // Both missing and extra rows: pair rows that agree on every column but one, to name the exact difference.
   let rounding = 0;
   let nullVsZero = 0;
+  // Missing rows that pair with an extra row differing in one column only, and which column that was.
+  let paired = 0;
+  const pairCols = new Set<number>();
   for (const m of d.missing) {
     for (const x of d.extra) {
       const diffAt = [...Array(cols).keys()].filter((i) => JSON.stringify(normalizeCell(m[i], types.expected?.[i])) !== JSON.stringify(normalizeCell(x[i], types.user?.[i])));
       if (diffAt.length !== 1) continue;
+      paired++;
+      pairCols.add(diffAt[0]);
       const a = normalizeCell(m[diffAt[0]], types.expected?.[diffAt[0]]);
       const b = normalizeCell(x[diffAt[0]], types.user?.[diffAt[0]]);
       if (isNum(a) && isNum(b) && Math.abs(a - b) <= Math.max(0.011, Math.abs(a) * 1e-4)) rounding++;
@@ -422,9 +433,11 @@ export function diagnoseResults(
       break;
     }
   }
-  if (rounding) say("rounding", `${rounding} row(s) differ only by rounding — check ROUND(…::numeric, 2) and where you round (before or after aggregating).`);
-  if (nullVsZero) say("null_vs_zero", `${nullVsZero} row(s) differ only by NULL vs 0 — COALESCE(…, 0) turns a missing aggregate into 0 (or the other way round).`);
-  if (!rounding && !nullVsZero) say("mismatch", `${d.missingCount} expected row(s) are missing and ${d.extraCount} unexpected row(s) appear — compare the samples below.`);
+  // Every differing row differs in the same single column: name it (display only; the messages are unchanged).
+  const oneCol = paired === d.missingCount && paired === d.extraCount && pairCols.size === 1 ? expectedColumns[[...pairCols][0]] : undefined;
+  if (rounding) say("rounding", `${rounding} row(s) differ only by rounding — check ROUND(…::numeric, 2) and where you round (before or after aggregating).`, oneCol);
+  if (nullVsZero) say("null_vs_zero", `${nullVsZero} row(s) differ only by NULL vs 0 — COALESCE(…, 0) turns a missing aggregate into 0 (or the other way round).`, oneCol);
+  if (!rounding && !nullVsZero) say("mismatch", `${d.missingCount} expected row(s) are missing and ${d.extraCount} unexpected row(s) appear — compare the samples below.`, oneCol);
   return out;
 }
 
