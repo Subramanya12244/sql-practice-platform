@@ -1,16 +1,25 @@
+# Local development stack. Every published port is bound to 127.0.0.1 so the
+# database, API and dev server are reachable from this machine only, not from
+# the LAN. Passwords come from .env (copy .env.example); compose refuses to
+# start if one is missing instead of falling back to a well-known default.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: sql-practice-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: postgres
+      # Read by database/roles.sh on first boot to create the app roles.
+      SQL_READONLY_PASSWORD: ${SQL_READONLY_PASSWORD:?set SQL_READONLY_PASSWORD in .env}
+      SQL_APP_PASSWORD: ${SQL_APP_PASSWORD:?set SQL_APP_PASSWORD in .env}
+      SQL_PROVISIONER_PASSWORD: ${SQL_PROVISIONER_PASSWORD:?set SQL_PROVISIONER_PASSWORD in .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sh:/docker-entrypoint-initdb.d/00_init.sh:ro
+      - ./database/roles.sh:/docker-init-assets/roles.sh:ro
       - ./database/schema.sql:/docker-init-assets/schema.sql:ro
       - ./database/seed.sql:/docker-init-assets/seed.sql:ro
     healthcheck:
@@ -25,26 +34,38 @@ services:
       dockerfile: Dockerfile
     container_name: sql-practice-backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://sql_readonly:readonly_pass@postgres:5432/northwind
-      APP_DATABASE_URL: postgresql+asyncpg://sql_app:app_pass@postgres:5432/sql_practice
-      DATABASE_ADMIN_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/northwind
-      APP_DATABASE_ADMIN_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/sql_practice
+      # The backend never gets the postgres superuser password: it uses the
+      # read-only role for practice queries, sql_app for its own tables and
+      # sql_provisioner (CREATEDB + CREATEROLE, not superuser) to create
+      # per-project databases.
+      DATABASE_URL: postgresql+asyncpg://sql_readonly:${SQL_READONLY_PASSWORD}@postgres:5432/northwind
+      APP_DATABASE_URL: postgresql+asyncpg://sql_app:${SQL_APP_PASSWORD}@postgres:5432/sql_practice
+      POSTGRES_ADMIN_URL: postgresql+asyncpg://sql_provisioner:${SQL_PROVISIONER_PASSWORD}@postgres:5432/postgres
+      PROJECT_DB_HOST: postgres
+      PROJECT_DB_PORT: "5432"
+      PROJECT_DB_READONLY_USER: sql_readonly
+      PROJECT_DB_READONLY_PASSWORD: ${SQL_READONLY_PASSWORD}
+      PROJECTS_ROOT: /app/projects
       QUERY_TIMEOUT_SECONDS: "5"
       QUERY_MAX_ROWS: "1000"
-      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://frontend:5173
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      # Optional. Use a fine-grained token limited to the one docs repository
+      # with "Contents: read and write" only.
       GITHUB_REPOSITORY: ${GITHUB_REPOSITORY:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_BRANCH: ${GITHUB_BRANCH:-main}
       QUESTIONS_FILE_PATH: /app/questions/questions.json
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./questions:/app/questions:ro
     depends_on:
       postgres:
         condition: service_healthy
+    # No --reload: the image runs the code it was built with.
     command: >
-      uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      uvicorn app.main:app --host 0.0.0.0 --port 8000
 
   frontend:
     build:
@@ -53,8 +74,11 @@ services:
     container_name: sql-practice-frontend
     environment:
       VITE_API_BASE_URL: http://localhost:8000
+      # Inside the container Vite must listen on all interfaces for the port
+      # mapping to work; the mapping itself is loopback-only.
+      VITE_DEV_HOST: 0.0.0.0
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - ./frontend:/app
       - /app/node_modules

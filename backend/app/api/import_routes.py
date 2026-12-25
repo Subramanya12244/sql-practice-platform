@@ -13,6 +13,7 @@ GET  /api/concepts
 from __future__ import annotations
 
 import json
+import logging
 import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -20,6 +21,8 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.uploads import read_upload_capped
+from app.config import get_settings
 from app.database.session import get_app_db
 from app.schemas.import_schemas import (
     ConfirmImportRequest,
@@ -28,6 +31,11 @@ from app.schemas.import_schemas import (
     ScanResponse,
 )
 from app.services.import_service import ImportService
+from app.utils.bounded_store import BoundedStore
+from app.utils.sql_validator import sanitize_error_message
+from app.utils.workers import WorkerTimeout, run_in_worker
+
+logger = logging.getLogger(__name__)
 
 import_router = APIRouter(prefix="/api/import")
 data_router = APIRouter(prefix="/api")
@@ -36,8 +44,20 @@ data_router = APIRouter(prefix="/api")
 # In-memory session store for raw JSON between scan → preview → confirm
 # (Simple dict is fine for a single-user local app; replace with Redis for
 #  multi-user deployments)
+# Bounded: exports can be hundreds of MB, so keep only a few recent ones and
+# forget them after an hour. "__latest__" counts as one of the entries.
 # ---------------------------------------------------------------------------
-_session_store: Dict[str, Any] = {}
+_session_store: BoundedStore[str, Any] = BoundedStore(max_entries=4, ttl_seconds=60 * 60)
+settings = get_settings()
+
+
+def _parse_json(raw_bytes: bytes) -> Any:
+    try:
+        return json.loads(raw_bytes.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise HTTPException(400, f"Invalid JSON: {e}") from e
+    except RecursionError as e:
+        raise HTTPException(400, "Invalid JSON: nested too deeply.") from e
 
 
 # ---------------------------------------------------------------------------
@@ -55,17 +75,21 @@ async def scan_chatgpt(
         # browsers may send wrong content-type; just try to parse
         pass
 
-    raw_bytes = await file.read()
-    if len(raw_bytes) > 200 * 1024 * 1024:  # 200 MB hard limit
-        raise HTTPException(413, "File too large (max 200 MB)")
-
+    # Streamed read with a running cap (default 200 MB) instead of reading
+    # the whole body first and checking afterwards.
+    raw_bytes = await read_upload_capped(
+        file, limit_bytes=settings.max_import_mb * 1024 * 1024, label="File"
+    )
+    timeout = settings.dataset_parse_timeout_seconds
     try:
-        raw_data = json.loads(raw_bytes.decode("utf-8"))
-    except json.JSONDecodeError as e:
-        raise HTTPException(400, f"Invalid JSON: {e}") from e
-
-    service = ImportService(db)
-    result = service.scan(raw_data)
+        # Decoding and scoring a large export is CPU-bound: keep it off the
+        # event loop so other requests are still served.
+        raw_data = await run_in_worker(_parse_json, raw_bytes, timeout=timeout)
+        del raw_bytes
+        service = ImportService(db)
+        result = await run_in_worker(service.scan, raw_data, timeout=timeout)
+    except WorkerTimeout as e:
+        raise HTTPException(413, str(e)) from e
 
     # Store for subsequent steps — key by first conversation id
     key = result.conversations[0].conversation_id if result.conversations else "default"
@@ -93,12 +117,16 @@ async def preview_chatgpt(
 
     # Try re-uploaded file first
     if file is not None:
-        raw_bytes = await file.read()
+        raw_bytes = await read_upload_capped(
+            file, limit_bytes=settings.max_import_mb * 1024 * 1024, label="File"
+        )
         try:
-            raw_data = json.loads(raw_bytes.decode("utf-8"))
-            _session_store["__latest__"] = raw_data
-        except json.JSONDecodeError as e:
-            raise HTTPException(400, f"Invalid JSON: {e}") from e
+            raw_data = await run_in_worker(
+                _parse_json, raw_bytes, timeout=settings.dataset_parse_timeout_seconds
+            )
+        except WorkerTimeout as e:
+            raise HTTPException(413, str(e)) from e
+        _session_store["__latest__"] = raw_data
 
     # Fall back to session
     if raw_data is None:
@@ -145,7 +173,10 @@ async def confirm_chatgpt(
         summary = await service.confirm(raw_data, body)
         return summary
     except Exception as e:
-        raise HTTPException(500, f"Import failed: {e}") from e
+        logger.exception("ChatGPT import failed")
+        raise HTTPException(
+            500, sanitize_error_message(f"Import failed: {e}")
+        ) from e
 
 
 # ---------------------------------------------------------------------------

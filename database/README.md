@@ -5,6 +5,7 @@
 - `schema.sql` — Northwind-style tables  
 - `seed.sql` — Realistic sample data (91 customers, 77 products, 9 employees, orders, etc.)  
 - `init.sh` — Docker first-boot: creates DBs, roles, applies schema/seed, grants **SELECT-only** to `sql_readonly`
+- `roles.sh` — creates/updates `sql_readonly`, `sql_app` and `sql_provisioner` with passwords from the environment (`.env`); no defaults. Re-run on an existing volume with `docker compose exec postgres bash /docker-init-assets/roles.sh`
 
 ## App database (`sql_practice`)
 

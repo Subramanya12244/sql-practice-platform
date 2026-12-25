@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -113,24 +114,128 @@ class TableSpec:
 
 
 # ---------------------------------------------------------------------------
+# Limits
+# ---------------------------------------------------------------------------
+
+
+class DatasetLimitError(ValueError):
+    """An upload is larger than the configured caps (maps to HTTP 413)."""
+
+
+@dataclass(frozen=True)
+class DatasetLimits:
+    """Caps that stop a small file from turning into a huge parse job.
+
+    A 246 KB XLSX can unpack to 71 MB of XML and a million rows, which used to
+    freeze the server for ~45 s. Defaults mirror app.config.Settings.
+    """
+
+    max_rows: int = 500_000
+    max_columns: int = 500
+    max_sheets: int = 50
+    xlsx_max_unpacked_bytes: int = 64 * 1024 * 1024
+    xlsx_max_compression_ratio: int = 200
+    # Ratio check only applies once the unpacked size is non-trivial, so tiny
+    # sparse workbooks with high ratios are not rejected.
+    xlsx_ratio_floor_bytes: int = 8 * 1024 * 1024
+
+    @classmethod
+    def from_settings(cls, settings: Any) -> "DatasetLimits":
+        return cls(
+            max_rows=settings.dataset_max_rows,
+            max_columns=settings.dataset_max_columns,
+            max_sheets=settings.dataset_max_sheets,
+            xlsx_max_unpacked_bytes=settings.xlsx_max_unpacked_mb * 1024 * 1024,
+            xlsx_max_compression_ratio=settings.xlsx_max_compression_ratio,
+        )
+
+
+def inspect_xlsx(path: Path, limits: DatasetLimits) -> None:
+    """Reject zip-bomb style workbooks before any XML is parsed.
+
+    Only reads the zip directory (sizes), so it is cheap enough to run on the
+    event loop right after the upload is saved.
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            infos = archive.infolist()
+    except zipfile.BadZipFile as exc:
+        raise ValueError(f"{path.name} is not a valid .xlsx file.") from exc
+
+    unpacked = sum(i.file_size for i in infos)
+    packed = sum(i.compress_size for i in infos) or 1
+    sheets = [i for i in infos if i.filename.startswith("xl/worksheets/") and i.filename.endswith(".xml")]
+    if unpacked > limits.xlsx_max_unpacked_bytes:
+        raise DatasetLimitError(
+            f"{path.name} unpacks to {unpacked // (1024 * 1024)} MB; "
+            f"the limit is {limits.xlsx_max_unpacked_bytes // (1024 * 1024)} MB. "
+            "Export it as CSV or split it."
+        )
+    if (
+        unpacked > limits.xlsx_ratio_floor_bytes
+        and unpacked / packed > limits.xlsx_max_compression_ratio
+    ):
+        raise DatasetLimitError(
+            f"{path.name} expands {unpacked // packed}x when unpacked, which looks "
+            "like a zip bomb. Export it as CSV instead."
+        )
+    if len(sheets) > limits.max_sheets:
+        raise DatasetLimitError(
+            f"{path.name} has {len(sheets)} sheets; the limit is {limits.max_sheets}."
+        )
+
+
+def _check_frame(name: str, frame: pd.DataFrame, limits: DatasetLimits) -> pd.DataFrame:
+    if len(frame) > limits.max_rows:
+        raise DatasetLimitError(
+            f"{name} has more than {limits.max_rows:,} rows. Trim it or raise DATASET_MAX_ROWS."
+        )
+    if len(frame.columns) > limits.max_columns:
+        raise DatasetLimitError(
+            f"{name} has {len(frame.columns)} columns; the limit is {limits.max_columns}."
+        )
+    return frame
+
+
+def _check_records(name: str, records: list, limits: DatasetLimits) -> list:
+    if len(records) > limits.max_rows:
+        raise DatasetLimitError(
+            f"{name} has more than {limits.max_rows:,} records. Trim it or raise DATASET_MAX_ROWS."
+        )
+    return records
+
+
+# ---------------------------------------------------------------------------
 # Reading
 # ---------------------------------------------------------------------------
 
 
-def read_file(path: Path) -> List[Tuple[str, pd.DataFrame]]:
+def read_file(
+    path: Path, limits: Optional[DatasetLimits] = None
+) -> List[Tuple[str, pd.DataFrame]]:
     """Read one uploaded file into (table_name, DataFrame) pairs.
 
     XLSX yields one entry per sheet; everything else yields a single entry.
+    Readers stop after max_rows + 1 rows so an oversized file is detected
+    without parsing all of it.
     """
+    limits = limits or DatasetLimits()
     suffix = path.suffix.lower()
     stem = sanitize_identifier(path.stem, fallback="table")
+    nrows = limits.max_rows + 1
 
     if suffix in {".csv", ".txt"}:
-        return [(stem, pd.read_csv(path, sep=None, engine="python"))]
+        frame = pd.read_csv(path, sep=None, engine="python", nrows=nrows)
+        return [(stem, _check_frame(path.name, frame, limits))]
     if suffix == ".tsv":
-        return [(stem, pd.read_csv(path, sep="\t"))]
+        frame = pd.read_csv(path, sep="\t", nrows=nrows)
+        return [(stem, _check_frame(path.name, frame, limits))]
     if suffix in {".xlsx", ".xls"}:
-        sheets = pd.read_excel(path, sheet_name=None)
+        if suffix == ".xlsx":
+            inspect_xlsx(path, limits)
+        sheets = pd.read_excel(path, sheet_name=None, nrows=nrows)
+        for sheet_name, frame in sheets.items():
+            _check_frame(f"{path.name} [{sheet_name}]", frame, limits)
         if len(sheets) == 1:
             only = next(iter(sheets.values()))
             return [(stem, only)]
@@ -139,9 +244,13 @@ def read_file(path: Path) -> List[Tuple[str, pd.DataFrame]]:
             for name, frame in sheets.items()
         ]
     if suffix == ".json":
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except RecursionError as exc:
+            raise DatasetLimitError(f"{path.name} is nested too deeply.") from exc
         if isinstance(payload, list):
-            return [(stem, pd.json_normalize(payload))]
+            _check_records(path.name, payload, limits)
+            return [(stem, _check_frame(path.name, pd.json_normalize(payload), limits))]
         if isinstance(payload, dict):
             # {"customers": [...], "orders": [...]} -> one table per key
             table_like = {
@@ -150,11 +259,22 @@ def read_file(path: Path) -> List[Tuple[str, pd.DataFrame]]:
                 if isinstance(v, list) and v and isinstance(v[0], dict)
             }
             if table_like:
+                if len(table_like) > limits.max_sheets:
+                    raise DatasetLimitError(
+                        f"{path.name} has {len(table_like)} tables; the limit is {limits.max_sheets}."
+                    )
                 return [
-                    (sanitize_identifier(k, fallback="table"), pd.json_normalize(v))
+                    (
+                        sanitize_identifier(k, fallback="table"),
+                        _check_frame(
+                            f"{path.name} [{k}]",
+                            pd.json_normalize(_check_records(k, v, limits)),
+                            limits,
+                        ),
+                    )
                     for k, v in table_like.items()
                 ]
-            return [(stem, pd.json_normalize([payload]))]
+            return [(stem, _check_frame(path.name, pd.json_normalize([payload]), limits))]
     raise ValueError(f"Unsupported file type: {path.name}")
 
 
@@ -342,7 +462,9 @@ def detect_foreign_keys(tables: List[TableSpec]) -> None:
 # ---------------------------------------------------------------------------
 
 
-def analyze_files(paths: List[Path]) -> List[TableSpec]:
+def analyze_files(
+    paths: List[Path], limits: Optional[DatasetLimits] = None
+) -> List[TableSpec]:
     """Read every uploaded file and infer a complete relational schema."""
     tables: List[TableSpec] = []
     used_names: set[str] = set()
@@ -350,7 +472,7 @@ def analyze_files(paths: List[Path]) -> List[TableSpec]:
     for path in paths:
         if path.suffix.lower() in SUPPORTED_DUMP:
             continue
-        for table_name, frame in read_file(path):
+        for table_name, frame in read_file(path, limits):
             frame = frame.dropna(axis=1, how="all")
             name = table_name
             suffix = 2

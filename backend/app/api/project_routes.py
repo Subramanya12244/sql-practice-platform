@@ -24,9 +24,17 @@ from app.schemas.project_schemas import (
     ValidateSolutionRequest,
     ValidateSolutionResponse,
 )
-from app.services.dataset_inference import SUPPORTED_DUMP, SUPPORTED_TABULAR
+from app.api.uploads import save_upload_capped
+from app.services.dataset_inference import (
+    SUPPORTED_DUMP,
+    SUPPORTED_TABULAR,
+    DatasetLimitError,
+    DatasetLimits,
+    inspect_xlsx,
+)
 from app.services.project_service import ProjectProvisionError, ProjectService
 from app.services.query_executor import QueryExecutor
+from app.utils.workers import WorkerTimeout
 
 project_router = APIRouter(prefix="/api/projects", tags=["projects"])
 settings = get_settings()
@@ -136,14 +144,20 @@ async def create_project_from_upload(
                     ),
                 )
             dest = tmp_dir / Path(upload.filename or "upload").name
-            content = await upload.read()
-            total += len(content)
-            if total > max_bytes:
-                raise HTTPException(
-                    status_code=413,
-                    detail=f"Upload exceeds {settings.max_upload_mb} MB.",
-                )
-            dest.write_bytes(content)
+            # Streamed copy with a running cap shared by all files in the
+            # request, instead of reading each file fully before checking.
+            total = await save_upload_capped(
+                upload, dest, limit_bytes=max_bytes, already_used=total
+            )
+            if suffix == ".xlsx":
+                # Cheap zip-directory check before any parsing or DB work, so a
+                # zip-bomb workbook is refused in milliseconds.
+                try:
+                    inspect_xlsx(dest, DatasetLimits.from_settings(settings))
+                except DatasetLimitError as e:
+                    raise HTTPException(status_code=413, detail=str(e)) from e
+                except ValueError as e:
+                    raise HTTPException(status_code=400, detail=str(e)) from e
             staged.append(dest)
 
         service = ProjectService(db)
@@ -151,6 +165,8 @@ async def create_project_from_upload(
             result = await service.create_from_upload(
                 name=name.strip(), description=description.strip(), saved_files=staged
             )
+        except (DatasetLimitError, WorkerTimeout) as e:
+            raise HTTPException(status_code=413, detail=str(e)) from e
         except ProjectProvisionError as e:
             raise HTTPException(status_code=400, detail=str(e)) from e
 

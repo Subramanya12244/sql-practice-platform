@@ -337,7 +337,7 @@ Pick the active project from the header dropdown. It controls which database **R
 
 ```bash
 cd sql-practice-platform
-cp .env.example .env
+cp .env.example .env   # then set the four *_PASSWORD values
 docker compose up --build
 ```
 
@@ -345,13 +345,29 @@ docker compose up --build
 - Backend API: http://localhost:8000 (docs at http://localhost:8000/docs)
 - Postgres: localhost:5432
 
-Default Docker credentials:
+All three ports are published on `127.0.0.1` only, so nothing is reachable from your LAN. `docker compose` refuses to start until `POSTGRES_PASSWORD`, `SQL_READONLY_PASSWORD`, `SQL_APP_PASSWORD` and `SQL_PROVISIONER_PASSWORD` are set in `.env`; there are no default passwords. Use URL-safe values (for example `openssl rand -hex 16`), because they are placed inside connection URLs.
 
-| Role | User | Password | Database |
-|------|------|----------|----------|
-| Read-only queries | `sql_readonly` | `readonly_pass` | `northwind` |
-| App metadata | `sql_app` | `app_pass` | `sql_practice` |
-| Admin | `postgres` | `postgres` | — |
+Docker roles:
+
+| Role | User | Password (from `.env`) | Used for |
+|------|------|------------------------|----------|
+| Read-only queries | `sql_readonly` | `SQL_READONLY_PASSWORD` | practice queries on `northwind` and project databases |
+| App metadata | `sql_app` | `SQL_APP_PASSWORD` | `sql_practice` (questions, attempts) |
+| Provisioner | `sql_provisioner` | `SQL_PROVISIONER_PASSWORD` | creating/dropping project databases (CREATEDB + CREATEROLE, not superuser) |
+| Superuser | `postgres` | `POSTGRES_PASSWORD` | first-boot setup only; the backend never receives it |
+
+`database/roles.sh` creates these roles on first boot. A volume created by an older version still has the old fixed passwords and no `sql_provisioner` role: run `docker compose exec postgres bash /docker-init-assets/roles.sh` once to create it and apply the passwords from `.env`.
+
+#### Backend security model
+
+The backend has no login: it trusts whoever can reach it, so it only accepts requests that come from this machine's DataForge frontend.
+
+- **Host check.** Requests whose `Host` header is not in `ALLOWED_HOSTS` (default `localhost,127.0.0.1`) get `400`. This blocks DNS rebinding.
+- **Origin check.** `POST`/`PUT`/`PATCH`/`DELETE` with an `Origin` that is not in `CORS_ORIGINS` (or `TRUSTED_WRITE_ORIGINS`, or the API's own origin for `/docs`) get `403`. Request bodies must be `application/json` or `multipart/form-data` (`415` otherwise). Requests without an `Origin` header (curl, scripts) are allowed.
+- **Uploaded datasets.** Each project database is owned by its own `NOSUPERUSER NOCREATEDB NOCREATEROLE` role, which loads the files (including `.sql` dumps) and is set to `NOLOGIN` afterwards. A dump that tries `COPY ... FROM PROGRAM` fails with a permission error.
+- **Upload limits.** Uploads are streamed with a running size cap. Spreadsheets are also capped on unpacked size, rows, columns and sheets, and are parsed in a worker thread with a time budget (`DATASET_*`, `XLSX_*` settings).
+- **Practice queries.** Single read-only statement only. `SELECT ... INTO`, row locks, unparseable SQL and side-effect functions (`pg_sleep`, `set_config`, `pg_read_file`, `lo_*`, `dblink*`, advisory locks, `pg_terminate_backend`, `query_to_xml`, ...) are refused. Results are read through a server-side cursor, capped at `QUERY_MAX_ROWS` rows and `QUERY_MAX_RESULT_MB`.
+- **Docs to GitHub.** Folder names must match `^[A-Za-z0-9_-]+$`, and the written path must stay inside the local repository. Pushing happens only when `push_to_github` is `true` in the request. Use a fine-grained token limited to the docs repository.
 
 ### Local development
 
@@ -363,10 +379,10 @@ Default Docker credentials:
    source .venv/bin/activate   # Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    cp ../.env.example ../.env  # edit as needed
-   uvicorn app.main:app --reload --port 8000
+   uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
    ```
    On startup the API creates app tables, seeds the local user, and loads `questions/questions.json` if the question table is empty.
-3. **Frontend.** `cd frontend && npm install && npm run dev`, then open http://localhost:5173. Vite proxies `/api` to the backend.
+3. **Frontend.** `cd frontend && npm install && npm run dev`, then open http://localhost:5173. Vite proxies `/api` to the backend. The dev server listens on `localhost` only; set `VITE_DEV_HOST=0.0.0.0` if you really need it on your network.
 
 ### Environment variables
 
@@ -376,15 +392,18 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 |----------|---------|
 | `DATABASE_URL` | Practice DB (asyncpg). Use the **read-only** user. |
 | `APP_DATABASE_URL` | App metadata DB. |
-| `DATABASE_ADMIN_URL` | Optional admin URL for setup scripts. |
-| `APP_DATABASE_ADMIN_URL` | Optional admin URL for the app DB. |
 | `GITHUB_REPOSITORY` | `owner/repo` for question sync (optional). |
-| `GITHUB_TOKEN` | GitHub PAT, **backend only**, never in frontend code. |
+| `GITHUB_TOKEN` | GitHub PAT, **backend only**, never in frontend code. Prefer a fine-grained token limited to the docs repository with *Contents: read and write*. |
 | `GITHUB_BRANCH` | Branch to read (default `main`). |
 | `GITHUB_QUESTIONS_PATH` | Path to JSON in the repo (default `questions/questions.json`). |
 | `QUERY_TIMEOUT_SECONDS` | Statement timeout (default `5`). |
 | `QUERY_MAX_ROWS` | Max rows returned to the UI (default `1000`). |
-| `CORS_ORIGINS` | Comma-separated allowed origins. |
+| `CORS_ORIGINS` | Comma-separated allowed origins. Also the allow-list for write requests. |
+| `ALLOWED_HOSTS` | Host headers the API answers (default `localhost,127.0.0.1`). |
+| `TRUSTED_WRITE_ORIGINS` | Extra origins allowed to send write requests (optional). |
+| `POSTGRES_ADMIN_URL` | Provisioning connection for project databases. Needs CREATEDB + CREATEROLE, not superuser. |
+| `MAX_UPLOAD_MB`, `DATASET_MAX_ROWS`, `DATASET_MAX_COLUMNS`, `XLSX_MAX_UNPACKED_MB`, `DATASET_PARSE_TIMEOUT_SECONDS` | Upload caps for project datasets. |
+| `QUERY_MAX_RESULT_MB` | Byte budget for one query result (default `16`). |
 | `BACKEND_PORT` / `FRONTEND_PORT` | Documented ports. |
 | `DEFAULT_USER_ID` / `DEFAULT_USER_NAME` | The single local user. |
 | `QUESTIONS_FILE_PATH` | Path to the local `questions.json`. |

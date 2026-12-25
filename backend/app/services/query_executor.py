@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -18,6 +19,8 @@ from asyncpg.exceptions import (
 
 from app.config import get_settings
 from app.utils.sql_validator import sanitize_error_message, validate_sql
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -44,6 +47,52 @@ def _serialize_value(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return [_serialize_value(v) for v in value]
     return value
+
+
+def _approx_size(value: Any) -> int:
+    """Rough in-memory/JSON size of one value, for the result byte budget."""
+    if value is None:
+        return 4
+    if isinstance(value, (str, bytes)):
+        return len(value)
+    if isinstance(value, (list, tuple)):
+        return sum(_approx_size(v) for v in value) + 2
+    return 16
+
+
+# Rows fetched per round trip from the server-side cursor.
+_FETCH_BATCH = 500
+
+
+async def fetch_bounded(
+    conn: Any, sql: str, *, max_rows: int, max_bytes: int, timeout: float
+) -> tuple[list, bool]:
+    """Fetch at most max_rows (+1 to detect truncation) and ~max_bytes.
+
+    Uses a server-side cursor, so generate_series(1, 1e9) streams only the
+    rows we ask for instead of the whole result landing in memory and being
+    trimmed afterwards. Must run inside a transaction.
+    Returns (records, truncated).
+    """
+    statement = await conn.prepare(sql, timeout=timeout)
+    cursor = await statement.cursor(timeout=timeout)
+    records: list = []
+    used = 0
+    while len(records) <= max_rows:
+        want = min(_FETCH_BATCH, max_rows + 1 - len(records))
+        batch = await cursor.fetch(want, timeout=timeout)
+        if not batch:
+            return records, False
+        for rec in batch:
+            used += sum(_approx_size(v) for v in rec.values())
+            if used > max_bytes:
+                return records, True
+            records.append(rec)
+        if len(batch) < want:
+            break
+    if len(records) > max_rows:
+        return records[:max_rows], True
+    return records, False
 
 
 def _database_url_to_dsn(url: str) -> str:
@@ -89,19 +138,21 @@ class QueryExecutor:
             await conn.execute(f"SET statement_timeout = '{int(timeout * 1000)}'")
             # Read-only transaction as defence in depth
             await conn.execute("SET default_transaction_read_only = on")
-            await conn.execute("BEGIN READ ONLY")
-
-            start = time.perf_counter()
-            # Fetch one extra row to detect truncation
-            records = await conn.fetch(sql.strip().rstrip(";"), timeout=timeout)
-            elapsed_ms = (time.perf_counter() - start) * 1000
-
-            await conn.execute("COMMIT")
-
-            truncated = False
-            if len(records) > max_rows:
-                records = records[:max_rows]
-                truncated = True
+            # BEGIN READ ONLY via asyncpg's transaction helper: server-side
+            # cursors refuse to open unless asyncpg itself started the
+            # transaction (a raw "BEGIN" is not tracked).
+            async with conn.transaction(readonly=True):
+                start = time.perf_counter()
+                # Fetch one extra row to detect truncation, through a server-side
+                # cursor with a byte budget (see fetch_bounded).
+                records, truncated = await fetch_bounded(
+                    conn,
+                    sql.strip().rstrip(";"),
+                    max_rows=max_rows,
+                    max_bytes=self.settings.query_max_result_mb * 1024 * 1024,
+                    timeout=timeout,
+                )
+                elapsed_ms = (time.perf_counter() - start) * 1000
 
             columns: List[str] = []
             rows: List[List[Any]] = []
@@ -166,10 +217,15 @@ class QueryExecutor:
                 ),
             )
         except Exception as e:
+            # Unexpected errors can carry driver internals; log them, show a
+            # generic message.
+            logger.exception("Query execution failed unexpectedly")
             return QueryResult(
                 success=False,
                 error_type="INTERNAL",
-                message=sanitize_error_message(str(e)),
+                message=sanitize_error_message(
+                    f"The query could not be run ({type(e).__name__})."
+                ),
             )
         finally:
             if conn is not None and not conn.is_closed():

@@ -2,18 +2,9 @@
 # PostgreSQL init script — runs once on first container start.
 set -euo pipefail
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
-    DO \$\$
-    BEGIN
-      IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sql_readonly') THEN
-        CREATE ROLE sql_readonly LOGIN PASSWORD 'readonly_pass';
-      END IF;
-      IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sql_app') THEN
-        CREATE ROLE sql_app LOGIN PASSWORD 'app_pass';
-      END IF;
-    END
-    \$\$;
-EOSQL
+# Roles and their passwords (from the environment, no defaults) live in
+# roles.sh so they can be re-applied to an existing volume.
+bash /docker-init-assets/roles.sh
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
     SELECT 'CREATE DATABASE northwind'
