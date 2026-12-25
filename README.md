@@ -366,7 +366,8 @@ The backend has no login: it trusts whoever can reach it, so it only accepts req
 - **Origin check.** `POST`/`PUT`/`PATCH`/`DELETE` with an `Origin` that is not in `CORS_ORIGINS` (or `TRUSTED_WRITE_ORIGINS`, or the API's own origin for `/docs`) get `403`. Request bodies must be `application/json` or `multipart/form-data` (`415` otherwise). Requests without an `Origin` header (curl, scripts) are allowed.
 - **Uploaded datasets.** Each project database is owned by its own `NOSUPERUSER NOCREATEDB NOCREATEROLE` role, which loads the files (including `.sql` dumps) and is set to `NOLOGIN` afterwards. A dump that tries `COPY ... FROM PROGRAM` fails with a permission error.
 - **Upload limits.** Uploads are streamed with a running size cap. Spreadsheets are also capped on unpacked size, rows, columns and sheets, and are parsed in a worker thread with a time budget (`DATASET_*`, `XLSX_*` settings).
-- **Practice queries.** Single read-only statement only. `SELECT ... INTO`, row locks, unparseable SQL and side-effect functions (`pg_sleep`, `set_config`, `pg_read_file`, `lo_*`, `dblink*`, advisory locks, `pg_terminate_backend`, `query_to_xml`, ...) are refused. Results are read through a server-side cursor, capped at `QUERY_MAX_ROWS` rows and `QUERY_MAX_RESULT_MB`.
+- **Practice queries.** Single read-only statement only. `SELECT ... INTO`, row locks, `U&"..."` escaped names, huge constant `repeat`/`lpad` lengths and side-effect functions (`pg_sleep`, `set_config`, `pg_read_file`, `lo_*`, `dblink*`, advisory locks, `pg_terminate_backend`, `query_to_xml`, ...) are refused. SQL the checker cannot parse still passes these token-level checks first, then runs in PostgreSQL's read-only transaction so you see PostgreSQL's own error. Results are read through a server-side cursor in batches sized to the rows, capped at `QUERY_MAX_ROWS` rows and `QUERY_MAX_RESULT_MB`.
+- **Database access.** `database/roles.sh` removes PUBLIC's `CONNECT` on `northwind`, `sql_practice`, `postgres` and `sqlp_*` databases and grants it back only to the roles that use them.
 - **Docs to GitHub.** Folder names must match `^[A-Za-z0-9_-]+$`, and the written path must stay inside the local repository. Pushing happens only when `push_to_github` is `true` in the request. Use a fine-grained token limited to the docs repository.
 
 ### Local development
@@ -398,7 +399,7 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 | `GITHUB_QUESTIONS_PATH` | Path to JSON in the repo (default `questions/questions.json`). |
 | `QUERY_TIMEOUT_SECONDS` | Statement timeout (default `5`). |
 | `QUERY_MAX_ROWS` | Max rows returned to the UI (default `1000`). |
-| `CORS_ORIGINS` | Comma-separated allowed origins. Also the allow-list for write requests. |
+| `CORS_ORIGINS` | Comma-separated allowed origins. Also the allow-list for write requests. Default covers ports 5173, 5174 and 4174 on `localhost` and `127.0.0.1`; add any other port (for example when Vite falls back to 5175) explicitly. |
 | `ALLOWED_HOSTS` | Host headers the API answers (default `localhost,127.0.0.1`). |
 | `TRUSTED_WRITE_ORIGINS` | Extra origins allowed to send write requests (optional). |
 | `POSTGRES_ADMIN_URL` | Provisioning connection for project databases. Needs CREATEDB + CREATEROLE, not superuser. |

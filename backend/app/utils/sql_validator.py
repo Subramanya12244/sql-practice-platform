@@ -103,6 +103,8 @@ FORBIDDEN_FUNCTIONS: Set[str] = {
     "cursor_to_xml", "cursor_to_xmlschema",
     "database_to_xml", "database_to_xmlschema", "database_to_xml_and_xmlschema",
     "schema_to_xml", "schema_to_xmlschema", "schema_to_xml_and_xmlschema",
+    # Full-text helpers whose text argument is executed as a query
+    "ts_stat", "ts_rewrite",
 }
 
 # Whole families, matched by prefix.
@@ -134,6 +136,22 @@ def _is_forbidden_function(name: str) -> bool:
     return lowered in FORBIDDEN_FUNCTIONS or lowered.startswith(FORBIDDEN_FUNCTION_PREFIXES)
 
 
+# Transaction control (BEGIN/COMMIT/ROLLBACK/...) needs its own statement, so
+# the single-statement and first-token rules in _token_policy_check already
+# refuse it without banning columns named "start" or "release".
+
+# First token a read-only practice query may start with.
+_ALLOWED_FIRST_TOKENS = {"SELECT", "WITH", "VALUES", "TABLE", "("}
+
+# U&"..." / U&'...' spell identifiers and strings with Unicode escapes, so
+# U&"pg\005fsleep" is pg_sleep to PostgreSQL but not to a text match.
+_UNICODE_ESCAPE_RE = re.compile(r"\bU&\s*['\"]", re.IGNORECASE)
+
+
+def _tokens(sql: str):
+    return sqlglot.tokenize(sql, dialect="postgres")
+
+
 def _forbidden_function_call(sql: str) -> Optional[str]:
     """Token scan: any name directly followed by "(" that is on the deny-list.
 
@@ -141,7 +159,7 @@ def _forbidden_function_call(sql: str) -> Optional[str]:
     (pg_catalog.pg_sleep(1)) calls, and names sqlglot maps to its own classes.
     """
     try:
-        tokens = sqlglot.tokenize(sql, dialect="postgres")
+        tokens = _tokens(sql)
     except TokenError:
         return "Could not tokenise the query."
     for current, following in zip(tokens, tokens[1:]):
@@ -154,6 +172,45 @@ def _forbidden_function_call(sql: str) -> Optional[str]:
     return None
 
 
+def _token_policy_check(sql: str) -> Optional[str]:
+    """Checks that do not need a full parse, so they also cover SQL that
+    sqlglot cannot parse but PostgreSQL might accept.
+
+    - no U&"..." Unicode-escape identifiers/strings (deny-list bypass)
+    - one statement only (no ';' left after the trailing one is stripped)
+    - starts like a read-only query (SELECT / WITH / VALUES / TABLE / '(')
+    - no forbidden keywords as bare tokens (string literals are ignored)
+    - no SELECT ... INTO and no FOR SHARE / FOR KEY SHARE / FOR NO KEY UPDATE
+    - no deny-listed function calls
+    """
+    if _UNICODE_ESCAPE_RE.search(sql):
+        return "Unicode-escape names (U&\"...\") are not allowed in practice queries."
+    try:
+        tokens = _tokens(sql)
+    except TokenError:
+        return "Could not tokenise the query."
+    if not tokens:
+        return "No valid SQL statement found."
+    if any(t.token_type == sqlglot.TokenType.SEMICOLON for t in tokens):
+        return "Multiple statements are not allowed. Submit a single SELECT query."
+    if tokens[0].text.upper() not in _ALLOWED_FIRST_TOKENS:
+        return "Only SELECT / WITH / set-operation queries are allowed."
+    bare_types = {sqlglot.TokenType.STRING, sqlglot.TokenType.IDENTIFIER}
+    words = [
+        "" if tok.token_type in bare_types else tok.text.upper() for tok in tokens
+    ]
+    for index, word in enumerate(words):
+        if word in FORBIDDEN_KEYWORDS:
+            return f"Forbidden keyword: {word}"
+        if word == "INTO":
+            return "SELECT ... INTO is not allowed."
+        if word == "FOR" and index + 1 < len(words) and words[index + 1] in {
+            "SHARE", "KEY", "NO", "UPDATE",
+        }:
+            return "Row locking (FOR UPDATE / FOR SHARE) is not allowed."
+    return _forbidden_function_call(sql)
+
+
 def _literal_number(node: Optional[exp.Expression]) -> Optional[float]:
     if isinstance(node, exp.Literal) and not node.is_string:
         try:
@@ -163,21 +220,63 @@ def _literal_number(node: Optional[exp.Expression]) -> Optional[float]:
     return None
 
 
+_LENGTH_FUNCS = {"repeat", "lpad", "rpad", "space"}
+
+
+def _length_argument(func: exp.Func) -> Optional[exp.Expression]:
+    if isinstance(func, exp.Repeat):
+        return func.args.get("times")
+    if isinstance(func, exp.Pad):
+        return func.args.get("expression")
+    if isinstance(func, exp.Anonymous) and func.name.lower() in _LENGTH_FUNCS:
+        args = func.expressions
+        if func.name.lower() == "space":
+            return args[0] if args else None
+        return args[1] if len(args) > 1 else None
+    return None
+
+
+def _length_problem(length: Optional[exp.Expression]) -> Optional[str]:
+    """Policy for repeat/lpad/rpad/space lengths.
+
+    - a plain number literal must be <= MAX_LITERAL_REPEAT;
+    - an expression that depends on the data (a column or an aggregate such
+      as COUNT(*), e.g. the bar-chart idiom repeat('*', COUNT(*)::int)) is
+      allowed;
+    - any other constant expression (casts, parentheses, arithmetic,
+      subqueries: repeat('x', 1000000000::int)) is refused, because it could
+      hide a huge value from the literal check.
+    Residual: a data-dependent length can still be large (e.g. a column that
+    holds 1e9); statement_timeout and the result byte budget are the backstop.
+    """
+    if length is None:
+        return None
+    number = _literal_number(length)
+    if number is not None:
+        if number > MAX_LITERAL_REPEAT:
+            return (
+                f"Length {number:g} is too large; keep repeat/lpad/rpad lengths "
+                f"under {MAX_LITERAL_REPEAT:,}."
+            )
+        return None
+    if length.find(exp.Select) is not None:
+        return "repeat/lpad/rpad lengths cannot come from a subquery."
+    if length.find(exp.Column, exp.AggFunc, exp.Window) is not None:
+        return None
+    return (
+        "repeat/lpad/rpad lengths must be a plain number under "
+        f"{MAX_LITERAL_REPEAT:,} or come from a column."
+    )
+
+
 def _forbidden_ast_function(node: exp.Expression) -> Optional[str]:
     for func in node.find_all(exp.Func):
         name = func.name if isinstance(func, exp.Anonymous) else func.sql_name()
         if name and _is_forbidden_function(name):
             return f"Function {name}() is not allowed in practice queries."
-        length = None
-        if isinstance(func, exp.Repeat):
-            length = _literal_number(func.args.get("times"))
-        elif isinstance(func, exp.Pad):
-            length = _literal_number(func.args.get("expression"))
-        if length is not None and length > MAX_LITERAL_REPEAT:
-            return (
-                f"Length {length:g} is too large; keep repeat/lpad/rpad lengths "
-                f"under {MAX_LITERAL_REPEAT:,}."
-            )
+        problem = _length_problem(_length_argument(func))
+        if problem:
+            return problem
     return None
 
 
@@ -259,22 +358,31 @@ def validate_sql(sql: str) -> ValidationResult:
 
     stripped = sql.strip().rstrip(";")
 
+    # Parser-independent checks first, so they hold whether or not sqlglot
+    # understands the query.
+    token_err = _token_policy_check(stripped)
+    if token_err:
+        error_type = "VALIDATION" if token_err.startswith("No valid") else "FORBIDDEN"
+        return ValidationResult(ok=False, error=token_err, error_type=error_type)
+
     # Reject multiple statements (semicolon-separated)
     # Parse with sqlglot — it can return a list for multiple statements
     try:
         statements = sqlglot.parse(stripped, dialect="postgres")
-    except (ParseError, TokenError) as e:
-        # Unparseable SQL used to be passed straight to PostgreSQL so the user
-        # saw its error. That let "SELECT ( ; COMMIT"-style input skip every
-        # AST check, so it is now refused here with the parser's message.
+    except (ParseError, TokenError):
+        # Middle ground for SQL sqlglot cannot parse. "SELECT ( ; COMMIT" used
+        # to slip through here; it is now refused by _token_policy_check above
+        # (second statement), as is anything not starting like a query, any
+        # forbidden keyword, SELECT INTO, row locks, U&"..." names and every
+        # deny-listed function call. What is left is a single SELECT/WITH
+        # statement that sqlglot does not understand: valid PostgreSQL-only
+        # syntax or a typo. It goes to PostgreSQL inside a READ ONLY
+        # transaction, as the read-only role, under statement_timeout, so the
+        # learner sees PostgreSQL's real error and position.
         kw_err = _keyword_fallback_check(stripped)
         if kw_err:
             return ValidationResult(ok=False, error=kw_err, error_type="FORBIDDEN")
-        return ValidationResult(
-            ok=False,
-            error=f"Could not parse the query: {_parse_error_text(e)}",
-            error_type="SQL_ERROR",
-        )
+        return ValidationResult(ok=True)
     except RecursionError:
         return ValidationResult(
             ok=False,
@@ -340,19 +448,6 @@ def validate_sql(sql: str) -> ValidationResult:
         return ValidationResult(ok=False, error=kw_err, error_type="FORBIDDEN")
 
     return ValidationResult(ok=True)
-
-
-def _parse_error_text(error: Exception) -> str:
-    """First parser error as plain text (sqlglot embeds ANSI underline codes)."""
-    details = getattr(error, "errors", None) or []
-    if details:
-        first = details[0]
-        text = str(first.get("description") or "syntax error")
-        line, col = first.get("line"), first.get("col")
-        if line is not None and col is not None:
-            text += f" (line {line}, column {col})"
-        return text
-    return re.sub(r"\x1b\[[0-9;]*m", "", str(error)).splitlines()[0][:300] or "syntax error"
 
 
 def sanitize_error_message(message: str) -> str:

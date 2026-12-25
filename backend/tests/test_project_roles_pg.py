@@ -174,3 +174,93 @@ async def test_legit_upload_still_loads(service: ProjectService, tmp_path: Path)
             assert big.row_count == get_settings().query_max_rows
     finally:
         await service._drop_database(database)
+
+
+async def test_loader_role_cannot_connect_elsewhere(service: ProjectService, tmp_path: Path):
+    """Review item 8: after database/roles.sh, a project role has CONNECT only
+    on its own database, and the app's own roles still connect to theirs."""
+    admin = await _admin()
+    try:
+        present = {
+            r["datname"]
+            for r in await admin.fetch(
+                "SELECT datname FROM pg_database WHERE datname IN ('northwind', 'sql_practice')"
+            )
+        }
+    finally:
+        await admin.close()
+    if present != {"northwind", "sql_practice"}:
+        pytest.skip("run database/roles.sh on a cluster with northwind + sql_practice")
+
+    csv = tmp_path / "items.csv"
+    pd.DataFrame({"id": [1]}).to_csv(csv, index=False)
+    database = service.database_name_for("iso")
+    role = service.loader_role_for(database)
+    try:
+        await service.create_from_upload(name="iso", description="", saved_files=[csv])
+        admin = await _admin()
+        try:
+            can = {
+                r["datname"]: r["ok"]
+                for r in await admin.fetch(
+                    "SELECT datname, has_database_privilege($1, datname, 'CONNECT') AS ok "
+                    "FROM pg_database WHERE NOT datistemplate",
+                    role,
+                )
+            }
+        finally:
+            await admin.close()
+        assert can[database] is True
+        assert can["sql_practice"] is False and can["northwind"] is False
+        assert can["postgres"] is False
+    finally:
+        await service._drop_database(database)
+
+    app_password = os.environ.get("DATAFORGE_TEST_PG_APP_PASSWORD", "")
+    base = urlparse(ADMIN_URL.replace("+asyncpg", ""))
+    host, port = base.hostname, base.port
+    if app_password:
+        conn = await asyncpg.connect(
+            user="sql_app", password=app_password, host=host, port=port, database="sql_practice"
+        )
+        await conn.close()
+    if READONLY_PASSWORD:
+        conn = await asyncpg.connect(
+            user="sql_readonly", password=READONLY_PASSWORD, host=host, port=port,
+            database="northwind",
+        )
+        await conn.close()
+
+
+async def test_unicode_escape_bypass_is_real_and_refused():
+    """Review item 3: PostgreSQL decodes U&"pg\\005fsleep" to pg_sleep, and the
+    validator refuses it."""
+    from app.utils.sql_validator import validate_sql
+
+    sql = 'SELECT U&"pg\\005fsleep"(0)::text AS r'
+    admin = await _admin()
+    try:
+        assert await admin.fetchval(sql) == ""  # pg_sleep ran (returns void)
+    finally:
+        await admin.close()
+    assert validate_sql(sql).ok is False
+
+
+async def test_unparseable_sql_gets_postgres_error(service: ProjectService, tmp_path: Path):
+    """Review item 4: SQL sqlglot cannot parse reaches PostgreSQL (read-only
+    role, READ ONLY transaction) and the learner sees PostgreSQL's error."""
+    if not READONLY_PASSWORD:
+        pytest.skip("needs DATAFORGE_TEST_PG_READONLY_PASSWORD")
+    csv = tmp_path / "t.csv"
+    pd.DataFrame({"id": [1]}).to_csv(csv, index=False)
+    database = service.database_name_for("parse")
+    try:
+        await service.create_from_upload(name="parse", description="", saved_files=[csv])
+        url = service.readonly_url(database)
+        typo = await QueryExecutor(url).execute("SELECT 1 +")
+        assert typo.success is False and typo.error_type == "SQL_ERROR"
+        assert "syntax error" in (typo.message or "")
+        pg_only = await QueryExecutor(url).execute("SELECT xmlparse(document '<a/>') AS x")
+        assert pg_only.error_type != "FORBIDDEN"
+    finally:
+        await service._drop_database(database)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import tempfile
+import zipfile
 from pathlib import Path
 from typing import List, Optional
 
@@ -34,7 +35,8 @@ from app.services.dataset_inference import (
 )
 from app.services.project_service import ProjectProvisionError, ProjectService
 from app.services.query_executor import QueryExecutor
-from app.utils.workers import WorkerTimeout
+from app.utils.sql_validator import sanitize_error_message
+from app.utils.workers import WorkerBusy, WorkerTimeout, run_in_worker
 
 project_router = APIRouter(prefix="/api/projects", tags=["projects"])
 settings = get_settings()
@@ -150,12 +152,20 @@ async def create_project_from_upload(
                 upload, dest, limit_bytes=max_bytes, already_used=total
             )
             if suffix == ".xlsx":
-                # Cheap zip-directory check before any parsing or DB work, so a
-                # zip-bomb workbook is refused in milliseconds.
+                # Zip-bomb check before any parsing or DB work: directory sizes
+                # first (milliseconds), then a capped count of the bytes that
+                # really decompress, in a worker thread so the loop stays free.
                 try:
-                    inspect_xlsx(dest, DatasetLimits.from_settings(settings))
-                except DatasetLimitError as e:
+                    await run_in_worker(
+                        inspect_xlsx,
+                        dest,
+                        DatasetLimits.from_settings(settings),
+                        timeout=settings.dataset_parse_timeout_seconds,
+                    )
+                except (DatasetLimitError, WorkerTimeout) as e:
                     raise HTTPException(status_code=413, detail=str(e)) from e
+                except WorkerBusy as e:
+                    raise HTTPException(status_code=503, detail=str(e)) from e
                 except ValueError as e:
                     raise HTTPException(status_code=400, detail=str(e)) from e
             staged.append(dest)
@@ -167,8 +177,15 @@ async def create_project_from_upload(
             )
         except (DatasetLimitError, WorkerTimeout) as e:
             raise HTTPException(status_code=413, detail=str(e)) from e
+        except WorkerBusy as e:
+            raise HTTPException(status_code=503, detail=str(e)) from e
         except ProjectProvisionError as e:
             raise HTTPException(status_code=400, detail=str(e)) from e
+        except (ValueError, zipfile.BadZipFile) as e:
+            # Unreadable/corrupt files are the uploader's problem, not a 500.
+            raise HTTPException(
+                status_code=400, detail=sanitize_error_message(f"Could not read the upload: {e}")
+            ) from e
 
         project = result["project"]
         data_dir = Path(project.folder_path) / "data"

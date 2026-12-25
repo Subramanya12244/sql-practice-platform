@@ -167,6 +167,23 @@ class ProjectService:
             await conn.execute(
                 f"REVOKE CONNECT ON DATABASE {_quote_ident(database_name)} FROM PUBLIC"
             )
+            # Other databases are not changed here: the provisioner does not
+            # own them, and revoking PUBLIC on a user's own server could lock
+            # out their roles. database/roles.sh does that for the Docker
+            # setup. Warn when the loader could still reach another database.
+            reachable = await conn.fetch(
+                "SELECT datname FROM pg_database WHERE NOT datistemplate "
+                "AND datname <> $2 AND has_database_privilege($1, datname, 'CONNECT')",
+                role,
+                database_name,
+            )
+            if reachable:
+                logger.warning(
+                    "Project role %s can still CONNECT to %s; run database/roles.sh "
+                    "(or REVOKE CONNECT ... FROM PUBLIC) to restrict it.",
+                    role,
+                    ", ".join(r["datname"] for r in reachable),
+                )
         except Exception:
             if created_role:
                 await self._drop_role(conn, role)

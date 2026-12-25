@@ -50,8 +50,16 @@ class Settings(BaseSettings):
 
     backend_port: int = 8000
     frontend_port: int = 5173
+    # Frontend origins (also the allow-list for write requests). 5173 is
+    # `npm run dev`; 5174 is `npm run dev:site` and Vite's first fallback when
+    # 5173 is busy; 4174 is `npm run preview:site`. Any other port must be
+    # added explicitly via CORS_ORIGINS (or TRUSTED_WRITE_ORIGINS): ports are
+    # deliberately not wildcarded.
     cors_origins: str = (
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:5174,http://127.0.0.1:5174,"
+        "http://localhost:4174,http://127.0.0.1:4174,"
+        "http://localhost:3000"
     )
     # Host headers the API answers to. Anything else gets 400, which stops DNS
     # rebinding (a public hostname that resolves to 127.0.0.1). Comma-separated;

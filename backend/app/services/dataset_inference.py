@@ -150,24 +150,69 @@ class DatasetLimits:
         )
 
 
+_MAX_ZIP_ENTRIES = 10_000
+
+
 def inspect_xlsx(path: Path, limits: DatasetLimits) -> None:
     """Reject zip-bomb style workbooks before any XML is parsed.
 
-    Only reads the zip directory (sizes), so it is cheap enough to run on the
-    event loop right after the upload is saved.
+    Two passes:
+    1. The zip directory sizes. Cheap, and rejects an honest bomb at once.
+    2. Every entry is actually decompressed through a capped reader that
+       counts real output bytes and stops as soon as the total passes the
+       limit. The directory sizes are written by the uploader and can be
+       understated; counting real bytes does not trust them. (CPython's
+       zipfile also stops at the declared size and then fails the CRC check,
+       which is reported here as a corrupt file rather than a server error.)
+    Run it in a worker thread: pass 2 decompresses up to the limit.
     """
     try:
         with zipfile.ZipFile(path) as archive:
             infos = archive.infolist()
-    except zipfile.BadZipFile as exc:
+            if len(infos) > _MAX_ZIP_ENTRIES:
+                raise DatasetLimitError(
+                    f"{path.name} has {len(infos)} parts; the limit is {_MAX_ZIP_ENTRIES}."
+                )
+            _check_xlsx_sizes(
+                path.name,
+                sum(i.file_size for i in infos),
+                sum(i.compress_size for i in infos),
+                infos,
+                limits,
+            )
+            actual = 0
+            for info in infos:
+                with archive.open(info) as member:
+                    while True:
+                        chunk = member.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        actual += len(chunk)
+                        if actual > limits.xlsx_max_unpacked_bytes:
+                            raise DatasetLimitError(
+                                f"{path.name} unpacks to more than "
+                                f"{limits.xlsx_max_unpacked_bytes // (1024 * 1024)} MB. "
+                                "Export it as CSV or split it."
+                            )
+            _check_xlsx_sizes(
+                path.name, actual, sum(i.compress_size for i in infos), infos, limits
+            )
+    except DatasetLimitError:
+        raise
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, OSError, RuntimeError) as exc:
+        # RuntimeError: encrypted entries; BadZipFile: corrupt data or sizes
+        # that do not match the real content (e.g. understated by hand).
         raise ValueError(f"{path.name} is not a valid .xlsx file.") from exc
 
-    unpacked = sum(i.file_size for i in infos)
-    packed = sum(i.compress_size for i in infos) or 1
+
+def _check_xlsx_sizes(
+    name: str, unpacked: int, packed: int, infos: list, limits: DatasetLimits
+) -> None:
+    packed = packed or 1
     sheets = [i for i in infos if i.filename.startswith("xl/worksheets/") and i.filename.endswith(".xml")]
     if unpacked > limits.xlsx_max_unpacked_bytes:
         raise DatasetLimitError(
-            f"{path.name} unpacks to {unpacked // (1024 * 1024)} MB; "
+            f"{name} unpacks to {unpacked // (1024 * 1024)} MB; "
             f"the limit is {limits.xlsx_max_unpacked_bytes // (1024 * 1024)} MB. "
             "Export it as CSV or split it."
         )
@@ -176,12 +221,12 @@ def inspect_xlsx(path: Path, limits: DatasetLimits) -> None:
         and unpacked / packed > limits.xlsx_max_compression_ratio
     ):
         raise DatasetLimitError(
-            f"{path.name} expands {unpacked // packed}x when unpacked, which looks "
+            f"{name} expands {unpacked // packed}x when unpacked, which looks "
             "like a zip bomb. Export it as CSV instead."
         )
     if len(sheets) > limits.max_sheets:
         raise DatasetLimitError(
-            f"{path.name} has {len(sheets)} sheets; the limit is {limits.max_sheets}."
+            f"{name} has {len(sheets)} sheets; the limit is {limits.max_sheets}."
         )
 
 

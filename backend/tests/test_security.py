@@ -594,3 +594,180 @@ def test_sanitize_error_message_hides_server_details():
     assert sanitize_error_message('column "user_name" does not exist') == (
         'column "user_name" does not exist'
     )
+
+
+# ---------------------------------------------------------------------------
+# Review follow-up (items 1-7; item 8 needs PostgreSQL, see
+# test_project_roles_pg.py)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT repeat('x', 1000000000::int)",
+        "SELECT repeat('x', (1000000000))",
+        "SELECT repeat('x', CAST(1000000000 AS int))",
+        "SELECT repeat('x', 1000 * 1000000)",
+        "SELECT repeat('x', (SELECT 1000000000))",
+        "SELECT lpad('x', 1000000000::int)",
+        "SELECT rpad('x', (2000000000))",
+        "SELECT space(1000000000)",
+    ],
+)
+def test_repeat_length_hidden_constants_rejected(sql: str):
+    # Item 1: casts / parentheses / arithmetic / subqueries no longer hide a
+    # huge constant from the length check.
+    assert validate_sql(sql).ok is False
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT category_id, repeat('*', COUNT(*)::int) FROM products GROUP BY 1",
+        "SELECT repeat('-', length(company_name)) FROM customers",
+        "SELECT lpad(customer_id, 10, '0') FROM customers",
+        "SELECT rpad('x', 20)",
+    ],
+)
+def test_repeat_length_data_driven_allowed(sql: str):
+    assert validate_sql(sql).ok is True
+
+
+async def test_large_rows_fetched_in_small_batches():
+    # Item 2: with 1 MB rows the executor must not ask for 500 rows at once.
+    row = 1024 * 1024
+    budget = 16 * row
+    conn = _FakeConn(row_bytes=row)
+    records, truncated = await fetch_bounded(
+        conn, "SELECT repeat('x', 1000000) FROM generate_series(1, 500)",
+        max_rows=1000, max_bytes=budget, timeout=5,
+    )
+    assert truncated is True
+    assert conn.requested[0] == 1  # size unknown: one row first
+    assert max(conn.requested) * row <= budget + row
+    assert sum(conn.requested) * row <= 2 * budget  # never ~500 MB buffered
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        'SELECT U&"pg\\005fsleep"(1)',
+        'SELECT u&"pg\\005fsleep"(1)',
+        "SELECT U& 'x'",
+        'SELECT * FROM U&"\\0070g_ls_dir"(\'.\')',
+    ],
+)
+def test_unicode_escape_names_rejected(sql: str):
+    # Item 3: PostgreSQL decodes U&"pg\005fsleep" to pg_sleep.
+    assert validate_sql(sql).ok is False
+
+
+def test_unparseable_sql_middle_ground():
+    # Item 4: the brief's bypass stays closed ...
+    for sql in [
+        "SELECT ( ; COMMIT",
+        "SELECT ( ; SELECT pg_sleep(5)",
+        "SELEC 1",
+        "SELECT ( pg_sleep(5)",
+        "SELECT ( FROM t INTO x",
+        "VACUUM (",
+    ]:
+        assert validate_sql(sql).ok is False, sql
+    # ... while a single query sqlglot cannot parse reaches PostgreSQL, which
+    # reports the real error/position (typo) or runs it (PG-only syntax).
+    for sql in ["SELECT 1 +", "SELECT xmlparse(document '<a/>')"]:
+        assert validate_sql(sql).ok is True, sql
+
+
+def test_xlsx_with_understated_sizes_rejected(tmp_path: Path):
+    # Item 5: directory sizes written by the uploader are not trusted.
+    import struct
+
+    data = bytearray(_xlsx_bomb(3_000_000))
+    pos = 0
+    while (pos := data.find(b"PK\x01\x02", pos)) >= 0:  # central directory
+        name_len = struct.unpack("<H", data[pos + 28 : pos + 30])[0]
+        if bytes(data[pos + 46 : pos + 46 + name_len]).endswith(b"sheet1.xml"):
+            data[pos + 24 : pos + 28] = struct.pack("<I", 1000)
+            local = struct.unpack("<I", data[pos + 42 : pos + 46])[0]
+            data[local + 22 : local + 26] = struct.pack("<I", 1000)
+        pos += 4
+    path = tmp_path / "liar.xlsx"
+    path.write_bytes(bytes(data))
+    with zipfile.ZipFile(path) as archive:
+        assert sum(i.file_size for i in archive.infolist()) < 10_000  # the lie
+    started = time.perf_counter()
+    with pytest.raises(ValueError):
+        inspect_xlsx(path, DatasetLimits())
+    assert time.perf_counter() - started < 2.0
+
+
+def test_xlsx_real_bytes_counted(tmp_path: Path):
+    # Honest sizes under the directory cap still get counted while reading.
+    path = tmp_path / "ok.xlsx"
+    path.write_bytes(_xlsx_bomb(1000))
+    inspect_xlsx(path, DatasetLimits())  # small and honest: accepted
+
+
+def test_upload_with_lying_xlsx_is_not_500(client: TestClient, tmp_path: Path):
+    path = tmp_path / "liar.xlsx"
+    data = bytearray(_xlsx_bomb(10_000))
+    data[-30:-26] = b"\x00\x00\x00\x00"  # corrupt the end-of-directory record
+    path.write_bytes(bytes(data))
+    r = client.post(
+        "/api/projects",
+        data={"name": "liar"},
+        files={"files": ("liar.xlsx", path.read_bytes(), "application/octet-stream")},
+    )
+    assert r.status_code in (400, 413), r.text
+
+
+async def test_abandoned_threads_hold_their_slot():
+    # Item 6: timed-out threads still count until they exit.
+    from app.utils import workers
+
+    # An earlier test abandons a sleeping thread; wait for it to exit.
+    for _ in range(100):
+        if workers.live_workers() == 0:
+            break
+        await asyncio.sleep(0.05)
+    assert workers.live_workers() == 0
+    for _ in range(workers.MAX_LIVE_WORKERS):
+        with pytest.raises(WorkerTimeout):
+            await run_in_worker(time.sleep, 0.8, timeout=0.05)
+    assert workers.live_workers() == workers.MAX_LIVE_WORKERS
+    with pytest.raises(workers.WorkerBusy):
+        await run_in_worker(time.sleep, 0, timeout=1)
+    for _ in range(50):
+        if workers.live_workers() == 0:
+            break
+        await asyncio.sleep(0.05)
+    assert workers.live_workers() == 0
+    assert await run_in_worker(sum, [1, 2], timeout=1) == 3
+
+
+@pytest.mark.parametrize(
+    "origin,expected",
+    [
+        ("http://localhost:5174", 422),  # npm run dev:site / Vite fallback
+        ("http://127.0.0.1:5174", 422),
+        ("http://localhost:4174", 422),  # npm run preview:site
+        ("http://127.0.0.1:4174", 422),
+        ("http://localhost:5199", 403),  # not every port
+    ],
+)
+def test_site_dev_and_preview_origins(client: TestClient, origin: str, expected: int):
+    # Item 7.
+    r = client.post("/api/questions", json={"title": "x"}, headers={"Origin": origin})
+    assert r.status_code == expected
+
+
+def test_roles_script_restricts_database_connect():
+    # Item 8 (static part): PUBLIC loses CONNECT, app roles get it back.
+    text = (REPO_ROOT / "database" / "roles.sh").read_text()
+    assert "REVOKE CONNECT ON DATABASE %I FROM PUBLIC" in text
+    assert "GRANT CONNECT ON DATABASE sql_practice TO sql_app" in text
+    assert "GRANT CONNECT ON DATABASE northwind TO sql_readonly" in text
+    init = (REPO_ROOT / "database" / "init.sh").read_text()
+    assert init.count("roles.sh") >= 2  # second pass after the databases exist

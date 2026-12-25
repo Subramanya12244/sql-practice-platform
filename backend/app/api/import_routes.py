@@ -33,7 +33,7 @@ from app.schemas.import_schemas import (
 from app.services.import_service import ImportService
 from app.utils.bounded_store import BoundedStore
 from app.utils.sql_validator import sanitize_error_message
-from app.utils.workers import WorkerTimeout, run_in_worker
+from app.utils.workers import WorkerBusy, WorkerTimeout, run_in_worker
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +90,8 @@ async def scan_chatgpt(
         result = await run_in_worker(service.scan, raw_data, timeout=timeout)
     except WorkerTimeout as e:
         raise HTTPException(413, str(e)) from e
+    except WorkerBusy as e:
+        raise HTTPException(503, str(e)) from e
 
     # Store for subsequent steps — key by first conversation id
     key = result.conversations[0].conversation_id if result.conversations else "default"
@@ -126,6 +128,8 @@ async def preview_chatgpt(
             )
         except WorkerTimeout as e:
             raise HTTPException(413, str(e)) from e
+        except WorkerBusy as e:
+            raise HTTPException(503, str(e)) from e
         _session_store["__latest__"] = raw_data
 
     # Fall back to session
