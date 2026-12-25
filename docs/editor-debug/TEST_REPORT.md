@@ -65,7 +65,21 @@ Pressing Escape closed the studio and returned focus to the Debug button. Within
 
 ### Run 2 (rebuilt production build with the fix, CDN cache on)
 
-Started on the rebuilt build; group A had reached 40/100 with no failure when the owner asked to deploy. The deploy did not wait for the rest of run 2, so its final counts are not in this file. The deploy workflow runs its own browser gate on the production build before the Cloudflare step (P0 regression specs on desktop + mobile, axe on desktop, one Daily SQL and one Daily Python exercise); a red gate stops the deploy.
+Finished after the push (the owner asked to deploy while it ran).
+
+| Group | Result |
+|---|---|
+| A (CI P0 gate + workbench, SQL visuals, parity, mobile) | **64 passed, 2 flaky, 1 failed, 33 skipped** |
+| axe, desktop | **12 passed** |
+| B (debug-studio, debug-a11y, debug-py-visual), 2 workers | **15 passed, 1 flaky, 6 skipped** (the keyboard-only focus test passes) |
+
+- Failed: `editor-parity` "a share link opens the code without running it" (Monaco): the test opens a second browser context, which did not have the CDN cache, so Monaco missed its budget again. The test now gives that context the cache (a test-only change made after the push).
+- Flaky: `regression-p0-flow` q01 → Next (desktop, "submit counted" 0 on the first attempt), `editor-mobile` overflow with the studio open, `debug-py-visual` pandas ("Python could not start" on the first attempt, before the cache held Pyodide).
+- Re-run of those 4 tests, both projects, `--retries=0`: **7 passed, 3 skipped, 0 failed.**
+
+### Live site after deploy
+
+Deploy run 51802111634 for `d3570d7`: deploy job success (unit tests, content guards, browser gate, Cloudflare) and the workflow's live check success. Then `debug-studio` (SQL and Python) and the `debug-a11y` keyboard-only test ran against https://dataforge.dataforge-learn.workers.dev on desktop: **1 passed, 2 flaky** (the first attempts of the two SQL cases stopped with "Timeout" while PGlite downloaded over the same slow connection; both passed on retry).
 
 Not run: Firefox and WebKit projects. No browser coverage is claimed for them.
 

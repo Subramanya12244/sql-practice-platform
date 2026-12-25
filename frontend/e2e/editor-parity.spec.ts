@@ -11,7 +11,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { editorDiagnostics, editorEngine, focusEditorAt, getEditorText, setEditorText, suggestAt, waitForEditor, type Engine } from "./editor-helpers";
-import { useCdnCache } from "./cdnCache";
+import { cacheCdn, useCdnCache } from "./cdnCache";
 
 // Monaco and Pyodide come from their CDN; cache them on disk for the run so a slow connection does not decide the result.
 useCdnCache(test);
@@ -254,6 +254,7 @@ for (const engine of ["monaco", "codemirror"] as const) {
       await expect(page.getByText(/Share link copied/)).toBeVisible();
       const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
       const other = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await cacheCdn(other); // a second context: give it the same CDN cache as the test's own
       try {
         const p2 = await other.newPage();
         await p2.addInitScript(() => { try { localStorage.setItem("df.help.v1", JSON.stringify({ version: 1, onboarding: "skipped", tours: {} })); } catch { /* */ } });
