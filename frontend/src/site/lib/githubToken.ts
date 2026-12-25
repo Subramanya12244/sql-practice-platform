@@ -22,17 +22,47 @@ export async function forgetGithubToken(sb: SupabaseClient): Promise<boolean> {
   return !error && !refreshed.session?.provider_token;
 }
 
+/** Shown (as a confirm) before an old GitHub link is removed to connect again. */
+export const RELINK_NOTICE =
+  "GitHub is already linked to your account, but its access has ended. To connect again, DataForge first disconnects the old GitHub link. If you then cancel on GitHub, GitHub stays disconnected until you press Connect GitHub again. Continue?";
+/** Shown when the old link was removed but connecting again did not finish. */
+export const DISCONNECTED_NOTICE =
+  "GitHub was disconnected from your DataForge account and connecting again did not finish. Press Connect GitHub to try again.";
+/** Session flag: set when the old link is removed, cleared once a token arrives (survives the GitHub redirect). */
+export const RELINK_FLAG = "sqlp.gh.relink";
+
+export type ConnectResult =
+  | { status: "redirecting"; unlinked: boolean }
+  | { status: "connected" }
+  | { status: "cancelled" }
+  | { status: "error"; unlinked: boolean; message: string };
+
 /**
- * Before connecting again: Supabase refuses to link a GitHub identity that is already linked to this
- * account (`identity_already_exists`), so a learner whose token was dropped could never get a new one.
- * Unlinking the old GitHub identity first lets linkIdentity ask GitHub for a fresh token. The GitHub
- * identity is used only for the export, and an account whose only identity is GitHub is left alone.
+ * Connects GitHub for the export. Supabase refuses to link a GitHub identity that is already linked to this
+ * account (`identity_already_exists`), so a learner whose token was dropped could never get a new one. So:
+ * - a session that still holds a GitHub token needs nothing (no unlink);
+ * - an account with an old GitHub link but no token must unlink it first: the learner is asked before that
+ *   happens, and the page remembers it (RELINK_FLAG) so a cancelled or failed GitHub step is explained;
+ * - an account whose only identity is GitHub is never unlinked.
+ * linkIdentity redirects to GitHub on success, so "redirecting" is the normal result.
  */
-export async function unlinkOldGithub(sb: SupabaseClient): Promise<void> {
-  const { data, error } = await sb.auth.getUserIdentities();
-  if (error || !data) return;
-  const github = data.identities.find((i) => i.provider === "github");
-  if (!github || data.identities.length < 2) return;
-  const res = await sb.auth.unlinkIdentity(github);
-  if (res.error) throw res.error;
+export async function connectGithub(
+  sb: SupabaseClient,
+  opts: { scopes: string; redirectTo: string; confirm: (message: string) => boolean },
+): Promise<ConnectResult> {
+  const { data: s } = await sb.auth.getSession();
+  if (s.session?.provider_token) return { status: "connected" };
+  const ids = await sb.auth.getUserIdentities();
+  const identities = !ids.error && ids.data ? ids.data.identities : [];
+  const github = identities.find((i) => i.provider === "github");
+  const unlink = Boolean(github && identities.length > 1);
+  if (unlink) {
+    if (!opts.confirm(RELINK_NOTICE)) return { status: "cancelled" };
+    const res = await sb.auth.unlinkIdentity(github!);
+    if (res.error) return { status: "error", unlinked: false, message: `Could not reset the old GitHub link, so nothing changed: ${res.error.message}` };
+    try { sessionStorage.setItem(RELINK_FLAG, "1"); } catch { /* the page then cannot explain a cancelled GitHub step */ }
+  }
+  const { error } = await sb.auth.linkIdentity({ provider: "github", options: { scopes: opts.scopes, redirectTo: opts.redirectTo } });
+  if (error) return { status: "error", unlinked: unlink, message: error.message };
+  return { status: "redirecting", unlinked: unlink };
 }

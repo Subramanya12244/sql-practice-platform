@@ -90,6 +90,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   // Technical, short-lived
   "df.chunkReload": "session",
   "sqlp.gh.access": "session",
+  "sqlp.gh.relink": "session", // lib/githubToken.ts: an old GitHub link was removed to connect again
 };
 
 /** Local copies of synced data that no other module clears at sign-out. */
