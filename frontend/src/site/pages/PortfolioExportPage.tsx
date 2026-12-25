@@ -15,7 +15,7 @@ import { portfolioStatus } from "../lib/portfolioExport";
 import { PY_CATEGORIES } from "../lib/pyPractice";
 import { GITHUB_ACCESS_TEXT, buildExport, githubScope, pushToGitHub, scopeAllows, zipFiles, type ExportSelection, type GithubAccess } from "../lib/portfolioExport";
 import { downloadText } from "../lib/workspace";
-import { forgetGithubToken, unlinkOldGithub } from "../lib/githubToken";
+import { DISCONNECTED_NOTICE, RELINK_FLAG, connectGithub, forgetGithubToken } from "../lib/githubToken";
 
 const INPUT = "max-w-full rounded border border-surface-border bg-surface px-2 py-1.5 text-sm text-ink";
 // Shown when the GitHub token could not be dropped (for example offline).
@@ -56,7 +56,16 @@ export function PortfolioExportPage() {
     if (!accountsEnabled || !session) return setGh({ token: null, checked: true });
     // GitHub's token arrives with the sign-in session right after connecting. supabase-js keeps it in that saved session
     // (browser storage) until a refresh or sign-out; DataForge drops it after a push or on Disconnect (lib/githubToken.ts).
-    void getSupabase().then((sb) => sb.auth.getSession()).then(({ data: s }) => setGh({ token: s.session?.provider_token ?? null, checked: true }));
+    void getSupabase().then((sb) => sb.auth.getSession()).then(({ data: s }) => {
+      const token = s.session?.provider_token ?? null;
+      setGh({ token, checked: true });
+      // The old GitHub link was removed to connect again: either it worked (clear the note) or the GitHub step was
+      // cancelled or failed, and the learner must know GitHub is now disconnected.
+      try {
+        if (token) sessionStorage.removeItem(RELINK_FLAG);
+        else if (sessionStorage.getItem(RELINK_FLAG)) setMsg({ ok: false, text: DISCONNECTED_NOTICE });
+      } catch { /* storage blocked: nothing to explain */ }
+    });
   }, [session]);
 
   // E-10: only questions solved here (not imported), and only a query that was graded correct: a correct submit in the visualizer
@@ -98,11 +107,16 @@ export function PortfolioExportPage() {
 
   async function connect() {
     const sb = await getSupabase();
-    // A GitHub link left from an earlier export blocks linking again; remove it so GitHub issues a fresh token.
-    try { await unlinkOldGithub(sb); } catch (e) { return setMsg({ ok: false, text: `Could not reset the old GitHub link: ${(e as Error).message}` }); }
-    const { error } = await sb.auth.linkIdentity({ provider: "github", options: { scopes: githubScope(access), redirectTo: `${location.origin}/portfolio/export` } });
     try { sessionStorage.setItem("sqlp.gh.access", access); } catch { /* the note below just will not know */ }
-    if (error) setMsg({ ok: false, text: /manual linking|provider is not enabled|Unsupported provider/i.test(error.message) ? "GitHub isn't set up on this deployment yet (an admin must enable the GitHub provider and manual identity linking in Supabase)." : error.message });
+    // Unlinks an old GitHub link only when one blocks connecting again, and asks first (lib/githubToken.ts).
+    const r = await connectGithub(sb, { scopes: githubScope(access), redirectTo: `${location.origin}/portfolio/export`, confirm: (m) => confirm(m) });
+    if (r.status === "connected") {
+      const { data: s } = await sb.auth.getSession();
+      setGh({ token: s.session?.provider_token ?? null, checked: true });
+    } else if (r.status === "error") {
+      const text = /manual linking|provider is not enabled|Unsupported provider/i.test(r.message) ? "GitHub isn't set up on this deployment yet (an admin must enable the GitHub provider and manual identity linking in Supabase)." : r.message;
+      setMsg({ ok: false, text: r.unlinked ? `${DISCONNECTED_NOTICE} (${text})` : text });
+    }
   }
   async function push() {
     if (!gh.token) return;

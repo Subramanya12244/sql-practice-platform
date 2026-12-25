@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { forgetGithubToken, unlinkOldGithub } from "../site/lib/githubToken";
+import { DISCONNECTED_NOTICE, RELINK_FLAG, RELINK_NOTICE, connectGithub, forgetGithubToken } from "../site/lib/githubToken";
 
 const URL_ = "https://abcdefgh.supabase.co";
 const KEY = "sb-abcdefgh-auth-token";
@@ -75,22 +75,71 @@ describe("GitHub token after a push (V-PROD-2)", () => {
 });
 
 describe("connecting again", () => {
-  const fake = (identities: { provider: string }[]) => {
-    const unlinkIdentity = vi.fn(async () => ({ data: {}, error: null }));
-    return { unlinkIdentity, sb: { auth: { getUserIdentities: async () => ({ data: { identities }, error: null }), unlinkIdentity } } as unknown as SupabaseClient };
+  const OPTS = { scopes: "repo", redirectTo: "https://site.example/portfolio/export" };
+  const fake = (identities: { provider: string }[], o: { token?: string; linkError?: string; unlinkError?: string } = {}) => {
+    const unlinkIdentity = vi.fn(async () => ({ data: {}, error: o.unlinkError ? { message: o.unlinkError } : null }));
+    const linkIdentity = vi.fn(async () => ({ data: {}, error: o.linkError ? { message: o.linkError } : null }));
+    const sb = { auth: {
+      getSession: async () => ({ data: { session: { provider_token: o.token ?? null } }, error: null }),
+      getUserIdentities: async () => ({ data: { identities }, error: null }),
+      unlinkIdentity, linkIdentity,
+    } } as unknown as SupabaseClient;
+    return { sb, unlinkIdentity, linkIdentity };
   };
-  it("unlinks an old GitHub identity so linkIdentity can issue a fresh token", async () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it("asks first, then unlinks an old GitHub link (no token) so linkIdentity can issue a fresh token", async () => {
     const f = fake([{ provider: "email" }, { provider: "github" }]);
-    await unlinkOldGithub(f.sb);
+    const confirm = vi.fn(() => true);
+    expect(await connectGithub(f.sb, { ...OPTS, confirm })).toEqual({ status: "redirecting", unlinked: true });
+    expect(confirm).toHaveBeenCalledWith(RELINK_NOTICE);
     expect(f.unlinkIdentity).toHaveBeenCalledWith({ provider: "github" });
+    expect(f.linkIdentity).toHaveBeenCalledWith({ provider: "github", options: { scopes: "repo", redirectTo: OPTS.redirectTo } });
+    // Remembered across the GitHub redirect, so a cancelled GitHub step can be explained.
+    expect(sessionStorage.getItem(RELINK_FLAG)).toBe("1");
   });
-  it("leaves accounts alone when GitHub is not linked or is the only identity", async () => {
+
+  it("changes nothing when the learner declines the notice", async () => {
+    const f = fake([{ provider: "email" }, { provider: "github" }]);
+    expect(await connectGithub(f.sb, { ...OPTS, confirm: () => false })).toEqual({ status: "cancelled" });
+    expect(f.unlinkIdentity).not.toHaveBeenCalled();
+    expect(f.linkIdentity).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(RELINK_FLAG)).toBeNull();
+  });
+
+  it("does not unlink when the session still holds a GitHub token", async () => {
+    const f = fake([{ provider: "email" }, { provider: "github" }], { token: "gho_x" });
+    const confirm = vi.fn(() => true);
+    expect(await connectGithub(f.sb, { ...OPTS, confirm })).toEqual({ status: "connected" });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(f.unlinkIdentity).not.toHaveBeenCalled();
+    expect(f.linkIdentity).not.toHaveBeenCalled();
+  });
+
+  it("links without asking or unlinking when GitHub is not linked, and never unlinks a GitHub-only account", async () => {
+    const confirm = vi.fn(() => true);
     const a = fake([{ provider: "email" }]);
-    await unlinkOldGithub(a.sb);
+    expect(await connectGithub(a.sb, { ...OPTS, confirm })).toEqual({ status: "redirecting", unlinked: false });
     const b = fake([{ provider: "github" }]);
-    await unlinkOldGithub(b.sb);
+    await connectGithub(b.sb, { ...OPTS, confirm });
+    expect(confirm).not.toHaveBeenCalled();
     expect(a.unlinkIdentity).not.toHaveBeenCalled();
     expect(b.unlinkIdentity).not.toHaveBeenCalled();
+  });
+
+  it("reports that GitHub was disconnected when linking fails after the unlink", async () => {
+    const f = fake([{ provider: "email" }, { provider: "github" }], { linkError: "Manual linking is disabled" });
+    expect(await connectGithub(f.sb, { ...OPTS, confirm: () => true })).toEqual({ status: "error", unlinked: true, message: "Manual linking is disabled" });
+    expect(DISCONNECTED_NOTICE).toMatch(/GitHub was disconnected .* Press Connect GitHub to try again/);
+  });
+
+  it("stops before linking when the unlink fails, and says nothing changed", async () => {
+    const f = fake([{ provider: "email" }, { provider: "github" }], { unlinkError: "network" });
+    const r = await connectGithub(f.sb, { ...OPTS, confirm: () => true });
+    expect(r).toMatchObject({ status: "error", unlinked: false });
+    expect(r.status === "error" && r.message).toMatch(/nothing changed/);
+    expect(f.linkIdentity).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(RELINK_FLAG)).toBeNull();
   });
 });
 
@@ -101,5 +150,8 @@ describe("export page wording", () => {
     expect(page).toContain("It stays in this browser's sign-in session until your repository is created, you press Disconnect GitHub, or you sign out");
     expect(page).toContain("On a shared computer, sign out");
     expect(page).toMatch(/forgetGithubToken/);
+    // After a cancelled or failed GitHub step, the page explains that GitHub was disconnected.
+    expect(page).toMatch(/sessionStorage\.getItem\(RELINK_FLAG\)\) setMsg\(\{ ok: false, text: DISCONNECTED_NOTICE \}\)/);
+    expect(page).toMatch(/r\.unlinked \? `\$\{DISCONNECTED_NOTICE\}/);
   });
 });
