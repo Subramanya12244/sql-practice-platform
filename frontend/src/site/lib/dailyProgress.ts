@@ -155,9 +155,13 @@ export function reviewAfterCheck(prev: RevItem | undefined, score: number, now: 
 // ── Programme view ───────────────────────────────────────────────────────
 export const isDone = (state: DailyState, id: string) => !!state.days[id]?.completedAt;
 
-/** First day in the sequence not completed. Undefined once the whole programme is finished. */
-export function currentDay(seq: DayMeta[], state: DailyState): DayMeta | undefined {
-  return seq.find((d) => !isDone(state, d.id));
+/**
+ * First day in the sequence not completed. Undefined once the whole programme is finished.
+ * `skip` (optional) holds days the placement check placed past (lib/placement.ts): they are passed over here, for "Today's
+ * learning" and the roadmap, but they are not done and nothing else counts them.
+ */
+export function currentDay(seq: DayMeta[], state: DailyState, skip?: ReadonlySet<string>): DayMeta | undefined {
+  return seq.find((d) => !isDone(state, d.id) && !skip?.has(d.id));
 }
 
 export interface ProgrammeStats {

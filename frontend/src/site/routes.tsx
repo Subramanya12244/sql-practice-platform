@@ -117,6 +117,7 @@ const PlannerPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.Plan
 const PortfolioPage = lazyRoute(() => import("./pages/CareerPages"), (m) => m.PortfolioPage);
 const DailyLessonPage = lazyRoute(() => import("./pages/DailyPages"), (m) => m.DailyLessonPage);
 const DailyPage = lazyRoute(() => import("./pages/DailyPages"), (m) => m.DailyPage);
+const PlacementPage = lazyRoute(() => import("./pages/PlacementPage"), (m) => m.PlacementPage);
 // Knowledge Library (Agent B): one lazy chunk; the registry and the generated index load only through import() in load()/paths().
 const KnowledgeLibraryHubPage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibraryHubPage);
 const KnowledgeLibrarySubjectPage = lazyRoute(() => import("./pages/KnowledgeLibraryPages"), (m) => m.KnowledgeLibrarySubjectPage);
@@ -167,6 +168,8 @@ const dailyDay = async (path: PathId, n: string | undefined): Promise<PageData |
 
 export const routes: SiteRoute[] = [
   { path: "/daily", element: <DailyPage />, load: base, paths: one("/daily") },
+  // Placement check: grades real questions and exercises in the browser, so it needs the exercise index and the schema.
+  { path: "/daily/placement", element: <PlacementPage />, load: async () => ({ ...(await base()), exercises: await loadExerciseIndex(), schema: await loadSchema() }), paths: one("/daily/placement") },
   {
     path: "/daily/day/:n",
     element: <DailyLessonPage />,

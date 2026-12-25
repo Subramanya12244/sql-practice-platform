@@ -19,11 +19,16 @@ import { useDaily, useMounted, useToday, type DailyView } from "../lib/useDaily"
 import type { ResolvedLink } from "../lib/dailyLinks";
 import { visualNoteHref } from "../lib/visualNoteHref";
 import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
+import { PlacementBanner } from "../components/daily/PlacementBanner";
+import { placedDayIds, usePlacement } from "../lib/placement";
 
 // ── Dashboard ────────────────────────────────────────────────────────────
 export function DailyPage() {
   const view = useDaily();
   const [preview, setPreview] = useState<BranchId | undefined>();
+  // Placement check result: read after mount (null in the prerender and the first client render).
+  const placement = usePlacement();
+  const placed = placedDayIds(placement);
   const jsonLd = [
     breadcrumbs([{ name: "Home", path: "/" }, { name: "Daily Learning", path: "/daily" }]),
     {
@@ -38,11 +43,14 @@ export function DailyPage() {
       <PageHeader eyebrow="Daily Learning" title="Your 180-day learning programme"
         intro="One guided session a day, about two hours: understand, learn by example, practise, check, review. Start at Day 1 and follow the path until you can do SQL, Python, analytics and data engineering work on your own." />
       <div className="space-y-16 pb-24">
-        <TodayCard view={view} />
+        <div className="space-y-6">
+          <PlacementBanner rec={placement} />
+          <TodayCard view={view} placed={placed} />
+        </div>
         <ProgrammeOverview view={view} />
         <PathPanel view={view} preview={preview} onPreview={setPreview} />
         <RevisionPanel view={view} />
-        <Roadmap view={view} previewPath={preview} />
+        <Roadmap view={view} previewPath={preview} placed={placed} />
         <LearningCalendar view={view} />
         <StudyTimePanel view={view} />
       </div>

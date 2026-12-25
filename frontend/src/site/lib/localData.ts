@@ -68,6 +68,7 @@ export const LOCAL_KEYS: Readonly<Record<string, LocalDataKind>> = {
   "df.p4.seenSolved": "learner",
   "df.celebrated.": "learner",
   "df.daily.pos.v1": "learner",
+  "df.placement.v1": "learner", // lib/placement.ts: placement check result (recommended day, phases placed past)
 
   // Preferences of this device
   "sqlp.theme": "preference",

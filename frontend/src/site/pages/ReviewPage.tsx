@@ -99,6 +99,15 @@ export function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day, wanted]);
 
+  // /review?start=due (the dashboard's review card) starts a session of what is due, the same queue as "Start session".
+  const startDue = params.get("start") === "due";
+  useEffect(() => {
+    if (!day || !startDue || live.current) return;
+    begin(sessionQueue(inputs, meta, day, {}).items, {});
+    setParams((p) => { p.delete("start"); return p; }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, startDue]);
+
   const st = day ? revisionStats(progress.revision, day) : null;
   const streak = day ? revisionStreak(progress.revision, day) : null;
   const trend = day ? improvementOverTime(progress.revision, day) : null;

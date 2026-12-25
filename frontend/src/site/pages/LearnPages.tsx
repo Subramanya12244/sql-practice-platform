@@ -30,6 +30,7 @@ import { getProjectProgress } from "../lib/projects";
 import { continueTarget } from "../lib/continueTarget";
 import { firstStep, useLearnerGoal } from "../lib/learnerGoal";
 import { FormatSwitcher } from "../components/dual/switcher/FormatSwitcher";
+import { ReviewDueCard, ReviewNudge } from "../components/dash/ReviewDue";
 
 const PracticePanel = lazy(() => import("../components/PracticePanel"));
 
@@ -323,6 +324,7 @@ function LearnDashboard() {
               </select>
               <span className="text-xs text-ink-faint">Solves, reviews, notes and exercises</span>
             </label>
+            <ReviewNudge due={model.due} ready={mounted && model.ready && !model.failed} goalMet={doneToday >= goal} />
             <div className="mt-6 flex flex-wrap gap-2">
               {continueItem ? (
                 <ButtonLink to={continueItem.href}>Continue: {continueItem.title.length > 32 ? `${continueItem.title.slice(0, 32)}…` : continueItem.title}</ButtonLink>
@@ -342,6 +344,7 @@ function LearnDashboard() {
             <DashStatDeck mounted={mounted} dueReady={model.ready && !model.failed} streakDays={days} longest={g.longest} xp={g.xp} level={g.level} due={dueCard} sqlSolved={sqlSolved} sqlTotal={data.index.length}
               programme={{ done: resume.stats.completed, total: resume.stats.total }} />
           </div>
+          <ReviewDueCard due={model.due} ready={mounted && model.ready && !model.failed} />
         </section>
       </div>
 
