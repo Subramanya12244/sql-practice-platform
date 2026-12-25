@@ -126,7 +126,8 @@ describe("/daily/placement", () => {
     // Each task is stored like a practice assessment item: first-try pass in `ok`, a retried pass marked.
     const assess = (getProgress().events ?? []).filter((e) => e.t === "assess" && e.sid === rec.sid);
     expect(rec.sid.startsWith("pl-")).toBe(true);
-    expect(assess).toHaveLength(6);
+    // The two skips with no attempt (Intermediate Python, NumPy) record nothing: no failed attempt is invented.
+    expect(assess).toHaveLength(4);
     expect(assess.filter((e) => e.ok)).toHaveLength(2);
     expect(assess.filter((e) => e.kind === "retry-pass")).toHaveLength(1);
   });
@@ -142,5 +143,8 @@ describe("/daily/placement", () => {
     expect(screen.getByRole("heading", { name: "Recommended for you: Day 1" })).toBeInTheDocument();
     expect(screen.getByText(/your current path is unchanged/)).toBeInTheDocument();
     expect(getProgress().daily?.path).toBe("engineer");
+    // Six skips without an attempt: the result says "skipped", and no assess event (no failed attempt) was written.
+    expect(Object.values(readPlacement()!.blocks)).toEqual(Array(PLACEMENT_BLOCKS.length).fill("skipped"));
+    expect((getProgress().events ?? []).filter((e) => e.t === "assess")).toHaveLength(0);
   });
 });

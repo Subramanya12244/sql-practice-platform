@@ -59,7 +59,9 @@ export default function PlacementCheck() {
     const { block, item } = items[step.i];
     const outcome: BlockOutcome = how === "skip" && !open.passed ? "skipped" : open.passed ? "passed" : "missed";
     // Same event as a practice assessment item: first-try pass in `ok`, any-try pass in `passed`.
-    if (open.attempts > 0 || how === "skip") {
+    // Only when the learner actually submitted something: a skip with no attempt is not a failed attempt, so it is recorded only
+    // as "skipped" in the placement result and mastery and review hear nothing about it.
+    if (open.attempts > 0) {
       recordAssessmentItem(sid, {
         ref: item.ref, topic: item.topic, difficulty: item.difficulty, ok: Boolean(open.firstTry), passed: open.passed, attempts: open.attempts,
         sec: (Date.now() - open.openedAt) / 1000, hints: 0, explanation: null,
