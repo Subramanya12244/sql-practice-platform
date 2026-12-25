@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CheckCircle2, Circle, PlayCircle, RotateCcw } from "lucide-react";
+import { CheckCircle2, ChevronsRight, Circle, PlayCircle, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "../ui";
 import { HeatBar, RowCount, Rule, SchemaEyebrow } from "../ledger";
 import { RouteMap } from "../daily-motion/RouteMap";
@@ -128,9 +128,10 @@ export function ProgrammeOverview({ view }: { view: DailyView }) {
 }
 
 // ── Today ────────────────────────────────────────────────────────────────
-export function TodayCard({ view }: { view: DailyView }) {
+/** `placed`: days the placement check placed past (lib/placement.ts). Today's lesson passes over them while any other day is left. */
+export function TodayCard({ view, placed }: { view: DailyView; placed?: ReadonlySet<string> }) {
   const { state, seq } = view;
-  const day = currentDay(seq, state);
+  const day = currentDay(seq, state, placed) ?? currentDay(seq, state);
   const [objectives, setObjectives] = useState<string[]>([]);
   useEffect(() => {
     setObjectives([]);
@@ -243,15 +244,19 @@ export function RevisionPanel({ view }: { view: DailyView }) {
 }
 
 // ── Roadmap ──────────────────────────────────────────────────────────────
+/** Roadmap label of a day the placement check placed past. It is not a DayStatus: the day is not done. */
+export const PLACED_LABEL = "Placed past";
 const STATUS_TEXT: Record<DayStatus, string> = { available: "text-ink-faint", "in-progress": "text-ink", completed: "text-success", revision: "text-warn" };
 
 /**
  * One day of the roadmap. The whole row is the link, so a tap anywhere opens the lesson. It states what a learner needs to choose a
  * day: number, title, topics, planned time, whether the full lesson is written and where they stand (status text at every width).
  */
-function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView; today: string; isCurrent: boolean }) {
+function DayRow({ day, view, today, isCurrent, placed }: { day: DayMeta; view: DailyView; today: string; isCurrent: boolean; placed?: boolean }) {
   const { state, revisions } = view;
   const status = dayStatus(state.days[day.id], revisions[`day:${day.id}`], today);
+  // Placed past by the placement check: shown only while the day is untouched. Any real work shows its real status instead.
+  const skipped = Boolean(placed) && status === "available";
   const ready = isAuthored(day.id);
   const unmet = prerequisitesOf(day).filter((p) => !isDone(state, p.id));
   const first = unmet[0];
@@ -259,7 +264,7 @@ function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView
     <li className="relative border-t border-surface-border first:border-t-0" data-day={day.day} data-day-id={day.id}>
       <Link to={dayHref(day)} aria-current={isCurrent ? "step" : undefined}
         className={`df-hov group grid grid-cols-[1.5rem_3rem_minmax(0,1fr)] items-baseline gap-x-3 px-2 py-2.5 ${isCurrent ? "border-l-2 border-ink" : ""}`}>
-        <span className="self-start pt-0.5"><StatusIcon status={status} current={isCurrent} /></span>
+        <span className="self-start pt-0.5">{skipped ? <ChevronsRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden /> : <StatusIcon status={status} current={isCurrent} />}</span>
         <span className="font-mono text-xs text-ink-faint tabular-nums">Day {day.day}</span>
         <span className="min-w-0">
           <span className={`block text-sm ${isCurrent ? "font-bold" : "font-medium"} ${status === "completed" ? "text-ink-muted" : "text-ink"} group-hover:underline`}>{day.title}</span>
@@ -268,16 +273,16 @@ function DayRow({ day, view, today, isCurrent }: { day: DayMeta; view: DailyView
             <span>{hours(day.minutes)}</span>
             <span className={ready ? "text-ink-muted" : "text-warn"}>{ready ? "Full lesson ready" : "Lesson in preparation"}</span>
             {day.kind !== "lesson" && <span className="text-ink-muted">{day.kind}</span>}
-            <span className={STATUS_TEXT[status]}>{STATUS_LABEL[status]}</span>
+            <span className={skipped ? "text-ink-muted" : STATUS_TEXT[status]}>{skipped ? PLACED_LABEL : STATUS_LABEL[status]}</span>
           </span>
-          {first && status !== "completed" && !(unmet.length === 1 && first.day === day.day - 1) && <span className="mt-1 block text-[11px] text-warn">Needs Day {first.day}{unmet.length > 1 ? ` and ${unmet.length - 1} more` : ""} first</span>}
+          {first && status !== "completed" && !skipped && !(unmet.length === 1 && first.day === day.day - 1) && <span className="mt-1 block text-[11px] text-warn">Needs Day {first.day}{unmet.length > 1 ? ` and ${unmet.length - 1} more` : ""} first</span>}
         </span>
       </Link>
     </li>
   );
 }
 
-function PhaseRow({ phase, view, today, defaultOpen, currentId, forceOpen }: { phase: PhaseMeta; view: DailyView; today: string; defaultOpen: boolean; currentId?: string; forceOpen?: { at: number; open: boolean } }) {
+function PhaseRow({ phase, view, today, defaultOpen, currentId, forceOpen, placed }: { phase: PhaseMeta; view: DailyView; today: string; defaultOpen: boolean; currentId?: string; forceOpen?: { at: number; open: boolean }; placed?: ReadonlySet<string> }) {
   const [open, setOpen] = useState(defaultOpen);
   useEffect(() => { if (forceOpen) setOpen(forceOpen.open); }, [forceOpen]);
   const days = CURRICULUM.days.filter((d) => d.phase === phase.id);
@@ -288,7 +293,7 @@ function PhaseRow({ phase, view, today, defaultOpen, currentId, forceOpen }: { p
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="df-hov relative grid w-full gap-x-6 gap-y-1 px-2 py-4 pr-10 text-left md:grid-cols-[minmax(0,1fr)_13rem]">
         <span className="min-w-0">
           <span className="block font-semibold text-ink">{phase.title}</span>
-          <span className="block font-mono text-xs text-ink-faint">Days {phase.firstDay}–{phase.lastDay} · {ready === days.length ? "all lessons ready" : `${ready} of ${days.length} lessons ready`}</span>
+          <span className="block font-mono text-xs text-ink-faint">Days {phase.firstDay}–{phase.lastDay} · {ready === days.length ? "all lessons ready" : `${ready} of ${days.length} lessons ready`}{days.some((d) => placed?.has(d.id)) ? " · placed past by your placement check" : ""}</span>
           <span className="mt-1 block text-sm text-ink-muted">{phase.summary}</span>
         </span>
         <span className="block self-center"><HeatBar value={done} max={days.length} label={`${phase.title} progress`} showValue valueText={`${done}/${days.length}`} /></span>
@@ -298,7 +303,7 @@ function PhaseRow({ phase, view, today, defaultOpen, currentId, forceOpen }: { p
         <div>
           {open && (
             <ol className="stagger px-1 pb-3">
-              {days.map((d) => <DayRow key={d.id} day={d} view={view} today={today} isCurrent={d.id === currentId} />)}
+              {days.map((d) => <DayRow key={d.id} day={d} view={view} today={today} isCurrent={d.id === currentId} placed={placed?.has(d.id)} />)}
             </ol>
           )}
         </div>
@@ -338,11 +343,11 @@ const LEGEND: { status: DayStatus; text: string }[] = [
   { status: "completed", text: "Completed" }, { status: "revision", text: "Revision required" },
 ];
 
-export function Roadmap({ view, previewPath }: { view: DailyView; previewPath?: BranchId }) {
+export function Roadmap({ view, previewPath, placed }: { view: DailyView; previewPath?: BranchId; placed?: ReadonlySet<string> }) {
   const today = useToday() ?? "";
   const shown = previewPath ?? view.path;
   const phases = phasesFor(shown);
-  const cur = currentDay(view.seq, view.state);
+  const cur = currentDay(view.seq, view.state, placed) ?? currentDay(view.seq, view.state);
   const { search } = useLocation();
   const [force, setForce] = useState<{ at: number; open: boolean } | undefined>();
   const focusPhase = useMemo(() => new URLSearchParams(search).get("phase"), [search]);
@@ -369,12 +374,13 @@ export function Roadmap({ view, previewPath }: { view: DailyView; previewPath?: 
       </div>
       <ul className="mb-3 mt-4 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-ink-muted" aria-label="Status legend">
         {LEGEND.map((l) => <li key={l.status} className="inline-flex items-center gap-1.5"><StatusIcon status={l.status} /> {l.text}</li>)}
+        {placed && placed.size > 0 && <li className="inline-flex items-center gap-1.5"><ChevronsRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden /> {PLACED_LABEL} (not completed)</li>}
       </ul>
       {!shown && <p className="mb-3 border-l-2 border-surface-border pl-3 text-sm text-ink-muted">The roadmap shows the 90 common days. Choose a path above (or preview one) to see days 91–180.</p>}
       {previewPath && previewPath !== view.path && <p className="mb-3 border-l-2 border-ink pl-3 text-sm text-ink-muted" role="status">You are previewing the {PATHS.find((p) => p.id === previewPath)?.title} path. Opening a day here does not change your path or your progress.</p>}
       <div className="border-b border-surface-border">
         {phases.map((p) => (
-          <PhaseRow key={`${p.id}-${previewPath ?? ""}`} phase={p} view={view} today={today} currentId={previewPath ? undefined : cur?.id}
+          <PhaseRow key={`${p.id}-${previewPath ?? ""}`} phase={p} view={view} today={today} currentId={previewPath ? undefined : cur?.id} placed={placed}
             defaultOpen={previewPath ? p.firstDay === 91 : cur?.phase === p.id} forceOpen={force} />
         ))}
       </div>

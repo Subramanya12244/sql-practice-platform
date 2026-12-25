@@ -442,6 +442,15 @@ export function dueSummary(i: DueInputs, today: string) {
 export const dueProblems = (due: DueItem[]) => due.filter((d) => !d.ref.startsWith("day:"));
 export const dueDays = (due: DueItem[]) => due.filter((d) => d.ref.startsWith("day:")).map((d) => d.ref.slice(4));
 
+/**
+ * The dashboard's review card and the daily-goal nudge, from the due items of the one selector (`dueItems` / `dueItemsOn`):
+ * `questions` are SQL questions, Python problems and Daily exercises; `lessons` are Daily days whose review is due.
+ */
+export function reviewDueCounts(due: readonly DueItem[]): { questions: number; lessons: number; overdue: number; total: number } {
+  const questions = dueProblems([...due]).length;
+  return { questions, lessons: due.length - questions, overdue: due.filter((d) => d.overdueDays > 0).length, total: due.length };
+}
+
 // ── Streak and improvement, from history ─────────────────────────────────────────────────────────────────────────────────
 /** Days (day keys) with at least one scheduled review, from `history[].at` where `rev` is true. Only the last 20 outcomes per item are kept. */
 export function reviewDays(revision: Record<string, RevItem> | undefined): string[] {
