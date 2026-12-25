@@ -56,7 +56,7 @@ jobs:
         run: npx vitest run
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Backend tests
@@ -73,9 +73,16 @@ jobs:
         run: npm run check:prerender
       - name: Check the entry bundle size budget
         run: npm run check:bundle
+      - name: Content guards (Knowledge Library index, motion wiring, lazy animation chunk, theme tokens)
+        run: |
+          npm run check:klib-index
+          npm run check:motion-wiring
+          node scripts/check-anim-lazy.mjs
+          node scripts/check-theme-tokens.mjs
       - name: Install Chromium for the browser tests
         run: npx playwright install --with-deps chromium
-      # A small, fast subset of frontend/e2e on desktop Chromium, against the built site served like Cloudflare serves it
+      # The P0 regression set (the same browser gate deploy.yml runs before a deploy, desktop + mobile), then a small, fast subset
+      # of frontend/e2e on desktop Chromium, against the built site served like Cloudflare serves it
       # (scripts/serve-dist.mjs: /path resolves to /path/index.html, unknown paths are 404; `vite preview` would answer the home
       # page for every route). Not run here: sign-in (needs the Supabase variables) and the two Daily lessons that run Python
       # (large downloads); the full suite stays a manual run.
@@ -87,5 +94,6 @@ jobs:
           node scripts/serve-dist.mjs dist-site --port 4174 &
           for i in $(seq 1 30); do curl -fs -o /dev/null "$E2E_BASE_URL/" && break; sleep 1; done
           curl -fs -o /dev/null "$E2E_BASE_URL/" || { echo "static server did not start"; exit 1; }
+          npx playwright test e2e/regression-p0-grading.spec.ts e2e/regression-p0-flow.spec.ts e2e/regression-p0-runtime.spec.ts --project=desktop --project=mobile
           npx playwright test e2e/smoke.spec.ts e2e/prod-smoke.spec.ts e2e/a11y-basics.spec.ts e2e/projects-lab.spec.ts e2e/brand.spec.ts \
             --project=desktop --grep-invert "login shows the sign-in form|Daily Learning lesson runs"

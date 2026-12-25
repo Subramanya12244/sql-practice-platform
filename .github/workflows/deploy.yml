@@ -56,9 +56,10 @@ jobs:
         run: python -m venv .venv-daily && .venv-daily/bin/pip install --quiet -r frontend/src/site/content/daily/requirements.txt
       - name: Frontend unit & integration tests
         run: npx vitest run
+      # 3.13 for the backend too: one Python version across both workflows (the backend suite passes on 3.13).
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Backend tests
@@ -75,6 +76,36 @@ jobs:
         run: npm run check:prerender
       - name: Check the entry bundle size budget
         run: npm run check:bundle
+      - name: Content guards (Knowledge Library index, motion wiring, lazy animation chunk, theme tokens)
+        run: |
+          npm run check:klib-index
+          npm run check:motion-wiring
+          node scripts/check-anim-lazy.mjs
+          node scripts/check-theme-tokens.mjs
+      - name: Install Chromium for the browser gate
+        run: npx playwright install --with-deps chromium
+      # Browser tests on the production build, before anything is deployed: a red step stops the deploy. Served like Cloudflare
+      # serves it (scripts/serve-dist.mjs). The P0 set covers grading, the next-question reset, join/discount grading and SQL
+      # Stop/timeout/start failure on desktop and mobile; then axe on desktop; then one Daily SQL and one Daily Python exercise.
+      # The full suite (P1/P2 specs, every other spec, both projects) runs nightly in e2e-nightly.yml.
+      - name: Browser gate before deploy (Chromium)
+        env:
+          E2E_CHANNEL: chromium
+          E2E_BASE_URL: http://127.0.0.1:4174
+        run: |
+          node scripts/serve-dist.mjs dist-site --port 4174 &
+          for i in $(seq 1 30); do curl -fs -o /dev/null "$E2E_BASE_URL/" && break; sleep 1; done
+          curl -fs -o /dev/null "$E2E_BASE_URL/" || { echo "static server did not start"; exit 1; }
+          npx playwright test e2e/regression-p0-grading.spec.ts e2e/regression-p0-flow.spec.ts e2e/regression-p0-runtime.spec.ts --project=desktop --project=mobile
+          npx playwright test e2e/a11y-axe.spec.ts --project=desktop
+          npx playwright test e2e/daily-workspace.spec.ts --project=desktop --grep "embedded exercise workspace (sql|python) \("
+      - name: Upload browser gate traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-gate-traces
+          path: frontend/test-results
+          if-no-files-found: ignore
       # The token and account id are set on this step only. Without a token the step skips the deploy and the live check does not run.
       - name: Deploy to Cloudflare
         id: cloudflare

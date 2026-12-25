@@ -1,0 +1,58 @@
+# The full browser suite, every night and on demand: every spec in frontend/e2e on desktop and mobile Chromium, against the
+# production build served like Cloudflare serves it. Too slow and too dependent on the Pyodide/Monaco CDN to block every deploy;
+# deploy.yml runs only the P0 gate before deploying. It never deploys and uses no secrets: the build has accounts off, so the
+# account specs skip themselves (sync.spec.ts also needs E2E_SYNC=1 and a staging Supabase project).
+name: E2E nightly
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-nightly
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Full browser suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VITE_SITE_URL: https://dataforge.dataforge-learn.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Prerender production site
+        run: npm run build:site
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Full suite (desktop + mobile)
+        env:
+          E2E_CHANNEL: chromium
+          E2E_BASE_URL: http://127.0.0.1:4174
+        run: |
+          node scripts/serve-dist.mjs dist-site --port 4174 &
+          for i in $(seq 1 30); do curl -fs -o /dev/null "$E2E_BASE_URL/" && break; sleep 1; done
+          curl -fs -o /dev/null "$E2E_BASE_URL/" || { echo "static server did not start"; exit 1; }
+          npx playwright test --project=desktop --project=mobile --reporter=list,html
+      - name: Upload the report and traces
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-nightly-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
