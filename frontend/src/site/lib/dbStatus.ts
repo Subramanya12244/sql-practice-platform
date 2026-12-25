@@ -7,16 +7,17 @@ import { useEffect, useState } from "react";
  * start-up progress and ask for a stop. With browserDb mocked nothing publishes here, so the status simply stays "idle".
  */
 
-/** First start of a dataset: engine + ~5.8 MB of SQL over the network, then loading it. Has its own limit, apart from the 8 s per query. */
+/** First start of a dataset: engine + ~5.8 MB of SQL over the network, then loading it. The limit is time without any progress, not the
+ * whole start-up (a slow connection may need minutes), and is apart from the 8 s per query. */
 export const STARTUP_TIMEOUT_MS = 60_000;
 
 export type DbPhase = "idle" | "loading" | "ready" | "error";
 
 export interface DbStatus {
   phase: DbPhase;
-  /** While loading: engine = the PGlite engine starts, download = the dataset's SQL is downloading, load = the tables are being created. */
+  /** While loading: engine = the PGlite engine starts, download = the engine's files and the dataset are downloading, load = the tables are being created. */
   stage?: "engine" | "download" | "load";
-  /** Bytes of the dataset downloaded so far, and the size the server announced (0 = unknown). */
+  /** Bytes downloaded so far (engine and dataset), and how many there are in total (0 = unknown). */
   loaded?: number;
   total?: number;
   /** Plain-language reason when phase is "error". */

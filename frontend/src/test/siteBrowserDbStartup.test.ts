@@ -76,6 +76,20 @@ describe("browserDb start-up", () => {
     expect(getDbStatus("northwind").phase).toBe("error");
   });
 
+  it("a slow download that keeps moving is not cut off at 60 s; one that stalls for 60 s is", async () => {
+    const out = runQuery("SELECT 1");
+    await flush();
+    for (let i = 1; i <= 5; i++) {
+      await vi.advanceTimersByTimeAsync(STARTUP_TIMEOUT_MS - 10_000);
+      workers[0].emit("message", { data: { type: "df-progress", stage: "download", loaded: i * 1000, total: 10_000 } });
+    }
+    expect(workers[0].terminated).toBe(false);
+    expect(getDbStatus("northwind")).toMatchObject({ phase: "loading", loaded: 5000 });
+    await vi.advanceTimersByTimeAsync(STARTUP_TIMEOUT_MS + 10); // nothing more arrives
+    await expect(out).resolves.toMatchObject({ success: false, error_type: "STARTUP" });
+    expect(workers[0].terminated).toBe(true);
+  });
+
   it("a dataset that fails to load in the worker is reported at once (no endless wait), and a retry starts a new worker", async () => {
     const out = runQuery("SELECT 1");
     await flush();

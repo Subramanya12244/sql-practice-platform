@@ -34,7 +34,7 @@ export function registerDataset(src: DatasetSource) {
   if (prev && JSON.stringify(prev) !== JSON.stringify(src)) resetDb(src.id);
 }
 
-/** The database did not start: the engine or the dataset failed to load, or start-up ran past STARTUP_TIMEOUT_MS. */
+/** The database did not start: the engine or the dataset failed to load, or start-up made no progress for STARTUP_TIMEOUT_MS. */
 export class DbStartError extends Error {
   constructor(message: string, readonly code: "STARTUP_TIMEOUT" | "STARTUP_FAILED" = "STARTUP_FAILED") {
     super(message);
@@ -71,7 +71,8 @@ export function getDb(dataset = NORTHWIND.id): Promise<Handle> {
 }
 
 /**
- * One start-up attempt with its own time limit (STARTUP_TIMEOUT_MS). `PGliteWorker.create` resolves as soon as the worker has its
+ * One start-up attempt with its own limit: STARTUP_TIMEOUT_MS without progress. Every progress message (bytes arrived, next stage)
+ * restarts it, so a slow download that still moves is never thrown away; a stalled one is. `PGliteWorker.create` resolves as soon as the worker has its
  * options, before the dataset is downloaded and loaded; `waitReady` resolves once the worker's `init` (pglite.worker.ts) finished.
  * The 8 s query budget therefore never covers the first download. Progress and failures are published to dbStatus.
  */
@@ -86,14 +87,21 @@ async function startDb(dataset: string, src: DatasetSource): Promise<Handle> {
   let fail!: (e: Error) => void;
   const failed = new Promise<never>((_, reject) => { fail = reject; });
   failed.catch(() => undefined);
+  const armLimit = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fail(new DbStartError(`The practice database took longer than ${STARTUP_TIMEOUT_MS / 1000} s to start.`, "STARTUP_TIMEOUT")), STARTUP_TIMEOUT_MS);
+  };
   const onMessage = (e: MessageEvent) => {
-    const d = e.data as { type?: string; stage?: "download" | "load"; loaded?: number; total?: number; message?: string } | null;
-    if (d?.type === "df-progress") publish({ phase: "loading", stage: d.stage, loaded: d.loaded, total: d.total });
+    const d = e.data as { type?: string; stage?: "engine" | "download" | "load"; loaded?: number; total?: number; message?: string } | null;
+    if (d?.type === "df-progress") {
+      if (!abandoned) armLimit();
+      publish({ phase: "loading", stage: d.stage, loaded: d.loaded, total: d.total });
+    }
     else if (d?.type === "df-init-error") fail(new DbStartError(d.message || "The practice dataset could not be loaded."));
   };
   const onError = (e: ErrorEvent) => fail(new DbStartError(e.message || "The database worker could not load."));
   try {
-    timer = setTimeout(() => fail(new DbStartError(`The practice database took longer than ${STARTUP_TIMEOUT_MS / 1000} s to start.`, "STARTUP_TIMEOUT")), STARTUP_TIMEOUT_MS);
+    armLimit();
     const start = (async () => {
       const { PGliteWorker } = await import("@electric-sql/pglite/worker");
       if (abandoned) throw new DbStartError("Start-up was abandoned.");

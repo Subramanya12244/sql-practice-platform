@@ -1,5 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { worker } from "@electric-sql/pglite/worker";
+import { engineFiles } from "virtual:pglite-files";
+import { createDownloads, loadEngine } from "./pgliteEngine";
 
 /** Same text as sqlRunner.PG_POSITION_MARKER (not imported, to keep the worker bundle free of the runner). */
 const PG_POSITION_MARKER = "\n@@df-pg-position=";
@@ -48,40 +50,23 @@ console.error = (...args: unknown[]) => {
  * see the database it was sent to. `meta.url` loads a shipped dataset; `meta.sql` loads
  * a dataset the visitor generated or imported in this browser.
  */
-/** Start-up progress for the page (browserDb.startDb → dbStatus): at most every 150 ms while downloading. */
-function progress(stage: "download" | "load", loaded = 0, total = 0) {
+/** Start-up progress for the page (browserDb.startDb → dbStatus). Every message also restarts the page's start-up limit. */
+function progress(stage: "engine" | "download" | "load", loaded = 0, total = 0) {
   postMessage({ type: "df-progress", stage, loaded, total });
-}
-
-/** Download the dataset's SQL, reporting bytes as they arrive (Content-Length may be the compressed size, or absent: then 0). */
-async function download(url: string): Promise<string> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Could not load dataset (${res.status})`);
-  const total = Number(res.headers.get("content-length")) || 0;
-  if (!res.body) return res.text();
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let loaded = 0;
-  let last = 0;
-  progress("download", 0, total);
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    loaded += value.byteLength;
-    const now = Date.now();
-    if (now - last > 150) { last = now; progress("download", loaded, total); }
-  }
-  progress("download", loaded, total);
-  return new Blob(chunks as BlobPart[]).text();
 }
 
 worker({
   async init(options) {
     try {
       const meta = (options.meta ?? {}) as { url?: string; sql?: string };
-      const db = new PGlite();
-      const sql = meta.sql ?? (await download(meta.url ?? "/data/northwind.sql"));
+      const { get } = createDownloads((loaded, total) => progress("download", loaded, total));
+      const [engine, sql] = await Promise.all([
+        loadEngine(engineFiles, get),
+        meta.sql ?? get(meta.url ?? "/data/northwind.sql", "dataset").then((r) => r.text()),
+      ]);
+      progress("engine");
+      const db = new PGlite(engine);
+      await db.waitReady;
       progress("load");
       await db.exec(sql);
       // Planner statistics (decision S5): without them every table is estimated from defaults (e.g. 1,360 rows for a 250-row table),
