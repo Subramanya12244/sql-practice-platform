@@ -36,10 +36,10 @@ describe("workspace SQL adapter: first-keyword typo", () => {
 
   it("validation of a typo reports that the query did not run, not a safety refusal", async () => {
     const out = await adapter.run("SELEC 1", ctx);
-    const v = await adapter.validate("SELEC 1", out, ctx);
+    const v = await adapter.validate!("SELEC 1", out, ctx);
     expect(v.passed).toBe(false);
     expect(v.tests.map((t) => t.name)).toEqual(["The query runs"]);
-    expect(v.feedback.some((f) => /read-only|changes? data/i.test(f.message))).toBe(false);
+    expect((v.feedback ?? []).some((f) => /read-only|changes? data/i.test(f.message))).toBe(false);
   });
 
   it("a real write is still refused as before", async () => {
