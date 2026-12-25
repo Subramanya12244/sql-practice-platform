@@ -6,6 +6,7 @@ import { Providers } from "./Providers";
 import { loadPage, matchRoute, notFoundRoute, routePreload } from "./routes";
 import { loadIndex, loadTopics } from "./lib/data";
 import { installChunkRecovery } from "./lib/chunkRecovery";
+import { recordDiagnostic } from "./lib/diagnostics";
 import { installMotionRootSync } from "./lib/motion-studio/rootSync";
 import "../index.css";
 import "./site.css";
@@ -13,7 +14,24 @@ import "./classic-ui.css";
 import "./classic-motion.css";
 
 // A tab left open across a deploy asks for chunks that no longer exist: reload once instead of leaving a feature "not available".
-installChunkRecovery(window, { reload: () => window.location.reload(), storage: (() => { try { return window.sessionStorage; } catch { return null; } })() });
+installChunkRecovery(window, {
+  reload: () => window.location.reload(),
+  storage: (() => { try { return window.sessionStorage; } catch { return null; } })(),
+  // Two codes, so the diagnostics log tells a one-off failure (one reload) from a file that stays missing after it.
+  report: (outcome, payload) => {
+    const reloading = outcome === "reloading";
+    recordDiagnostic({
+      category: "NETWORK_ERROR",
+      feature: "navigation",
+      code: reloading ? "CHUNK_LOAD_RELOAD" : "CHUNK_LOAD_FAILED",
+      severity: reloading ? "warn" : "error",
+      userMessage: reloading ? "Part of the page did not download, so it was reloaded." : "Part of the page could not be downloaded.",
+      technicalMessage: payload instanceof Error ? payload.message : String(payload ?? "vite:preloadError"),
+      recoverable: true,
+      suggestedAction: reloading ? "None: the page reloads once by itself." : "Check the connection, then reload the page.",
+    });
+  },
+});
 
 // Motion Studio: mirror the profile, speed and effect switches onto <html> (data-df-*, --motion-scale) and keep them in step.
 installMotionRootSync();

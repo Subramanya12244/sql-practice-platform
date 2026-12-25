@@ -7,8 +7,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# No Cache-Control rule for /assets/*: a rule here also applies to 404 responses, so a file that is missing for a moment during a
+# deploy would stay "missing" in that browser for as long as the rule says. Cloudflare's default (max-age=0, must-revalidate, with
+# an ETag) lets the browser ask again; sw.js keeps good copies. See docs/reliability/F1-ASSET-CACHE-RECOVERY.md.
 
 /data/*
   Cache-Control: public, max-age=3600

@@ -4,6 +4,16 @@
 // "loads" (audit UX-017). This server maps /path to /path/index.html or /path.html, answers anything else with 404.html and
 // status 404, drops a trailing slash with a redirect (wrangler.jsonc: html_handling drop-trailing-slash), follows _redirects
 // (exact paths) and applies the rules of _headers (so the real Content-Security-Policy is under test). Dependency free.
+//
+// Headers follow Cloudflare: every response, 404s included, starts from the platform defaults (Cache-Control: public, max-age=0,
+// must-revalidate, and an ETag), and then every matching _headers rule applies whatever the status is. A long cache lifetime set
+// for a path is therefore also sent with the 404 for a missing file under that path, exactly as in production. An earlier version
+// dropped Cache-Control from 404s, which hid that problem from every browser test (docs/reliability/F1-ASSET-CACHE-RECOVERY.md).
+//
+// Known differences from Cloudflare: no compression; .sql is sent as text/plain (Cloudflare: application/sql) and .data as
+// application/octet-stream (Cloudflare: no Content-Type); no cf-cache-status or edge cache; a changed file is visible at once, with
+// no propagation delay and no moment where two versions answer; ETag values differ; only `*` splats, not `:placeholders`.
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
@@ -25,7 +35,8 @@ const TYPES = {
   ".data": "application/octet-stream", ".sql": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json",
 };
 
-/** `_headers`: a path pattern on its own line, then indented `Name: value` lines. `*` matches anything (a splat). */
+/** `_headers`: a path pattern on its own line, then indented `Name: value` lines (or `! Name`, which removes a header). `*` matches
+ *  anything (a splat). Cloudflare applies the rules in byte order of their patterns, not in file order. */
 async function loadHeaderRules() {
   let text = "";
   try { text = await readFile(join(root, "_headers"), "utf8"); } catch { return []; }
@@ -34,13 +45,29 @@ async function loadHeaderRules() {
     if (!raw.trim() || raw.trimStart().startsWith("#")) continue;
     if (!/^\s/.test(raw)) {
       const re = new RegExp("^" + raw.trim().split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
-      rules.push({ re, headers: [] });
+      rules.push({ pattern: raw.trim(), re, headers: [] });
     } else if (rules.length) {
       const i = raw.indexOf(":");
-      if (i > 0) rules[rules.length - 1].headers.push([raw.slice(0, i).trim(), raw.slice(i + 1).trim()]);
+      if (raw.trim().startsWith("! ")) rules[rules.length - 1].headers.push([raw.trim().slice(2).trim(), null]);
+      else if (i > 0) rules[rules.length - 1].headers.push([raw.slice(0, i).trim(), raw.slice(i + 1).trim()]);
     }
   }
-  return rules;
+  return rules.sort((a, b) => Buffer.compare(Buffer.from(a.pattern), Buffer.from(b.pattern)));
+}
+
+/** Platform defaults, then every matching rule: a rule replaces a default, and a header set by several rules is joined with commas. */
+function applyRules(pathname, defaults) {
+  const out = new Map(Object.entries(defaults).map(([name, value]) => [name.toLowerCase(), { name, value, fromRule: false }]));
+  for (const r of rules) {
+    if (!r.re.test(pathname)) continue;
+    for (const [name, value] of r.headers) {
+      const key = name.toLowerCase();
+      const prev = out.get(key);
+      if (value === null) out.delete(key);
+      else out.set(key, { name, value: prev?.fromRule ? `${prev.value}, ${value}` : value, fromRule: true });
+    }
+  }
+  return Object.fromEntries([...out.values()].map((h) => [h.name, h.value]));
 }
 
 /** `_redirects`: `/from /to [status]`, exact paths only (that is all this site uses). */
@@ -91,13 +118,20 @@ const server = createServer(async (req, res) => {
       status = 404;
       if (!(await isFile(file))) { res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found"); return; }
     }
-    const headers = { "Content-Type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream" };
-    for (const r of rules) {
-      // A missing page gets the site-wide headers only, never the long cache lifetime of the asset it was asked for.
-      if (!r.re.test(pathname)) continue;
-      for (const [k, v] of r.headers) if (status === 200 || !/^cache-control$/i.test(k)) headers[k] = v;
-    }
     const body = await readFile(file);
+    const etag = `"${createHash("sha256").update(body).digest("hex").slice(0, 32)}"`;
+    const headers = applyRules(pathname, {
+      "Content-Type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream",
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      ETag: etag,
+    });
+    // Like Cloudflare, also for a 404 whose page the browser already has; a file that exists by now has another ETag and is sent whole.
+    const known = (req.headers["if-none-match"] ?? "").split(",").map((t) => t.trim().replace(/^W\//, ""));
+    if (known.includes(etag)) {
+      delete headers["Content-Type"];
+      res.writeHead(304, headers).end();
+      return;
+    }
     headers["Content-Length"] = body.length;
     res.writeHead(status, headers);
     res.end(req.method === "HEAD" ? undefined : body);

@@ -62,6 +62,33 @@ describe("chunk-load recovery", () => {
     expect(mayReload({ getItem: () => { throw new Error("x"); }, setItem() {} }, 5)).toBe(true);
   });
 
+  it("reports the reload, then giving up, with the import error", () => {
+    const report = vi.fn(); const reload = vi.fn();
+    off = installChunkRecovery(window, { reload, storage: mem(), now: () => 1_000, report });
+    const payload = new Error("Failed to fetch dynamically imported module: /assets/x.js");
+    const fail = () => window.dispatchEvent(Object.assign(new Event("vite:preloadError", { cancelable: true }), { payload }));
+    fail(); fail();
+    expect(report.mock.calls).toEqual([["reloading", payload], ["gave-up", payload]]);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports giving up when storage is missing or cannot be written", () => {
+    for (const storage of [null, { getItem: () => null, setItem: () => { throw new Error("blocked"); } }]) {
+      const report = vi.fn(); const reload = vi.fn();
+      off = installChunkRecovery(window, { reload, storage, now: () => 1, report });
+      fire(); off();
+      expect(report.mock.calls.map((c) => c[0])).toEqual(["gave-up"]);
+      expect(reload).not.toHaveBeenCalled();
+    }
+  });
+
+  it("a report that throws does not stop the reload", () => {
+    const reload = vi.fn();
+    off = installChunkRecovery(window, { reload, storage: mem(), now: () => 1_000, report: () => { throw new Error("log full"); } });
+    expect(fire().defaultPrevented).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
   it("stops listening when removed", () => {
     const reload = vi.fn();
     const stop = installChunkRecovery(window, { reload, storage: mem(), now: () => 1 });
