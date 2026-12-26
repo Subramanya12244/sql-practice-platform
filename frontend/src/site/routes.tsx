@@ -2,6 +2,7 @@ import { matchPath, type Params } from "react-router-dom";
 import type { ReactElement } from "react";
 import type { PageData } from "./types";
 import { getJSON, loadIndex, loadQuestion, loadSchema, loadTopics } from "./lib/data";
+import { noteRouteFailure } from "./lib/chunkRecovery";
 import { guideSlugs, loadAllGuides, loadCheatsheet, loadGuide, loadLesson, loadLessonSummaries, loadAllSets } from "./lib/content";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { learnTopicIds, loadLearnHub, loadLearnTopic } from "./lib/learnLoad";
@@ -619,11 +620,13 @@ const KLIB_CONTEXT_PATH = /^\/(questions|practice\/python|visual|visual-notes)\/
 /** Load a page's data; a loader returning null means "not found". */
 export async function loadPage(pathname: string): Promise<{ data: PageData; notFound: boolean }> {
   const { route, params } = matchRoute(pathname);
-  const [data] = await Promise.all([route.load(params), routePreload(route)]);
+  // Each failure is noted, because Promise.all passes on only the first: chunkRecovery must know that both belong to this route.
+  const note = (err: unknown): never => { noteRouteFailure(err, pathname); throw err; };
+  const [data] = await Promise.all([route.load(params).catch(note), routePreload(route).catch(note)]);
   // E guest edit (klib): contextual "Concept notes" links for pages that have a slot, resolved here so SSR and client navigation
   // carry the same few links in the page data. The resolver and its index load only by import(), only for those paths.
   if (data && route !== notFoundRoute && KLIB_CONTEXT_PATH.test(pathname)) {
-    const related = await (await import("./lib/klib/context")).relatedForPage(pathname, data).catch(() => undefined);
+    const related = await (await import("./lib/klib/context").catch(note)).relatedForPage(pathname, data).catch(() => undefined);
     if (related) data.klibRelated = related;
   }
   if (data && route !== notFoundRoute) return { data, notFound: false };

@@ -40,7 +40,12 @@ export function SiteApp({ initial }: { initial: InitialPage }) {
   useEffect(() => { document.documentElement.dataset.hydrated = "true"; }, []);
 
   useEffect(() => {
-    if (location.pathname === page.path) return;
+    if (location.pathname === page.path) {
+      // Back on the page that is still on screen: the load that was left must not leave its progress or its error behind.
+      setLoading(false);
+      setError(null);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError(null);

@@ -17,8 +17,10 @@ import "./classic-motion.css";
 installChunkRecovery(window, {
   reload: () => window.location.reload(),
   storage: (() => { try { return window.sessionStorage; } catch { return null; } })(),
+  path: () => window.location.pathname,
   // Two codes, so the diagnostics log tells a one-off failure (one reload) from a file that stays missing after it.
   report: (outcome, payload) => {
+    if (outcome === "abandoned") return; // the visitor left before the file arrived: not a fault
     const reloading = outcome === "reloading";
     recordDiagnostic({
       category: "NETWORK_ERROR",
